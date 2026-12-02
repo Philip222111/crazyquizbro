@@ -1,0 +1,123 @@
+import { useEffect, useState } from "react";
+import { API, type PublicCategory } from "@mindclash/shared";
+import { getHealth, getVersion, getCategories } from "./system-data";
+import { ApiClientError } from "./api-client";
+
+type Status = "loading" | "online" | "offline" | "degraded";
+type Dashboard = {
+  status: Status;
+  healthError?: string;
+  version?: string;
+  categoryError?: string;
+  categories?: { total: number; roots: PublicCategory[] };
+};
+
+const labels: Record<Status, string> = {
+  online: "Verbunden",
+  offline: "Nicht erreichbar",
+  loading: "Prüfung läuft …",
+  degraded: "Datenbank nicht bereit",
+};
+function failure(error: unknown) {
+  return error instanceof ApiClientError
+    ? error.message
+    : "Die Daten konnten nicht geladen werden.";
+}
+
+export function ConnectionPanel() {
+  const [view, setView] = useState<Dashboard>({ status: "loading" });
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const update = (fields: Partial<Dashboard>) => {
+      if (!signal.aborted) setView((current) => ({ ...current, ...fields }));
+    };
+    void getHealth(signal).then(
+      (health) =>
+        update({ status: health.status === "ok" ? "online" : "degraded" }),
+      (error: unknown) =>
+        update({ status: "offline", healthError: failure(error) }),
+    );
+    void getVersion(signal).then(
+      (result) => update({ version: result.version }),
+      () => update({ version: undefined }),
+    );
+    void getCategories(signal).then(
+      (categories) => update({ categories }),
+      (error: unknown) => update({ categoryError: failure(error) }),
+    );
+    return () => controller.abort();
+  }, [attempt]);
+
+  const descriptions = {
+    loading: "Die Statusanfrage wird an den Server gesendet.",
+    online: "Der Server hat die letzte Statusanfrage bestätigt.",
+    degraded:
+      "Das Backend antwortet, kann aber keine Datenbankverbindung herstellen.",
+    offline: view.healthError ?? "Keine gültige Antwort vom Backend.",
+  };
+
+  return (
+    <>
+      <section aria-labelledby="connection" className="panel">
+        <div className="panelhead">
+          <h2 id="connection">Backend-Verbindung</h2>
+          <span className="mono">HTTP / GET</span>
+        </div>
+        <div role="status" className={"status " + view.status}>
+          <i />
+          {labels[view.status]}
+        </div>
+        <p>{descriptions[view.status]}</p>
+        <div className="panelbottom">
+          <div>
+            <code>{API.health}</code>
+            {view.version && (
+              <p>
+                API-Version: <span className="mono">{view.version}</span>
+              </p>
+            )}
+          </div>
+          <button
+            disabled={view.status === "loading"}
+            onClick={() => {
+              setView({ status: "loading" });
+              retry((n) => n + 1);
+            }}
+          >
+            Erneut prüfen <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </section>
+      {(view.categories || view.categoryError) && (
+        <section
+          aria-labelledby="category-list"
+          className="panel category-panel"
+        >
+          <h2 id="category-list">
+            {view.categories
+              ? view.categories.total + " Hauptkategorien"
+              : "Hauptkategorien"}
+          </h2>
+          {view.categoryError && <p>{view.categoryError}</p>}
+          {view.categories &&
+            (view.categories.roots.length === 0 ? (
+              <p>Keine aktiven Hauptkategorien vorhanden.</p>
+            ) : (
+              <>
+                {view.categories.roots.length < view.categories.total && (
+                  <p>{view.categories.roots.length} werden angezeigt.</p>
+                )}
+                <ul>
+                  {view.categories.roots.map((category) => (
+                    <li key={category.id}>{category.name}</li>
+                  ))}
+                </ul>
+              </>
+            ))}
+        </section>
+      )}
+    </>
+  );
+}

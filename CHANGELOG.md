@@ -1,0 +1,27 @@
+# Änderungen
+
+## Task 03 – Backend-Grundarchitektur und REST API, 2026-12-02
+
+- Health, Version, Kategorien und internen Fragenzugriff als Nest-Module getrennt. Neue Fachrouten unter `/api/v1`, alte Systemantworten unverändert.
+- Aktive Kategorien aus PostgreSQL als Liste, Baum, Detail und direkte Kinder mit stabiler Suche und Pagination bereitgestellt.
+- Explizite Zod-Validierung, standardisierte JSON-Fehler, Request-IDs, sicheres JSON-Logging, Rate Limits, Header und Fristen ergänzt.
+- Additive Migration für Suchindizes und unveränderliche Fragenrevisionen ergänzt. Kein öffentlicher Fragenpool oder Schreib-Endpunkt.
+- Typisierten Frontend-Client mit Status, echter API-Version und Kategorien sowie lokale Swagger-Dokumentation hinzugefügt.
+
+## Task 02 – Datenbank und Datenmodelle, 2026-12-02
+
+- PostgreSQL 17, Prisma-Client, zwei versionierte Migrationen und getrennte Compose-Dateien für persistente Entwicklung und isolierte Tests eingerichtet.
+- 14 Fachtabellen für Konten, Einstellungen, Kategorien, Versionsfreigaben und dauerhafte Matchergebnisse modelliert.
+- Redaktionelle Transaktionen, IDs und Fremdschlüssel, Rank-Zulassung, Kategoriezyklen und unveränderliche Match-Snapshots abgesichert.
+- Reproduzierbaren Entwicklungsseed mit 24 Hauptkategorien, 72 Unterkategorien und 120 nicht freigegebenen Fragen ergänzt.
+- Datenbankbereitschaft in API und Startseite integriert; Versionsendpunkt unverändert.
+- Sicherheitsupdates für zwei transitive Prisma-Konfigurationspakete über gezielte pnpm-Overrides eingebunden.
+- Lokale Datenbankbefehle, Integrationsprüfungen, ER-Diagramm und Anonymisierungskonzept dokumentiert.
+
+## 0.1.0 – Task 01, 2026-12-02
+
+- pnpm-Monorepo mit gemeinsamem TypeScript-Vertrag und einer Releaseversion eingerichtet.
+- React-Diagnoseseite mit echter Health-Anfrage, Timeout, Fehleranzeige und Wiederholungsaktion implementiert.
+- NestJS-System-API, Konfigurationsprüfung, lokale CORS-Allowlist und Logging eingerichtet.
+- Build-, Entwicklungs-, Formatierungs-, Lint- und Testabläufe angelegt; Projektregeln, Architektur, Prüfbericht und offene Spezifikationen dokumentiert.
+- Keine bestehende Projektdatei ersetzt, kein früheres Produktverhalten verändert.

@@ -1,0 +1,106 @@
+import { Global, Module, type DynamicModule } from "@nestjs/common";
+import { API_VERSION, PAGINATION_DEFAULTS } from "@mindclash/shared";
+import { databaseUrl } from "../database/database-url.js";
+import type { JsonLogger } from "../common/logger.js";
+import { integer, parseOrigins } from "./environment.js";
+import { readRedisConfig } from "../redis/redis.config.js";
+import { readRealtimeConfig } from "../realtime/realtime.config.js";
+
+export const CONFIG = Symbol("RuntimeConfig");
+export const LOGGER = Symbol("JsonLogger");
+export const LOG_LEVELS = ["DEBUG", "INFO", "WARN", "ERROR"] as const;
+export type LogLevel = (typeof LOG_LEVELS)[number];
+
+function readOrigins(env: NodeJS.ProcessEnv, environment: string) {
+  const raw =
+    env.CORS_ORIGINS ??
+    env.WEB_ORIGIN ??
+    (environment === "production" ? "" : "http://localhost:5173");
+  return parseOrigins(
+    raw,
+    environment === "production",
+    "CORS_ORIGINS/WEB_ORIGIN",
+  );
+}
+export function readConfig(env: NodeJS.ProcessEnv) {
+  const environment = env.NODE_ENV ?? "development";
+  if (
+    environment !== "development" &&
+    environment !== "test" &&
+    environment !== "production"
+  ) {
+    throw new Error("NODE_ENV must be development, test or production");
+  }
+  const database = databaseUrl(env.DATABASE_URL)?.toString();
+  if (!database && environment === "production")
+    throw new Error("DATABASE_URL is required in production");
+  const logLevel = env.LOG_LEVEL ?? "INFO";
+  if (
+    logLevel !== "DEBUG" &&
+    logLevel !== "INFO" &&
+    logLevel !== "WARN" &&
+    logLevel !== "ERROR"
+  ) {
+    throw new Error("LOG_LEVEL must be DEBUG, INFO, WARN or ERROR");
+  }
+  if (env.API_VERSION !== undefined && env.API_VERSION !== API_VERSION)
+    throw new Error("API_VERSION is not supported");
+  const maxLimit = integer(
+    env,
+    "API_MAX_PAGE_SIZE",
+    PAGINATION_DEFAULTS.maxLimit,
+    1,
+    100,
+  );
+  const pageSize = integer(
+    env,
+    "API_PAGE_SIZE",
+    Math.min(PAGINATION_DEFAULTS.limit, maxLimit),
+    1,
+    maxLimit,
+  );
+  const origins = readOrigins(env, environment);
+  const redis = readRedisConfig(env, environment);
+  return {
+    environment,
+    database,
+    origins,
+    redis,
+    realtime: readRealtimeConfig(env, environment, origins, Boolean(redis.url)),
+    logLevel,
+    port: integer(env, "PORT", 3000, 1, 65535),
+    apiVersion: API_VERSION,
+    bodyLimit: integer(env, "REQUEST_BODY_LIMIT_BYTES", 32768, 256, 1048576),
+    requestTimeoutMs: integer(env, "REQUEST_TIMEOUT_MS", 8000, 1000, 60000),
+    rateWindowMs: integer(env, "RATE_LIMIT_WINDOW_MS", 60000, 1000, 3600000),
+    rateMax: integer(env, "RATE_LIMIT_MAX", 120, 1, 10000),
+    pagination: {
+      defaultLimit: pageSize,
+      maxLimit,
+      maxPage: integer(
+        env,
+        "API_MAX_PAGE",
+        PAGINATION_DEFAULTS.maxPage,
+        1,
+        10000,
+      ),
+    },
+    swagger: environment === "development",
+  } as const;
+}
+export type RuntimeConfig = ReturnType<typeof readConfig>;
+
+@Global()
+@Module({})
+export class RuntimeConfigModule {
+  static with(config: RuntimeConfig, logger: JsonLogger): DynamicModule {
+    return {
+      module: RuntimeConfigModule,
+      providers: [
+        { provide: CONFIG, useValue: config },
+        { provide: LOGGER, useValue: logger },
+      ],
+      exports: [CONFIG, LOGGER],
+    };
+  }
+}

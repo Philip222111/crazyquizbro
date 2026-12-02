@@ -1,0 +1,72 @@
+export const API_VERSION = "1";
+export const API_V1 = "/api/v" + API_VERSION;
+export const CATEGORY_PATH = API_V1 + "/categories";
+export const API_ERROR_MESSAGES = {
+  BAD_REQUEST: "Die Anfrage ist ungültig.",
+  VALIDATION_FAILED: "Die Eingabedaten sind ungültig.",
+  UNAUTHENTICATED: "Eine Anmeldung ist erforderlich.",
+  FORBIDDEN: "Keine Berechtigung für diese Aktion.",
+  RESOURCE_NOT_FOUND: "Die angeforderte Ressource wurde nicht gefunden.",
+  CONFLICT: "Die Anfrage steht im Konflikt mit bestehenden Daten.",
+  DUPLICATE_RESOURCE: "Der Datensatz existiert bereits.",
+  PAYLOAD_TOO_LARGE: "Die Anfrage ist zu gross.",
+  UNSUPPORTED_MEDIA: "Das Inhaltsformat wird nicht unterstützt.",
+  RATE_LIMITED: "Zu viele Anfragen. Bitte warte einen Moment.",
+  SERVICE_UNAVAILABLE: "Der Dienst ist vorübergehend nicht verfügbar.",
+  REQUEST_TIMEOUT: "Die Anfrage hat zu lange gedauert.",
+  INTERNAL_ERROR: "Ein interner Fehler ist aufgetreten.",
+} as const;
+
+export type ApiErrorCode = keyof typeof API_ERROR_MESSAGES;
+export interface ApiMeta {
+  requestId: string;
+  timestamp: string;
+}
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+export interface ApiSuccess<T, M extends ApiMeta = ApiMeta> {
+  success: true;
+  data: T;
+  meta: M;
+}
+export interface ApiFailure {
+  success: false;
+  error: { code: ApiErrorCode; message: string };
+  meta: ApiMeta;
+}
+export type ApiPage<T> = ApiSuccess<T[], ApiMeta & Pagination>;
+export interface PublicCategory {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  iconRef: string;
+  themeColor: string;
+  parentId: string | null;
+  sortOrder: number;
+}
+export interface CategoryNode extends PublicCategory {
+  children: CategoryNode[];
+}
+export interface CategoryQuery {
+  page?: number;
+  limit?: number;
+  level?: "root" | "child";
+  parentId?: string;
+  search?: string;
+  slug?: string;
+  sort?: "order" | "name" | "slug";
+  direction?: "asc" | "desc";
+}
+export const PAGINATION_DEFAULTS = {
+  page: 1,
+  limit: 20,
+  maxLimit: 100,
+  maxPage: 10_000,
+} as const;
+export const CATEGORY_TREE_MAX_DEPTH = 8;
+export const CATEGORY_TREE_MAX_NODES = 2000;

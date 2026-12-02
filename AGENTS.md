@@ -1,0 +1,13 @@
+# MINDCLASH – verbindliche Entwicklungsregeln
+
+1. Ausschliesslich das ausdrücklich zugewiesene Arbeitspaket bearbeiten. Niemals selbstständig das nächste beginnen.
+2. Zuerst Repository, Architektur, Git-Status und vorhandene Werkzeuge analysieren. Das vorherige Paket vollständig anhand seiner Abnahmekriterien prüfen; bei Task 01 stattdessen den Ausgangszustand.
+3. Bestehende Tests vor Änderungen ausführen. Blockierende Altfehler zuerst beheben. Funktionierende Features bewahren; Entfernung nur nach begründeter Genehmigung.
+4. Modular und wartbar arbeiten, TypeScript strikt typisieren, Komponenten und Verträge wiederverwenden. Keine unnötigen Abhängigkeiten oder grundlegenden Architekturänderungen ohne Genehmigung.
+5. Keine funktionslosen Buttons, vorgetäuschten Backend-Funktionen oder versteckten Platzhalter. Testdaten ausdrücklich kennzeichnen.
+6. Spielentscheidende Aktionen serverseitig validieren. Zeitlimits, Punkte und Matchzustände kontrolliert der Server. Richtige Antworten niemals vor Abschluss einer Frage offenlegen. Keine Pay-to-Win-Mechaniken.
+7. Responsive, professionell-futuristische UI. Sicherheit, Performance, Fehlerfälle und Seiteneffekte prüfen.
+8. Neue Funktionen automatisiert testen und bestehende Funktionen auf Regressionen prüfen. Relevante Builds, Typprüfung, Lint, Unit-, Integrations- und E2E-Tests durchführen. Fehler beheben und betroffene Prüfungen wiederholen.
+9. Änderungen, Architekturentscheidungen, tatsächliche Testergebnisse und offene Probleme in den Projektdokumenten pflegen. Nicht durchgeführte Prüfungen mit Grund nennen. Keine erfundenen Ergebnisse.
+10. Abschlussbericht: Nummer, Name, Vorgängerprüfung, Funktionen, neue und geänderte Dateien, Tests mit Ergebnissen, Fehlerbehebungen, offene Probleme, Sicherheit, Auswirkungen, lokale Start- und Prüfanleitung. ABGESCHLOSSEN nur nach erfüllten Abnahmekriterien und erfolgreichen relevanten Tests; sonst BLOCKIERT mit konkretem Entscheidungsbedarf.
+11. Erst nach erfolgreicher Prüfung der aktuellen und vorherigen Task nach der nächsten fragen. Die vorgegebene Abschlussformulierung verwenden. Bei Task 01 gilt der ursprüngliche Projektzustand anstelle der Vorgänger-Task.

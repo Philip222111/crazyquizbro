@@ -1,0 +1,11 @@
+# Sicherheitskonzept
+
+Der API-Prozess bindet nur an Loopback. CORS erlaubt nur exakt konfigurierte Origins (in Produktion HTTPS), ohne Credentials. CORS ist keine Authentifizierung. Öffentlich sind nur Systemdaten und die explizite Projektion aktiver Kategorien. Unbekannte Routen werden zentral als 404 beantwortet. Es gibt keinen Login, keine Fragenliste und keine öffentlichen Schreib-Endpunkte.
+
+Helmet setzt Sicherheitsheader. Rate Limiting verwendet die Socket-IP; `trust proxy` bleibt deaktiviert und Forwarded-Header werden nicht berücksichtigt. Die Grenzen gelten pro Prozess. Der JSON-Parser lehnt übergrosse oder komprimierte Eingaben ab; globale strikte DTOs weisen unbekannte Eigenschaften zurück. Abfragen verwenden Prisma-Filter, parametergebundene Queries und erlaubte Sortierfelder. Produktionsfehler und Logs enthalten keine ungefilterten Exceptions, Request-Bodies, Header oder beliebige URL-Pfade. Swagger ist nur in Entwicklung registriert.
+
+Lokale Zugangsdaten gehören nicht ins Repository. Die Beispielkonfiguration enthält keine Passwörter. Compose verlangt ein lokales Passwort und veröffentlicht PostgreSQL nur an Loopback. `DATABASE_URL` wird validiert; Health und Startup-Warnungen geben keine Verbindungsdetails heraus. VITE_-Werte sind im Browser sichtbar und dürfen nie Geheimnisse enthalten. Die DB-Werkzeuge beschränken lokale Änderungen auf die benannten Loopback-Datenbanken, Seed und Tests sind im Produktionsmodus gesperrt. Lockfile für reproduzierbare Installationen verwenden.
+
+Fragen-Snapshots, korrekte Optionen, Lösungen und Antworten dürfen nicht direkt serialisiert werden. Die öffentliche Projektion erlaubt nur Spieltext und Optionslabels. Das Datenmodell erzwingt referentielle Integrität auch für dieselbe Matchzuordnung sowie den Schutz historischer Verweise. Für spätere Kontolöschung siehe [Anonymisierung](./docs/DATA_MODEL.md#löschregeln-und-zukünftige-anonymisierung).
+
+Vor öffentlichem Betrieb sind unter anderem TLS zur API und Datenbank, getrennte Rollen für App und Migrationen, Backups, Zugriffskontrollen, Missbrauchsschutz und Betriebsüberwachung einzurichten. Die lokale Compose-Rolle ist nicht für Produktion vorgesehen. Passwort-Hash-Erzeugung, Authentifizierung und Zugriff auf redaktionelle Dienste sind nicht Teil dieses Pakets.
