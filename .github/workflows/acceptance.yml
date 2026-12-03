@@ -21,7 +21,13 @@ jobs:
       - run: corepack pnpm lint
       - run: corepack pnpm audit:deps
       - run: corepack pnpm test:coverage
-      - run: corepack pnpm exec playwright-core install --with-deps chromium
+      - name: Select Chromium browser
+        run: |
+          if command -v google-chrome >/dev/null && google-chrome --version; then
+            echo "BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            corepack pnpm exec playwright-core install --with-deps chromium
+          fi
       - run: node --env-file=.env --test --test-concurrency=1 tests/design-system.browser.mjs tests/navigation.browser.mjs tests/realtime-browser.integration.mjs tests/realtime-load.integration.mjs
       - run: corepack pnpm test:e2e
       - uses: actions/upload-artifact@v4
