@@ -1,0 +1,13 @@
+# Vollständige Abnahme
+
+- [ ] Regulären Prisma Client generieren. Danach die Standardbefehle für Build und Typecheck ausführen.
+- [ ] `pnpm test:db` mit echter isolierter PostgreSQL-Instanz, allen Migrationen, Seed und Integritätstests ausführen.
+- [ ] Kategorie-API, Swagger und die Startseite im Browser mit laufender Datenbank erneut prüfen.
+- [ ] Redis-Integration, PostgreSQL-/Redis-Readiness, Gateway und Produktionssperren gemeinsam abnehmen.
+- [ ] Echtzeit-Browsertest, Mehrinstanzkommunikation, Wiederverbindung und Lastprüfung mit 50 Testclients im vollständigen Stack wiederholen.
+- [ ] Task 05 nach Vorliegen des Auftrags anhand ihrer Abnahmekriterien prüfen.
+- [x] Task 06 unabhängig vom Backend bauen, typprüfen und im Browser testen.
+- [x] Task-06-Showcase mit Entwicklungshinweis und produktionsseitigem Ausschluss prüfen.
+- [x] Vier angefragte Screenshot-Grössen und Beispielkontrast prüfen.
+- [ ] Vollständige WCAG-2.2-AA-Abnahme am späteren Gesamtprodukt durchführen.
+- [ ] Produktionsbetrieb, Telemetrie, Last und Mehrgerätebetrieb in den vorgesehenen Arbeitspaketen abnehmen.

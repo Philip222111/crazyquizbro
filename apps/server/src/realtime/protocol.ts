@@ -48,29 +48,13 @@ function request<K extends ClientEvent>(name: K) {
     .transform((envelope) => ({ name, ...envelope }));
 }
 
-const packets = z.union([
-  request("connection:status"),
-  request("system:ping"),
-  request("room:join"),
-  request("room:leave"),
-  request("room:state"),
-  request("room:message"),
-]);
-export type Packet = z.output<typeof packets>;
+export type Packet = {
+  [K in ClientEvent]: z.output<ReturnType<typeof request<K>>>;
+}[ClientEvent];
 
 export function validPacket(name: string, value: unknown): Packet {
   if (!Object.hasOwn(schemas, name)) throw new ApiException("BAD_REQUEST", 400);
-  const input = z
-    .strictObject({
-      protocolVersion: z.literal(REALTIME_VERSION),
-      requestId: uuid,
-      data: z.unknown(),
-    })
-    .safeParse(value);
-  if (!input.success || !Object.hasOwn(input.data, "data"))
-    throw new ApiException("VALIDATION_FAILED", 400);
-  // Use the schema of the exact event selected; wire names cannot be supplied inside the payload.
-  const packet = request(name as ClientEvent).safeParse(input.data);
+  const packet = request(name as ClientEvent).safeParse(value);
   if (!packet.success) throw new ApiException("VALIDATION_FAILED", 400);
   return packet.data as Packet;
 }

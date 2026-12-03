@@ -9,4 +9,14 @@ Das Repository selbst ist die Monorepo-Wurzel. pnpm verknüpft drei private ESM-
 
 **Datenbank:** Das Nest-Datenbankmodul verwaltet einen Prisma-Client pro Prozess. Die Services kapseln die Transaktionen für Identität, Profil und redaktionelle Fragenbearbeitung. PostgreSQL erzwingt referentielle Integrität, Ranked-Zulassung und unveränderliche Match-Snapshots auch ausserhalb des Dienstpfads. Prisma-Migrationen werden separat ausgeführt; kein automatischer Schemawechsel beim Anwendungsstart. Die Readiness prüft den Datenbankzugriff; HTTP 503 mit Laufzeit bedeutet, dass der API-Prozess läuft, der Datenbankzugriff aber nicht bereit ist.
 
-Das [Datenmodell](./docs/DATA_MODEL.md) beschreibt dauerhafte Daten. Temporäre Live-Match-Zustände, Redis und Socket.IO folgen separat und sind nicht installiert.
+Das [Datenmodell](./docs/DATA_MODEL.md) beschreibt dauerhafte Daten. Task 04 ergänzt Redis und ein Entwicklungs-Gateway mit Socket.IO. Temporäre technische Sitzungen und Räume liegen in Redis. Dauerhafte Fachdaten bleiben in PostgreSQL.
+
+## Designsystem
+
+Das Frontend nutzt CSS Custom Properties und Tailwind-v4-Breakpoints aus `design-system/tokens.css`. Wiederverwendbare Komponenten besitzen ein eigenes Stylesheet und liegen unter `components`. Gaming-Darstellungen erhalten ihre Werte über Props. Wissenswelten werden über Kategorie-Slugs visuell zugeordnet.
+
+Der Vite-Entwicklungsbuild lädt `/dev/design-system` als eigenen Chunk. Nur dieser Chunk importiert die Entwicklungs-Fixtures. Die technische Startseite verwendet Marke und Farbrollen weiterhin zusammen mit ihrem echten API-Client. [Designsystem](./docs/DESIGN_SYSTEM.md) · [Cloud-Prüfstatus](./docs/BLOCKED_CHECKS.md)
+
+## Web-Navigation
+
+Der Browserrouter verbindet einen zentralen Routenkatalog mit dem persistenten [Application Shell](docs/APP_SHELL.md). Fachseiten werden verzögert geladen. Der vorhandene HTTP-Client bleibt im Systembereich erreichbar. Der Socket-Client wird im Entwicklungsmodus über das gesonderte Labor geladen. [Routing](docs/ROUTING.md) · [Seitenstruktur](docs/PAGE_STRUCTURE.md)

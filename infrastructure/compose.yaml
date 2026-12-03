@@ -19,8 +19,12 @@ services:
       retries: 15
   redis:
     image: redis:7.4-alpine
-    user: redis
-    command: ["/bin/sh", "/usr/local/bin/mindclash-redis-start"]
+    entrypoint:
+      [
+        "/bin/sh",
+        "-c",
+        "exec /bin/setpriv --reuid redis --regid redis --clear-groups /bin/sh < /usr/local/bin/mindclash-redis-start",
+      ]
     environment:
       MINDCLASH_REDIS_PASSWORD: ${MINDCLASH_REDIS_PASSWORD:-}
     ports:

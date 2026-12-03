@@ -7,6 +7,11 @@ Der vorgesehene Umfang beträgt 60 Arbeitspakete. Der verbindliche Gesamtplan wu
 | 01/60  | Projektinitialisierung: Workspaces, technische Startseite, NestJS-System-API, Shared-Verträge, Prüfungen und Dokumentation |
 | 02/60  | Datenbank und Datenmodelle: PostgreSQL, Prisma, Migrationen, Entwicklungsdaten und Datenbank-Readiness.                    |
 | 03/60  | Backend-Grundarchitektur und REST API: Systemprobes, Kategorien, interner Fragenzugriff, API-Client und OpenAPI.           |
-| 04–60  | Vollständige Arbeitspakete nicht übermittelt.                                                                              |
+| 04/60  | Redis und WebSocket-Grundlage                                                                                              |
+| 05/60  | Spezifikation im Checkout ausstehend                                                                                       |
+| 06/60  | Globales Designsystem und visuelle Identität                                                                               |
+| 07/60 | Hauptnavigation und vollständige Seitenstruktur implementiert |
+| 08/60 | Dashboard, noch nicht begonnen |
+| 09–60  | Vollständige Arbeitspakete nicht übermittelt.                                                                              |
 
 Für die weitere Planung wird die vollständige Originalroadmap benötigt. Es wurden keine Ersatzpakete definiert.

@@ -1,5 +1,21 @@
 # Änderungen
 
+## Task 06 – Globales Designsystem und visuelle Identität, 2026-12-03
+
+- Eigenes MINDCLASH-SVG, horizontale und monochrome Varianten, kompaktes Symbol und Favicon eingeführt.
+- Zentrale Design-Tokens, 24 Wissenswelten, neun Rangembleme und wiederverwendbare UI-, Gaming- und Layout-Komponenten ergänzt.
+- Interaktiven Entwicklungs-Showcase mit gekennzeichneten Fixtures und automatisierten Chromium-Prüfungen umgesetzt.
+
+## Cloud-Strategie und Task 04, 2026-12-03
+
+- Vorübergehende Cloud-Strategie in AGENTS.md und offene Abnahmekriterien in der Prüfdokumentation erfasst.
+- Echtzeit-Validierung und Integrations-Fixtures überarbeitet, Redis-Compose-Start mit restriktiven Leserechten repariert und transitive ws-Abhängigkeit aktualisiert.
+- Echte Redis-, Echtzeitbrowser- und Lasttests ausgeführt. Wiederholbare Skripte und offene Prisma-Prüfungen aufgenommen.
+
+## Task 04 – Vorgängerprüfung, 2026-12-03
+
+- Cloud-Prüfung von Task 01 bis 03, PostgreSQL-SQL-Migrationen, Redis-Dienst und Vite-Produktionsbuild dokumentiert. Die vollständige Vorgängerabnahme wartet auf den offiziell benötigten Prisma-Engine-Download.
+
 ## Task 03 – Backend-Grundarchitektur und REST API, 2026-12-02
 
 - Health, Version, Kategorien und internen Fragenzugriff als Nest-Module getrennt. Neue Fachrouten unter `/api/v1`, alte Systemantworten unverändert.
@@ -25,3 +41,7 @@
 - NestJS-System-API, Konfigurationsprüfung, lokale CORS-Allowlist und Logging eingerichtet.
 - Build-, Entwicklungs-, Formatierungs-, Lint- und Testabläufe angelegt; Projektregeln, Architektur, Prüfbericht und offene Spezifikationen dokumentiert.
 - Keine bestehende Projektdatei ersetzt, kein früheres Produktverhalten verändert.
+
+## Task 07 – Navigation
+
+Application Shell, Desktop-Sidebar, mobile Navigation, Gastmenü und 34 benannte Routen ergänzt. Systemdiagnose nach `/system` verlegt und die Browserregression angepasst. Produktionsrouter, Zurück/Vorwärts und lokale Anzeigeeinstellungen sind durch einen Chromium-Test abgedeckt.

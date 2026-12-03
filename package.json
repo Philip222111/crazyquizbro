@@ -4,22 +4,31 @@
   "type": "module",
   "packageManager": "pnpm@10.28.2",
   "engines": {
-    "node": "\u003e=22.14.0"
+    "node": ">=22.14.0"
   },
   "scripts": {
-    "dev": "corepack pnpm build:base \u0026\u0026 corepack pnpm --parallel -r run \"/^dev:(watch|compile)$/\"",
-    "build:base": "corepack pnpm db:generate \u0026\u0026 corepack pnpm --filter @mindclash/shared build \u0026\u0026 corepack pnpm --filter @mindclash/server build",
-    "build": "corepack pnpm db:generate \u0026\u0026 corepack pnpm -r --if-present run build",
-    "typecheck": "corepack pnpm db:generate \u0026\u0026 corepack pnpm --filter @mindclash/shared build \u0026\u0026 corepack pnpm -r --if-present run check",
+    "dev": "corepack pnpm build:base && corepack pnpm --parallel -r run \"/^dev:(watch|compile)$/\"",
+    "build:base": "corepack pnpm db:generate && corepack pnpm --filter @mindclash/shared build && corepack pnpm --filter @mindclash/server build",
+    "build": "corepack pnpm db:generate && corepack pnpm -r --if-present run build",
+    "typecheck": "corepack pnpm db:generate && corepack pnpm --filter @mindclash/shared build && corepack pnpm -r --if-present run check",
     "lint": "eslint .",
-    "test": "corepack pnpm build \u0026\u0026 node --test tests/*.test.mjs",
+    "test": "corepack pnpm build && node --test tests/*.test.mjs",
     "format": "prettier --write .",
     "db:generate": "node scripts/database.mjs generate",
     "db:migrate": "node --experimental-strip-types scripts/database.mjs migrate",
     "db:studio": "node --experimental-strip-types scripts/database.mjs studio",
     "db:status": "node --experimental-strip-types scripts/database.mjs status",
-    "db:seed": "corepack pnpm build:base \u0026\u0026 node --env-file-if-exists=.env apps/server/dist/database/seed.js seed-development",
-    "test:db": "corepack pnpm build \u0026\u0026 node --env-file-if-exists=.env --test tests/database.integration.mjs"
+    "db:seed": "corepack pnpm build:base && node --env-file-if-exists=.env apps/server/dist/database/seed.js seed-development",
+    "test:db": "corepack pnpm build && node --env-file-if-exists=.env --test tests/database.integration.mjs",
+    "infra:up": "docker compose -f infrastructure/compose.yaml up -d --wait",
+    "infra:down": "docker compose -f infrastructure/compose.yaml down",
+    "infra:status": "docker compose -f infrastructure/compose.yaml ps",
+    "test:redis": "corepack pnpm build:base && node --env-file-if-exists=.env --test tests/redis.integration.mjs",
+    "test:realtime": "corepack pnpm build:base && node --env-file-if-exists=.env --test tests/realtime.integration.mjs",
+    "test:realtime:browser": "corepack pnpm build:base && node --env-file-if-exists=.env --test tests/realtime-browser.integration.mjs",
+    "test:design": "corepack pnpm --filter @mindclash/shared build && corepack pnpm --filter @mindclash/web build && node --test tests/design-system.browser.mjs",
+    "test:realtime:load": "corepack pnpm build:base && node --env-file-if-exists=.env --test tests/realtime-load.integration.mjs",
+    "test:navigation": "corepack pnpm --filter @mindclash/shared build && corepack pnpm --filter @mindclash/web build && node --test tests/navigation.browser.mjs"
   },
   "devDependencies": {
     "typescript": "~5.9.3",
