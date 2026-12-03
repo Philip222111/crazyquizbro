@@ -238,13 +238,31 @@ function Controls() {
             >
               <Zap size={15} /> Gaming-Aktion
             </Button>
-            <Button variant="outline" onClick={() => setOverlay("drawer")}>
+            <Button
+              variant="outline"
+              onClick={(event) => {
+                event.currentTarget.focus();
+                setOverlay("drawer");
+              }}
+            >
               Drawer öffnen
             </Button>
-            <Button variant="ghost" onClick={() => setOverlay("dialog")}>
+            <Button
+              variant="ghost"
+              onClick={(event) => {
+                event.currentTarget.focus();
+                setOverlay("dialog");
+              }}
+            >
               Dialog öffnen
             </Button>
-            <Button variant="danger" onClick={() => setOverlay("confirm")}>
+            <Button
+              variant="danger"
+              onClick={(event) => {
+                event.currentTarget.focus();
+                setOverlay("confirm");
+              }}
+            >
               Zurücksetzen
             </Button>
             <Button disabled>Deaktiviert</Button>

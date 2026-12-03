@@ -83,9 +83,7 @@ function Network() {
         (v) => {
           if (!signal.aborted)
             setStatus(
-              v.status === "ok"
-                ? "Backend bereit"
-                : "Backend eingeschränkt",
+              v.status === "ok" ? "Backend bereit" : "Backend eingeschränkt",
             );
         },
         () => {
@@ -221,12 +219,14 @@ export default function Shell() {
               <UserRound size={15} /> Gast
             </summary>
             <div>
-              {([
-                ["/profile", "Profil"],
-                ["/inventory", "Inventar"],
-                ["/settings", "Einstellungen"],
-                ["/login", "Anmelden"],
-              ] as const).map(([url, name]) => (
+              {(
+                [
+                  ["/profile", "Profil"],
+                  ["/inventory", "Inventar"],
+                  ["/settings", "Einstellungen"],
+                  ["/login", "Anmelden"],
+                ] as const
+              ).map(([url, name]) => (
                 <Link key={url} to={url}>
                   {name}
                 </Link>
@@ -252,7 +252,13 @@ export default function Shell() {
             {name}
           </NavLink>
         ))}
-        <button aria-expanded={more} onClick={() => setMore(true)}>
+        <button
+          aria-expanded={more}
+          onClick={(event) => {
+            event.currentTarget.focus();
+            setMore(true);
+          }}
+        >
           <Menu size={18} />
           Mehr
         </button>

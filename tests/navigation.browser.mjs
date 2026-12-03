@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
-import { chromium } from "playwright-core";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { launchBrowser } from "./browser-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 const require = createRequire(
   new URL("../apps/web/package.json", import.meta.url),
 );
 test("deep links, history, guest navigation and persistent display settings", async (t) => {
-  const { preview } = await import(require.resolve("vite"));
+  const { preview } = await import(pathToFileURL(require.resolve("vite")).href);
   const root = fileURLToPath(new URL("../apps/web/", import.meta.url)),
     port = await freePort();
   const server = await preview({
@@ -17,10 +17,7 @@ test("deep links, history, guest navigation and persistent display settings", as
     preview: { port, host: "127.0.0.1", strictPort: true },
   });
   t.after(() => new Promise((r) => server.httpServer.close(r)));
-  const browser = await chromium.launch({
-    executablePath: process.env.BROWSER_EXECUTABLE,
-    channel: process.env.BROWSER_EXECUTABLE ? undefined : "chrome",
-  });
+  const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
   page.setDefaultTimeout(5000);

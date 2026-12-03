@@ -124,6 +124,8 @@ test(
         foreign,
         ackMs: {
           min: sorted[0],
+          mean: sorted.reduce((sum, n) => sum + n, 0) / sorted.length,
+          p99: sorted[Math.ceil(sorted.length * 0.99) - 1],
           p50: sorted[Math.ceil(sorted.length * 0.5) - 1],
           p95: sorted[Math.ceil(sorted.length * 0.95) - 1],
           max: sorted.at(-1),

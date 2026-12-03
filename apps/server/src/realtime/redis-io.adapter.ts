@@ -52,11 +52,24 @@ export class RedisIoAdapter extends IoAdapter {
       if (this.redis.current !== "available") return;
       if (!attached) {
         server.adapter(
-          createAdapter(publisher, subscriber, {
-            key: this.redis.keys.topic("socket-v1"),
-            requestsTimeout: 2000,
-            publishOnSpecificResponseChannel: true,
-          }),
+          createAdapter(
+            {
+              on: publisher.on.bind(publisher),
+              off: publisher.off.bind(publisher),
+              send_command: publisher.call.bind(publisher),
+              // Socket.IO dispatches broadcasts without awaiting the Redis write.
+              publish: (channel: string, data: string | Buffer) =>
+                publisher.publish(channel, data).catch(() => {
+                  this.redis.errors++;
+                }),
+            },
+            subscriber,
+            {
+              key: this.redis.keys.topic("socket-v1"),
+              requestsTimeout: 2000,
+              publishOnSpecificResponseChannel: true,
+            },
+          ),
         );
         attached = true;
       }

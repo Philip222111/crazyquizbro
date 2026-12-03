@@ -118,6 +118,7 @@
   border-color: var(--secondary);
 }
 .ds-button--ghost {
+  background: transparent;
   color: var(--primary-light);
 }
 .ds-button:hover:not(:disabled) {
