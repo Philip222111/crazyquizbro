@@ -7,7 +7,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      MINDCLASH_TEST_PREBUILT: "1"
       BROWSER_CHANNEL: chromium
     steps:
       - uses: actions/checkout@v4

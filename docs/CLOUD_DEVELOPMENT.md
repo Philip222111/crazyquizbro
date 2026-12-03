@@ -1,5 +1,8 @@
 # Vorübergehende Entwicklung in Codex Cloud
 
+Die frühere Cloud-Beschränkung ist seit Task 07.1 aufgehoben. Diese Hinweise beschreiben die damalige eingeschränkte Umgebung. Für den vollständigen Stack gilt [Lokale Entwicklung](LOCAL_DEVELOPMENT.md).
+
+
 Die Arbeitsstrategie steht verbindlich in [AGENTS.md](../AGENTS.md#mindclash--vorübergehende-cloud-entwicklungsstrategie). Quellcode, Tests und Anleitungen liegen im Repository. Git-Änderungen anhand ihres Arbeitspakets prüfen und über den Projektworkflow übernehmen.
 
 ## Frontend ohne Backend

@@ -8,13 +8,14 @@ Voraussetzungen: Node.js 22.14 oder neuer mit Corepack, pnpm 10.28.2. Getestet m
 
 ```sh
 pnpm install --frozen-lockfile
-docker compose -f infrastructure/compose.yaml up -d --wait postgres
+pnpm env:init
+pnpm infra:up
 pnpm db:migrate
 pnpm db:seed
 pnpm dev
 ```
 
-Vor dem Datenbankstart [.env.example](./.env.example) nach `.env` kopieren und ein lokales Passwort sowie `DATABASE_URL` gemäss [Datenbankanleitung](./docs/DATABASE.md) setzen. Docker Desktop bzw. Docker Engine mit Compose muss laufen. Der Seed ist optional und nur für die Entwicklung.
+Docker Desktop bzw. Docker Engine mit Compose muss laufen. Beim ersten Start erstellt `env:init` die lokale Konfiguration. Der Seed ist nur für die Entwicklung. [Einrichtung, Testdienste und Herunterfahren](docs/LOCAL_DEVELOPMENT.md) · [Technische Abnahme](docs/ACCEPTANCE_07_1.md)
 
 [Startseite](http://localhost:5173) öffnen. `pnpm dev` startet Web, Backend und TypeScript-Watcher; mit Strg+C beenden. Ohne Datenbank antwortet die lokale API weiterhin, meldet aber fehlende Bereitschaft. Bei Änderung von PORT auch VITE_API_URL anpassen, dann neu starten. WEB_ORIGIN muss exakt der im Browser verwendeten Origin entsprechen.
 

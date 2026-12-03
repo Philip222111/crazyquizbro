@@ -1,5 +1,8 @@
 # Technische Architektur
 
+Die lokale Abnahme verwendet die bestehende NestJS-/React-/Prisma-Architektur. Testprozesse teilen bei Mehrinstanzprüfungen einen Redis-Namespace und erhalten isolierte Datenbankzugänge. CI verwendet dieselben Compose-Dateien und Tests. [Lokale Entwicklung](docs/LOCAL_DEVELOPMENT.md)
+
+
 Das Repository selbst ist die Monorepo-Wurzel. pnpm verknüpft drei private ESM-Workspaces. TypeScript-Strict ist zentral; der Browser verwendet Bundler-Auflösung, der Server NodeNext.
 
 - **apps/web:** React-Diagnoseseite mit typisiertem API-Client für Status, API-Version und aktive Hauptkategorien. Client-Budget, Abbruch und höchstens eine Wiederholung geeigneter GET-Anfragen; keine automatischen Schreibwiederholungen.

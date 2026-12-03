@@ -1,5 +1,12 @@
 # Bekannte Probleme und Grenzen
 
+## Aktueller Stand 07.1
+
+Der frühere Prisma-403, die gemeinsame Readiness und die lokale Browserintegration sind geklärt. Unter Windows eine laufende Backend-Instanz vor erneuter Prisma-Generierung beenden. HTTP-Limits pro Prozess, manuelle Screenreaderprüfung und das spätere Hosting bleiben gesondert zu betrachten. [Prüfmatrix](docs/ACCEPTANCE_07_1.md)
+
+## Historische Einträge
+
+
 - Keine bekannten abnahmeblockierenden Fehler in Task 01.
 - Die vollständige ursprüngliche Projektbeschreibung und die vollständigen Inhalte von Task 05 sowie Task 07–60 fehlen. Keine Spielregeln oder Arbeitspakete ergänzend erfunden.
 - ESLint 9 meldet bei Installation das Ende seines Supportzyklus. Lint funktioniert; ein Wechsel der Toolchain sollte separat auf Kompatibilität geprüft werden.

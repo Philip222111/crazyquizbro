@@ -1,5 +1,12 @@
 # Entwicklungsstand
 
+## Stand nach Task 07.1
+
+Task 01–04, 06 und 07 wurden auf dem lokalen Stack geprüft. Die Testarchitektur aus Task 05 wurde anhand des Auftrags 07.1 ergänzt und lokal validiert. [Ergebnisse und GitHub-Prüfungen](docs/ACCEPTANCE_07_1.md).
+
+## Frühere Abnahmestände
+
+
 **01/60 – Projektinitialisierung: VOLLSTÄNDIG ABGENOMMEN.** Ausgangszustand: leerer Git-Startcommit 03233e6 auf main, ohne Projektcode, Tests oder Abhängigkeiten. Keine Vorgänger-Task und keine bestehenden Features betroffen.
 
 Abgenommen: Installation mit Lockfile, zentraler Entwicklungsstart, reale System-API und Browserkommunikation, Fehler und Wiederholung, mobile Darstellung, Production-Build, TypeScript, Lint und automatisierte Tests. Task 01 wurde vor Änderungen für Task 02 vollständig erneut validiert.

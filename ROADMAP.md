@@ -1,5 +1,8 @@
 # Entwicklungsroadmap
 
+Das ergänzende Arbeitspaket 07.1 prüft die technischen Grundlagen von Task 01–07. [Abnahmestand](docs/ACCEPTANCE_07_1.md)
+
+
 Der vorgesehene Umfang beträgt 60 Arbeitspakete. Der verbindliche Gesamtplan wurde nicht mitgeliefert.
 
 | Nummer | Verbindlicher Inhalt                                                                                                       |
@@ -8,7 +11,7 @@ Der vorgesehene Umfang beträgt 60 Arbeitspakete. Der verbindliche Gesamtplan wu
 | 02/60  | Datenbank und Datenmodelle: PostgreSQL, Prisma, Migrationen, Entwicklungsdaten und Datenbank-Readiness.                    |
 | 03/60  | Backend-Grundarchitektur und REST API: Systemprobes, Kategorien, interner Fragenzugriff, API-Client und OpenAPI.           |
 | 04/60  | Redis und WebSocket-Grundlage                                                                                              |
-| 05/60  | Spezifikation im Checkout ausstehend                                                                                       |
+| 05/60  | Zentrale Testarchitektur und CI gemäss Task 07.1 Abschnitt 14                                                                                       |
 | 06/60  | Globales Designsystem und visuelle Identität                                                                               |
 | 07/60 | Hauptnavigation und vollständige Seitenstruktur implementiert |
 | 08/60 | Dashboard, noch nicht begonnen |

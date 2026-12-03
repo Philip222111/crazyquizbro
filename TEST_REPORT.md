@@ -1,5 +1,10 @@
 # Prüfberichte
 
+## Task 07.1 am 3. Dezember 2026
+
+Die lokale Abschlussmatrix umfasst 43 erfolgreiche Fall- und Browserkombinationen. Der [Prüfbericht](docs/ACCEPTANCE_07_1.md) enthält Betriebssystem, Versionen, Abnahmestatus, Seed-Zahlen, Lastmessung, Coverage und Fehlerbehebungen. Die folgenden Einträge dokumentieren frühere Projektstände.
+
+
 ## Task 06/60 – Globales Designsystem und visuelle Identität
 
 **IMPLEMENTIERT – ABNAHME OFFEN.** Cloud Linux x86-64, Node 24.22.3, pnpm 10.28.2 und System-Chromium.

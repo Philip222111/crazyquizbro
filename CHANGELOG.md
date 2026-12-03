@@ -1,5 +1,10 @@
 # Änderungen
 
+## Task 07.1 · 2026-12-03
+
+Lokaler Stack, getrennte Testdienste, sichere Ersteinrichtung, plattformübergreifende Browser-Fixtures, Komponententest, axe, Coverage, CI und Lastmetriken. Redis-Publish-Fehler, Dialogfokus, Ghost-Button-Kontrast und mobile Tooltip-Anordnung korrigiert. [Abnahme](docs/ACCEPTANCE_07_1.md)
+
+
 ## Task 06 – Globales Designsystem und visuelle Identität, 2026-12-03
 
 - Eigenes MINDCLASH-SVG, horizontale und monochrome Varianten, kompaktes Symbol und Favicon eingeführt.
