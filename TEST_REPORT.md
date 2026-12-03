@@ -1,5 +1,44 @@
 # Prüfberichte
 
+## Task 06/60 – Globales Designsystem und visuelle Identität
+
+**IMPLEMENTIERT – ABNAHME OFFEN.** Cloud Linux x86-64, Node 24.22.3, pnpm 10.28.2 und System-Chromium.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Vorgänger | Vorhandene Node-Test- und Playwright-Suites, ESLint, TypeScript, Lockfile und Vite geprüft. Task-05-Spezifikation und CI-Workflow fehlen. Alle 17 ausführbaren System-, HTTP-, Redis- und Echtzeittests ohne PostgreSQL-Anbindung bestanden. |
+| Frontendtoolchain | Lockfile-Installation, Shared-Build, striktes TypeScript und Web-Produktionsbuild bestanden. ESLint erfolgreich. `pnpm audit --prod` meldete keine bekannten Schwachstellen. |
+| Designsystem | Zwei Prüfungen bestanden. Theme-Registry und neutraler Fallback, Varianten und Ladezustand, Eingaben, Auswahl, Tabs, Dialogfokus und Escape, Dropdown, Toast, Ergebnisdarstellung, Reduced Motion und Produktionsroute geprüft. Die Dev-Ansicht stellte keine API-Anfragen. |
+| Visuelle Prüfung | Vier Screenshots bei 390×844, 768×1024, 1440×900 und 1920×1080 erstellt und geprüft. Kein horizontaler Seitenüberlauf. CTA-Textkontrast erreichte mindestens 4,5:1. Ein Wortumbruch in den Farbfeldern wurde durch kompaktere Beschriftungen korrigiert. |
+| Produktion | Der Build enthielt kein Showcase-JavaScript. Der Browser zeigte auf der Showcase-URL im Produktionspreview die technische Standardseite. Gegenüber 230,08 kB JS / 7,41 kB CSS vor Task 06 lagen die Bundles bei 230,11 kB JS / 10,06 kB CSS. Gzip lag bei 72,56 kB JS und 3,37 kB CSS. |
+| Ausstehend | Vollständige WCAG- und plattformübergreifende Abnahme, native Prisma-Integration und Vorgängerprüfung mit PostgreSQL. [Prüfmatrix](./docs/BLOCKED_CHECKS.md). |
+
+Beim ersten Web-Build fehlte der Import für die Power-up-Karte. Nach Ergänzung liefen Build und Tests durch. Die Browser-Fixture nutzt bestehenden Vite- und Playwright-Code. Originalgrafiken sind SVG; der Showcase und seine Entwicklungsdaten werden nur im Vite-Entwicklungsmodus geladen.
+
+## Task 04/60 – Redis und WebSocket-Grundlage
+
+**Erster Prüfstand: BLOCKIERT.** Prüfung des unveränderten Anwendungsstands aus `a356d13` am 2026-12-03 in Codex Cloud unter Linux x86-64 mit Node 24.22.3 und pnpm 10.28.2. Die Vorgängerabnahme ist Voraussetzung für Änderungen am Echtzeitcode.
+
+| Bereich | Ergebnis |
+| --- | --- |
+| Task 01 | Lockfile-Installation, Shared-Build und Web-Produktionsbuild erfolgreich. Der zentrale Entwicklungsstart im Browsertest brach bei der Prisma-Codegenerierung ab. Der Browserlauf und die API-Systemtests bleiben offen. |
+| Task 02 | Die isolierte PostgreSQL-17-Instanz war gesund. Alle drei eingecheckten SQL-Migrationen liefen direkt mit `psql` in der Wegwerf-Datenbank durch und erzeugten 15 Fachtabellen. Die Prisma-Migrationshistorie, reproduzierbarer Seed und automatisierte Integritätstests bleiben offen. |
+| Task 03 | Modulaufbau, Systemprobes, Kategorie-API, interner Fragenzugriff und Schutz der Lösungen, Validierung, Fehlerbehandlung, Request-Tracking, Logging und OpenAPI wurden im vorhandenen Stand nachvollzogen. Die Laufzeitabnahme von REST, Prisma und Swagger bleibt offen. |
+| Reguläre Befehle | `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm test:db`, `pnpm db:migrate`, `pnpm db:status` und `pnpm db:seed` stoppten beim Prisma-Engine-Download. Der Cloud-Proxy beantwortete die Anfragen an `binaries.prisma.sh` mit HTTP 403. |
+| Lint und Audit | ESLint meldete zwei unbenutzte Deklarationen in `apps/server/src/realtime/protocol.ts` und `tests/realtime.integration.mjs`. `pnpm audit --prod` meldete einen hohen Befund für transitiv verwendetes `ws` unter 8.23.0, GHSA-37g9-w4hg-h9qr. |
+| Redis und Frontend | Der isolierte Redis-7.4-Dienst antwortete mit authentifiziertem `PONG`. Der nicht privilegierte Containerbenutzer konnte das eingebundene Startskript zunächst nicht lesen. Nach Anpassung des Leserechts in diesem Checkout wurde der Dienst gesund. Der Vite-Produktionsbuild enthielt selbst mit gesetztem `VITE_REALTIME_LAB=true` kein Testlabor. |
+| Echtzeit und Last | Redis-Backend-Integration, WebSocket-Gateway, Zwei-Instanz-Kommunikation, Wiederverbindungen, Browser-Testlabor und die Prüfung mit 50 Clients bleiben offen. Es liegen keine gemessenen Anwendungslatenzen oder Lastwerte vor. |
+
+Für die Fortsetzung muss die laufende Cloud-Umgebung den offiziellen Prisma-Download von `binaries.prisma.sh` erlauben. Danach die Vorgängerprüfung mit der isolierten Datenbank und dem Browsertest wiederholen. Der vorhandene Redis- und Socket.IO-Entwurf wird daran anschliessend gegen Task 04 geprüft. Lokale Startbefehle für den Vorläufer stehen in der [Datenbankanleitung](./docs/DATABASE.md#lokaler-start).
+
+### Fortgesetzte Cloud-Prüfung
+
+Nach Anpassung der Cloud-Strategie wurde mit Schema-Codegenerierung ohne native Engine weitergeprüft. Alle Workspaces liessen sich auf diesem Weg bauen und typprüfen. Die 10 Unit-, System- und HTTP-Tests bestanden. Die echte Redis-Integration, vier Echtzeit-Netzwerktests, ein Chromium-Lauf mit zwei unabhängigen Browser-Kontexten und ein 50-Client-Lasttest bestanden ohne PostgreSQL-Anbindung. Die native Datenbankabnahme bleibt offen.
+
+Der letzte Lauf nutzte zwei Backends auf einem Cloud-Linux-Executor mit AMD EPYC 9V74 und vier effektiven CPU-Kernen laut Cgroup-Quota. In fünf Räumen waren 50 Clients verbunden, keine Anmeldung scheiterte. Zehn Verbindungen wurden getrennt und fortgesetzt. 50 bestätigte Nachrichten erzeugten 500 Zustellungen und keine Fremdraumzustellung. Gemessene ACK-Zeiten lagen bei 2,5 ms Minimum, 7,2 ms Median, 10,9 ms p95 und 11,3 ms Maximum. Dauer rund 1,88 s. CPU-Zeit der Backends rund 129 und 157 ms, Abschluss-RSS rund 103 und 102 MiB. Das misst Loopback ohne Produktionsnetz.
+
+Behoben und erneut geprüft wurden zwei Lintbefunde, der Redis-Compose-Start bei strengem Skriptleserecht, eine unpassende Origin in der Produktions-Fixture und der Produktionsaudit-Befund für ws. Der Redis-Recovery-Test hatte beim ersten kombinierten Lauf ein Timeout, bestand danach allein und im kombinierten Lauf. Die vollständige Task-04-Abnahme bleibt ausstehend.
+
 ## Task 03/60 – Backend-Grundarchitektur und REST API
 
 ### Vorgängerprüfung vor Änderungen
@@ -72,3 +111,18 @@ Datum: 2026-12-02. Windows, Node.js 22.14.0, pnpm 10.28.2 via Corepack, TypeScri
 - Ein Offline-Installationsversuch unter anderem Sandbox-Konto brach vor einer Neuverknüpfung ab. Die Lockfile-Prüfung im ursprünglichen Installationskontext war erfolgreich.
 
 Manuelle Reproduktion: siehe [Start- und Prüfanleitung](./README.md). Nicht geprüft: Lastverhalten, andere Browser/Betriebssysteme und öffentlicher Produktivbetrieb.
+
+## Tagesabschluss Task 01–07
+
+| Prüfung | Ergebnis im Cloud-Checkout |
+| --- | --- |
+| Shared-, Server- und Web-Typecheck | Bestanden mit vorhandenen generierten Prisma-Typen |
+| Production-Webbuild | HTML 0,62 kB, CSS 25,25 kB, Einstieg 340,16 kB JS, Seitenchunk 5,83 kB JS. Gzip 0,38 / 6,62 / 110,48 / 2,42 kB |
+| ESLint und pnpm audit | Erfolgreich, keine bekannten Schwachstellen gemeldet |
+| Server-, API-, Redis- und Echtzeitregression | 17 bestanden. Reale Prozesse und Redis, zwei Browserkontexte, 50 Clients in fünf Räumen, zehn Wiederverbindungen, keine raumfremden Nachrichten |
+| Designsystem | Zwei Tests bestanden, einschliesslich Entwicklungs-Showcase und Produktionsausschluss |
+| Produktionsnavigation | Ein zusammenhängender Chromium-Test bestanden. 34 Deep Links, Browserhistorie, gespeicherte Sidebar, mobiles Mehr-Menü, Escape, 404 und gesperrte Entwicklungsrouten |
+| Browserregression ohne Datenbank | Systemstatus bei 360, 768 und 1440 px, Fehler, Timeout und Wiederholung bestanden, mit vorkompiliertem Backend |
+| Screenshots | Spielmodusübersicht bei 390 × 844, 768 × 1024, 1440 × 900 und 1920 × 1080; reproduzierbar mit NAV_SCREENSHOT_DIR und pnpm test:navigation |
+
+Die nativen Prisma-Standardläufe und der Browserlauf mit PostgreSQL bleiben offen. Die frühere Abnahme von Task 01–03 ist historisch dokumentiert. Die Cloud-Prüfungen oben beschreiben den aktuellen Checkout.

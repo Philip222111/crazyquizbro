@@ -5,7 +5,7 @@ import { randomBytes,randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { readConfig } from "../apps/server/dist/config.js";
 import { validPacket } from "../apps/server/dist/realtime/protocol.js";
-import { API,REALTIME_EVENTS as E,REALTIME_STATUS,REALTIME_VERSION } from "../packages/shared/dist/index.js";
+import { API,REALTIME_EVENTS as E,REALTIME_STATUS } from "../packages/shared/dist/index.js";
 import { fixtureUrl,namespace,proxy,startBackend,openClient,connectClient,action,request,notification,until } from "./realtime-fixture.mjs";
 
 test("configuration rejects production test mode and unsafe settings; event shapes are strict",()=>{
@@ -115,7 +115,7 @@ test("reserved lab routes are disabled in production; payload and cross-connecti
   assert.ok(badSpawns.some(r=>!r.ready.data));
   const production=await startBackend(t,undefined,undefined,{
     NODE_ENV:"production",WEBSOCKET_TEST_MODE:"false",REDIS_URL:"",
-    CORS_ORIGINS:"https://test.invalid",
+    CORS_ORIGINS:"https://test.invalid", WEBSOCKET_ALLOWED_ORIGINS:"https://test.invalid",
     DATABASE_URL:"postgresql://fixture@127.0.0.1:1/mindclash_test",
   });
   assert.equal((await fetch(production.base+REALTIME_STATUS)).status,404);
@@ -127,8 +127,8 @@ test("loss of the Redis path leaves liveness up, drops unsafe sockets and recove
   const link=await proxy(t,Number(url.port));
   url.port=String(link.port);
   const prefix=namespace();
-  const a=await startBackend(t,url.toString(),prefix);
-  const b=await startBackend(t,url.toString(),prefix);
+  const a=await startBackend(t,url.toString(),prefix,{LOG_LEVEL:"INFO"});
+  const b=await startBackend(t,url.toString(),prefix,{LOG_LEVEL:"INFO"});
   const one=await openClient(t,a.base);
   const two=await openClient(t,b.base);
   const roomId=(await action(one.socket,E.join,{})).data.roomId;
@@ -140,17 +140,16 @@ test("loss of the Redis path leaves liveness up, drops unsafe sockets and recove
   assert.equal((await fetch(a.base+API.ready)).status,503);
   await delay(350);
   link.resume();
-  await until(async()=> (await (await fetch(b.base+REALTIME_STATUS)).json()).data.gateway==="available");
+  await until(async()=> (await (await fetch(b.base+REALTIME_STATUS)).json()).data.gateway==="available").catch(async (error) => {
+    const response = await fetch(b.base + REALTIME_STATUS).catch(() => null);
+    const state = response ? JSON.stringify((await response.json()).data) : "backend unreachable";
+    throw new Error("Gateway failed to recover: " + state + "\n" + b.output(), { cause: error });
+  });
   if (process.env.TEST_DATABASE_URL) assert.equal((await fetch(b.base+API.ready)).status,200);
   // Transport failure prevented immediate Redis cleanup. Wait out the old owners' leases.
   await until(async()=>{
     const read=await (await fetch(a.base+REALTIME_STATUS)).json();
     return read.data.metrics.connections===0;
-  });
-  const restore=async (base,previous)=>until(async()=>{
-    const result=await openClient(t,base,{auth:{protocolVersion:1,proof:previous.ready.data.proof},expectError:true});
-    result.socket.disconnect();
-    return result.ready.data?.data?.code==="UNAUTHENTICATED" ? false : false;
   });
   // One deferred retry loop per original socket, with bounded time and no replay.
   const reconnect=async (client)=>{
@@ -162,7 +161,6 @@ test("loss of the Redis path leaves liveness up, drops unsafe sockets and recove
     assert.equal(session.ready.data.resumed,true);
     assert.equal((await room.value).data.roomId,roomId);
   };
-  void restore;
   await Promise.all([reconnect(one),reconnect(two)]);
   const broadcast=notification(two.socket,E.message);
   await action(one.socket,E.message,{roomId,text:"recovered"});

@@ -1,0 +1,123 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { mkdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+import { freePort } from "./system-fixture.mjs";
+const require = createRequire(
+  new URL("../apps/web/package.json", import.meta.url),
+);
+test("deep links, history, guest navigation and persistent display settings", async (t) => {
+  const { preview } = await import(require.resolve("vite"));
+  const root = fileURLToPath(new URL("../apps/web/", import.meta.url)),
+    port = await freePort();
+  const server = await preview({
+    root,
+    preview: { port, host: "127.0.0.1", strictPort: true },
+  });
+  t.after(() => new Promise((r) => server.httpServer.close(r)));
+  const browser = await chromium.launch({
+    executablePath: process.env.BROWSER_EXECUTABLE,
+    channel: process.env.BROWSER_EXECUTABLE ? undefined : "chrome",
+  });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  const base = "http://127.0.0.1:" + port;
+  for (const path of [
+    "/",
+    "/play",
+    "/universe",
+    "/leaderboards",
+    "/training",
+    "/statistics",
+    "/friends",
+    "/clans",
+    "/messages",
+    "/events",
+    "/profile",
+    "/achievements",
+    "/inventory",
+    "/settings",
+    "/shop",
+    "/laboratory",
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/offline",
+    "/error",
+    "/maintenance",
+    "/system",
+    "/profile/Ada",
+    ...[
+      "duel",
+      "casual",
+      "conquest",
+      "royale",
+      "team",
+      "speedrun",
+      "boss-raid",
+      "private",
+      "bots",
+    ].map((s) => "/play/" + s),
+  ]) {
+    await page.goto(base + path);
+    await page.locator("#page h1").waitFor();
+    assert.ok(!(await page.title()).includes("nicht gefunden"));
+  }
+  await page.goto(base + "/play");
+  await page.getByRole("link", { name: /Geplant Ranked Duel/ }).click();
+  await page.goBack();
+  await page.goForward();
+  await page
+    .getByRole("heading", { name: "Ranked Duel", exact: true })
+    .waitFor();
+  await page.goto(base + "/settings?bereich=Darstellung");
+  await page.getByRole("switch", { name: "Sidebar einklappen" }).check();
+  await page.reload();
+  assert.ok(
+    await page.getByRole("switch", { name: "Sidebar einklappen" }).isChecked(),
+  );
+  await page.getByRole("switch", { name: "Sidebar einklappen" }).uncheck();
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(base + "/play");
+    await page.locator(".mode").last().waitFor();
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    if (process.env.NAV_SCREENSHOT_DIR) {
+      await mkdir(process.env.NAV_SCREENSHOT_DIR, { recursive: true });
+      await page.screenshot({
+        path: process.env.NAV_SCREENSHOT_DIR + "/play-" + width + ".png",
+      });
+    }
+    if (width === 390) {
+      await page.getByRole("button", { name: "Mehr" }).click();
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Mehr" }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("link", { name: "Einstellungen" })
+        .click();
+      await page
+        .locator("#page h1")
+        .filter({ hasText: "Einstellungen" })
+        .waitFor();
+      assert.equal(await page.getByRole("dialog").count(), 0);
+    }
+  }
+  for (const path of ["/dev/realtime", "/unknown", "/dev/design-system"]) {
+    await page.goto(base + path);
+    await page.getByRole("heading", { name: "404" }).waitFor();
+  }
+});

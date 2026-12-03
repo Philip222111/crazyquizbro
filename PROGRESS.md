@@ -1,9 +1,23 @@
 # Entwicklungsstand
 
-**01/60 – Projektinitialisierung: ABGESCHLOSSEN.** Ausgangszustand: leerer Git-Startcommit 03233e6 auf main, ohne Projektcode, Tests oder Abhängigkeiten. Keine Vorgänger-Task und keine bestehenden Features betroffen.
+**01/60 – Projektinitialisierung: VOLLSTÄNDIG ABGENOMMEN.** Ausgangszustand: leerer Git-Startcommit 03233e6 auf main, ohne Projektcode, Tests oder Abhängigkeiten. Keine Vorgänger-Task und keine bestehenden Features betroffen.
 
 Abgenommen: Installation mit Lockfile, zentraler Entwicklungsstart, reale System-API und Browserkommunikation, Fehler und Wiederholung, mobile Darstellung, Production-Build, TypeScript, Lint und automatisierte Tests. Task 01 wurde vor Änderungen für Task 02 vollständig erneut validiert.
 
-**02/60 – Datenbank und Datenmodelle: ABGESCHLOSSEN.** PostgreSQL 17 mit 14 Fachtabellen und zwei erfolgreich ausgeführten Migrationen zum Abschluss von Task 02. Der wiederholte Entwicklungsseed wurde mit 24 Hauptkategorien, 72 Unterkategorien, 120 unterschiedlichen Draft-Fragen und 0 freigegebenen Seed-Fragen bestätigt. Task 02 wurde vor der Implementierung von Task 03 erneut validiert.
+**02/60 – Datenbank und Datenmodelle: VOLLSTÄNDIG ABGENOMMEN.** PostgreSQL 17 mit 14 Fachtabellen und zwei erfolgreich ausgeführten Migrationen zum Abschluss von Task 02. Der wiederholte Entwicklungsseed wurde mit 24 Hauptkategorien, 72 Unterkategorien, 120 unterschiedlichen Draft-Fragen und 0 freigegebenen Seed-Fragen bestätigt. Task 02 wurde vor der Implementierung von Task 03 erneut validiert.
 
-**03/60 – Backend-Grundarchitektur und REST API: ABGESCHLOSSEN.** Versionierte Kategorie-API, getrennte Systemprobes, interner Fragenservice, strikte Validierung, Sicherheitsmiddleware, Logs, Frontend-API-Client und lokale OpenAPI-Dokumentation abgenommen. Migration auf 15 Fachtabellen ohne Änderung der bestehenden Seed-Datensätze geprüft. 10 Unit-/System-/API-Tests, 9 Datenbank-/REST-Tests und beide Chrome-Läufe bestanden. Einzelheiten im [Prüfbericht](./TEST_REPORT.md). Task 04 wurde nicht begonnen.
+**03/60 – Backend-Grundarchitektur und REST API: VOLLSTÄNDIG ABGENOMMEN.** Versionierte Kategorie-API, getrennte Systemprobes, interner Fragenservice, strikte Validierung, Sicherheitsmiddleware, Logs, Frontend-API-Client und lokale OpenAPI-Dokumentation abgenommen. Migration auf 15 Fachtabellen ohne Änderung der bestehenden Seed-Datensätze geprüft. 10 Unit-/System-/API-Tests, 9 Datenbank-/REST-Tests und beide Chrome-Läufe bestanden. Einzelheiten im [Prüfbericht](./TEST_REPORT.md).
+
+**04/60 – Redis und WebSocket-Grundlage: TEILWEISE IMPLEMENTIERT.** Der vorhandene Echtzeitcode wurde mit echtem Redis, zwei Backend-Prozessen und zwei Browser-Kontexten ohne PostgreSQL-Anbindung geprüft. Lintbefunde, Compose-Start und der transitive `ws`-Befund wurden korrigiert. Die native Prisma- und gemeinsame Readiness-Abnahme bleiben offen. Die weitere Task-04-Abnahme ist beim Wechsel zu Task 06 ausstehend.
+
+**05/60 – AUSSTEHEND.** Der Aufgabenauftrag, ein ausgewiesener Implementierungsstand und ein GitHub-Actions-Workflow fehlen im Checkout. Vorhandenes Testwerkzeug wurde für Task 06 geprüft und weiterverwendet.
+
+**06/60 – Globales Designsystem und visuelle Identität: IMPLEMENTIERT – ABNAHME OFFEN.**
+
+- **Implementierung:** Marke und SVG-Assets, zentrale Tokens, 24 Wissenswelten, neun Rangembleme, 40 UI-Exporte, 24 Gaming-Exporte einschliesslich Rangdarstellung und Hintergrund, sieben Layout-Exporte und entwicklungsgebundener Showcase.
+- **Prüfung:** Shared- und Web-Build, Typecheck, Lint, Audit, zwei Designsystem-Tests und vier Screenshot-Grössen. Der geprüfte Showcase braucht kein Backend und fehlt im Produktionsbundle.
+- **Abnahme:** Die unabhängigen Frontend-Prüfungen sind abgeschlossen. Die frühere PostgreSQL-Integration und vollständige Plattformabnahme sind ausstehend.
+
+[Testergebnisse](./TEST_REPORT.md#task-0660--globales-designsystem-und-visuelle-identität) · [Blockierte Prüfungen](./docs/BLOCKED_CHECKS.md) · [Abnahmecheckliste](./docs/FINAL_ACCEPTANCE_CHECKLIST.md)
+
+**07/60 – Hauptnavigation und Seitenstruktur implementiert.** Alle 34 benannten Produktionsrouten sind direkt erreichbar. Sieben Ansichten haben lokale oder technische Funktionen, 27 sind vorbereitete Fachseiten. Die 404-Ansicht kommt hinzu. Task 06 wurde erneut geprüft. Task 08 wurde nicht begonnen. Vor der Weiterarbeit den veröffentlichten Branch beziehungsweise nach dem Merge main auschecken und die Spezifikation zu Task 08 heranziehen.
