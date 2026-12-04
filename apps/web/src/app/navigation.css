@@ -73,8 +73,7 @@
   color: var(--muted);
   font-size: 0.8rem;
 }
-.app-top :is(.network, summary),
-.start-banner a {
+.app-top :is(.network, summary) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -111,55 +110,8 @@
   letter-spacing: -0.045em;
   margin-bottom: 24px;
 }
-.start-banner {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: radial-gradient(at 80% 40%, #322359, var(--surface) 65%);
-  padding: clamp(24px, 6vw, 80px);
-  margin-bottom: 20px;
-}
-.start-banner img {
-  width: 52px;
-}
-.start-banner h2 {
-  font-size: clamp(1.6rem, 4vw, 3.5rem);
-  line-height: 1.1;
-  margin: 18px 0;
-}
-.start-banner a,
 .app-page .ds-state a {
   color: var(--primary-light);
-}
-.mode-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
-  gap: 16px;
-}
-.mode .ds-card {
-  height: 100%;
-  border-top: 2px solid var(--primary);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.mode small {
-  color: var(--muted);
-}
-.mode svg {
-  color: var(--primary-light);
-}
-.tone1 .ds-card {
-  border-color: var(--secondary);
-}
-.tone2 .ds-card {
-  border-color: var(--interactive);
-}
-.mode footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: auto;
-  padding: 10px 0 0;
 }
 .settings-nav,
 .switches {
@@ -188,9 +140,6 @@
 .app-frame :focus-visible {
   outline: 2px solid var(--secondary);
   outline-offset: 2px;
-}
-[data-effects="true"] .start-banner {
-  background: var(--surface);
 }
 [data-motion="true"] * {
   animation: none !important;

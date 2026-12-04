@@ -7,6 +7,9 @@ import "./design-system/tokens.css";
 import "./design-system/components.css";
 import "./app/navigation.css";
 const page = async () => ({ Component: (await import("./app/Page")).default });
+const dashboard = async () => ({
+  Component: (await import("./dashboard/DashboardPage")).default,
+});
 const dev = import.meta.env.DEV
   ? [
       {
@@ -42,8 +45,19 @@ const router = createBrowserRouter([
       ...entries.map(({ path, title }) => ({
         path,
         handle: title,
-        lazy: page,
+        lazy: path === "/" ? dashboard : page,
       })),
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: "/dev/dashboard",
+              handle: "Dashboard-Vorschau",
+              lazy: async () => ({
+                Component: (await import("./dev/DashboardPreview")).default,
+              }),
+            },
+          ]
+        : []),
       { path: "*", handle: "Seite nicht gefunden", lazy: page },
     ],
   },

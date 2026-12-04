@@ -29,6 +29,7 @@ jobs:
             corepack pnpm exec playwright-core install --with-deps chromium
           fi
       - run: node --env-file=.env --test --test-concurrency=1 tests/design-system.browser.mjs tests/navigation.browser.mjs tests/realtime-browser.integration.mjs tests/realtime-load.integration.mjs
+      - run: corepack pnpm test:dashboard
       - run: corepack pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: always()

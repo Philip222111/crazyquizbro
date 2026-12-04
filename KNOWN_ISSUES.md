@@ -1,5 +1,10 @@
 # Bekannte Probleme und Grenzen
 
+## Stand nach Task 08
+
+Die Kategorieauswahl hängt von der API und einem befüllten Katalog ab. Die Startseite zeigt bei Gastbesuch geplante Modusinformationen und bei fehlender Verbindung separate Widgetzustände. Manuelle Screenreader- und physische Gerätetests liegen ausserhalb des automatisierten Dashboard-Prüfprotokolls. [Integration](docs/PENDING_INTEGRATION.md)
+
+
 ## Aktueller Stand 07.1
 
 Der frühere Prisma-403, die gemeinsame Readiness und die lokale Browserintegration sind geklärt. Unter Windows eine laufende Backend-Instanz vor erneuter Prisma-Generierung beenden. HTTP-Limits pro Prozess, manuelle Screenreaderprüfung und das spätere Hosting bleiben gesondert zu betrachten. [Prüfmatrix](docs/ACCEPTANCE_07_1.md)

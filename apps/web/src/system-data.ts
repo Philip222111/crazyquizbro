@@ -80,6 +80,15 @@ function categoryPage(value: unknown): ApiPage<PublicCategory> {
   };
 }
 
+export async function getFeaturedCategories(signal: AbortSignal) {
+  const page = await api.get(
+    CATEGORY_PATH + "?level=root&sort=order&limit=6",
+    categoryPage,
+    { signal },
+  );
+  return page.data.filter(({ parentId }) => parentId === null).slice(0, 6);
+}
+
 export async function getCategories(signal: AbortSignal) {
   const read = (page: number) =>
     api.get(CATEGORY_PATH + "?level=root&page=" + page, categoryPage, {

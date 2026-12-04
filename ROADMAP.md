@@ -14,7 +14,7 @@ Der vorgesehene Umfang beträgt 60 Arbeitspakete. Der verbindliche Gesamtplan wu
 | 05/60  | Zentrale Testarchitektur und CI gemäss Task 07.1 Abschnitt 14                                                                                       |
 | 06/60  | Globales Designsystem und visuelle Identität                                                                               |
 | 07/60 | Hauptnavigation und vollständige Seitenstruktur implementiert |
-| 08/60 | Dashboard, noch nicht begonnen |
+| 08/60 | Persönliches Dashboard und Gaming-Startseite |
 | 09–60  | Vollständige Arbeitspakete nicht übermittelt.                                                                              |
 
 Für die weitere Planung wird die vollständige Originalroadmap benötigt. Es wurden keine Ersatzpakete definiert.

@@ -6,7 +6,6 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
 import {
   Card,
   ComingSoonState,
@@ -16,7 +15,7 @@ import {
 } from "../components/ui";
 import { ConnectionPanel } from "../ConnectionPanel";
 import { PageLayout, type PageVariant } from "./PageLayout";
-import { GamingPanel } from "../components/layout";
+import { FeatureBadge, GameModeShowcase } from "../dashboard/ModeCards";
 import { modes, sections } from "./catalog";
 import { PreferenceSwitch, type ShellContext } from "./Shell";
 export default function Page() {
@@ -27,11 +26,10 @@ export default function Page() {
   const [params] = useSearchParams();
   const context = useOutletContext<ShellContext>();
   const path = pathname.replace(/\/$/, "") || "/";
-  const mode = modes.find(([slug]) => path === "/play/" + slug);
+  const mode = modes.find(({ slug }) => path === "/play/" + slug);
   const section =
     sections.find((s) => s === params.get("bereich")) || "Allgemein";
   const variants: Record<string, PageVariant> = {
-    "/": "dashboard",
     "/settings": "settings",
     "/play": "full",
     "/login": "auth",
@@ -44,56 +42,8 @@ export default function Page() {
       variant={mode || username ? "detail" : variants[path]}
       title={username ? title + " · " + username : title}
     >
-      {path === "/" ? (
-        <>
-          <div className="start-banner">
-            <img src="/branding/mindclash-symbol.svg" alt="" />
-            <h2>
-              Dein Wissen. Deine Strategie.
-              <br />
-              Deine Dominanz.
-            </h2>
-            <Link to="/play">
-              Spielmodi entdecken <ArrowUpRight />
-            </Link>
-          </div>
-          <div className="mode-grid">
-            {(
-              [
-                ["/universe", "Wissensuniversum"],
-                ["/training", "Trainingszentrum"],
-                ["/system", "Systemstatus"],
-              ] as const
-            ).map(([url, name]) => (
-              <Link to={url} key={url}>
-                <Card>
-                  {name} <ArrowUpRight size={16} />
-                </Card>
-              </Link>
-            ))}
-          </div>
-        </>
-      ) : path === "/play" ? (
-        <div className="mode-grid">
-          {modes.map(([slug, name, desc, count, Icon], i) => (
-            <Link
-              key={slug}
-              to={"/play/" + slug}
-              className={"mode tone" + (i % 3)}
-            >
-              <GamingPanel>
-                <Icon />
-                <small>Geplant</small>
-                <h2>{name}</h2>
-                <p>{desc}</p>
-                <footer>
-                  {count}
-                  <ArrowUpRight size={16} />
-                </footer>
-              </GamingPanel>
-            </Link>
-          ))}
-        </div>
+      {path === "/play" ? (
+        <GameModeShowcase standalone />
       ) : path === "/settings" ? (
         <>
           <nav className="settings-nav">
@@ -164,23 +114,28 @@ export default function Page() {
       ) : (
         <Card>
           <ComingSoonState
-            title="In Planung"
+            title={mode ? "Modusinformationen" : "In Planung"}
             action={
               <Link to={mode ? "/play" : "/"}>
                 {mode ? "Alle Spielmodi" : "Zur Startseite"}
               </Link>
             }
           >
-            {mode
-              ? mode[2] + " · " + mode[3]
-              : [
-                    "/login",
-                    "/register",
-                    "/forgot-password",
-                    "/reset-password",
-                  ].includes(path)
-                ? "Die Kontofunktionen folgen mit Task 11."
-                : title + " wird in einem späteren Arbeitspaket verfügbar."}
+            {mode ? (
+              <>
+                <FeatureBadge status={mode.availability} /> {mode.description}{" "}
+                {mode.format}.
+              </>
+            ) : [
+                "/login",
+                "/register",
+                "/forgot-password",
+                "/reset-password",
+              ].includes(path) ? (
+              "Die Kontofunktionen folgen mit Task 11."
+            ) : (
+              title + " wird in einem späteren Arbeitspaket verfügbar."
+            )}
           </ComingSoonState>
         </Card>
       )}

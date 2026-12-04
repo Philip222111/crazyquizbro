@@ -1,5 +1,8 @@
 # Technische Architektur
 
+Das Dashboard ist eine eigene, bei Bedarf geladene Route innerhalb der Shell. Die Shell teilt ihren Systemstatus mit der Route. Die öffentliche Kategorieabfrage verwendet den bestehenden API-Client. Persönliche Widgets konsumieren typisierte, separat bereitgestellte Daten. [Datenverträge](docs/DASHBOARD_DATA_CONTRACTS.md)
+
+
 Die lokale Abnahme verwendet die bestehende NestJS-/React-/Prisma-Architektur. Testprozesse teilen bei Mehrinstanzprüfungen einen Redis-Namespace und erhalten isolierte Datenbankzugänge. CI verwendet dieselben Compose-Dateien und Tests. [Lokale Entwicklung](docs/LOCAL_DEVELOPMENT.md)
 
 

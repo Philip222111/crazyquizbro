@@ -1,5 +1,10 @@
 # Entwicklungsstand
 
+## Task 08/60 · Persönliches Dashboard und Gaming-Startseite
+
+Die Hauptroute zeigt die Gaming-Startseite mit Moduskatalog, echten Kategorien, Gastprofil, Aktivitätsvorschauen und Systemstatus. Persönliche Beispieldaten sind der Entwicklungsroute vorbehalten. [Dashboard](docs/DASHBOARD.md) · [Prüfbericht](TEST_REPORT.md)
+
+
 ## Stand nach Task 07.1
 
 Task 01–04, 06 und 07 wurden auf dem lokalen Stack geprüft. Die Testarchitektur aus Task 05 wurde anhand des Auftrags 07.1 ergänzt und lokal validiert. [Ergebnisse und GitHub-Prüfungen](docs/ACCEPTANCE_07_1.md).

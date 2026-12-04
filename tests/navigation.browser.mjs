@@ -86,7 +86,9 @@ test("deep links, history, guest navigation and persistent display settings", as
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto(base + "/play");
-    await page.locator(".mode").last().waitFor();
+    await page
+      .getByRole("link", { name: /Geplant Training gegen Bots/ })
+      .waitFor();
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -113,7 +115,12 @@ test("deep links, history, guest navigation and persistent display settings", as
       assert.equal(await page.getByRole("dialog").count(), 0);
     }
   }
-  for (const path of ["/dev/realtime", "/unknown", "/dev/design-system"]) {
+  for (const path of [
+    "/dev/realtime",
+    "/unknown",
+    "/dev/design-system",
+    "/dev/dashboard",
+  ]) {
     await page.goto(base + path);
     await page.getByRole("heading", { name: "404" }).waitFor();
   }

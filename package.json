@@ -34,6 +34,7 @@
     "infra:test:down": "docker compose --env-file .env -f infrastructure/compose.realtime-test.yaml down && docker compose --env-file .env -f infrastructure/compose.test.yaml down",
     "test:unit": "node --test tests/*.test.mjs",
     "test:integration": "node --env-file=.env --test tests/database.integration.mjs tests/redis.integration.mjs tests/realtime.integration.mjs",
+    "test:dashboard": "node --env-file-if-exists=.env --test tests/dashboard.browser.mjs",
     "test:e2e": "node --env-file=.env tests/dev-browser.mjs",
     "test:coverage": "c8 --all --include=apps/server/dist/**/*.js --include=packages/shared/dist/**/*.js --reporter=text-summary --reporter=json-summary --reporter=lcov node --env-file=.env --test tests/*.test.mjs tests/database.integration.mjs tests/redis.integration.mjs tests/realtime.integration.mjs",
     "audit:deps": "corepack pnpm audit"

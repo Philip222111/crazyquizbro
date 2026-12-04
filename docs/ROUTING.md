@@ -13,4 +13,4 @@ React Router lädt die gemeinsame Seitenkomponente bei Bedarf. Der Katalog in `a
 | Konto | `/login`, `/register`, `/forgot-password`, `/reset-password` |
 | System | `/system`, `/maintenance`, `/offline`, `/error` |
 
-34 benannte Routen und ein 404-Fallback. Nur der Entwicklungsbuild registriert `/dev/design-system` sowie, bei gesetztem `VITE_REALTIME_LAB=true`, `/dev/realtime`.
+34 benannte Routen und ein 404-Fallback. Nur der Entwicklungsbuild registriert `/dev/dashboard`, `/dev/design-system` sowie, bei gesetztem `VITE_REALTIME_LAB=true`, `/dev/realtime`.

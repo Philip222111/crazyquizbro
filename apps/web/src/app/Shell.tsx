@@ -22,9 +22,19 @@ import { getHealth } from "../system-data";
 import { groups } from "./catalog";
 type Preference = "collapsed" | "motion" | "effects";
 type Preferences = Record<Preference, boolean>;
+export type NetworkStatus =
+  "checking" | "ready" | "degraded" | "unreachable" | "offline";
+export const networkLabels: Record<NetworkStatus, string> = {
+  checking: "Prüfung läuft",
+  ready: "Backend bereit",
+  degraded: "Backend eingeschränkt",
+  unreachable: "Backend nicht erreichbar",
+  offline: "Browser offline",
+};
 export type ShellContext = {
   prefs: Preferences;
   toggle: (key: Preference) => void;
+  network: NetworkStatus;
 };
 function load(): Preferences {
   const defaults = { collapsed: false, motion: false, effects: false };
@@ -67,8 +77,8 @@ function Links({
     </>
   );
 }
-function Network() {
-  const [status, setStatus] = useState("Prüfung läuft");
+function useNetwork() {
+  const [status, setStatus] = useState<NetworkStatus>("checking");
   useEffect(() => {
     let controller: AbortController;
     function refresh() {
@@ -76,18 +86,16 @@ function Network() {
       controller = new AbortController();
       const { signal } = controller;
       if (!navigator.onLine) {
-        setStatus("Browser offline");
+        setStatus("offline");
         return;
       }
       void getHealth(signal).then(
         (v) => {
           if (!signal.aborted)
-            setStatus(
-              v.status === "ok" ? "Backend bereit" : "Backend eingeschränkt",
-            );
+            setStatus(v.status === "ok" ? "ready" : "degraded");
         },
         () => {
-          if (!signal.aborted) setStatus("Backend nicht erreichbar");
+          if (!signal.aborted) setStatus("unreachable");
         },
       );
     }
@@ -102,12 +110,7 @@ function Network() {
       window.removeEventListener("offline", refresh);
     };
   }, []);
-  return (
-    <Link className="network" to="/system">
-      <Wifi size={15} />
-      {status}
-    </Link>
-  );
+  return status;
 }
 export function MatchLayout({
   title,
@@ -147,6 +150,7 @@ export function PreferenceSwitch({
 }
 export default function Shell() {
   const [prefs, setPrefs] = useState(load);
+  const network = useNetwork();
   const [more, setMore] = useState(false);
   const [toast, setToast] = useState<string>();
   const { pathname } = useLocation();
@@ -213,7 +217,10 @@ export default function Shell() {
             )}
             {title}
           </span>
-          <Network />
+          <Link className="network" to="/system">
+            <Wifi size={15} aria-hidden="true" />
+            {networkLabels[network]}
+          </Link>
           <details key={pathname} className="guest">
             <summary>
               <UserRound size={15} /> Gast
@@ -224,7 +231,7 @@ export default function Shell() {
                   ["/profile", "Profil"],
                   ["/inventory", "Inventar"],
                   ["/settings", "Einstellungen"],
-                  ["/login", "Anmelden"],
+                  ["/login", "Anmeldung · geplant"],
                 ] as const
               ).map(([url, name]) => (
                 <Link key={url} to={url}>
@@ -235,7 +242,7 @@ export default function Shell() {
           </details>
         </header>
         <main id="page" tabIndex={-1} ref={content}>
-          <Outlet context={{ prefs, toggle } satisfies ShellContext} />
+          <Outlet context={{ prefs, toggle, network } satisfies ShellContext} />
         </main>
       </div>
       <nav className="bottom" aria-label="Mobile Navigation">
