@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -22,10 +23,15 @@ import { layoutGalaxy } from "./galaxy-layout";
 import { WorldArt, type CategoryProgress } from "./WorldArt";
 import type { CatalogEntry } from "./catalog";
 import { Highlight } from "./CategoryViews";
-
-type Point = { x: number; y: number };
-const origin = { x: 0, y: 0 };
-const viewAtOrigin = { zoom: 1, offset: origin };
+import {
+  cameraAt,
+  gestureFrame,
+  origin,
+  pointerPosition,
+  viewAtOrigin,
+  zoomLimits,
+  type Point,
+} from "./galaxy-camera";
 const panStep = 75;
 
 export function KnowledgePlanet({
@@ -52,6 +58,7 @@ export function KnowledgePlanet({
   return (
     <button
       type="button"
+      data-sound="planet"
       className="ku-planet"
       style={{ left: position.x, top: position.y }}
       data-category={entry.node.slug}
@@ -96,9 +103,9 @@ export function KnowledgeGalaxy({
   const [size, setSize] = useState({ width: 1110, height: 566 });
   const [camera, setCamera] = useState(viewAtOrigin);
   const [dragging, setDragging] = useState(false);
-  const drag = useRef<{ id: number; start: Point; offset: Point } | undefined>(
-    undefined,
-  );
+  const pointers = useRef(new Map<number, Point>());
+  const activeGesture = useRef(false);
+  const suppressTap = useRef(false);
   useEffect(() => {
     const node = viewport.current;
     if (!node) return;
@@ -118,27 +125,39 @@ export function KnowledgeGalaxy({
     Math.min(1.15, size.width / map.width, size.height / map.height),
   );
   const scale = fit * camera.zoom;
-  function clamp(offset: Point, zoom: number): Point {
-    const bound = (delta: number, layer: number, frame: number) => {
-      const limit = Math.max(0, (layer * fit * zoom + frame) / 2 - 48);
-      return Math.max(-limit, Math.min(limit, delta));
-    };
-    return {
-      x: bound(offset.x, map.width, size.width),
-      y: bound(offset.y, map.height, size.height),
-    };
-  }
+  const clamp = useCallback(
+    (offset: Point, zoom: number): Point => {
+      const bound = (delta: number, layer: number, frame: number) => {
+        const limit = Math.max(0, (layer * fit * zoom + frame) / 2 - 48);
+        return Math.max(-limit, Math.min(limit, delta));
+      };
+      return {
+        x: bound(offset.x, map.width, size.width),
+        y: bound(offset.y, map.height, size.height),
+      };
+    },
+    [fit, map.width, map.height, size.width, size.height],
+  );
+  useEffect(() => {
+    const node = viewport.current;
+    if (!node) return;
+    function wheel(event: WheelEvent) {
+      if (!node || !event.altKey || event.ctrlKey || !event.deltaY) return;
+      event.preventDefault();
+      const anchor = pointerPosition(node, event.clientX, event.clientY);
+      const change = event.deltaY < 0 ? 0.12 : -0.12;
+      setCamera((current) => {
+        const next = cameraAt(current, current.zoom + change, anchor);
+        return { ...next, offset: clamp(next.offset, next.zoom) };
+      });
+    }
+    node.addEventListener("wheel", wheel, { passive: false });
+    return () => node.removeEventListener("wheel", wheel);
+  }, [clamp]);
   function zoom(change: number) {
     setCamera((current) => {
-      const next = Math.max(0.75, Math.min(3, current.zoom + change));
-      const ratio = next / current.zoom;
-      return {
-        zoom: next,
-        offset: clamp(
-          { x: current.offset.x * ratio, y: current.offset.y * ratio },
-          next,
-        ),
-      };
+      const next = cameraAt(current, current.zoom + change);
+      return { ...next, offset: clamp(next.offset, next.zoom) };
     });
   }
   function pan(x: number, y: number) {
@@ -171,38 +190,71 @@ export function KnowledgeGalaxy({
       center(position);
   }
   function startDrag(event: PointerEvent<HTMLDivElement>) {
+    const active = pointers.current;
+    const onPlanet =
+      event.target instanceof Element &&
+      Boolean(event.target.closest("button"));
+    if (!active.size) suppressTap.current = false;
     if (
       event.button !== 0 ||
-      drag.current ||
-      (event.target instanceof Element && event.target.closest("button"))
+      active.size >= 2 ||
+      (active.size > 0 && event.pointerType !== "touch") ||
+      (onPlanet && event.pointerType !== "touch")
     )
       return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = {
-      id: event.pointerId,
-      start: { x: event.clientX, y: event.clientY },
-      offset: camera.offset,
-    };
+    active.set(
+      event.pointerId,
+      pointerPosition(event.currentTarget, event.clientX, event.clientY),
+    );
+    if (!onPlanet || active.size === 2) beginGesture(event.currentTarget);
+    if (active.size === 2) suppressTap.current = true;
+  }
+  function beginGesture(node: HTMLDivElement) {
+    for (const id of pointers.current.keys())
+      if (!node.hasPointerCapture(id)) node.setPointerCapture(id);
+    activeGesture.current = true;
     setDragging(true);
   }
   function move(event: PointerEvent<HTMLDivElement>) {
-    const active = drag.current;
-    if (!active || active.id !== event.pointerId) return;
-    setCamera((current) => ({
-      ...current,
-      offset: clamp(
-        {
-          x: active.offset.x + event.clientX - active.start.x,
-          y: active.offset.y + event.clientY - active.start.y,
-        },
-        current.zoom,
-      ),
-    }));
+    const active = pointers.current;
+    const previous = active.get(event.pointerId);
+    if (!previous) return;
+    const point = pointerPosition(
+      event.currentTarget,
+      event.clientX,
+      event.clientY,
+    );
+    const moved = Math.hypot(point.x - previous.x, point.y - previous.y);
+    if (!activeGesture.current) {
+      if (moved < 8) return;
+      beginGesture(event.currentTarget);
+    }
+    if (moved > 0) suppressTap.current = true;
+    const before = gestureFrame(active.values());
+    active.set(event.pointerId, point);
+    const after = gestureFrame(active.values());
+    if (!before || !after) return;
+    const ratio = before.distance ? after.distance / before.distance : 1;
+    setCamera((current) => {
+      const next = cameraAt(
+        current,
+        current.zoom * ratio,
+        before.center,
+        after.center,
+      );
+      return { ...next, offset: clamp(next.offset, next.zoom) };
+    });
   }
   function stop(event: PointerEvent<HTMLDivElement>) {
-    if (drag.current?.id !== event.pointerId) return;
-    drag.current = undefined;
-    setDragging(false);
+    if (
+      event.type === "lostpointercapture" &&
+      event.target !== event.currentTarget
+    )
+      return;
+    if (pointers.current.delete(event.pointerId) && !pointers.current.size) {
+      activeGesture.current = false;
+      setDragging(false);
+    }
   }
   function onKey(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return;
@@ -229,7 +281,9 @@ export function KnowledgeGalaxy({
     <div className="ku-atlas">
       <div className="ku-map-heading">
         <strong>Galaxiekarte</strong>
-        <span>Wähle eine Welt oder verschiebe die Karte.</span>
+        <span>
+          Ziehen zum Verschieben · Zwei Finger oder Alt + Mausrad zum Zoomen
+        </span>
       </div>
       <div
         ref={viewport}
@@ -243,6 +297,12 @@ export function KnowledgeGalaxy({
         onPointerUp={stop}
         onPointerCancel={stop}
         onLostPointerCapture={stop}
+        onClickCapture={(event) => {
+          if (suppressTap.current && event.detail) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
         onKeyDown={onKey}
       >
         <div
@@ -330,7 +390,7 @@ export function KnowledgeGalaxy({
         <IconButton
           variant="outline"
           label="Verkleinern"
-          disabled={camera.zoom <= 0.75}
+          disabled={camera.zoom <= zoomLimits.min}
           onClick={() => zoom(-0.25)}
         >
           <Minus size={16} />
@@ -341,7 +401,7 @@ export function KnowledgeGalaxy({
         <IconButton
           variant="outline"
           label="Vergrössern"
-          disabled={camera.zoom >= 3}
+          disabled={camera.zoom >= zoomLimits.max}
           onClick={() => zoom(0.25)}
         >
           <Plus size={16} />

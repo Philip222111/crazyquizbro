@@ -91,11 +91,7 @@ export function KnowledgeDiscovery({ offline }: { offline: boolean }) {
             </p>
             <div className="dash-worlds">
               {result.items.map(({ id, slug, name, description }) => (
-                <Link
-                  key={id}
-                  to={categoryPath(slug)}
-                  aria-label={name + " im Wissensuniversum"}
-                >
+                <Link key={id} to={categoryPath(slug)}>
                   <CategoryCard
                     slug={slug}
                     title={name}

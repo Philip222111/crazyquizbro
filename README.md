@@ -23,6 +23,8 @@ Der Bereich `/system` zeigt die tatsächliche API-Version und die aktiven Hauptk
 
 Das [Wissensuniversum](http://localhost:5173/universe) verwendet die echte Kategoriehierarchie. Galaxie, Karten, Liste und lokale Themenauswahl sind in der [Dokumentation](docs/KNOWLEDGE_UNIVERSE.md) beschrieben.
 
+Unter [Einstellungen](http://localhost:5173/settings) lassen sich Darstellung und Audio für diesen Browser konfigurieren. [Animation und Audio](http://localhost:5173/dev/motion-audio) zeigt die Rückmeldungen mit gekennzeichneten Beispieldaten im Entwicklungsserver. [Abnahme der Gaming-Oberfläche](docs/PHASE_02_ACCEPTANCE.md)
+
 ## Designsystem in der Cloud
 
 Das [Designsystem](./docs/DESIGN_SYSTEM.md) ist im Vite-Entwicklungsserver unter `/dev/design-system` verfügbar. Es benötigt den Shared-Build und den Web-Entwicklungsserver. Die [Cloud-Anleitung](./docs/CLOUD_DEVELOPMENT.md#frontend-ohne-backend) enthält die separaten Befehle und den Browser-Test.
@@ -51,3 +53,5 @@ Das [Designsystem](./docs/DESIGN_SYSTEM.md) ist im Vite-Entwicklungsserver unter
 [Navigation](docs/NAVIGATION.md) · [Routen](docs/ROUTING.md) · [Seitenstruktur](docs/PAGE_STRUCTURE.md) · [Spätere Erweiterungen](docs/FUTURE_EXPANSIONS.md)
 
 Für den Frontendtest nach der Installation `pnpm test:navigation` und `pnpm test:design` ausführen. Für Chromium ausserhalb der Chrome-Standardinstallation `BROWSER_EXECUTABLE` setzen. `NAV_SCREENSHOT_DIR` legt optional den Ausgabeordner für vier Screenshots fest.
+
+Für die Phase-2-Matrix `pnpm infra:test:up`, `pnpm build` und `pnpm test:phase2` ausführen. `PHASE2_SCREENSHOT_DIR` legt den Ausgabeordner für die Screenshots fest. [Browser und Prüfbedingungen](docs/BROWSER_COMPATIBILITY.md)

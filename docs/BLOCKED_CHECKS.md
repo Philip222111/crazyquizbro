@@ -5,3 +5,5 @@ Die lokal nachholbaren Prisma-, PostgreSQL-, Redis-, Mehrinstanz-, Last- und Bro
 Task 08 wiederholte die Prisma-Prüfung lokal. Beide offiziellen Windows-Engine-Dateien waren erreichbar. Die automatisierte Dashboard-Abnahme läuft mit den isolierten PostgreSQL- und Redis-Containern. [Prüfbericht](../TEST_REPORT.md)
 
 Task 09 nutzt den lokal geprüften Prisma-/PostgreSQL-Stack. Für die Prüfung sind keine zusätzlichen externen Dienste erforderlich. [Prüfbericht](../TEST_REPORT.md)
+
+Für Task 10 bleiben physische Mobilgeräte, Safari auf macOS, echte Bildschirmtastaturen, eine manuelle Screenreader-Abnahme und INP-Felddaten offen. Windows-WebKit stellt in der getesteten Umgebung keinen `AudioContext` bereit. Dort ist die Fehlermeldung prüfbar. Die anderen Browser decken die native Audioausgabe ab. [Browser-Kompatibilität](BROWSER_COMPATIBILITY.md) · [Performance](PERFORMANCE_REPORT.md)

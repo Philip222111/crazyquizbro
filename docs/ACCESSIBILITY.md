@@ -1,5 +1,15 @@
 # Barrierefreiheit
 
+## Gaming-Oberfläche in Task 10
+
+Die Browserprüfung deckt Navigation und Drawer mit Escape und Fokusrückgabe, Galaxy-Bedienung per Tastatur, fokussierbare Steuerelemente, beschriftete Einstellungsfelder sowie die zugänglichen Karten- und Listenalternativen ab. Axe prüft die ausgewählten Oberflächen mit WCAG-2.0-, 2.1- und 2.2-Tags. Lighthouse ergänzt die Prüfung des Produktionsbuilds. Die Darstellung wurde bei schmalen Viewports und mit auf 200 Prozent vergrösserter Chromium Visual Viewport überprüft.
+
+In der Sichtprüfung sind Fokus, lesbare Karten, sichtbare Statusmeldungen und erreichbare Aktionen auf den Hauptansichten berücksichtigt. Die Hauptaktionen haben mindestens 44 CSS-Pixel Zielgrösse. Der erste Lighthouse-Lauf meldete sechs abweichende zugängliche Namen im Dashboard. Die Links verwenden jetzt ihren sichtbaren Text für den zugänglichen Namen.
+
+Diese Abnahme deckt automatisierte Regeln und ausgewählte visuelle und interaktive Prüfungen ab. Eine manuelle Screenreader-Prüfung, physische Eingabegeräte und ein vollständiger WCAG-2.2-AA-Nachweis bleiben offen. [Prüfbericht](../TEST_REPORT.md) · [Browser-Kompatibilität](BROWSER_COMPATIBILITY.md)
+
+## Vorherige Prüfungen
+
 Am 3. Dezember 2026 wurden die Showcase-Interaktionen, WCAG-Tags in axe, Label-Zuordnung, Fokus, Kontrast und responsive Darstellung in Chrome, Firefox und WebKit geprüft. Der Ghost-Button und die plattformübergreifende Fokusrückgabe wurden korrigiert. Umfang siehe [Abnahme](ACCEPTANCE_07_1.md).
 
 

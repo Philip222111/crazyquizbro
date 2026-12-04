@@ -1,5 +1,11 @@
 # Bekannte Probleme und Grenzen
 
+## Stand nach Task 10
+
+- Physische iOS- und Android-Geräte, Safari auf macOS und echte Bildschirmtastaturen bleiben ausserhalb der lokalen Windows-Prüfmatrix. [Browser-Kompatibilität](docs/BROWSER_COMPATIBILITY.md)
+- Eine manuelle Prüfung mit Screenreadern und repräsentative Feldmessungen für INP stehen aus. [Barrierefreiheit](docs/ACCESSIBILITY.md) · [Performance](docs/PERFORMANCE_REPORT.md)
+- Hintergrundmusik und Ambience setzen später freigegebene Audioquellen voraus. Kontosynchronisierung und die Anbindung autoritativer Spielereignisse folgen in den Fachpaketen. [Offene Integration](docs/PENDING_INTEGRATION.md)
+
 ## Stand nach Task 09
 
 Der Kategoriebaum verwendet die bestehenden Grenzen von acht Ebenen und 2.000 aktiven Knoten. Der öffentliche Vertrag enthält derzeit keine Aliasnamen, öffentlichen Fragenaggregate oder Spielerfortschritte. Physische Geräte und manuelle assistive Technologien wurden im automatisierten Browserlauf nicht geprüft.

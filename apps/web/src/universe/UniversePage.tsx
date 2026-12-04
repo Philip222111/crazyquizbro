@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { CategoryNode } from "@mindclash/shared";
 import { Button, EmptyState, ErrorState, LoadingState } from "../components/ui";
 import { getCategoryTree } from "../system-data";
+import { ApiClientError } from "../api-client";
 import {
   CategoryDetail,
   CategoryResults,
@@ -32,7 +33,7 @@ import "./universe.css";
 
 type TreeState =
   | { phase: "loading" }
-  | { phase: "error" }
+  | { phase: "error"; detail: string }
   | { phase: "ready"; roots: CategoryNode[] };
 
 function useCatalog() {
@@ -44,8 +45,15 @@ function useCatalog() {
       (roots) => {
         if (!controller.signal.aborted) setState({ phase: "ready", roots });
       },
-      () => {
-        if (!controller.signal.aborted) setState({ phase: "error" });
+      (error: unknown) => {
+        if (!controller.signal.aborted) {
+          const detail = !navigator.onLine
+            ? "Dein Browser ist offline. Verbinde dich erneut und lade die Kategorien."
+            : error instanceof ApiClientError && error.kind === "timeout"
+              ? "Die Anfrage hat zu lange gedauert. Versuche es erneut."
+              : "Prüfe deine Verbindung und versuche es erneut.";
+          setState({ phase: "error", detail });
+        }
       },
     );
     return () => controller.abort();
@@ -163,7 +171,11 @@ export default function UniversePage() {
         ? document.activeElement
         : null;
     setSelected(entry.node.id);
-    if (matchMedia("(max-width: 840px)").matches) {
+    if (
+      matchMedia(
+        "(max-width: 840px), (max-width: 1024px) and (max-height: 510px) and (orientation: landscape)",
+      ).matches
+    ) {
       void navigate(entry.path);
       return;
     }
@@ -195,7 +207,7 @@ export default function UniversePage() {
               title="Kategorien konnten nicht geladen werden"
               action={<Button onClick={reload}>Kategorien erneut laden</Button>}
             >
-              Prüfe deine Verbindung und versuche es erneut.
+              {state.detail}
             </ErrorState>
           )}
         </div>

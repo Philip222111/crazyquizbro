@@ -17,7 +17,8 @@ import { ConnectionPanel } from "../ConnectionPanel";
 import { PageLayout, type PageVariant } from "./PageLayout";
 import { FeatureBadge, GameModeShowcase } from "../dashboard/ModeCards";
 import { modes, sections } from "./catalog";
-import { PreferenceSwitch, type ShellContext } from "./Shell";
+import type { ShellContext } from "./Shell";
+import { AudioOptions, DisplayOptions } from "../settings/SettingsOptions";
 export default function Page() {
   const { pathname } = useLocation();
   const matches = useMatches();
@@ -62,23 +63,9 @@ export default function Page() {
             {["Allgemein", "Darstellung", "Barrierefreiheit"].includes(
               section,
             ) ? (
-              <div className="switches">
-                <PreferenceSwitch
-                  label="Sidebar einklappen"
-                  name="collapsed"
-                  context={context}
-                />
-                <PreferenceSwitch
-                  label="Animationen reduzieren"
-                  name="motion"
-                  context={context}
-                />
-                <PreferenceSwitch
-                  label="Lichteffekte reduzieren"
-                  name="effects"
-                  context={context}
-                />
-              </div>
+              <DisplayOptions value={context.prefs} change={context.update} />
+            ) : section === "Audio" ? (
+              <AudioOptions />
             ) : (
               <p>Dieser Einstellungsbereich ist geplant.</p>
             )}
@@ -90,6 +77,7 @@ export default function Page() {
           {import.meta.env.DEV && (
             <nav>
               <Link to="/dev/design-system">Designsystem</Link>
+              <Link to="/dev/motion-audio">Animation und Audio</Link>
               {import.meta.env.VITE_REALTIME_LAB === "true" && (
                 <Link to="/dev/realtime">Echtzeit-Testlabor</Link>
               )}

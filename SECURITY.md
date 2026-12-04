@@ -1,5 +1,9 @@
 # Sicherheitskonzept
 
+## Task 10
+
+Anzeige-, Auswahl- und Lautstärkeeinstellungen sind lokale Browserpräferenzen. Eingelesene Werte werden validiert und erhalten bei Fehlern Standardwerte. Die Präferenzen beeinflussen keine serverseitigen Spielentscheidungen. Der Produktionsbuild schliesst das Labor für Animationen und Audio samt Beispieldaten aus. Die Soundeffekte entstehen lokal im Browser. Optionale Musiklader bleiben in der vertrauenswürdigen Anwendung konfiguriert.
+
 ## Prüfnachweis 07.1
 
 Das vollständige Dependency-Audit ist lokal ohne Befund. Laufzeittests prüfen öffentliche API-Antworten, Produktionssperren, CORS, Rate Limits, Raumisolation und Redis-Ausfälle. Entwicklungs- und Testzugänge werden exklusiv in einer ignorierten Datei erzeugt. Die CI veröffentlicht ausschliesslich Coverage-Berichte. [Abnahme und Grenzen](docs/ACCEPTANCE_07_1.md)

@@ -16,7 +16,7 @@ Der vorgesehene Umfang beträgt 60 Arbeitspakete. Der verbindliche Gesamtplan wu
 | 07/60 | Hauptnavigation und vollständige Seitenstruktur implementiert |
 | 08/60 | Persönliches Dashboard und Gaming-Startseite |
 | 09/60 | Interaktives Wissensuniversum, Kategoriedetails und lokale Themenauswahl |
-| 10/60 | Responsivität und Animationen |
+| 10/60 | Responsivität, Animationen, Sounddesign und visuelle Qualitätsoptimierung |
 | 11–60  | Vollständige Arbeitspakete nicht übermittelt.                                                                              |
 
 Für die weitere Planung wird die vollständige Originalroadmap benötigt. Es wurden keine Ersatzpakete definiert.

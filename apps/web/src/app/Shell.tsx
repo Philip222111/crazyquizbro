@@ -5,6 +5,7 @@ import {
   Outlet,
   useLocation,
   useMatches,
+  useNavigation,
 } from "react-router-dom";
 import {
   Menu,
@@ -17,11 +18,21 @@ import {
   Users,
   Wifi,
 } from "lucide-react";
-import { Drawer, Toast, Switch } from "../components/ui";
+import { Drawer, Toast } from "../components/ui";
 import { getHealth } from "../system-data";
 import { groups } from "./catalog";
-type Preference = "collapsed" | "motion" | "effects";
-type Preferences = Record<Preference, boolean>;
+import { audio } from "../audio/AudioService";
+import {
+  displayKey,
+  readDisplay,
+  type DisplaySettings,
+} from "../settings/display";
+import {
+  playControl,
+  useAudioPage,
+  usePageMotion,
+  useVisualViewport,
+} from "../design-system/usePageFeedback";
 export type NetworkStatus =
   "checking" | "ready" | "degraded" | "unreachable" | "offline";
 export const networkLabels: Record<NetworkStatus, string> = {
@@ -32,21 +43,10 @@ export const networkLabels: Record<NetworkStatus, string> = {
   offline: "Browser offline",
 };
 export type ShellContext = {
-  prefs: Preferences;
-  toggle: (key: Preference) => void;
+  prefs: DisplaySettings;
+  update: (patch: Partial<DisplaySettings>) => void;
   network: NetworkStatus;
 };
-function load(): Preferences {
-  const defaults = { collapsed: false, motion: false, effects: false };
-  try {
-    const saved = JSON.parse(localStorage.getItem("mindclash.display") || "{}");
-    for (const key of Object.keys(defaults) as Preference[])
-      defaults[key] = saved?.[key] === true;
-  } catch {
-    /* Storage may be unavailable. */
-  }
-  return defaults;
-}
 function Links({
   compact = false,
   done,
@@ -131,53 +131,66 @@ export function MatchLayout({
     </div>
   );
 }
-export function PreferenceSwitch({
-  label,
-  name,
-  context,
-}: {
-  label: string;
-  name: Preference;
-  context: ShellContext;
-}) {
-  return (
-    <Switch
-      label={label}
-      checked={context.prefs[name]}
-      onChange={() => context.toggle(name)}
-    />
-  );
-}
 export default function Shell() {
-  const [prefs, setPrefs] = useState(load);
+  const [prefs, setPrefs] = useState(readDisplay);
   const network = useNetwork();
   const [more, setMore] = useState(false);
   const [toast, setToast] = useState<string>();
   const { pathname } = useLocation();
+  const busy = useNavigation().state === "loading";
   const matches = useMatches();
   const title = String(matches.at(-1)?.handle || "Seite nicht gefunden");
   const content = useRef<HTMLElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const moreTrigger = useRef<HTMLButtonElement>(null);
+  const restoreMoreFocus = useRef(false);
+  useAudioPage(pathname, frame);
+  usePageMotion(content, pathname, prefs.motion);
+  useVisualViewport(frame);
   useEffect(() => {
     document.title = title + " | MINDCLASH";
     content.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [pathname, title]);
-  function toggle(key: Preference) {
-    const next = { ...prefs, [key]: !prefs[key] };
+  useEffect(() => {
+    const media = matchMedia(
+      "(max-width: 800px), (max-width: 1024px) and (max-height: 510px) and (orientation: landscape)",
+    );
+    const closeOnDesktop = () => {
+      if (!media.matches) setMore(false);
+    };
+    media.addEventListener("change", closeOnDesktop);
+    return () => media.removeEventListener("change", closeOnDesktop);
+  }, []);
+  function update(patch: Partial<DisplaySettings>) {
+    const next = { ...prefs, ...patch };
     setPrefs(next);
+    void audio.play("success");
     try {
-      localStorage.setItem("mindclash.display", JSON.stringify(next));
+      localStorage.setItem(displayKey, JSON.stringify(next));
       setToast("Darstellung gespeichert.");
     } catch {
       setToast("Darstellung für diese Sitzung übernommen.");
     }
   }
+  function closeMore() {
+    void audio.play("menuClose");
+    restoreMoreFocus.current = true;
+    setMore(false);
+  }
   return (
     <div
+      ref={frame}
       className="app-frame"
       data-compact={prefs.collapsed}
-      data-motion={prefs.motion}
-      data-effects={prefs.effects}
+      data-motion={prefs.motion === "off"}
+      data-motion-level={prefs.motion}
+      data-effects={prefs.background === "off"}
+      data-background={prefs.background}
+      data-quality={prefs.quality}
+      data-particles={prefs.particles}
+      data-glow={prefs.glow}
+      onClick={playControl}
     >
       <a className="skip" href="#page">
         Zum Inhalt
@@ -194,7 +207,7 @@ export default function Shell() {
           />
         </Link>
         <button
-          onClick={() => toggle("collapsed")}
+          onClick={() => update({ collapsed: !prefs.collapsed })}
           aria-label="Sidebar umschalten"
           aria-expanded={!prefs.collapsed}
         >
@@ -241,8 +254,11 @@ export default function Shell() {
             </div>
           </details>
         </header>
-        <main id="page" tabIndex={-1} ref={content}>
-          <Outlet context={{ prefs, toggle, network } satisfies ShellContext} />
+        <div className="route-progress" role="status">
+          {busy && <span className="sr-only">Ansicht wird geladen …</span>}
+        </div>
+        <main id="page" tabIndex={-1} ref={content} aria-busy={busy}>
+          <Outlet context={{ prefs, update, network } satisfies ShellContext} />
         </main>
       </div>
       <nav className="bottom" aria-label="Mobile Navigation">
@@ -260,6 +276,8 @@ export default function Shell() {
           </NavLink>
         ))}
         <button
+          ref={moreTrigger}
+          data-sound="menuOpen"
           aria-expanded={more}
           onClick={(event) => {
             event.currentTarget.focus();
@@ -270,7 +288,16 @@ export default function Shell() {
           Mehr
         </button>
       </nav>
-      <Drawer open={more} close={() => setMore(false)} title="Mehr">
+      <Drawer
+        open={more}
+        close={closeMore}
+        onClosed={() => {
+          if (restoreMoreFocus.current)
+            moreTrigger.current?.focus({ preventScroll: true });
+          restoreMoreFocus.current = false;
+        }}
+        title="Mehr"
+      >
         <nav className="drawer-links">
           <Links done={() => setMore(false)} />
         </nav>

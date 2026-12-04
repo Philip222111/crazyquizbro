@@ -237,7 +237,12 @@ export function KnowledgeRoulette({
           ))}
         </select>
       </label>
-      <Button variant="action" disabled={!candidates.length} onClick={roll}>
+      <Button
+        variant="action"
+        data-sound="roulette"
+        disabled={!candidates.length}
+        onClick={roll}
+      >
         <Shuffle size={17} aria-hidden="true" />
         {picked ? "Erneut auswählen" : "Überrasche mich"}
       </Button>

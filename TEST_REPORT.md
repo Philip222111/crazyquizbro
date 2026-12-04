@@ -1,5 +1,28 @@
 # Prüfberichte
 
+## Task 10/60 · 4. Dezember 2026
+
+Die Vorgängerprüfung begann beim veröffentlichten Task-09-Commit `08cbdff`. Zehn Basistests und 23 Regressionstests liefen vor den Änderungen erfolgreich. Die Regression umfasste Prisma-Migrationen und -Abfragen, PostgreSQL, REST, Redis, WebSocket-Räume, Wiederverbindung, Last, den Designsystem-Showcase, Navigation, Dashboard und das vollständige Wissensuniversum. [GitHub-Abnahme von Task 09](https://github.com/Philip222111/crazyquizbro/actions/runs/47309102775) · [Technische Abnahme 07.1](docs/ACCEPTANCE_07_1.md)
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `pnpm build`, `pnpm typecheck`, `pnpm lint` | Produktionsbuild, striktes TypeScript und ESLint erfolgreich |
+| `pnpm test` | 10/10 |
+| PostgreSQL, Redis, Echtzeit und Browserregression | 23/23 |
+| `pnpm test:coverage` | 24/24. Server und Shared erreichen 94,12 % Statements und Zeilen, 79,37 % Branches und 91,84 % Funktionen. |
+| `pnpm test:e2e` | 360, 768 und 1440 CSS-Pixel mit realer API und Datenbank, Swagger, Timeout und Wiederherstellung bestanden |
+| `pnpm test:phase2` | Je 3/3 in Chrome, Edge, Playwright Chromium, Firefox und WebKit. Unter Windows-WebKit ist der fehlende Audiokontext über die vorgesehene Fehlermeldung abgedeckt. |
+| `pnpm audit:deps` | Keine bekannten verwundbaren Abhängigkeiten gemeldet |
+| Lighthouse | Vier Produktionsläufe, Performance 94–100 und Accessibility 100. [Messwerte](docs/PERFORMANCE_REPORT.md) |
+
+Der gezielte Phase-2-Lauf überprüft acht Szenarien über 15 Viewports und die übrigen Routeneinträge auf einem schmalen Hoch- und Querformat. Er prüft Fokus, Tastatur, Galaxie-Zoom, UI- und Spiele-Testton, Lautstärke, Stummschaltung, Doppeltrigger, Persistenz, Betriebssystem-Bewegungsreduktion, den Fehlerpfad und den Ausschluss der Entwicklungsfixtures. CDP prüft Zweifinger-Touch und 200 Prozent Visual-Viewport-Vergrösserung in Chromium-basierten Browsern. [Browser-Matrix](docs/BROWSER_COMPATIBILITY.md)
+
+Vorläufe deckten Touch-Zielwahl auf Planeten, den Inhalt zugänglicher Dashboard-Linknamen und Fokuswiederherstellung im Drawer auf. Der frische axe-Kontext vermeidet den Firefox-Absturz des Vorlaufs. Der Test wartet auf die laufende Health-Anfrage vor dem nächsten Seitenaufruf und auf den tatsächlichen Beginn der Routenanimation. Bei sporadischen Windows-Dateisperren wurden betroffene Prüfungen in einem temporären Checkout ausserhalb von OneDrive wiederholt.
+
+Die 25 lokalen PNGs liegen unter `artifacts/phase-02/`. Die Serie umfasst das Dashboard in fünf Abmessungen sowie mobile Navigation, Spielmodi, Galaxie, Karten, Liste, Kategorie-Details, Einstellungen, Lade- und Fehlerzustände und den Entwicklungsbereich.
+
+Manuelle Screenreader- und physische Geräteprüfungen sowie INP-Felddaten bleiben offen. [Prüfblockaden](docs/BLOCKED_CHECKS.md)
+
 ## Task 09/60 · 4. Dezember 2026
 
 **Vorgänger und Infrastruktur.** Vor Beginn war der veröffentlichte Dashboard-Stand `2afd244` lokal sauber. Der GitHub-Actions-Lauf 47305398189 war erfolgreich. Vor dem Umbau bestanden 10 Basistests und 22 Integrations- und Browserfälle, einschliesslich Task-08-Dashboard, Navigation, PostgreSQL, API, Redis, Wiederherstellung und Mehrinstanzbetrieb. Die technische Abnahme aus Task 07.1 ist weiterhin im [Abnahmebericht](docs/ACCEPTANCE_07_1.md) belegt. Die native Prisma-Generierung und echte PostgreSQL-Verbindung funktionierten erneut.

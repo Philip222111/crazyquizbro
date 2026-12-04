@@ -43,6 +43,7 @@ export function CategoryResults({
           <button
             type="button"
             className="ku-result"
+            data-sound="planet"
             aria-pressed={selected === entry.node.id}
             onClick={(event) => {
               event.currentTarget.focus();
@@ -100,6 +101,7 @@ function EntryActions({
     <div className="ku-entry-actions">
       <Button
         variant="outline"
+        data-sound={favorite ? "favoriteRemove" : "favoriteAdd"}
         aria-pressed={favorite}
         onClick={() => actions.toggleFavorite(id)}
       >
@@ -112,6 +114,7 @@ function EntryActions({
       </Button>
       <Button
         variant="outline"
+        data-sound="loadout"
         aria-pressed={selected}
         disabled={!selected && actions.loadout.length >= selectionLimit}
         onClick={() => actions.toggleLoadout(id)}
@@ -120,6 +123,7 @@ function EntryActions({
       </Button>
       <Button
         variant="outline"
+        data-sound="confirm"
         aria-pressed={compared}
         disabled={!compared && actions.compare.length >= comparisonLimit}
         onClick={() => actions.toggleCompare(id)}

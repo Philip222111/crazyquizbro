@@ -36,6 +36,7 @@
     "test:integration": "node --env-file=.env --test tests/database.integration.mjs tests/redis.integration.mjs tests/realtime.integration.mjs",
     "test:dashboard": "node --env-file-if-exists=.env --test tests/dashboard.browser.mjs",
     "test:universe": "node --env-file-if-exists=.env --test tests/universe.browser.mjs",
+    "test:phase2": "node --env-file-if-exists=.env --test tests/phase2.browser.mjs",
     "test:e2e": "node --env-file=.env tests/dev-browser.mjs",
     "test:coverage": "c8 --all --include=apps/server/dist/**/*.js --include=packages/shared/dist/**/*.js --reporter=text-summary --reporter=json-summary --reporter=lcov node --env-file=.env --test tests/*.test.mjs tests/database.integration.mjs tests/redis.integration.mjs tests/realtime.integration.mjs",
     "audit:deps": "corepack pnpm audit"

@@ -1,5 +1,12 @@
 # Änderungen
 
+## Task 10 · 2026-12-04
+
+- Responsive Hauptnavigation für schmale und niedrige Viewports, Safe Areas, Fokusführung und begrenzte Inhaltsbreite auf Ultrawide-Monitoren.
+- Globale Bewegungstokens, konsistente Router-Ladezustände und optionale Spielrückmeldungen mit Bewegungsreduktion.
+- Zentrale Audioverwaltung mit synthetisierten UI-Effekten, Lautstärke pro Kanal, Stummschaltung und lokaler Persistenz.
+- Zweifinger-Zoom und angepasste Zeigersteuerung der Galaxie, lokale Grafikprofile und isolierte Entwicklungsroute für Animationen und Audio.
+
 ## Task 09 · 2026-12-04
 
 Interaktive Wissensgalaxie, zwei alternative Ansichten, Suchindex, Filter und Kategorie-Deep-Links ergänzt. Favoriten, Roulette, persönliche Themenauswahl und Vergleich greifen auf den aktiven Kategoriebaum zu. Dashboard-Karten führen direkt in die passende Wissenswelt.

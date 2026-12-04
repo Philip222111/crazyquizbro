@@ -9,5 +9,11 @@
 - [x] Task 06 unabhängig vom Backend bauen, typprüfen und im Browser testen.
 - [x] Task-06-Showcase mit Entwicklungshinweis und produktionsseitigem Ausschluss prüfen.
 - [x] Vier angefragte Screenshot-Grössen und Beispielkontrast prüfen.
+- [x] Die Galaxie per Tastatur, Zeiger, Zoomtasten und emuliertem Zweifinger-Zoom bedienen.
+- [x] Responsive Shell und Navigation in der Phase-2-Viewportmatrix prüfen.
+- [x] Lokale Bewegung, Darstellung und Audio inklusive Persistenz und fehlender Browserunterstützung prüfen.
+- [x] Produktionsausschluss des Audio- und Animationslabors prüfen.
+- [x] Lighthouse-Labormessungen und Browsergrenzen erfassen.
+- [ ] Physische Mobilgeräte und reale Bildschirmtastaturen prüfen.
 - [ ] Vollständige WCAG-2.2-AA-Abnahme am späteren Gesamtprodukt durchführen.
 - [ ] Produktionsbetrieb, Telemetrie, Last und Mehrgerätebetrieb in den vorgesehenen Arbeitspaketen abnehmen.
