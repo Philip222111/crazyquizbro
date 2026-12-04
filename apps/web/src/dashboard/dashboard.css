@@ -154,8 +154,10 @@
 .dash-widget,
 .dash-profile {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 0.7rem;
+  overflow-wrap: anywhere;
 }
 .widget-title,
 .dash-person {
@@ -178,6 +180,9 @@
   display: flex;
   gap: 0.8rem;
   align-items: center;
+}
+.dash-profile-guest > div {
+  min-width: 0;
 }
 .dash-emblem {
   color: var(--primary-light);

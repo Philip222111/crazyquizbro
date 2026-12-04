@@ -8,7 +8,7 @@
 
 **Laufzeit.** Der Dashboard-Test startet PostgreSQL mit leerem Schema und prüft den leeren Katalog. Nach dem Seed prüft er die sechs angezeigten Namen direkt gegen die echte REST-Antwort. Er prüft zusätzlich Lade- und Offlinezustand, isolierten Kategorieausfall, Wiederholung, einen beendeten Backend-Prozess, Gastdaten, Schnellstart, Tastatur, reduzierte Bewegung, lokale Speicherung, persönliche Vorschau und die 404 samt Ausschluss der Fixtures aus den Produktionsdateien. Die Backend-Regression prüft weiterhin REST, Redis, WebSockets und Mehrinstanzbetrieb. Der E2E-Test von `/system` mit echter Datenbank, Swagger und gezieltem Verbindungsfehler bestand.
 
-**Korrekturen.** Der visuelle Durchgang führte zu weniger Leerraum über dem Hero, einer auf Tablets begrenzten Textbreite, sichtbareren Kartenfokussen und einem Schnellstart ohne doppelte Karte für den zuletzt gespielten Modus. Der bestehende Navigationstest verwendet einen zugänglichen Moduslink als Ladebedingung. Im Browser-Test wird nach Navigation zuerst die Fokusübergabe der Shell abgewartet.
+**Korrekturen.** Der visuelle Durchgang führte zu weniger Leerraum über dem Hero, einer auf Tablets begrenzten Textbreite, sichtbareren Kartenfokussen und einem Schnellstart ohne doppelte Karte für den zuletzt gespielten Modus. Der bestehende Navigationstest verwendet einen zugänglichen Moduslink als Ladebedingung. Im Browser-Test wird nach Navigation zuerst die Fokusübergabe der Shell abgewartet. Die Linux-CI zeigte bei 320 px einen Überlauf durch inhaltsbedingte Mindestbreiten. Die Raster und Widgettexte erhalten deshalb explizit verkleinerbare Spalten und Umbrüche.
 
 **Sicherheit und Barrierefreiheit.** Der vollständige Dependency-Audit meldete null bekannte Befunde. Die Anwendung verwendet öffentliche Kategorie- und Health-Lesezugriffe. Der Test deckt den Ausschluss des persönlichen Beispielspielers aus dem Produktionsbundle ab. Geprüft werden tastaturbedienbare Links, sichtbarer Fokus, textliche Statusmeldungen, Reduced Motion und die ausgewählten WCAG-Tags von axe. Die automatisierte Prüfung ersetzt keine manuelle Prüfung mit assistiven Technologien.
 
@@ -18,7 +18,7 @@
 | --- | ---: | ---: |
 | Einstieg JavaScript | 340,18 kB (110,50 kB gzip) | 342,67 kB (111,27 kB gzip) |
 | JavaScript für die Startseite einschliesslich Einstieg und Lazy-Chunks | 346,01 kB (112,92 kB gzip) | 370,71 kB (121,34 kB gzip) |
-| CSS für die Startseite | 25,27 kB (6,63 kB gzip) | 32,47 kB (9,20 kB gzip) |
+| CSS für die Startseite | 25,27 kB (6,63 kB gzip) | 32,75 kB (9,24 kB gzip) |
 | Neue Arena-Illustration | – | 2.802 Bytes SVG |
 
 Im Erfolgsfall reicht eine Kategorieabfrage pro Startseitenaufruf. Die bestehende Health-Abfrage wird mit der Shell geteilt. Route und zusätzliche Styles werden bei Bedarf geladen. Die Illustrationen benötigen keine dauerhafte Animation. Neue Bibliotheken waren nicht erforderlich.
