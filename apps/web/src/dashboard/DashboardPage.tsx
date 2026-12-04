@@ -17,6 +17,7 @@ import {
   TrainingPreview,
 } from "./PlayerWidgets";
 import type { DashboardData } from "./contracts";
+import { useAuth } from "../auth/AuthProvider";
 import "./dashboard.css";
 
 const unavailable = { state: "unavailable" } as const;
@@ -102,9 +103,11 @@ const networkTone = {
 export function Dashboard({
   data,
   preview = false,
+  accountId,
 }: {
   data: DashboardData;
   preview?: boolean;
+  accountId?: string;
 }) {
   const { network } = useOutletContext<ShellContext>();
   const [compact, setCompact] = useState(readCompact);
@@ -128,14 +131,18 @@ export function Dashboard({
         <DashboardHero visitor={data.visitor} />
         <QuickPlaySection
           recentMode={
-            data.visitor.kind === "guest"
+            data.visitor.kind === "guest" || data.visitor.kind === "account"
               ? undefined
               : data.visitor.player.recentMode
           }
         />
         <div className="dash-columns">
           <WidgetBoundary>
-            <KnowledgeDiscovery offline={network === "offline"} />
+            <KnowledgeDiscovery
+              key={accountId ?? "guest"}
+              accountId={accountId}
+              offline={network === "offline"}
+            />
           </WidgetBoundary>
           <div className="dash-rail">
             <WidgetBoundary>
@@ -201,5 +208,19 @@ export function Dashboard({
 }
 
 export default function DashboardPage() {
-  return <Dashboard data={guestData} />;
+  const { state } = useAuth();
+  if (state.status !== "authenticated") return <Dashboard data={guestData} />;
+  return (
+    <Dashboard
+      accountId={state.user.id}
+      data={{
+        ...guestData,
+        visitor: {
+          kind: "account",
+          username: state.user.username,
+          displayName: state.user.displayName,
+        },
+      }}
+    />
+  );
 }

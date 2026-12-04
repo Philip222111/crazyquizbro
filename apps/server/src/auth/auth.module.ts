@@ -1,0 +1,25 @@
+import { Module } from "@nestjs/common";
+import { DatabaseModule } from "../database/database.module.js";
+import { RedisModule } from "../redis/redis.module.js";
+import { Accounts } from "./accounts.js";
+import { AuthController } from "./auth.controller.js";
+import { AuthGuard, AuthOriginGuard, RoleGuard } from "./auth.guard.js";
+import { AuthMail } from "./mail.service.js";
+import { AuthSecurity } from "./security.js";
+import { Sessions } from "./sessions.js";
+
+@Module({
+  imports: [DatabaseModule, RedisModule],
+  controllers: [AuthController],
+  providers: [
+    Accounts,
+    AuthGuard,
+    AuthOriginGuard,
+    RoleGuard,
+    AuthMail,
+    AuthSecurity,
+    Sessions,
+  ],
+  exports: [AuthGuard, RoleGuard, AuthSecurity, Sessions],
+})
+export class AuthModule {}

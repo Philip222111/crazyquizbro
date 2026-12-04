@@ -1,6 +1,7 @@
 export const PROJECT_NAME = "MINDCLASH";
 export * from "./api.js";
 export * from "./realtime.js";
+export * from "./auth.js";
 export const API = {
   health: "/api/health",
   live: "/api/health/live",

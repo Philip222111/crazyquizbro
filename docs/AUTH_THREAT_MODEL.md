@@ -1,0 +1,12 @@
+# Bedrohungsmodell der Authentifizierung
+
+| Risiko                                                       | Schutz und verbleibende Grenze                                                                                                                                                    |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Erraten von Passwörtern und massenhafte Anfragen             | Verteilte, befristete Limits pro Aktion, IP und gegebenenfalls Identität. Limitierte Argon2-Ausführung. Gezielte Limits können den Login eines Kontos vorübergehend drosseln.     |
+| Offenlegung der Datenbank                                    | Gesalzene Argon2id-Hashes für Passwörter, SHA-256 für zufällige Sitzungstokens, Verifizierungs- und Reset-Geheimnisse. Datenbankzugriffe und Backups bleiben schutzbedürftig.     |
+| Kontoermittlung                                              | Neutrale Wiederherstellungsantworten, Dummy-Hash beim Login und neutrale Registrierung für bereits verwendete E-Mails. Belegte öffentliche Benutzernamen werden separat gemeldet. |
+| Cookie-Diebstahl und erneute Verwendung                      | HttpOnly, SameSite, TLS in Produktion, Ablauf und serverseitiger Widerruf. Ein entwendeter gültiger Cookie kann bis zum Widerruf oder Ablauf wiederverwendet werden.              |
+| Cross-Site-Anfrage oder fremde Sitzung                       | Exakte Origin, eigener Browserheader und serverseitige Besitzprüfung. Skriptausführung innerhalb der erlaubten Origin bleibt ein Risiko.                                          |
+| Wiederverwendeter E-Mail-Link                                | Begrenzt gültige einmalige Geheimnisse, transaktionaler Verbrauch, URL-Fragment und Referrer-Regel. Wer Zugriff auf das Empfängerpostfach hat, kann den Link nutzen.              |
+| Rollenmanipulation                                           | Strikte Eingabeverträge und serverseitige Rollenprüfung. Öffentliche Registrierung erstellt ausschliesslich `PLAYER`.                                                             |
+| Kompromittierte oder gesperrte Konten in bestehenden Sockets | PostgreSQL-Prüfung beim Handshake, bei der Sitzungsabfrage und im Intervall von fünf Sekunden. Redis-Ausfall unterbricht den geschützten Kanal.                                   |

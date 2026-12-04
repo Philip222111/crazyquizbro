@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## Task 11/60 · Registrierung und sichere Authentifizierung
+
+Die Kontorouten greifen auf echte Benutzerkonten zu. Der Server führt Verifizierung, Anmeldung, Widerruf, Passwortänderung und Wiederherstellung aus. Das Dashboard verwendet das Basisprofil aus der Sitzung. PR 3 integrierte den Stand bis Task 10 in `main`. [Authentifizierung](docs/AUTHENTICATION.md) · [Prüfbericht](TEST_REPORT.md)
+
 ## Task 10/60 · Responsivität, Animationen, Sounddesign und visuelle Qualitätsoptimierung
 
 Die Gaming-Oberfläche hat eine responsive Shell, eine per Tastatur und Touch bedienbare Galaxie, eigene Bewegungsregeln sowie lokale Grafik- und Audioeinstellungen. Der Entwicklungsbereich demonstriert Soundeffekte und typisierte Spielrückmeldungen. Die Abnahmeübersicht enthält den Prüfumfang für die Tasks 06 bis 10. [Phase 2](docs/PHASE_02_ACCEPTANCE.md) · [Prüfbericht](TEST_REPORT.md)

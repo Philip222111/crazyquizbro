@@ -30,16 +30,17 @@
     "test:realtime:load": "corepack pnpm build:base && node --env-file-if-exists=.env --test tests/realtime-load.integration.mjs",
     "test:navigation": "corepack pnpm --filter @mindclash/shared build && corepack pnpm --filter @mindclash/web build && node --test tests/navigation.browser.mjs",
     "env:init": "node scripts/local-env.mjs",
-    "infra:test:up": "docker compose --env-file .env -f infrastructure/compose.test.yaml up -d --wait && docker compose --env-file .env -f infrastructure/compose.realtime-test.yaml up -d --wait",
-    "infra:test:down": "docker compose --env-file .env -f infrastructure/compose.realtime-test.yaml down && docker compose --env-file .env -f infrastructure/compose.test.yaml down",
+    "infra:test:up": "docker compose --env-file .env -f infrastructure/compose.test.yaml up -d --wait && docker compose --env-file .env -f infrastructure/compose.realtime-test.yaml up -d --wait && docker compose -f infrastructure/compose.auth-test.yaml up -d --wait",
+    "infra:test:down": "docker compose -f infrastructure/compose.auth-test.yaml down && docker compose --env-file .env -f infrastructure/compose.realtime-test.yaml down && docker compose --env-file .env -f infrastructure/compose.test.yaml down",
     "test:unit": "node --test tests/*.test.mjs",
     "test:integration": "node --env-file=.env --test tests/database.integration.mjs tests/redis.integration.mjs tests/realtime.integration.mjs",
     "test:dashboard": "node --env-file-if-exists=.env --test tests/dashboard.browser.mjs",
     "test:universe": "node --env-file-if-exists=.env --test tests/universe.browser.mjs",
     "test:phase2": "node --env-file-if-exists=.env --test tests/phase2.browser.mjs",
     "test:e2e": "node --env-file=.env tests/dev-browser.mjs",
-    "test:coverage": "c8 --all --include=apps/server/dist/**/*.js --include=packages/shared/dist/**/*.js --reporter=text-summary --reporter=json-summary --reporter=lcov node --env-file=.env --test tests/*.test.mjs tests/database.integration.mjs tests/redis.integration.mjs tests/realtime.integration.mjs",
-    "audit:deps": "corepack pnpm audit"
+    "test:coverage": "c8 --all --include=apps/server/dist/**/*.js --include=packages/shared/dist/**/*.js --reporter=text-summary --reporter=json-summary --reporter=lcov node --env-file=.env --test tests/*.test.mjs tests/database.integration.mjs tests/redis.integration.mjs tests/realtime.integration.mjs tests/auth.integration.mjs",
+    "audit:deps": "corepack pnpm audit",
+    "test:auth": "node --env-file=.env --test --test-concurrency=1 tests/auth.integration.mjs tests/auth.browser.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

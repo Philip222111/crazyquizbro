@@ -1,5 +1,11 @@
 # Änderungen
 
+## Task 11 · 2026-12-04
+
+- Echte Konten mit Argon2id, E-Mail-Verifizierung, widerrufbaren Sitzungen und Passwort-Wiederherstellung.
+- Kontorouten, Geräteübersicht und Dashboard mit Basisprofil. Lokale Favoriten und Themenauswahlen sind je Benutzer getrennt.
+- Mailpit für Entwicklung und CI sowie verteilte Limits und ein authentifizierter Socket.IO-Namespace.
+
 ## Task 10 · 2026-12-04
 
 - Responsive Hauptnavigation für schmale und niedrige Viewports, Safe Areas, Fokusführung und begrenzte Inhaltsbreite auf Ultrawide-Monitoren.

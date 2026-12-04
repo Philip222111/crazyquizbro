@@ -1,0 +1,110 @@
+import { z } from "zod";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import {
+  normalizeUsername,
+  passwordLimits,
+  validUsername,
+} from "@mindclash/shared";
+import { secretPattern } from "./security.js";
+
+const email = z.string().max(254).trim().toLowerCase().pipe(z.email());
+const username = z
+  .string()
+  .max(96)
+  .refine(validUsername)
+  .transform(normalizeUsername);
+const suppliedPassword = z.string().min(1).max(passwordLimits.max);
+const newPassword = suppliedPassword.min(passwordLimits.min);
+const token = z.string().regex(secretPattern);
+
+export class RegisterDto {
+  @ApiProperty({ format: "email" })
+  declare email: string;
+  @ApiProperty({ minLength: 3, maxLength: 24 })
+  declare username: string;
+  @ApiProperty({
+    format: "password",
+    writeOnly: true,
+    minLength: passwordLimits.min,
+    maxLength: passwordLimits.max,
+  })
+  declare password: string;
+  @ApiProperty({ format: "password", writeOnly: true })
+  declare confirmPassword: string;
+  static schema = z
+    .strictObject({
+      email,
+      username,
+      password: newPassword,
+      confirmPassword: suppliedPassword,
+    })
+    .refine((value) => value.password === value.confirmPassword);
+}
+export class LoginDto {
+  @ApiProperty({ description: "Benutzername oder E-Mail-Adresse" })
+  declare identity: string;
+  @ApiProperty({ format: "password", writeOnly: true })
+  declare password: string;
+  @ApiPropertyOptional({ default: false })
+  declare remember: boolean;
+  static schema = z.strictObject({
+    identity: z
+      .string()
+      .trim()
+      .min(1)
+      .max(254)
+      .transform((input) =>
+        input.includes("@") ? input.toLowerCase() : normalizeUsername(input),
+      ),
+    password: suppliedPassword,
+    remember: z.boolean().default(false),
+  });
+}
+export class EmailDto {
+  @ApiProperty({ format: "email" })
+  declare email: string;
+  static schema = z.strictObject({ email });
+}
+export class TokenDto {
+  @ApiProperty({ writeOnly: true })
+  declare token: string;
+  static schema = z.strictObject({ token });
+}
+export class ResetDto {
+  @ApiProperty({ writeOnly: true })
+  declare token: string;
+  @ApiProperty({ format: "password", writeOnly: true })
+  declare password: string;
+  @ApiProperty({ format: "password", writeOnly: true })
+  declare confirmPassword: string;
+  static schema = z
+    .strictObject({
+      token,
+      password: newPassword,
+      confirmPassword: suppliedPassword,
+    })
+    .refine((value) => value.password === value.confirmPassword);
+}
+export class ChangeDto {
+  @ApiProperty({ format: "password", writeOnly: true })
+  declare currentPassword: string;
+  @ApiProperty({ format: "password", writeOnly: true })
+  declare password: string;
+  @ApiProperty({ format: "password", writeOnly: true })
+  declare confirmPassword: string;
+  static schema = z
+    .strictObject({
+      currentPassword: suppliedPassword,
+      password: newPassword,
+      confirmPassword: suppliedPassword,
+    })
+    .refine((value) => value.password === value.confirmPassword);
+}
+export class SessionDto {
+  @ApiProperty({ format: "uuid" })
+  declare sessionId: string;
+  static schema = z.strictObject({ sessionId: z.uuid() });
+}
+export class EmptyDto {
+  static schema = z.strictObject({});
+}

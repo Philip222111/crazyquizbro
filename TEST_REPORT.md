@@ -1,5 +1,25 @@
 # Prüfberichte
 
+## Task 11/60 · 4. Dezember 2026
+
+Der Ausgangscommit `3a8a6ac` bestand vor Änderungen 10 Basis- und 26 Integrations-/Browserfälle. Die elf Commits bis Task 10 wurden über PR 3 mit grünen Prüfungen in `main` integriert. Der Authentifizierungsbranch basiert auf Merge-Commit `02725c4`. [PR 3](https://github.com/Philip222111/crazyquizbro/pull/3)
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Build, Typecheck, ESLint, Basistests | Erfolgreich, 10/10 Basistests |
+| PostgreSQL-Migration | Vier Migrationen auf isolierten Schemas und neue Auth-Migration erfolgreich auf der vorhandenen Entwicklungsdatenbank. 24 Hauptkategorien, 72 Unterkategorien und 120 Entwurfsfragen danach bestätigt. |
+| `pnpm test:auth` | 4/4. Mailpit, echter Browserablauf, parallele Tokenverwendung, Session-Widerruf, Rollen, CSRF, Cookie-Attribute, zwei Server, Socket-Identität und Redis-Ausfall. |
+| Zusätzliche Auth-Browserläufe | Je ein vollständiger E-Mail- und Wiederherstellungslauf in Chrome 158, Playwright Firefox 159 und WebKit 27.2. |
+| `pnpm test:coverage` | 27/27. Server und Shared mit 94,44 % Statements und Zeilen, 79,00 % Branches und 94,01 % Funktionen. |
+| `pnpm test:e2e` | 360, 768 und 1440 CSS-Pixel mit echter API und Datenbank. Anfragetimeout, Fehler und Wiederherstellung bestanden. |
+| `pnpm audit:deps` | Keine bekannten verwundbaren Abhängigkeiten gemeldet. |
+
+Vorläufe deckten eine unklare Label-Zuordnung und abgeschnittene mobile Seitentitel auf. Der Start der Sitzungsabfrage wurde auf die Application Shell begrenzt, damit der Designsystem-Showcase unabhängig bleibt. Die Entwicklungsdatenbank blieb bei der Anpassung erhalten. Sporadische OneDrive-/Windows-Dateisperren führten zu einem abgebrochenen Migrations-Vorlauf.
+
+Auf dem lokalen Windows-Rechner dauerten 20 Argon2id-Hashvorgänge im Median 8,5 ms und bei P95 11,8 ms. 20 Verifikationen erreichten 9,0 ms im Median und 12,5 ms bei P95. Vier gleichzeitige Hashes dauerten zusammen 21,9 ms. Zwölf sequenzielle echte Sitzungsabfragen auf zwei lokalen Instanzen brauchten rund 3,3 ms im Median und 5,1 ms maximal. Das initiale JavaScript liegt bei rund 361 kB beziehungsweise 117 kB gzip. Diese Werte stammen aus lokalen Labormessungen.
+
+Die lokal erzeugten Screenshots liegen unter `artifacts/task-11/`. Sie zeigen die Authentifizierungsformulare, Fehler- und Erfolgsansichten, das angemeldete Dashboard und die Sitzungsübersicht. Externe SMTP-Zustellung, rechtliche Veröffentlichungsvoraussetzungen und manuelle Screenreader-Abnahme bleiben offen. [Auth-Tests](docs/AUTH_TESTING.md) · [Sicherheitsmodell](docs/AUTH_THREAT_MODEL.md)
+
 ## Task 10/60 · 4. Dezember 2026
 
 Die Vorgängerprüfung begann beim veröffentlichten Task-09-Commit `08cbdff`. Zehn Basistests und 23 Regressionstests liefen vor den Änderungen erfolgreich. Die Regression umfasste Prisma-Migrationen und -Abfragen, PostgreSQL, REST, Redis, WebSocket-Räume, Wiederverbindung, Last, den Designsystem-Showcase, Navigation, Dashboard und das vollständige Wissensuniversum. [GitHub-Abnahme von Task 09](https://github.com/Philip222111/crazyquizbro/actions/runs/47309102775) · [Technische Abnahme 07.1](docs/ACCEPTANCE_07_1.md)

@@ -1,5 +1,7 @@
 # MINDCLASH
 
+Nach `corepack pnpm infra:up` stellt der lokale Stack Mailpit bereit. Registrierungs- und Wiederherstellungsmails erscheinen unter [Mailpit](http://127.0.0.1:8025). [Authentifizierung](docs/AUTHENTICATION.md) · [Prüfanleitung](docs/AUTH_TESTING.md)
+
 MINDCLASH soll eine professionelle, futuristische und kompetitive Online-Multiplayer-Gaming-Plattform ohne Pay-to-Win werden. Dies ist die bereitgestellte Kurzbeschreibung; eine separate vollständige Projektspezifikation liegt nicht vor. Der aktuelle Stand bietet eine navigierbare Anwendung mit Gastzustand und eine PostgreSQL-Datenbasis, aber noch kein spielbares Produkt.
 
 ## Lokal starten

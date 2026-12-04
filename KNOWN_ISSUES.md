@@ -1,5 +1,10 @@
 # Bekannte Probleme und Grenzen
 
+## Stand nach Task 11
+
+- Externe SMTP-Zustellbarkeit, rechtliche Texte und Zielhosting werden vor einer öffentlichen Bereitstellung geprüft. Der Entwicklungsstack nutzt Mailpit.
+- Bei Versandfehlern oder Prozessneustart kann ein Link erneut angefordert werden. [E-Mail-Dienst](docs/EMAIL_SERVICE.md)
+
 ## Stand nach Task 10
 
 - Physische iOS- und Android-Geräte, Safari auf macOS und echte Bildschirmtastaturen bleiben ausserhalb der lokalen Windows-Prüfmatrix. [Browser-Kompatibilität](docs/BROWSER_COMPATIBILITY.md)

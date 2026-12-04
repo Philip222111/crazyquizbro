@@ -40,3 +40,7 @@ Chrome ist Standard. Für die Playwright-Browser einmal `corepack pnpm exec play
 ## Beenden
 
 Den Entwicklungsprozess mit Strg+C beenden. `corepack pnpm infra:test:down` beendet die flüchtigen Testdienste. `corepack pnpm infra:down` beendet die Entwicklungsdienste und erhält das PostgreSQL-Volume. Redis enthält flüchtige technische Zustände.
+
+## Lokale Authentifizierung
+
+Der Entwicklungsstack startet Mailpit unter http://127.0.0.1:8025. Die isolierten Authentifizierungstests verwenden das Postfach unter http://127.0.0.1:18025. Beim Wechsel auf Task 11 `corepack pnpm db:migrate` ausführen. [Prüfbefehle](AUTH_TESTING.md)

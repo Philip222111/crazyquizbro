@@ -22,6 +22,38 @@ function readOrigins(env: NodeJS.ProcessEnv, environment: string) {
     "CORS_ORIGINS/WEB_ORIGIN",
   );
 }
+
+function readMail(
+  env: NodeJS.ProcessEnv,
+  production: boolean,
+  origins: readonly string[],
+) {
+  const raw =
+    env.AUTH_SMTP_URL ?? (production ? undefined : "smtp://127.0.0.1:1025");
+  const origin = env.AUTH_WEB_ORIGIN ?? origins[0];
+  if (!origin || !origins.includes(origin))
+    throw new Error("AUTH_WEB_ORIGIN must match an allowed web origin");
+  let url: string | undefined;
+  if (raw) {
+    const parsed = new URL(raw);
+    if (
+      !["smtp:", "smtps:"].includes(parsed.protocol) ||
+      !parsed.hostname ||
+      parsed.search ||
+      parsed.hash ||
+      (parsed.pathname && parsed.pathname !== "/")
+    )
+      throw new Error("Invalid AUTH_SMTP_URL");
+    url = parsed.href;
+  }
+  const from = env.AUTH_MAIL_FROM ?? "no-reply@mindclash.test";
+  if (
+    !/^[a-z0-9._+%-]+@[a-z0-9.-]+$/i.test(from) ||
+    (production && url && !env.AUTH_MAIL_FROM)
+  )
+    throw new Error("Invalid AUTH_MAIL_FROM");
+  return { url, from, origin };
+}
 export function readConfig(env: NodeJS.ProcessEnv) {
   const environment = env.NODE_ENV ?? "development";
   if (
@@ -66,6 +98,7 @@ export function readConfig(env: NodeJS.ProcessEnv) {
     database,
     origins,
     redis,
+    mail: readMail(env, environment === "production", origins),
     realtime: readRealtimeConfig(env, environment, origins, Boolean(redis.url)),
     logLevel,
     port: integer(env, "PORT", 3000, 1, 65535),

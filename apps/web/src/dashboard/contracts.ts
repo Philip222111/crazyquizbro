@@ -22,6 +22,7 @@ export interface DashboardPlayerSummary {
 
 export type DashboardVisitor =
   | { kind: "guest" }
+  | { kind: "account"; username: string; displayName: string }
   | {
       kind: "new" | "returning" | "progress" | "challenge";
       player: DashboardPlayerSummary;

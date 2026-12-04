@@ -15,6 +15,8 @@ import { RedisService } from "./redis/redis.service.js";
 import { RedisIoAdapter } from "./realtime/redis-io.adapter.js";
 import { Connections } from "./realtime/connections.js";
 import { RealtimeGateway } from "./realtime/realtime.gateway.js";
+import { Sessions } from "./auth/sessions.js";
+import { AuthSecurity } from "./auth/security.js";
 
 export async function startApplication(
   config: RuntimeConfig,
@@ -48,6 +50,8 @@ export async function startApplication(
         config.realtime,
         app.get(RedisService),
         app.get(Connections),
+        app.get(AuthSecurity),
+        app.get(Sessions),
       ),
     );
   const state = app.get(HealthState);

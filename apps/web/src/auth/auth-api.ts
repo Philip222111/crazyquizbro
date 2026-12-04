@@ -1,0 +1,68 @@
+import {
+  AUTH_PATH,
+  authRoles,
+  type AuthSession,
+  type AuthUser,
+} from "@mindclash/shared";
+import { api, ApiClientError, object } from "../api-client";
+
+const options = { authenticated: true, retry: false };
+function data(value: unknown) {
+  const response = object(value);
+  if (response.success !== true) throw new ApiClientError("invalid");
+  return response.data;
+}
+
+function user(value: unknown): AuthUser {
+  const item = object(data(value));
+  const role = authRoles.find((role) => role === item.role);
+  if (
+    typeof item.id !== "string" ||
+    typeof item.username !== "string" ||
+    typeof item.displayName !== "string" ||
+    !role
+  )
+    throw new ApiClientError("invalid");
+  return {
+    id: item.id,
+    username: item.username,
+    displayName: item.displayName,
+    role,
+  };
+}
+
+function sessions(value: unknown): AuthSession[] {
+  const list = data(value);
+  if (!Array.isArray(list)) throw new ApiClientError("invalid");
+  return list.map((entry: unknown) => {
+    const row = object(entry);
+    const { id, createdAt, expiresAt, lastSeenAt, current, remembered } = row;
+    if (
+      typeof id !== "string" ||
+      typeof createdAt !== "string" ||
+      typeof expiresAt !== "string" ||
+      typeof lastSeenAt !== "string" ||
+      typeof current !== "boolean" ||
+      typeof remembered !== "boolean"
+    )
+      throw new ApiClientError("invalid");
+    return { id, createdAt, expiresAt, lastSeenAt, current, remembered };
+  });
+}
+
+export const authApi = {
+  me: (signal: AbortSignal) =>
+    api.get(AUTH_PATH + "/me", user, { ...options, signal }),
+  login: (input: { identity: string; password: string; remember: boolean }) =>
+    api.post(AUTH_PATH + "/login", input, user, options),
+  action: (name: string, body: Record<string, unknown> = {}) =>
+    api.post(AUTH_PATH + "/" + name, body, data, options),
+  sessions: (signal: AbortSignal) =>
+    api.get(AUTH_PATH + "/sessions", sessions, { ...options, signal }),
+  revoke: (id: string) =>
+    api.delete(
+      AUTH_PATH + "/sessions/" + encodeURIComponent(id),
+      data,
+      options,
+    ),
+};

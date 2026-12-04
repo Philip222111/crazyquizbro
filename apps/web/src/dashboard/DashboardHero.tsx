@@ -21,6 +21,12 @@ export function DashboardHero({ visitor }: { visitor: DashboardVisitor }) {
               <br />
               <em>Deine Arena.</em>
             </>
+          ) : visitor.kind === "account" ? (
+            <>
+              Willkommen zurück,
+              <br />
+              <em>{visitor.username}</em>
+            </>
           ) : (
             <>
               {greetings[visitor.kind]},<br />

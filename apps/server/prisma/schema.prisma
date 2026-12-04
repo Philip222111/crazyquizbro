@@ -12,12 +12,15 @@ enum UserRole {
   PLAYER
   EDITOR
   ADMIN
+  MODERATOR
 }
 
 enum AccountStatus {
   ACTIVE
   SUSPENDED
   ANONYMIZED
+  PENDING_VERIFICATION
+  DISABLED
 }
 
 enum ProfileVisibility {
@@ -74,11 +77,56 @@ model User {
   role          UserRole      @default(PLAYER)
   status        AccountStatus @default(ACTIVE)
   emailVerified Boolean       @default(false)
+  emailVerifiedAt DateTime?   @db.Timestamptz(3)
   createdAt     DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
   profile       PlayerProfile?
   settings      UserSettings?
   reviews       QuestionReview[]
+  sessions      AuthenticationSession[]
+  authTokens    AuthenticationToken[]
+  securityEvents SecurityEvent[]
+}
+
+enum AuthenticationTokenPurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+model AuthenticationSession {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String @unique @db.Char(64)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  lastSeenAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  remembered Boolean
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+}
+
+model AuthenticationToken {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose AuthenticationTokenPurpose
+  tokenHash String @unique @db.Char(64)
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@unique([userId, purpose])
+  @@index([expiresAt])
+}
+
+model SecurityEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String? @db.Uuid
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type String @db.VarChar(40)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
 }
 
 model PlayerProfile {

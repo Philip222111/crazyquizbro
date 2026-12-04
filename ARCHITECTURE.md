@@ -1,5 +1,7 @@
 # Technische Architektur
 
+Das Authentifizierungsmodul verwendet PostgreSQL als Quelle für Kontostatus, Rollen und widerrufbare Sitzungen. Redis begrenzt Authentifizierungsaktionen instanzübergreifend. Die Shell erhält ihre Identität über einen AuthProvider. REST und der geschützte Socket.IO-Namespace verwenden dieselbe Sitzungsprüfung. [Sitzungen](docs/SESSION_MANAGEMENT.md) · [Authentifizierungs-API](docs/AUTH_API.md)
+
 Die Shell wendet validierte Anzeigepräferenzen über Datenattribute auf die Oberfläche an. Die Router-Rückmeldung verwendet den bestehenden Ladezustand, CSS-Tokens und abbrechbare Animationen. Der zentrale Web-Audio-Dienst synthetisiert typisierte Signale über getrennte Gain-Kanäle nach Benutzerinteraktion und gibt Ressourcen beim Verlassen frei. Die Galaxie-Kamera berechnet Position und Zoom separat von der Kategoriehierarchie. [Grafikeinstellungen](docs/GRAPHICS_SETTINGS.md) · [Bewegung](docs/MOTION_SYSTEM.md) · [Audio](docs/AUDIO_SYSTEM.md)
 
 Das Wissensuniversum lädt als eigene Route und hält einen validierten öffentlichen Kategoriebaum für alle Ansichten und Detailpfade. Katalogindex, Galaxie-Geometrie, Theme und Browserpräferenzen sind getrennte Module. PostgreSQL bleibt über die vorhandene Kategorie-API massgeblich. [Wissensuniversum](docs/KNOWLEDGE_UNIVERSE.md)

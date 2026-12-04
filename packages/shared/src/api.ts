@@ -5,6 +5,12 @@ export const API_ERROR_MESSAGES = {
   BAD_REQUEST: "Die Anfrage ist ungültig.",
   VALIDATION_FAILED: "Die Eingabedaten sind ungültig.",
   UNAUTHENTICATED: "Eine Anmeldung ist erforderlich.",
+  INVALID_CREDENTIALS:
+    "Die Zugangsdaten sind ungültig oder das Konto ist nicht verfügbar.",
+  EMAIL_VERIFICATION_REQUIRED: "Bestätige zuerst deine E-Mail-Adresse.",
+  USERNAME_TAKEN: "Dieser Benutzername ist bereits vergeben.",
+  INVALID_AUTH_TOKEN:
+    "Der Link ist ungültig, abgelaufen oder bereits verwendet.",
   FORBIDDEN: "Keine Berechtigung für diese Aktion.",
   RESOURCE_NOT_FOUND: "Die angeforderte Ressource wurde nicht gefunden.",
   CONFLICT: "Die Anfrage steht im Konflikt mit bestehenden Daten.",
