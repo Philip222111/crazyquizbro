@@ -1,0 +1,292 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  playerLimits,
+  type OwnProfile,
+  type ProfilePrivacy,
+} from "@mindclash/shared";
+import { Dialog } from "../components/ui";
+import { useAuth } from "../auth/AuthProvider";
+import { formValues, useAuthAction } from "../auth/AuthFields";
+import { profileApi } from "./profile-api";
+import { usePlayer } from "./PlayerProvider";
+import { TopicPicker } from "./TopicPicker";
+import { GuestKnowledgeImport } from "./GuestKnowledgeImport";
+import "./profiles.css";
+
+const labels: Record<keyof ProfilePrivacy, string> = {
+  publicProfile: "Öffentliches Spielerprofil",
+  bio: "Kurzbeschreibung öffentlich anzeigen",
+  interests: "Wissensinteressen öffentlich anzeigen",
+  signature: "Zu den öffentlichen Interessen die Wissenssignatur anzeigen",
+  joinedAt: "Beitrittsdatum öffentlich anzeigen",
+};
+
+export function ProfileSettingsPanel({ section }: { section: string }) {
+  const { state } = useAuth();
+  const player = usePlayer();
+  if (section === "Profil" && player.profile)
+    return (
+      <p>
+        <Link to="/profile?bearbeiten=1">Profil bearbeiten</Link>
+      </p>
+    );
+  if (state.status === "guest")
+    return (
+      <p>
+        Für kontobezogene Einstellungen kannst du dich{" "}
+        <Link to="/login">anmelden</Link>.
+      </p>
+    );
+  if (!player.profile)
+    return (
+      <div>
+        <p role={player.error || state.status === "error" ? "alert" : "status"}>
+          {player.error ??
+            (state.status === "error"
+              ? "Die Sitzung konnte nicht geprüft werden."
+              : "Kontodaten werden geladen …")}
+        </p>
+        {player.error && (
+          <button type="button" onClick={player.reload}>
+            Erneut laden
+          </button>
+        )}
+      </div>
+    );
+  return (
+    <SettingsForm
+      key={player.profile.id + ":" + section}
+      profile={player.profile}
+      section={section}
+    />
+  );
+}
+
+function SettingsForm({
+  profile,
+  section,
+}: {
+  profile: OwnProfile;
+  section: string;
+}) {
+  const player = usePlayer();
+  const [settings, setSettings] = useState(profile.settings);
+  const [privacy, setPrivacy] = useState(profile.privacy);
+  const [loadout, setLoadout] = useState(profile.knowledge.loadout);
+  const [revision, setRevision] = useState(profile.revision);
+  const [saved, setSaved] = useState(false);
+  const action = useAuthAction();
+  const privateSection = section === "Datenschutz";
+  const gameplay = section === "Gameplay";
+  function reset(next: OwnProfile) {
+    setSettings(next.settings);
+    setPrivacy(next.privacy);
+    setLoadout(next.knowledge.loadout);
+    setRevision(next.revision);
+  }
+  return (
+    <div className="profile-form">
+      <form
+        className="profile-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void action.run(async () => {
+            const data = privateSection
+              ? { privacy }
+              : gameplay
+                ? { knowledge: { loadout } }
+                : { settings };
+            reset(await player.save({ revision, ...data }));
+            setSaved(true);
+          });
+        }}
+      >
+        {privateSection ? (
+          <>
+            {(Object.keys(labels) as (keyof ProfilePrivacy)[]).map((key) => (
+              <label className="profile-checkbox" key={key}>
+                <input
+                  type="checkbox"
+                  checked={privacy[key]}
+                  disabled={
+                    key !== "publicProfile" &&
+                    (!privacy.publicProfile ||
+                      (key === "signature" && !privacy.interests))
+                  }
+                  onChange={(event) => {
+                    setPrivacy({ ...privacy, [key]: event.target.checked });
+                    setSaved(false);
+                  }}
+                />
+                {labels[key]}
+              </label>
+            ))}
+            <Link to="/profile?vorschau=1">Öffentliche Ansicht prüfen</Link>
+          </>
+        ) : gameplay ? (
+          <TopicPicker
+            title="Persönliche Themenauswahl"
+            rootsOnly={false}
+            selected={loadout}
+            limit={playerLimits.loadout}
+            change={(next) => {
+              setLoadout(next);
+              setSaved(false);
+            }}
+          />
+        ) : (
+          <>
+            <p>Bevorzugte Sprache · Deutsch</p>
+            <label className="profile-checkbox">
+              <input
+                type="checkbox"
+                checked={settings.showInterestsOnDashboard}
+                onChange={(event) => {
+                  setSettings({
+                    ...settings,
+                    showInterestsOnDashboard: event.target.checked,
+                  });
+                  setSaved(false);
+                }}
+              />
+              Wissensinteressen auf meinem Dashboard anzeigen
+            </label>
+          </>
+        )}
+        {action.error && <p role="alert">{action.error}</p>}
+        {saved && <p role="status">Deine Einstellungen wurden gespeichert.</p>}
+        {revision !== profile.revision && (
+          <p role="status">Inzwischen wurde ein neuer Kontostand geladen.</p>
+        )}
+        <div className="ds-actions">
+          <button
+            className="ds-button ds-button--primary"
+            disabled={player.busy || revision !== profile.revision}
+          >
+            Einstellungen speichern
+          </button>
+          <button
+            type="button"
+            className="ds-button ds-button--outline"
+            onClick={() => {
+              reset(profile);
+              setSaved(false);
+            }}
+          >
+            Aktuellen Stand übernehmen
+          </button>
+        </div>
+      </form>
+      {privateSection && <AccountData />}
+      {gameplay && <GuestKnowledgeImport />}
+    </div>
+  );
+}
+
+function AccountData() {
+  const auth = useAuth();
+  const navigate = useNavigate();
+  const [confirm, setConfirm] = useState(false);
+  const exportAction = useAuthAction();
+  const deleteAction = useAuthAction();
+  function download() {
+    void exportAction.run(async () => {
+      const data = await profileApi.export();
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "mindclash-kontodaten.json";
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  }
+  return (
+    <section className="profile-form">
+      <h3>Kontodaten</h3>
+      <div className="ds-actions">
+        <button
+          type="button"
+          className="ds-button ds-button--outline"
+          disabled={exportAction.pending}
+          onClick={download}
+        >
+          Kontodaten als JSON exportieren
+        </button>
+        <button
+          type="button"
+          className="ds-button ds-button--outline"
+          onClick={() => setConfirm(true)}
+        >
+          Konto löschen
+        </button>
+      </div>
+      {exportAction.error && <p role="alert">{exportAction.error}</p>}
+      <Dialog
+        open={confirm}
+        close={() => {
+          if (!deleteAction.pending) setConfirm(false);
+        }}
+        title="Konto endgültig löschen"
+      >
+        {confirm && (
+          <form
+            className="profile-form"
+            onSubmit={(event) => {
+              const value = formValues(event);
+              void deleteAction.run(async () => {
+                await profileApi.remove(
+                  value("password"),
+                  value("confirmation"),
+                );
+                auth.signedOut();
+                void navigate("/", {
+                  replace: true,
+                  state: { accountRemoved: true },
+                });
+              });
+            }}
+          >
+            <p>
+              Wir entfernen deine Kontaktdaten, Beschreibung, Einstellungen und
+              ausgewählten Themen und beenden alle Sitzungen. Historische
+              Spielergebnisse behalten eine anonymisierte Referenz. Diese Aktion
+              lässt sich nicht rückgängig machen.
+            </p>
+            <label>
+              Aktuelles Passwort
+              <input
+                required
+                type="password"
+                name="password"
+                autoComplete="current-password"
+                maxLength={128}
+              />
+            </label>
+            <label>
+              Tippe KONTO LÖSCHEN zur Bestätigung
+              <input
+                required
+                name="confirmation"
+                autoComplete="off"
+                maxLength={15}
+              />
+            </label>
+            {deleteAction.error && <p role="alert">{deleteAction.error}</p>}
+            <button
+              className="ds-button ds-button--primary"
+              disabled={deleteAction.pending}
+            >
+              Konto endgültig löschen
+            </button>
+          </form>
+        )}
+      </Dialog>
+    </section>
+  );
+}

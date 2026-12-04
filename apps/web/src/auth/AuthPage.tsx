@@ -48,7 +48,9 @@ function AuthForm({ title, path }: { title: string; path: string }) {
   const forgot = path === "/forgot-password";
   const wantsEmail = register || forgot || (!login && !verify && !reset);
   const pendingEmail = params.get("bestaetigung") === "1";
-  const next = params.get("weiter") === account ? account : "/";
+  const destination = params.get("weiter");
+  const next =
+    destination === account || destination === "/profile" ? destination : "/";
   useEffect(() => {
     if (token)
       history.replaceState(

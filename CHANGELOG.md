@@ -1,5 +1,11 @@
 # Änderungen
 
+## Task 12 · 2026-12-04
+
+- Eigenes und öffentliches Profil, Profilbearbeitung, 24 Standardavatare, 24 Banner und neun Profilakzente.
+- Wissenspass, Interesse-Signatur, Profil-Vollständigkeit und kontobezogene Synchronisierung.
+- Explizite Gastdatenübernahme, serverseitiger Datenschutz, JSON-Datenexport und Kontoanonymisierung.
+
 ## Task 11 · 2026-12-04
 
 - Echte Konten mit Argon2id, E-Mail-Verifizierung, widerrufbaren Sitzungen und Passwort-Wiederherstellung.

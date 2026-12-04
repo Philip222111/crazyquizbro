@@ -1,5 +1,10 @@
 # Bekannte Probleme und Grenzen
 
+## Stand nach Task 12
+
+- Individuelle Uploads, Benutzernamensänderungen und E-Mail-Änderungen warten auf ihre vollständigen Speicher- und Sicherheitsabläufe.
+- Externe SMTP-Zustellbarkeit, HTTPS im Zielhosting, rechtliche Datenschutzfreigaben und manuelle Screenreader-Abnahme bleiben für die Bereitstellung zu prüfen. [Medien](docs/PROFILE_MEDIA_STORAGE.md)
+
 ## Stand nach Task 11
 
 - Externe SMTP-Zustellbarkeit, rechtliche Texte und Zielhosting werden vor einer öffentlichen Bereitstellung geprüft. Der Entwicklungsstack nutzt Mailpit.

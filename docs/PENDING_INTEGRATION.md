@@ -6,4 +6,6 @@ Task 09 übernimmt die Route `/universe`, die öffentliche Kategoriehierarchie u
 
 Task 09 liefert den aktiven Kategoriebaum und lokale Auswahlzustände. Knowledge Draft, Kontosynchronisierung, Fortschrittswerte und Kategorieaggregate folgen in ihren Arbeitspaketen. [Themenauswahl](KNOWLEDGE_SELECTION.md)
 
-Anzeige- und Audioeinstellungen gelten aktuell pro Browser. In den vorgesehenen Aufgaben können sie mit einem Konto synchronisiert werden. Die typisierten Spielrückmeldungen warten auf autoritative Fachereignisse. Musik und Atmosphären setzen freigegebene, lizenzierte Quellen voraus. [Audiosystem](AUDIO_SYSTEM.md)
+Anzeige- und Audioeinstellungen gelten pro Browser. Kontobezogene Profil-, Sichtbarkeits- und Wissenseinstellungen werden separat synchronisiert. Die typisierten Spielrückmeldungen warten auf autoritative Fachereignisse. Musik und Atmosphären setzen freigegebene, lizenzierte Quellen voraus. [Audiosystem](AUDIO_SYSTEM.md)
+
+Task 12 verschiebt optionale Uploads, Namens- und E-Mail-Änderungen. Moderation, vollständige Internationalisierung und Kosmetikinventar folgen in den vorgesehenen Fachpaketen. [Profile](PLAYER_PROFILES.md)

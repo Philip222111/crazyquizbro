@@ -38,9 +38,10 @@
     "test:universe": "node --env-file-if-exists=.env --test tests/universe.browser.mjs",
     "test:phase2": "node --env-file-if-exists=.env --test tests/phase2.browser.mjs",
     "test:e2e": "node --env-file=.env tests/dev-browser.mjs",
-    "test:coverage": "c8 --all --include=apps/server/dist/**/*.js --include=packages/shared/dist/**/*.js --reporter=text-summary --reporter=json-summary --reporter=lcov node --env-file=.env --test tests/*.test.mjs tests/database.integration.mjs tests/redis.integration.mjs tests/realtime.integration.mjs tests/auth.integration.mjs",
+    "test:coverage": "c8 --all --include=apps/server/dist/**/*.js --include=packages/shared/dist/**/*.js --reporter=text-summary --reporter=json-summary --reporter=lcov node --env-file=.env --test --test-concurrency=1 tests/*.test.mjs tests/database.integration.mjs tests/redis.integration.mjs tests/realtime.integration.mjs tests/auth.integration.mjs tests/profiles.integration.mjs",
     "audit:deps": "corepack pnpm audit",
-    "test:auth": "node --env-file=.env --test --test-concurrency=1 tests/auth.integration.mjs tests/auth.browser.mjs"
+    "test:auth": "node --env-file=.env --test --test-concurrency=1 tests/auth.integration.mjs tests/auth.browser.mjs",
+    "test:profiles": "node --env-file=.env --test --test-concurrency=1 tests/profiles.integration.mjs tests/profiles.browser.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

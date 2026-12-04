@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## Task 12/60 · Spielerprofile, Individualisierung und persönliche Einstellungen
+
+Eigene und öffentliche Profile, 24 Avatare, 24 Banner, Akzentfarben und der Wissenspass verwenden echte Profilinformationen. Datenschutz, Einstellungen und Wissensauswahlen werden serverseitig gespeichert. Der Entwicklungsstand basiert auf `be3608d`. [Profil](docs/PLAYER_PROFILES.md) · [Prüfbericht](TEST_REPORT.md)
+
 ## Task 11/60 · Registrierung und sichere Authentifizierung
 
 Die Kontorouten greifen auf echte Benutzerkonten zu. Der Server führt Verifizierung, Anmeldung, Widerruf, Passwortänderung und Wiederherstellung aus. Das Dashboard verwendet das Basisprofil aus der Sitzung. PR 3 integrierte den Stand bis Task 10 in `main`. [Authentifizierung](docs/AUTHENTICATION.md) · [Prüfbericht](TEST_REPORT.md)

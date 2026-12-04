@@ -1,0 +1,355 @@
+import assert from "node:assert/strict";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { copyFile, cp, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import {
+  profileCatalog,
+  profileDefaults,
+} from "../packages/shared/dist/index.js";
+import {
+  authEnvironment,
+  credentials,
+  registerVerified,
+  request,
+} from "./auth-fixture.mjs";
+import {
+  loginCookie,
+  profileRequest,
+  seedProfileTopics,
+} from "./profile-fixture.mjs";
+import { scratchDatabase } from "./database-fixture.mjs";
+import { startBackend } from "./realtime-fixture.mjs";
+import { prisma } from "../scripts/database.mjs";
+
+test(
+  "migration backfills the profile and preserves existing credentials and session",
+  { timeout: 60000 },
+  async (t) => {
+    const database = scratchDatabase();
+    t.after(() => database.cleanup());
+    const initial = await mkdtemp(
+      join(tmpdir(), "mindclash-profile-migration-"),
+    );
+    t.after(() => rm(initial, { recursive: true, force: true }));
+    const schema = new URL("../apps/server/prisma/", import.meta.url);
+    await copyFile(
+      new URL("schema.prisma", schema),
+      join(initial, "schema.prisma"),
+    );
+    await mkdir(join(initial, "migrations"));
+    await copyFile(
+      new URL("migrations/migration_lock.toml", schema),
+      join(initial, "migrations", "migration_lock.toml"),
+    );
+    for (const step of [
+      "202612020001_initial",
+      "202612020002_integrity",
+      "202612020003_query_architecture",
+      "202612040001_authentication",
+    ]) {
+      await cp(
+        new URL("migrations/" + step + "/", schema),
+        join(initial, "migrations", step),
+        { recursive: true },
+      );
+    }
+    assert.equal(
+      prisma(
+        ["migrate", "deploy", "--schema", join(initial, "schema.prisma")],
+        { ...process.env, DATABASE_URL: database.databaseUrl },
+      ),
+      0,
+    );
+    const user = credentials();
+    const owner = randomUUID(),
+      session = randomUUID();
+    const cookie = randomBytes(32).toString("base64url");
+    const tokenHash = createHash("sha256").update(cookie).digest("hex");
+    const require = createRequire(
+      new URL("../apps/server/package.json", import.meta.url),
+    );
+    const { hash, Algorithm } = require("@node-rs/argon2");
+    const passwordHash = await hash(user.password, {
+      algorithm: Algorithm.Argon2id,
+    });
+    await database.db
+      .$executeRaw`INSERT INTO "User" (id, username, email, "passwordHash", "emailVerified", "updatedAt")
+    VALUES (${owner}::uuid, ${user.username}, ${user.email}, ${passwordHash}, true, CURRENT_TIMESTAMP)`;
+    await database.db
+      .$executeRaw`INSERT INTO "AuthenticationSession" (id, "userId", "tokenHash", "expiresAt", remembered)
+    VALUES (${session}::uuid, ${owner}::uuid, ${tokenHash}, CURRENT_TIMESTAMP + INTERVAL '1 hour', false)`;
+    database.migrate();
+    const server = await startBackend(t, undefined, undefined, {
+      DATABASE_URL: database.databaseUrl,
+    });
+    const migrated = await profileRequest(server, "me", {
+      cookie: "mindclash_session=" + cookie,
+    });
+    assert.equal(migrated.status, 200);
+    assert.equal(migrated.data.id, owner);
+    assert.equal(migrated.data.displayName, user.username);
+    assert.equal(migrated.data.privacy.publicProfile, false);
+    assert.ok(await loginCookie(server, user));
+    const sessions = await database.db.authenticationSession.findMany({
+      where: { userId: owner },
+    });
+    assert.ok(sessions.some((entry) => entry.id === session));
+  },
+);
+
+test(
+  "profile ownership, ordered selections, concurrent revisions, privacy, export and deletion",
+  { timeout: 70000 },
+  async (t) => {
+    const { server, database, node } = await authEnvironment(t);
+    const secondNode = await node();
+    const first = credentials();
+    first.username = first.username.replace("_", "-");
+    first.email = first.username + "@example.test";
+    const other = credentials();
+    await registerVerified(server, first);
+    await registerVerified(server, other);
+    const cookie = await loginCookie(server, first);
+    const anotherSession = await loginCookie(secondNode, first);
+    const otherCookie = await loginCookie(server, other);
+    const { roots, child } = await seedProfileTopics(database);
+    const [a, b, c] = roots.map((root) => root.id);
+    const read = (path = "me", token = cookie, at = server) =>
+      profileRequest(at, path, { cookie: token });
+    const write = (body, options = {}) =>
+      profileRequest(options.at ?? server, "me", {
+        method: "PATCH",
+        body,
+        cookie: options.cookie ?? cookie,
+        origin: options.origin,
+        csrf: options.csrf,
+      });
+
+    assert.equal((await read("me", "")).status, 401);
+    assert.equal((await read(first.username, "")).status, 404);
+    assert.equal((await read("does-not-exist", "")).status, 404);
+    let profile = (await read()).data;
+    const original = profile;
+    assert.equal(profile.complete, 1);
+    assert.equal(profile.avatar, profileDefaults.avatar);
+    assert.equal(profile.email, first.email);
+    assert.equal((await read("me/public-preview")).data, null);
+    assert.equal(profileCatalog.length, 24);
+
+    const edit = {
+      displayName: "Ürsula Testspiel",
+      bio: "Mag Geografie.\nSpielt aus Neugier.",
+      avatar: "mathematik",
+      banner: "musik",
+      accent: "gold",
+    };
+    for (const body of [
+      { edit: { ...edit, displayName: "Admin42" } },
+      { edit: { ...edit, displayName: "X\u200bY" } },
+      { edit: { ...edit, bio: "<svg>" } },
+      { edit: { ...edit, banner: "https://example.test/fake" } },
+      { edit: { ...edit, accent: "url(https://example.test)" } },
+      { role: "ADMIN" },
+      { userId: original.id },
+      { knowledge: { loadout: [a, a] } },
+      { knowledge: { interests: [child.id] } },
+      { knowledge: { loadout: roots.slice(0, 6).map((root) => root.id) } },
+      { settings: { language: "en", showInterestsOnDashboard: true } },
+    ])
+      assert.equal(
+        (await write({ revision: profile.revision, ...body })).status,
+        400,
+      );
+    assert.equal(
+      (await write({ revision: profile.revision, edit }, { csrf: false }))
+        .status,
+      403,
+    );
+    assert.equal(
+      (
+        await write(
+          { revision: profile.revision, edit },
+          { origin: "https://elsewhere.example" },
+        )
+      ).status,
+      403,
+    );
+
+    const privacy = {
+      publicProfile: true,
+      bio: false,
+      interests: false,
+      signature: true,
+      joinedAt: false,
+    };
+    const result = await write({
+      revision: profile.revision,
+      edit,
+      privacy,
+      knowledge: {
+        favorites: [child.id, a],
+        loadout: [b, a, c],
+        interests: [b, a],
+      },
+    });
+    assert.equal(result.status, 200);
+    profile = result.data;
+    assert.equal(profile.complete, 6);
+    assert.deepEqual(profile.knowledge.loadout, [b, a, c]);
+    assert.equal(
+      (await read("me", anotherSession, secondNode)).data.displayName,
+      edit.displayName,
+    );
+    const publicView = (await read(first.username, "", secondNode)).data;
+    assert.equal(publicView.displayName, edit.displayName);
+    assert.deepEqual((await read("me/public-preview")).data, publicView);
+    for (const [label, perform] of [
+      ["private", () => read("me", anotherSession, secondNode)],
+      ["public", () => read(first.username, "", secondNode)],
+    ]) {
+      const durations = [];
+      for (let i = 0; i < 12; i++) {
+        const start = performance.now();
+        assert.equal((await perform()).status, 200);
+        durations.push(performance.now() - start);
+      }
+      durations.sort((left, right) => left - right);
+      t.diagnostic(
+        `Profile read ${label}: median ${durations[6].toFixed(1)} ms, max ${durations.at(-1).toFixed(1)} ms, 12 requests`,
+      );
+    }
+    for (const field of [
+      "email",
+      "bio",
+      "interests",
+      "signature",
+      "joinedAt",
+      "role",
+      "settings",
+      "knowledge",
+    ])
+      assert.equal(Object.hasOwn(publicView, field), false, field);
+
+    const revised = await Promise.all([
+      write({ revision: profile.revision, knowledge: { loadout: [a, c, b] } }),
+      write(
+        {
+          revision: profile.revision,
+          privacy: { ...privacy, bio: true, interests: true, joinedAt: true },
+        },
+        { at: secondNode, cookie: anotherSession },
+      ),
+    ]);
+    assert.deepEqual(revised.map((reply) => reply.status).sort(), [200, 409]);
+    assert.equal(
+      revised.find((reply) => reply.status === 409).code,
+      "PROFILE_CHANGED",
+    );
+    profile = (await read()).data;
+    const writeStart = performance.now();
+    const final = await write({
+      revision: profile.revision,
+      privacy: { ...privacy, bio: true, interests: true, joinedAt: true },
+      knowledge: { loadout: [c, b, a] },
+      settings: { language: "de", showInterestsOnDashboard: false },
+    });
+    assert.equal(final.status, 200);
+    t.diagnostic(
+      `Atomic profile settings and loadout write: ${(performance.now() - writeStart).toFixed(1)} ms`,
+    );
+    assert.equal(final.data.settings.showInterestsOnDashboard, false);
+    const visible = (await read(first.username, "")).data;
+    assert.equal(visible.bio, edit.bio);
+    assert.deepEqual(
+      visible.signature.map((topic) => topic.id),
+      [b, a],
+    );
+    await database.db.category.update({
+      where: { id: b },
+      data: { active: false },
+    });
+    const filtered = (await read()).data;
+    assert.deepEqual(filtered.knowledge.loadout, [c, a]);
+    assert.deepEqual(filtered.knowledge.interests, [a]);
+    assert.deepEqual(
+      (await read(first.username, "")).data.interests.map((topic) => topic.id),
+      [a],
+    );
+
+    const exported = await read("me/export", otherCookie);
+    assert.equal(exported.data.account.email, other.email);
+    assert.ok(!JSON.stringify(exported.data).includes(first.email));
+    assert.doesNotMatch(
+      JSON.stringify((await read("me/export")).data),
+      /passwordHash|tokenHash|sessionId/i,
+    );
+    assert.equal(exported.headers.get("cache-control"), "no-store");
+    const remove = (body, token = cookie) =>
+      profileRequest(secondNode, "me/delete-account", {
+        method: "POST",
+        body,
+        cookie: token,
+      });
+    assert.equal(
+      (
+        await remove({
+          password: other.password,
+          confirmation: "KONTO LÖSCHEN",
+        })
+      ).status,
+      401,
+    );
+    assert.equal(
+      (await remove({ password: first.password, confirmation: "ja" })).status,
+      400,
+    );
+    assert.equal(
+      (
+        await remove(
+          { password: first.password, confirmation: "KONTO LÖSCHEN" },
+          "",
+        )
+      ).status,
+      401,
+    );
+    assert.equal(
+      (
+        await remove({
+          password: first.password,
+          confirmation: "KONTO LÖSCHEN",
+        })
+      ).status,
+      200,
+    );
+    assert.equal((await read(first.username, "")).status, 404);
+    assert.equal((await read("me", anotherSession)).status, 401);
+    assert.equal(
+      (
+        await request(server, "login", {
+          body: { identity: first.username, password: first.password },
+        })
+      ).status,
+      401,
+    );
+    const deleted = await database.db.user.findUniqueOrThrow({
+      where: { id: original.id },
+      include: {
+        profile: true,
+        categoryPreferences: true,
+        settings: true,
+        sessions: true,
+      },
+    });
+    assert.equal(deleted.status, "ANONYMIZED");
+    assert.equal(deleted.passwordHash, null);
+    assert.equal(deleted.profile.displayName, "Ehemaliger Spieler");
+    assert.equal(deleted.profile.bio, null);
+    assert.equal(deleted.settings, null);
+    assert.deepEqual(deleted.sessions, []);
+    assert.deepEqual(deleted.categoryPreferences, []);
+    assert.equal((await read("me", otherCookie)).status, 200);
+  },
+);

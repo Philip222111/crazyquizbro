@@ -1,0 +1,214 @@
+.profile-hero {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  isolation: isolate;
+  overflow: hidden;
+}
+.profile-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 840 / 220;
+  object-fit: cover;
+}
+.profile-hero > .profile-banner {
+  min-height: 144px;
+}
+.profile-hero-body {
+  position: relative;
+  margin-top: -2rem;
+  padding: 0 1.3rem 1.3rem;
+}
+.profile-hero-body .player-identity {
+  background: var(--card);
+  border-radius: 0.75rem;
+  padding: 0.65rem;
+  width: fit-content;
+  max-width: 100%;
+}
+.profile-hero-body > p {
+  margin-top: 0.9rem;
+}
+.profile-bio {
+  max-width: 63ch;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.profile-avatar {
+  flex: none;
+  display: block;
+}
+.player-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.player-identity > div {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.player-identity strong {
+  color: var(--profile-accent, #ddd5ff);
+  font-size: 1.15rem;
+}
+.player-identity span,
+.player-identity small {
+  color: var(--muted);
+}
+.profile-knowledge,
+.profile-completeness,
+.profile-editor,
+.profile-form,
+.profile-fieldset {
+  display: grid;
+  gap: 0.95rem;
+}
+.profile-completeness progress {
+  width: min(100%, 32rem);
+  height: 0.6rem;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: #29364c;
+  overflow: hidden;
+}
+.profile-completeness progress::-webkit-progress-bar {
+  background: #29364c;
+}
+.profile-completeness progress::-webkit-progress-value {
+  background: #ad98ff;
+}
+.profile-completeness progress::-moz-progress-bar {
+  background: #ad98ff;
+}
+.profile-fieldset {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+}
+.profile-fieldset legend {
+  padding-inline: 0.25rem;
+  font-weight: 650;
+}
+.profile-form label,
+.profile-fieldset label {
+  display: grid;
+  gap: 0.35rem;
+}
+.profile-form input:not([type="checkbox"]),
+.profile-form textarea,
+.profile-form select,
+.profile-fieldset select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: inherit;
+}
+.profile-form .profile-checkbox {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.profile-form [role="alert"] {
+  color: #ffc4d0;
+}
+.profile-editor-preview {
+  display: grid;
+  gap: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  overflow: hidden;
+}
+.profile-editor-preview .player-identity {
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+.cosmetic-grid {
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));
+}
+.cosmetic-banners {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+}
+.cosmetic-grid button {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  background: var(--surface);
+  color: inherit;
+  padding: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+}
+.cosmetic-grid button[aria-pressed="true"] {
+  border-color: #bba5ff;
+  outline: 1px solid #bba5ff;
+}
+.cosmetic-banners .profile-banner {
+  min-height: 60px;
+}
+.profile-order {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline-start: 1.35rem;
+}
+.profile-order li {
+  padding-block: 0.2rem;
+}
+.profile-order li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.profile-order button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding-inline: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--surface);
+}
+.knowledge-passport {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0;
+  gap: 0.55rem;
+}
+.knowledge-passport li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--world-primary);
+  color: var(--world-accent);
+  border-radius: 0.45rem;
+}
+.knowledge-signature {
+  max-width: 32rem;
+  margin: 0;
+  padding: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+}
+.knowledge-signature svg {
+  display: block;
+  width: 100%;
+}
+.knowledge-signature figcaption {
+  margin-top: 0.4rem;
+}
+.profile-guest-integration {
+  display: grid;
+  gap: 0.65rem;
+}

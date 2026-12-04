@@ -23,6 +23,9 @@ const universe = async () => ({
 const authentication = async () => ({
   Component: (await import("./auth/AuthPage")).default,
 });
+const playerProfile = async () => ({
+  Component: (await import("./profiles/ProfilePage")).default,
+});
 const authRoutes = new Set([
   "/login",
   "/register",
@@ -72,7 +75,9 @@ const router = createBrowserRouter([
               ? universe
               : authRoutes.has(path)
                 ? authentication
-                : page,
+                : path === "/profile" || path === "/profile/:username"
+                  ? playerProfile
+                  : page,
       })),
       ...(import.meta.env.DEV
         ? [

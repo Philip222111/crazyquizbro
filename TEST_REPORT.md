@@ -1,5 +1,23 @@
 # Prüfberichte
 
+## Task 12/60 · 4. Dezember 2026
+
+Ausgangspunkt war der saubere und getestete `main`-Commit `be3608d`. PR #4 war zusammengeführt, der GitHub-Lauf auf dem Merge-Commit erfolgreich. Der tatsächliche Diff von Task 11 umfasst 70 Dateien. Vor Task 12 bestanden 10 Basistests und der Authentifizierungsablauf. Ein Windows-Dateisperrenfehler im Backend-Vorlauf verschwand bei der Wiederholung. Die Testgruppen decken teilweise dieselben Fälle ab. [GitHub-Abnahme Task 11](https://github.com/Philip222111/crazyquizbro/actions/runs/47360883436)
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Build, Typecheck, ESLint und Abhängigkeitsaudit | Erfolgreich. 10/10 Basistests, keine bekannten verwundbaren Abhängigkeiten gemeldet. |
+| Profilintegration | Bestehendes Konto mit gültiger Sitzung aus den vier Vorgängermigrationen blieb nach dem Upgrade funktionsfähig. Geprüft wurden Profil-Backfill, verbindliche Revision, zwei Server, öffentliche Projektion, Besitzgrenzen, ungültige Eingaben, CSRF, Export und Anonymisierung. |
+| Browser | Vollständiger Profilablauf in Chrome 158, Playwright Firefox 159 und WebKit 27.2. Der Ablauf deckt Bearbeitung, öffentliche und private Ansicht, Gastdatenübernahme, zwei Browser-Kontexte, geordnete Loadouts, Download und bestätigte Kontolöschung ab. Axe prüfte die Kontoeinstellungen in Chromium. |
+| Authentifizierung und System-E2E | 4/4 Authentifizierungsfälle. System-E2E bei 360, 768 und 1440 CSS-Pixeln mit echter API und Datenbank erfolgreich. |
+| Entwicklungsdatenbank | Fünfte Migration erfolgreich. Der Referenzbestand enthält weiterhin 24 Hauptkategorien, 72 Unterkategorien und 120 Entwurfsfragen. Zu diesem Zeitpunkt gab es dort keine Konten. |
+
+Die neue Migration korrigiert zusätzlich den älteren Benutzernamen-Constraint für Bindestriche, die Task 11 im Formular bereits erlaubt. Beim ersten Build wurden Typfehler in der Profil-UI behoben. Ein Vorlauf der Coverage traf auf eine Windows-Dateisperre. Die Coverage-Läufe verwenden deshalb eine sequenzielle Testreihenfolge.
+
+Das Browserprotokoll erzeugte 16 lokale PNGs unter `artifacts/task-12/`. Es enthält die vier geforderten Viewports, eigene und öffentliche Ansichten, Editor, Datenschutz, Wissenspass und Signatur, synchronisiertes Loadout, Dashboard und Kontolöschung. Die Visuellprüfung erfasste insbesondere Profilkopf, Katalog und öffentliche Projektion.
+
+Im lokalen Labor dauerten je zwölf Profilabfragen im Median 6,8 ms privat und 5,4 ms öffentlich. Eine transaktionale Änderung von Einstellung und Loadout dauerte 13,7 ms. Der Vite-Einstieg liegt bei 366,67 kB oder 119,69 kB gzip. Das verzögert geladene Profil-Artwork liegt bei 12,57 kB oder 5,01 kB gzip. Das mobile Dashboard erreichte in Chrome mit dem bisherigen Lighthouse-Mobilprofil Performance 95, Accessibility 100, LCP 2,73 s und CLS 0. Der vorläufige LCP-Zielwert bleibt offen.
+
 ## Task 11/60 · 4. Dezember 2026
 
 Der Ausgangscommit `3a8a6ac` bestand vor Änderungen 10 Basis- und 26 Integrations-/Browserfälle. Die elf Commits bis Task 10 wurden über PR 3 mit grünen Prüfungen in `main` integriert. Der Authentifizierungsbranch basiert auf Merge-Commit `02725c4`. [PR 3](https://github.com/Philip222111/crazyquizbro/pull/3)

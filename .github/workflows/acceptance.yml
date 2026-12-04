@@ -33,6 +33,7 @@ jobs:
       - run: corepack pnpm test:universe
       - run: corepack pnpm test:phase2
       - run: corepack pnpm test:auth
+      - run: corepack pnpm test:profiles
       - run: corepack pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: always()

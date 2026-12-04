@@ -86,6 +86,7 @@ model User {
   sessions      AuthenticationSession[]
   authTokens    AuthenticationToken[]
   securityEvents SecurityEvent[]
+  categoryPreferences PlayerCategoryPreference[]
 }
 
 enum AuthenticationTokenPurpose {
@@ -134,6 +135,8 @@ model PlayerProfile {
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   displayName  String   @db.VarChar(80)
   avatarRef    String?
+  bannerRef    String?
+  accent       String   @default("violett") @db.VarChar(16)
   bio          String?
   region       String?  @db.VarChar(32)
   level        Int      @default(1)
@@ -154,9 +157,36 @@ model UserSettings {
   animationsEnabled    Boolean           @default(true)
   profileVisibility    ProfileVisibility @default(PRIVATE)
   notificationsEnabled Boolean           @default(false)
+  revision              Int               @default(0)
+  updatedAt             DateTime          @default(now()) @updatedAt @db.Timestamptz(3)
+  showBio              Boolean           @default(false)
+  showInterests        Boolean           @default(false)
+  showSignature        Boolean           @default(false)
+  showJoinedAt         Boolean           @default(false)
+  showInterestsOnDashboard Boolean        @default(true)
+}
+
+enum PlayerCategoryKind {
+  FAVORITE
+  INTEREST
+  LOADOUT
+}
+
+model PlayerCategoryPreference {
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId String @db.Uuid
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  kind PlayerCategoryKind
+  position Int
+
+  @@id([userId, kind, categoryId])
+  @@unique([userId, kind, position])
+  @@index([categoryId])
 }
 
 model Category {
+  playerPreferences PlayerCategoryPreference[]
   id          String      @id @default(uuid()) @db.Uuid
   slug        String      @unique @db.VarChar(100)
   name        String      @db.VarChar(120)

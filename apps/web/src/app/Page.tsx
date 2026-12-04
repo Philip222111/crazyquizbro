@@ -20,6 +20,7 @@ import { modes, sections } from "./catalog";
 import type { ShellContext } from "./Shell";
 import { AudioOptions, DisplayOptions } from "../settings/SettingsOptions";
 import { AccountPanel } from "../auth/AccountPanel";
+import { ProfileSettingsPanel } from "../profiles/ProfileSettings";
 export default function Page() {
   const { pathname } = useLocation();
   const matches = useMatches();
@@ -69,10 +70,20 @@ export default function Page() {
               <AudioOptions />
             ) : section === "Konto" ? (
               <AccountPanel />
+            ) : ["Profil", "Sprache", "Datenschutz", "Gameplay"].includes(
+                section,
+              ) ? (
+              <ProfileSettingsPanel section={section} />
             ) : (
               <p>Dieser Einstellungsbereich ist geplant.</p>
             )}
           </Card>
+          {section === "Allgemein" && (
+            <Card>
+              <h2>Kontopräferenzen</h2>
+              <ProfileSettingsPanel section={section} />
+            </Card>
+          )}
         </>
       ) : path === "/system" ? (
         <>

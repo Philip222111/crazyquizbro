@@ -1,5 +1,9 @@
 # Sicherheitskonzept
 
+## Task 12
+
+Die Profil-API bindet jede private Operation an die serverseitig aufgelöste Sitzung. Öffentliche Projektionen verwenden die gespeicherten Sichtbarkeitsschalter. Die Kontolöschung erfordert das aktuelle Passwort und eine ausdrückliche Bestätigung, anonymisiert in einer Transaktion und widerruft alle Sitzungen. [Privatsphäre](docs/PRIVACY_SETTINGS.md) · [Kontolöschung](docs/ACCOUNT_DELETION.md)
+
 ## Task 11
 
 Argon2id, Hashspeicherung zufälliger Tokens, exakte Origin-Prüfung und sichere Cookies gehören zur Kontoinfrastruktur. Gestohlene gültige Sitzungscookies bleiben bis zum Widerruf oder Ablauf nutzbar. Das Bedrohungsmodell erfasst TLS, Ausfallverhalten und die Grenzen eines Reverse Proxys. [Sicherheitsregeln](docs/AUTH_SECURITY.md) · [Bedrohungsmodell](docs/AUTH_THREAT_MODEL.md)

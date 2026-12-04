@@ -17,3 +17,5 @@
 - [ ] Physische Mobilgeräte und reale Bildschirmtastaturen prüfen.
 - [ ] Vollständige WCAG-2.2-AA-Abnahme am späteren Gesamtprodukt durchführen.
 - [ ] Produktionsbetrieb, Telemetrie, Last und Mehrgerätebetrieb in den vorgesehenen Arbeitspaketen abnehmen.
+
+- [ ] Medien-Upload und Löschung aus Backups vor öffentlicher Freischaltung dieser Funktionen abnehmen.
