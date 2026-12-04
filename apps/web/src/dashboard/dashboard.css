@@ -8,12 +8,14 @@
 }
 .dashboard > .ds-stack {
   gap: clamp(1.65rem, 3vw, 3rem);
+  grid-template-columns: minmax(0, 1fr);
 }
 .dash-hero {
   position: relative;
   isolation: isolate;
   display: grid;
   align-items: center;
+  grid-template-columns: minmax(0, 1fr);
   min-height: clamp(19rem, 29vw, 27rem);
   padding: clamp(1.25rem, 4vw, 3.65rem);
   border: 1px solid #524181;
@@ -78,6 +80,12 @@
 }
 .dash-hero-actions a {
   min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.dash-hero-actions a svg {
+  flex: none;
 }
 .dash-hero-actions .ds-button--primary:hover {
   background: #7c4be0;
@@ -224,7 +232,7 @@
 }
 @media (max-width: 1150px) {
   .dash-columns {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .dash-rail {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
@@ -270,7 +278,7 @@
     flex-direction: column;
   }
   .dash-worlds {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (prefers-reduced-motion: reduce) {

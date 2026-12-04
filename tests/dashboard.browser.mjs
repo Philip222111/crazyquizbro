@@ -30,11 +30,26 @@ async function checkLayout(page, variant, capture) {
     [2560, 1080],
   ]) {
     await page.setViewportSize({ width, height });
-    assert.ok(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-      variant + " overflow at " + width,
+    const overflow = await page.evaluate(() => {
+      if (document.documentElement.scrollWidth <= innerWidth) return null;
+      const elements = [...document.querySelectorAll("body *")]
+        .filter(
+          (node) =>
+            node instanceof HTMLElement &&
+            node.getBoundingClientRect().right > innerWidth + 1,
+        )
+        .slice(0, 12)
+        .map((node) => [
+          node.tagName,
+          node.className,
+          Math.round(node.getBoundingClientRect().right),
+        ]);
+      return { scrollWidth: document.documentElement.scrollWidth, elements };
+    });
+    assert.equal(
+      overflow,
+      null,
+      variant + " overflow at " + width + " " + JSON.stringify(overflow),
     );
     if (capture && screenshotDir && [390, 768, 1440, 1920].includes(width)) {
       await mkdir(screenshotDir, { recursive: true });
