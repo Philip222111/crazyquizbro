@@ -1,0 +1,19 @@
+# Persönliches Dashboard und Gaming-Startseite
+
+Die Route `/` lädt das Dashboard innerhalb der bestehenden Application Shell. Gäste können die Spielmodi und bis zu sechs aktive Wissenswelten erkunden. Der Schnellstart führt zu den Modusinformationen. Die Anbindung an künftige Spiele erfolgt über die jeweiligen Fachrouten. Unter `/dev/dashboard` zeigt Vite die gekennzeichnete persönliche Vorschau innerhalb derselben Shell.
+
+## Darstellung
+
+Das Arena-SVG greift das MINDCLASH-Symbol auf. Auf grossen Ansichten steht der Fortschrittsbereich rechts neben der Kategorieauswahl. Tablet und Smartphone ordnen die Abschnitte untereinander an. Der Schnellstart nutzt auf schmalen Anzeigen zwei kompakte Spalten. Die vorhandenen Einstellungen für reduzierte Bewegung und Lichteffekte gelten auch im Dashboard.
+
+Die Option «Kompakte Ansicht» blendet die optionalen Aktivitätsvorschauen aus. Der Schalter bleibt sichtbar und speichert seine Einstellung lokal im Browser. Ohne Browser-Speicher gilt die Auswahl bis zum Verlassen der Ansicht.
+
+## Lokal prüfen
+
+Mit laufendem PostgreSQL und Redis startet `corepack pnpm dev` Anwendung und Backend. Die Dashboard-Tests benötigen einen Build und die temporären Dienste aus `corepack pnpm infra:test:up`. Danach führt `corepack pnpm test:dashboard` den Lauf aus. Mit `DASHBOARD_SCREENSHOT_DIR=artifacts/dashboard` entstehen Bildschirmaufnahmen der Gastansicht und der persönlichen Vorschau. Unter PowerShell wird die Variable über `$env:DASHBOARD_SCREENSHOT_DIR = "artifacts/dashboard"` gesetzt.
+
+[Lokale Umgebung](LOCAL_DEVELOPMENT.md) · [Komponenten](DASHBOARD_COMPONENTS.md) · [Datenverträge](DASHBOARD_DATA_CONTRACTS.md) · [Prüfbericht](../TEST_REPORT.md)
+
+## Übergabe an Task 09
+
+Die Route `/universe` ist bereits registriert. Dashboard-Karten verlinken dorthin. Task 09 kann die bestehende Kategorie-API, Slugs, Hierarchie und die 24 Theme-Zuordnungen verwenden und festlegen, wie ausgewählte Kategorien im Wissensuniversum adressiert werden.

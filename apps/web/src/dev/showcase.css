@@ -321,6 +321,9 @@
   }
 }
 @media (max-width: 480px) {
+  .showcase .ds-tooltip {
+    flex-basis: 100%;
+  }
   .showcase-logo img {
     width: 35px;
   }

@@ -8,17 +8,22 @@ Voraussetzungen: Node.js 22.14 oder neuer mit Corepack, pnpm 10.28.2. Getestet m
 
 ```sh
 pnpm install --frozen-lockfile
-docker compose -f infrastructure/compose.yaml up -d --wait postgres
+pnpm env:init
+pnpm infra:up
 pnpm db:migrate
 pnpm db:seed
 pnpm dev
 ```
 
-Vor dem Datenbankstart [.env.example](./.env.example) nach `.env` kopieren und ein lokales Passwort sowie `DATABASE_URL` gemäss [Datenbankanleitung](./docs/DATABASE.md) setzen. Docker Desktop bzw. Docker Engine mit Compose muss laufen. Der Seed ist optional und nur für die Entwicklung.
+Docker Desktop bzw. Docker Engine mit Compose muss laufen. Beim ersten Start erstellt `env:init` die lokale Konfiguration. Der Seed ist nur für die Entwicklung. [Einrichtung, Testdienste und Herunterfahren](docs/LOCAL_DEVELOPMENT.md) · [Technische Abnahme](docs/ACCEPTANCE_07_1.md)
 
 [Startseite](http://localhost:5173) öffnen. `pnpm dev` startet Web, Backend und TypeScript-Watcher; mit Strg+C beenden. Ohne Datenbank antwortet die lokale API weiterhin, meldet aber fehlende Bereitschaft. Bei Änderung von PORT auch VITE_API_URL anpassen, dann neu starten. WEB_ORIGIN muss exakt der im Browser verwendeten Origin entsprechen.
 
 Der Bereich `/system` zeigt die tatsächliche API-Version und die aktiven Hauptkategorien aus PostgreSQL. [Swagger](http://localhost:3000/api/docs/) ist im Entwicklungsmodus verfügbar; [API-Konventionen und manuelle Anfragen](./docs/API.md) beschreiben alle Endpunkte.
+
+Das [Wissensuniversum](http://localhost:5173/universe) verwendet die echte Kategoriehierarchie. Galaxie, Karten, Liste und lokale Themenauswahl sind in der [Dokumentation](docs/KNOWLEDGE_UNIVERSE.md) beschrieben.
+
+Unter [Einstellungen](http://localhost:5173/settings) lassen sich Darstellung und Audio für diesen Browser konfigurieren. [Animation und Audio](http://localhost:5173/dev/motion-audio) zeigt die Rückmeldungen mit gekennzeichneten Beispieldaten im Entwicklungsserver. [Abnahme der Gaming-Oberfläche](docs/PHASE_02_ACCEPTANCE.md)
 
 ## Designsystem in der Cloud
 
@@ -48,3 +53,5 @@ Das [Designsystem](./docs/DESIGN_SYSTEM.md) ist im Vite-Entwicklungsserver unter
 [Navigation](docs/NAVIGATION.md) · [Routen](docs/ROUTING.md) · [Seitenstruktur](docs/PAGE_STRUCTURE.md) · [Spätere Erweiterungen](docs/FUTURE_EXPANSIONS.md)
 
 Für den Frontendtest nach der Installation `pnpm test:navigation` und `pnpm test:design` ausführen. Für Chromium ausserhalb der Chrome-Standardinstallation `BROWSER_EXECUTABLE` setzen. `NAV_SCREENSHOT_DIR` legt optional den Ausgabeordner für vier Screenshots fest.
+
+Für die Phase-2-Matrix `pnpm infra:test:up`, `pnpm build` und `pnpm test:phase2` ausführen. `PHASE2_SCREENSHOT_DIR` legt den Ausgabeordner für die Screenshots fest. [Browser und Prüfbedingungen](docs/BROWSER_COMPATIBILITY.md)

@@ -1,11 +1,9 @@
 # Offene Integration
 
-- **PostgreSQL und Prisma** in einer geeigneten Cloud-Umgebung zusammen prüfen. Dazu gehören der native Client, die wiederholbaren Seeds, die REST-Kategorieendpunkte und der interne Fragenzugriff mit aktiven Kategorien sowie historischen Revisionen.
-- **Redis und WebSocket-Gateway** zusammen mit der PostgreSQL-Readiness prüfen. Die Tests ohne Datenbank decken die tatsächliche Nachrichtenverteilung, Sitzungsfortsetzung, Raumschutz und Redis-Wiederherstellung ab.
-- **Testautomatisierung** mit dem erst noch zugewiesenen Task-05-Auftrag abgleichen. Der Checkout enthält Node-Test- und Playwright-Tests, aber keinen ausgewiesenen Task-05-Abnahmestand oder GitHub-Actions-Workflow.
-- **Designsystem** in den vorgesehenen späteren Frontendrouten mit echten Verträgen verbinden. Rang, Score, Kategorie, Zeit und Status werden in der späteren Produktanwendung aus autoritativen Daten geliefert. Die Showcase-Fixtures sind produktionsseitig ausgeschlossen.
-- **Produktionskonfiguration und Last** beim zugewiesenen Arbeitspaket planen. Der kleine Echtzeittest misst Loopback-Verkehr in einem einzelnen Cloud-Executor.
+Die technische Nachprüfung von PostgreSQL, Prisma, Redis, REST und WebSockets ist im [Abnahmebericht](ACCEPTANCE_07_1.md) belegt. Für spätere Fachseiten fehlen planmässig ihre jeweiligen Datenverträge und Backend-Aktionen. Gastmenü und Kontorouten warten auf die Authentifizierung. Vor der Bereitstellung Deep Links mit dem SPA-Fallback des Zielhostings prüfen. Rang, Score und Matchstatus benötigen die späteren autoritativen Spieldaten.
 
-Kommandos und Prüfvoraussetzungen sind in [BLOCKED_CHECKS.md](./BLOCKED_CHECKS.md) erfasst.
+Task 09 übernimmt die Route `/universe`, die öffentliche Kategoriehierarchie und die bestehenden Themes. Persönliche Dashboard-Widgets erhalten in den jeweiligen Fachtasks Konten, Matches, Fortschritt, Empfehlungen, Freunde und Events. [Datenverträge](DASHBOARD_DATA_CONTRACTS.md)
 
-**Task 07.** Für die Fachseiten fehlen ihre jeweiligen Datenverträge und Backend-Aktionen. Gastmenü und Kontorouten warten auf die Authentifizierung. Vor der Bereitstellung Deep Links mit dem SPA-Fallback des Zielhostings prüfen.
+Task 09 liefert den aktiven Kategoriebaum und lokale Auswahlzustände. Knowledge Draft, Kontosynchronisierung, Fortschrittswerte und Kategorieaggregate folgen in ihren Arbeitspaketen. [Themenauswahl](KNOWLEDGE_SELECTION.md)
+
+Anzeige- und Audioeinstellungen gelten aktuell pro Browser. In den vorgesehenen Aufgaben können sie mit einem Konto synchronisiert werden. Die typisierten Spielrückmeldungen warten auf autoritative Fachereignisse. Musik und Atmosphären setzen freigegebene, lizenzierte Quellen voraus. [Audiosystem](AUDIO_SYSTEM.md)

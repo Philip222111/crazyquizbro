@@ -1,5 +1,14 @@
 # Sicherheitskonzept
 
+## Task 10
+
+Anzeige-, Auswahl- und Lautstärkeeinstellungen sind lokale Browserpräferenzen. Eingelesene Werte werden validiert und erhalten bei Fehlern Standardwerte. Die Präferenzen beeinflussen keine serverseitigen Spielentscheidungen. Der Produktionsbuild schliesst das Labor für Animationen und Audio samt Beispieldaten aus. Die Soundeffekte entstehen lokal im Browser. Optionale Musiklader bleiben in der vertrauenswürdigen Anwendung konfiguriert.
+
+## Prüfnachweis 07.1
+
+Das vollständige Dependency-Audit ist lokal ohne Befund. Laufzeittests prüfen öffentliche API-Antworten, Produktionssperren, CORS, Rate Limits, Raumisolation und Redis-Ausfälle. Entwicklungs- und Testzugänge werden exklusiv in einer ignorierten Datei erzeugt. Die CI veröffentlicht ausschliesslich Coverage-Berichte. [Abnahme und Grenzen](docs/ACCEPTANCE_07_1.md)
+
+
 Der API-Prozess bindet nur an Loopback. CORS erlaubt nur exakt konfigurierte Origins (in Produktion HTTPS), ohne Credentials. CORS ist keine Authentifizierung. Öffentlich sind nur Systemdaten und die explizite Projektion aktiver Kategorien. Unbekannte Routen werden zentral als 404 beantwortet. Es gibt keinen Login, keine Fragenliste und keine öffentlichen Schreib-Endpunkte.
 
 Helmet setzt Sicherheitsheader. Rate Limiting verwendet die Socket-IP; `trust proxy` bleibt deaktiviert und Forwarded-Header werden nicht berücksichtigt. Die Grenzen gelten pro Prozess. Der JSON-Parser lehnt übergrosse oder komprimierte Eingaben ab; globale strikte DTOs weisen unbekannte Eigenschaften zurück. Abfragen verwenden Prisma-Filter, parametergebundene Queries und erlaubte Sortierfelder. Produktionsfehler und Logs enthalten keine ungefilterten Exceptions, Request-Bodies, Header oder beliebige URL-Pfade. Swagger ist nur in Entwicklung registriert.

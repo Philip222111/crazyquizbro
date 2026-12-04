@@ -1,5 +1,5 @@
 // Run from repository root with development ports 5173 and 3000 free.
-import { chromium } from "playwright-core";
+import { launchBrowser } from "./browser-fixture.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
@@ -50,6 +50,7 @@ try {
         ...process.env,
         NODE_ENV: "development",
         DATABASE_URL: scratch?.databaseUrl ?? "",
+        REDIS_URL: process.env.TEST_REDIS_URL ?? "",
         PORT: "3000",
         WEB_ORIGIN: web,
         CORS_ORIGINS: web,
@@ -77,12 +78,7 @@ try {
     await delay(500);
   }
   assert.ok(ready, "Both development services should respond");
-  browser = await chromium.launch({
-    executablePath: process.env.BROWSER_EXECUTABLE,
-    channel: process.env.BROWSER_EXECUTABLE
-      ? undefined
-      : (process.env.BROWSER_CHANNEL ?? "chrome"),
-  });
+  browser = await launchBrowser();
   const page = await browser.newPage();
   page.setDefaultTimeout(10000);
   const errors = [];

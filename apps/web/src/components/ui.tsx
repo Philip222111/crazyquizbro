@@ -408,29 +408,49 @@ export function Spinner({ decorative = false }: { decorative?: boolean }) {
 export function Dialog({
   open,
   close,
+  onClosed,
   title,
   children,
   variant = "dialog",
 }: {
   open: boolean;
   close: () => void;
+  onClosed?: () => void;
   title: string;
   children: ReactNode;
   variant?: "dialog" | "modal" | "drawer";
 }) {
   const node = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLElement>(null);
   const titleId = useId();
   useEffect(() => {
     const dialog = node.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
+    if (open && !dialog.open) {
+      opener.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+      dialog.showModal();
+    }
+    if (!open && dialog.open) {
+      dialog.close();
+      if (
+        opener.current?.isConnected &&
+        (document.activeElement === document.body ||
+          dialog.contains(document.activeElement))
+      ) {
+        opener.current.focus({ preventScroll: true });
+      }
+      opener.current = null;
+    }
   }, [open]);
   return (
     <dialog
       ref={node}
       className={`ds-dialog ds-dialog--${variant}`}
       aria-labelledby={titleId}
+      onClose={onClosed}
       onCancel={(event) => {
         event.preventDefault();
         close();

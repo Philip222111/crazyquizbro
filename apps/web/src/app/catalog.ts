@@ -1,4 +1,5 @@
 import {
+  type LucideIcon,
   House,
   Swords,
   Globe,
@@ -24,6 +25,7 @@ import {
   Bot,
   Gamepad2,
 } from "lucide-react";
+import type { Availability } from "./availability";
 export const groups = [
   [
     "Spielen",
@@ -67,65 +69,90 @@ export const groups = [
     ],
   ],
 ] as const;
-export const modes = [
-  [
-    "duel",
-    "Ranked Duel",
-    "Ein gewertetes Duell zwischen zwei Spielern.",
-    "2 Spieler",
-    Swords,
-  ],
-  [
-    "casual",
-    "Casual",
-    "Ungewertete Wissensduelle ohne Rangdruck.",
-    "Mehrspieler",
-    Gamepad2,
-  ],
-  [
-    "conquest",
-    "Knowledge Conquest",
-    "Mit Wissen Gebiete erobern.",
-    "Mehrspieler",
-    Map,
-  ],
-  [
-    "royale",
-    "Knowledge Royale",
-    "In Ausscheidungsrunden bestehen.",
-    "Mehrspieler",
-    Crown,
-  ],
-  ["team", "Team Clash", "Gemeinsam als Team Fragen lösen.", "Teams", Shield],
-  [
-    "speedrun",
-    "Speedrun",
-    "Unter Zeitdruck richtige Antworten sammeln.",
-    "Anzahl offen",
-    Timer,
-  ],
-  [
-    "boss-raid",
-    "Boss Raid",
-    "Kooperative Herausforderungen meistern.",
-    "Kooperativ",
-    Zap,
-  ],
-  [
-    "private",
-    "Private Lobby",
-    "Gemeinsame Spiele mit eingeladenen Freunden.",
-    "Private Gruppe",
-    Key,
-  ],
-  [
-    "bots",
-    "Training gegen Bots",
-    "Gegen computergesteuerte Gegner üben.",
-    "1 Spieler + Bots",
-    Bot,
-  ],
-] as const;
+export interface GameMode {
+  slug: string;
+  title: string;
+  description: string;
+  format: string;
+  icon: LucideIcon;
+  availability: Availability;
+  duration?: string;
+}
+
+export const modes: readonly GameMode[] = [
+  {
+    slug: "duel",
+    title: "Ranked Duel",
+    description: "Ein gewertetes Duell zwischen zwei Spielern.",
+    format: "2 Spieler",
+    icon: Swords,
+    availability: "PLANNED",
+  },
+  {
+    slug: "casual",
+    title: "Casual",
+    description: "Ungewertete Wissensduelle ohne Rangdruck.",
+    format: "Mehrspieler",
+    icon: Gamepad2,
+    availability: "PLANNED",
+  },
+  {
+    slug: "conquest",
+    title: "Knowledge Conquest",
+    description: "Mit Wissen Gebiete erobern.",
+    format: "Mehrspieler",
+    icon: Map,
+    availability: "PLANNED",
+  },
+  {
+    slug: "royale",
+    title: "Knowledge Royale",
+    description: "In Ausscheidungsrunden bestehen.",
+    format: "Mehrspieler",
+    icon: Crown,
+    availability: "PLANNED",
+  },
+  {
+    slug: "team",
+    title: "Team Clash",
+    description: "Gemeinsam als Team Fragen lösen.",
+    format: "Teams",
+    icon: Shield,
+    availability: "PLANNED",
+  },
+  {
+    slug: "speedrun",
+    title: "Speedrun",
+    description: "Unter Zeitdruck richtige Antworten sammeln.",
+    format: "Anzahl offen",
+    icon: Timer,
+    availability: "PLANNED",
+  },
+  {
+    slug: "boss-raid",
+    title: "Boss Raid",
+    description: "Kooperative Herausforderungen meistern.",
+    format: "Kooperativ",
+    icon: Zap,
+    availability: "PLANNED",
+  },
+  {
+    slug: "private",
+    title: "Private Lobby",
+    description: "Gemeinsame Spiele mit eingeladenen Freunden.",
+    format: "Private Gruppe",
+    icon: Key,
+    availability: "PLANNED",
+  },
+  {
+    slug: "bots",
+    title: "Training gegen Bots",
+    description: "Gegen computergesteuerte Gegner üben.",
+    format: "1 Spieler + Bots",
+    icon: Bot,
+    availability: "PLANNED",
+  },
+];
 export const sections = [
   "Allgemein",
   "Sprache",
@@ -144,7 +171,7 @@ export const entries = [
       title: String(title),
     })),
   ),
-  ...modes.map(([slug, title]) => ({ path: "/play/" + slug, title })),
+  ...modes.map(({ slug, title }) => ({ path: "/play/" + slug, title })),
   ...Object.entries({
     "/profile/:username": "Öffentliches Profil",
     "/login": "Anmelden",

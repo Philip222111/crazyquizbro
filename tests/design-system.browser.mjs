@@ -1,19 +1,48 @@
+import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { chromium } from "playwright-core";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { launchBrowser } from "./browser-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 
 const require = createRequire(
   new URL("../apps/web/package.json", import.meta.url),
 );
-const { createServer, preview } = await import(require.resolve("vite"));
+const { createServer, preview } = await import(
+  pathToFileURL(require.resolve("vite")).href
+);
 const root = fileURLToPath(new URL("../apps/web/", import.meta.url));
 const screenshots = process.env.DESIGN_SCREENSHOT_DIR;
 
+test("React fields associate validation feedback and loading buttons prevent submission", async (t) => {
+  const server = await createServer({
+    root,
+    optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, hmr: false, watch: null },
+  });
+  t.after(() => server.close());
+  const { createElement } = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const { TextInput, Button } = await server.ssrLoadModule(
+    "/src/components/ui.tsx",
+  );
+  const input = renderToStaticMarkup(
+    createElement(TextInput, { label: "Name", error: "Required" }),
+  );
+  const id = input.match(/<input[^>]* id="([^"]+)"/)?.[1];
+  assert.ok(id);
+  assert.ok(input.includes('for="' + id + '"'));
+  assert.ok(input.includes('aria-describedby="' + id + '-hint"'));
+  assert.ok(input.includes('id="' + id + '-hint"'));
+  const busy = renderToStaticMarkup(
+    createElement(Button, { loading: true }, "Save"),
+  );
+  assert.match(busy, /disabled=""/);
+  assert.match(busy, /aria-busy="true"/);
+});
 test("category themes have stable coverage, icons and a neutral fallback", async (t) => {
   const server = await createServer({
     root,
@@ -51,14 +80,10 @@ test(
     });
     await server.listen();
     t.after(() => server.close());
-    const browser = await chromium.launch({
-      executablePath: process.env.BROWSER_EXECUTABLE || undefined,
-      channel: process.env.BROWSER_EXECUTABLE
-        ? undefined
-        : process.env.BROWSER_CHANNEL || "chrome",
-    });
+    const browser = await launchBrowser();
     t.after(() => browser.close());
-    const page = await browser.newPage({ reducedMotion: "reduce" });
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
     const errors = [];
     const apiRequests = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -219,6 +244,13 @@ test(
     assert.deepEqual(errors, []);
     assert.deepEqual(apiRequests, []);
 
+    const scan = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .analyze();
+    assert.deepEqual(
+      scan.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+      [],
+    );
     const prodPort = await freePort();
     const deployed = await preview({
       root,

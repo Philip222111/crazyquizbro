@@ -4,4 +4,4 @@ Sieben benannte Ansichten bieten heute ihre vorgesehene Grundfunktion. Die Start
 
 Die übrigen 27 benannten Routen zeigen vorbereitete Seiten mit Titel, Planungsstatus und Rückweg. Dazu gehören die neun Modusdetails, öffentliche Profile und die vier Kontoseiten. Die lokale Einstellungsnavigation verwendet den URL-Parameter `bereich`; Sprache, Audio, Gameplay, Benachrichtigungen, Datenschutz und Konto sind vorbereitet.
 
-Domänendaten und Aktionen werden bei der jeweiligen Fachaufgabe angebunden. Das Dashboard ist bislang ein Einstieg ohne persönliche Daten.
+Domänendaten und Aktionen werden bei der jeweiligen Fachaufgabe angebunden. Das Dashboard verbindet den Gastzustand mit der Kategorie-API und bietet Darstellungen für künftige persönliche Daten. [Dashboard](DASHBOARD.md)

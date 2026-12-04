@@ -1,5 +1,78 @@
 # Prüfberichte
 
+## Task 10/60 · 4. Dezember 2026
+
+Die Vorgängerprüfung begann beim veröffentlichten Task-09-Commit `08cbdff`. Zehn Basistests und 23 Regressionstests liefen vor den Änderungen erfolgreich. Die Regression umfasste Prisma-Migrationen und -Abfragen, PostgreSQL, REST, Redis, WebSocket-Räume, Wiederverbindung, Last, den Designsystem-Showcase, Navigation, Dashboard und das vollständige Wissensuniversum. [GitHub-Abnahme von Task 09](https://github.com/Philip222111/crazyquizbro/actions/runs/47309102775) · [Technische Abnahme 07.1](docs/ACCEPTANCE_07_1.md)
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `pnpm build`, `pnpm typecheck`, `pnpm lint` | Produktionsbuild, striktes TypeScript und ESLint erfolgreich |
+| `pnpm test` | 10/10 |
+| PostgreSQL, Redis, Echtzeit und Browserregression | 23/23 |
+| `pnpm test:coverage` | 24/24. Server und Shared erreichen 94,12 % Statements und Zeilen, 79,37 % Branches und 91,84 % Funktionen. |
+| `pnpm test:e2e` | 360, 768 und 1440 CSS-Pixel mit realer API und Datenbank, Swagger, Timeout und Wiederherstellung bestanden |
+| `pnpm test:phase2` | Je 3/3 in Chrome, Edge, Playwright Chromium, Firefox und WebKit. Unter Windows-WebKit ist der fehlende Audiokontext über die vorgesehene Fehlermeldung abgedeckt. |
+| `pnpm audit:deps` | Keine bekannten verwundbaren Abhängigkeiten gemeldet |
+| Lighthouse | Vier Produktionsläufe, Performance 94–100 und Accessibility 100. [Messwerte](docs/PERFORMANCE_REPORT.md) |
+
+Der gezielte Phase-2-Lauf überprüft acht Szenarien über 15 Viewports und die übrigen Routeneinträge auf einem schmalen Hoch- und Querformat. Er prüft Fokus, Tastatur, Galaxie-Zoom, UI- und Spiele-Testton, Lautstärke, Stummschaltung, Doppeltrigger, Persistenz, Betriebssystem-Bewegungsreduktion, den Fehlerpfad und den Ausschluss der Entwicklungsfixtures. CDP prüft Zweifinger-Touch und 200 Prozent Visual-Viewport-Vergrösserung in Chromium-basierten Browsern. [Browser-Matrix](docs/BROWSER_COMPATIBILITY.md)
+
+Vorläufe deckten Touch-Zielwahl auf Planeten, den Inhalt zugänglicher Dashboard-Linknamen und Fokuswiederherstellung im Drawer auf. Der frische axe-Kontext vermeidet den Firefox-Absturz des Vorlaufs. Der Test wartet auf die laufende Health-Anfrage vor dem nächsten Seitenaufruf und auf den tatsächlichen Beginn der Routenanimation. Bei sporadischen Windows-Dateisperren wurden betroffene Prüfungen in einem temporären Checkout ausserhalb von OneDrive wiederholt.
+
+Die 25 lokalen PNGs liegen unter `artifacts/phase-02/`. Die Serie umfasst das Dashboard in fünf Abmessungen sowie mobile Navigation, Spielmodi, Galaxie, Karten, Liste, Kategorie-Details, Einstellungen, Lade- und Fehlerzustände und den Entwicklungsbereich.
+
+Manuelle Screenreader- und physische Geräteprüfungen sowie INP-Felddaten bleiben offen. [Prüfblockaden](docs/BLOCKED_CHECKS.md)
+
+## Task 09/60 · 4. Dezember 2026
+
+**Vorgänger und Infrastruktur.** Vor Beginn war der veröffentlichte Dashboard-Stand `2afd244` lokal sauber. Der GitHub-Actions-Lauf 47305398189 war erfolgreich. Vor dem Umbau bestanden 10 Basistests und 22 Integrations- und Browserfälle, einschliesslich Task-08-Dashboard, Navigation, PostgreSQL, API, Redis, Wiederherstellung und Mehrinstanzbetrieb. Die technische Abnahme aus Task 07.1 ist weiterhin im [Abnahmebericht](docs/ACCEPTANCE_07_1.md) belegt. Die native Prisma-Generierung und echte PostgreSQL-Verbindung funktionierten erneut.
+
+**Task 09.** Der neue Browsertest vergleicht 24 aktive Hauptkategorien und 72 Unterkategorien mit dem realen PostgreSQL-Kategoriebaum. Ein isolierter zweiter Datenstand ergänzt eine 25. Welt mit neutralem Theme, eine dritte Hierarchieebene und eine inaktive Kategorie. Er prüft Initialzustand, leeren Katalog, Fehler und Wiederholung, Deep Links, deterministische Positionen, Zoom und Pointer-Verschiebung, drei Ansichten, Auswahlzustand, Sektorfilter, Suche nach «LÄNDER» und «laender», Markierung, Sortierung, Favoriten, Roulette, Themenauswahl bis fünf, Duplikate und veraltete IDs, Vergleich, Dashboard-Verlinkung und das Layout bei 320, 390, 768, 1440 und 1920 Pixeln. Während des Wechsels zwischen Ansichten, Suchfiltern und Detail wurden keine zusätzlichen Kategoriebaum-Anfragen ausgelöst.
+
+**Qualität.** Build, Typecheck, ESLint, Standardtests und Dependency-Audit wurden lokal ausgeführt. Der Audit meldete null bekannte Befunde. Die Regression bestand mit 22/22 Fällen. Das Wissensuniversum bestand in Chrome, Firefox und WebKit. Der System-E2E-Test sowie eine zusätzliche Browserprobe gegen die vorhandene Entwicklungsdatenbank mit 24 Haupt- und 72 Unterkategorien bestanden. GitHub Actions führte unter 47308558230 Build, Typprüfung, Lint, Audit, Coverage sowie alle eingebundenen Browser- und Integrationstests erfolgreich aus. Die öffentliche API bleibt lesend und liefert Kategorie-Metadaten. Die Anzeige verwendet keine produktiven Fortschritts- oder Quizdaten. Tastatur, Fokus, zugängliche Statusangaben, Reduced Motion und axe gehören zur Browserprüfung. Manuelle Screenreader- und physische Gerätetests bleiben als Grenzen dokumentiert. Ein lokaler Vorlauf traf auf das bereits bekannte Windows-Dateilock EBUSY in einer Prisma-Abhängigkeit. Der wiederholte Chrome-Lauf war erfolgreich. Der WebKit-Browsertest verwendet eine per Hit-Test bestätigte freie Kartenfläche als Startpunkt zum Ziehen.
+
+| Vite-Produktionsbuild | Task 08 | Task 09 |
+| --- | ---: | ---: |
+| Einstieg JavaScript gzip | 111,27 kB | 111,73 kB |
+| JavaScript für Einstieg und Wissensroute gzip einschliesslich Lazy-Chunks | 114,73 kB | 125,30 kB |
+| CSS für Einstieg und Wissensroute gzip | 7,65 kB | 10,30 kB |
+
+Der Chrome-Entwicklungslauf meldete bei 24 Planeten 10,59 MiB genutzten JS-Heap und 1.255 DOM-Knoten. Das ist eine Momentaufnahme der Entwicklungsansicht. Die Karte transformiert beim Verschieben eine Ebene. Die Suche arbeitet mit dem vorberechneten lokalen Index. Der Task ergänzt weder externe Bilddateien noch Bibliotheken.
+
+**Sichtprüfung.** Aufnahmen unter `artifacts/universe/` zeigen Galaxie, Auswahlpanel, Kategorie und Unterkategorien, Karten, Liste, Suche, Sektorfilter, Favoriten, Roulette, Themenauswahl, Vergleich und mobile Darstellung. Die Desktopaufnahmen verwenden unter anderem 1440 × 900 und 1920 × 1080, die Mobile- und Tabletaufnahmen 390 × 844 und 768 × 1024.
+
+[Architektur und Start](docs/KNOWLEDGE_UNIVERSE.md) · [Galaxie-Layout](docs/GALAXY_LAYOUT.md) · [Themes](docs/CATEGORY_THEMES.md) · [Themenauswahl](docs/KNOWLEDGE_SELECTION.md)
+
+## Task 08/60 · 4. Dezember 2026
+
+**Vorgängerprüfung.** Der Arbeitsbranch basiert auf `e9505ad` aus dem offenen PR 2. Die beiden GitHub-Prüfungen des Vorgängers waren erfolgreich. Vor dem Umbau bestanden 10 Basistests und 20 Datenbank-, REST-, Redis-, Echtzeit-, Last-, Design- und Navigationsprüfungen. Beide offiziellen Prisma-Engine-URLs für Windows lieferten HTTP 200. Client-Generierung, Migration und echte PostgreSQL-Abfragen funktionierten lokal mit Docker und Node 22.14.
+
+**Lokale Prüfungen.** Build, Typprüfung, Lint und Audit bestanden. Der Basislauf meldete 10/10 Tests, der Datenbank-, REST-, Redis-, Echtzeit-, Last-, Design- und Navigationslauf 20/20. Die zwei Dashboard-Fälle bestanden in Chrome, Firefox und WebKit. Navigation wurde ebenfalls in allen drei Engines geprüft. Der separate System-E2E-Lauf prüfte 360, 768 und 1440 Pixel.
+
+**Laufzeit.** Der Dashboard-Test startet PostgreSQL mit leerem Schema und prüft den leeren Katalog. Nach dem Seed prüft er die sechs angezeigten Namen direkt gegen die echte REST-Antwort. Er prüft zusätzlich Lade- und Offlinezustand, isolierten Kategorieausfall, Wiederholung, einen beendeten Backend-Prozess, Gastdaten, Schnellstart, Tastatur, reduzierte Bewegung, lokale Speicherung, persönliche Vorschau und die 404 samt Ausschluss der Fixtures aus den Produktionsdateien. Die Backend-Regression prüft weiterhin REST, Redis, WebSockets und Mehrinstanzbetrieb. Der E2E-Test von `/system` mit echter Datenbank, Swagger und gezieltem Verbindungsfehler bestand.
+
+**Korrekturen.** Der visuelle Durchgang führte zu weniger Leerraum über dem Hero, einer auf Tablets begrenzten Textbreite, sichtbareren Kartenfokussen und einem Schnellstart ohne doppelte Karte für den zuletzt gespielten Modus. Der bestehende Navigationstest verwendet einen zugänglichen Moduslink als Ladebedingung. Im Browser-Test wird nach Navigation zuerst die Fokusübergabe der Shell abgewartet. Die Linux-CI zeigte bei 320 px einen Überlauf durch inhaltsbedingte Mindestbreiten. Die Raster und Widgettexte erhalten deshalb explizit verkleinerbare Spalten und Umbrüche.
+
+**Sicherheit und Barrierefreiheit.** Der vollständige Dependency-Audit meldete null bekannte Befunde. Die Anwendung verwendet öffentliche Kategorie- und Health-Lesezugriffe. Der Test deckt den Ausschluss des persönlichen Beispielspielers aus dem Produktionsbundle ab. Geprüft werden tastaturbedienbare Links, sichtbarer Fokus, textliche Statusmeldungen, Reduced Motion und die ausgewählten WCAG-Tags von axe. Die automatisierte Prüfung ersetzt keine manuelle Prüfung mit assistiven Technologien.
+
+**Screenshots.** Je vier Ansichten der Gastseite und der gekennzeichneten Vorschau bei 390 × 844, 768 × 1024, 1440 × 900 und 1920 × 1080 sowie je eine Gesamtansicht liegen lokal unter `artifacts/dashboard/`. Die Breitenprüfung deckt zusätzlich 320 und 2560 Pixel ab.
+
+| Vite-Produktionsbuild | Vorher | Nachher |
+| --- | ---: | ---: |
+| Einstieg JavaScript | 340,18 kB (110,50 kB gzip) | 342,67 kB (111,27 kB gzip) |
+| JavaScript für die Startseite einschliesslich Einstieg und Lazy-Chunks | 346,01 kB (112,92 kB gzip) | 370,71 kB (121,34 kB gzip) |
+| CSS für die Startseite | 25,27 kB (6,63 kB gzip) | 32,75 kB (9,24 kB gzip) |
+| Neue Arena-Illustration | – | 2.802 Bytes SVG |
+
+Im Erfolgsfall reicht eine Kategorieabfrage pro Startseitenaufruf. Die bestehende Health-Abfrage wird mit der Shell geteilt. Route und zusätzliche Styles werden bei Bedarf geladen. Die Illustrationen benötigen keine dauerhafte Animation. Neue Bibliotheken waren nicht erforderlich.
+
+[Dashboard-Architektur und Start](docs/DASHBOARD.md) · [Komponenten](docs/DASHBOARD_COMPONENTS.md) · [Datenverträge](docs/DASHBOARD_DATA_CONTRACTS.md)
+
+## Task 07.1 am 3. Dezember 2026
+
+Die lokale Abschlussmatrix umfasst 43 erfolgreiche Fall- und Browserkombinationen. Der [Prüfbericht](docs/ACCEPTANCE_07_1.md) enthält Betriebssystem, Versionen, Abnahmestatus, Seed-Zahlen, Lastmessung, Coverage und Fehlerbehebungen. Die folgenden Einträge dokumentieren frühere Projektstände.
+
+
 ## Task 06/60 – Globales Designsystem und visuelle Identität
 
 **IMPLEMENTIERT – ABNAHME OFFEN.** Cloud Linux x86-64, Node 24.22.3, pnpm 10.28.2 und System-Chromium.

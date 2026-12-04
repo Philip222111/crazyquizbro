@@ -1,0 +1,44 @@
+name: Acceptance
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  local-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BROWSER_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+      - run: corepack pnpm install --frozen-lockfile
+      - run: corepack pnpm env:init
+      - run: corepack pnpm infra:test:up
+      - run: corepack pnpm build
+      - run: corepack pnpm typecheck
+      - run: corepack pnpm lint
+      - run: corepack pnpm audit:deps
+      - run: corepack pnpm test:coverage
+      - name: Select Chromium browser
+        run: |
+          if command -v google-chrome >/dev/null && google-chrome --version; then
+            echo "BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            corepack pnpm exec playwright-core install --with-deps chromium
+          fi
+      - run: node --env-file=.env --test --test-concurrency=1 tests/design-system.browser.mjs tests/navigation.browser.mjs tests/realtime-browser.integration.mjs tests/realtime-load.integration.mjs
+      - run: corepack pnpm test:dashboard
+      - run: corepack pnpm test:universe
+      - run: corepack pnpm test:phase2
+      - run: corepack pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: |
+            coverage/coverage-summary.json
+            coverage/lcov.info
+      - if: always()
+        run: corepack pnpm infra:test:down

@@ -118,6 +118,7 @@
   border-color: var(--secondary);
 }
 .ds-button--ghost {
+  background: transparent;
   color: var(--primary-light);
 }
 .ds-button:hover:not(:disabled) {
@@ -359,11 +360,17 @@ fieldset.ds-stack legend {
   padding: var(--space-6);
   margin: auto;
   box-shadow: var(--shadow);
-  max-height: 85vh;
+  max-height: min(
+    85vh,
+    calc(
+      100dvh - max(2rem, env(safe-area-inset-top) + env(safe-area-inset-bottom))
+    )
+  );
+  overscroll-behavior: contain;
   overflow: auto;
 }
 .ds-dialog[open] {
-  animation: ds-enter var(--duration) var(--ease);
+  animation: ds-enter var(--motion-dialog) var(--ease);
 }
 .ds-dialog::backdrop {
   background: var(--overlay);
@@ -373,7 +380,10 @@ fieldset.ds-stack legend {
 }
 .ds-dialog--drawer {
   margin: 0 0 0 auto;
-  min-height: 100dvh;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding-block: max(var(--space-4), env(safe-area-inset-top))
+    max(var(--space-4), env(safe-area-inset-bottom));
   border-radius: var(--radius) 0 0 var(--radius);
 }
 .ds-dialog-heading {

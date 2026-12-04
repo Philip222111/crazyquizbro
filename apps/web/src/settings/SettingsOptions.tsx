@@ -1,0 +1,193 @@
+import { useId, useState } from "react";
+import { Volume2 } from "lucide-react";
+import { Button, Slider, Switch } from "../components/ui";
+import { audio } from "../audio/AudioService";
+import {
+  audioKey,
+  readAudio,
+  type AudioSettings,
+} from "../audio/audio-settings";
+import type { DisplaySettings } from "./display";
+
+type Choice<T> = readonly [T, string];
+const levels = [
+  ["full", "Vollständig"],
+  ["reduced", "Reduziert"],
+  ["off", "Deaktiviert"],
+] as const;
+const quality = [
+  ["low", "Niedrig"],
+  ["medium", "Mittel"],
+  ["high", "Hoch"],
+] as const;
+
+function SelectSetting<T extends string>({
+  label,
+  options,
+  value,
+  change,
+}: {
+  label: string;
+  options: readonly Choice<T>[];
+  value: T;
+  change: (value: T) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="settings-select">
+      <label htmlFor={id}>{label}</label>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => {
+          const option = options.find(([id]) => id === event.target.value);
+          if (option) change(option[0]);
+        }}
+      >
+        {options.map(([id, title]) => (
+          <option key={id} value={id}>
+            {title}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+export function DisplayOptions({
+  value,
+  change,
+}: {
+  value: DisplaySettings;
+  change: (patch: Partial<DisplaySettings>) => void;
+}) {
+  return (
+    <div className="settings-options">
+      <Switch
+        label="Sidebar einklappen"
+        checked={value.collapsed}
+        onChange={(event) => change({ collapsed: event.target.checked })}
+      />
+      <SelectSetting
+        label="Animationen"
+        value={value.motion}
+        options={levels}
+        change={(motion) => change({ motion })}
+      />
+      <SelectSetting
+        label="Hintergrundeffekte"
+        value={value.background}
+        options={levels}
+        change={(background) => change({ background })}
+      />
+      <SelectSetting
+        label="Grafikqualität"
+        value={value.quality}
+        options={quality}
+        change={(quality) => change({ quality })}
+      />
+      <Switch
+        label="Partikel anzeigen"
+        checked={value.particles}
+        onChange={(event) => change({ particles: event.target.checked })}
+      />
+      <Switch
+        label="Leuchteffekte anzeigen"
+        checked={value.glow}
+        onChange={(event) => change({ glow: event.target.checked })}
+      />
+      <p>
+        Die Bewegungseinstellung deines Geräts wird ebenfalls berücksichtigt.
+      </p>
+    </div>
+  );
+}
+
+const channels = {
+  master: "Gesamtlautstärke",
+  music: "Musiklautstärke",
+  effects: "Spiel-Soundeffekte",
+  ui: "UI-Soundlautstärke",
+} as const;
+type Volume = keyof typeof channels;
+const volumeKeys = Object.keys(channels) as Volume[];
+
+export function AudioOptions() {
+  const [settings, setSettings] = useState(readAudio);
+  const [status, setStatus] = useState("");
+  function change(patch: Partial<AudioSettings>) {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    audio.configure(next);
+    setStatus("");
+    try {
+      localStorage.setItem(audioKey, JSON.stringify(next));
+    } catch {
+      setStatus("Die Änderung gilt für diesen Besuch.");
+    }
+  }
+  async function preview(cue: "confirm" | "correct") {
+    const channel = cue === "confirm" ? "ui" : "effects";
+    if (
+      !settings.enabled ||
+      settings.muted ||
+      !settings.master ||
+      !settings[channel]
+    ) {
+      setStatus("Aktiviere Audio und stelle die Lautstärke des Kanals ein.");
+      return;
+    }
+    const played = await audio.play(cue);
+    setStatus(
+      played
+        ? "Testton abgespielt."
+        : "Der Testton konnte gerade nicht abgespielt werden.",
+    );
+  }
+  return (
+    <div className="settings-options" data-sound="off">
+      <Switch
+        label="Audio aktivieren"
+        checked={settings.enabled}
+        onChange={(event) => change({ enabled: event.target.checked })}
+      />
+      <Switch
+        label="Stummschaltung"
+        checked={settings.muted}
+        onChange={(event) => change({ muted: event.target.checked })}
+      />
+      <div className="settings-volumes">
+        {volumeKeys.map((channel) => (
+          <div className="settings-volume" key={channel}>
+            <Slider
+              label={channels[channel]}
+              min={0}
+              max={100}
+              value={settings[channel]}
+              aria-valuetext={settings[channel] + " Prozent"}
+              onChange={(event) =>
+                change({ [channel]: event.target.valueAsNumber })
+              }
+            />
+            <output aria-hidden="true">{settings[channel]} %</output>
+          </div>
+        ))}
+      </div>
+      <p>
+        Die Musiklautstärke wird gespeichert. Für dieses Entwicklungsstadium
+        sind noch keine Musikstücke eingebunden.
+      </p>
+      <div className="ds-actions">
+        <Button variant="outline" onClick={() => void preview("confirm")}>
+          <Volume2 size={18} aria-hidden="true" />
+          UI-Testton
+        </Button>
+        <Button variant="outline" onClick={() => void preview("correct")}>
+          <Volume2 size={18} aria-hidden="true" />
+          Spiel-Testton
+        </Button>
+      </div>
+      <p role="status">{status}</p>
+    </div>
+  );
+}

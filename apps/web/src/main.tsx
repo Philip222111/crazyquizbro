@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { preload } from "react-dom";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Shell from "./app/Shell";
 import { entries } from "./app/catalog";
@@ -6,7 +7,19 @@ import "./style.css";
 import "./design-system/tokens.css";
 import "./design-system/components.css";
 import "./app/navigation.css";
+import "./design-system/motion.css";
+import { PageLoading } from "./design-system/PageLoading";
 const page = async () => ({ Component: (await import("./app/Page")).default });
+const dashboard = async () => {
+  preload("/branding/dashboard-arena.svg", {
+    as: "image",
+    fetchPriority: "high",
+  });
+  return { Component: (await import("./dashboard/DashboardPage")).default };
+};
+const universe = async () => ({
+  Component: (await import("./universe/UniversePage")).default,
+});
 const dev = import.meta.env.DEV
   ? [
       {
@@ -37,13 +50,31 @@ const router = createBrowserRouter([
         <a href="/">Zur Startseite</a>
       </main>
     ),
-    HydrateFallback: () => <p role="status">Ansicht wird geladen …</p>,
+    HydrateFallback: PageLoading,
     children: [
       ...entries.map(({ path, title }) => ({
-        path,
+        path: path === "/universe" ? "/universe/*" : path,
         handle: title,
-        lazy: page,
+        lazy: path === "/" ? dashboard : path === "/universe" ? universe : page,
       })),
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: "/dev/dashboard",
+              handle: "Dashboard-Vorschau",
+              lazy: async () => ({
+                Component: (await import("./dev/DashboardPreview")).default,
+              }),
+            },
+            {
+              path: "/dev/motion-audio",
+              handle: "Entwicklungsvorschau · Animation und Audio",
+              lazy: async () => ({
+                Component: (await import("./dev/MotionAudioLab")).default,
+              }),
+            },
+          ]
+        : []),
       { path: "*", handle: "Seite nicht gefunden", lazy: page },
     ],
   },

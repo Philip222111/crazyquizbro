@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
-import { chromium } from "playwright-core";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { launchBrowser } from "./browser-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 const require = createRequire(
   new URL("../apps/web/package.json", import.meta.url),
 );
 test("deep links, history, guest navigation and persistent display settings", async (t) => {
-  const { preview } = await import(require.resolve("vite"));
+  const { preview } = await import(pathToFileURL(require.resolve("vite")).href);
   const root = fileURLToPath(new URL("../apps/web/", import.meta.url)),
     port = await freePort();
   const server = await preview({
@@ -17,10 +17,7 @@ test("deep links, history, guest navigation and persistent display settings", as
     preview: { port, host: "127.0.0.1", strictPort: true },
   });
   t.after(() => new Promise((r) => server.httpServer.close(r)));
-  const browser = await chromium.launch({
-    executablePath: process.env.BROWSER_EXECUTABLE,
-    channel: process.env.BROWSER_EXECUTABLE ? undefined : "chrome",
-  });
+  const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
   page.setDefaultTimeout(5000);
@@ -29,6 +26,7 @@ test("deep links, history, guest navigation and persistent display settings", as
     "/",
     "/play",
     "/universe",
+    "/universe/geografie",
     "/leaderboards",
     "/training",
     "/statistics",
@@ -89,7 +87,9 @@ test("deep links, history, guest navigation and persistent display settings", as
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto(base + "/play");
-    await page.locator(".mode").last().waitFor();
+    await page
+      .getByRole("link", { name: /Geplant Training gegen Bots/ })
+      .waitFor();
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -116,7 +116,13 @@ test("deep links, history, guest navigation and persistent display settings", as
       assert.equal(await page.getByRole("dialog").count(), 0);
     }
   }
-  for (const path of ["/dev/realtime", "/unknown", "/dev/design-system"]) {
+  for (const path of [
+    "/dev/realtime",
+    "/unknown",
+    "/dev/design-system",
+    "/dev/dashboard",
+    "/dev/universe",
+  ]) {
     await page.goto(base + path);
     await page.getByRole("heading", { name: "404" }).waitFor();
   }

@@ -23,6 +23,7 @@ export async function startApi(t, databaseUrl = "") {
       PORT: String(port),
       WEB_ORIGIN: "http://localhost:5173",
       DATABASE_URL: databaseUrl,
+      REDIS_URL: process.env.TEST_REDIS_URL ?? "",
     },
     stdio: "ignore",
   });

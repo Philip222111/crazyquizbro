@@ -1,5 +1,27 @@
 # Änderungen
 
+## Task 10 · 2026-12-04
+
+- Responsive Hauptnavigation für schmale und niedrige Viewports, Safe Areas, Fokusführung und begrenzte Inhaltsbreite auf Ultrawide-Monitoren.
+- Globale Bewegungstokens, konsistente Router-Ladezustände und optionale Spielrückmeldungen mit Bewegungsreduktion.
+- Zentrale Audioverwaltung mit synthetisierten UI-Effekten, Lautstärke pro Kanal, Stummschaltung und lokaler Persistenz.
+- Zweifinger-Zoom und angepasste Zeigersteuerung der Galaxie, lokale Grafikprofile und isolierte Entwicklungsroute für Animationen und Audio.
+
+## Task 09 · 2026-12-04
+
+Interaktive Wissensgalaxie, zwei alternative Ansichten, Suchindex, Filter und Kategorie-Deep-Links ergänzt. Favoriten, Roulette, persönliche Themenauswahl und Vergleich greifen auf den aktiven Kategoriebaum zu. Dashboard-Karten führen direkt in die passende Wissenswelt.
+
+
+## Task 08 · 2026-12-04
+
+Gaming-Startseite mit Arena-Hero, Schnellstart, gemeinsamem Moduskatalog und echten Wissenswelten ergänzt. Lokale Kompaktansicht, persönliche Entwicklungsansicht und Browserabnahme für Fehlerzustände und den Produktionsausschluss hinzugefügt.
+
+
+## Task 07.1 · 2026-12-03
+
+Lokaler Stack, getrennte Testdienste, sichere Ersteinrichtung, plattformübergreifende Browser-Fixtures, Komponententest, axe, Coverage, CI und Lastmetriken. Redis-Publish-Fehler, Dialogfokus, Ghost-Button-Kontrast und mobile Tooltip-Anordnung korrigiert. [Abnahme](docs/ACCEPTANCE_07_1.md)
+
+
 ## Task 06 – Globales Designsystem und visuelle Identität, 2026-12-03
 
 - Eigenes MINDCLASH-SVG, horizontale und monochrome Varianten, kompaktes Symbol und Favicon eingeführt.

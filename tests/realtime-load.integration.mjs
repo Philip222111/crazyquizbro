@@ -23,6 +23,7 @@ test(
     const baseline = await Promise.all(
       instances.map((instance) => instance.metrics()),
     );
+    const trafficStarted = performance.now();
     const opened = await Promise.allSettled(
       Array.from({ length: 50 }, (_, index) =>
         openClient(t, instances[index % 2].base),
@@ -111,10 +112,12 @@ test(
     const after = await Promise.all(
       instances.map((instance) => instance.metrics()),
     );
+    const trafficMs = performance.now() - trafficStarted;
     const sorted = latency.toSorted((a, b) => a - b);
     t.diagnostic(
       JSON.stringify({
         durationMs: Math.round(performance.now() - started),
+        trafficMs,
         connected: clients.length,
         failed: failures.length,
         rooms: groups.length,
@@ -122,21 +125,26 @@ test(
         sent,
         received,
         foreign,
+        deliveryErrorRate:
+          (Math.abs(sent * 10 - received) + foreign) / (sent * 10),
         ackMs: {
           min: sorted[0],
+          mean: sorted.reduce((sum, n) => sum + n, 0) / sorted.length,
+          p99: sorted[Math.ceil(sorted.length * 0.99) - 1],
           p50: sorted[Math.ceil(sorted.length * 0.5) - 1],
           p95: sorted[Math.ceil(sorted.length * 0.95) - 1],
           max: sorted.at(-1),
         },
-        instances: after.map(({ cpu, rss }, index) => ({
-          cpuMs:
-            (cpu.user +
-              cpu.system -
-              baseline[index].cpu.user -
-              baseline[index].cpu.system) /
-            1000,
-          rssMiB: rss / 1024 ** 2,
-        })),
+        instances: after.map(({ cpu, rss }, index) => {
+          const before = baseline[index].cpu;
+          const cpuMs =
+            (cpu.user + cpu.system - before.user - before.system) / 1000;
+          return {
+            cpuMs,
+            cpuPercentOfOneCore: (100 * cpuMs) / trafficMs,
+            rssMiB: rss / 1024 ** 2,
+          };
+        }),
       }),
     );
   },

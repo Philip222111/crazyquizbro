@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { chromium } from "playwright-core";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { launchBrowser } from "./browser-fixture.mjs";
 import { proxy, startBackend, until } from "./realtime-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 
@@ -35,19 +35,14 @@ test(
         else process.env[name] = value;
       }
     });
-    const { createServer } = await import(require.resolve("vite"));
+    const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
     const vite = await createServer({
       root: fileURLToPath(new URL("../apps/web/", import.meta.url)),
       server: { port, strictPort: true },
     });
     t.after(() => vite.close());
     await vite.listen();
-    const browser = await chromium.launch({
-      executablePath: process.env.BROWSER_EXECUTABLE || undefined,
-      channel: process.env.BROWSER_EXECUTABLE
-        ? undefined
-        : process.env.BROWSER_CHANNEL || "chrome",
-    });
+    const browser = await launchBrowser();
     t.after(() => browser.close());
     const a = await browser.newPage();
     const b = await browser.newPage();

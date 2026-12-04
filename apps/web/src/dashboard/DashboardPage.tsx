@@ -1,0 +1,205 @@
+import { Component, useState, type ReactNode } from "react";
+import { ArrowUpRight, Newspaper, RadioTower } from "lucide-react";
+import { Link, useOutletContext } from "react-router-dom";
+import { networkLabels, type ShellContext } from "../app/Shell";
+import { Card, StatusBadge, Switch, type Tone } from "../components/ui";
+import { ResponsiveStack } from "../components/layout";
+import { DashboardHero } from "./DashboardHero";
+import { QuickPlaySection, GameModeShowcase } from "./ModeCards";
+import { KnowledgeDiscovery } from "./KnowledgeDiscovery";
+import {
+  DailyChallenges,
+  EventPreview,
+  KnowledgeDnaPreview,
+  MatchHistoryPreview,
+  PlayerProgress,
+  SocialPreview,
+  TrainingPreview,
+} from "./PlayerWidgets";
+import type { DashboardData } from "./contracts";
+import "./dashboard.css";
+
+const unavailable = { state: "unavailable" } as const;
+const guestData: DashboardData = {
+  visitor: { kind: "guest" },
+  challenges: unavailable,
+  matches: unavailable,
+  friends: unavailable,
+  knowledge: unavailable,
+  events: unavailable,
+  training: unavailable,
+};
+
+const publicUpdates = [
+  {
+    title: "MINDCLASH lässt sich erkunden",
+    description:
+      "Die Navigation verbindet Spielmodi, Wissensuniversum und weitere Bereiche. Im Systemstatus siehst du, ob das Backend bereit ist.",
+    path: "/system",
+    action: "Systemstatus öffnen",
+  },
+];
+
+function UpdateFeed() {
+  return (
+    <Card className="dash-widget">
+      <h2 className="widget-title">
+        <Newspaper size={18} aria-hidden="true" />
+        Spielupdates
+      </h2>
+      <ul className="widget-feed">
+        {publicUpdates.map((update) => (
+          <li key={update.title}>
+            <strong>{update.title}</strong>
+            <p>{update.description}</p>
+            <Link to={update.path}>
+              {update.action} <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+class WidgetBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? (
+      <Card>
+        <p role="alert">
+          Dieser Dashboard-Bereich konnte nicht angezeigt werden.
+        </p>
+      </Card>
+    ) : (
+      this.props.children
+    );
+  }
+}
+
+const storageKey = "mindclash.dashboard.compact";
+function readCompact() {
+  try {
+    return localStorage.getItem(storageKey) === "true";
+  } catch {
+    return false;
+  }
+}
+const networkTone = {
+  ready: "success",
+  checking: "info",
+  degraded: "warning",
+  unreachable: "danger",
+  offline: "warning",
+} satisfies Record<ShellContext["network"], Tone>;
+
+export function Dashboard({
+  data,
+  preview = false,
+}: {
+  data: DashboardData;
+  preview?: boolean;
+}) {
+  const { network } = useOutletContext<ShellContext>();
+  const [compact, setCompact] = useState(readCompact);
+  function toggleCompact() {
+    setCompact(!compact);
+    try {
+      localStorage.setItem(storageKey, String(!compact));
+    } catch {
+      /* Preference remains available for the current view. */
+    }
+  }
+  return (
+    <article className="dashboard">
+      <ResponsiveStack>
+        {preview && (
+          <p className="dash-preview-notice">
+            <StatusBadge tone="warning">Entwicklungsvorschau</StatusBadge>{" "}
+            Persönliche Beispieldaten
+          </p>
+        )}
+        <DashboardHero visitor={data.visitor} />
+        <QuickPlaySection
+          recentMode={
+            data.visitor.kind === "guest"
+              ? undefined
+              : data.visitor.player.recentMode
+          }
+        />
+        <div className="dash-columns">
+          <WidgetBoundary>
+            <KnowledgeDiscovery offline={network === "offline"} />
+          </WidgetBoundary>
+          <div className="dash-rail">
+            <WidgetBoundary>
+              <PlayerProgress visitor={data.visitor} />
+            </WidgetBoundary>
+            <WidgetBoundary>
+              <DailyChallenges data={data.challenges} />
+            </WidgetBoundary>
+          </div>
+        </div>
+        <GameModeShowcase />
+        <section className="dash-section" aria-labelledby="extras-title">
+          <div className="dash-section-head">
+            <h2 id="extras-title">Aktivitäten und Updates</h2>
+            <Switch
+              label="Kompakte Ansicht"
+              checked={compact}
+              onChange={toggleCompact}
+            />
+          </div>
+          <div className="dash-widgets">
+            {!compact && (
+              <>
+                <WidgetBoundary>
+                  <KnowledgeDnaPreview data={data.knowledge} />
+                </WidgetBoundary>
+                <WidgetBoundary>
+                  <MatchHistoryPreview data={data.matches} />
+                </WidgetBoundary>
+                <WidgetBoundary>
+                  <SocialPreview data={data.friends} />
+                </WidgetBoundary>
+                <WidgetBoundary>
+                  <TrainingPreview data={data.training} />
+                </WidgetBoundary>
+                <WidgetBoundary>
+                  <EventPreview data={data.events} />
+                </WidgetBoundary>
+              </>
+            )}
+            <WidgetBoundary>
+              <UpdateFeed />
+            </WidgetBoundary>
+            <Card className="dash-widget">
+              <h2 className="widget-title">
+                <RadioTower size={18} aria-hidden="true" />
+                Verbindungsstatus
+              </h2>
+              <div role="status">
+                <StatusBadge tone={networkTone[network]}>
+                  {networkLabels[network]}
+                </StatusBadge>
+              </div>
+              <Link to="/system">
+                Systemdetails <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+            </Card>
+          </div>
+        </section>
+      </ResponsiveStack>
+    </article>
+  );
+}
+
+export default function DashboardPage() {
+  return <Dashboard data={guestData} />;
+}

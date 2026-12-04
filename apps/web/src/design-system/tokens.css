@@ -52,13 +52,24 @@
   --glow: 0 0 28px #8b5cf634;
   --overlay: #060810c9;
   --grid-line: #9a8ce919;
-  --duration-fast: 150ms;
-  --duration: 240ms;
-  --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --motion-quick: 85ms;
+  --motion-ui: 150ms;
+  --motion-card: 185ms;
+  --motion-dialog: 220ms;
+  --motion-page: 155ms;
+  --motion-feedback: 260ms;
+  --motion-game: 560ms;
+  --motion-background: 6s;
+  --ease-out: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --duration-fast: var(--motion-ui);
+  --duration: var(--motion-feedback);
+  --ease: var(--ease-out);
   --layer-nav: 2;
   --layer-popover: 4;
   --layer-toast: 8;
   --content-max: 100rem;
+  --touch-target: 44px;
 }
 
 @theme {
