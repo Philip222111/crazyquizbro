@@ -26,6 +26,7 @@ test("deep links, history, guest navigation and persistent display settings", as
     "/",
     "/play",
     "/universe",
+    "/universe/geografie",
     "/leaderboards",
     "/training",
     "/statistics",
@@ -120,6 +121,7 @@ test("deep links, history, guest navigation and persistent display settings", as
     "/unknown",
     "/dev/design-system",
     "/dev/dashboard",
+    "/dev/universe",
   ]) {
     await page.goto(base + path);
     await page.getByRole("heading", { name: "404" }).waitFor();

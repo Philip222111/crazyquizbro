@@ -6,20 +6,24 @@ import { CategoryCard } from "../components/gaming";
 import { Button, Card, Skeleton } from "../components/ui";
 import { getFeaturedCategories } from "../system-data";
 import type { WidgetData } from "./contracts";
+import { categoryPath } from "../universe/catalog";
+import { readFavoriteIds } from "../universe/preferences";
 
 export function KnowledgeDiscovery({ offline }: { offline: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [request, setRequest] = useState(0);
-  const [result, setResult] = useState<WidgetData<PublicCategory>>({
+  const [result, setResult] = useState<
+    WidgetData<PublicCategory> & { preferred?: boolean }
+  >({
     state: "loading",
   });
   useEffect(() => {
     if (offline) return;
     const controller = new AbortController();
     setResult({ state: "loading" });
-    void getFeaturedCategories(controller.signal).then(
-      (items) => {
-        if (!controller.signal.aborted) setResult({ state: "ready", items });
+    void getFeaturedCategories(controller.signal, readFavoriteIds()).then(
+      (data) => {
+        if (!controller.signal.aborted) setResult({ state: "ready", ...data });
       },
       () => {
         if (!controller.signal.aborted) setResult({ state: "error" });
@@ -79,20 +83,27 @@ export function KnowledgeDiscovery({ offline }: { offline: boolean }) {
       ) : (
         result.state === "ready" &&
         (result.items.length ? (
-          <div className="dash-worlds">
-            {result.items.map(({ id, slug, name, description }) => (
-              <Link
-                key={id}
-                to="/universe"
-                aria-label={name + " im Wissensuniversum"}
-              >
-                <CategoryCard
-                  slug={slug}
-                  title={name}
-                  description={description}
-                />
-              </Link>
-            ))}
+          <div>
+            <p className="dash-intro">
+              {result.preferred
+                ? "Lokale Favoriten zuerst"
+                : "Auswahl aus dem Katalog"}
+            </p>
+            <div className="dash-worlds">
+              {result.items.map(({ id, slug, name, description }) => (
+                <Link
+                  key={id}
+                  to={categoryPath(slug)}
+                  aria-label={name + " im Wissensuniversum"}
+                >
+                  <CategoryCard
+                    slug={slug}
+                    title={name}
+                    description={description}
+                  />
+                </Link>
+              ))}
+            </div>
           </div>
         ) : (
           <Card>

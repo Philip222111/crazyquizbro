@@ -1,5 +1,25 @@
 # Prüfberichte
 
+## Task 09/60 · 4. Dezember 2026
+
+**Vorgänger und Infrastruktur.** Vor Beginn war der veröffentlichte Dashboard-Stand `2afd244` lokal sauber. Der GitHub-Actions-Lauf 47305398189 war erfolgreich. Vor dem Umbau bestanden 10 Basistests und 22 Integrations- und Browserfälle, einschliesslich Task-08-Dashboard, Navigation, PostgreSQL, API, Redis, Wiederherstellung und Mehrinstanzbetrieb. Die technische Abnahme aus Task 07.1 ist weiterhin im [Abnahmebericht](docs/ACCEPTANCE_07_1.md) belegt. Die native Prisma-Generierung und echte PostgreSQL-Verbindung funktionierten erneut.
+
+**Task 09.** Der neue Browsertest vergleicht 24 aktive Hauptkategorien und 72 Unterkategorien mit dem realen PostgreSQL-Kategoriebaum. Ein isolierter zweiter Datenstand ergänzt eine 25. Welt mit neutralem Theme, eine dritte Hierarchieebene und eine inaktive Kategorie. Er prüft Initialzustand, leeren Katalog, Fehler und Wiederholung, Deep Links, deterministische Positionen, Zoom und Pointer-Verschiebung, drei Ansichten, Auswahlzustand, Sektorfilter, Suche nach «LÄNDER» und «laender», Markierung, Sortierung, Favoriten, Roulette, Themenauswahl bis fünf, Duplikate und veraltete IDs, Vergleich, Dashboard-Verlinkung und das Layout bei 320, 390, 768, 1440 und 1920 Pixeln. Während des Wechsels zwischen Ansichten, Suchfiltern und Detail wurden keine zusätzlichen Kategoriebaum-Anfragen ausgelöst.
+
+**Qualität.** Build, Typecheck, ESLint, Standardtests und Dependency-Audit wurden lokal ausgeführt. Der Audit meldete null bekannte Befunde. Die abschliessende Workflow-Datei enthält die Funktionsprüfung für das Wissensuniversum. Die öffentliche API bleibt lesend und liefert Kategorie-Metadaten. Die Anzeige verwendet keine produktiven Fortschritts- oder Quizdaten. Tastatur, Fokus, zugängliche Statusangaben, Reduced Motion und axe gehören zur Browserprüfung. Manuelle Screenreader- und physische Gerätetests bleiben als Grenzen dokumentiert. Ein lokaler Vorlauf traf auf das bereits bekannte Windows-Dateilock EBUSY in einer Prisma-Abhängigkeit. Der wiederholte Chrome-Lauf war erfolgreich.
+
+| Vite-Produktionsbuild | Task 08 | Task 09 |
+| --- | ---: | ---: |
+| Einstieg JavaScript gzip | 111,27 kB | 111,73 kB |
+| JavaScript für Einstieg und Wissensroute gzip einschliesslich Lazy-Chunks | 114,73 kB | 125,30 kB |
+| CSS für Einstieg und Wissensroute gzip | 7,65 kB | 10,30 kB |
+
+Der Chrome-Entwicklungslauf meldete bei 24 Planeten 10,59 MiB genutzten JS-Heap und 1.255 DOM-Knoten. Das ist eine Momentaufnahme der Entwicklungsansicht. Die Karte transformiert beim Verschieben eine Ebene. Die Suche arbeitet mit dem vorberechneten lokalen Index. Der Task ergänzt weder externe Bilddateien noch Bibliotheken.
+
+**Sichtprüfung.** Aufnahmen unter `artifacts/universe/` zeigen Galaxie, Auswahlpanel, Kategorie und Unterkategorien, Karten, Liste, Suche, Sektorfilter, Favoriten, Roulette, Themenauswahl, Vergleich und mobile Darstellung. Die Desktopaufnahmen verwenden unter anderem 1440 × 900 und 1920 × 1080, die Mobile- und Tabletaufnahmen 390 × 844 und 768 × 1024.
+
+[Architektur und Start](docs/KNOWLEDGE_UNIVERSE.md) · [Galaxie-Layout](docs/GALAXY_LAYOUT.md) · [Themes](docs/CATEGORY_THEMES.md) · [Themenauswahl](docs/KNOWLEDGE_SELECTION.md)
+
 ## Task 08/60 · 4. Dezember 2026
 
 **Vorgängerprüfung.** Der Arbeitsbranch basiert auf `e9505ad` aus dem offenen PR 2. Die beiden GitHub-Prüfungen des Vorgängers waren erfolgreich. Vor dem Umbau bestanden 10 Basistests und 20 Datenbank-, REST-, Redis-, Echtzeit-, Last-, Design- und Navigationsprüfungen. Beide offiziellen Prisma-Engine-URLs für Windows lieferten HTTP 200. Client-Generierung, Migration und echte PostgreSQL-Abfragen funktionierten lokal mit Docker und Node 22.14.

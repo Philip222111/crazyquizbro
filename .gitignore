@@ -8,3 +8,4 @@ dist/
 .pnpm-store/
 coverage/
 artifacts/dashboard/
+artifacts/universe/

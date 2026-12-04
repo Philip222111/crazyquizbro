@@ -1,5 +1,10 @@
 # Änderungen
 
+## Task 09 · 2026-12-04
+
+Interaktive Wissensgalaxie, zwei alternative Ansichten, Suchindex, Filter und Kategorie-Deep-Links ergänzt. Favoriten, Roulette, persönliche Themenauswahl und Vergleich greifen auf den aktiven Kategoriebaum zu. Dashboard-Karten führen direkt in die passende Wissenswelt.
+
+
 ## Task 08 · 2026-12-04
 
 Gaming-Startseite mit Arena-Hero, Schnellstart, gemeinsamem Moduskatalog und echten Wissenswelten ergänzt. Lokale Kompaktansicht, persönliche Entwicklungsansicht und Browserabnahme für Fehlerzustände und den Produktionsausschluss hinzugefügt.

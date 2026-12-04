@@ -1,5 +1,8 @@
 # Technische Architektur
 
+Das Wissensuniversum lädt als eigene Route und hält einen validierten öffentlichen Kategoriebaum für alle Ansichten und Detailpfade. Katalogindex, Galaxie-Geometrie, Theme und Browserpräferenzen sind getrennte Module. PostgreSQL bleibt über die vorhandene Kategorie-API massgeblich. [Wissensuniversum](docs/KNOWLEDGE_UNIVERSE.md)
+
+
 Das Dashboard ist eine eigene, bei Bedarf geladene Route innerhalb der Shell. Die Shell teilt ihren Systemstatus mit der Route. Die öffentliche Kategorieabfrage verwendet den bestehenden API-Client. Persönliche Widgets konsumieren typisierte, separat bereitgestellte Daten. [Datenverträge](docs/DASHBOARD_DATA_CONTRACTS.md)
 
 

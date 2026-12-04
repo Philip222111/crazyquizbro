@@ -21,6 +21,8 @@ Docker Desktop bzw. Docker Engine mit Compose muss laufen. Beim ersten Start ers
 
 Der Bereich `/system` zeigt die tatsächliche API-Version und die aktiven Hauptkategorien aus PostgreSQL. [Swagger](http://localhost:3000/api/docs/) ist im Entwicklungsmodus verfügbar; [API-Konventionen und manuelle Anfragen](./docs/API.md) beschreiben alle Endpunkte.
 
+Das [Wissensuniversum](http://localhost:5173/universe) verwendet die echte Kategoriehierarchie. Galaxie, Karten, Liste und lokale Themenauswahl sind in der [Dokumentation](docs/KNOWLEDGE_UNIVERSE.md) beschrieben.
+
 ## Designsystem in der Cloud
 
 Das [Designsystem](./docs/DESIGN_SYSTEM.md) ist im Vite-Entwicklungsserver unter `/dev/design-system` verfügbar. Es benötigt den Shared-Build und den Web-Entwicklungsserver. Die [Cloud-Anleitung](./docs/CLOUD_DEVELOPMENT.md#frontend-ohne-backend) enthält die separaten Befehle und den Browser-Test.

@@ -10,6 +10,9 @@ const page = async () => ({ Component: (await import("./app/Page")).default });
 const dashboard = async () => ({
   Component: (await import("./dashboard/DashboardPage")).default,
 });
+const universe = async () => ({
+  Component: (await import("./universe/UniversePage")).default,
+});
 const dev = import.meta.env.DEV
   ? [
       {
@@ -43,9 +46,9 @@ const router = createBrowserRouter([
     HydrateFallback: () => <p role="status">Ansicht wird geladen …</p>,
     children: [
       ...entries.map(({ path, title }) => ({
-        path,
+        path: path === "/universe" ? "/universe/*" : path,
         handle: title,
-        lazy: path === "/" ? dashboard : page,
+        lazy: path === "/" ? dashboard : path === "/universe" ? universe : page,
       })),
       ...(import.meta.env.DEV
         ? [

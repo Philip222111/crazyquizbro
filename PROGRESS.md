@@ -1,5 +1,10 @@
 # Entwicklungsstand
 
+## Task 09/60 · Interaktives Wissensuniversum
+
+Live-Katalog mit 24 Hauptwelten und 72 Unterkategorien im Referenz-Seed. Galaxie, Karten, Liste, Kategoriepfade, Wissens-Kompass, Roulette, lokale Favoriten, Themenauswahl und Vergleich sind implementiert. Der Dashboard-Stand 2afd244 wurde vorab anhand seiner Tests und seiner erfolgreichen CI geprüft. [Wissensuniversum](docs/KNOWLEDGE_UNIVERSE.md) · [Prüfbericht](TEST_REPORT.md)
+
+
 ## Task 08/60 · Persönliches Dashboard und Gaming-Startseite
 
 Die Hauptroute zeigt die Gaming-Startseite mit Moduskatalog, echten Kategorien, Gastprofil, Aktivitätsvorschauen und Systemstatus. Persönliche Beispieldaten sind der Entwicklungsroute vorbehalten. [Dashboard](docs/DASHBOARD.md) · [Prüfbericht](TEST_REPORT.md)

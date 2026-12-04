@@ -1,5 +1,10 @@
 # Bekannte Probleme und Grenzen
 
+## Stand nach Task 09
+
+Der Kategoriebaum verwendet die bestehenden Grenzen von acht Ebenen und 2.000 aktiven Knoten. Der öffentliche Vertrag enthält derzeit keine Aliasnamen, öffentlichen Fragenaggregate oder Spielerfortschritte. Physische Geräte und manuelle assistive Technologien wurden im automatisierten Browserlauf nicht geprüft.
+
+
 ## Stand nach Task 08
 
 Die Kategorieauswahl hängt von der API und einem befüllten Katalog ab. Die Startseite zeigt bei Gastbesuch geplante Modusinformationen und bei fehlender Verbindung separate Widgetzustände. Manuelle Screenreader- und physische Gerätetests liegen ausserhalb des automatisierten Dashboard-Prüfprotokolls. [Integration](docs/PENDING_INTEGRATION.md)
