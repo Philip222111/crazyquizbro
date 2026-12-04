@@ -129,13 +129,27 @@ test(
     await page.getByRole("button", { name: "Vergrössern" }).click();
     assert.match(await page.getByLabel("Zoom").innerText(), /125/);
     const zoomed = await camera.evaluate((node) => node.style.transform);
-    const viewport = await page.locator(".ku-viewport").boundingBox();
-    await page.mouse.move(viewport.x + 18, viewport.y + 25);
+    const plot = page.locator(".ku-viewport");
+    await plot.scrollIntoViewIfNeeded();
+    const point = await plot.evaluate((node) => {
+      const bounds = node.getBoundingClientRect();
+      const x = Math.round(bounds.left + bounds.width / 2);
+      for (const fraction of [0.5, 0.45, 0.55, 0.35, 0.65]) {
+        const y = Math.round(bounds.top + bounds.height * fraction);
+        const target = document.elementFromPoint(x, y);
+        if (target && node.contains(target) && !target.closest("button"))
+          return { x, y };
+      }
+      return null;
+    });
+    assert.ok(point, "Drag starts on the map background");
+    await page.mouse.move(point.x, point.y);
     await page.mouse.down();
-    await page.mouse.move(viewport.x + 98, viewport.y + 55, { steps: 4 });
+    await page.locator('.ku-viewport[data-dragging="true"]').waitFor();
+    await page.mouse.move(point.x + 80, point.y + 30, { steps: 4 });
     await page.mouse.up();
-    assert.notEqual(
-      await camera.evaluate((node) => node.style.transform),
+    await page.waitForFunction(
+      (before) => document.querySelector(".ku-map").style.transform !== before,
       zoomed,
     );
     await page.getByRole("button", { name: "Karte zurücksetzen" }).click();
