@@ -103,7 +103,7 @@ export function PlayerProgress({ visitor }: { visitor: DashboardVisitor }) {
               Dein Spielfortschritt erscheint hier, sobald Matches verfügbar
               sind.
             </p>
-            <div className="auth-links">
+            <div className="ds-actions">
               <Link to="/login">Anmelden</Link>
               <Link to="/register">Registrieren</Link>
             </div>
