@@ -100,9 +100,22 @@ export function PlayerProgress({ visitor }: { visitor: DashboardVisitor }) {
           <div>
             <strong>Gastprofil</strong>
             <p>
-              Dein Fortschritt erscheint hier, sobald Spielerkonten und Matches
-              verfügbar sind.
+              Dein Spielfortschritt erscheint hier, sobald Matches verfügbar
+              sind.
             </p>
+            <div className="auth-links">
+              <Link to="/login">Anmelden</Link>
+              <Link to="/register">Registrieren</Link>
+            </div>
+          </div>
+        </div>
+      ) : visitor.kind === "account" ? (
+        <div className="dash-person">
+          <Avatar name={visitor.displayName} />
+          <div>
+            <strong>{visitor.displayName}</strong>
+            <p>Dein Konto ist bestätigt.</p>
+            <Link to="/settings?bereich=Konto">Kontoeinstellungen</Link>
           </div>
         </div>
       ) : (

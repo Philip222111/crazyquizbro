@@ -9,7 +9,13 @@ import type { WidgetData } from "./contracts";
 import { categoryPath } from "../universe/catalog";
 import { readFavoriteIds } from "../universe/preferences";
 
-export function KnowledgeDiscovery({ offline }: { offline: boolean }) {
+export function KnowledgeDiscovery({
+  offline,
+  accountId,
+}: {
+  offline: boolean;
+  accountId?: string;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [request, setRequest] = useState(0);
   const [result, setResult] = useState<
@@ -21,7 +27,10 @@ export function KnowledgeDiscovery({ offline }: { offline: boolean }) {
     if (offline) return;
     const controller = new AbortController();
     setResult({ state: "loading" });
-    void getFeaturedCategories(controller.signal, readFavoriteIds()).then(
+    void getFeaturedCategories(
+      controller.signal,
+      readFavoriteIds(accountId),
+    ).then(
       (data) => {
         if (!controller.signal.aborted) setResult({ state: "ready", ...data });
       },
@@ -30,7 +39,7 @@ export function KnowledgeDiscovery({ offline }: { offline: boolean }) {
       },
     );
     return () => controller.abort();
-  }, [offline, request]);
+  }, [offline, request, accountId]);
 
   return (
     <section

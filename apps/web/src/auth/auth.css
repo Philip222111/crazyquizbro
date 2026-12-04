@@ -1,0 +1,66 @@
+.auth-card {
+  display: grid;
+  gap: 1rem;
+  background:
+    radial-gradient(ellipse at top right, #302759 0, transparent 60%),
+    var(--card);
+}
+.auth-brand {
+  width: min(14rem, 100%);
+}
+.auth-fields,
+.auth-fields label {
+  display: grid;
+  gap: 0.55rem;
+}
+.auth-fields {
+  gap: 0.85rem;
+}
+.auth-fields h3 {
+  margin-block: 0.4rem 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+.auth-fields label.auth-remember {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.auth-fields input:not([type="checkbox"]) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border, #566483);
+  border-radius: 0.4rem;
+  background: var(--card, #121723);
+  color: inherit;
+}
+.auth-password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+.auth-links {
+  display: flex;
+  gap: 0.65rem 1rem;
+  flex-wrap: wrap;
+}
+.auth-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--accent, #a99bff);
+}
+.auth-fields [role="alert"] {
+  color: #ffc4d0;
+}
+.auth-session-list {
+  display: grid;
+  gap: 0.75rem;
+  padding-inline-start: 1.3rem;
+}
+.auth-session-list li {
+  padding-block: 0.45rem;
+}

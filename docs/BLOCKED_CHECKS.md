@@ -1,5 +1,7 @@
 # Prüfblockaden
 
+Task 11 verwendet Mailpit für die lokale SMTP-Abnahme. Externe Zustellbarkeit, HTTPS-Cookie-Verhalten im Zielhosting, rechtliche Freigaben und manuelle Screenreader-Prüfung benötigen die jeweilige Bereitstellungs- oder Prüfumgebung. [E-Mail-Service](EMAIL_SERVICE.md)
+
 Die lokal nachholbaren Prisma-, PostgreSQL-, Redis-, Mehrinstanz-, Last- und Browserprüfungen wurden am 3. Dezember 2026 ausgeführt. Befunde und Messwerte stehen im [Abnahmebericht](ACCEPTANCE_07_1.md). Manuelle Screenreader-Prüfung des Gesamtprodukts und späteres Produktionshosting bleiben ausserhalb der lokalen Prüfumgebung.
 
 Task 08 wiederholte die Prisma-Prüfung lokal. Beide offiziellen Windows-Engine-Dateien waren erreichbar. Die automatisierte Dashboard-Abnahme läuft mit den isolierten PostgreSQL- und Redis-Containern. [Prüfbericht](../TEST_REPORT.md)

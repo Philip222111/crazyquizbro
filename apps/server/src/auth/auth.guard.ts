@@ -1,0 +1,79 @@
+import {
+  createParamDecorator,
+  Injectable,
+  SetMetadata,
+  type CanActivate,
+  type ExecutionContext,
+} from "@nestjs/common";
+import { Reflector } from "@nestjs/core";
+import type { Request, Response } from "express";
+import type { AuthRole } from "@mindclash/shared";
+import { ApiException } from "../common/errors.js";
+import { AuthSecurity } from "./security.js";
+import { Sessions, type Identity } from "./sessions.js";
+
+const identityKey = Symbol("identity");
+const rolesKey = Symbol("roles");
+type AuthRequest = Request & { [identityKey]?: Identity };
+
+@Injectable()
+export class AuthGuard implements CanActivate {
+  constructor(
+    private readonly sessions: Sessions,
+    private readonly security: AuthSecurity,
+  ) {}
+  async canActivate(context: ExecutionContext) {
+    const request = context.switchToHttp().getRequest<AuthRequest>();
+    const identity = await this.sessions.identify(
+      this.security.cookie(request.headers.cookie),
+    );
+    if (!identity) throw new ApiException("UNAUTHENTICATED", 401);
+    request[identityKey] = identity;
+    return true;
+  }
+}
+
+export const CurrentUser = createParamDecorator(
+  (_data: unknown, context: ExecutionContext) => {
+    const identity = context.switchToHttp().getRequest<AuthRequest>()[
+      identityKey
+    ];
+    if (!identity) throw new ApiException("UNAUTHENTICATED", 401);
+    return identity;
+  },
+);
+
+export const Roles = (...roles: AuthRole[]) => SetMetadata(rolesKey, roles);
+
+@Injectable()
+export class RoleGuard implements CanActivate {
+  constructor(private readonly reflector: Reflector) {}
+  canActivate(context: ExecutionContext) {
+    const roles = this.reflector.getAllAndOverride<AuthRole[]>(rolesKey, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    const identity = context.switchToHttp().getRequest<AuthRequest>()[
+      identityKey
+    ];
+    if (!identity) throw new ApiException("UNAUTHENTICATED", 401);
+    if (!roles?.includes(identity.user.role))
+      throw new ApiException("FORBIDDEN", 403);
+    return true;
+  }
+}
+
+@Injectable()
+export class AuthOriginGuard implements CanActivate {
+  constructor(private readonly security: AuthSecurity) {}
+  canActivate(context: ExecutionContext) {
+    const http = context.switchToHttp();
+    http
+      .getResponse<Response>()
+      .set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+    const request = http.getRequest<Request>();
+    if (request.method !== "GET" && request.method !== "HEAD")
+      this.security.protect(request);
+    return true;
+  }
+}

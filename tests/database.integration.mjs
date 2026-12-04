@@ -64,13 +64,22 @@ test("PostgreSQL connection, migration ledger, UTC timestamps and all models", a
   assert.match(record.engine, /^PostgreSQL 17\./);
   const [ledger] =
     await db.$queryRaw`SELECT count(*)::int AS applied FROM "_prisma_migrations" WHERE finished_at IS NOT NULL`;
-  assert.equal(ledger.applied, 3);
+  assert.equal(ledger.applied, 4);
   const tables =
     await db.$queryRaw`SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()`;
   assert.equal(
     tables.filter((r) => r.table_name !== "_prisma_migrations").length,
-    15,
+    18,
   );
+  for (const table of [
+    "AuthenticationSession",
+    "AuthenticationToken",
+    "SecurityEvent",
+  ])
+    assert.ok(
+      tables.some((record) => record.table_name === table),
+      table,
+    );
   const columns =
     await db.$queryRaw`SELECT data_type FROM information_schema.columns
     WHERE table_schema = current_schema() AND column_name IN ('createdAt','updatedAt','startedAt','endedAt','answeredAt','reviewedAt','verifiedAt')`;

@@ -33,17 +33,27 @@ function ids(key: string, limit: number) {
     ),
   ].slice(0, limit);
 }
-export function readFavoriteIds() {
-  return ids(favoriteKey, 2000);
+function accountKey(key: string, accountId?: string) {
+  return accountId ? key + "." + accountId : key;
+}
+
+export function readFavoriteIds(accountId?: string) {
+  return ids(accountKey(favoriteKey, accountId), 2000);
 }
 export function toggleId(ids: readonly string[], id: string, limit: number) {
   if (ids.includes(id)) return ids.filter((entry) => entry !== id);
   return ids.length >= limit ? [...ids] : [...ids, id];
 }
 
-export function useUniversePreferences() {
-  const [favoriteIds, setFavorites] = useState(readFavoriteIds);
-  const [loadout, setLoadout] = useState(() => ids(loadoutKey, selectionLimit));
+export function useUniversePreferences(accountId?: string) {
+  const favoriteStorage = accountKey(favoriteKey, accountId);
+  const loadoutStorage = accountKey(loadoutKey, accountId);
+  const [favoriteIds, setFavorites] = useState(() =>
+    readFavoriteIds(accountId),
+  );
+  const [loadout, setLoadout] = useState(() =>
+    ids(loadoutStorage, selectionLimit),
+  );
   const [view, setView] = useState<View>(() => {
     const saved = read(viewKey);
     if (saved === "galaxy" || saved === "cards" || saved === "list")
@@ -61,16 +71,16 @@ export function useUniversePreferences() {
     toggleFavorite(id: string) {
       const next = toggleId(favoriteIds, id, 2000);
       setFavorites(next);
-      write(favoriteKey, next);
+      write(favoriteStorage, next);
     },
     toggleLoadout(id: string) {
       const next = toggleId(loadout, id, selectionLimit);
       setLoadout(next);
-      write(loadoutKey, next);
+      write(loadoutStorage, next);
     },
     resetLoadout() {
       setLoadout([]);
-      write(loadoutKey, []);
+      write(loadoutStorage, []);
     },
   };
 }

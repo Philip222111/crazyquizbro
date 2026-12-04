@@ -7,6 +7,7 @@ type RequestOptions = {
   signal?: AbortSignal;
   accept?: readonly number[];
   retry?: boolean;
+  authenticated?: boolean;
 };
 const transient = new Set([502, 503, 504]);
 
@@ -95,15 +96,17 @@ async function request<T>(
           method,
           signal,
           cache: "no-store",
-          credentials: "omit",
+          credentials: options.authenticated ? "include" : "omit",
           redirect: "error",
-          headers:
-            body === undefined
-              ? { Accept: "application/json" }
-              : {
-                  Accept: "application/json",
-                  "Content-Type": "application/json",
-                },
+          headers: {
+            Accept: "application/json",
+            ...(body === undefined
+              ? {}
+              : { "Content-Type": "application/json" }),
+            ...(options.authenticated && method !== "GET"
+              ? { "X-Mindclash-Auth": "1" }
+              : {}),
+          },
           body: body === undefined ? undefined : JSON.stringify(body),
         });
       } catch {

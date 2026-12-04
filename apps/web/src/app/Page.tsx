@@ -19,6 +19,7 @@ import { FeatureBadge, GameModeShowcase } from "../dashboard/ModeCards";
 import { modes, sections } from "./catalog";
 import type { ShellContext } from "./Shell";
 import { AudioOptions, DisplayOptions } from "../settings/SettingsOptions";
+import { AccountPanel } from "../auth/AccountPanel";
 export default function Page() {
   const { pathname } = useLocation();
   const matches = useMatches();
@@ -66,6 +67,8 @@ export default function Page() {
               <DisplayOptions value={context.prefs} change={context.update} />
             ) : section === "Audio" ? (
               <AudioOptions />
+            ) : section === "Konto" ? (
+              <AccountPanel />
             ) : (
               <p>Dieser Einstellungsbereich ist geplant.</p>
             )}
@@ -114,13 +117,6 @@ export default function Page() {
                 <FeatureBadge status={mode.availability} /> {mode.description}{" "}
                 {mode.format}.
               </>
-            ) : [
-                "/login",
-                "/register",
-                "/forgot-password",
-                "/reset-password",
-              ].includes(path) ? (
-              "Die Kontofunktionen folgen mit Task 11."
             ) : (
               title + " wird in einem späteren Arbeitspaket verfügbar."
             )}

@@ -84,6 +84,20 @@
 .guest summary {
   cursor: pointer;
 }
+.guest summary svg {
+  flex: none;
+}
+.guest .account-name {
+  display: block;
+  max-width: clamp(4.5rem, 21vw, 13rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.guest [role="alert"] {
+  max-width: 18rem;
+  color: #ffc4d0;
+}
 .guest div {
   position: absolute;
   right: 0;

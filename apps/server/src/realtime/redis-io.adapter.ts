@@ -6,6 +6,9 @@ import { REALTIME_PATH } from "@mindclash/shared";
 import type { RuntimeConfig } from "../config/runtime-config.js";
 import type { RedisService } from "../redis/redis.service.js";
 import type { Connections } from "./connections.js";
+import { attachAuthenticatedSockets } from "../auth/auth-socket.js";
+import type { AuthSecurity } from "../auth/security.js";
+import type { Sessions } from "../auth/sessions.js";
 
 export class RedisIoAdapter extends IoAdapter {
   constructor(
@@ -13,6 +16,8 @@ export class RedisIoAdapter extends IoAdapter {
     private readonly settings: RuntimeConfig["realtime"],
     private readonly redis: RedisService,
     private readonly connections: Connections,
+    private readonly auth: AuthSecurity,
+    private readonly sessions: Sessions,
   ) {
     super(app);
   }
@@ -85,6 +90,7 @@ export class RedisIoAdapter extends IoAdapter {
     };
     this.redis.observe(wire);
     wire();
+    attachAuthenticatedSockets(server, this.auth, this.sessions, this.redis);
     return server;
   }
 }

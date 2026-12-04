@@ -20,6 +20,16 @@ const dashboard = async () => {
 const universe = async () => ({
   Component: (await import("./universe/UniversePage")).default,
 });
+const authentication = async () => ({
+  Component: (await import("./auth/AuthPage")).default,
+});
+const authRoutes = new Set([
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+]);
 const dev = import.meta.env.DEV
   ? [
       {
@@ -55,7 +65,14 @@ const router = createBrowserRouter([
       ...entries.map(({ path, title }) => ({
         path: path === "/universe" ? "/universe/*" : path,
         handle: title,
-        lazy: path === "/" ? dashboard : path === "/universe" ? universe : page,
+        lazy:
+          path === "/"
+            ? dashboard
+            : path === "/universe"
+              ? universe
+              : authRoutes.has(path)
+                ? authentication
+                : page,
       })),
       ...(import.meta.env.DEV
         ? [

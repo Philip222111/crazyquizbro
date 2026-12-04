@@ -22,6 +22,8 @@ import { Drawer, Toast } from "../components/ui";
 import { getHealth } from "../system-data";
 import { groups } from "./catalog";
 import { audio } from "../audio/AudioService";
+import { AuthProvider, useAuth } from "../auth/AuthProvider";
+import { useAuthAction } from "../auth/AuthFields";
 import {
   displayKey,
   readDisplay,
@@ -132,6 +134,16 @@ export function MatchLayout({
   );
 }
 export default function Shell() {
+  return (
+    <AuthProvider>
+      <ApplicationShell />
+    </AuthProvider>
+  );
+}
+
+function ApplicationShell() {
+  const auth = useAuth();
+  const logout = useAuthAction();
   const [prefs, setPrefs] = useState(readDisplay);
   const network = useNetwork();
   const [more, setMore] = useState(false);
@@ -236,7 +248,12 @@ export default function Shell() {
           </Link>
           <details key={pathname} className="guest">
             <summary>
-              <UserRound size={15} /> Gast
+              <UserRound size={15} />{" "}
+              <span className="account-name">
+                {auth.state.status === "authenticated"
+                  ? auth.state.user.username
+                  : "Gast"}
+              </span>
             </summary>
             <div>
               {(
@@ -244,13 +261,31 @@ export default function Shell() {
                   ["/profile", "Profil"],
                   ["/inventory", "Inventar"],
                   ["/settings", "Einstellungen"],
-                  ["/login", "Anmeldung · geplant"],
+                  ...(auth.state.status === "authenticated"
+                    ? ([
+                        ["/settings?bereich=Konto", "Kontoeinstellungen"],
+                      ] as const)
+                    : ([
+                        ["/login", "Anmelden"],
+                        ["/register", "Registrieren"],
+                      ] as const)),
                 ] as const
               ).map(([url, name]) => (
                 <Link key={url} to={url}>
                   {name}
                 </Link>
               ))}
+              {auth.state.status === "authenticated" && (
+                <button
+                  type="button"
+                  className="ds-button ds-button--outline"
+                  disabled={logout.pending}
+                  onClick={() => void logout.run(auth.logout)}
+                >
+                  Abmelden
+                </button>
+              )}
+              {logout.error && <p role="alert">{logout.error}</p>}
             </div>
           </details>
         </header>

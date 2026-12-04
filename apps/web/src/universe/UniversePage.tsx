@@ -5,6 +5,7 @@ import type { CategoryNode } from "@mindclash/shared";
 import { Button, EmptyState, ErrorState, LoadingState } from "../components/ui";
 import { getCategoryTree } from "../system-data";
 import { ApiClientError } from "../api-client";
+import { useAuth } from "../auth/AuthProvider";
 import {
   CategoryDetail,
   CategoryResults,
@@ -126,10 +127,17 @@ function UniverseHero({
 }
 
 export default function UniversePage() {
+  const { state } = useAuth();
+  const accountId =
+    state.status === "authenticated" ? state.user.id : undefined;
+  return <UniverseContent key={accountId ?? "guest"} accountId={accountId} />;
+}
+
+function UniverseContent({ accountId }: { accountId?: string }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { state, reload } = useCatalog();
-  const prefs = useUniversePreferences();
+  const prefs = useUniversePreferences(accountId);
   const [filters, setFilters] = useState(initialFilter);
   const [selected, setSelected] = useState<string>();
   const [compare, setCompare] = useState<string[]>([]);

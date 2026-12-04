@@ -178,6 +178,7 @@ export const entries = [
     "/register": "Registrieren",
     "/forgot-password": "Passwort vergessen",
     "/reset-password": "Passwort zurücksetzen",
+    "/verify-email": "E-Mail-Adresse bestätigen",
     "/system": "Systemstatus",
     "/maintenance": "Wartung",
     "/offline": "Offline",

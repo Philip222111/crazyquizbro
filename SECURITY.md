@@ -1,5 +1,9 @@
 # Sicherheitskonzept
 
+## Task 11
+
+Argon2id, Hashspeicherung zufälliger Tokens, exakte Origin-Prüfung und sichere Cookies gehören zur Kontoinfrastruktur. Gestohlene gültige Sitzungscookies bleiben bis zum Widerruf oder Ablauf nutzbar. Das Bedrohungsmodell erfasst TLS, Ausfallverhalten und die Grenzen eines Reverse Proxys. [Sicherheitsregeln](docs/AUTH_SECURITY.md) · [Bedrohungsmodell](docs/AUTH_THREAT_MODEL.md)
+
 ## Task 10
 
 Anzeige-, Auswahl- und Lautstärkeeinstellungen sind lokale Browserpräferenzen. Eingelesene Werte werden validiert und erhalten bei Fehlern Standardwerte. Die Präferenzen beeinflussen keine serverseitigen Spielentscheidungen. Der Produktionsbuild schliesst das Labor für Animationen und Audio samt Beispieldaten aus. Die Soundeffekte entstehen lokal im Browser. Optionale Musiklader bleiben in der vertrauenswürdigen Anwendung konfiguriert.
