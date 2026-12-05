@@ -8,7 +8,7 @@ Die technische Nachprüfung von PostgreSQL, Prisma, Redis, REST und WebSockets i
 
 Task 09 übernimmt die Route `/universe`, die öffentliche Kategoriehierarchie und die bestehenden Themes. Persönliche Dashboard-Widgets erhalten in den jeweiligen Fachtasks Konten, Matches, Fortschritt, Empfehlungen, Freunde und Events. [Datenverträge](DASHBOARD_DATA_CONTRACTS.md)
 
-Task 09 liefert den aktiven Kategoriebaum und lokale Auswahlzustände. Knowledge Draft, Kontosynchronisierung, Fortschrittswerte und Kategorieaggregate folgen in ihren Arbeitspaketen. [Themenauswahl](KNOWLEDGE_SELECTION.md)
+Task 09 liefert den aktiven Kategoriebaum und lokale Auswahlzustände. Task 12 synchronisiert Favoriten und Loadouts pro Konto. Knowledge Draft, Fortschrittswerte und Kategorieaggregate folgen in ihren Arbeitspaketen. [Themenauswahl](KNOWLEDGE_SELECTION.md)
 
 Anzeige- und Audioeinstellungen gelten pro Browser. Kontobezogene Profil-, Sichtbarkeits- und Wissenseinstellungen werden separat synchronisiert. Die typisierten Spielrückmeldungen warten auf autoritative Fachereignisse. Musik und Atmosphären setzen freigegebene, lizenzierte Quellen voraus. [Audiosystem](AUDIO_SYSTEM.md)
 
