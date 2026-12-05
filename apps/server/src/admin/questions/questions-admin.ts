@@ -134,6 +134,34 @@ export class QuestionsAdmin {
           ? Prisma.sql`q."createdAt" DESC,q.id DESC`
           : Prisma.sql`q."updatedAt" DESC,q.id DESC`;
     const window = windowFor(q.page);
+    if (q.status === "PUBLISHED") {
+      const rows = await this.prisma.db.$queryRaw<
+        Prisma.QuestionGetPayload<{ select: typeof listSelect }>[]
+      >`
+        WITH releases AS (
+          SELECT current.id,current."publishedVersion",current.origin,current."developmentKey",
+                 coalesce(revision.snapshot,to_jsonb(current)) AS content
+          FROM "Question" current
+          LEFT JOIN "QuestionRevision" revision ON revision."questionId"=current.id AND revision.version=current."publishedVersion"
+          WHERE current."publishedVersion" IS NOT NULL
+        ), q AS (
+          SELECT id,"publishedVersion" AS version,"publishedVersion",origin,"developmentKey",
+                 content->>'text' AS text,(content->>'type')::"QuestionType" AS type,
+                 (content->>'difficulty')::"Difficulty" AS difficulty,'PUBLISHED'::"QuestionStatus" AS status,
+                 (content->>'categoryId')::uuid AS "categoryId",content->>'language' AS language,
+                 (content->>'createdAt')::timestamptz AS "createdAt",(content->>'updatedAt')::timestamptz AS "updatedAt",
+                 (content->>'editorId')::uuid AS "editorId",content->'editorial' AS editorial
+          FROM releases
+        )
+        SELECT q.id,q.text,q.type,q.difficulty,q.version,q.status,q.language,q."createdAt",q."updatedAt",
+               q."publishedVersion",q."developmentKey",q."editorId",q.origin,
+               jsonb_build_object('id',category.id,'name',category.name,'parent',CASE WHEN parent.id IS NOT NULL THEN
+                 jsonb_build_object('id',parent.id,'name',parent.name) ELSE NULL END) AS category
+        FROM q JOIN "Category" category ON category.id=q."categoryId"
+        LEFT JOIN "Category" parent ON parent.id=category."parentId"
+        ${where} ORDER BY ${sort} LIMIT ${window.take} OFFSET ${window.skip}`;
+      return pageResult(rows, q.page);
+    }
     return this.prisma.db.$transaction(
       async (tx) => {
         const ids = await tx.$queryRaw<

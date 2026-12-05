@@ -300,7 +300,18 @@ function QuestionList({
                 {q.data.items.map((row) => (
                   <tr key={row.id}>
                     <td>
-                      <Link to={base + "/" + row.id}>{row.text}</Link>
+                      <Link
+                        to={
+                          base +
+                          "/" +
+                          row.id +
+                          (params.get("status") === "PUBLISHED"
+                            ? "/versions?version=" + row.version
+                            : "")
+                        }
+                      >
+                        {row.text}
+                      </Link>
                       <small>
                         {row.id}
                         {row.developmentKey ? " · Entwicklung" : ""}
@@ -589,7 +600,15 @@ function Versions({
   editable: boolean;
 }) {
   const [page, setPage] = useState(1);
-  const [pick, setPick] = useState(row.publishedVersion ?? row.version);
+  const [search] = useSearchParams();
+  const requested = search.get("version");
+  const [pick, setPick] = useState(
+    requested &&
+      /^[1-9]\d{0,9}$/.test(requested) &&
+      Number(requested) <= row.version
+      ? Number(requested)
+      : (row.publishedVersion ?? row.version),
+  );
   const q = useAdminQuery<{
     items: { version: number; recordedAt: string }[];
     hasNext: boolean;
@@ -611,6 +630,10 @@ function Versions({
           onChange={(event) => setPick(Number(event.target.value))}
         >
           <option value={row.version}>Version {row.version} (aktuell)</option>
+          {pick !== row.version &&
+            !q.data?.items.some((item) => item.version === pick) && (
+              <option value={pick}>Version {pick}</option>
+            )}
           {q.data?.items.map((item) => (
             <option value={item.version} key={item.version}>
               Version {item.version} · {item.recordedAt.slice(0, 10)}
