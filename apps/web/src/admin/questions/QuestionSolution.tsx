@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import {
   questionFormats,
   type QuestionFormat,
@@ -40,6 +40,18 @@ function QuestionField({
     </div>
   );
 }
+export function QuestionTextarea({
+  label,
+  ...props
+}: { label: string } & Omit<ComponentProps<"textarea">, "id">) {
+  const id = useId();
+  return (
+    <div className="admin-field">
+      <label htmlFor={id}>{label}</label>
+      <textarea {...props} id={id} />
+    </div>
+  );
+}
 export function flag(
   label: string,
   value: boolean,
@@ -68,13 +80,11 @@ function lines(
   change: (value: string[]) => void,
 ) {
   return (
-    <label>
-      {label}
-      <textarea
-        defaultValue={value.join("\n")}
-        onBlur={(event) => change(list(event.target.value))}
-      />
-    </label>
+    <QuestionTextarea
+      label={label}
+      defaultValue={value.join("\n")}
+      onBlur={(event) => change(list(event.target.value))}
+    />
   );
 }
 const asset = {
@@ -514,15 +524,13 @@ export function QuestionSolutionFields({
     case "CLOZE":
       content = (
         <>
-          <label>
-            Ausgangstext mit Lücken wie {"{a}"}
-            <textarea
-              value={solution.template}
-              onChange={(event) =>
-                change({ ...solution, template: event.target.value })
-              }
-            />
-          </label>
+          <QuestionTextarea
+            label="Ausgangstext mit Lücken wie {a}"
+            value={solution.template}
+            onChange={(event) =>
+              change({ ...solution, template: event.target.value })
+            }
+          />
           {solution.gaps.map((gap, index) => (
             <fieldset key={index}>
               <legend>Lücke {index + 1}</legend>

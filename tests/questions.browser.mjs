@@ -150,6 +150,7 @@ test(
     await author
       .getByRole("heading", { name: "Redaktionelle Prüfung" })
       .waitFor();
+    await author.waitForURL(/\/admin\/questions\/[0-9a-f-]{36}$/);
     const detail = author.url();
     async function act(page, title) {
       await page.getByRole("button", { name: title, exact: true }).click();
@@ -175,6 +176,7 @@ test(
       .waitFor();
     async function revise(text) {
       await author.goto(detail + "/edit");
+      await author.getByRole("heading", { name: "Frage bearbeiten" }).waitFor();
       await author.getByLabel("Fragetext", { exact: true }).fill(text);
       await author.getByLabel("Änderungsgrund").fill(editorialReason);
       await author.getByRole("button", { name: "Entwurf speichern" }).click();
@@ -200,13 +202,11 @@ test(
       schemaVersion: 1,
       questions: [draftFor(category.id, "Abnahmefrage aus Import")],
     };
-    await author
-      .getByLabel("Fragen-Datei", { exact: false })
-      .setInputFiles({
-        name: "isolierte-fragen.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(file)),
-      });
+    await author.getByLabel("Fragen-Datei", { exact: false }).setInputFiles({
+      name: "isolierte-fragen.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(file)),
+    });
     await author
       .getByRole("button", { name: "Importvorschau erstellen" })
       .click();
