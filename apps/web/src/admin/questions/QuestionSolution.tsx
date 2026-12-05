@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import {
   questionFormats,
   type QuestionFormat,
@@ -12,15 +12,32 @@ export function field(
   type = "text",
 ) {
   return (
-    <label>
-      {label}
+    <QuestionField label={label} value={value} change={change} type={type} />
+  );
+}
+function QuestionField({
+  label,
+  value,
+  change,
+  type,
+}: {
+  label: string;
+  value: string | number;
+  change: (value: string) => void;
+  type: string;
+}) {
+  const id = useId();
+  return (
+    <div className="admin-field">
+      <label htmlFor={id}>{label}</label>
       <input
+        id={id}
         type={type}
         step={type === "number" ? "any" : undefined}
         value={value}
         onChange={(event) => change(event.target.value)}
       />
-    </label>
+    </div>
   );
 }
 export function flag(

@@ -151,6 +151,13 @@ test("fourteen formats have validated contracts and four media formats remain pu
 
 test("quality, schema, sources and spreadsheet cells are controlled", () => {
   const draft = draftFor();
+  const incomplete = {
+    ...draft,
+    sources: [{ ...draft.sources[0], url: "" }],
+  };
+  assert.equal(questionDraftSchema.safeParse(incomplete).success, false);
+  assert.equal(qualityIssues(incomplete)[0].level, "BLOCK");
+
   assert.equal(
     questionDraftSchema.safeParse({ ...draft, status: "PUBLISHED" }).success,
     false,
