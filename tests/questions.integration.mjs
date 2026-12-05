@@ -138,6 +138,20 @@ test(
       ).options[0].isCorrect,
       undefined,
     );
+    const released = await request(
+      editor,
+      "?status=PUBLISHED&difficulty=EASY&rootId=" + category.id,
+    );
+    assert.equal(released.status, 200);
+    assert.equal(released.data.items[0].version, 2);
+    assert.equal(
+      released.data.items[0].text,
+      "Welche Prüfantwort ist korrekt?",
+    );
+    assert.doesNotMatch(
+      JSON.stringify(released.data),
+      /isCorrect|Erste Option|editorial/,
+    );
     await Public(server, category.id);
     assert.equal((await decision(admin, "archive", 3)).data.status, "ARCHIVED");
     assert.deepEqual(
