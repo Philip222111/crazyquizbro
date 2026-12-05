@@ -83,6 +83,14 @@ const order = {
   updated: "updatedAt",
 } as const;
 
+const releaseCte = Prisma.sql`releases AS (
+          SELECT current.id,current."publishedVersion",current.origin,current."developmentKey",
+                 coalesce(revision.snapshot,to_jsonb(current)) AS content
+          FROM "Question" current
+          LEFT JOIN "QuestionRevision" revision ON revision."questionId"=current.id AND revision.version=current."publishedVersion"
+          WHERE current."publishedVersion" IS NOT NULL
+        )`;
+
 @Controller("/api/v1/admin/questions")
 @Envelope()
 @UseGuards(AuthOriginGuard, AuthGuard, AdminGuard)
@@ -138,13 +146,7 @@ export class QuestionsAdmin {
       const rows = await this.prisma.db.$queryRaw<
         Prisma.QuestionGetPayload<{ select: typeof listSelect }>[]
       >`
-        WITH releases AS (
-          SELECT current.id,current."publishedVersion",current.origin,current."developmentKey",
-                 coalesce(revision.snapshot,to_jsonb(current)) AS content
-          FROM "Question" current
-          LEFT JOIN "QuestionRevision" revision ON revision."questionId"=current.id AND revision.version=current."publishedVersion"
-          WHERE current."publishedVersion" IS NOT NULL
-        ), q AS (
+        WITH ${releaseCte}, q AS (
           SELECT id,"publishedVersion" AS version,"publishedVersion",origin,"developmentKey",
                  content->>'text' AS text,(content->>'type')::"QuestionType" AS type,
                  (content->>'difficulty')::"Difficulty" AS difficulty,'PUBLISHED'::"QuestionStatus" AS status,
@@ -651,23 +653,26 @@ export class QuestionsAdmin {
       request,
       "questions.export",
       async (tx, _actor, audit) => {
-        const rows = await tx.question.findMany({
-          where: {
-            id: input.ids ? { in: input.ids } : undefined,
-            categoryId: input.categoryId,
-            status: input.status,
-            editorial: { not: Prisma.DbNull },
-          },
-          select: {
-            id: true,
-            version: true,
-            editorial: true,
-            publishedVersion: true,
-            status: true,
-          },
-          orderBy: { id: "asc" },
-          take: 101,
-        });
+        const rows =
+          input.status === "PUBLISHED"
+            ? await this.exportReleases(tx, input)
+            : await tx.question.findMany({
+                where: {
+                  id: input.ids ? { in: input.ids } : undefined,
+                  categoryId: input.categoryId,
+                  status: input.status,
+                  editorial: { not: Prisma.DbNull },
+                },
+                select: {
+                  id: true,
+                  version: true,
+                  editorial: true,
+                  publishedVersion: true,
+                  status: true,
+                },
+                orderBy: { id: "asc" },
+                take: 101,
+              });
         if (rows.length > 100) throw new ApiException("PAYLOAD_TOO_LARGE", 413);
         await audit("question-export", "question", "selection", input.reason, {
           count: rows.length,
@@ -685,6 +690,28 @@ export class QuestionsAdmin {
       },
     );
   }
+  private exportReleases(tx: Prisma.TransactionClient, input: QuestionExport) {
+    const ids = input.ids
+      ? Prisma.sql`AND id IN (${Prisma.join(input.ids.map((id) => Prisma.sql`${id}::uuid`))})`
+      : Prisma.empty;
+    const category = input.categoryId
+      ? Prisma.sql`AND (content->>'categoryId')::uuid=${input.categoryId}::uuid`
+      : Prisma.empty;
+    return tx.$queryRaw<
+      {
+        id: string;
+        version: number;
+        publishedVersion: number;
+        status: "PUBLISHED";
+        editorial: Prisma.JsonValue;
+      }[]
+    >`
+      WITH ${releaseCte}
+      SELECT id,"publishedVersion" AS version,"publishedVersion",'PUBLISHED' AS status,content->'editorial' AS editorial
+      FROM releases WHERE content->'editorial' IS NOT NULL ${ids} ${category}
+      ORDER BY id LIMIT 101`;
+  }
+
   @Post("bulk/submit")
   @Requires("questions.submit")
   bulk(@Req() request: Request, @Body() input: BulkSubmit) {
