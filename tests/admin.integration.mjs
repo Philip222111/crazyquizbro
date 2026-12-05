@@ -137,6 +137,13 @@ test(
     assert.ok(
       (await as(ADMIN, "audit-log?action=suspend")).data.items[0].requestId,
     );
+    const rejected = await as(ADMIN, "audit-log?result=REJECTED");
+    assert.ok(
+      rejected.data.items.some(
+        (event) => event.reason === "INVALID_CREDENTIALS",
+      ),
+    );
+    assert.doesNotMatch(JSON.stringify(rejected), /passwordHash|tokenHash/);
     assert.equal((await as(ADMIN, "users/not-a-uuid")).status, 400);
     const prefixSlug = "test-" + PLAYER.username.replaceAll("_", "-");
     const category = {

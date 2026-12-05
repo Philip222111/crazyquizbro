@@ -2,7 +2,7 @@
 
 ## Task 13
 
-Admin-Layout, Rollenmatrix, Kontoaktionen, Kategoriepflege, geschützte Fragenansicht, Moderation, Audit, Ankündigungen und serverseitige Plattformsteuerung hinzugefügt.
+Admin-Layout, Rollenmatrix, Kontoaktionen, Kategoriepflege, geschützte Fragenansicht, Moderation, Audit, Ankündigungen und serverseitige Plattformsteuerung hinzugefügt. Audit-Ergebnisse lassen sich filtern. Kontomassnahmen halten Zustandswechsel und Sperrfristen fest.
 
 ## 5. Dezember 2026 · Task 12.1
 

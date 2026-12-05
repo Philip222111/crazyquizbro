@@ -276,6 +276,9 @@ function AdminPage({
                   "action",
                   "resource",
                   "resourceId",
+                  "result",
+                  "details",
+                  "requestId",
                   "actorId",
                   "reason",
                   "createdAt",
@@ -287,7 +290,14 @@ function AdminPage({
               <Text name="to" label="Bis" type="datetime-local" />
               <Text name="actorId" label="Konto-ID" />
               {path === "audit-log" && (
-                <Text name="resource" label="Ressource" />
+                <>
+                  <Text name="resource" label="Ressource" />
+                  <Text
+                    name="result"
+                    label="Ergebnis"
+                    options={["SUCCEEDED", "REJECTED", "FAILED"]}
+                  />
+                </>
               )}
             </>
           }

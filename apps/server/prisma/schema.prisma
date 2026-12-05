@@ -399,10 +399,13 @@ model AdminAuditEvent {
   resourceId String @db.VarChar(100)
   reason String @db.VarChar(400)
   requestId String? @db.Uuid
+  result String @default("SUCCEEDED") @db.VarChar(12)
+  details Json?
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   @@index([createdAt,id])
   @@index([resource,resourceId,createdAt])
   @@index([actorId,createdAt])
+  @@index([result,createdAt])
 }
 model ProfileReport {
   id String @id @default(uuid()) @db.Uuid

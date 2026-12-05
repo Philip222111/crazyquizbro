@@ -30,6 +30,9 @@ const labels: Record<string, string> = {
   type: "Typ",
   userId: "Konto-ID",
   resource: "Ressource",
+  result: "Ergebnis",
+  requestId: "Request-ID",
+  details: "Änderung",
   resourceId: "Ressourcen-ID",
   actorId: "Verantwortlich",
   action: "Aktion",
@@ -86,7 +89,18 @@ export function Table({
           {rows.map((row, i) => (
             <tr key={String(row.id ?? i)}>
               {columns.map((key) => (
-                <td key={key}>{display(row[key])}</td>
+                <td key={key}>
+                  {key === "details" &&
+                  row[key] &&
+                  typeof row[key] === "object" ? (
+                    <details>
+                      <summary>Änderung anzeigen</summary>
+                      <code>{JSON.stringify(row[key])}</code>
+                    </details>
+                  ) : (
+                    display(row[key])
+                  )}
+                </td>
               ))}
               {link && (
                 <td>

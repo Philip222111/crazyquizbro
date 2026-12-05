@@ -333,6 +333,7 @@ class PlatformAdmin {
         where: {
           action: q.action ?? q.q,
           resource: q.resource,
+          result: q.result,
           actorId: q.actorId,
           createdAt: { gte: q.from, lte: q.to },
         },

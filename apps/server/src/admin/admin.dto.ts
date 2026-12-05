@@ -125,6 +125,7 @@ export class HistoryQuery {
   static schema = z.strictObject({
     ...page,
     resource: text(32).optional(),
+    result: z.enum(["SUCCEEDED", "REJECTED", "FAILED"]).optional(),
     actorId: uuid.optional(),
     action: text(48).optional(),
     from: date.optional(),
@@ -133,6 +134,7 @@ export class HistoryQuery {
   declare page: number;
   declare q?: string;
   declare resource?: string;
+  declare result?: "SUCCEEDED" | "REJECTED" | "FAILED";
   declare actorId?: string;
   declare action?: string;
   declare from?: Date;
