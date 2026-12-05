@@ -1,5 +1,11 @@
 # Vollständige Abnahme
 
+## Task 13
+
+- [x] Task-12-Ausgangscommit und dessen zwei CI-Checks prüfen.
+- [x] Additive SQL-Migrationen in isolierter PostgreSQL-Datenbank anwenden.
+- [ ] Manuelle Barrierefreiheit, reale Mobilgeräte und Produktionskonfiguration abnehmen.
+
 ## Task 12
 
 - [x] Gesicherten Zwischenstand, fünfte Migration und erfolgreiche CI-Abnahme auf GitHub verifizieren.

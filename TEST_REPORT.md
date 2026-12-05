@@ -1,5 +1,20 @@
 # Prüfberichte
 
+## Task 13 · Administrationspanel
+
+| Prüfung | Status |
+| --- | --- |
+| Task 12 am Ausgangscommit `090c139` | PASSED. Zwei bestätigte Acceptance-Checks vor der Wiederaufnahme. |
+| Shared, Backend-Kompilierung und Web-Produktionsbuild | PASSED. Im Cloud-Executor wurden schemaabgeleitete Typen ohne native Engine verwendet. |
+| Typecheck, ESLint und Abhängigkeitsaudit | PASSED für den ersten vollständigen Verwaltungsstand. Das Audit meldete keine bekannten Schwachstellen. |
+| Cloud-Regression | PASSED. 21 Fälle aus Basis-API, Design, Navigation, Redis, WebSocket und Mehrinstanzlast. 50 verbundene Clients, keine Fehlzustellungen. |
+| SQL-Migrationen | PASSED. Sechs SQL-Migrationen ergeben 23 Tabellen auf leerem PostgreSQL. Die sechste Migration wurde auch nach den fünf Vorgängermigrationen angewendet. |
+| Früher CI-Anlauf | FAILED. Nach der additiven Migration erwartete der bestehende Ledger-Test noch fünf Migrationen und 19 Tabellen. Die Erwartung wurde auf sechs und 23 aktualisiert. |
+| Natives Prisma und Admin-Browserprüfung im Cloud-Executor | BLOCKED. Der unveränderte Executor verfügt über schemaabgeleitete Typen; native Laufzeit und Screenshots mit Testidentitäten werden in der GitHub-Pipeline geprüft. |
+| Manuelle Screenreader, reale Geräte, Produktionshosting | NOT_RUN. Diese Abnahmen sind offen. |
+
+Der Webbuild lädt die Admin-Anwendung getrennt. Der erste vollständige Admin-Chunk umfasst 23,35 kB oder 7,58 kB gzip. Die Verwaltungslisten begrenzen SQL- und Antwortumfang auf 25 Datensätze plus Folgeseitenindikator. Profilmeldungen, bestehende Sprachdaten und Administrationsdaten teilen die vorhandene PostgreSQL-Instanz. [PR und Prüfprotokolle](https://github.com/Philip222111/crazyquizbro/pull/6/checks)
+
 ## Task 12.1 · Codex Cloud, 5. Dezember 2026
 
 Der geprüfte GitHub-Branch war `feat/mindclash-player-profiles`. Der wiederhergestellte Commit `5bceeccc23964dba59f5ffc0b3d8d41512f91d9a` enthält den vorhandenen Profilstack. Der zugehörige Acceptance-Lauf bestand einschliesslich Migration, Coverage, Authentifizierung, Profilintegration, Chromium und System-E2E. Die Browserergebnisse vom 4. Dezember unten stammen vom damaligen Rechner. [Ausgangslauf](https://github.com/Philip222111/crazyquizbro/actions/runs/47371035883)

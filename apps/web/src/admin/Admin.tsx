@@ -22,6 +22,8 @@ import {
 import { AuthProvider, useAuth } from "../auth/AuthProvider";
 import { Dialog } from "../components/ui";
 import { changeAdmin, useAdminQuery } from "./admin-api";
+import { modes } from "../app/catalog";
+import { availabilityLabels } from "../app/availability";
 import "./admin.css";
 
 const pages = [
@@ -574,6 +576,15 @@ function Dashboard({ owner }: { owner: string }) {
     categories: { active: boolean; _count: { _all: number } }[];
     questions: { status: string; _count: { _all: number } }[];
     openReports: number;
+    roots: number;
+    emptyCategories: number;
+    audit: number | null;
+    security: { type: string; _count: { _all: number } }[] | null;
+    control: {
+      maintenance: boolean;
+      registrations: boolean;
+      publicProfiles: boolean;
+    } | null;
     recent: { day: string; registrations: number }[];
   }>("dashboard", owner);
   if (!q.data) return <Feedback error={q.error} />;
@@ -610,6 +621,40 @@ function Dashboard({ owner }: { owner: string }) {
           </div>
         ))}
       </div>
+      <section className="admin-panel">
+        <h2>Betrieb und offene Arbeiten</h2>
+        <Fields
+          data={{
+            Hauptkategorien: q.data.roots,
+            "Aktive Kategorien ohne freigegebene Fragen":
+              q.data.emptyCategories,
+            Wartung: q.data.control?.maintenance,
+            Registrierung: q.data.control?.registrations,
+            "Öffentliche Profile": q.data.control?.publicProfiles,
+            ...(q.data.audit === null
+              ? {}
+              : {
+                  "Verwaltungsaktionen (24 h)": q.data.audit,
+                  "Fehlgeschlagene Anmeldungen (24 h)":
+                    q.data.security?.find((e) => e.type === "login_failed")
+                      ?._count._all ?? 0,
+                }),
+          }}
+          keys={[
+            "Hauptkategorien",
+            "Aktive Kategorien ohne freigegebene Fragen",
+            "Wartung",
+            "Registrierung",
+            "Öffentliche Profile",
+            ...(q.data.audit === null
+              ? []
+              : [
+                  "Verwaltungsaktionen (24 h)",
+                  "Fehlgeschlagene Anmeldungen (24 h)",
+                ]),
+          ]}
+        />
+      </section>
       <section className="admin-panel">
         <h2>Registrierungen pro Tag (UTC)</h2>
         <ul className="admin-chart">
@@ -751,14 +796,14 @@ const dateValue = (data: FormData, key: string) =>
   data.get(key) ? new Date(String(data.get(key))).toISOString() : null;
 function UserDetail({ admin }: { admin: AuthUser }) {
   const { id } = useParams();
-  const q = useAdminQuery<{ user: Row; history: Row[] }>(
+  const q = useAdminQuery<{ user: Row; history: Row[]; events: Row[] | null }>(
     "users/" + id,
     admin.id,
   );
   if (!allowed(admin.role, "users.read"))
     return <Heading title="Zugriff verweigert" />;
   if (!q.data) return <Feedback error={q.error} />;
-  const { user, history } = q.data;
+  const { user, history, events } = q.data;
   const profile = user.profile as Row | null;
   const choices: [string, string, AdminRight][] = [
     ["suspend", "Konto sperren", "users.suspend"],
@@ -859,6 +904,12 @@ function UserDetail({ admin }: { admin: AuthUser }) {
               ))}
         </div>
       </section>
+      {events && (
+        <section>
+          <h2>Sicherheitsereignisse</h2>
+          <Table rows={events} columns={["type", "createdAt"]} />
+        </section>
+      )}
       <section>
         <h2>Administrative Historie</h2>
         <Table
@@ -1215,6 +1266,15 @@ function Controls({ owner, section }: { owner: string; section: string }) {
       )}
       {key === "publicProfiles" && (
         <p>Geplante Spielmodi behalten ihren technischen Entwicklungsstatus.</p>
+      )}
+      {key === "publicProfiles" && (
+        <Table
+          columns={["name", "Technischer Status"]}
+          rows={modes.map((mode) => ({
+            name: mode.title,
+            "Technischer Status": availabilityLabels[mode.availability].label,
+          }))}
+        />
       )}
       <Action
         title={title + " ändern"}

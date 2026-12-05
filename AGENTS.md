@@ -1,5 +1,9 @@
 # MINDCLASH – verbindliche Entwicklungsregeln
 
+## Interne Verwaltung
+
+Administrative Änderungen erfordern einen serverseitig abgesicherten Endpunkt, transaktionales Audit und isolierte Testdaten. Produktive Erstzugänge werden gesondert autorisiert.
+
 1. Ausschliesslich das ausdrücklich zugewiesene Arbeitspaket bearbeiten. Niemals selbstständig das nächste beginnen.
 2. Zuerst Repository, Architektur, Git-Status und vorhandene Werkzeuge analysieren. Das vorherige Paket vollständig anhand seiner Abnahmekriterien prüfen; bei Task 01 stattdessen den Ausgangszustand.
 3. Bestehende Tests vor Änderungen ausführen. Blockierende Altfehler zuerst beheben. Funktionierende Features bewahren; Entfernung nur nach begründeter Genehmigung.
