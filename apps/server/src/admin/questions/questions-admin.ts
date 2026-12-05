@@ -77,12 +77,6 @@ function submitted(tx: Prisma.TransactionClient, row: Stored, actor: Identity) {
     select: { id: true, version: true, status: true },
   });
 }
-const order = {
-  newest: "createdAt",
-  oldest: "createdAt",
-  updated: "updatedAt",
-} as const;
-
 const releaseCte = Prisma.sql`releases AS (
           SELECT current.id,current."publishedVersion",current.origin,current."developmentKey",
                  coalesce(revision.snapshot,to_jsonb(current)) AS content
@@ -142,11 +136,9 @@ export class QuestionsAdmin {
           ? Prisma.sql`q."createdAt" DESC,q.id DESC`
           : Prisma.sql`q."updatedAt" DESC,q.id DESC`;
     const window = windowFor(q.page);
-    if (q.status === "PUBLISHED") {
-      const rows = await this.prisma.db.$queryRaw<
-        Prisma.QuestionGetPayload<{ select: typeof listSelect }>[]
-      >`
-        WITH ${releaseCte}, q AS (
+    const releases =
+      q.status === "PUBLISHED"
+        ? Prisma.sql`${releaseCte}, entries AS (
           SELECT id,"publishedVersion" AS version,"publishedVersion",origin,"developmentKey",
                  content->>'text' AS text,(content->>'type')::"QuestionType" AS type,
                  (content->>'difficulty')::"Difficulty" AS difficulty,'PUBLISHED'::"QuestionStatus" AS status,
@@ -154,33 +146,26 @@ export class QuestionsAdmin {
                  (content->>'createdAt')::timestamptz AS "createdAt",(content->>'updatedAt')::timestamptz AS "updatedAt",
                  (content->>'editorId')::uuid AS "editorId",content->'editorial' AS editorial
           FROM releases
-        )
+        ),`
+        : Prisma.empty;
+    const source = q.status === "PUBLISHED" ? Prisma.sql`entries` : Prisma.sql`"Question"`;
+    const rows = await this.prisma.db.$queryRaw<
+      Prisma.QuestionGetPayload<{ select: typeof listSelect }>[]
+    >`
+      WITH ${releases} page AS (
         SELECT q.id,q.text,q.type,q.difficulty,q.version,q.status,q.language,q."createdAt",q."updatedAt",
-               q."publishedVersion",q."developmentKey",q."editorId",q.origin,
-               jsonb_build_object('id',category.id,'name',category.name,'parent',CASE WHEN parent.id IS NOT NULL THEN
-                 jsonb_build_object('id',parent.id,'name',parent.name) ELSE NULL END) AS category
-        FROM q JOIN "Category" category ON category.id=q."categoryId"
-        LEFT JOIN "Category" parent ON parent.id=category."parentId"
-        ${where} ORDER BY ${sort} LIMIT ${window.take} OFFSET ${window.skip}`;
-      return pageResult(rows, q.page);
-    }
-    return this.prisma.db.$transaction(
-      async (tx) => {
-        const ids = await tx.$queryRaw<
-          { id: string }[]
-        >`SELECT q.id FROM "Question" q ${where} ORDER BY ${sort} LIMIT ${window.take} OFFSET ${window.skip}`;
-        const rows = await tx.question.findMany({
-          where: { id: { in: ids.map((row) => row.id) } },
-          select: listSelect,
-          orderBy: [
-            { [order[q.sort]]: q.sort === "oldest" ? "asc" : "desc" },
-            { id: q.sort === "oldest" ? "asc" : "desc" },
-          ],
-        });
-        return pageResult(rows, q.page);
-      },
-      { isolationLevel: "RepeatableRead" },
-    );
+               q."publishedVersion",q."developmentKey",q."editorId",q.origin,q."categoryId"
+        FROM ${source} q
+        ${where} ORDER BY ${sort} LIMIT ${window.take} OFFSET ${window.skip}
+      )
+      SELECT q.id,q.text,q.type,q.difficulty,q.version,q.status,q.language,q."createdAt",q."updatedAt",
+             q."publishedVersion",q."developmentKey",q."editorId",q.origin,
+             jsonb_build_object('id',category.id,'name',category.name,'parent',CASE WHEN parent.id IS NOT NULL THEN
+               jsonb_build_object('id',parent.id,'name',parent.name) ELSE NULL END) AS category
+      FROM page q JOIN "Category" category ON category.id=q."categoryId"
+      LEFT JOIN "Category" parent ON parent.id=category."parentId"
+      ORDER BY ${sort}`;
+    return pageResult(rows, q.page);
   }
   @Get("coverage")
   @Requires("questions.read")

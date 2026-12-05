@@ -487,6 +487,13 @@ test("real category endpoints: root list, detail, children, tree, search, filter
   const inactive = await db.category.create({
     data: { ...categoryInput("fixture-inactive", geography.id), active: false },
   });
+  const cities = await db.category.findUniqueOrThrow({
+    where: { slug: "geografie-staedte" },
+  });
+  const [grandchild, hidden] = await Promise.all([
+    db.category.create({ data: categoryInput("fixture-grandchild", cities.id) }),
+    db.category.create({ data: categoryInput("fixture-hidden", inactive.id) }),
+  ]);
   const host = await startApi(t, databaseUrl);
   async function get(suffix, status = 200) {
     const response = await fetch(host + CATEGORY_PATH + suffix);
@@ -548,6 +555,14 @@ test("real category endpoints: root list, detail, children, tree, search, filter
   assert.ok(
     (await get("/tree?depth=1")).data.every((row) => row.children.length === 0),
   );
+  const geoSubtree = (await get("/tree?depth=3")).data.find(
+    (row) => row.id === geography.id,
+  );
+  assert.deepEqual(
+    geoSubtree.children.find((row) => row.id === cities.id).children.map(({ id }) => id),
+    [grandchild.id],
+  );
+  assert.doesNotMatch(JSON.stringify(geoSubtree), new RegExp(hidden.id));
   for (const suffix of [
     "/" + inactive.id,
     "/" + inactive.id + "/children",

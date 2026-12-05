@@ -1,5 +1,9 @@
 # Änderungen
 
+## Qualitätsprüfung nach Task 14
+
+Das Admin-Dashboard und das Content Health Center zählen veröffentlichte Fragen unter der Kategorie der veröffentlichten Version. Fragenliste und öffentlicher Kategoriebaum lesen ihre Daten mit je einer SQL-Abfrage. Die Shell pausiert Statusabfragen bei ausgeblendeten Tabs. Die serverseitige Sitzungsprüfung liest die für die Autorisierung benötigten Felder.
+
 ## Task 14
 
 Fragenübersicht, typisierte Editoren, unabhängige Freigabe, Veröffentlichung, Revisionen, Qualitätsprüfung, Dateiaustausch und Abdeckungsmatrix ergänzt.

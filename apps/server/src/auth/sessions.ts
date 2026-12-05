@@ -133,7 +133,13 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
     if (!secret) return null;
     const session = await this.prisma.db.authenticationSession.findUnique({
       where: { tokenHash: digest(secret) },
-      include: { user: { select: userSelection } },
+      select: {
+        id: true,
+        expiresAt: true,
+        lastSeenAt: true,
+        remembered: true,
+        user: { select: userSelection },
+      },
     });
     const now = Date.now();
     if (

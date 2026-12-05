@@ -90,7 +90,8 @@ export function Dashboard({ owner }: { owner: string }) {
     questions: { status: string; _count: { _all: number } }[];
     openReports: number;
     roots: number;
-    emptyCategories: number;
+    emptyPublishedCategories: number;
+    publishedQuestions: number;
     audit: number | null;
     security: { type: string; _count: { _all: number } }[] | null;
     control: {
@@ -127,6 +128,7 @@ export function Dashboard({ owner }: { owner: string }) {
             "Freigegebene Fragen",
             questions.find((q) => q.status === "APPROVED")?._count._all ?? 0,
           ],
+          ["Veröffentlichte Fragen", q.data.publishedQuestions],
         ].map(([key, value]) => (
           <div className="admin-panel" key={key}>
             <span>{key}</span>
@@ -139,8 +141,8 @@ export function Dashboard({ owner }: { owner: string }) {
         <Fields
           data={{
             Hauptkategorien: q.data.roots,
-            "Aktive Kategorien ohne freigegebene Fragen":
-              q.data.emptyCategories,
+            "Aktive Kategorien ohne veröffentlichte Fragen":
+              q.data.emptyPublishedCategories,
             Wartung: q.data.control?.maintenance,
             Registrierung: q.data.control?.registrations,
             "Öffentliche Profile": q.data.control?.publicProfiles,
@@ -155,7 +157,7 @@ export function Dashboard({ owner }: { owner: string }) {
           }}
           keys={[
             "Hauptkategorien",
-            "Aktive Kategorien ohne freigegebene Fragen",
+            "Aktive Kategorien ohne veröffentlichte Fragen",
             "Wartung",
             "Registrierung",
             "Öffentliche Profile",
@@ -241,8 +243,17 @@ export function ContentHealth({ owner }: { owner: string }) {
       <section>
         <h2>Fragen und Lücken pro aktiver Kategorie</h2>
         <Table
-          columns={["name", "children", "questions", "approved"]}
-          rows={q.data.categories}
+          columns={[
+            "name",
+            "children",
+            "currentVersions",
+            "approved",
+            "published",
+          ]}
+          rows={q.data.categories.map((category) => ({
+            ...category,
+            currentVersions: category.questions,
+          }))}
         />
       </section>
     </>
