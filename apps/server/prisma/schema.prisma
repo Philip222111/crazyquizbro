@@ -31,6 +31,18 @@ enum ProfileVisibility {
 enum QuestionType {
   MULTIPLE_CHOICE
   TRUE_FALSE
+  MULTIPLE_SELECT
+  FREE_TEXT
+  NUMBER
+  ESTIMATE
+  ORDER
+  MATCHING
+  CLOZE
+  TIMELINE
+  IMAGE
+  AUDIO
+  MAP
+  HOTSPOT
 }
 
 enum Difficulty {
@@ -43,12 +55,15 @@ enum Difficulty {
 enum QuestionStatus {
   DRAFT
   IN_REVIEW
+  CHANGES_REQUESTED
+  PUBLISHED
   APPROVED
   REJECTED
   ARCHIVED
 }
 
 enum ReviewStatus {
+  CHANGES_REQUESTED
   APPROVED
   REJECTED
 }
@@ -87,6 +102,9 @@ model User {
   authTokens    AuthenticationToken[]
   securityEvents SecurityEvent[]
   suspendedUntil DateTime? @db.Timestamptz(3)
+  authoredQuestions Question[] @relation("QuestionAuthor")
+  editedQuestions Question[] @relation("QuestionEditor")
+  questionImports QuestionImportBatch[]
   auditEntries AdminAuditEvent[]
   reportedProfiles ProfileReport[] @relation("reported")
   submittedReports ProfileReport[] @relation("reporter")
@@ -226,7 +244,18 @@ model Question {
   explanation    String
   status         QuestionStatus   @default(DRAFT)
   version        Int              @default(1)
-  developmentKey String?          @unique
+  developmentKey String? @unique
+  editorial Json?
+  publishedVersion Int?
+  authorId String? @db.Uuid
+  editorId String? @db.Uuid
+  normalizedKey String? @db.Char(64)
+  origin String? @db.VarChar(16)
+  author User? @relation("QuestionAuthor",fields:[authorId],references:[id],onDelete:Restrict)
+  editor User? @relation("QuestionEditor",fields:[editorId],references:[id],onDelete:Restrict)
+  originalId String? @db.Uuid
+  original Question? @relation("Translation", fields:[originalId],references:[id],onDelete:Restrict)
+  translations Question[] @relation("Translation")
   createdAt      DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
   reviewedAt     DateTime?        @db.Timestamptz(3)
@@ -238,6 +267,9 @@ model Question {
 
   @@index([categoryId, language, status, difficulty])
   @@index([status, language, difficulty, type, id])
+  @@index([normalizedKey, language]) 
+  @@index([publishedVersion])
+  @@index([updatedAt,id])
 }
 
 model QuestionRevision {
@@ -443,4 +475,13 @@ model Announcement {
   endsAt DateTime? @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   @@index([status,priority])
+}
+
+model QuestionImportBatch {
+  id String @id @db.Uuid
+  authorId String @db.Uuid
+  author User @relation(fields:[authorId],references:[id],onDelete:Restrict)
+  digest String @db.Char(64)
+  result Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
 }
