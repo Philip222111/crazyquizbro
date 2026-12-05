@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState, type ReactNode } from "react";
 import { useAdminQuery } from "./admin-api";
 import { Feedback, Fields, Table, Text, type Row } from "./AdminComponents";
@@ -223,6 +224,10 @@ export function ContentHealth({ owner }: { owner: string }) {
   if (!q.data) return <Feedback error={q.error} />;
   return (
     <>
+      <p>
+        <Link to="/admin/questions/coverage">Content Coverage Matrix</Link> ·{" "}
+        <Link to="/admin/questions/quality">Inhaltsqualität</Link>
+      </p>
       <section>
         <h2>Redaktionsstand</h2>
         <Table

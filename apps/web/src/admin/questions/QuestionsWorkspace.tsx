@@ -212,6 +212,7 @@ function QuestionList({
           label="Fragen durchsuchen"
           initial={params.get("q") ?? ""}
         />
+        <Text name="tag" label="Tag" initial={params.get("tag") ?? ""} />
         <Categories
           owner={admin.id}
           value={params.get("categoryId") ?? undefined}

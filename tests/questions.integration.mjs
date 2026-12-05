@@ -184,6 +184,26 @@ test(
       (await request(editor, "coverage?status=DRAFT")).data[0].count,
       2,
     );
+    const target = {
+      categoryId: category.id,
+      difficulty: "EASY",
+      target: 30,
+      reason,
+    };
+    assert.equal(
+      (await request(editor, "targets", target, "PATCH")).status,
+      403,
+    );
+    assert.equal(
+      (await request(admin, "targets", target, "PATCH")).status,
+      200,
+    );
+    assert.equal(
+      (await request(editor, "targets?categoryId=" + category.id)).data[0]
+        .target,
+      30,
+    );
+    assert.equal((await request(editor, "?tag=TEST")).data.items.length, 2);
     assert.ok(
       await database.db.adminAuditEvent.count({
         where: { action: "question-publish", resourceId: id },
