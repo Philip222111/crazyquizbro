@@ -12,6 +12,8 @@ import { RealtimeModule } from "./realtime/realtime.module.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { ProfilesModule } from "./profiles/profiles.module.js";
 
+import { AdminModule } from "./admin/platform.js";
+
 @Module({})
 export class AppModule {
   static with(config: RuntimeConfig, logger: JsonLogger): DynamicModule {
@@ -25,6 +27,7 @@ export class AppModule {
         QuestionsModule,
         AuthModule,
         ProfilesModule,
+        AdminModule,
         ...(config.realtime.enabled ? [RealtimeModule] : []),
       ],
     };

@@ -70,7 +70,7 @@ export function setupHttp(
     }),
   );
   app.enableCors((request: express.Request, callback) => {
-    const auth = [AUTH_PATH, PROFILE_PATH].some((path) =>
+    const auth = [AUTH_PATH, PROFILE_PATH, "/api/v1/admin"].some((path) =>
       request.path.startsWith(path + "/"),
     );
     callback(null, {
