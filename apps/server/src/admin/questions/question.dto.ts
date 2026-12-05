@@ -1,0 +1,132 @@
+import { z } from "zod";
+import {
+  editorialStatuses,
+  formatSchema,
+  questionDifficulties,
+  questionDraftSchema,
+  type QuestionDraft,
+} from "@mindclash/shared/questions";
+import { queryInteger, uuid } from "../../common/validation.js";
+
+const version = z.number().int().positive().max(2147483647);
+const reason = z
+  .string()
+  .trim()
+  .min(3)
+  .max(400)
+  .refine((value) => !/[<>\p{Cc}\p{Cf}]/u.test(value));
+const actions = z.enum([
+  "submit",
+  "request-changes",
+  "approve",
+  "reject",
+  "publish",
+  "archive",
+  "restore",
+]);
+const search = {
+  q: z.string().trim().min(1).max(160).optional(),
+  page: queryInteger(1000).optional().default(1),
+  categoryId: uuid.optional(),
+  rootId: uuid.optional(),
+  status: z.enum(editorialStatuses).optional(),
+  type: formatSchema.optional(),
+  difficulty: z.enum(questionDifficulties).optional(),
+  language: z
+    .string()
+    .regex(/^[a-z0-9-]{2,35}$/)
+    .optional(),
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+  sort: z.enum(["newest", "oldest", "updated"]).default("updated"),
+};
+export class QuestionList {
+  static schema = z.strictObject(search);
+  declare q?: string;
+  declare page: number;
+  declare categoryId?: string;
+  declare rootId?: string;
+  declare status?: z.infer<typeof search.status>;
+  declare type?: z.infer<typeof formatSchema>;
+  declare difficulty?: z.infer<typeof search.difficulty>;
+  declare language?: string;
+  declare from?: string;
+  declare to?: string;
+  declare sort: z.infer<typeof search.sort>;
+}
+export class QuestionVersion {
+  static schema = z.strictObject({
+    id: uuid,
+    version: queryInteger(2147483647),
+  });
+  declare id: string;
+  declare version: number;
+}
+export class NewQuestion {
+  static schema = z.strictObject({ draft: questionDraftSchema, reason });
+  declare draft: QuestionDraft;
+  declare reason: string;
+}
+export class EditQuestion extends NewQuestion {
+  static override schema = NewQuestion.schema.extend({ version });
+  declare version: number;
+}
+export class Decision {
+  static schema = z.strictObject({
+    action: actions,
+    version,
+    reason,
+    sourceVersion: version.optional(),
+  });
+  declare action: z.infer<typeof actions>;
+  declare version: number;
+  declare reason: string;
+  declare sourceVersion?: number;
+}
+export const maxImportRows = 20;
+export class ImportPreview {
+  static schema = z.strictObject({
+    schemaVersion: z.literal(1),
+    questions: z.array(z.unknown()).min(1).max(maxImportRows),
+  });
+  declare questions: unknown[];
+}
+export class ImportConfirm {
+  static schema = z.strictObject({
+    schemaVersion: z.literal(1),
+    questions: z.array(questionDraftSchema).min(1).max(maxImportRows),
+    batchId: uuid,
+    reason,
+  });
+  declare questions: QuestionDraft[];
+  declare batchId: string;
+  declare reason: string;
+}
+export class QuestionExport {
+  static schema = z
+    .strictObject({
+      ids: z.array(uuid).min(1).max(100).optional(),
+      categoryId: uuid.optional(),
+      status: z.enum(editorialStatuses).optional(),
+      reason,
+    })
+    .refine((value) => value.ids || value.categoryId || value.status);
+  declare ids?: string[];
+  declare categoryId?: string;
+  declare status?: z.infer<typeof search.status>;
+  declare reason: string;
+}
+export class BulkSubmit {
+  static schema = z.strictObject({
+    entries: z
+      .array(z.strictObject({ id: uuid, version }))
+      .min(1)
+      .max(20)
+      .refine(
+        (rows) => new Set(rows.map((row) => row.id)).size === rows.length,
+      ),
+    reason,
+  });
+  declare entries: { id: string; version: number }[];
+  declare reason: string;
+}

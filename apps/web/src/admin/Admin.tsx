@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { type ReactNode } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
 import {
@@ -25,6 +26,7 @@ import { UserDetail, ReportDetail } from "./AdminPeople";
 import { Categories, CategoryDetail } from "./AdminCategories";
 import { Announcements, Controls } from "./AdminPlatform";
 import "./admin.css";
+const QuestionsWorkspace = lazy(() => import("./questions/QuestionsWorkspace"));
 
 const pages = [
   ["", "Platform Control Center", LayoutDashboard, "admin.dashboard.read"],
@@ -105,7 +107,7 @@ function AdminLayout() {
             {pages.map(([path, title, , right]) => (
               <Route
                 key={path}
-                path={path || "/"}
+                path={path === "questions" ? "questions/*" : path || "/"}
                 element={
                   <AdminPage
                     key={path}
@@ -204,41 +206,13 @@ function AdminPage({
       content = <Categories owner={admin.id} />;
       break;
     case "questions":
-      content = (
-        <Records
-          owner={admin.id}
-          path="questions"
-          columns={[
-            "text",
-            "category",
-            "difficulty",
-            "status",
-            "createdAt",
-            "updatedAt",
-          ]}
-          filters={
-            <>
-              <Text
-                name="status"
-                label="Redaktionsstatus"
-                options={[
-                  "DRAFT",
-                  "IN_REVIEW",
-                  "APPROVED",
-                  "REJECTED",
-                  "ARCHIVED",
-                ]}
-              />
-              <Text
-                name="difficulty"
-                label="Schwierigkeit"
-                options={["EASY", "MEDIUM", "HARD", "EXPERT"]}
-              />
-            </>
-          }
-        />
+      return (
+        <Suspense
+          fallback={<p role="status">Fragenverwaltung wird geladen …</p>}
+        >
+          <QuestionsWorkspace admin={admin} />
+        </Suspense>
       );
-      break;
     case "moderation":
       content = (
         <Records

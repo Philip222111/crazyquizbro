@@ -38,6 +38,7 @@ import {
   Id,
   PlatformChange,
 } from "./admin.dto.js";
+import { QuestionsAdmin } from "./questions/questions-admin.js";
 import { ContentAdmin } from "./content-admin.js";
 import { Moderation, ProfileReporting } from "./moderation.js";
 import { UserAdmin } from "./user-admin.js";
@@ -352,6 +353,7 @@ class PlatformAdmin {
     PublicPlatform,
     UserAdmin,
     ContentAdmin,
+    QuestionsAdmin,
     Moderation,
     ProfileReporting,
   ],

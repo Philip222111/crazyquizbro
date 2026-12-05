@@ -15,8 +15,8 @@ import { PrismaService } from "../database/prisma.service.js";
 import { Envelope } from "../common/envelope.js";
 import { ApiException } from "../common/errors.js";
 import { AdminGuard, AdminWrites, Requires } from "./admin-security.js";
-import { found, newest, pageResult, windowFor } from "./admin-data.js";
-import { CategoryChange, Id, QuestionQuery, Reason } from "./admin.dto.js";
+import { found } from "./admin-data.js";
+import { CategoryChange, Id, Reason } from "./admin.dto.js";
 
 @Controller("/api/v1/admin")
 @Envelope()
@@ -166,30 +166,6 @@ export class ContentAdmin {
       },
     );
   }
-  @Get("questions")
-  @Requires("questions.read")
-  async questions(@Query() q: QuestionQuery) {
-    const rows = await this.prisma.db.question.findMany({
-      where: {
-        status: q.status,
-        difficulty: q.difficulty,
-        categoryId: q.categoryId,
-        text: q.q ? { contains: q.q, mode: "insensitive" } : undefined,
-      },
-      select: {
-        id: true,
-        text: true,
-        difficulty: true,
-        status: true,
-        createdAt: true,
-        updatedAt: true,
-        category: { select: { id: true, name: true } },
-      },
-      orderBy: [...newest],
-      ...windowFor(q.page),
-    });
-    return pageResult(rows, q.page);
-  }
   @Get("content-health")
   @Requires("questions.read")
   async contentHealth() {
@@ -209,7 +185,7 @@ export class ContentAdmin {
       coalesce(questions.n,0)::integer questions,coalesce(questions.approved,0)::integer approved
     FROM "Category" c
     LEFT JOIN (SELECT "parentId",count(*) n FROM "Category" GROUP BY "parentId") children ON children."parentId"=c.id
-    LEFT JOIN (SELECT "categoryId",count(*) n,count(*) FILTER(WHERE status='APPROVED') approved FROM "Question" GROUP BY "categoryId") questions ON questions."categoryId"=c.id
+    LEFT JOIN (SELECT "categoryId",count(*) n,count(*) FILTER(WHERE status='APPROVED' OR "publishedVersion" IS NOT NULL) approved FROM "Question" GROUP BY "categoryId") questions ON questions."categoryId"=c.id
     WHERE c.active ORDER BY c.name,c.id LIMIT 2000`,
     ]);
     return { statuses, categories };
