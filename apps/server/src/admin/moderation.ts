@@ -207,6 +207,7 @@ export class Moderation {
           where: { id },
           data: {
             status,
+            updatedAt: new Date(Math.max(Date.now(), +row.updatedAt + 1)),
             priority: input.priority,
             assigneeId: actor.user.id,
             decision: input.reason,

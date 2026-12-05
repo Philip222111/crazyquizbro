@@ -150,10 +150,10 @@ class PlatformAdmin {
         where: { status: { in: ["OPEN", "ASSIGNED"] } },
       }),
       db.$queryRaw<{ day: string; registrations: number }[]>`
-    SELECT to_char(d.day,'YYYY-MM-DD') day,count(u.id)::integer registrations
-    FROM generate_series(date_trunc('day',now() AT TIME ZONE 'UTC')-interval '13 days',date_trunc('day',now() AT TIME ZONE 'UTC'),interval '1 day') AS d(day)
-    LEFT JOIN "User" u ON u."createdAt" >= d.day AT TIME ZONE 'UTC' AND u."createdAt" < (d.day+interval '1 day') AT TIME ZONE 'UTC'
-    GROUP BY d.day ORDER BY d.day`,
+    SELECT to_char(d.bucket,'YYYY-MM-DD') AS "day",count(u.id)::integer registrations
+    FROM generate_series(date_trunc('day',now() AT TIME ZONE 'UTC')-interval '13 days',date_trunc('day',now() AT TIME ZONE 'UTC'),interval '1 day') AS d(bucket)
+    LEFT JOIN "User" u ON u."createdAt" >= d.bucket AT TIME ZONE 'UTC' AND u."createdAt" < (d.bucket+interval '1 day') AT TIME ZONE 'UTC'
+    GROUP BY d.bucket ORDER BY d.bucket`,
       db.category.count({ where: { parentId: null } }),
       db.category.count({
         where: { active: true, questions: { none: { status: "APPROVED" } } },
