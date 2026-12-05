@@ -11,23 +11,32 @@ export function usePlatform() {
   const [value, setValue] = useState<Platform>();
   useEffect(() => {
     const controller = new AbortController();
-    const refresh = () => {
-      void api
-        .get("/api/v1/platform", (body) => object(body).data as Platform, {
-          signal: controller.signal,
-          retry: false,
-        })
-        .then(
-          (next) => {
-            if (!controller.signal.aborted) setValue(next);
+    let pending = false;
+    const refresh = async () => {
+      if (document.visibilityState !== "visible" || pending) return;
+      pending = true;
+      try {
+        const next = await api.get(
+          "/api/v1/platform",
+          (body) => object(body).data as Platform,
+          {
+            signal: controller.signal,
+            retry: false,
           },
-          () => {},
         );
+        if (!controller.signal.aborted) setValue(next);
+      } catch {
+        // Keep the last successful status until the next refresh.
+      } finally {
+        pending = false;
+      }
     };
-    refresh();
+    void refresh();
+    document.addEventListener("visibilitychange", refresh);
     const timer = window.setInterval(refresh, 30000);
     return () => {
       controller.abort();
+      document.removeEventListener("visibilitychange", refresh);
       clearInterval(timer);
     };
   }, []);

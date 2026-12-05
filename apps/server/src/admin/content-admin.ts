@@ -16,6 +16,7 @@ import { ApiException } from "../common/errors.js";
 import { AdminGuard, AdminWrites, Requires } from "./admin-security.js";
 import { found } from "./admin-data.js";
 import { CategoryChange, Id, Reason } from "./admin.dto.js";
+import { publishedQuestionCategories } from "./questions/question-store.js";
 
 @Controller("/api/v1/admin")
 @Envelope()
@@ -178,13 +179,17 @@ export class ContentAdmin {
           children: number;
           questions: number;
           approved: number;
+          published: number;
         }[]
       >`
+    WITH releases AS (${publishedQuestionCategories})
     SELECT c.id,c.name,coalesce(children.n,0)::integer children,
-      coalesce(questions.n,0)::integer questions,coalesce(questions.approved,0)::integer approved
+      coalesce(questions.n,0)::integer questions,coalesce(questions.approved,0)::integer approved,
+      coalesce(published.n,0)::integer published
     FROM "Category" c
     LEFT JOIN (SELECT "parentId",count(*) n FROM "Category" GROUP BY "parentId") children ON children."parentId"=c.id
-    LEFT JOIN (SELECT "categoryId",count(*) n,count(*) FILTER(WHERE status='APPROVED' OR "publishedVersion" IS NOT NULL) approved FROM "Question" GROUP BY "categoryId") questions ON questions."categoryId"=c.id
+    LEFT JOIN (SELECT "categoryId",count(*) n,count(*) FILTER(WHERE status='APPROVED') approved FROM "Question" GROUP BY "categoryId") questions ON questions."categoryId"=c.id
+    LEFT JOIN (SELECT "categoryId",count(*) n FROM releases GROUP BY "categoryId") published ON published."categoryId"=c.id
     WHERE c.active ORDER BY c.name,c.id LIMIT 2000`,
     ]);
     return { statuses, categories };

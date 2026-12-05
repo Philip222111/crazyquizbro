@@ -9,6 +9,12 @@ import {
 import { ApiException } from "../../common/errors.js";
 import { found } from "../admin-data.js";
 
+export const publishedQuestionCategories = Prisma.sql`
+  SELECT coalesce((r.snapshot->>'categoryId')::uuid, q."categoryId") AS "categoryId"
+  FROM "Question" q
+  LEFT JOIN "QuestionRevision" r ON r."questionId" = q.id AND r.version = q."publishedVersion"
+  WHERE q."publishedVersion" IS NOT NULL`;
+
 const include = {
   category: {
     select: {

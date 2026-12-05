@@ -19,8 +19,21 @@ test(
     const env = await authEnvironment(t);
     const { server, database } = env;
     const { editor, admin, player, category } = await editorialFixture(env);
+    const draftCategory = await database.db.category.create({
+      data: {
+        slug: "editorial-draft-category",
+        name: "Kategorie der Arbeitsfassung",
+        description: "Isolierte Testkategorie",
+        iconRef: "book",
+        themeColor: "#aabbee",
+        parentId: category.id,
+      },
+    });
     const request = (who, path, body, method) =>
       editorialRequest(server, path, { cookie: who?.cookie, body, method });
+    const getDashboard = () => request(admin, "/api/v1/admin/dashboard");
+    const getContentHealth = () =>
+      request(admin, "/api/v1/admin/content-health");
     const draft = draftFor(category.id);
     assert.equal((await request(null, "")).status, 401);
     assert.equal((await request(player, "")).status, 403);
@@ -102,6 +115,8 @@ test(
       concurrent.map((reply) => reply.status).sort(),
       [201, 409],
     );
+    const beforeRelease = (await getDashboard()).data;
+    assert.equal(beforeRelease.publishedQuestions, 0);
     assert.equal(
       (await decision(admin, "publish", 2)).data.status,
       "PUBLISHED",
@@ -111,7 +126,11 @@ test(
       "no-store",
     );
     assert.equal(
-      (await edit(2, { ...draft, text: "Neue Arbeitsfassung" })).data.version,
+      (await edit(2, {
+        ...draft,
+        text: "Neue Arbeitsfassung",
+        categoryId: draftCategory.id,
+      })).data.version,
       3,
     );
     const historic = await request(admin, id + "/versions/2");
@@ -144,6 +163,7 @@ test(
     );
     assert.equal(released.status, 200);
     assert.equal(released.data.items[0].version, 2);
+    assert.equal(released.data.items[0].category.id, category.id);
     assert.equal(
       released.data.items[0].text,
       "Welche Prüfantwort ist korrekt?",
@@ -152,6 +172,27 @@ test(
       JSON.stringify(released.data),
       /isCorrect|Erste Option|editorial/,
     );
+    const drafts = await request(
+      editor,
+      "?status=DRAFT&categoryId=" + draftCategory.id + "&sort=oldest",
+    );
+    assert.equal(drafts.status, 200);
+    assert.equal(drafts.data.items[0].version, 3);
+    assert.deepEqual(drafts.data.items[0].category, {
+      id: draftCategory.id,
+      name: draftCategory.name,
+      parent: { id: category.id, name: category.name },
+    });
+    const dashboard = await getDashboard();
+    assert.equal(dashboard.data.publishedQuestions, 1);
+    assert.equal(
+      dashboard.data.emptyPublishedCategories,
+      beforeRelease.emptyPublishedCategories - 1,
+    );
+    const health = (await getContentHealth()).data.categories;
+    assert.equal(health.find((row) => row.id === category.id).published, 1);
+    assert.equal(health.find((row) => row.id === draftCategory.id).published, 0);
+    assert.equal(health.find((row) => row.id === draftCategory.id).questions, 1);
     const releaseFile = await request(admin, "export", {
       ids: [id],
       status: "PUBLISHED",
@@ -162,6 +203,7 @@ test(
     assert.equal(releaseFile.data.questions[0].text, historic.data.text);
     await Public(server, category.id);
     assert.equal((await decision(admin, "archive", 3)).data.status, "ARCHIVED");
+    assert.equal((await getDashboard()).data.publishedQuestions, 0);
     assert.deepEqual(
       await internal.selectPublished({ categoryId: category.id }),
       [],

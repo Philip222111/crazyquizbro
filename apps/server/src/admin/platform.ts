@@ -39,6 +39,7 @@ import {
   PlatformChange,
 } from "./admin.dto.js";
 import { QuestionsAdmin } from "./questions/questions-admin.js";
+import { publishedQuestionCategories } from "./questions/question-store.js";
 import { ContentAdmin } from "./content-admin.js";
 import { Moderation, ProfileReporting } from "./moderation.js";
 import { UserAdmin } from "./user-admin.js";
@@ -136,7 +137,7 @@ class PlatformAdmin {
       reports,
       recent,
       roots,
-      emptyCategories,
+      contentGaps,
       security,
       audit,
       control,
@@ -146,7 +147,10 @@ class PlatformAdmin {
         _count: { _all: true },
       }),
       db.category.groupBy({ by: ["active"], _count: { _all: true } }),
-      db.question.groupBy({ by: ["status"], _count: { _all: true } }),
+      db.question.groupBy({
+        by: ["status"],
+        _count: { _all: true, publishedVersion: true },
+      }),
       db.profileReport.count({
         where: { status: { in: ["OPEN", "ASSIGNED"] } },
       }),
@@ -156,9 +160,15 @@ class PlatformAdmin {
     LEFT JOIN "User" u ON u."createdAt" >= d.bucket AT TIME ZONE 'UTC' AND u."createdAt" < (d.bucket+interval '1 day') AT TIME ZONE 'UTC'
     GROUP BY d.bucket ORDER BY d.bucket`,
       db.category.count({ where: { parentId: null } }),
-      db.category.count({
-        where: { active: true, questions: { none: { status: "APPROVED" } } },
-      }),
+      db.$queryRaw<[{ emptyCategories: number; emptyPublishedCategories: number }]>`
+        WITH releases AS (${publishedQuestionCategories})
+        SELECT count(*) FILTER (WHERE NOT EXISTS (
+                 SELECT 1 FROM "Question" q WHERE q."categoryId" = c.id AND q.status = 'APPROVED'
+               ))::integer AS "emptyCategories",
+               count(*) FILTER (WHERE NOT EXISTS (
+                 SELECT 1 FROM releases WHERE releases."categoryId" = c.id
+               ))::integer AS "emptyPublishedCategories"
+        FROM "Category" c WHERE c.active`,
       allowed(requestIdentity(request).user.role, "security.read")
         ? db.securityEvent.groupBy({
             by: ["type"],
@@ -187,7 +197,12 @@ class PlatformAdmin {
       openReports: reports,
       recent,
       roots,
-      emptyCategories,
+      emptyCategories: contentGaps[0].emptyCategories,
+      emptyPublishedCategories: contentGaps[0].emptyPublishedCategories,
+      publishedQuestions: questions.reduce(
+        (sum, row) => sum + row._count.publishedVersion,
+        0,
+      ),
       security,
       audit,
       control,

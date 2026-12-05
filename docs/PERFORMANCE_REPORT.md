@@ -1,5 +1,12 @@
 # Performance der Gaming-Oberfläche
 
+## Qualitätsprüfung nach Task 14
+
+- Eine Seite der administrativen Fragenliste lädt 25 Einträge und einen Folgeseitenindikator in einer SQL-Abfrage. Zuvor benötigte die aktuelle Liste mindestens zwei Abfragen in einer Transaktion.
+- Der öffentliche Kategoriebaum verwendet eine rekursive SQL-Abfrage mit dem bisherigen Limit von 2’000 Knoten und acht Ebenen. Zuvor waren bis zu acht SQL-Abfragen für den Baum nötig. Die Prüfung des Plattformstatus erfolgt weiterhin gesondert.
+- Ein ausgeblendeter Tab fragt den Plattformstatus nicht periodisch ab. Beim Sichtbarwerden prüft die Shell sofort, danach im 30-Sekunden-Intervall. Der Chromium-Test prüft beide Zustände mit einer simulierten Uhr.
+- Der öffentliche JavaScript-Einstieg des Cloud-Produktionsbuilds misst rund 372 kB beziehungsweise 121 kB gzip. Die Fragenverwaltung lädt separat und umfasst rund 139 kB beziehungsweise 41 kB gzip. Bei dieser Prüfung wurden Abfrageanzahl, Polling und Build-Grössen bewertet. Neue mobile LCP- und INP-Werte liegen aus.
+
 ## Messbedingungen
 
 Lighthouse 12.8.2 prüfte am 4. Dezember 2026 den Vite-Produktionsbuild in Chrome 158 unter Windows. Die Messseite lief über Vite Preview auf Loopback. NestJS, PostgreSQL und Redis lieferten die echten öffentlichen Entwicklungsdaten. Die Messungen starteten mit einem leeren Browserprofil. Desktop verwendete das Lighthouse-Desktop-Preset. Mobil verwendete die 412 × 823 CSS-Pixel grosse Emulation mit simuliertem Netzwerk von 150 ms RTT und 1638,4 kbit/s Durchsatz sowie vierfacher CPU-Drosselung.
