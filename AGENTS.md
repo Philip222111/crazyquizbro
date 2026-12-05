@@ -12,4 +12,8 @@
 10. Abschlussbericht: Nummer, Name, Vorgängerprüfung, Funktionen, neue und geänderte Dateien, Tests mit Ergebnissen, Fehlerbehebungen, offene Probleme, Sicherheit, Auswirkungen, lokale Start- und Prüfanleitung. ABGESCHLOSSEN nur nach erfüllten Abnahmekriterien und erfolgreichen relevanten Tests; sonst BLOCKIERT mit konkretem Entscheidungsbedarf.
 11. Erst nach erfolgreicher Prüfung der aktuellen und vorherigen Task nach der nächsten fragen. Die vorgegebene Abschlussformulierung verwenden. Bei Task 01 gilt der ursprüngliche Projektzustand anstelle der Vorgänger-Task.
 
-Lokale Entwicklung und Cloud-Entwicklung sind erlaubt. Externe Blockaden, Programmierfehler und ausstehende Laufzeitpruefungen getrennt dokumentieren.
+## Vorübergehende Cloud-Entwicklungsstrategie
+
+Ab Task 12.1 ausschliesslich in Codex Cloud und im Repository Philip222111/crazyquizbro arbeiten, bis der Auftraggeber die Rückkehr zum Haupt-PC ausdrücklich bestätigt. Alle Installationen, Dienste und Tests laufen in der isolierten Cloud oder in GitHub Actions. Der verwendete Computer benötigt keine Entwicklungswerkzeuge. Projektcode und Migrationen bleiben plattformunabhängig.
+
+Vor der Wiederaufnahme Branch und Commit auf GitHub verifizieren. Zusammenhängende Änderungen regelmässig committen und auf den Entwicklungsbranch pushen. Keine privaten Umgebungsdateien, Tokens oder Testartefakte einchecken. Keine Force-Pushes. Für main den vereinbarten Pull-Request-Prozess verwenden. Blockierte Prüfungen mit tatsächlicher Ursache und alternativem Prüfort dokumentieren und unabhängige Arbeiten fortsetzen.

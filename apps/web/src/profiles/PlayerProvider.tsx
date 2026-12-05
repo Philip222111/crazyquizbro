@@ -23,7 +23,7 @@ const context = createContext<ProfileStore | null>(null);
 type Snapshot = { owner: string; profile?: OwnProfile; error?: string };
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
-  const { state } = useAuth();
+  const { state, refresh } = useAuth();
   const owner = state.status === "authenticated" ? state.user.id : undefined;
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [pendingOwner, setPendingOwner] = useState<string>();
@@ -43,11 +43,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
-    void profileApi.current(controller.signal).then(
+    void profileApi.current(owner, controller.signal).then(
       (next) => {
         if (!controller.signal.aborted && next.id === owner) store(next);
       },
       (error: unknown) => {
+        if (
+          !controller.signal.aborted &&
+          error instanceof ApiClientError &&
+          error.code === "PROFILE_CHANGED"
+        ) {
+          void refresh();
+          return;
+        }
         if (!controller.signal.aborted)
           setSnapshot((previous) => ({
             owner,
@@ -59,7 +67,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           }));
       },
     );
-  }, [owner, store]);
+  }, [owner, store, refresh]);
 
   useEffect(() => {
     reload();
@@ -81,7 +89,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setPendingOwner(owner);
     request.current?.abort();
     try {
-      const result = await profileApi.update(input);
+      const result = await profileApi.update(owner, input);
       if (result.id !== owner) throw new ApiClientError("invalid");
       if (generation.current === currentGeneration) store(result);
       return result;

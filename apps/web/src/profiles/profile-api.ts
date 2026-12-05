@@ -66,25 +66,25 @@ function ownProfile(value: unknown): OwnProfile {
 }
 
 export const profileApi = {
-  current: (signal: AbortSignal) =>
-    api.get(mine, ownProfile, { ...authenticated, signal }),
-  update: (data: ProfileUpdate) =>
-    api.patch(mine, data, ownProfile, authenticated),
+  current: (expectedAccount: string, signal: AbortSignal) =>
+    api.get(mine, ownProfile, { ...authenticated, expectedAccount, signal }),
+  update: (expectedAccount: string, data: ProfileUpdate) =>
+    api.patch(mine, data, ownProfile, { ...authenticated, expectedAccount }),
   public: (username: string, signal: AbortSignal) =>
     api.get(PROFILE_PATH + "/" + encodeURIComponent(username), publicProfile, {
       signal,
     }),
-  preview: (signal: AbortSignal) =>
+  preview: (expectedAccount: string, signal: AbortSignal) =>
     api.get(mine + "/public-preview", publicProfile, {
       ...authenticated,
+      expectedAccount,
       signal,
     }),
-  export: () => api.get(mine + "/export", unwrap, authenticated),
-  remove: (password: string, confirmation: string) =>
-    api.post(
-      mine + "/delete-account",
-      { password, confirmation },
-      unwrap,
-      authenticated,
-    ),
+  export: (expectedAccount: string) =>
+    api.get(mine + "/export", unwrap, { ...authenticated, expectedAccount }),
+  remove: (expectedAccount: string, password: string, confirmation: string) =>
+    api.post(mine + "/delete-account", { password, confirmation }, unwrap, {
+      ...authenticated,
+      expectedAccount,
+    }),
 };

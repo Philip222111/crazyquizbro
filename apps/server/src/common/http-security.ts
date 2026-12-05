@@ -80,7 +80,7 @@ export function setupHttp(
         : ["GET", "HEAD", "OPTIONS"],
       credentials: auth,
       allowedHeaders: auth
-        ? ["Accept", "Content-Type", "X-Mindclash-Auth"]
+        ? ["Accept", "Content-Type", "X-Mindclash-Auth", "X-Mindclash-Account"]
         : undefined,
       exposedHeaders: ["X-Request-Id", "Retry-After"],
     });

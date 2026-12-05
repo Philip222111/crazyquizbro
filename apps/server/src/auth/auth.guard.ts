@@ -28,6 +28,9 @@ export class AuthGuard implements CanActivate {
       this.security.cookie(request.headers.cookie),
     );
     if (!identity) throw new ApiException("UNAUTHENTICATED", 401);
+    const expectedOwner = request.get("X-Mindclash-Account");
+    if (expectedOwner !== undefined && expectedOwner !== identity.user.id)
+      throw new ApiException("PROFILE_CHANGED", 409);
     request[identityKey] = identity;
     return true;
   }

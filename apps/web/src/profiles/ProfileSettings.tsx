@@ -178,13 +178,13 @@ function SettingsForm({
           </button>
         </div>
       </form>
-      {privateSection && <AccountData />}
+      {privateSection && <AccountData owner={profile.id} />}
       {gameplay && <GuestKnowledgeImport />}
     </div>
   );
 }
 
-function AccountData() {
+function AccountData({ owner }: { owner: string }) {
   const auth = useAuth();
   const navigate = useNavigate();
   const [confirm, setConfirm] = useState(false);
@@ -192,7 +192,7 @@ function AccountData() {
   const deleteAction = useAuthAction();
   function download() {
     void exportAction.run(async () => {
-      const data = await profileApi.export();
+      const data = await profileApi.export(owner);
       const blob = new Blob([JSON.stringify(data, null, 2)], {
         type: "application/json",
       });
@@ -241,6 +241,7 @@ function AccountData() {
               const value = formValues(event);
               void deleteAction.run(async () => {
                 await profileApi.remove(
+                  owner,
                   value("password"),
                   value("confirmation"),
                 );

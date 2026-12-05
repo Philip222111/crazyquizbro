@@ -8,6 +8,7 @@ type RequestOptions = {
   accept?: readonly number[];
   retry?: boolean;
   authenticated?: boolean;
+  expectedAccount?: string;
 };
 const transient = new Set([502, 503, 504]);
 
@@ -99,6 +100,9 @@ async function request<T>(
           credentials: options.authenticated ? "include" : "omit",
           redirect: "error",
           headers: {
+            ...(options.expectedAccount
+              ? { "X-Mindclash-Account": options.expectedAccount }
+              : {}),
             Accept: "application/json",
             ...(body === undefined
               ? {}

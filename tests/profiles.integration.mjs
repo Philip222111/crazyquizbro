@@ -133,6 +133,30 @@ test(
     assert.equal((await read("does-not-exist", "")).status, 404);
     let profile = (await read()).data;
     const original = profile;
+    const staleTab = { cookie: otherCookie, expectedAccount: original.id };
+    for (const path of ["me", "me/public-preview", "me/export"])
+      assert.equal((await profileRequest(server, path, staleTab)).status, 409);
+    assert.equal(
+      (
+        await profileRequest(server, "me", {
+          ...staleTab,
+          method: "PATCH",
+          body: { revision: 0, knowledge: { favorites: [a] } },
+        })
+      ).status,
+      409,
+    );
+    assert.equal(
+      (
+        await profileRequest(server, "me/delete-account", {
+          ...staleTab,
+          method: "POST",
+          body: { password: other.password, confirmation: "KONTO LÖSCHEN" },
+        })
+      ).status,
+      409,
+    );
+    assert.equal((await read("me", otherCookie)).data.revision, 0);
     assert.equal(profile.complete, 1);
     assert.equal(profile.avatar, profileDefaults.avatar);
     assert.equal(profile.email, first.email);

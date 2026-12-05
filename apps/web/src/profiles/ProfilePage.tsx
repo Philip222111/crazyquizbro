@@ -74,14 +74,18 @@ type PublicResult =
   | { kind: "loading" }
   | { kind: "ready"; profile: PublicPlayer | null }
   | { kind: "error"; message: string };
-function PublicView({ username }: { username?: string }) {
+function PublicView({
+  username,
+  owner,
+}: { username: string; owner?: never } | { username?: never; owner: string }) {
   const [attempt, retry] = useState(0);
   const [result, setResult] = useState<PublicResult>({ kind: "loading" });
   useEffect(() => {
     const controller = new AbortController();
-    const loading = username
-      ? profileApi.public(username, controller.signal)
-      : profileApi.preview(controller.signal);
+    const loading =
+      username !== undefined
+        ? profileApi.public(username, controller.signal)
+        : profileApi.preview(owner, controller.signal);
     void loading.then(
       (profile) => {
         if (!controller.signal.aborted) setResult({ kind: "ready", profile });
@@ -104,7 +108,7 @@ function PublicView({ username }: { username?: string }) {
       },
     );
     return () => controller.abort();
-  }, [username, attempt]);
+  }, [username, owner, attempt]);
   if (result.kind === "loading")
     return (
       <Card>
@@ -196,7 +200,7 @@ function OwnProfileView() {
               Zurück zum eigenen Profil
             </button>
           </div>
-          <PublicView />
+          <PublicView key={profile.id} owner={profile.id} />
         </>
       ) : (
         <>
@@ -226,7 +230,11 @@ function OwnProfileView() {
             </Link>
           </div>
           {editing && (
-            <ProfileEditor profile={profile} close={() => setParams({})} />
+            <ProfileEditor
+              key={profile.id}
+              profile={profile}
+              close={() => setParams({})}
+            />
           )}
           <Card className="profile-completeness">
             <h2>Profil-Vollständigkeit</h2>

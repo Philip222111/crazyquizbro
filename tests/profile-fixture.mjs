@@ -61,6 +61,9 @@ export async function profileRequest(server, path, options = {}) {
     method,
     headers: {
       Origin: origin,
+      ...(options.expectedAccount
+        ? { "X-Mindclash-Account": options.expectedAccount }
+        : {}),
       ...(csrf ? { "X-Mindclash-Auth": "1" } : {}),
       ...(body ? { "Content-Type": "application/json" } : {}),
       ...(cookie ? { Cookie: cookie } : {}),
