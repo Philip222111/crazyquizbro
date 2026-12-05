@@ -47,6 +47,17 @@ jobs:
           name: admin-screenshots
           path: artifacts/task-13/
           if-no-files-found: ignore
+      - name: Verify editorial questions, releases and import
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: bash scripts/ci-test.sh corepack pnpm test:questions
+        env:
+          QUESTION_SCREENSHOT_DIR: artifacts/task-14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: question-screenshots
+          path: artifacts/task-14/
+          if-no-files-found: ignore
       - name: Verify design, navigation and realtime browser tests
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: bash scripts/ci-test.sh node --env-file=.env --test --test-concurrency=1 tests/design-system.browser.mjs tests/navigation.browser.mjs tests/realtime-browser.integration.mjs tests/realtime-load.integration.mjs
