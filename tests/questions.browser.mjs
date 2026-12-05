@@ -235,7 +235,12 @@ test(
     }
     await reviewer.goto(detail);
     await act(reviewer, "Frage archivieren");
-    await reviewer.getByText(/ARCHIVED/).waitFor();
+    await reviewer
+      .getByRole("button", {
+        name: "Als Entwurf wiederherstellen",
+        exact: true,
+      })
+      .waitFor();
     const files = (
       await readdir(new URL("../apps/web/dist/assets/", import.meta.url))
     ).filter((name) => name.endsWith(".js"));
