@@ -92,12 +92,17 @@ function questionData(input: QuestionContent) {
   };
 }
 
-type Snapshot = Omit<PublicQuizQuestion, "options"> & {
+type Snapshot = Omit<PublicQuizQuestion, "options" | "type"> & {
+  type: QuestionType;
   explanation: string;
   options: Array<{ id: string; text: string; isCorrect: boolean }>;
 };
 
 export function publicQuestion(snapshot: Snapshot): PublicQuizQuestion {
+  if (snapshot.type !== "MULTIPLE_CHOICE" && snapshot.type !== "TRUE_FALSE")
+    throw new ConflictException(
+      "Question format is reserved for editorial use",
+    );
   return {
     id: snapshot.id,
     type: snapshot.type,
@@ -224,6 +229,7 @@ export class QuestionService {
           })),
         });
         if (
+          question.editorial !== null ||
           !question.category.active ||
           !question.sources.some(
             (source) => source.name.trim() && source.reference.trim(),
