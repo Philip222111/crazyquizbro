@@ -18,6 +18,7 @@ import {
   field,
   flag,
   QuestionSolutionFields,
+  QuestionTextarea,
 } from "./QuestionSolution";
 
 export const base = "/admin/questions";
@@ -180,15 +181,13 @@ export function Editor({
         >
           <fieldset className="question-panel">
             <legend>Inhalt und Themenzuordnung</legend>
-            <label>
-              Fragetext
-              <textarea
-                required
-                maxLength={1200}
-                value={draft.text}
-                onChange={(event) => set("text", event.target.value)}
-              />
-            </label>
+            <QuestionTextarea
+              label="Fragetext"
+              required
+              maxLength={1200}
+              value={draft.text}
+              onChange={(event) => set("text", event.target.value)}
+            />
             <div className="question-fields">
               <label>
                 Kategorie
@@ -243,35 +242,29 @@ export function Editor({
                 "number",
               )}
             </div>
-            <label>
-              Erklärung
-              <textarea
-                value={draft.explanation}
-                onChange={(event) => set("explanation", event.target.value)}
-              />
-            </label>
-            <label>
-              Redaktionelle Notizen
-              <textarea
-                value={draft.notes}
-                onChange={(event) => set("notes", event.target.value)}
-              />
-            </label>
-            <label>
-              Hinweise (eine Zeile pro Hinweis)
-              <textarea
-                defaultValue={draft.hints.join("\n")}
-                onBlur={(event) =>
-                  set(
-                    "hints",
-                    event.target.value
-                      .split("\n")
-                      .map((v) => v.trim())
-                      .filter(Boolean),
-                  )
-                }
-              />
-            </label>
+            <QuestionTextarea
+              label="Erklärung"
+              value={draft.explanation}
+              onChange={(event) => set("explanation", event.target.value)}
+            />
+            <QuestionTextarea
+              label="Redaktionelle Notizen"
+              value={draft.notes}
+              onChange={(event) => set("notes", event.target.value)}
+            />
+            <QuestionTextarea
+              label="Hinweise (eine Zeile pro Hinweis)"
+              defaultValue={draft.hints.join("\n")}
+              onBlur={(event) =>
+                set(
+                  "hints",
+                  event.target.value
+                    .split("\n")
+                    .map((v) => v.trim())
+                    .filter(Boolean),
+                )
+              }
+            />
             <label>
               Tags (durch Komma getrennt)
               <input
