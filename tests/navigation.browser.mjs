@@ -126,4 +126,45 @@ test("deep links, history, guest navigation and persistent display settings", as
     await page.goto(base + path);
     await page.getByRole("heading", { name: "404" }).waitFor();
   }
+
+  let polls = 0;
+  await page.route("**/api/v1/platform", (route) => {
+    polls++;
+    return route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json: {
+        data: {
+          maintenance: false,
+          announcements: [
+            { id: "test", title: "Testhinweis", message: "Inhalt " + polls },
+          ],
+        },
+      },
+    });
+  });
+  await page.addInitScript(() => {
+    window.testVisibility = "hidden";
+    Object.defineProperty(document, "visibilityState", {
+      get: () => window.testVisibility,
+    });
+  });
+  await page.clock.install();
+  await page.goto(base + "/");
+  await page.locator("#page h1").waitFor();
+  await page.clock.runFor(60_000);
+  assert.equal(polls, 0);
+  const setVisibility = (visibility) =>
+    page.evaluate((state) => {
+      window.testVisibility = state;
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, visibility);
+  await setVisibility("visible");
+  await page.getByText("Inhalt 1", { exact: true }).waitFor();
+  await page.clock.runFor(30_000);
+  await page.getByText("Inhalt 2", { exact: true }).waitFor();
+  await setVisibility("hidden");
+  await page.clock.runFor(60_000);
+  assert.equal(polls, 2);
+  await setVisibility("visible");
+  await page.getByText("Inhalt 3", { exact: true }).waitFor();
 });

@@ -1,5 +1,20 @@
 # Prüfberichte
 
+## Qualitätsprüfung nach Task 14
+
+Ausgangsstand war `8ce0943` auf `feat/mindclash-question-management`. Beide GitHub-Acceptance-Läufe dieses Stands bestanden. Die Review deckt Server, öffentliche Oberfläche, Administration, Sitzungen und bestehende CI-Prüfungen ab. [Ausgangsprüfungen](https://github.com/Philip222111/crazyquizbro/pull/7/checks)
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Basisprüfung vor Änderungen | PASSED. 12 Fälle. |
+| Shared, Backend und Frontend | PASSED. Paketbuilds und strikte Typprüfungen. Für die lokale Backend-Kompilierung wurden bereits vorhandene schemaabgeleitete Prisma-Typen verwendet. |
+| ESLint und Abhängigkeitsaudit | PASSED. Das Audit meldete keine bekannten Schwachstellen. |
+| Cloud-Regression | PASSED. 23 Fälle aus Basis-API, Fragetypverträgen, Design, Navigation, Redis und Socket.IO. Der Mehrinstanztest erreichte mit 50 Clients 500 Zustellungen ohne Fehler oder Zustellung in fremde Räume. |
+| Chromium-Navigation | PASSED. Verdeckte Ansicht sendet mit simulierter Uhr keine Statuspolls. Sichtbarwerden aktualisiert den Inhalt sofort. Der erste Testlauf verwendete eine Route ohne Ankündigungen und wurde auf das Dashboard korrigiert. |
+| Native Prisma-Generierung in Codex Cloud | BLOCKED. Der Download der Prüfsumme für die Linux-Schema-Engine liefert HTTP 403. |
+| Native PostgreSQL-Abnahme | Die Acceptance-Pipeline prüft die neue Entwurfskategorie gegenüber der weiterhin veröffentlichten Kategorie sowie den begrenzten Kategoriebaum und die bestehenden Authentifizierungsflüsse. |
+| Produktion, Feldmessungen und manuelle Nutzungstests | NOT_RUN. HTTPS, realer SMTP, mobiles LCP und INP, reale Geräte und Screenreader bleiben gesonderte Abnahmen. |
+
 ## Task 14 · Redaktionelle Fragenverwaltung
 
 Die Ausgangs-PRs #5 und #6 waren offen. Ihre jeweils zwei Acceptance-Läufe bestanden. Der Task-14-Branch baut auf Admin-Commit `3f11e13518c7b6091ce7266fb28e3765cfd2795f` auf. [PR #7 und GitHub-Prüfungen](https://github.com/Philip222111/crazyquizbro/pull/7/checks)
