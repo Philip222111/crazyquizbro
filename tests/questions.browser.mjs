@@ -185,6 +185,7 @@ test(
         .waitFor();
     }
     await revise("Welche überarbeitete Redaktionsantwort ist richtig?");
+    await author.getByText(/Version 2 von 2 · DRAFT/).waitFor();
     await act(author, "Zur Prüfung einreichen");
     await author.getByRole("link", { name: "Zur Review Queue" }).waitFor();
     await reviewer.goto(detail);

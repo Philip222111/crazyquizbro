@@ -97,11 +97,14 @@ export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
             )
           }
         />
-        <Route path=":id" element={<Detail admin={admin} />} />
-        <Route path=":id/edit" element={<Detail admin={admin} view="edit" />} />
+        <Route path=":id" element={<Detail key="details" admin={admin} />} />
+        <Route
+          path=":id/edit"
+          element={<Detail key="edit" admin={admin} view="edit" />}
+        />
         <Route
           path=":id/versions"
-          element={<Detail admin={admin} view="versions" />}
+          element={<Detail key="versions" admin={admin} view="versions" />}
         />
         <Route
           path="*"
