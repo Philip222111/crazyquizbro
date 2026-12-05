@@ -138,6 +138,7 @@ const sourceUrl = z
   .url({ protocol: /^https?$/ })
   .max(500)
   .refine((value) => {
+    if (!URL.canParse(value)) return false;
     const url = new URL(value);
     return !url.username && !url.password;
   });
