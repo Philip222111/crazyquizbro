@@ -104,6 +104,7 @@ export class UserAdmin {
         actorId: true,
         action: true,
         reason: true,
+        details: true,
         createdAt: true,
       },
     });
@@ -203,7 +204,21 @@ export class UserAdmin {
             data: { revision: { increment: 1 } },
           });
         }
-        await audit(action, "user", id, reason);
+        await audit(
+          action,
+          "user",
+          id,
+          reason,
+          transition
+            ? {
+                previousStatus: transition[0],
+                status: transition[1],
+                until: until?.toISOString() ?? null,
+              }
+            : role
+              ? { previousRole: target.role, role }
+              : undefined,
+        );
         return { updated: true };
       },
       input.password,

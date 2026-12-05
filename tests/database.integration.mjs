@@ -64,7 +64,7 @@ test("PostgreSQL connection, migration ledger, UTC timestamps and all models", a
   assert.match(record.engine, /^PostgreSQL 17\./);
   const [ledger] =
     await db.$queryRaw`SELECT count(*)::int AS applied FROM "_prisma_migrations" WHERE finished_at IS NOT NULL`;
-  assert.equal(ledger.applied, 6);
+  assert.equal(ledger.applied, 7);
   const tables =
     await db.$queryRaw`SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()`;
   assert.equal(

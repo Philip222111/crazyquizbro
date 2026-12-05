@@ -132,7 +132,7 @@ export function UserDetail({ admin }: { admin: AuthUser }) {
         <h2>Administrative Historie</h2>
         <Table
           rows={history}
-          columns={["action", "reason", "actorId", "createdAt"]}
+          columns={["action", "reason", "details", "actorId", "createdAt"]}
         />
       </section>
     </>

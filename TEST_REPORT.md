@@ -8,7 +8,7 @@
 | Shared, Backend-Kompilierung und Web-Produktionsbuild | PASSED. Im Cloud-Executor wurden schemaabgeleitete Typen ohne native Engine verwendet. |
 | Typecheck, ESLint und Abhängigkeitsaudit | PASSED für den ersten vollständigen Verwaltungsstand. Das Audit meldete keine bekannten Schwachstellen. |
 | Cloud-Regression | PASSED. 21 Fälle aus Basis-API, Design, Navigation, Redis, WebSocket und Mehrinstanzlast. 50 verbundene Clients, keine Fehlzustellungen. |
-| SQL-Migrationen | PASSED. Sechs SQL-Migrationen ergeben 23 Tabellen auf leerem PostgreSQL. Die sechste Migration wurde auch auf die fünf Vorgängermigrationen mit erhaltenem Testkonto, Profil, Kategorie und Entwurfsfrage angewendet. |
+| SQL-Migrationen | PASSED. Sieben SQL-Migrationen ergeben 23 Tabellen auf leerem PostgreSQL. Die Administrationsmigrationen wurden auch auf die fünf Vorgängermigrationen mit erhaltenem Testkonto, Profil, Kategorie und Entwurfsfrage angewendet. |
 | Früher CI-Anlauf | FAILED. Nach der additiven Migration erwartete der bestehende Ledger-Test noch fünf Migrationen und 19 Tabellen. Die Erwartung wurde auf sechs und 23 aktualisiert. |
 | Zweiter CI-Anlauf | FAILED. PostgreSQL lehnte das unquotierte Alias `day` ab. Beide Statistikabfragen wurden nach der Korrektur direkt auf PostgreSQL geprüft. Die beiden administrativen API-Tests bestanden danach in GitHub Actions. Die Browserprüfung traf auf den Axe-Kontext und die Phase-2-Matrix auf erneute Plattformabfragen bei jedem Routenwechsel. Diese Arbeiten werden im PR erneut geprüft. |
 | Natives Prisma und Admin-Browserprüfung im Cloud-Executor | BLOCKED. Der unveränderte Executor verfügt über schemaabgeleitete Typen; native Laufzeit und Screenshots mit Testidentitäten werden in der GitHub-Pipeline geprüft. |
