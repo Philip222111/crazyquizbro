@@ -20,6 +20,6 @@ import { Sessions } from "./sessions.js";
     AuthSecurity,
     Sessions,
   ],
-  exports: [AuthGuard, RoleGuard, AuthSecurity, Sessions],
+  exports: [AuthGuard, AuthOriginGuard, RoleGuard, AuthSecurity, Sessions],
 })
 export class AuthModule {}

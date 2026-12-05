@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Link,
   NavLink,
@@ -23,6 +30,7 @@ import { getHealth } from "../system-data";
 import { groups } from "./catalog";
 import { audio } from "../audio/AudioService";
 import { AuthProvider, useAuth } from "../auth/AuthProvider";
+import { PlayerProvider, usePlayer } from "../profiles/PlayerProvider";
 import { useAuthAction } from "../auth/AuthFields";
 import {
   displayKey,
@@ -35,6 +43,11 @@ import {
   usePageMotion,
   useVisualViewport,
 } from "../design-system/usePageFeedback";
+const ProfileAvatar = lazy(() =>
+  import("../profiles/ProfileArt").then((module) => ({
+    default: module.ProfileAvatar,
+  })),
+);
 export type NetworkStatus =
   "checking" | "ready" | "degraded" | "unreachable" | "offline";
 export const networkLabels: Record<NetworkStatus, string> = {
@@ -136,12 +149,15 @@ export function MatchLayout({
 export default function Shell() {
   return (
     <AuthProvider>
-      <ApplicationShell />
+      <PlayerProvider>
+        <ApplicationShell />
+      </PlayerProvider>
     </AuthProvider>
   );
 }
 
 function ApplicationShell() {
+  const { profile } = usePlayer();
   const auth = useAuth();
   const logout = useAuthAction();
   const [prefs, setPrefs] = useState(readDisplay);
@@ -248,10 +264,16 @@ function ApplicationShell() {
           </Link>
           <details key={pathname} className="guest">
             <summary>
-              <UserRound size={15} />{" "}
+              {profile ? (
+                <Suspense fallback={<UserRound size={15} />}>
+                  <ProfileAvatar avatar={profile.avatar} size={24} />
+                </Suspense>
+              ) : (
+                <UserRound size={15} />
+              )}{" "}
               <span className="account-name">
                 {auth.state.status === "authenticated"
-                  ? auth.state.user.username
+                  ? (profile?.displayName ?? auth.state.user.displayName)
                   : "Gast"}
               </span>
             </summary>
@@ -264,6 +286,7 @@ function ApplicationShell() {
                   ...(auth.state.status === "authenticated"
                     ? ([
                         ["/settings?bereich=Konto", "Kontoeinstellungen"],
+                        ["/profile?bearbeiten=1", "Profil bearbeiten"],
                       ] as const)
                     : ([
                         ["/login", "Anmelden"],

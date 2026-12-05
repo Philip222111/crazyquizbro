@@ -6,6 +6,9 @@ import { Button, EmptyState, ErrorState, LoadingState } from "../components/ui";
 import { getCategoryTree } from "../system-data";
 import { ApiClientError } from "../api-client";
 import { useAuth } from "../auth/AuthProvider";
+import { GuestKnowledgeImport } from "../profiles/GuestKnowledgeImport";
+import { KnowledgePassport } from "../profiles/ProfileArt";
+import { usePlayer } from "../profiles/PlayerProvider";
 import {
   CategoryDetail,
   CategoryResults,
@@ -134,6 +137,7 @@ export default function UniversePage() {
 }
 
 function UniverseContent({ accountId }: { accountId?: string }) {
+  const { profile } = usePlayer();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { state, reload } = useCatalog();
@@ -273,6 +277,25 @@ function UniverseContent({ accountId }: { accountId?: string }) {
         </div>
       ) : (
         <>
+          {prefs.error && (
+            <div className="ku-module" role="alert">
+              <p>{prefs.error}</p>
+              <button type="button" onClick={prefs.reload}>
+                Kontoauswahl neu laden
+              </button>
+            </div>
+          )}
+          {accountId && (
+            <div className="ku-module">
+              {profile?.interestTopics.length ? (
+                <KnowledgePassport topics={profile.interestTopics} />
+              ) : null}
+              <Link to="/settings?bereich=Gameplay">
+                Themenreihenfolge bearbeiten
+              </Link>
+              <GuestKnowledgeImport />
+            </div>
+          )}
           <UniverseControls
             filters={filters}
             update={(value) =>

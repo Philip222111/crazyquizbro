@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import type { AuthSession } from "@mindclash/shared";
 import { useAuth } from "./AuthProvider";
 import { authApi } from "./auth-api";
+import { usePlayer } from "../profiles/PlayerProvider";
 import {
   checkPassword,
   expiredSession,
@@ -47,6 +48,7 @@ export function AccountPanel() {
 
 function AccountSecurity() {
   const { refresh, signedOut } = useAuth();
+  const { profile } = usePlayer();
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<AuthSession[]>();
   const [revision, setRevision] = useState(0);
@@ -80,6 +82,12 @@ function AccountSecurity() {
 
   return (
     <div className="auth-fields">
+      {profile && (
+        <p>
+          <strong>E-Mail-Adresse</strong> {profile.email} ·{" "}
+          {profile.emailVerified ? "Verifiziert" : "Bestätigung offen"}
+        </p>
+      )}
       <h3>Passwort ändern</h3>
       <form
         className="auth-fields"

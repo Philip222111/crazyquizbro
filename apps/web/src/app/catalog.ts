@@ -156,10 +156,10 @@ export const modes: readonly GameMode[] = [
 export const sections = [
   "Allgemein",
   "Sprache",
+  "Profil",
   "Darstellung",
   "Audio",
   "Gameplay",
-  "Benachrichtigungen",
   "Datenschutz",
   "Konto",
   "Barrierefreiheit",

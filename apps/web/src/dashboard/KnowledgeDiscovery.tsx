@@ -12,9 +12,11 @@ import { readFavoriteIds } from "../universe/preferences";
 export function KnowledgeDiscovery({
   offline,
   accountId,
+  favorites,
 }: {
   offline: boolean;
   accountId?: string;
+  favorites?: readonly string[];
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [request, setRequest] = useState(0);
@@ -29,7 +31,7 @@ export function KnowledgeDiscovery({
     setResult({ state: "loading" });
     void getFeaturedCategories(
       controller.signal,
-      readFavoriteIds(accountId),
+      accountId ? (favorites ?? []) : readFavoriteIds(),
     ).then(
       (data) => {
         if (!controller.signal.aborted) setResult({ state: "ready", ...data });
@@ -39,7 +41,7 @@ export function KnowledgeDiscovery({
       },
     );
     return () => controller.abort();
-  }, [offline, request, accountId]);
+  }, [offline, request, accountId, favorites]);
 
   return (
     <section
