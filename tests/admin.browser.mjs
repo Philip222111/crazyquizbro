@@ -47,10 +47,11 @@ test(
     t.after(() => vite.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const admin = await browser.newPage({
+    const administratorContext = await browser.newContext({
       viewport: { width: 1440, height: 980 },
       reducedMotion: "reduce",
     });
+    const admin = await administratorContext.newPage();
     const publicPage = await browser.newPage({
       viewport: { width: 390, height: 844 },
     });
