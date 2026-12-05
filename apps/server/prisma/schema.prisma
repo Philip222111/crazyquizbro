@@ -268,7 +268,7 @@ model Question {
 
   @@index([categoryId, language, status, difficulty])
   @@index([status, language, difficulty, type, id])
-  @@index([normalizedKey, language]) 
+  @@index([normalizedKey, language])
   @@index([publishedVersion])
   @@index([updatedAt,id])
 }

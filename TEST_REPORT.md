@@ -12,6 +12,8 @@ Die Ausgangs-PRs #5 und #6 waren offen. Ihre jeweils zwei Acceptance-Läufe best
 | Volltext-Labormessung | PASSED. 10’000 synthetische Entwürfe in einer gesonderten Datenbank, 50 Treffer, LIMIT 26, GIN-Index. Ein warmer EXPLAIN-ANALYZE-Lauf benötigte 0,827 ms im Executor für SQL, ohne HTTP und Browser. |
 | Produktionsbuild und Typen | PASSED. Die Redaktion wird verzögert geladen. Gemessen wurden rund 139 kB JavaScript beziehungsweise 41 kB gzip für den Fragen-Chunk. Der öffentliche Einstieg liegt bei rund 371 kB beziehungsweise 121 kB gzip. |
 | Erster CI-Vorlauf | FAILED. Typecheck bei isoliertem Schema-Zwischencommit, danach zwei unbenutzte Deklarationen im Backend. Die nachfolgenden Commits korrigieren die Deklarationen und ergänzen die Versionspersistenz. |
+| Folgeprüfungen der Redaktion | Die erste Änderung einer geprüften Frage wurde vom unveränderlichen Versionsschutz zurückgewiesen. Version und neuer Inhalt werden nun gemeinsam geschrieben. Die folgenden API-Prüfungen liefen erfolgreich. Ein Browserfehler bei leerer Quellen-URL liess sich mit einer sicheren URL-Prüfung beheben und ist durch einen Schema-Regressionstest abgedeckt. |
+| Cloud-Regression | PASSED. 23 Basistests, Fragetyp- und Austauschfälle sowie Design-, Navigations-, Redis- und Mehrinstanztests. |
 | Native Prisma-Laufzeit in Codex Cloud | BLOCKED im unveränderten Executor. SQL, schemaabgeleitete Typen, Frontend und unabhängige Tests sind dort verfügbar. Der GitHub-Workflow stellt den nativen Prüfstack bereit. |
 | Manuelle Geräte, Screenreader und Produktionsumgebung | NOT_RUN. |
 
