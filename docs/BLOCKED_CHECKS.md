@@ -1,5 +1,9 @@
 # Prüfblockaden
 
+## Task 13
+
+Der Cloud-Checkout nutzt vorhandene schemaabgeleitete Typen. Die native Prisma-Abnahme und Browserverifikation mit PostgreSQL werden im Acceptance-Workflow ausgeführt. [PR-Checks](https://github.com/Philip222111/crazyquizbro/pull/6/checks)
+
 ## Codex-Executor am 5. Dezember 2026
 
 Die an das Lockfile gebundene Prisma-Version 6.19.3 benötigt unter Linux das Ziel debian-openssl-3.0.x. Die Prüfsumme für schema-engine.gz auf binaries.prisma.sh lieferte HTTP 403. Die geprüften Caches enthielten keine passende native Engine. Reguläre Prisma-Generierung, Migration über Prisma und datenbankgestützte API-, Coverage-, Browser- und System-E2E-Läufe werden auf GitHub Actions ausgeführt. Die Cloud-Dienste selbst wurden erfolgreich gestartet. Der Playwright-Download für Firefox wurde vom Executor mit HTTP 403 abgewiesen; Firefox und WebKit werden in CI installiert.

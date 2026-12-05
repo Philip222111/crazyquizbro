@@ -1,5 +1,9 @@
 # Vorübergehende Entwicklung in Codex Cloud
 
+## Task 13
+
+Admin-E2E und Migration laufen mit dem isolierten Cloud- oder GitHub-Actions-Teststack. Screenshots verwenden nur Testdaten und werden als Runtime-Artefakt abgelegt.
+
 Seit der Wiederaufnahme von Task 12 gilt die Cloud-Entwicklung bis zur ausdrücklichen Rückkehr zum Haupt-PC. Für eine neue Sitzung zuerst den aktuellen GitHub-Branch mit dem gesicherten Commit vergleichen. Pakete gemäss Lockfile installieren. Im Cloud-Checkout erzeugt `pnpm env:init` die private Testkonfiguration; `pnpm infra:test:up` startet PostgreSQL, Redis und Mailpit. Die Konfiguration bleibt ausserhalb der Versionskontrolle. Die regulären Kommandos stehen in [Entwicklungsumgebung](LOCAL_DEVELOPMENT.md). Bei fehlenden nativen Engines den Acceptance-Workflow auf dem veröffentlichten Commit prüfen.
 
 

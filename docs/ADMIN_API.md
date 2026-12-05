@@ -1,0 +1,5 @@
+# Administrative REST-API
+
+Alle Verwaltungsrouten verwenden `/api/v1/admin` und die bestehende JSON-Hülle. `GET` auf `dashboard`, `users`, `roles`, `categories`, `questions`, `content-health`, `moderation/reports`, `security/events`, `audit-log`, `system`, `settings` und `announcements` liefert die jeweilige Sicht. UUID-Detailrouten gibt es für Benutzer, Kategorien und Meldungen. Schreibzugriffe erfolgen über `POST users/:id/actions`, `POST categories`, `PATCH categories/:id`, `POST categories/:id/archive`, `POST moderation/reports/:id`, `PATCH settings`, `POST announcements` und `PATCH announcements/:id`.
+
+Die meisten Listen geben bis zu 25 Einträge mit `page` und `hasNext` zurück. Die Kategoriehierarchie verwendet einen eigenen Antworttyp mit einer Grenze von 2’000 Knoten. Anfragen werden nach Session, Route und striktem DTO überprüft. Änderungen verwenden den vorhandenen Origin-Schutz und `X-Mindclash-Auth`. Der Webclient bindet Requests zusätzlich mit `X-Mindclash-Account` an das angezeigte Konto. Öffentliche Routen sind `GET /api/v1/platform` und die authentifizierte Meldung via `POST /api/v1/profiles/:id/reports`.

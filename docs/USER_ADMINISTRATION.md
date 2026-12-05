@@ -1,0 +1,5 @@
+# Benutzerverwaltung
+
+Die Übersicht filtert nach Benutzername, Anzeigename, Rolle, Status und E-Mail-Bestätigung. Sie zeigt eine minimierte Kontosicht. Die Detailansicht enthält administrative Historie sowie Sicherheitsereignisse für ADMIN. Vertrauliche Kontaktdaten, Authentifizierungsgeheimnisse und private Einstellungen bleiben ausserhalb der Projektion.
+
+Sperren, Rollenwechsel, Deaktivierung, Reaktivierung und Sitzungswiderruf verlangen eine Begründung und das Passwort des handelnden Kontos. Ablaufzeiten stammen vom Server. Beim nächsten gültigen Login eines abgelaufenen temporären Sperrkontos setzt eine Transaktion den Status auf ACTIVE. Alte Sitzungen bleiben widerrufen. Der authentifizierte Socket prüft die Sitzung mindestens alle fünf Sekunden. Notizen sind interne append-only Audit-Ereignisse. Sie sollen nur aufgabenbezogene Klartextangaben enthalten. Privilegierte Konten können keine Massnahmen an sich selbst ausführen. Die letzte aktive bestätigte Admin-Identität wird geschützt.
