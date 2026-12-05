@@ -1,5 +1,11 @@
 # Vollständige Abnahme
 
+## Task 14
+
+- [x] GitHub-Ausgangsstand und Checks von Task 12 und 13 verifizieren.
+- [x] Additive SQL-Migrationen und Erhalt der 120 Referenzentwürfe in isoliertem PostgreSQL prüfen.
+- [ ] Assistive Technologien und physische Geräte prüfen.
+
 ## Task 13
 
 - [x] Task-12-Ausgangscommit und dessen zwei CI-Checks prüfen.

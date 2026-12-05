@@ -1,5 +1,9 @@
 # Bekannte Probleme und Grenzen
 
+## Task 14
+
+Bild, Audio, Geografie und Hotspots sind als redaktionelle Datensätze vorbereitet. Veröffentlichung und autoritative Spielauswertung folgen mit der Medienintegration. Manuelle Geräte- und Screenreaderprüfungen bleiben offen.
+
 ## Task 13
 
 Für das Admin-Panel stehen manuelle Screenreader-Prüfung, physische Geräte, Speicherfristen, Pflicht-2FA und der Produktions-Bootstrap noch aus. [Prüfungen](docs/ADMIN_TESTING.md)

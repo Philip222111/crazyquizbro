@@ -1,5 +1,9 @@
 # Prüfblockaden
 
+## Task 14
+
+Der unveränderte Cloud-Executor verwendet schemaabgeleitete Prisma-Typen. Der native Migrations-, Datenbank- und Redaktionsbrowserlauf wird in GitHub Actions ausgeführt. [Prüfungen](https://github.com/Philip222111/crazyquizbro/pull/7/checks)
+
 ## Task 13
 
 Der Cloud-Checkout nutzt vorhandene schemaabgeleitete Typen. Die native Prisma-Abnahme und Browserverifikation mit PostgreSQL werden im Acceptance-Workflow ausgeführt. [PR-Checks](https://github.com/Philip222111/crazyquizbro/pull/6/checks)

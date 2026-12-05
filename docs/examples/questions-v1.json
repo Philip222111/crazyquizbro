@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "questions": [
+    {
+      "schemaVersion": 1,
+      "text": "Beispielinhalt: Welche Option markiert die Vorlage?",
+      "categoryId": "00000000-0000-4000-8000-000000000001",
+      "language": "de",
+      "difficulty": "EASY",
+      "explanation": "Die markierte Option wurde für die isolierte Prüfung definiert.",
+      "timeLimit": 25,
+      "hints": [],
+      "tags": [
+        "Test"
+      ],
+      "notes": "Testdaten",
+      "currency": null,
+      "translationOf": null,
+      "sources": [
+        {
+          "title": "Testreferenz",
+          "url": "https://example.org/reference",
+          "author": "Test",
+          "accessed": "2026-12-05",
+          "description": "Isolierter Testverweis",
+          "status": "TO_CHECK",
+          "note": ""
+        }
+      ],
+      "solution": {
+        "format": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "text": "Erste Option",
+            "correct": true
+          },
+          {
+            "text": "Zweite Option",
+            "correct": false
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "text": "Beispielinhalt: Welche zwei Optionen sind markiert?",
+      "categoryId": "00000000-0000-4000-8000-000000000001",
+      "language": "de",
+      "difficulty": "EASY",
+      "explanation": "Die markierte Option wurde für die isolierte Prüfung definiert.",
+      "timeLimit": 25,
+      "hints": [],
+      "tags": [
+        "Test"
+      ],
+      "notes": "Testdaten",
+      "currency": null,
+      "translationOf": null,
+      "sources": [
+        {
+          "title": "Testreferenz",
+          "url": "https://example.org/reference",
+          "author": "Test",
+          "accessed": "2026-12-05",
+          "description": "Isolierter Testverweis",
+          "status": "TO_CHECK",
+          "note": ""
+        }
+      ],
+      "solution": {
+        "format": "MULTIPLE_SELECT",
+        "options": [
+          {
+            "text": "A",
+            "correct": true
+          },
+          {
+            "text": "B",
+            "correct": true
+          },
+          {
+            "text": "C",
+            "correct": false
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "text": "Beispielaussage für den Datenvertrag",
+      "categoryId": "00000000-0000-4000-8000-000000000001",
+      "language": "de",
+      "difficulty": "EASY",
+      "explanation": "Die markierte Option wurde für die isolierte Prüfung definiert.",
+      "timeLimit": 25,
+      "hints": [],
+      "tags": [
+        "Test"
+      ],
+      "notes": "Testdaten",
+      "currency": null,
+      "translationOf": null,
+      "sources": [
+        {
+          "title": "Testreferenz",
+          "url": "https://example.org/reference",
+          "author": "Test",
+          "accessed": "2026-12-05",
+          "description": "Isolierter Testverweis",
+          "status": "TO_CHECK",
+          "note": ""
+        }
+      ],
+      "solution": {
+        "format": "TRUE_FALSE",
+        "answer": true
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "text": "Beispielinhalt: Welches Wort ist vorgesehen?",
+      "categoryId": "00000000-0000-4000-8000-000000000001",
+      "language": "de",
+      "difficulty": "EASY",
+      "explanation": "Die markierte Option wurde für die isolierte Prüfung definiert.",
+      "timeLimit": 25,
+      "hints": [],
+      "tags": [
+        "Test"
+      ],
+      "notes": "Testdaten",
+      "currency": null,
+      "translationOf": null,
+      "sources": [
+        {
+          "title": "Testreferenz",
+          "url": "https://example.org/reference",
+          "author": "Test",
+          "accessed": "2026-12-05",
+          "description": "Isolierter Testverweis",
+          "status": "TO_CHECK",
+          "note": ""
+        }
+      ],
+      "solution": {
+        "format": "FREE_TEXT",
+        "answers": [
+          "Beispiel"
+        ],
+        "caseSensitive": false,
+        "foldUmlauts": false,
+        "ignorePunctuation": false
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "text": "Beispielinhalt: Welcher Zahlenwert ist vorgesehen?",
+      "categoryId": "00000000-0000-4000-8000-000000000001",
+      "language": "de",
+      "difficulty": "EASY",
+      "explanation": "Die markierte Option wurde für die isolierte Prüfung definiert.",
+      "timeLimit": 25,
+      "hints": [],
+      "tags": [
+        "Test"
+      ],
+      "notes": "Testdaten",
+      "currency": null,
+      "translationOf": null,
+      "sources": [
+        {
+          "title": "Testreferenz",
+          "url": "https://example.org/reference",
+          "author": "Test",
+          "accessed": "2026-12-05",
+          "description": "Isolierter Testverweis",
+          "status": "TO_CHECK",
+          "note": ""
+        }
+      ],
+      "solution": {
+        "format": "NUMBER",
+        "value": 42,
+        "unit": "m",
+        "requireUnit": true,
+        "decimals": 0,
+        "absoluteTolerance": 0,
+        "relativeTolerance": 0
+      }
+    }
+  ]
+}

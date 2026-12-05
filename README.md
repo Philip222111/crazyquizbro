@@ -1,5 +1,9 @@
 # MINDCLASH
 
+## Fragenverwaltung
+
+Die Redaktion verwaltet Fragen unter `/admin/questions`. Hintergründe zu Quellen, Review, Versionen und Austauschformaten stehen im [Question Management Center](docs/QUESTION_MANAGEMENT.md).
+
 ## Administration
 
 Die geschützte Plattformverwaltung steht unter `/admin`. Rollen, Test-Bootstrap und vorhandene Konfigurationen sind in der [Administrationsdokumentation](docs/ADMIN_PANEL.md) beschrieben.

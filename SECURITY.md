@@ -1,5 +1,9 @@
 # Sicherheitskonzept
 
+## Redaktionelle Inhalte
+
+Redaktionsrouten trennen Spielerdaten von Lösungen und protokollieren Änderungen ohne Lösungspayload. [Sicherheitsregeln](docs/QUESTION_SECURITY.md)
+
 ## Administrative Aktionen
 
 Zugriff, Schreibvorgang und Audit folgen der serverseitigen [Admin-Berechtigungsmatrix](docs/ADMIN_PERMISSIONS.md). [Sicherheitsgrenzen](docs/ADMIN_SECURITY.md)

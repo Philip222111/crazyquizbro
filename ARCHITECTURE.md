@@ -1,5 +1,9 @@
 # Technische Architektur
 
+## Fragenredaktion
+
+Vorhandene Fragen, Optionen, Quellen, Reviews und unveränderliche Revisionen bleiben die Grundlage. Das versionierte Lösungsschema, die Veröffentlichungsreferenz und redaktionelle Zielmengen sind additive Erweiterungen. [Versionsmodell](docs/QUESTION_VERSIONING.md)
+
 ## Plattformverwaltung
 
 Ein separates Admin-Modul und ein verzögert geladener Layoutbereich nutzen die vorhandene Authentifizierung. Privilegierte Aktionen werden mit dem Audit in derselben Datenbanktransaktion gespeichert. [Admin-API](docs/ADMIN_API.md)

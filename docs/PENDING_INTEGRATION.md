@@ -1,5 +1,9 @@
 # Offene Integration
 
+## Task 14
+
+Die spätere Quiz-Engine konsumiert eine geeignete veröffentlichte Fassung und stellt die Auswertung bereit. Medien, KI-Erzeugung, manuelle Barrierefreiheit und Produktionsbetrieb stehen für die jeweiligen Arbeitspakete aus.
+
 ## Task 13
 
 Vor öffentlichem Betrieb sind 2FA für privilegierte Konten, Aufbewahrung und Löschung von Moderationsdaten, der autorisierte Erstzugang, manuelle Barrierefreiheit und Hosting zu prüfen. Die Fragenübersicht ist die Übergabe an Task 14.
