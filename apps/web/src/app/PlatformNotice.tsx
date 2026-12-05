@@ -7,7 +7,7 @@ interface Platform {
   until?: string;
   announcements: { id: string; title: string; message: string }[];
 }
-export function usePlatform(path: string) {
+export function usePlatform() {
   const [value, setValue] = useState<Platform>();
   useEffect(() => {
     const controller = new AbortController();
@@ -30,7 +30,7 @@ export function usePlatform(path: string) {
       controller.abort();
       clearInterval(timer);
     };
-  }, [path]);
+  }, []);
   return value;
 }
 export function PlatformNotice({ platform }: { platform: Platform }) {

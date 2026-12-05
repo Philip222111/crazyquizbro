@@ -167,7 +167,7 @@ function ApplicationShell() {
   const [more, setMore] = useState(false);
   const [toast, setToast] = useState<string>();
   const { pathname } = useLocation();
-  const platform = usePlatform(pathname);
+  const platform = usePlatform();
   const busy = useNavigation().state === "loading";
   const matches = useMatches();
   const title = String(matches.at(-1)?.handle || "Seite nicht gefunden");
