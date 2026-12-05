@@ -4,12 +4,25 @@
   "type": "module",
   "version": "0.1.0",
   "exports": {
-    "types": "./dist/index.d.ts",
-    "default": "./dist/index.js"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./questions": {
+      "types": "./dist/questions.d.ts",
+      "default": "./dist/questions.js"
+    },
+    "./question-exchange": {
+      "types": "./dist/question-exchange.d.ts",
+      "default": "./dist/question-exchange.js"
+    }
   },
   "scripts": {
     "build": "tsc",
     "check": "tsc --noEmit",
     "dev:watch": "tsc --watch --preserveWatchOutput"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

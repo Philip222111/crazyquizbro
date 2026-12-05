@@ -9,6 +9,10 @@ const content = [
   "categories.read",
   "categories.manage",
   "questions.read",
+  "questions.create",
+  "questions.editOwn",
+  "questions.submit",
+  "questions.import",
 ] as const;
 export const adminRights = {
   PLAYER: [],
@@ -18,6 +22,11 @@ export const adminRights = {
     "admin.dashboard.read",
     ...moderation,
     ...content,
+    "questions.editAny",
+    "questions.review",
+    "questions.publish",
+    "questions.archive",
+    "questions.export",
     "roles.manage",
     "security.read",
     "audit.read",
