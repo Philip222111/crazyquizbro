@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Dialog } from "../components/ui";
 
@@ -129,11 +129,17 @@ export function Text({
   type?: string;
   required?: boolean;
 }) {
+  const id = useId();
   return (
-    <label>
-      {label}
+    <div className="admin-field">
+      <label htmlFor={id}>{label}</label>
       {options ? (
-        <select name={name} defaultValue={initial ?? ""} required={required}>
+        <select
+          id={id}
+          name={name}
+          defaultValue={initial ?? ""}
+          required={required}
+        >
           {!required && <option value="">Alle</option>}
           {options.map((v) => (
             <option key={v} value={v}>
@@ -143,13 +149,14 @@ export function Text({
         </select>
       ) : (
         <input
+          id={id}
           name={name}
           type={type}
           defaultValue={initial}
           required={required}
         />
       )}
-    </label>
+    </div>
   );
 }
 export function Fields({ data, keys }: { data: Row; keys: string[] }) {
