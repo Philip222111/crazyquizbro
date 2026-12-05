@@ -1,5 +1,21 @@
 # Prüfberichte
 
+## Task 12.1 · Codex Cloud, 5. Dezember 2026
+
+Der geprüfte GitHub-Branch war `feat/mindclash-player-profiles`. Der wiederhergestellte Commit `5bceeccc23964dba59f5ffc0b3d8d41512f91d9a` enthält den vorhandenen Profilstack. Der zugehörige Acceptance-Lauf bestand einschliesslich Migration, Coverage, Authentifizierung, Profilintegration, Chromium und System-E2E. Die Browserergebnisse vom 4. Dezember unten stammen vom damaligen Rechner. [Ausgangslauf](https://github.com/Philip222111/crazyquizbro/actions/runs/47371035883)
+
+| In Codex Cloud ausgeführt | Ergebnis |
+| --- | --- |
+| Installation anhand des Lockfiles und Aufbau des Teststacks | pnpm 10.28.2 mit Node 24; PostgreSQL, Redis und Mailpit im Healthcheck bereit. Eine SMTP-Testnachricht war über die Mailpit-API abrufbar. |
+| Datenbankschema | Alle fünf unveränderten SQL-Migrationen mit psql und Fehlerabbruch in separater leerer PostgreSQL-Datenbank angewendet. 19 öffentliche Tabellen. Der Prisma-Upgrade-Test mit bestehenden Konten läuft in CI. |
+| Regulärer Build-Vorlauf | Prisma 6.19.3 erhielt HTTP 403 für die native Linux-Engine. Der erste separate Backend-Typlauf fand die temporär erzeugten Typen am falschen Ausgabeort. Nach Zuordnung zum installierten Client bestanden die Paketprüfungen. |
+| Paketbuilds, strikter Typecheck, ESLint, Audit | Shared, Server und Produktionsfrontend erfolgreich gebaut; Typprüfung aller drei Pakete und ESLint erfolgreich. Audit ohne gemeldeten Befund. Die Backend-Kompilierung verwendete schemaabgeleitete Typen ohne native Laufzeit. |
+| Unabhängige Tests | 10 Unit-/API-Fälle, 11 Design-, Navigations-, Redis- und Echtzeitfälle sowie 3 Dashboard-/Bewegungs-/Audiofälle bestanden (24 gesamt). Chromium, echte Serverprozesse und Redis kamen zum Einsatz. |
+| Browserinstallation | Chromium verfügbar. Der zusätzliche Playwright-Download stoppte bei Firefox mit HTTP 403; für Firefox und WebKit verwendet das Projekt GitHub Actions. |
+| Produktions- und Geräteabnahme | Physische Smartphones, Screenreader, echtes Safari, Feld-INP, mobiles Dashboard-LCP, HTTPS, externer SMTP-Dienst, Datenschutzrecht und Backup-Aufbewahrung bleiben offen. |
+
+Die ersten Folgeprüfungen erreichten Build, Typecheck, Lint und Audit. Der Coverage-Schritt scheiterte. Der Workflow meldet Testfehler jetzt zusätzlich als Check-Annotationen. Die integrierte Prüfumgebung verwendet den nativen Prisma-Client; die Cloud-Prüfungen ohne Engine bewerten keine Datenbankzugriffe. [PR mit aktuellen Checks](https://github.com/Philip222111/crazyquizbro/pull/5)
+
 ## Task 12/60 · 4. Dezember 2026
 
 Ausgangspunkt war der saubere und getestete `main`-Commit `be3608d`. PR #4 war zusammengeführt, der GitHub-Lauf auf dem Merge-Commit erfolgreich. Der tatsächliche Diff von Task 11 umfasst 70 Dateien. Vor Task 12 bestanden 10 Basistests und der Authentifizierungsablauf. Ein Windows-Dateisperrenfehler im Backend-Vorlauf verschwand bei der Wiederholung. Die Testgruppen decken teilweise dieselben Fälle ab. [GitHub-Abnahme Task 11](https://github.com/Philip222111/crazyquizbro/actions/runs/47360883436)

@@ -1,5 +1,9 @@
 # Sicherheitskonzept
 
+## Kontowechsel bei offenen Profilseiten
+
+Cookies gelten für mehrere Tabs derselben Website. Zwei Konten können dieselbe Profilrevision haben. Die Profil-UI übermittelt deshalb bei jeder eigenen Operation die erwartete Konto-ID. Der AuthGuard vergleicht sie nach der Sitzungsprüfung mit dem ermittelten Konto und weist eine Abweichung vor dem Handler mit HTTP 409 zurück. Besitz, Rolle und Auswahl des Datensatzes stammen weiterhin aus der serverseitigen Sitzung. Die Integration prüft Lesen, Vorschau, Schreiben, Export und Anonymisierung nach Austausch des Cookies.
+
 ## Task 12
 
 Die Profil-API bindet jede private Operation an die serverseitig aufgelöste Sitzung. Öffentliche Projektionen verwenden die gespeicherten Sichtbarkeitsschalter. Die Kontolöschung erfordert das aktuelle Passwort und eine ausdrückliche Bestätigung, anonymisiert in einer Transaktion und widerruft alle Sitzungen. [Privatsphäre](docs/PRIVACY_SETTINGS.md) · [Kontolöschung](docs/ACCOUNT_DELETION.md)

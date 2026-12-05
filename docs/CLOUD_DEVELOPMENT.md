@@ -1,9 +1,9 @@
 # Vorübergehende Entwicklung in Codex Cloud
 
-Die frühere Cloud-Beschränkung ist seit Task 07.1 aufgehoben. Diese Hinweise beschreiben die damalige eingeschränkte Umgebung. Für den vollständigen Stack gilt [Lokale Entwicklung](LOCAL_DEVELOPMENT.md).
+Seit der Wiederaufnahme von Task 12 gilt die Cloud-Entwicklung bis zur ausdrücklichen Rückkehr zum Haupt-PC. Für eine neue Sitzung zuerst den aktuellen GitHub-Branch mit dem gesicherten Commit vergleichen. Pakete gemäss Lockfile installieren. Im Cloud-Checkout erzeugt `pnpm env:init` die private Testkonfiguration; `pnpm infra:test:up` startet PostgreSQL, Redis und Mailpit. Die Konfiguration bleibt ausserhalb der Versionskontrolle. Die regulären Kommandos stehen in [Entwicklungsumgebung](LOCAL_DEVELOPMENT.md). Bei fehlenden nativen Engines den Acceptance-Workflow auf dem veröffentlichten Commit prüfen.
 
 
-Die Arbeitsstrategie steht verbindlich in [AGENTS.md](../AGENTS.md#mindclash--vorübergehende-cloud-entwicklungsstrategie). Quellcode, Tests und Anleitungen liegen im Repository. Git-Änderungen anhand ihres Arbeitspakets prüfen und über den Projektworkflow übernehmen.
+Die Arbeitsstrategie steht verbindlich in [AGENTS.md](../AGENTS.md#vorübergehende-cloud-entwicklungsstrategie). Quellcode, Tests und Anleitungen liegen im Repository. Git-Änderungen anhand ihres Arbeitspakets prüfen und über den Projektworkflow übernehmen.
 
 ## Frontend ohne Backend
 

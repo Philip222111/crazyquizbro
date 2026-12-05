@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## Wiederaufnahme von Task 12 · 5. Dezember 2026
+
+Der Branch `feat/mindclash-player-profiles` wurde in Codex Cloud bei `5bceeccc23964dba59f5ffc0b3d8d41512f91d9a` übernommen. Er enthielt bereits 60 geänderte Dateien mit 3’705 hinzugefügten und 36 entfernten Zeilen. Der Acceptance-Lauf dieses Commits war erfolgreich. Die Fortsetzung sichert eigene Profilaktionen gegen einen Sitzungswechsel zwischen Tabs und erweitert die laufende Browserabnahme. Die Migration und die vorhandene Task-11-Authentifizierung wurden beibehalten. [Anforderungsstand](docs/PLAYER_PROFILES.md) · [Prüfbericht](TEST_REPORT.md) · [PR 5](https://github.com/Philip222111/crazyquizbro/pull/5)
+
 ## Task 12/60 · Spielerprofile, Individualisierung und persönliche Einstellungen
 
 Eigene und öffentliche Profile, 24 Avatare, 24 Banner, Akzentfarben und der Wissenspass verwenden echte Profilinformationen. Datenschutz, Einstellungen und Wissensauswahlen werden serverseitig gespeichert. Der Entwicklungsstand basiert auf `be3608d`. [Profil](docs/PLAYER_PROFILES.md) · [Prüfbericht](TEST_REPORT.md)

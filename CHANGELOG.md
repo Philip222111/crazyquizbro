@@ -1,5 +1,9 @@
 # Änderungen
 
+## 5. Dezember 2026 · Task 12.1
+
+Private Profilaufrufe übermitteln das beim Öffnen angezeigte Konto. Der Server weist eine abweichende Sitzung vor dem Lesen, Exportieren, Ändern oder Anonymisieren zurück. Der Profil-Editor und die Vorschau werden beim Kontowechsel neu initialisiert. Die CI wiederholt den Profilablauf mit Firefox und WebKit. Die vorübergehende Cloud-Strategie steht in AGENTS.md.
+
 ## Task 12 · 2026-12-04
 
 - Eigenes und öffentliches Profil, Profilbearbeitung, 24 Standardavatare, 24 Banner und neun Profilakzente.

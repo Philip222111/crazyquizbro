@@ -1,5 +1,9 @@
 # Profil-API
 
+## Kontobindung bei offenen Tabs
+
+Der Webclient sendet bei allen eigenen Profilrouten `X-Mindclash-Account` mit der ID aus dem aktuellen Anwendungszustand. Bei Abweichung von der authentifizierten Sitzung folgt HTTP 409 mit `PROFILE_CHANGED`. Der Header ist eine Vorbedingung; er gewährt keinen Zugriff und wählt kein Zielkonto aus. Bestehende API-Clients ohne Header arbeiten wie bisher auf der authentifizierten Sitzung.
+
 Alle Routen liegen unter `/api/v1/profiles` und verwenden die bestehende JSON-Hülle. Eigene Endpunkte benötigen eine gültige Sitzung. Für Änderungen sind zusätzlich die exakte Web-Origin und `X-Mindclash-Auth: 1` erforderlich. Antworten werden mit `Cache-Control: no-store` ausgeliefert.
 
 | Methode und Route       | Zweck                                                                                                                                                                                            |
