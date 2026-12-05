@@ -6,7 +6,7 @@ import type { RuntimeConfig } from "../config/runtime-config.js";
 import type { JsonLogger } from "./logger.js";
 import { trackRequests } from "./http-context.js";
 import { writeError } from "./errors.js";
-import { AUTH_PATH, PROFILE_PATH } from "@mindclash/shared";
+import { API, AUTH_PATH, PROFILE_PATH } from "@mindclash/shared";
 
 function parseJson(config: RuntimeConfig): RequestHandler {
   const parse = express.json({
@@ -85,17 +85,39 @@ export function setupHttp(
       exposedHeaders: ["X-Request-Id", "Retry-After"],
     });
   });
-  const store = new MemoryStore();
-  const limiter = rateLimit({
-    store,
+  const publicStatus = new Set<string>([
+    API.health,
+    API.live,
+    API.ready,
+    "/api/v1/platform",
+  ]);
+  const isPublicStatus = (request: express.Request) =>
+    ["GET", "HEAD"].includes(request.method) &&
+    publicStatus.has(request.path.toLowerCase().replace(/\/+$/, ""));
+  const statusStore = new MemoryStore();
+  const applicationStore = new MemoryStore();
+  const window = {
     windowMs: config.rateWindowMs,
     limit: config.rateMax,
-    standardHeaders: "draft-8",
+    standardHeaders: "draft-8" as const,
     legacyHeaders: false,
     validate: { xForwardedForHeader: false, forwardedHeader: false },
-    handler: (_request, response) => writeError(response, 429, "RATE_LIMITED"),
-  });
-  app.use(limiter);
+    handler: (_request: express.Request, response: express.Response) =>
+      writeError(response, 429, "RATE_LIMITED"),
+  };
+  app.use(
+    rateLimit({
+      ...window,
+      store: statusStore,
+      skip: (request) => !isPublicStatus(request),
+    }),
+  );
+  app.use(
+    rateLimit({ ...window, store: applicationStore, skip: isPublicStatus }),
+  );
   app.use(parseJson(config));
-  return () => store.shutdown();
+  return () => {
+    statusStore.shutdown();
+    applicationStore.shutdown();
+  };
 }
