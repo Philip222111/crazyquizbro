@@ -14,6 +14,7 @@ Die Ausgangs-PRs #5 und #6 waren offen. Ihre jeweils zwei Acceptance-Läufe best
 | Erster CI-Vorlauf | FAILED. Typecheck bei isoliertem Schema-Zwischencommit, danach zwei unbenutzte Deklarationen im Backend. Die nachfolgenden Commits korrigieren die Deklarationen und ergänzen die Versionspersistenz. |
 | Folgeprüfungen der Redaktion | Die erste Änderung einer geprüften Frage wurde vom unveränderlichen Versionsschutz zurückgewiesen. Version und neuer Inhalt werden nun gemeinsam geschrieben. Die folgenden API-Prüfungen liefen erfolgreich. Ein Browserfehler bei leerer Quellen-URL liess sich mit einer sicheren URL-Prüfung beheben und ist durch einen Schema-Regressionstest abgedeckt. |
 | Cloud-Regression | PASSED. 23 Basistests, Fragetyp- und Austauschfälle sowie Design-, Navigations-, Redis- und Mehrinstanztests. |
+| Vorausgefüllte Editorfelder | PASSED in isoliertem Cloud-Chromium mit einer Test-API und auf 1’440 sowie 390 px visuell geprüft. Ein vorausgefülltes Feld behält den zugänglichen Namen „Fragetext“. Die native E2E-Wiederholung ist in PR #7 erfasst. |
 | Native Prisma-Laufzeit in Codex Cloud | BLOCKED im unveränderten Executor. SQL, schemaabgeleitete Typen, Frontend und unabhängige Tests sind dort verfügbar. Der GitHub-Workflow stellt den nativen Prüfstack bereit. |
 | Manuelle Geräte, Screenreader und Produktionsumgebung | NOT_RUN. |
 

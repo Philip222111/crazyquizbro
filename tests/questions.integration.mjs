@@ -152,6 +152,14 @@ test(
       JSON.stringify(released.data),
       /isCorrect|Erste Option|editorial/,
     );
+    const releaseFile = await request(admin, "export", {
+      ids: [id],
+      status: "PUBLISHED",
+      reason,
+    });
+    assert.equal(releaseFile.status, 201);
+    assert.equal(releaseFile.data.versions[0].version, 2);
+    assert.equal(releaseFile.data.questions[0].text, historic.data.text);
     await Public(server, category.id);
     assert.equal((await decision(admin, "archive", 3)).data.status, "ARCHIVED");
     assert.deepEqual(
