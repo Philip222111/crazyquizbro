@@ -161,9 +161,17 @@ export class QuestionsAdmin {
     >`WITH RECURSIVE topics AS (
    SELECT id,id AS root FROM "Category" WHERE "parentId" IS NULL
    UNION ALL SELECT c.id,t.root FROM "Category" c JOIN topics t ON c."parentId"=t.id
+  ), entries AS (
+    SELECT q."categoryId",q.difficulty,q.status,q.type,q.language FROM "Question" q WHERE q.status <> 'PUBLISHED'
+    UNION ALL
+    SELECT (s.content->>'categoryId')::uuid,(s.content->>'difficulty')::"Difficulty",'PUBLISHED'::"QuestionStatus",
+           (s.content->>'type')::"QuestionType",s.content->>'language'
+    FROM "Question" q LEFT JOIN "QuestionRevision" r ON r."questionId"=q.id AND r.version=q."publishedVersion"
+    CROSS JOIN LATERAL (SELECT coalesce(r.snapshot,to_jsonb(q)) AS content) s
+    WHERE q."publishedVersion" IS NOT NULL
   ), totals AS (
    SELECT t.root,q.difficulty,q.status,count(*)::integer AS count
-   FROM "Question" q JOIN topics t ON t.id=q."categoryId"
+   FROM entries q JOIN topics t ON t.id=q."categoryId"
    WHERE (${q.categoryId ?? null}::uuid IS NULL OR q."categoryId"=${q.categoryId ?? null}::uuid)
      AND (${q.type ?? null}::"QuestionType" IS NULL OR q.type=${q.type ?? null}::"QuestionType")
      AND (${q.language ?? null}::text IS NULL OR lower(q.language)=${q.language ?? null})
@@ -399,22 +407,76 @@ export class QuestionsAdmin {
           "Kategorie fehlt, ist inaktiv oder der Übersetzungsbezug ist ungültig.",
       });
     }
-    const key = hash(normalized(draft.text));
-    const candidates = await tx.$queryRaw<
+    return { quality, candidates: await this.duplicates(tx, draft) };
+  }
+
+  private async duplicates(tx: Prisma.TransactionClient, draft: QuestionDraft) {
+    const text = normalized(draft.text);
+    const key = hash(text);
+    const target =
+      draft.solution.format === "MULTIPLE_CHOICE" ||
+      draft.solution.format === "MULTIPLE_SELECT"
+        ? draft.solution.options
+        : [];
+    const canonical = (items: { text: string; correct: boolean }[]) =>
+      items
+        .map((item) => [normalized(item.text), item.correct].join(":"))
+        .sort()
+        .join("|");
+    const optionKey = target.length ? canonical(target) : "";
+    const tokens = [
+      ...new Set(text.split(" ").filter((word) => word.length >= 3)),
+    ].slice(0, 12);
+    const candidateTerms = tokens.map(
+      (term) =>
+        Prisma.sql`to_tsvector('simple',q.text) @@ plainto_tsquery('simple',${term})`,
+    );
+    const rows = await tx.$queryRaw<
       {
         id: string;
         text: string;
         status: string;
-        exact: boolean;
-        normalizedKey: string | null;
+        options: { text: string; correct: boolean }[];
       }[]
-    >`SELECT id,text,status,
-    coalesce("normalizedKey"=${key},false) AS exact,"normalizedKey"
-    FROM "Question"
-    WHERE lower(language)=${draft.language.toLowerCase()} AND (
-      "normalizedKey"=${key} OR to_tsvector('simple',text) @@ plainto_tsquery('simple',${draft.text})
-    ) ORDER BY exact DESC,id LIMIT 8`;
-    return { quality, candidates };
+    >`
+      SELECT q.id,q.text,q.status,coalesce((SELECT jsonb_agg(jsonb_build_object('text',o.text,'correct',o."isCorrect"))
+        FROM "QuestionOption" o WHERE o."questionId"=q.id),'[]'::jsonb) AS options
+      FROM "Question" q WHERE lower(q.language)=${draft.language.toLowerCase()} AND (
+        q."normalizedKey"=${key}
+        OR to_tsvector('simple',q.text) @@ plainto_tsquery('simple',${draft.text})
+        ${candidateTerms.length ? Prisma.sql`OR (${Prisma.join(candidateTerms, " OR ")})` : Prisma.empty}
+        ${target.length ? Prisma.sql`OR EXISTS(SELECT 1 FROM "QuestionOption" o WHERE o."questionId"=q.id AND o."isCorrect" AND lower(o.text) IN (${Prisma.join(target.filter((option) => option.correct).map((option) => option.text.toLowerCase()))}))` : Prisma.empty}
+      ) ORDER BY (q."normalizedKey" IS NOT DISTINCT FROM ${key}) DESC,
+        ts_rank(to_tsvector('simple',q.text),plainto_tsquery('simple',${draft.text})) DESC,q.id LIMIT 64`;
+    const matches = rows.flatMap((row) => {
+      const candidate = normalized(row.text);
+      const exact = candidate === text;
+      const sameAnswers =
+        Boolean(optionKey) && canonical(row.options) === optionKey;
+      const words = new Set(candidate.split(" "));
+      const overlap = tokens.filter((word) => words.has(word)).length;
+      const similarity = overlap / Math.max(tokens.length, words.size, 1);
+      return exact || sameAnswers || similarity >= 0.5
+        ? [
+            {
+              id: row.id,
+              text: row.text,
+              status: row.status,
+              exact,
+              sameAnswers,
+              similarity,
+            },
+          ]
+        : [];
+    });
+    return matches
+      .sort(
+        (left, right) =>
+          Number(right.exact) - Number(left.exact) ||
+          Number(right.sameAnswers) - Number(left.sameAnswers) ||
+          right.similarity - left.similarity,
+      )
+      .slice(0, 8);
   }
 
   @Post("import/preview")
@@ -468,14 +530,7 @@ export class QuestionsAdmin {
         }
         const items = [];
         for (const draft of input.questions) {
-          if (
-            await tx.question.count({
-              where: {
-                normalizedKey: hash(normalized(draft.text)),
-                language: draft.language,
-              },
-            })
-          )
+          if ((await this.duplicates(tx, draft)).some((row) => row.exact))
             throw new ApiException("CONFLICT", 409);
           items.push(await create(tx, draft, actor.user.id, "IMPORTED"));
         }
