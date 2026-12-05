@@ -289,3 +289,81 @@ test(
     assert.equal((await adminRequest(other, "/api/v1/categories")).status, 200);
   },
 );
+
+test(
+  "concurrent role changes preserve an active administrator and audit failures roll back account changes",
+  { timeout: 80000 },
+  async (t) => {
+    const env = await authEnvironment(t);
+    const server = env.server;
+    const other = await env.node();
+    const { ADMIN, PLAYER } = await adminIdentities(env);
+    const second = credentials();
+    await registerVerified(server, second);
+    const secondId = (
+      await env.database.db.user.update({
+        where: { username: second.username },
+        data: { role: "ADMIN" },
+        select: { id: true },
+      })
+    ).id;
+    const secondCookie = await loginCookie(other, second);
+    await env.database.db
+      .$executeRaw`ALTER TABLE "AdminAuditEvent" ADD CONSTRAINT isolated_audit_failure CHECK(reason <> 'Abbruchtest')`;
+    const invalid = await adminRequest(
+      server,
+      "users/" + PLAYER.id + "/actions",
+      {
+        cookie: ADMIN.cookie,
+        body: {
+          action: "suspend",
+          reason: "Abbruchtest",
+          password: ADMIN.password,
+        },
+      },
+    );
+    assert.ok(invalid.status >= 400, "audit write must fail");
+    const active = await env.database.db.user.findUnique({
+      where: { id: PLAYER.id },
+      select: { status: true },
+    });
+    assert.equal(active.status, "ACTIVE");
+    assert.equal(
+      (await authRequest(other, "me", { cookie: PLAYER.cookie })).status,
+      200,
+    );
+    const results = await Promise.all([
+      adminRequest(server, "users/" + secondId + "/actions", {
+        cookie: ADMIN.cookie,
+        body: {
+          action: "role",
+          role: "PLAYER",
+          password: ADMIN.password,
+          reason,
+        },
+      }),
+      adminRequest(other, "users/" + ADMIN.id + "/actions", {
+        cookie: secondCookie,
+        body: {
+          action: "role",
+          role: "PLAYER",
+          password: second.password,
+          reason,
+        },
+      }),
+    ]);
+    assert.equal(results.filter((result) => result.status === 201).length, 1);
+    assert.equal(
+      await env.database.db.user.count({
+        where: { role: "ADMIN", status: "ACTIVE" },
+      }),
+      1,
+    );
+    assert.equal(
+      await env.database.db.adminAuditEvent.count({
+        where: { action: "role" },
+      }),
+      1,
+    );
+  },
+);

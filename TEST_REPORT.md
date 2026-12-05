@@ -13,7 +13,7 @@
 | Natives Prisma und Admin-Browserprüfung im Cloud-Executor | BLOCKED. Der unveränderte Executor verfügt über schemaabgeleitete Typen; native Laufzeit und Screenshots mit Testidentitäten werden in der GitHub-Pipeline geprüft. |
 | Manuelle Screenreader, reale Geräte, Produktionshosting | NOT_RUN. Diese Abnahmen sind offen. |
 
-Der Webbuild lädt die Admin-Anwendung getrennt. Der erste vollständige Admin-Chunk umfasst 23,35 kB oder 7,58 kB gzip. Die Verwaltungslisten begrenzen SQL- und Antwortumfang auf 25 Datensätze plus Folgeseitenindikator. Profilmeldungen, bestehende Sprachdaten und Administrationsdaten teilen die vorhandene PostgreSQL-Instanz. [PR und Prüfprotokolle](https://github.com/Philip222111/crazyquizbro/pull/6/checks)
+Der Webbuild lädt die Admin-Anwendung getrennt. Der Admin-Chunk des Abschlussbuilds umfasst rund 24,4 kB oder 7,9 kB gzip. Die Verwaltungslisten begrenzen SQL- und Antwortumfang auf 25 Datensätze plus Folgeseitenindikator. Profilmeldungen, bestehende Sprachdaten und Administrationsdaten teilen die vorhandene PostgreSQL-Instanz. [PR und Prüfprotokolle](https://github.com/Philip222111/crazyquizbro/pull/6/checks)
 
 ## Task 12.1 · Codex Cloud, 5. Dezember 2026
 
