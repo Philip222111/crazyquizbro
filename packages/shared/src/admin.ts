@@ -25,6 +25,7 @@ export const adminRights = {
     "questions.editAny",
     "questions.review",
     "questions.publish",
+    "questions.plan",
     "questions.archive",
     "questions.export",
     "roles.manage",
