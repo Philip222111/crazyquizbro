@@ -211,6 +211,7 @@ model PlayerCategoryPreference {
 }
 
 model Category {
+  questionTargets QuestionCoverageTarget[]
   archivedAt DateTime? @db.Timestamptz(3)
   playerPreferences PlayerCategoryPreference[]
   id          String      @id @default(uuid()) @db.Uuid
@@ -484,4 +485,13 @@ model QuestionImportBatch {
   digest String @db.Char(64)
   result Json
   createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model QuestionCoverageTarget {
+  categoryId String @db.Uuid
+  category Category @relation(fields:[categoryId],references:[id],onDelete:Restrict)
+  difficulty Difficulty
+  target Int
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@id([categoryId,difficulty])
 }

@@ -27,6 +27,7 @@ import { found, pageResult, windowFor } from "../admin-data.js";
 import { Id } from "../admin.dto.js";
 import {
   BulkSubmit,
+  CoverageTarget,
   Decision,
   EditQuestion,
   ImportConfirm,
@@ -98,6 +99,10 @@ export class QuestionsAdmin {
     if (q.q)
       filters.push(
         Prisma.sql`to_tsvector('simple',q.text) @@ plainto_tsquery('simple',${q.q})`,
+      );
+    if (q.tag)
+      filters.push(
+        Prisma.sql`q.editorial->'tags' ? ${q.tag.normalize("NFKC").toLowerCase()}`,
       );
     if (q.categoryId)
       filters.push(Prisma.sql`q."categoryId"=${q.categoryId}::uuid`);
@@ -181,6 +186,64 @@ export class QuestionsAdmin {
     FROM "Category" c LEFT JOIN totals ON totals.root=c.id WHERE c."parentId" IS NULL
     ORDER BY c."sortOrder",c.name,c.id LIMIT 20000`;
   }
+  @Get("targets")
+  @Requires("questions.read")
+  targets(@Query() query: QuestionList) {
+    return this.prisma.db.questionCoverageTarget.findMany({
+      where: query.categoryId
+        ? { categoryId: query.categoryId }
+        : { category: { parentId: null } },
+      orderBy: [{ categoryId: "asc" }, { difficulty: "asc" }],
+      take: 2000,
+      select: {
+        categoryId: true,
+        difficulty: true,
+        target: true,
+        category: { select: { name: true, parentId: true } },
+      },
+    });
+  }
+
+  @Patch("targets")
+  @Requires("questions.plan")
+  updateTarget(@Req() request: Request, @Body() input: CoverageTarget) {
+    return this.changes.run(
+      request,
+      "questions.plan",
+      async (tx, _actor, audit) => {
+        const category = found(
+          await tx.category.findUnique({
+            where: { id: input.categoryId },
+            select: { id: true, archivedAt: true },
+          }),
+        );
+        if (category.archivedAt) throw new ApiException("CONFLICT", 409);
+        const result = await tx.questionCoverageTarget.upsert({
+          where: {
+            categoryId_difficulty: {
+              categoryId: input.categoryId,
+              difficulty: input.difficulty,
+            },
+          },
+          create: {
+            categoryId: input.categoryId,
+            difficulty: input.difficulty,
+            target: input.target,
+          },
+          update: { target: input.target },
+        });
+        await audit(
+          "question-target",
+          "category",
+          input.categoryId,
+          input.reason,
+          { difficulty: input.difficulty, target: input.target },
+        );
+        return result;
+      },
+    );
+  }
+
   @Get("statistics")
   @Requires("questions.read")
   async statistics() {

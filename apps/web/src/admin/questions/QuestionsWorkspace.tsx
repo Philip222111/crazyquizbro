@@ -702,6 +702,14 @@ function Coverage({ admin }: { admin: AuthUser }) {
       count: number;
     }[]
   >("questions/coverage?" + query, admin.id);
+  const targets = useAdminQuery<
+    {
+      categoryId: string;
+      difficulty: string;
+      target: number;
+      category: { name: string; parentId: string | null };
+    }[]
+  >("questions/targets?" + query, admin.id);
   const groups = new Map<
     string,
     { name: string; count: Record<string, number> }
@@ -716,6 +724,41 @@ function Coverage({ admin }: { admin: AuthUser }) {
   return (
     <>
       <Heading title="Content Coverage Matrix" />
+      {allowed(admin.role, "questions.plan") && (
+        <Action
+          title="Redaktionelle Zielmenge festlegen"
+          submit={async (data) => {
+            await changeAdmin(
+              "questions/targets",
+              admin.id,
+              {
+                categoryId: data.get("categoryId"),
+                difficulty: data.get("difficulty"),
+                target: Number(data.get("target")),
+                reason: data.get("reason"),
+              },
+              "patch",
+            );
+            targets.reload();
+          }}
+        >
+          <Categories owner={admin.id} />
+          <Text
+            name="difficulty"
+            label="Schwierigkeit"
+            options={questionDifficulties}
+            initial="EASY"
+            required
+          />
+          <Text
+            name="target"
+            label="Zielanzahl (0 entfernt die Vorgabe)"
+            type="number"
+            required
+          />
+          <Text name="reason" label="Begründung" required />
+        </Action>
+      )}
       <form
         className="admin-filters"
         onSubmit={(event) => filtersForm(event, set)}
@@ -794,6 +837,23 @@ function Coverage({ admin }: { admin: AuthUser }) {
       ) : (
         <Feedback error={result.error} />
       )}
+      <section>
+        <h2>Redaktionelle Zielmengen</h2>
+        {targets.data ? (
+          <Table
+            rows={targets.data
+              .filter((item) => item.target > 0)
+              .map((item) => ({
+                name: item.category.name,
+                difficulty: item.difficulty,
+                Ziel: item.target,
+              }))}
+            columns={["name", "difficulty", "Ziel"]}
+          />
+        ) : (
+          <Feedback error={targets.error} />
+        )}
+      </section>
     </>
   );
 }

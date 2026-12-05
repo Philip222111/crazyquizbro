@@ -26,6 +26,7 @@ const actions = z.enum([
 ]);
 const search = {
   q: z.string().trim().min(1).max(160).optional(),
+  tag: z.string().trim().min(1).max(40).optional(),
   page: queryInteger(1000).optional().default(1),
   categoryId: uuid.optional(),
   rootId: uuid.optional(),
@@ -43,6 +44,7 @@ const search = {
 export class QuestionList {
   static schema = z.strictObject(search);
   declare q?: string;
+  declare tag?: string;
   declare page: number;
   declare categoryId?: string;
   declare rootId?: string;
@@ -128,5 +130,18 @@ export class BulkSubmit {
     reason,
   });
   declare entries: { id: string; version: number }[];
+  declare reason: string;
+}
+
+export class CoverageTarget {
+  static schema = z.strictObject({
+    categoryId: uuid,
+    difficulty: z.enum(questionDifficulties),
+    target: z.number().int().min(0).max(10000),
+    reason,
+  });
+  declare categoryId: string;
+  declare difficulty: (typeof questionDifficulties)[number];
+  declare target: number;
   declare reason: string;
 }
