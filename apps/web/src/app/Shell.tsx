@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import { Drawer, Toast } from "../components/ui";
 import { getHealth } from "../system-data";
+import { allowed } from "@mindclash/shared";
+import { PlatformNotice, usePlatform } from "./PlatformNotice";
 import { groups } from "./catalog";
 import { audio } from "../audio/AudioService";
 import { AuthProvider, useAuth } from "../auth/AuthProvider";
@@ -165,6 +167,7 @@ function ApplicationShell() {
   const [more, setMore] = useState(false);
   const [toast, setToast] = useState<string>();
   const { pathname } = useLocation();
+  const platform = usePlatform();
   const busy = useNavigation().state === "loading";
   const matches = useMatches();
   const title = String(matches.at(-1)?.handle || "Seite nicht gefunden");
@@ -298,6 +301,10 @@ function ApplicationShell() {
                   {name}
                 </Link>
               ))}
+              {auth.state.status === "authenticated" &&
+                allowed(auth.state.user.role, "admin.dashboard.read") && (
+                  <Link to="/admin">Administration</Link>
+                )}
               {auth.state.status === "authenticated" && (
                 <button
                   type="button"
@@ -316,7 +323,22 @@ function ApplicationShell() {
           {busy && <span className="sr-only">Ansicht wird geladen …</span>}
         </div>
         <main id="page" tabIndex={-1} ref={content} aria-busy={busy}>
-          <Outlet context={{ prefs, update, network } satisfies ShellContext} />
+          {platform?.maintenance &&
+          !["/system", "/login", "/maintenance"].includes(pathname) ? (
+            <PlatformNotice platform={platform} />
+          ) : (
+            <>
+              {platform &&
+                (pathname === "/" ||
+                  (pathname === "/maintenance" && platform.maintenance)) &&
+                (platform.maintenance || platform.announcements.length > 0) && (
+                  <PlatformNotice platform={platform} />
+                )}
+              <Outlet
+                context={{ prefs, update, network } satisfies ShellContext}
+              />
+            </>
+          )}
         </main>
       </div>
       <nav className="bottom" aria-label="Mobile Navigation">

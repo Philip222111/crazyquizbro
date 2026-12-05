@@ -1,5 +1,9 @@
 # Offene Integration
 
+## Task 13
+
+Vor öffentlichem Betrieb sind 2FA für privilegierte Konten, Aufbewahrung und Löschung von Moderationsdaten, der autorisierte Erstzugang, manuelle Barrierefreiheit und Hosting zu prüfen. Die Fragenübersicht ist die Übergabe an Task 14.
+
 ## Freigaben nach der Cloud-Wiederaufnahme
 
 Vor Produktivsetzung externe SMTP-Zustellbarkeit, HTTPS und Cookies im Zielhosting, rechtliche Texte, Datenaufbewahrung und Backup-Löschung prüfen. Manuelle Screenreader-, iOS-/Android- und Safari/macOS-Abnahmen sowie repräsentative INP-Messungen stehen aus. Diese Abnahmen erfordern später geeignete Testgeräte bzw. Hostingzugang. Für die Cloud-Entwicklung besteht keine Voraussetzung auf dem aktuellen Computer des Auftraggebers. Die zentralen Task-05-Tests sind vorhanden, der Abgleich mit der vollständigen ursprünglichen Spezifikation bleibt offen.

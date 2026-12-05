@@ -28,3 +28,4 @@ export interface VersionResponse {
 // Injected at runtime from the shared release manifest; both apps use this release.
 import release from "../package.json" with { type: "json" };
 export const APPLICATION_VERSION = release.version;
+export * from "./admin.js";

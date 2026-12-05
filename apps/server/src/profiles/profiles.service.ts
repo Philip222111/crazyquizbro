@@ -180,7 +180,7 @@ export class ProfilesService {
     const id = identity.user.id;
     const user = await this.prisma.db.user.findUnique({
       where: { id },
-      select: { passwordHash: true },
+      select: { passwordHash: true, role: true },
     });
     if (
       !(await this.security.matches(password, user?.passwordHash)) ||
@@ -189,6 +189,8 @@ export class ProfilesService {
       throw new ApiException("INVALID_CREDENTIALS", 401);
     await this.prisma.db.$transaction(async (tx) => {
       await this.validateSession(tx, identity);
+      if ((await tx.user.findUnique({ where: { id }, select: { role: true } }))?.role === "ADMIN")
+        throw new ApiException("FORBIDDEN", 403);
       const alias = "removed_" + randomBytes(11).toString("hex");
       const result = await tx.user.updateMany({
         where: { id, passwordHash: user.passwordHash, status: "ACTIVE" },

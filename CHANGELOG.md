@@ -1,5 +1,9 @@
 # Änderungen
 
+## Task 13
+
+Admin-Layout, Rollenmatrix, Kontoaktionen, Kategoriepflege, geschützte Fragenansicht, Moderation, Audit, Ankündigungen und serverseitige Plattformsteuerung hinzugefügt. Audit-Ergebnisse lassen sich filtern. Kontomassnahmen halten Zustandswechsel und Sperrfristen fest.
+
 ## 5. Dezember 2026 · Task 12.1
 
 Private Profilaufrufe übermitteln das beim Öffnen angezeigte Konto. Der Server weist eine abweichende Sitzung vor dem Lesen, Exportieren, Ändern oder Anonymisieren zurück. Der Profil-Editor und die Vorschau werden beim Kontowechsel neu initialisiert. Die CI wiederholt den Profilablauf mit Firefox und WebKit. Die vorübergehende Cloud-Strategie steht in AGENTS.md.

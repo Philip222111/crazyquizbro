@@ -50,7 +50,11 @@ function AuthForm({ title, path }: { title: string; path: string }) {
   const pendingEmail = params.get("bestaetigung") === "1";
   const destination = params.get("weiter");
   const next =
-    destination === account || destination === "/profile" ? destination : "/";
+    destination === account ||
+    destination === "/profile" ||
+    destination === "/admin"
+      ? destination
+      : "/";
   useEffect(() => {
     if (token)
       history.replaceState(

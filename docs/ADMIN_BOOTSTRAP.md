@@ -1,0 +1,3 @@
+# Initialer Testadministrator
+
+Der Cloud-Testbefehl `pnpm admin:bootstrap:test BENUTZERNAME --confirm-first-test-admin` befördert ein bereits registriertes, bestätigtes Testkonto mit Passwort. Er akzeptiert ausschliesslich die isolierte Loopback-Testdatenbank `mindclash_test` im öffentlichen Schema. Migrationen und ein Testkonto müssen vorhanden sein. Ein Operator kann den Befehl im Codex-Executor ausführen. Der Prozess sperrt die Plattformzeile, prüft bestehende Administratoren und frühere Bootstrap-Audit-Einträge, widerruft vorhandene Sitzungen und protokolliert die Beförderung. Das Testkonto meldet sich danach wieder an. Der Produktionsbetrieb braucht einen gesondert autorisierten Erstzugang.

@@ -206,6 +206,11 @@ test("real HTTP: system probes, request correlation, body parsing and restricted
 
 test("rate limiting ignores caller-supplied forwarding headers", async (t) => {
   const { base } = await serve(t, { RATE_LIMIT_MAX: "2" });
+  for (const expected of [200, 200, 429]) {
+    const version = await fetch(base + API.version);
+    assert.equal(version.status, expected);
+    await version.json();
+  }
   for (let i = 0; i < 3; i++) {
     const response = await fetch(base + API.live, {
       headers: {

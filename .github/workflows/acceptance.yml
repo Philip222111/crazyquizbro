@@ -29,29 +29,59 @@ jobs:
             exit 1
           }
       - name: Select Chromium browser
+        id: chromium
         run: |
           if command -v google-chrome >/dev/null && google-chrome --version; then
             echo "BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
           else
             corepack pnpm exec playwright-core install --with-deps chromium
           fi
-      - run: node --env-file=.env --test --test-concurrency=1 tests/design-system.browser.mjs tests/navigation.browser.mjs tests/realtime-browser.integration.mjs tests/realtime-load.integration.mjs
-      - run: corepack pnpm test:dashboard
-      - run: corepack pnpm test:universe
-      - run: corepack pnpm test:phase2
-      - run: corepack pnpm test:auth
-      - run: corepack pnpm test:profiles
+      - name: Run administration integration and browser tests
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: bash scripts/ci-test.sh corepack pnpm test:admin
+        env:
+          ADMIN_SCREENSHOT_DIR: artifacts/task-13
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: admin-screenshots
+          path: artifacts/task-13/
+          if-no-files-found: ignore
+      - name: Verify design, navigation and realtime browser tests
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: bash scripts/ci-test.sh node --env-file=.env --test --test-concurrency=1 tests/design-system.browser.mjs tests/navigation.browser.mjs tests/realtime-browser.integration.mjs tests/realtime-load.integration.mjs
+      - name: Verify dashboard
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: bash scripts/ci-test.sh corepack pnpm test:dashboard
+      - name: Verify universe
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: bash scripts/ci-test.sh corepack pnpm test:universe
+      - name: Verify phase2
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: bash scripts/ci-test.sh corepack pnpm test:phase2
+      - name: Verify auth
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: bash scripts/ci-test.sh corepack pnpm test:auth
+      - name: Verify profiles
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: bash scripts/ci-test.sh corepack pnpm test:profiles
+      - name: Verify e2e
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: bash scripts/ci-test.sh corepack pnpm test:e2e
       - name: Install Firefox and WebKit for profile regression
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        id: additional-browsers
         run: corepack pnpm exec playwright-core install --with-deps firefox webkit
       - name: Verify profile flow in Firefox
-        run: node --env-file=.env --test tests/profiles.browser.mjs
+        if: ${{ !cancelled() && steps.additional-browsers.outcome == 'success' }}
+        run: bash scripts/ci-test.sh node --env-file=.env --test tests/profiles.browser.mjs
         env:
           TEST_BROWSER: firefox
       - name: Verify profile flow in WebKit
-        run: node --env-file=.env --test tests/profiles.browser.mjs
+        if: ${{ !cancelled() && steps.additional-browsers.outcome == 'success' }}
+        run: bash scripts/ci-test.sh node --env-file=.env --test tests/profiles.browser.mjs
         env:
           TEST_BROWSER: webkit
-      - run: corepack pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: always()
         with:
