@@ -169,22 +169,31 @@ export async function revise(
   actor: string,
 ) {
   await validatedCategory(tx, draft, row.id);
-  await tx.question.update({
-    where: { id: row.id },
-    data: { version: { increment: 1 }, status: "DRAFT", reviewedAt: null },
-  });
-  await tx.questionOption.deleteMany({ where: { questionId: row.id } });
-  await tx.questionSource.deleteMany({ where: { questionId: row.id } });
-  return tx.question.update({
+  // The revision trigger captures the previous content and its children. Update the
+  // version and the new immutable payload together before replacing those children.
+  const { options, sources, ...content } = record(draft, actor);
+  const result = await tx.question.update({
     where: { id: row.id },
     data: {
-      ...record(draft, actor),
+      ...content,
+      version: { increment: 1 },
+      status: "DRAFT",
+      reviewedAt: null,
       ...(draft.translationOf === null && row.originalId
         ? { original: { disconnect: true } }
         : {}),
     },
     select: { id: true, version: true, publishedVersion: true },
   });
+  await tx.questionOption.deleteMany({ where: { questionId: row.id } });
+  await tx.questionSource.deleteMany({ where: { questionId: row.id } });
+  await tx.questionOption.createMany({
+    data: options.create.map((option) => ({ ...option, questionId: row.id })),
+  });
+  await tx.questionSource.createMany({
+    data: sources.create.map((source) => ({ ...source, questionId: row.id })),
+  });
+  return result;
 }
 
 export const listSelect = {
