@@ -529,7 +529,12 @@ export class QuestionsAdmin {
         return {
           schemaVersion: 1,
           questions: rows.map((row) => readDraft(row.editorial)),
-          versions: rows.map(({ editorial: _draft, ...row }) => row),
+          versions: rows.map(({ id, version, publishedVersion, status }) => ({
+            id,
+            version,
+            publishedVersion,
+            status,
+          })),
         };
       },
     );
