@@ -42,6 +42,7 @@
     "audit:deps": "corepack pnpm audit",
     "test:auth": "node --env-file=.env --test --test-concurrency=1 tests/auth.integration.mjs tests/auth.browser.mjs",
     "admin:bootstrap:test": "node --env-file-if-exists=.env --experimental-strip-types scripts/admin-bootstrap.mjs",
+    "test:admin": "node --env-file=.env --test --test-concurrency=1 tests/admin.integration.mjs tests/admin.browser.mjs",
     "test:profiles": "node --env-file=.env --test --test-concurrency=1 tests/profiles.integration.mjs tests/profiles.browser.mjs"
   },
   "devDependencies": {

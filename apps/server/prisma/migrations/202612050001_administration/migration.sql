@@ -6,7 +6,7 @@ CREATE INDEX "User_createdAt_id_idx" ON "User"("createdAt",id);
 CREATE TABLE "AdminAuditEvent" (
  id uuid PRIMARY KEY, "actorId" uuid REFERENCES "User"(id) ON DELETE RESTRICT,
  action varchar(48) NOT NULL, resource varchar(32) NOT NULL, "resourceId" varchar(100) NOT NULL,
- reason varchar(400) NOT NULL, "createdAt" timestamptz(3) NOT NULL DEFAULT now());
+ reason varchar(400) NOT NULL, "requestId" uuid, "createdAt" timestamptz(3) NOT NULL DEFAULT now());
 CREATE INDEX "AdminAuditEvent_createdAt_id_idx" ON "AdminAuditEvent"("createdAt",id);
 CREATE INDEX "AdminAuditEvent_resource_resourceId_createdAt_idx" ON "AdminAuditEvent"(resource,"resourceId","createdAt");
 CREATE INDEX "AdminAuditEvent_actorId_createdAt_idx" ON "AdminAuditEvent"("actorId","createdAt");

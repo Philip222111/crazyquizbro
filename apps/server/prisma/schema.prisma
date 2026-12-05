@@ -398,6 +398,7 @@ model AdminAuditEvent {
   resource String @db.VarChar(32)
   resourceId String @db.VarChar(100)
   reason String @db.VarChar(400)
+  requestId String? @db.Uuid
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   @@index([createdAt,id])
   @@index([resource,resourceId,createdAt])

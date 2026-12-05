@@ -51,6 +51,16 @@ jobs:
         run: node --env-file=.env --test tests/profiles.browser.mjs
         env:
           TEST_BROWSER: webkit
+      - name: Run administration integration and browser tests
+        run: corepack pnpm test:admin
+        env:
+          ADMIN_SCREENSHOT_DIR: artifacts/task-13
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: admin-screenshots
+          path: artifacts/task-13/
+          if-no-files-found: ignore
       - run: corepack pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: always()
