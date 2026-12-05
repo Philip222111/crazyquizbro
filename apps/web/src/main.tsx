@@ -56,6 +56,11 @@ const dev = import.meta.env.DEV
 const router = createBrowserRouter([
   ...dev,
   {
+    path: "/admin/*",
+    HydrateFallback: PageLoading,
+    lazy: async () => ({ Component: (await import("./admin/Admin")).default }),
+  },
+  {
     Component: Shell,
     errorElement: (
       <main>
