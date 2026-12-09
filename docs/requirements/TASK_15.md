@@ -151,3 +151,7 @@ Die Formulierungen stammen aus dem Originalauftrag. Die Links führen zum funkti
 344 strukturell validierte private Entwürfe, 2'056 fehlen zum Soll. 0 redaktionell freigegebene oder publizierte Fragen. Die autorisierte private GitHub-Adresse fehlt. 344 Entwürfe sind lokal versioniert und gesichert.
 
 [Abnahmematrix](REQUIREMENTS_MATRIX.md#task-15)
+
+## Ergänzung aus Task 19.2-D
+
+Die Content-Infrastruktur verwaltet mindestens 2’400 eigenständige Fragen in 24 Wissenswelten und 14’400 fachlich gleichwertige Sprachversionen. Das Ziel umfasst vier Schwierigkeitsstufen und nachvollziehbare Herkunft je Frage. Übersetzungen, technische Fixtures und Folgerevisionen erhöhen die Anzahl eigenständiger Fragen nicht. [Hauptauftrag](sources/TASK_19_2_D_WORK_ORDER.md) · [Sprachumfang](sources/TASK_19_2_D_SIX_LANGUAGES.md)

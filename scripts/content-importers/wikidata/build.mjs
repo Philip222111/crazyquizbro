@@ -7,6 +7,339 @@ import { writePackages } from "../packages.mjs";
 
 // The first field asks for a property of a named entity. The second states the resolved relation.
 const wording = {
+  satellite: [
+    [
+      "Which body does the natural satellite «@» orbit?",
+      "The primary body in the orbit of «@» is #.",
+    ],
+    [
+      "Welchen Himmelskörper umkreist der natürliche Satellit «@»?",
+      "Der Zentralkörper der Umlaufbahn von «@» ist #.",
+    ],
+    [
+      "Autour de quel astre le satellite naturel «@» gravite-t-il ?",
+      "Le corps central de l’orbite de «@» est #.",
+    ],
+    [
+      "Attorno a quale corpo celeste orbita il satellite naturale «@»?",
+      "Il corpo centrale dell’orbita di «@» è #.",
+    ],
+    [
+      "¿En torno a qué astro orbita el satélite natural «@»?",
+      "El cuerpo central de la órbita de «@» es #.",
+    ],
+    [
+      "Em torno de que astro orbita o satélite natural «@»?",
+      "O corpo central da órbita de «@» é #.",
+    ],
+  ],
+  browser: [
+    [
+      "Who is credited with developing the web browser «@»?",
+      "The development credit for this browser goes to #.",
+    ],
+    [
+      "Wem wird die Entwicklung des Webbrowsers «@» zugeschrieben?",
+      "Als Entwickler dieses Browsers ist # angegeben.",
+    ],
+    [
+      "À qui est attribué le développement du navigateur web «@» ?",
+      "Le développement de ce navigateur est attribué à #.",
+    ],
+    [
+      "A chi è attribuito lo sviluppo del browser «@»?",
+      "Lo sviluppo di questo browser è attribuito a #.",
+    ],
+    [
+      "¿A quién se atribuye el desarrollo del navegador web «@»?",
+      "El desarrollo de este navegador se atribuye a #.",
+    ],
+    [
+      "A quem é atribuído o desenvolvimento do navegador «@»?",
+      "O desenvolvimento deste navegador é atribuído a #.",
+    ],
+  ],
+  database: [
+    [
+      "Who is credited with developing the database system «@»?",
+      "The developer credited for this relational database system is #.",
+    ],
+    [
+      "Wem wird die Entwicklung des Datenbanksystems «@» zugeschrieben?",
+      "Als Entwickler dieses relationalen Datenbanksystems ist # angegeben.",
+    ],
+    [
+      "À qui est attribué le développement du système de bases de données «@» ?",
+      "Le développement de ce système relationnel est attribué à #.",
+    ],
+    [
+      "A chi è attribuito lo sviluppo del sistema di basi di dati «@»?",
+      "Lo sviluppo di questo sistema relazionale è attribuito a #.",
+    ],
+    [
+      "¿A quién se atribuye el desarrollo del sistema de bases de datos «@»?",
+      "El desarrollo de este sistema relacional se atribuye a #.",
+    ],
+    [
+      "A quem é atribuído o desenvolvimento do sistema de bases de dados «@»?",
+      "O desenvolvimento deste sistema relacional é atribuído a #.",
+    ],
+  ],
+  gameMusic: [
+    [
+      "Who composed music for the video game «@»?",
+      "The composition credit for «@» goes to #.",
+    ],
+    [
+      "Wer komponierte Musik für das Videospiel «@»?",
+      "Die Musik zu «@» wird # zugeschrieben.",
+    ],
+    [
+      "Qui a composé de la musique pour le jeu vidéo «@» ?",
+      "La composition musicale de «@» est attribuée à #.",
+    ],
+    [
+      "Chi ha composto musica per il videogioco «@»?",
+      "La composizione musicale di «@» è attribuita a #.",
+    ],
+    [
+      "¿Quién compuso música para el videojuego «@»?",
+      "La composición musical de «@» se atribuye a #.",
+    ],
+    [
+      "Quem compôs música para o videojogo «@»?",
+      "A composição musical de «@» é atribuída a #.",
+    ],
+  ],
+  currencyCode: [
+    [
+      "Which three-letter ISO 4217 code identifies the currency «@»?",
+      "ISO 4217 assigns the alphabetic code # to this currency.",
+    ],
+    [
+      "Welcher dreibuchstabige ISO-4217-Code bezeichnet die Währung «@»?",
+      "Der alphabetische ISO-4217-Code für diese Währung lautet #.",
+    ],
+    [
+      "Quel code ISO 4217 à trois lettres désigne la monnaie «@» ?",
+      "La norme ISO 4217 attribue le code alphabétique # à cette monnaie.",
+    ],
+    [
+      "Quale codice ISO 4217 di tre lettere identifica la valuta «@»?",
+      "La norma ISO 4217 assegna a questa valuta il codice alfabetico #.",
+    ],
+    [
+      "¿Qué código ISO 4217 de tres letras identifica la moneda «@»?",
+      "La norma ISO 4217 asigna a esta moneda el código alfabético #.",
+    ],
+    [
+      "Que código ISO 4217 de três letras identifica a moeda «@»?",
+      "A norma ISO 4217 atribui a esta moeda o código alfabético #.",
+    ],
+  ],
+  bird: [
+    [
+      "What is the scientific name of the bird known as «@»?",
+      "The scientific name # consists of a genus name and a specific epithet.",
+    ],
+    [
+      "Wie lautet der wissenschaftliche Name der Vogelart «@»?",
+      "Der wissenschaftliche Name # setzt sich aus Gattungsnamen und Artepitheton zusammen.",
+    ],
+    [
+      "Quel est le nom scientifique de l’espèce d’oiseau «@» ?",
+      "Le nom scientifique # associe le nom du genre à une épithète spécifique.",
+    ],
+    [
+      "Qual è il nome scientifico della specie di uccello «@»?",
+      "Il nome scientifico # unisce il nome del genere e l’epiteto specifico.",
+    ],
+    [
+      "¿Cuál es el nombre científico de la especie de ave «@»?",
+      "El nombre científico # combina el nombre del género y el epíteto específico.",
+    ],
+    [
+      "Qual é o nome científico da espécie de ave «@»?",
+      "O nome científico # combina o nome do género com o epíteto específico.",
+    ],
+  ],
+  news: [
+    [
+      "In what year was the news agency «@» founded?",
+      "The news agency «@» was founded in #.",
+    ],
+    [
+      "In welchem Jahr wurde die Nachrichtenagentur «@» gegründet?",
+      "Das Gründungsjahr der Nachrichtenagentur «@» ist #.",
+    ],
+    [
+      "En quelle année l’agence de presse «@» a-t-elle été fondée ?",
+      "La fondation de l’agence de presse «@» remonte à #.",
+    ],
+    [
+      "In che anno è stata fondata l’agenzia di stampa «@»?",
+      "La fondazione dell’agenzia «@» risale al #.",
+    ],
+    [
+      "¿En qué año se fundó la agencia de noticias «@»?",
+      "La agencia de noticias «@» se fundó en #.",
+    ],
+    [
+      "Em que ano foi fundada a agência de notícias «@»?",
+      "A agência de notícias «@» foi fundada em #.",
+    ],
+  ],
+  bias: [
+    [
+      "What is the namesake of the cognitive bias «@»?",
+      "The name «@» refers to #.",
+    ],
+    [
+      "Worauf geht der Name der kognitiven Verzerrung «@» zurück?",
+      "Die Bezeichnung «@» verweist auf #.",
+    ],
+    [
+      "À quoi le biais cognitif «@» doit-il son nom ?",
+      "Le nom «@» fait référence à #.",
+    ],
+    [
+      "Da chi o da cosa prende il nome la distorsione cognitiva «@»?",
+      "Il nome «@» si riferisce a #.",
+    ],
+    [
+      "¿A quién o a qué debe su nombre el sesgo cognitivo «@»?",
+      "El nombre «@» hace referencia a #.",
+    ],
+    [
+      "A quem ou a que deve o seu nome o viés cognitivo «@»?",
+      "O nome «@» faz referência a #.",
+    ],
+  ],
+  illusion: [
+    [
+      "What is the namesake of the optical illusion «@»?",
+      "The name of the illusion refers to #.",
+    ],
+    [
+      "Worauf geht der Name der optischen Täuschung «@» zurück?",
+      "Die Bezeichnung der Täuschung verweist auf #.",
+    ],
+    [
+      "À quoi l’illusion d’optique «@» doit-elle son nom ?",
+      "Le nom de cette illusion fait référence à #.",
+    ],
+    [
+      "Da chi o da cosa prende il nome l’illusione ottica «@»?",
+      "Il nome dell’illusione si riferisce a #.",
+    ],
+    [
+      "¿A quién o a qué debe su nombre la ilusión óptica «@»?",
+      "El nombre de la ilusión hace referencia a #.",
+    ],
+    [
+      "A quem ou a que deve o seu nome a ilusão de ótica «@»?",
+      "O nome da ilusão faz referência a #.",
+    ],
+  ],
+  languageCode: [
+    [
+      "What is the two-letter ISO 639-1 code for @?",
+      "ISO 639-1 identifies this language with the code #.",
+    ],
+    [
+      "Welchen zweibuchstabigen ISO-639-1-Code hat die Sprache «@»?",
+      "In ISO 639-1 steht # für diese Sprache.",
+    ],
+    [
+      "Quel est le code ISO 639-1 à deux lettres de la langue «@» ?",
+      "La norme ISO 639-1 représente cette langue par le code #.",
+    ],
+    [
+      "Qual è il codice ISO 639-1 di due lettere per la lingua «@»?",
+      "La norma ISO 639-1 identifica questa lingua con il codice #.",
+    ],
+    [
+      "¿Cuál es el código ISO 639-1 de dos letras del idioma «@»?",
+      "La norma ISO 639-1 identifica esta lengua con el código #.",
+    ],
+    [
+      "Qual é o código ISO 639-1 de duas letras da língua «@»?",
+      "A norma ISO 639-1 identifica esta língua pelo código #.",
+    ],
+  ],
+  symphony: [
+    ["Who composed the symphony «@»?", "The score of «@» was composed by #."],
+    ["Wer komponierte die Sinfonie «@»?", "Die Partitur zu «@» stammt von #."],
+    ["Qui a composé la symphonie «@» ?", "La partition de «@» est de #."],
+    ["Chi ha composto la sinfonia «@»?", "La partitura di «@» è di #."],
+    ["¿Quién compuso la sinfonía «@»?", "La partitura de «@» es obra de #."],
+    ["Quem compôs a sinfonia «@»?", "A partitura de «@» é de #."],
+  ],
+  play: [
+    ["Who wrote the play «@»?", "The play «@» is a work by #."],
+    ["Wer schrieb das Theaterstück «@»?", "Das Theaterstück «@» stammt von #."],
+    ["Qui a écrit la pièce de théâtre «@» ?", "La pièce «@» est de #."],
+    ["Chi ha scritto l’opera teatrale «@»?", "Il testo teatrale «@» è di #."],
+    ["¿Quién escribió la obra de teatro «@»?", "La obra teatral «@» es de #."],
+    ["Quem escreveu a peça de teatro «@»?", "A peça «@» é da autoria de #."],
+  ],
+  poem: [
+    ["Who wrote the poem «@»?", "The poem «@» is by #."],
+    ["Wer schrieb das Gedicht «@»?", "Das Gedicht «@» stammt von #."],
+    ["Qui a écrit le poème «@» ?", "Le poème «@» est de #."],
+    ["Chi ha scritto la poesia «@»?", "La poesia «@» è di #."],
+    ["¿Quién escribió el poema «@»?", "El poema «@» es de #."],
+    ["Quem escreveu o poema «@»?", "O poema «@» é da autoria de #."],
+  ],
+  architecture: [
+    [
+      "Which architect or practice designed «@»?",
+      "The architectural design of «@» is attributed to #.",
+    ],
+    [
+      "Von wem stammt der architektonische Entwurf für «@»?",
+      "Der architektonische Entwurf für «@» wird # zugeschrieben.",
+    ],
+    [
+      "Qui a conçu l’architecture de «@» ?",
+      "La conception architecturale de «@» est attribuée à #.",
+    ],
+    [
+      "Chi ha progettato l’architettura di «@»?",
+      "Il progetto architettonico di «@» è attribuito a #.",
+    ],
+    [
+      "¿Quién diseñó la arquitectura de «@»?",
+      "El diseño arquitectónico de «@» se atribuye a #.",
+    ],
+    [
+      "Quem concebeu a arquitetura de «@»?",
+      "O projeto arquitetónico de «@» é atribuído a #.",
+    ],
+  ],
+  book: [
+    ["Who wrote the literary work «@»?", "The literary work «@» is by #."],
+    [
+      "Wer schrieb das literarische Werk «@»?",
+      "Das literarische Werk «@» stammt von #.",
+    ],
+    [
+      "Qui a écrit l’œuvre littéraire «@» ?",
+      "L’œuvre littéraire «@» est de #.",
+    ],
+    [
+      "Chi ha scritto l’opera letteraria «@»?",
+      "L’opera letteraria «@» è di #.",
+    ],
+    [
+      "¿Quién escribió la obra literaria «@»?",
+      "La obra literaria «@» es de #.",
+    ],
+    [
+      "Quem escreveu a obra literária «@»?",
+      "A obra literária «@» é da autoria de #.",
+    ],
+  ],
   director: [
     ["Who directed the film «@»?", "The director credited for «@» is #."],
     ["Wer führte beim Film «@» Regie?", "Bei «@» führte # Regie."],
@@ -156,6 +489,8 @@ const wording = {
     ],
   ],
 };
+wording.bridge = wording.architecture;
+
 function uuid(key) {
   const buf = createHash("sha256")
     .update("mindclash:wd:v1:" + key)
@@ -183,7 +518,7 @@ const render = (template, subject, answer) =>
 function makeDrafts(key, data) {
   const [, prop, world, category] = topics[key];
   const label = (value, lang) =>
-    typeof value === "number"
+    typeof value === "number" || ["P218", "P498", "P225"].includes(prop)
       ? String(value)
       : data.answers[value].labels[lang];
   const counts = new Map();
@@ -195,6 +530,19 @@ function makeDrafts(key, data) {
     }
   const facts = [...distinct.values()].filter(
     (f) =>
+      (key !== "symphony" ||
+        !/^symphony(?: no\.?| number)?\s*\d+\s*$/i.test(f.labels.en)) &&
+      (key !== "constellation" ||
+        !/^(?:HD|HIP|HR|TYC|BD|SAO|GJ|WDS|2MASS|V)\s*[0-9+\-]/i.test(
+          f.labels.en,
+        )) &&
+      (key !== "bird" ||
+        languages.every(
+          (lang) =>
+            !f.labels[lang]
+              .toLowerCase()
+              .includes(String(f.value).toLowerCase()),
+        )) &&
       (key !== "element" ||
         (Number.isInteger(f.value) && f.value >= 1 && f.value <= 118)) &&
       languages.every(
@@ -289,18 +637,48 @@ function makeDrafts(key, data) {
     });
   });
 }
-export async function build(dir, target) {
-  const rows = [];
-  for (const file of (await readdir(dir)).sort()) {
-    const key = file.replace(/\.json$/, "");
-    if (!wording[key]) continue;
-    const data = JSON.parse(await readFile(join(dir, file), "utf8"));
-    if (data.provider !== "Wikidata" || data.license !== "CC0-1.0")
-      throw Error("Unexpected source");
-    const drafts = makeDrafts(key, data);
-    rows.push(...drafts);
-    console.log(key, data.examined, drafts.length / languages.length);
+export async function build(dir, target, ...additionalSnapshots) {
+  const groups = new Map();
+  const labelOwners = new Map();
+  const ambiguous = new Set();
+  let repeatedFacts = 0;
+  for (const folder of [dir, ...additionalSnapshots]) {
+    for (const file of (await readdir(folder)).sort()) {
+      const key = file.replace(/\.json$/, "");
+      if (!wording[key]) continue;
+      const data = JSON.parse(await readFile(join(folder, file), "utf8"));
+      if (data.provider !== "Wikidata" || data.license !== "CC0-1.0")
+        throw Error("Unexpected source");
+      const drafts = makeDrafts(key, data);
+      const local = new Map();
+      for (const row of drafts) {
+        const id = row.draft.international.canonicalId;
+        const rows = local.get(id) ?? [];
+        rows.push(row);
+        local.set(id, rows);
+      }
+      for (const [id, rows] of local) {
+        if (groups.has(id)) {
+          repeatedFacts++;
+          continue;
+        }
+        groups.set(id, rows);
+        for (const { draft } of rows) {
+          const text = draft.language + ":" + norm(draft.text);
+          const previous = labelOwners.get(text);
+          if (previous && previous !== id) {
+            ambiguous.add(id);
+            ambiguous.add(previous);
+          }
+          labelOwners.set(text, id);
+        }
+      }
+      console.log(key, data.examined, local.size);
+    }
   }
+  const rows = [...groups]
+    .filter(([id]) => !ambiguous.has(id))
+    .flatMap(([, group]) => group);
   if (!rows.length) throw Error("No eligible facts");
   const report = await writePackages(target, rows, "WIKIDATA");
   console.log(
@@ -310,10 +688,20 @@ export async function build(dir, target) {
     rows.length,
     "warnings",
     report.warnings,
+    "duplicate facts",
+    repeatedFacts,
+    "ambiguous",
+    ambiguous.size,
   );
 }
 if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-)
-  await build(resolve(process.argv[2]), resolve(process.argv[3]));
+) {
+  const [dir, target, ...rest] = process.argv.slice(2);
+  await build(
+    resolve(dir),
+    resolve(target),
+    ...rest.map((folder) => resolve(folder)),
+  );
+}

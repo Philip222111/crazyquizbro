@@ -70,3 +70,7 @@ Der Vite-Entwicklungsbuild lädt `/dev/design-system` als eigenen Chunk. Nur die
 ## Web-Navigation
 
 Der Browserrouter verbindet einen zentralen Routenkatalog mit dem persistenten [Application Shell](docs/APP_SHELL.md). Fachseiten werden verzögert geladen. Der vorhandene HTTP-Client bleibt im Systembereich erreichbar. Der Socket-Client wird im Entwicklungsmodus über das gesonderte Labor geladen. [Routing](docs/ROUTING.md) · [Seitenstruktur](docs/PAGE_STRUCTURE.md)
+
+## Sprachpräferenz und kanonische Redaktion
+
+Die Sprache ist eine Kontoeinstellung. Gäste speichern sie im Browser. Kategorie-IDs, Berechtigungen, Audit-Aktionen, die serverseitige Wertung und die Zuordnung zu stabilen Antworten gelten sprachübergreifend. Die Engine fixiert Sprachfassung und Revision bei der Matchanlage. [Lokalisierung](docs/LOCALIZATION_ARCHITECTURE.md) · [Redaktion und historische Revisionen](docs/QUESTION_TRANSLATION_WORKFLOW.md)

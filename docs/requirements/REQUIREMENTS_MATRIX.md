@@ -922,3 +922,13 @@ Die IDs beziehen sich auf die Abschnitte des [Auftrags 19.2](sources/TASK_19_2_W
 | T19.2-C.1-E2E | [Autorisierter Nachtrag](sources/TASK_19_2_C_1_TECHNICAL_ACCEPTANCE.md). Technische Spielabnahme mit privaten Originalpaketen, Test-Admin und Playwright | Abgeschlossen. 6/6 Modi, sieben Abschlüsse inklusive Wiederholung, ein Abbruch und 40 gewertete Spielerrunden. |
 
 [Originalentscheidung](sources/TASK_19_2_C_1_WORK_ORDER.md) · [Abnahme und Nachweise](../acceptance/TASK_19_2_C_1.md)
+
+## Sprachabnahme aus Task 19.2-D
+
+| Anforderung | Nachweis |
+| --- | --- |
+| Englischer Standard, sechs auswählbare Sprachen, Gerätewechsel, Gäste, Transaktions-E-Mails | [Spracharchitektur](../LOCALIZATION_ARCHITECTURE.md) |
+| Kanonische Frage und Antworten, Spielbarkeit je veröffentlichter Sprachrevision | [Redaktionsworkflow](../QUESTION_TRANSLATION_WORKFLOW.md) |
+| CC0-Herkunft, 24 Welten, 2’400 kanonische Fragen, je sechs geprüfte Fassungen, private Speicherung | [Abnahme und Ist-Bestand](../acceptance/TASK_19_2_D.md) |
+
+Die spätere Task 54 übernimmt diese Architektur und dieselben sechs Sprachen. Die abschliessende internationale Abnahme und das Quiz Laboratory bleiben auf der Roadmap. [Entscheidung](sources/TASK_19_2_D_SIX_LANGUAGES.md)

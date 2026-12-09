@@ -173,3 +173,7 @@ Die Konsolidierung liegt separat zur Aufnahme in `main` vor. Der aktuelle Status
 | Tasks 15–60    | 0             | 0             | 0         | 45         | 1              |
 
 Die Einordnung stützt sich ausschliesslich auf die im Repository vorhandenen Implementierungs- und Prüfnachweise. Nicht durchgeführte Prüfungen (physische Geräte, Screenreader, Produktionshosting, externer SMTP, Feldmessungen) sind in `KNOWN_ISSUES.md` und den jeweiligen Fachdokumenten festgehalten.
+
+## Vorgezogene Arbeit aus Task 54
+
+Task 19.2-D zieht die Sprachgrundlage für en, de, fr, it, es und pt mit englischem Standard sowie die mehrsprachige Content- und Engine-Integration vor. Task 54 behält das Quiz Laboratory und die abschliessende Prüfung der internationalisierten Anwendung. Sprachübergreifende Mehrspielerpartien gehören zu einer späteren Spielaufgabe. [Anforderungen](docs/requirements/sources/TASK_19_2_D_SIX_LANGUAGES.md) · [Ist-Abnahme](docs/acceptance/TASK_19_2_D.md)

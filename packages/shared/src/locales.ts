@@ -5,5 +5,7 @@ export function isLocale(value: unknown): value is Locale {
   return supportedLocales.some((locale) => locale === value);
 }
 export function asLocale(value: unknown): Locale {
-  return isLocale(value) ? value : defaultLocale;
+  const primary =
+    typeof value === "string" ? value.toLowerCase().split("-")[0] : value;
+  return isLocale(primary) ? primary : defaultLocale;
 }

@@ -42,3 +42,7 @@ Die Roadmap umfasst 60 Haupttasks in zwölf Phasen. Aktuell erfasst dieser Anfor
 | Produktfreigabe | Der konsolidierte Stand ist im Draft #18. Technische Fixture-Abnahmen zählen getrennt von regulärer Spielbarkeit und Produktionsbetrieb. |
 
 [Entwicklungsregeln](../../AGENTS.md) · [Ursprünglicher Stabilisierungsauftrag](sources/TASK_19_1_WORK_ORDER.md) · [Stabilisierungsbericht](../PROJECT_STABILIZATION_TASK_19_1.md)
+
+## Internationale Ausgabe · Entscheidung vom 9. Dezember 2026
+
+Englisch ist Standard. Die sechs Zielsprachen sind en, de, fr, it, es und pt. Der Auftrag umfasst sämtliche vorhandenen Oberflächen, E-Mails, Systemmeldungen, Fragen und Erklärungen. Mindestens 2’400 kanonische Fakten benötigen je sechs geprüfte Fassungen mit identischen Antwortidentitäten. Eine technische Prüfung und die persönliche Freigabe werden getrennt nachgewiesen. [Hauptauftrag](sources/TASK_19_2_D_WORK_ORDER.md) · [Massgebende Ergänzung](sources/TASK_19_2_D_SIX_LANGUAGES.md)

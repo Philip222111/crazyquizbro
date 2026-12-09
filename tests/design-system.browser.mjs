@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 
 const require = createRequire(
@@ -82,7 +82,7 @@ test(
     t.after(() => server.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const context = await germanContext(browser, { reducedMotion: "reduce" });
     const page = await context.newPage();
     const errors = [];
     const apiRequests = [];
