@@ -53,6 +53,7 @@ test(
               username,
               email: username + "@example.test",
               emailVerified: true,
+              settings: {create:{language:"de"}},
               profile: { create: { displayName: "Isolierter Lasttest" } },
             },
           });

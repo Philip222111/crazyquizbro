@@ -71,6 +71,7 @@ test(
               username: name,
               email: name + "@example.test",
               emailVerified: true,
+              settings: {create:{language:"de"}},
               profile: {
                 create: { displayName: "Isoliertes Engine-Testkonto" },
               },

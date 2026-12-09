@@ -43,7 +43,7 @@ export function draftFor(
     },
   };
 }
-export async function editorialFixture({ server, database }, origin = ORIGIN) {
+export async function editorialFixture({ server, database }, origin = ORIGIN, language) {
   const users = {};
   for (const [name, role] of [
     ["editor", "EDITOR"],
@@ -51,7 +51,7 @@ export async function editorialFixture({ server, database }, origin = ORIGIN) {
     ["player", "PLAYER"],
   ]) {
     const user = credentials();
-    await registerVerified(server, user, origin);
+    await registerVerified(server, { ...user, language: language ?? user.language }, origin);
     const row = await database.db.user.update({
       where: { username: user.username },
       data: { role },

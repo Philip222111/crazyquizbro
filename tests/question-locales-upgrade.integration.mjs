@@ -51,7 +51,7 @@ test("19.2-C.1 database retains published German revisions, option IDs, account 
         email: username + "@example.test",
         emailVerified: true,
         profile: { create: { displayName: username } },
-        settings: { create: { language: "de" } },
+        settings: { create: { language: "de-CH" } },
       },
     });
   const editor = await user("legacy_editor"),
@@ -120,7 +120,7 @@ test("19.2-C.1 database retains published German revisions, option IDs, account 
   assert.equal(
     (await db.userSettings.findUniqueOrThrow({ where: { userId: editor.id } }))
       .language,
-    "de",
+    "de-CH",
   );
   const resumed = clock.newWorker();
   clock.forward(1000);
