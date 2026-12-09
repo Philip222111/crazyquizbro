@@ -322,6 +322,7 @@ model Category {
 
 model Question {
   id             String           @id @default(uuid()) @db.Uuid
+    canonicalAliases QuestionCanonicalAlias[]
   categoryId     String           @db.Uuid
   category       Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   text           String
@@ -365,9 +366,20 @@ model Question {
 
 model CanonicalAnswerSet {
   id             String   @id @db.Uuid
+    legacyRevisions QuestionCanonicalAlias[]
   answers        String[] @db.Uuid
   correct        String   @db.Uuid
   languageSpecific Boolean
+}
+
+model QuestionCanonicalAlias {
+    questionId  String @db.Uuid
+    version     Int
+    canonicalId String @db.Uuid
+    question    Question @relation(fields:[questionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+    canonical   CanonicalAnswerSet @relation(fields:[canonicalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+
+    @@id([questionId,version])
 }
 
 model QuestionRevision {

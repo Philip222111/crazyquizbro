@@ -116,6 +116,24 @@ export class ImportPreview {
   declare questions: unknown[];
   declare content?: ContentIdentity[];
 }
+export class CanonicalAlias {
+  static schema = z
+    .strictObject({
+      legacy: contentIdentitySchema.shape.key,
+      equivalent: contentIdentitySchema.shape.key,
+      legacyVersion: version,
+      equivalentVersion: version,
+      action: z.enum(["link", "unlink"]).default("link"),
+      reason,
+    })
+    .refine((value) => value.legacy !== value.equivalent);
+  declare legacy: string;
+  declare equivalent: string;
+  declare legacyVersion: number;
+  declare equivalentVersion: number;
+  declare action: "link" | "unlink";
+  declare reason: string;
+}
 export class ImportConfirm {
   static schema = z
     .strictObject({

@@ -32,6 +32,7 @@ import { found, pageResult, windowFor } from "../admin-data.js";
 import { Id } from "../admin.dto.js";
 import {
   BulkSubmit,
+  CanonicalAlias,
   CoverageTarget,
   Decision,
   EditQuestion,
@@ -64,6 +65,7 @@ import {
   planContentImport,
   saveContentImport,
 } from "./content-import.js";
+import { setCanonicalAlias } from "./canonical-alias.js";
 
 const decisionRights = {
   submit: "questions.submit",
@@ -165,8 +167,8 @@ export class QuestionsAdmin {
       )
       SELECT q.id,q.text,q.type,q.difficulty,q.version,q.status,q.language,q."createdAt",q."updatedAt",
              q."publishedVersion",q."developmentKey",q."editorId",q.origin,
-             jsonb_build_object('id',category.id,'name',category.name,'parent',CASE WHEN parent.id IS NOT NULL THEN
-               jsonb_build_object('id',parent.id,'name',parent.name) ELSE NULL END) AS category
+             jsonb_build_object('id',category.id,'name',category.name,'slug',category.slug,'parent',CASE WHEN parent.id IS NOT NULL THEN
+               jsonb_build_object('id',parent.id,'name',parent.name,'slug',parent.slug) ELSE NULL END) AS category
       FROM page q JOIN "Category" category ON category.id=q."categoryId"
       LEFT JOIN "Category" parent ON parent.id=category."parentId"
       ORDER BY ${sort}`;
@@ -179,6 +181,7 @@ export class QuestionsAdmin {
       {
         id: string;
         name: string;
+        slug: string;
         difficulty: string;
         status: string;
         count: number;
@@ -208,7 +211,7 @@ export class QuestionsAdmin {
      AND (${q.language ?? null}::text IS NULL OR lower(q.language)=${q.language ?? null})
      AND (${q.status ?? null}::"QuestionStatus" IS NULL OR q.status=${q.status ?? null}::"QuestionStatus")
    GROUP BY t.root,q.difficulty,q.status
-  ) SELECT c.id,c.name,totals.difficulty,totals.status,coalesce(totals.count,0) AS count,
+  ) SELECT c.id,c.name,c.slug,totals.difficulty,totals.status,coalesce(totals.count,0) AS count,
       coalesce(totals.unchecked,0) AS unchecked,coalesce(totals.overdue,0) AS overdue
     FROM "Category" c LEFT JOIN totals ON totals.root=c.id WHERE c."parentId" IS NULL
     ORDER BY c."sortOrder",c.name,c.id LIMIT 20000`;
@@ -226,7 +229,7 @@ export class QuestionsAdmin {
         categoryId: true,
         difficulty: true,
         target: true,
-        category: { select: { name: true, parentId: true } },
+        category: { select: { name: true, slug: true, parentId: true } },
       },
     });
   }
@@ -636,6 +639,17 @@ export class QuestionsAdmin {
         rows.push({ index, valid, repeated, ...result });
       }
       return { rows };
+    });
+  }
+  @Post("canonical-alias")
+  @Requires("questions.editAny")
+  canonicalAlias(@Req() request: Request, @Body() input: CanonicalAlias) {
+    return this.changes.run(request, "questions.editAny", async (tx, _actor, audit) => {
+      const result = await setCanonicalAlias(tx,input);
+      if (result.changed)
+        await audit("question-alias-" + input.action, "question-version", result.questionId + ":" + input.legacyVersion,
+          input.reason, { equivalent:input.equivalent, equivalentVersion:input.equivalentVersion, canonicalId:result.canonicalId });
+      return result;
     });
   }
   @Post("import/confirm")

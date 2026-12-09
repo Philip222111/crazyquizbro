@@ -64,13 +64,14 @@ export async function publishFixture(
   reviewer,
   categoryId,
   overrides = {},
+  origin = "MANUAL",
 ) {
   const draft = {
     ...draftFor(categoryId, "Isolierte Frage " + randomUUID() + "?"),
     ...overrides,
   };
   return db.$transaction(async (tx) => {
-    const { id, version } = await create(tx, draft, editor.id, "MANUAL");
+    const { id, version } = await create(tx, draft, editor.id, origin);
     await tx.question.update({ where: { id }, data: { status: "IN_REVIEW" } });
     const review = await tx.questionReview.create({
       data: {
