@@ -236,7 +236,7 @@ test(
 if (process.env.CONTENT_TEST_ROOT) {
   test(
     "local editorial packages import and replay on an isolated stack",
-    { timeout: 150000 },
+    { timeout: 4 * 60 * 60_000 },
     async (t) => {
       const env = await authEnvironment(t);
       const { database, server, origin } = env;
@@ -245,7 +245,41 @@ if (process.env.CONTENT_TEST_ROOT) {
         where: { developmentKey: { not: null } },
       });
       const { admin } = await editorialFixture(env);
-      const report = await inspectContent(process.env.CONTENT_TEST_ROOT);
+      const roots = [
+        process.env.CONTENT_TEST_ROOT,
+        ...(process.env.CONTENT_TEST_EXTRA_ROOTS || "")
+          .split("|")
+          .filter(Boolean),
+      ];
+      const reports = await Promise.all(
+        roots.map((root) => inspectContent(root)),
+      );
+      const report = {
+        rows: reports.flatMap((r) => r.rows),
+        issues: reports.flatMap((r) => r.issues),
+      };
+      const rowKeys = new Set(report.rows.map((row) => row.identity.key));
+      assert.equal(
+        rowKeys.size,
+        report.rows.length,
+        "Duplicate key across packages",
+      );
+      const international = report.rows.filter(
+        (row) => row.draft.international,
+      );
+      if (international.length) {
+        const coverage = new Map();
+        for (const { draft } of international) {
+          const id = draft.international.canonicalId;
+          const locales = coverage.get(id) ?? new Set();
+          assert.ok(!locales.has(draft.language));
+          locales.add(draft.language);
+          coverage.set(id, locales);
+        }
+        assert.ok(
+          [...coverage.values()].every((languages) => languages.size === 6),
+        );
+      }
       assert.deepEqual(
         report.issues.filter((issue) => issue.level === "error"),
         [],

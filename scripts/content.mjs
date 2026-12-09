@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -31,23 +32,35 @@ export async function runImport(
   if (!cookie) throw new Error("CONTENT_ADMIN_COOKIE fehlt.");
   let itemCount = 0;
   async function request(path, body) {
-    const response = await fetch(target + path, {
-      method: body ? "POST" : "GET",
-      redirect: "error",
-      signal: AbortSignal.timeout(20000),
-      headers: body
-        ? {
-            Origin: web,
-            Cookie: cookie,
-            "X-Mindclash-Auth": "1",
-            "Content-Type": "application/json",
-          }
-        : {},
-      ...(body ? { body: JSON.stringify(body) } : {}),
-    });
-    if (!response.ok)
-      throw new Error("Import-API " + response.status + " bei " + path + ".");
-    return (await response.json()).data;
+    for (let attempt = 0; ; attempt++) {
+      const response = await fetch(target + path, {
+        method: body ? "POST" : "GET",
+        redirect: "error",
+        signal: AbortSignal.timeout(20000),
+        headers: body
+          ? {
+              Origin: web,
+              Cookie: cookie,
+              "X-Mindclash-Auth": "1",
+              "Content-Type": "application/json",
+            }
+          : {},
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
+      if (response.status === 429 && attempt < 3) {
+        const header = response.headers.get("retry-after");
+        const seconds = header && /^\d+$/.test(header) ? Number(header) : 900;
+        if (seconds > 3600)
+          throw Error("Import rate limit requires a later retry.");
+        await response.arrayBuffer();
+        console.info("Import rate limit; retrying in %d seconds.", seconds + 1);
+        await delay((seconds + 1) * 1000);
+        continue;
+      }
+      if (!response.ok)
+        throw new Error("Import-API " + response.status + " bei " + path + ".");
+      return (await response.json()).data;
+    }
   }
   const tree = await request("/api/v1/categories/tree?depth=2");
   const ids = new Map(
