@@ -1,5 +1,16 @@
 # Entwicklungsstand
 
+## Task 14.2-C/D · Technische Endabnahme
+
+Bearbeitet am 9. Dezember 2026. PR #11 (`fix/task-14.2-b-api-test`, Commit `610ee6b`) wurde nach erneuter Statusprüfung nach `main` gemergt. Der neue `main`-Commit ist `b890180`; lokal und `origin/main` stimmen überein.
+
+- **PR #11:** Zustand offen und mergebar (`clean`), keine Branch-Protection und damit keine fehlenden Pflichtfreigaben, beide `local-stack`-Prüfungen erfolgreich. Merge-Kommunikation: „Pull Request successfully merged“.
+- **GitHub-CI:** Der vollständige Acceptance-Lauf [`48273423526`](https://github.com/Philip222111/crazyquizbro/actions/runs/48273423526) zu `610ee6b` war erfolgreich. Alle 28 Schritte bestanden: Installation, Infrastruktur, Build, Typecheck, ESLint, Dependency-Audit, Coverage, Administration, Fragen/Import, Design/Navigation/Realtime, Dashboard, Universum, Phase 2, Auth, Profile, E2E sowie Firefox- und WebKit-Profilprüfungen.
+- **Lokale Baseline:** `corepack pnpm test:unit` ergab 12/12 bestandene Tests; `corepack pnpm lint` war erfolgreich (Exit 0). Weitere umfangreiche Testreihen wurden gemäss Auftrag nicht wiederholt.
+- **Integration:** `610ee6b` ist als Vorfahre von `b890180` enthalten; die sechs PR-Dateien sind in `main` vorhanden. Die nicht zu diesem Paket gehörende Änderung an `infrastructure/redis-start.sh` blieb unverändert und wurde nicht committet.
+- **Status Tasks 01–14:** In `main` integriert und durch GitHub CI geprüft; Task 04 und 05 behalten ihre dokumentierten Einschränkungen. Die vollständige Übersicht steht in [ROADMAP.md](ROADMAP.md#technische-endabnahme-142-cd--status-der-tasks-0114).
+- **Bereitschaft Task 15:** Die technischen Prüfungen sind erfolgreich. Task 15 bleibt bis zur ausdrücklichen Zuweisung AUSSTEHEND und wurde nicht begonnen.
+
 ## Task 14.2-B · Rate-Limit-Test stabilisieren
 
 Bearbeitet am 9. Dezember 2026 auf `fix/task-14.2-b-api-test`, Basis `main` @ `9924fae`. PR #10 wurde nach zwei erfolgreichen `local-stack`-Prüfungen nach `main` gemergt.
