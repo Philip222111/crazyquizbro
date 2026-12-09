@@ -20,7 +20,7 @@ export class PrismaService implements OnModuleInit, OnApplicationShutdown {
   private previousStatus?: "available" | "unavailable";
 
   constructor(
-    @Inject(CONFIG) config: RuntimeConfig,
+    @Inject(CONFIG) private readonly config: RuntimeConfig,
     @Inject(LOGGER) private readonly logger: JsonLogger,
   ) {
     if (!config.database) return;
@@ -36,7 +36,15 @@ export class PrismaService implements OnModuleInit, OnApplicationShutdown {
     return this.client;
   }
 
-  onModuleInit() {
+  async onModuleInit() {
+    if (this.client && this.config.environment === "production") {
+      const [row] = await this.client.$queryRaw<{ localRelease: boolean }[]>`
+        SELECT EXISTS (SELECT 1 FROM "Question" q JOIN "AdminAuditEvent" a
+          ON a.resource='question-version' AND a.action='local-solo-approve'
+          AND a."resourceId"=q.id::text || ':' || q."publishedVersion"::text
+          WHERE q."publishedVersion" IS NOT NULL) AS "localRelease"`;
+      if (row?.localRelease) throw new Error("Produktionsstart mit lokalen Solo-Veröffentlichungen gesperrt.");
+    }
     if (this.client) void this.status();
   }
 

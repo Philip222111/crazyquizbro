@@ -46,6 +46,9 @@ import {
   current,
   hash,
   listSelect,
+  publishReviewed,
+  submitReviewedDraft,
+  soloApproval,
   locked,
   normalized,
   readDraft,
@@ -75,13 +78,7 @@ function owner(row: Stored, actor: Identity) {
 }
 function submitted(tx: Prisma.TransactionClient, row: Stored, actor: Identity) {
   owner(row, actor);
-  if (row.status !== "DRAFT") throw new ApiException("CONFLICT", 409);
-  reviewable(row);
-  return tx.question.update({
-    where: { id: row.id },
-    data: { status: "IN_REVIEW" },
-    select: { id: true, version: true, status: true },
-  });
+  return submitReviewedDraft(tx, row);
 }
 const releaseCte = Prisma.sql`releases AS (
           SELECT current.id,current."publishedVersion",current.origin,current."developmentKey",
@@ -447,13 +444,8 @@ export class QuestionsAdmin {
       });
     }
     if (input.action === "publish") {
-      if (row.status !== "APPROVED") throw new ApiException("CONFLICT", 409);
-      reviewable(row);
-      return tx.question.update({
-        where: { id },
-        data: { status: "PUBLISHED", publishedVersion: row.version },
-        select: { id: true, version: true, status: true },
-      });
+      if (await soloApproval(tx, id, row.version)) throw new ApiException("FORBIDDEN", 403);
+      return publishReviewed(tx, row);
     }
     if (row.status !== "IN_REVIEW") throw new ApiException("CONFLICT", 409);
     if (row.authorId === actor.user.id || row.editorId === actor.user.id)

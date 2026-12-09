@@ -84,6 +84,7 @@ export async function startApplication(
     logger.event("INFO", "server.started", {
       port: config.port,
       environment: config.environment,
+      ...(config.soloCatalog ? { localSoloEditorial: true } : {}),
     });
   } catch (error) {
     await shutdown();

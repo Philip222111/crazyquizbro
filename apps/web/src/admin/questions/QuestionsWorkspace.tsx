@@ -31,6 +31,7 @@ import {
   type QuestionInfo,
 } from "./QuestionEditor";
 import "./questions.css";
+import LocalEditorial from "./LocalEditorial";
 
 export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
   if (!allowed(admin.role, "questions.read"))
@@ -45,6 +46,7 @@ export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
   if (allowed(admin.role, "questions.create"))
     items.push(["new", "Neue Frage"]);
   if (allowed(admin.role, "questions.import")) items.push(["import", "Import"]);
+  if (allowed(admin.role, "questions.review")) items.push(["local", "Lokale Solo-Redaktion"]);
   if (allowed(admin.role, "questions.export")) items.push(["export", "Export"]);
   return (
     <div className="questions-workspace">
@@ -57,6 +59,7 @@ export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
       </nav>
       <Routes>
         <Route index element={<QuestionList admin={admin} />} />
+        <Route path="local" element={admin.role === "ADMIN" ? <LocalEditorial key={admin.id} owner={admin.id}/> : <Heading title="Zugriff verweigert"/>} />
         <Route
           path="review"
           element={<QuestionList key="review" admin={admin} queue />}

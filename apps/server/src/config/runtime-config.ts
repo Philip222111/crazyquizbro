@@ -6,6 +6,7 @@ import type { JsonLogger } from "../common/logger.js";
 import { integer, parseOrigins } from "./environment.js";
 import { readRedisConfig } from "../redis/redis.config.js";
 import { readRealtimeConfig } from "../realtime/realtime.config.js";
+import { localEditorialCatalog } from "./local-editorial.js";
 
 export const CONFIG = Symbol("RuntimeConfig");
 export const LOGGER = Symbol("JsonLogger");
@@ -105,6 +106,7 @@ export function readConfig(env: NodeJS.ProcessEnv) {
   return {
     host,
     environment,
+    soloCatalog: localEditorialCatalog(env, host, origins),
     gameEngine:
       environment !== "production" && env.GAME_ENGINE_ENABLED === "true",
     training: env.TRAINING_ENABLED === "true",

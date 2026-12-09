@@ -18,6 +18,10 @@ export function canEditQuestion(
   );
 }
 
+export function importDigest(draft: QuestionDraft, identity: ContentIdentity) {
+  return hash(JSON.stringify({ ...draft, world: identity.world, category: identity.category }));
+}
+
 export async function planContentImport(
   tx: Prisma.TransactionClient,
   draft: QuestionDraft,
@@ -47,13 +51,7 @@ export async function planContentImport(
     select: { slug: true },
   });
   if (!category) return conflict("Die aktive Kategoriezuordnung stimmt nicht.");
-  const digest = hash(
-    JSON.stringify({
-      ...draft,
-      world: identity.world,
-      category: identity.category,
-    }),
-  );
+  const digest = importDigest(draft, identity);
   const row = await tx.question.findUnique({
     where: { contentKey: identity.key },
   });

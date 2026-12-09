@@ -79,6 +79,32 @@ export function reviewable(question: Stored) {
   return draft;
 }
 
+export async function publishReviewed(tx: Prisma.TransactionClient, row: Stored) {
+  if (row.status !== "APPROVED") throw new ApiException("CONFLICT", 409);
+  reviewable(row);
+  return tx.question.update({
+    where: { id: row.id },
+    data: { status: "PUBLISHED", publishedVersion: row.version },
+    select: { id: true, version: true, status: true },
+  });
+}
+
+export function submitReviewedDraft(tx: Prisma.TransactionClient, row: Stored) {
+  if (row.status !== "DRAFT") throw new ApiException("CONFLICT", 409);
+  reviewable(row);
+  return tx.question.update({
+    where: { id: row.id }, data: { status: "IN_REVIEW" },
+    select: { id: true, version: true, status: true },
+  });
+}
+
+export function soloApproval(tx: Prisma.TransactionClient, id: string, version: number) {
+  return tx.adminAuditEvent.findFirst({
+    where: { resource: "question-version", resourceId: id + ":" + version, action: "local-solo-approve" },
+    select: { id: true },
+  });
+}
+
 export async function validatedCategory(
   tx: Prisma.TransactionClient,
   draft: QuestionDraft,

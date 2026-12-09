@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { soloDecisionLimit } from "@mindclash/shared/question-exchange";
 import {
   contentIdentitySchema,
   type ContentIdentity,
@@ -144,15 +145,15 @@ export class QuestionExport {
   declare status?: z.infer<typeof search.status>;
   declare reason: string;
 }
+const versionSelection = (limit: number) =>
+  z
+    .array(z.strictObject({ id: uuid, version }))
+    .min(1)
+    .max(limit)
+    .refine((rows) => new Set(rows.map((row) => row.id)).size === rows.length);
 export class BulkSubmit {
   static schema = z.strictObject({
-    entries: z
-      .array(z.strictObject({ id: uuid, version }))
-      .min(1)
-      .max(20)
-      .refine(
-        (rows) => new Set(rows.map((row) => row.id)).size === rows.length,
-      ),
+    entries: versionSelection(20),
     reason,
   });
   declare entries: { id: string; version: number }[];
@@ -170,4 +171,19 @@ export class CoverageTarget {
   declare difficulty: (typeof questionDifficulties)[number];
   declare target: number;
   declare reason: string;
+}
+
+export class SoloDecision extends BulkSubmit {
+  static override schema = BulkSubmit.schema.extend({
+    entries: versionSelection(soloDecisionLimit),
+    action: z.enum(["approve", "publish"]),
+    catalog: z.string().regex(/^[0-9a-f]{64}$/),
+    batchId: uuid,
+    confirmed: z.literal(true),
+    reason: reason.refine((value) => value.length >= 10),
+  });
+  declare action: "approve" | "publish";
+  declare catalog: string;
+  declare batchId: string;
+  declare confirmed: true;
 }

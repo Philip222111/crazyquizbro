@@ -18,6 +18,7 @@ const header = [
   "accessed",
 ];
 export const questionExchangeLimit = 20;
+export const soloDecisionLimit = 25;
 export const questionExchangeBytes = 28000;
 
 // RFC 4180 quoting with LF or CRLF. A fixed header keeps external field names out of the internal schema.

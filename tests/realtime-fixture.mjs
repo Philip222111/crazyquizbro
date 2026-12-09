@@ -38,7 +38,7 @@ export async function startBackend(t,redisUrl=fixtureUrl().toString(),prefix=nam
   const port=await freePort();
   const base="http://127.0.0.1:"+port;
   const config={
-    ...process.env,NODE_ENV:"test",PORT:String(port),CORS_ORIGINS:ORIGIN,
+    ...process.env,NODE_ENV:"test",LOCAL_SOLO_EDITORIAL:"false",PORT:String(port),CORS_ORIGINS:ORIGIN,
     WEBSOCKET_ALLOWED_ORIGINS:ORIGIN,REDIS_URL:redisUrl,REDIS_KEY_PREFIX:prefix,
     WEBSOCKET_TEST_MODE:"true",LOG_LEVEL:"WARN",
     DATABASE_URL:process.env.TEST_DATABASE_URL ? localDatabaseUrl(process.env.TEST_DATABASE_URL,"test") : "",
