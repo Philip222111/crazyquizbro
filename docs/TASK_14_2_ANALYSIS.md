@@ -1,10 +1,10 @@
-# Task 14.2-A · Bestandsaufnahme und Testanalyse
+# Task 14.2 · Bestandsaufnahme, Testanalyse und Stabilisierung
 
-Stand: 9. Dezember 2026 · Basis: `main` @ `c0cc08b`
+Stand: 9. Dezember 2026 · Basis: `main` @ `9924fae`
 
 ## 1. Auftrag und Vorgehen
 
-Das Arbeitspaket 14.2-A umfasst die Vervollständigung der Roadmap, die Untersuchung eines zuletzt beobachteten Testfehlschlags und die Pflege der Projektdokumentation. Es werden keine Authentifizierungs-, Rate-Limit- oder Spielfunktionen geändert.
+Die Arbeitspakete 14.2-A und 14.2-B umfassen die Vervollständigung der Roadmap, die Untersuchung eines beobachteten Testfehlschlags, dessen Stabilisierung und die Pflege der Projektdokumentation. Es werden keine produktiven Authentifizierungs-, Rate-Limit- oder Spielfunktionen geändert.
 
 Gelesen wurden `AGENTS.md`, `PROGRESS.md`, `ROADMAP.md`, `package.json`, `KNOWN_ISSUES.md`, `TEST_REPORT.md`, `tests/api.test.mjs`, `apps/server/src/application.ts`, `apps/server/src/common/http-security.ts`, `apps/server/src/config/runtime-config.ts` und `tests/system-fixture.mjs`.
 
@@ -14,8 +14,8 @@ Der Arbeitsbaum enthielt vor Beginn eine nicht zu diesem Paket gehörende Änder
 
 | Prüfung              | Ergebnis                                                                 |
 | -------------------- | ------------------------------------------------------------------------ |
-| Branch               | `main`, Tracking `origin/main`                                           |
-| Commit               | `c0cc08b` (Merge von PR #8, Qualitätsprüfung nach Task 14)               |
+| Branch               | `fix/task-14.2-b-api-test`, Basis `main`                                 |
+| Commit               | `9924fae` (Merge von PR #10, Task 14.2-A)                                |
 | GitHub-Acceptance    | `local-stack` für `c0cc08b` abgeschlossen und erfolgreich                |
 | Offene lokale Änderung | `infrastructure/redis-start.sh` (nicht Teil dieses Arbeitspakets)      |
 | Werkzeuge            | Node 22.14.0, Corepack/pnpm 10.28.2, Docker 29.7.2, Chrome und Edge vorhanden |
@@ -62,6 +62,8 @@ Die Zusicherung in Zeile 221 erwartete HTTP 200 und erhielt HTTP 429. Der genaue
 
 Der erste Fehlschlag trat auf, während `pnpm typecheck` und `pnpm test:unit` parallel liefen. Ein weiterer Fehlschlag trat bei einem anschliessenden Einzellauf auf. Danach war der Fehler nicht mehr reproduzierbar.
 
+In Task 14.2-B wurde der Fehlschlag deterministisch nachgestellt: Wurde `apps/server/dist/common/http-security.js` durch den kompilierten Stand aus `be3608d` ersetzt, lieferte der gezielte Test exakt „expected 200, actual 429“. Mit dem aktuellen Build bestand er wieder. Damit war die Ursache nicht mehr nur eine Vermutung.
+
 ### 4.4 Nachgewiesene Zusammenhänge
 
 | Nachweis | Ergebnis |
@@ -76,25 +78,39 @@ Der erste Fehlschlag trat auf, während `pnpm typecheck` und `pnpm test:unit` pa
 
 Damit ist nachgewiesen: Die Weiterleitung von Verifikationsheadern ist nicht die Ursache. Die Header umgehen das Limit nicht, und die beiden Zähler vermischen sich im regulären Betrieb nicht.
 
-### 4.5 Mögliche Ursachen (Vermutungen, nicht bewiesen)
+### 4.5 Ursache (in Task 14.2-B nachgewiesen)
 
-1. **Testisolations- oder Port-Race:** `freePort()` bindet kurz Port 0, schliesst den Listener und gibt die Nummer an die Anwendung weiter (`tests/system-fixture.mjs:7`). Zwischen Schliessen und erneutem Binden kann ein anderer Prozess denselben Port belegen. Parallele Testdateien oder ein noch nicht beendeter Vorlauf könnten dazu führen, dass Anfragen einen anderen Server mit bereits verbrauchtem Zähler treffen.
-2. **Bereits verbrauchter Status-Zähler:** Falls vor der Live-Schleife zwei Anfragen an einen öffentlichen Statusendpunkt denselben Zähler getroffen haben, wäre der erste oder zweite Live-Aufruf 429. Im Testcode ist keine solche Anfrage sichtbar; sie könnte aus einem fremden Prozess stammen.
-3. **Gleichzeitiger Shared-Build:** Der erste Fehlschlag fiel mit einem parallelen `pnpm typecheck` zusammen, das `packages/shared/dist` neu schreibt. Ein inkonsistenter Import von `API.live` würde die Zuordnung zum Status-Endpunkt verändern und den beobachteten 429 erklären. Diese Erklärung ist plausibel, aber nicht reproduziert.
+**Veralteter Server-Build.** Die Zeitleiste ist eindeutig:
 
-Ausgeschlossen werden kann eine Fehlfunktion der Header-Weiterleitung: Würden die Header als Schlüssel dienen, wären alle drei Live-Anfragen 200 und die dritte Zusicherung (429) würde fehlschlagen.
+| Zeit | Ereignis |
+| --- | --- |
+| 08:43 | Klon des Repositories auf `be3608d` (Task-12-Basis). |
+| 08:50 | Build dieses Stands; `apps/server/dist` enthielt einen einzigen `MemoryStore` für alle Anfragen. |
+| 09:25 | `git pull --ff-only` auf `c0cc08b`; die Server-Quellen, darunter `http-security.ts`, wurden aktualisiert, der Server-Dist aber nicht neu gebaut. |
+| 09:44–09:47 | Die API-Tests scheiterten mit 429, weil der alte gemeinsame Zähler durch die drei `/api/version`-Anfragen erschöpft war. |
+| 09:51 | `pnpm test:db` führte `pnpm build` aus und erneuerte den Server-Dist. |
+| danach | Alle Wiederholungsläufe bestanden. |
 
-### 4.6 Vorgeschlagene Korrektur (für ein späteres Arbeitspaket)
+Der Quellvergleich bestätigt den Unterschied: `be3608d` besass einen gemeinsamen `store`/`limiter`; der aktuelle Stand trennt `statusStore` und `applicationStore` und ordnet `/api/health/live` dem Statuszähler zu. Der Test war also korrekt; ausgeführt wurde veralteter Servercode.
 
-1. **Port-Race beseitigen:** Die Anwendung auf Port 0 starten und den tatsächlich gebundenen Port aus `server.address()` zurückgeben. Dafür müsste `startApplication` den Port exportieren oder einen Testhelfer erhalten; `readConfig` erlaubt derzeit nur 1–65535.
-2. **Testdateien isolieren:** HTTP-Suiten mit `--test-concurrency=1` ausführen oder die Rate-Limit-Prüfung in eine eigene Datei mit eigener Prozessisolation legen.
-3. **Build und Test trennen:** Tests nicht parallel zu einem Shared- oder Server-Build starten. `pnpm test` baut vorher; die CI-Schritte sollten sequenziell bleiben.
-4. **Schlüssel explizit machen:** Optional einen `keyGenerator` mit `ipKeyGenerator(request.ip)` setzen, damit die Sicherheitsabsicht unabhängig von der Standardimplementierung sichtbar bleibt. Das ändert das Verhalten nicht, macht es aber prüfbar.
-5. **Diagnose verbessern:** Im Test den Schleifenindex und die `RateLimit`-Header protokollieren, damit ein erneuter Fehlschlag eindeutig zuordenbar ist.
+**Nicht ursächlich:**
 
-In Task 14.2-A wurde keine dieser Änderungen umgesetzt, weil Rate-Limit- und Authentifizierungscode ausdrücklich ausgeschlossen sind.
+- **Weiterleitungsheader:** `trust proxy` ist deaktiviert, der Standardschlüssel verwendet `request.ip`. Unterschiedliche `X-Forwarded-For`-/`Forwarded`-Header ergaben weiterhin 200, 200, 429. Würden sie als Schlüssel dienen, wäre die dritte Zusicherung nicht 429.
+- **Port-Race:** `freePort()` hat theoretisch ein Zeitfenster zwischen Schliessen und erneutem Binden. Ein doppelter Bind wird auf diesem System jedoch mit `EADDRINUSE` abgewiesen; er könnte einen Testabbruch, aber nicht den beobachteten 429 erzeugen. Der Fall wurde nicht verändert.
+- **Testprozesse und Zustände:** Nach den Läufen blieben keine Testserver-Prozesse zurück. `startApplication` wartet auf `app.listen`, bevor `serve()` zurückkehrt. Die HTTP-Limits verwenden pro App eigene `MemoryStore`-Instanzen, nicht Redis; ein Redis-Zustand wird nicht geteilt.
+- **Gleichzeitiger Shared-Build:** Sechs Läufe mit parallelem Shared-Build bestanden. Der Fehlschlag lässt sich vollständig durch den veralteten Server-Dist erklären.
+
+### 4.6 Durchgeführte Korrektur (Task 14.2-B)
+
+1. **Build vor dem Test:** `package.json` führt in `test:unit` zuerst `corepack pnpm build:base` aus. Damit werden Prisma-Client, Shared- und Server-Dist vor dem Test aktualisiert. Das entspricht dem Vorgehen der übrigen Integrationsskripte.
+2. **Aussagekräftige Diagnose:** `tests/api.test.mjs` nennt bei einem Fehlschlag den Schleifenindex, den Status und den `RateLimit`-Header und weist auf einen möglicherweise veralteten `apps/server/dist` hin.
+3. **Unverändert:** Die Sicherheitsprüfung selbst, `trust proxy`, die Limitgrenzen, die Headerbehandlung und die produktive Rate-Limit-Architektur. Es wurde kein Test gelöscht, übersprungen oder abgeschwächt.
+
+Nicht umgesetzt wurde eine Port-0-/`server.address()`-Umstellung, weil der Port-Race nicht die Ursache des beobachteten 429 war und die Änderung Produktionscode berühren würde.
 
 ## 5. Ausgeführte Prüfungen
+
+### 5.1 Task 14.2-A
 
 | Prüfung | Ergebnis |
 | --- | --- |
@@ -105,11 +121,28 @@ In Task 14.2-A wurde keine dieser Änderungen umgesetzt, weil Rate-Limit- und Au
 | Sechs Läufe mit gleichzeitigem Shared-Build | Bestanden. |
 | GitHub-Acceptance `c0cc08b` | `local-stack` erfolgreich. |
 
-Nicht ausgeführt: Datenbank- und Browserabnahme, weil die isolierte Testdatenbank beziehungsweise der vollständige Teststack für dieses Dokumentationspaket nicht gestartet wurde. `pnpm test:db` scheiterte ausserdem an der nicht laufenden Testdatenbank auf `127.0.0.1:55432`; das ist eine Umgebungsvoraussetzung, kein Codebefund.
+### 5.2 Task 14.2-B
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Gezielter Test vor der Korrektur, fünf unabhängige Läufe | 5/5 bestanden (nach aktuellem Build). |
+| Vollständige `tests/api.test.mjs` vor der Korrektur, fünf Läufe | 5/5 bestanden (je 6/6 Fälle). |
+| Deterministische Reproduktion mit `be3608d`-`http-security.js` | 1/1 fehlgeschlagen mit „expected 200, actual 429“. |
+| Shared-Build | Erfolgreich. |
+| `corepack pnpm test:unit` nach der Korrektur | 12/12 bestanden. |
+| Gezielter Test nach der Korrektur, zehn unabhängige Läufe | 10/10 bestanden. |
+| Vollständige Basissuite, drei unabhängige Läufe | 3× 12/12 bestanden. |
+| `corepack pnpm lint` | Erfolgreich. |
+| Realistischer Stale-Dist-Fall mit Quelländerung und anschliessendem `test:unit` | 12/12 bestanden; der Build erneuerte den Dist. |
+| Testprozesse nach den Läufen | Keine zurückgebliebenen Testserver-Prozesse gefunden. |
+
+**Restgrenze:** Wird ausschliesslich das kompilierte `http-security.js` ersetzt, ohne dass sich eine Quelle ändert, überspringt `tsc` die Ausgabe wegen des aktuellen `.tsbuildinfo`. Dieser künstliche Fall wurde beobachtet; der reale Fehlschlag war ein Quell-/Dist-Versatz nach einem Pull, den der Build anhand der geänderten Quelldatei erkennt.
+
+Nicht ausgeführt: Datenbank- und Browserabnahme, weil die isolierte Testdatenbank beziehungsweise der vollständige Teststack für dieses Arbeitspaket nicht gestartet wurde. `pnpm test:db` scheiterte ausserdem an der nicht laufenden Testdatenbank auf `127.0.0.1:55432`; das ist eine Umgebungsvoraussetzung, kein Codebefund.
 
 ## 6. Offene Arbeiten
 
-- Den Rate-Limit-Test deterministisch reproduzieren und anschliessend gemäss Abschnitt 4.6 härten.
+- Die neue `test:unit`-Verkettung in der GitHub-CI beobachten; die Acceptance-Pipeline selbst baut bereits vor `test:coverage`.
 - Die Testdatenbank und den vollständigen Browserpfad in der nächsten geeigneten Prüfung ausführen.
 - Die lokale Redis-Prüfung mit LF-Zeilenenden oder in einer Linux-Umgebung wiederholen.
 - Task 15 (initialer Fragenpool) erst nach ausdrücklicher Zuweisung beginnen.

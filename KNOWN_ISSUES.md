@@ -1,10 +1,12 @@
 # Bekannte Probleme und Grenzen
 
-## Task 14.2-A · Roadmap und Testanalyse
+## Task 14.2-B · Rate-Limit-Test
 
-- **Flaky Rate-Limit-Test:** `tests/api.test.mjs` · „rate limiting ignores caller-supplied forwarding headers“ schlug am 9. Dezember 2026 zweimal mit „erwartet 200, erhalten 429“ fehl. In 17 gezählten Wiederholungsläufen (acht Einzeldateiläufe, drei vollständige Unit-Läufe, sechs Läufe mit gleichzeitigem Shared-Build) trat der Fehler nicht mehr auf. Nachgewiesen ist, dass die Weiterleitungsheader das Limit nicht umgehen: `trust proxy` ist deaktiviert, der Standardschlüssel verwendet `request.ip`, und nach erschöpftem Status-Limit bleibt der Anwendungszähler unabhängig. Vermutet wird eine Testisolations- oder Port-Race beziehungsweise ein bereits verbrauchter Zähler durch einen anderen Server; die Ursache ist nicht bewiesen. [Analyse](docs/TASK_14_2_ANALYSIS.md)
+- **Behoben – veralteter Server-Dist:** `tests/api.test.mjs` · „rate limiting ignores caller-supplied forwarding headers“ schlug mit „erwartet 200, erhalten 429“ fehl, weil `apps/server/dist` noch vom Klonstand `be3608d` stammte. Dieser Stand verwendete einen gemeinsamen Zähler für Status- und Anwendungsanfragen. Nach dem Pull auf `c0cc08b` waren Test und Shared-Vertrag aktuell, der Server-Dist aber nicht. Der Fall wurde mit dem alten kompilierten `http-security.js` deterministisch reproduziert. `pnpm test:unit` baut jetzt vor dem Testlauf `build:base`; der Test meldet bei einem Fehlschlag Index und `RateLimit`-Header und weist auf einen veralteten Build hin.
+- **Nicht die Ursache:** Die Weiterleitungsheader umgehen das Limit nicht (`trust proxy` deaktiviert, Standardschlüssel `request.ip`). Die frühere Port-Race-Vermutung erklärt den 429 nicht; ein doppelter Bind wird auf diesem System mit `EADDRINUSE` abgewiesen. Testprozesse wurden nach den Läufen nicht zurückgelassen.
+- **Restgrenze:** `tsc` erkennt einen Quell-/Dist-Versatz anhand des Inhalts. Ein ausschliesslich manipuliertes Dist-Artefakt ohne Quelländerung wird bei aktuellem `.tsbuildinfo` nicht neu geschrieben; dieser künstliche Fall ist nicht Teil des normalen Pull-Ablaufs. [Analyse](docs/TASK_14_2_ANALYSIS.md)
 - **Lokale Redis-Prüfung unter Windows/OneDrive:** Der Redis-Container startet mit CRLF-Zeilenenden im eingebundenen `infrastructure/redis-start.sh` nicht (`/bin/sh: illegal option -`). Ursache ist `core.autocrlf=true` ohne passende `.gitattributes`-Regel für Shellskripte. Workaround: Datei mit LF auschecken oder einen Linux-Checkout verwenden. Kein Fehler des Anwendungscodes; die Echtzeitprüfungen werden in GitHub Actions ausgeführt.
-- In diesem Arbeitspaket wurden keine Authentifizierungs- oder Rate-Limit-Implementierungen verändert.
+- In Task 14.2-B wurden keine produktiven Authentifizierungs- oder Rate-Limit-Funktionen verändert.
 
 ## Task 14
 
