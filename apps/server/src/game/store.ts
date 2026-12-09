@@ -80,7 +80,11 @@ export function loadRound(tx: Tx, matchId: string, number: number) {
   });
 }
 export const plus = (time: Date, ms: number) => new Date(time.valueOf() + ms);
-type StateEvent = { type: GameEventType; roundId?: string };
+export type StateEvent = {
+  type: GameEventType;
+  roundId?: string;
+  participantId?: string;
+};
 type MatchChange = Pick<
   Prisma.MatchUpdateManyMutationInput,
   | "status"
@@ -106,10 +110,11 @@ export async function record(
   });
   if (updated.count !== 1) throw stateConflict();
   await tx.gameEvent.createMany({
-    data: events.map(({ type, roundId }, index) => ({
+    data: events.map(({ type, roundId, participantId }, index) => ({
       id: randomUUID(),
       matchId: match.id,
       roundId,
+      participantId,
       type,
       at: now,
       version: match.gameVersion + index + 1,

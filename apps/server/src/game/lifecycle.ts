@@ -11,6 +11,7 @@ import {
   stateConflict,
 } from "./domain.js";
 import { canUsePinnedQuestion } from "./questions.js";
+import { awardRoundScore, commitFinalScores } from "./scoring/persistence.js";
 import {
   loadRound,
   plus,
@@ -18,6 +19,7 @@ import {
   storedConfig,
   type ManagedMatch,
   type Round,
+  type StateEvent,
   type Tx,
 } from "./store.js";
 
@@ -135,7 +137,7 @@ async function resolveRound(
         matchId: match.id,
         gamePhase: { in: ["ACTIVE", "DISCONNECTED"] },
       },
-      select: { id: true },
+      select: { id: true, combo: true, longestCombo: true },
     }),
     tx.playerAnswer.findMany({
       where: { matchQuestionId: question.id, matchId: match.id },
@@ -144,10 +146,23 @@ async function resolveRound(
   const byParticipant = new Map(
     accepted.map((answer) => [answer.participantId, answer]),
   );
+  const events: StateEvent[] = [
+    { type: "QUESTION_CLOSED", roundId: round.id },
+    { type: "ROUND_RESOLVED", roundId: round.id },
+  ];
   const timeouts: Prisma.PlayerAnswerCreateManyInput[] = [];
   for (const participant of participants) {
     const answer = byParticipant.get(participant.id);
     if (!answer) {
+      const score = await awardRoundScore(
+        tx,
+        match,
+        round,
+        participant,
+        "TIMEOUT",
+        null,
+        events,
+      );
       timeouts.push({
         matchId: match.id,
         matchQuestionId: question.id,
@@ -156,15 +171,25 @@ async function resolveRound(
         answeredAt: now,
         responseTimeMs: 0,
         gameOutcome: "TIMEOUT",
+        ...score,
       });
       continue;
     }
     if (answer.gameOutcome !== "PENDING")
       throw new Error("Managed answer was already evaluated");
     const outcome = rules.resolve(snapshot, answer.answer);
+    const score = await awardRoundScore(
+      tx,
+      match,
+      round,
+      participant,
+      outcome,
+      answer.responseTimeMs,
+      events,
+    );
     await tx.playerAnswer.update({
       where: { id: answer.id },
-      data: { gameOutcome: outcome, correct: outcome === "CORRECT" },
+      data: { gameOutcome: outcome, correct: outcome === "CORRECT", ...score },
     });
   }
   if (timeouts.length) await tx.playerAnswer.createMany({ data: timeouts });
@@ -177,10 +202,7 @@ async function resolveRound(
       revealUntil: due,
     },
   });
-  return record(tx, match, now, { gameDueAt: due }, [
-    { type: "QUESTION_CLOSED", roundId: round.id },
-    { type: "ROUND_RESOLVED", roundId: round.id },
-  ]);
+  return record(tx, match, now, { gameDueAt: due }, events);
 }
 
 async function closeRound(
@@ -231,10 +253,20 @@ async function closeRound(
 
 async function finishGame(tx: Tx, match: ManagedMatch, now: Date) {
   const config = storedConfig(match);
-  const [completed, participants, totals, durations] = await Promise.all([
-    tx.matchRound.count({
-      where: { matchId: match.id, gamePhase: "COMPLETED" },
-    }),
+  const completed = await tx.matchRound.count({
+    where: { matchId: match.id, gamePhase: "COMPLETED" },
+  });
+  if (completed !== config.questionCount || !match.startedAt)
+    return abortGame(tx, match, now, "INCONSISTENT_STATE", "FAILED");
+
+  if (match.scoringVersion) {
+    const events = await commitFinalScores(tx, match);
+    return events
+      ? completeGame(tx, match, now, match.startedAt, events)
+      : abortGame(tx, match, now, "INCONSISTENT_STATE", "FAILED");
+  }
+
+  const [participants, totals, durations] = await Promise.all([
     tx.matchParticipant.findMany({
       where: { matchId: match.id },
       select: { id: true },
@@ -253,9 +285,6 @@ async function finishGame(tx: Tx, match: ManagedMatch, now: Date) {
       _avg: { responseTimeMs: true },
     }),
   ]);
-  if (completed !== config.questionCount || !match.startedAt)
-    return abortGame(tx, match, now, "INCONSISTENT_STATE", "FAILED");
-
   const stats = participants.map(({ id }) => {
     const rows = totals.filter((row) => row.participantId === id);
     return {
@@ -287,6 +316,16 @@ async function finishGame(tx: Tx, match: ManagedMatch, now: Date) {
         averageTimeMs: row.avg === null ? null : Math.round(row.avg),
       },
     });
+  return completeGame(tx, match, now, match.startedAt, []);
+}
+
+function completeGame(
+  tx: Tx,
+  match: ManagedMatch,
+  now: Date,
+  startedAt: Date,
+  events: StateEvent[],
+) {
   return record(
     tx,
     match,
@@ -296,9 +335,9 @@ async function finishGame(tx: Tx, match: ManagedMatch, now: Date) {
       status: "COMPLETED",
       gameDueAt: null,
       endedAt: now,
-      gameDurationMs: now.valueOf() - match.startedAt.valueOf(),
+      gameDurationMs: now.valueOf() - startedAt.valueOf(),
     },
-    [{ type: "MATCH_COMPLETED" }],
+    [...events, { type: "MATCH_COMPLETED" }],
   );
 }
 
