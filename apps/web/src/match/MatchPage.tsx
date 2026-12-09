@@ -214,11 +214,21 @@ function MatchArena({ account, id }: { account: string; id: string }) {
           <IconButton
             label="Match-Einstellungen"
             variant="ghost"
-            onClick={() => setOverlay("settings")}
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              setOverlay("settings");
+            }}
           >
             <Settings2 size={20} />
           </IconButton>
-          <IconButton label="Match verlassen" variant="ghost" onClick={leave}>
+          <IconButton
+            label="Match verlassen"
+            variant="ghost"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              leave();
+            }}
+          >
             <ArrowLeft size={20} />
           </IconButton>
         </div>

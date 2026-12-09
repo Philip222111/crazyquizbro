@@ -103,6 +103,7 @@ export function useMatch(account: string, id: string) {
         setError(undefined);
         lastResync = false;
         setLink(realtime ? "live" : "http");
+        ended = terminal(next.phase);
         const active = intent.current;
         if (
           active?.intent.kind === "answer" &&
@@ -118,8 +119,7 @@ export function useMatch(account: string, id: string) {
           next.version >= active.version
         )
           showAction(undefined);
-        if (terminal(next.phase)) {
-          ended = true;
+        if (ended) {
           endStream?.();
           endStream = undefined;
           if (next.phase === "COMPLETED" && !resultReady) {
@@ -156,11 +156,11 @@ export function useMatch(account: string, id: string) {
             (live) => {
               realtime = live;
               if (!navigator.onLine) setLink("offline");
-              else if (live) {
-                setLink("syncing");
-                sync();
-              } else if (!ended) {
-                setLink("syncing");
+              else if (live) sync();
+              else if (!ended) {
+                setLink((previous) =>
+                  previous === "live" ? "http" : previous,
+                );
                 schedule();
               }
             },

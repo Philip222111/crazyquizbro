@@ -315,6 +315,7 @@
   gap: clamp(0.5rem, 1.4vw, 0.9rem);
 }
 .match-answer {
+  --answer-surface: var(--card);
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr) auto;
   align-items: center;
@@ -323,7 +324,7 @@
   border: 1px solid var(--control-border);
   border-radius: var(--radius);
   padding: 0.72rem 0.8rem;
-  background: var(--card);
+  background: var(--answer-surface);
   text-align: left;
   color: var(--text);
   line-height: 1.35;
@@ -353,12 +354,15 @@
   place-items: center;
   color: var(--arena-accent);
 }
-.match-answer[aria-disabled="false"] {
-  cursor: pointer;
+.match-answers .match-answer:hover {
+  background: var(--answer-surface);
+}
+.match-answer[aria-disabled="true"] {
+  cursor: default;
 }
 .match-answer[aria-disabled="false"]:where(:hover, :focus-visible) {
   border-color: var(--arena-accent);
-  background: color-mix(in srgb, var(--arena-color) 15%, var(--card));
+  --answer-surface: color-mix(in srgb, var(--arena-color) 15%, var(--card));
 }
 .match-answer[aria-disabled="false"]:active {
   transform: scale(0.99);
@@ -369,18 +373,18 @@
   [data-state="selected"]
 ) {
   border-color: var(--arena-accent);
-  background: color-mix(in srgb, var(--arena-color) 16%, var(--card));
+  --answer-surface: color-mix(in srgb, var(--arena-color) 16%, var(--card));
 }
 .match-answer[data-state="correct"] {
   border-color: var(--success);
-  background: color-mix(in srgb, var(--success) 14%, var(--card));
+  --answer-surface: color-mix(in srgb, var(--success) 14%, var(--card));
 }
 .match-answer[data-state="correct"] .match-answer-mark {
   color: var(--success);
 }
 .match-answer[data-state="incorrect"] {
   border-color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 15%, var(--card));
+  --answer-surface: color-mix(in srgb, var(--danger) 15%, var(--card));
 }
 .match-answer[data-state="incorrect"] .match-answer-mark {
   color: color-mix(in srgb, var(--danger) 70%, white);

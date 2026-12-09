@@ -313,6 +313,8 @@ test(
     await capture(page, "03-desktop-frage");
     await page.reload();
     await active(1);
+    await page.getByText("Live", { exact: true }).waitFor();
+    await page.locator(".match-question h1").focus();
     const placement = await pick(page, true).getAttribute("aria-keyshortcuts");
     assert.match(placement, /^[1-4]$/);
     page.on("request", (request) => {
@@ -400,10 +402,23 @@ test(
     await page.unroute("**/rounds/*/answer", dehydrate);
     await result("Richtig");
     await page.getByText("Double Strike", { exact: true }).waitFor();
+    const totalAfterCombo = new Intl.NumberFormat("de-CH").format(
+      snapshots.at(-1).scoring.total,
+    );
+    await until(
+      async () =>
+        (await page.getByTestId("visual-score").textContent()) ===
+        totalAfterCombo,
+      3000,
+    );
     await capture(page, "12-smartphone-aufloesung");
     await page.setViewportSize(desktop);
     await capture(page, "07-desktop-combo");
-    await capture(page, "08-desktop-punkte");
+    if (screenshots)
+      await page.locator(".match-breakdown").screenshot({
+        path: join(screenshots, "08-desktop-punkte.png"),
+        animations: "disabled",
+      });
     await page.setViewportSize({ width: 768, height: 1024 });
     await capture(page, "14-tablet");
 
@@ -463,6 +478,19 @@ test(
     await page.getByRole("button", { name: "Match-Einstellungen" }).click();
     await page.getByRole("dialog").waitFor();
     await capture(page, "13-smartphone-einstellungen");
+    await page.getByLabel("Grafikqualität").selectOption("low");
+    await page.getByLabel("Stummschaltung").check();
+    await page.getByLabel("Tastaturhinweise und Zifferntasten").uncheck();
+    assert.equal(
+      await page.locator(".match-shell").getAttribute("data-quality"),
+      "low",
+    );
+    assert.equal(
+      await page.evaluate(
+        () => JSON.parse(localStorage.getItem("mindclash.audio")).muted,
+      ),
+      true,
+    );
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "hidden" });
     assert.equal(
