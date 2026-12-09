@@ -18,6 +18,7 @@ Gäste speichern die Wahl unter `mindclash.locale` auf ihrem Gerät. Bei der Reg
 | Konto und Konflikt | Zwei getrennte Browserkontexte mit einem simulierten geschützten Profilendpunkt. Bestätigt sind der Vorrang der französischen Kontopräferenz, die revisionsgesicherte Änderung auf Spanisch, das Laden im zweiten Kontext und die Rückkehr zur gespeicherten Sprache bei abgewiesener Aktualisierung. |
 | Authentifizierungsfehler | Ein simulierter Serverfehler `INVALID_CREDENTIALS` erschien in Portugiesisch. Der Wechsel auf Deutsch übersetzte die bereits sichtbare Meldung. |
 | Bestehende Funktionen | Navigation, beide Dashboardprüfungen und der Wissensuniversum-Browsertest bestanden. Die deutschsprachigen Regressionstests setzen Deutsch ausdrücklich als Gast- oder Kontopräferenz. |
+| Eigenständige Entwicklungsansichten | Die Designsystemansicht und das Echtzeitlabor verwenden einen gemeinsamen reinen Gastprovider für gespeicherte Sprache und Sprachwechsel anderer Tabs. Das Designsystem erzeugt dabei keine Kontozugriffe. Designsystem-Browsersuite 3/3, Echtzeit-Browsersuite mit zwei Browserkontexten 1/1 bestanden. |
 | Produktionsvorschau | Im lokalen Entwicklungs-Setup hatte der Produktionsbuild Entwicklungsrouten eingebunden. Der Build setzt jetzt seinen eigenen Produktionsmodus. Die Produktionsvorschau lieferte die erwartete 404-Ansicht für Entwicklungsrouten. |
 
 ## Reproduzieren

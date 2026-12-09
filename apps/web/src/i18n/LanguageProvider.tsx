@@ -39,10 +39,63 @@ const Context = createContext<LanguageContext>({
   error: false,
 });
 
+function useGuestLanguage() {
+  const [guest, setGuest] = useState(guestPreference);
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key === guestLocaleKey || event.key === null)
+        setGuest(guestPreference());
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+  const changeGuest = (next: Locale) => {
+    setGuest(next);
+    try {
+      localStorage.setItem(guestLocaleKey, next);
+    } catch {
+      /* retain the session preference */
+    }
+  };
+  return [guest, changeGuest] as const;
+}
+
+function useTranslations(locale: Locale) {
+  useLayoutEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+  const t = useCallback<LanguageContext["t"]>(
+    (id, values) => translate(locale, id, values),
+    [locale],
+  );
+  const label = useCallback(
+    (source: string) => translateLabel(locale, source),
+    [locale],
+  );
+  return { locale, t, label };
+}
+
+export function GuestLanguageProvider({ children }: { children: ReactNode }) {
+  const [locale, changeGuest] = useGuestLanguage();
+  const translations = useTranslations(locale);
+  return (
+    <Context.Provider
+      value={{
+        ...translations,
+        busy: false,
+        error: false,
+        changeLanguage: async (next) => changeGuest(next),
+      }}
+    >
+      {children}
+    </Context.Provider>
+  );
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const { state } = useAuth();
   const { profile, save, busy } = usePlayer();
-  const [guest, setGuest] = useState(guestPreference);
+  const [guest, changeGuest] = useGuestLanguage();
   const [pending, setPending] = useState<{ owner: string; locale: Locale }>();
   const [failedOwner, setFailedOwner] = useState<string>();
   const writing = useRef(false);
@@ -53,26 +106,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       : asLocale(profile?.settings.language)
     : guest;
 
-  useLayoutEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
-  useEffect(() => {
-    const sync = (event: StorageEvent) => {
-      if (event.key === guestLocaleKey || event.key === null)
-        setGuest(guestPreference());
-    };
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
   async function changeLanguage(next: Locale) {
     if (next === locale || writing.current) return;
     if (state.status === "guest" || state.status === "error") {
-      setGuest(next);
-      try {
-        localStorage.setItem(guestLocaleKey, next);
-      } catch {
-        /* retain the session preference */
-      }
+      changeGuest(next);
     } else if (owner && profile && !busy) {
       writing.current = true;
       setFailedOwner(undefined);
@@ -90,20 +127,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       }
     }
   }
-  const t = useCallback<LanguageContext["t"]>(
-    (id, values) => translate(locale, id, values),
-    [locale],
-  );
-  const label = useCallback(
-    (source: string) => translateLabel(locale, source),
-    [locale],
-  );
+  const translations = useTranslations(locale);
   return (
     <Context.Provider
       value={{
-        locale,
-        t,
-        label,
+        ...translations,
         changeLanguage,
         error: !!owner && failedOwner === owner,
         busy:

@@ -1,7 +1,7 @@
-import { MessageText } from "./i18n/LanguageProvider";
+import { GuestLanguageProvider, MessageText } from "./i18n/LanguageProvider";
 import { createRoot } from "react-dom/client";
 import { preload } from "react-dom";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 import Shell from "./app/Shell";
 import { entries } from "./app/catalog";
 import "./style.css";
@@ -58,7 +58,18 @@ const dev = import.meta.env.DEV
     ]
   : [];
 const router = createBrowserRouter([
-  ...dev,
+  ...(dev.length
+    ? [
+        {
+          element: (
+            <GuestLanguageProvider>
+              <Outlet />
+            </GuestLanguageProvider>
+          ),
+          children: dev,
+        },
+      ]
+    : []),
   {
     path: "/match/:matchId",
     HydrateFallback: PageLoading,
