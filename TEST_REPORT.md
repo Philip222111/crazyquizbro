@@ -1,5 +1,55 @@
 # Prüfberichte
 
+## Qualitätsprüfung nach Task 14
+
+Ausgangsstand war `8ce0943` auf `feat/mindclash-question-management`. Beide GitHub-Acceptance-Läufe dieses Stands bestanden. Die Review deckt Server, öffentliche Oberfläche, Administration, Sitzungen und bestehende CI-Prüfungen ab. [Ausgangsprüfungen](https://github.com/Philip222111/crazyquizbro/pull/7/checks)
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Basisprüfung vor Änderungen | PASSED. 12 Fälle. |
+| Shared, Backend und Frontend | PASSED. Paketbuilds und strikte Typprüfungen. Für die lokale Backend-Kompilierung wurden bereits vorhandene schemaabgeleitete Prisma-Typen verwendet. |
+| ESLint und Abhängigkeitsaudit | PASSED. Das Audit meldete keine bekannten Schwachstellen. |
+| Cloud-Regression | PASSED. 23 Fälle aus Basis-API, Fragetypverträgen, Design, Navigation, Redis und Socket.IO. Der Mehrinstanztest erreichte mit 50 Clients 500 Zustellungen ohne Fehler oder Zustellung in fremde Räume. |
+| Chromium-Navigation | PASSED. Verdeckte Ansicht sendet mit simulierter Uhr keine Statuspolls. Sichtbarwerden aktualisiert den Inhalt sofort. Der erste Testlauf verwendete eine Route ohne Ankündigungen und wurde auf das Dashboard korrigiert. |
+| Native Prisma-Generierung in Codex Cloud | BLOCKED. Der Download der Prüfsumme für die Linux-Schema-Engine liefert HTTP 403. |
+| Native PostgreSQL-Abnahme | Die Acceptance-Pipeline prüft die neue Entwurfskategorie gegenüber der weiterhin veröffentlichten Kategorie sowie den begrenzten Kategoriebaum und die bestehenden Authentifizierungsflüsse. |
+| Produktion, Feldmessungen und manuelle Nutzungstests | NOT_RUN. HTTPS, realer SMTP, mobiles LCP und INP, reale Geräte und Screenreader bleiben gesonderte Abnahmen. |
+
+## Task 14 · Redaktionelle Fragenverwaltung
+
+Die Ausgangs-PRs #5 und #6 waren offen. Ihre jeweils zwei Acceptance-Läufe bestanden. Der Task-14-Branch baut auf Admin-Commit `3f11e13518c7b6091ce7266fb28e3765cfd2795f` auf. [PR #7 und GitHub-Prüfungen](https://github.com/Philip222111/crazyquizbro/pull/7/checks)
+
+| Prüfung | Status und tatsächliche Messung |
+| --- | --- |
+| Basisprüfungen vor Änderungen | PASSED. 10 Tests. |
+| Fragetyp- und Austauschverträge | PASSED. Zwei neue unabhängige Tests prüfen 14 Typverträge, Mediengrenzen, Validierung und CSV-Formelmaskierung. |
+| SQL-Upgrade | PASSED. Isoliertes PostgreSQL 17 übernahm den Referenzkatalog mit 24 Hauptkategorien, 72 Unterkategorien, 120 Entwürfen und 312 Antworten. 0 Veröffentlichungen. Der reale CI-Seed prüft den Bestand unabhängig. |
+| Volltext-Labormessung | PASSED. 10’000 synthetische Entwürfe in einer gesonderten Datenbank, 50 Treffer, LIMIT 26, GIN-Index. Ein warmer EXPLAIN-ANALYZE-Lauf benötigte 0,827 ms im Executor für SQL, ohne HTTP und Browser. |
+| Produktionsbuild und Typen | PASSED. Die Redaktion wird verzögert geladen. Gemessen wurden rund 139 kB JavaScript beziehungsweise 41 kB gzip für den Fragen-Chunk. Der öffentliche Einstieg liegt bei rund 371 kB beziehungsweise 121 kB gzip. |
+| Erster CI-Vorlauf | FAILED. Typecheck bei isoliertem Schema-Zwischencommit, danach zwei unbenutzte Deklarationen im Backend. Die nachfolgenden Commits korrigieren die Deklarationen und ergänzen die Versionspersistenz. |
+| Folgeprüfungen der Redaktion | Die erste Änderung einer geprüften Frage wurde vom unveränderlichen Versionsschutz zurückgewiesen. Version und neuer Inhalt werden nun gemeinsam geschrieben. Die folgenden API-Prüfungen liefen erfolgreich. Ein Browserfehler bei leerer Quellen-URL liess sich mit einer sicheren URL-Prüfung beheben und ist durch einen Schema-Regressionstest abgedeckt. |
+| Cloud-Regression | PASSED. 23 Basistests, Fragetyp- und Austauschfälle sowie Design-, Navigations-, Redis- und Mehrinstanztests. |
+| Vorausgefüllte Editorfelder | PASSED in isoliertem Cloud-Chromium mit einer Test-API und auf 1’440 sowie 390 px visuell geprüft. Ein vorausgefülltes Feld behält den zugänglichen Namen „Fragetext“. Beim Wechsel vom Editor zur Detailansicht wird der Datensatz neu geladen, damit der neue Entwurf direkt eingereicht werden kann. Die native E2E-Wiederholung ist in PR #7 erfasst. |
+| Native Prisma-Laufzeit in Codex Cloud | BLOCKED im unveränderten Executor. SQL, schemaabgeleitete Typen, Frontend und unabhängige Tests sind dort verfügbar. Der GitHub-Workflow stellt den nativen Prüfstack bereit. |
+| Manuelle Geräte, Screenreader und Produktionsumgebung | NOT_RUN. |
+
+
+## Task 13 · Administrationspanel
+
+| Prüfung | Status |
+| --- | --- |
+| Task 12 am Ausgangscommit `090c139` | PASSED. Zwei bestätigte Acceptance-Checks vor der Wiederaufnahme. |
+| Shared, Backend-Kompilierung und Web-Produktionsbuild | PASSED. Im Cloud-Executor wurden schemaabgeleitete Typen ohne native Engine verwendet. |
+| Typecheck, ESLint und Abhängigkeitsaudit | PASSED für den ersten vollständigen Verwaltungsstand. Das Audit meldete keine bekannten Schwachstellen. |
+| Cloud-Regression | PASSED. 21 Fälle aus Basis-API, Design, Navigation, Redis, WebSocket und Mehrinstanzlast. 50 verbundene Clients, keine Fehlzustellungen. |
+| SQL-Migrationen | PASSED. Sieben SQL-Migrationen ergeben 23 Tabellen auf leerem PostgreSQL. Die Administrationsmigrationen wurden auch auf die fünf Vorgängermigrationen mit erhaltenem Testkonto, Profil, Kategorie und Entwurfsfrage angewendet. |
+| Früher CI-Anlauf | FAILED. Nach der additiven Migration erwartete der bestehende Ledger-Test noch fünf Migrationen und 19 Tabellen. Die Erwartung wurde auf sechs und 23 aktualisiert. |
+| Zweiter CI-Anlauf | FAILED. PostgreSQL lehnte das unquotierte Alias `day` ab. Beide Statistikabfragen wurden nach der Korrektur direkt auf PostgreSQL geprüft. Die beiden administrativen API-Tests bestanden danach in GitHub Actions. Die Browserprüfung traf auf den Axe-Kontext und die Phase-2-Matrix auf erneute Plattformabfragen bei jedem Routenwechsel. Diese Arbeiten werden im PR erneut geprüft. |
+| Natives Prisma und Admin-Browserprüfung im Cloud-Executor | BLOCKED. Der unveränderte Executor verfügt über schemaabgeleitete Typen; native Laufzeit und Screenshots mit Testidentitäten werden in der GitHub-Pipeline geprüft. |
+| Manuelle Screenreader, reale Geräte, Produktionshosting | NOT_RUN. Diese Abnahmen sind offen. |
+
+Der Webbuild lädt die Admin-Anwendung getrennt. Der Admin-Chunk des Abschlussbuilds umfasst rund 24,4 kB oder 7,9 kB gzip. Die Verwaltungslisten begrenzen SQL- und Antwortumfang auf 25 Datensätze plus Folgeseitenindikator. Profilmeldungen, bestehende Sprachdaten und Administrationsdaten teilen die vorhandene PostgreSQL-Instanz. [PR und Prüfprotokolle](https://github.com/Philip222111/crazyquizbro/pull/6/checks)
+
 ## Task 12.1 · Codex Cloud, 5. Dezember 2026
 
 Der geprüfte GitHub-Branch war `feat/mindclash-player-profiles`. Der wiederhergestellte Commit `5bceeccc23964dba59f5ffc0b3d8d41512f91d9a` enthält den vorhandenen Profilstack. Der zugehörige Acceptance-Lauf bestand einschliesslich Migration, Coverage, Authentifizierung, Profilintegration, Chromium und System-E2E. Die Browserergebnisse vom 4. Dezember unten stammen vom damaligen Rechner. [Ausgangslauf](https://github.com/Philip222111/crazyquizbro/actions/runs/47371035883)

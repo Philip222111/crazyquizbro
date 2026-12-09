@@ -92,36 +92,31 @@ export class CategoriesService {
       });
   }
 
-  tree(depth = CATEGORY_TREE_MAX_DEPTH) {
-    return this.read(async (tx) => {
-      const roots: CategoryNode[] = [];
-      const visited = new Map<string, CategoryNode>();
-      let parentIds: string[] = [];
-      for (let level = 1; level <= depth; level++) {
-        if (level !== 1 && parentIds.length === 0) break;
-        const rows = await tx.category.findMany({
-          where: {
-            active: true,
-            parentId: level === 1 ? null : { in: parentIds },
-          },
-          select: publicFields,
-          orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
-          take: CATEGORY_TREE_MAX_NODES - visited.size + 1,
-        });
-        if (rows.length + visited.size > CATEGORY_TREE_MAX_NODES)
-          throw new ApiException("SERVICE_UNAVAILABLE", 503);
-        parentIds = [];
-        for (const row of rows) {
-          if (visited.has(row.id)) continue;
-          const entry: CategoryNode = { ...row, children: [] };
-          if (row.parentId === null) roots.push(entry);
-          else visited.get(row.parentId)?.children.push(entry);
-          visited.set(row.id, entry);
-          parentIds.push(row.id);
-        }
-      }
-      return roots;
-    });
+  async tree(depth = CATEGORY_TREE_MAX_DEPTH) {
+    const rows = await this.prisma.db.$queryRaw<PublicCategory[]>`
+      WITH RECURSIVE tree AS (
+        SELECT id, 1 AS depth FROM "Category" WHERE active AND "parentId" IS NULL
+        UNION ALL
+        SELECT c.id, tree.depth + 1
+        FROM tree JOIN "Category" c ON c."parentId" = tree.id
+        WHERE c.active AND tree.depth < ${depth}
+      ), bounded AS (
+        SELECT id, depth FROM tree LIMIT ${CATEGORY_TREE_MAX_NODES + 1}
+      )
+      SELECT c.id,c.slug,c.name,c.description,c."iconRef",c."themeColor",c."parentId",c."sortOrder"
+      FROM bounded JOIN "Category" c ON c.id = bounded.id
+      ORDER BY bounded.depth,c."sortOrder",c.slug`;
+    if (rows.length > CATEGORY_TREE_MAX_NODES)
+      throw new ApiException("SERVICE_UNAVAILABLE", 503);
+    const roots: CategoryNode[] = [];
+    const nodes = new Map<string, CategoryNode>();
+    for (const row of rows) {
+      const node: CategoryNode = { ...row, children: [] };
+      if (row.parentId === null) roots.push(node);
+      else nodes.get(row.parentId)?.children.push(node);
+      nodes.set(row.id, node);
+    }
+    return roots;
   }
 
   private async requireCategory(tx: Prisma.TransactionClient, id: string) {

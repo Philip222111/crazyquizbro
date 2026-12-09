@@ -15,6 +15,7 @@ import {
 import { ProfileEditor } from "./ProfileEditor";
 import { usePlayer } from "./PlayerProvider";
 import "./profiles.css";
+import { ReportProfile } from "./ReportProfile";
 
 function ProfileHero({ player }: { player: PublicPlayer }) {
   return (
@@ -145,6 +146,9 @@ function PublicView({
     <>
       <ProfileHero player={result.profile} />
       <ProfileTopics player={result.profile} />
+      {username && (
+        <ReportProfile key={result.profile.id} id={result.profile.id} />
+      )}
     </>
   );
 }

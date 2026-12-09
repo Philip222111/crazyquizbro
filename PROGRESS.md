@@ -1,5 +1,13 @@
 # Entwicklungsstand
 
+## Task 14 · Fragenverwaltung
+
+Der bestätigte Ausgangspunkt ist der Admin-Commit `3f11e13` mit zwei grünen Checks. Der Entwicklungsbranch `feat/mindclash-question-management` enthält Redaktion, Versionierung und Austausch. Er baut im [Entwurfs-PR #7](https://github.com/Philip222111/crazyquizbro/pull/7) auf dem Admin-Branch auf.
+
+## Task 13 · Administration
+
+Der Task-12-Profilstand `090c139` hatte zwei grüne GitHub-Prüfungen und einen offenen PR #5 nach main. Der Task-13-Branch baut darauf auf. Migration, Admin-API, Oberfläche und isolierte Prüfungen sind eingecheckt. [PR 6](https://github.com/Philip222111/crazyquizbro/pull/6)
+
 ## Wiederaufnahme von Task 12 · 5. Dezember 2026
 
 Der Branch `feat/mindclash-player-profiles` wurde in Codex Cloud bei `5bceeccc23964dba59f5ffc0b3d8d41512f91d9a` übernommen. Er enthielt bereits 60 geänderte Dateien mit 3’705 hinzugefügten und 36 entfernten Zeilen. Der Acceptance-Lauf dieses Commits war erfolgreich. Die Fortsetzung sichert eigene Profilaktionen gegen einen Sitzungswechsel zwischen Tabs und erweitert die laufende Browserabnahme. Die Migration und die vorhandene Task-11-Authentifizierung wurden beibehalten. [Anforderungsstand](docs/PLAYER_PROFILES.md) · [Prüfbericht](TEST_REPORT.md) · [PR 5](https://github.com/Philip222111/crazyquizbro/pull/5)

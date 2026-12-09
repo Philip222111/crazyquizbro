@@ -1,5 +1,13 @@
 # Technische Architektur
 
+## Fragenredaktion
+
+Vorhandene Fragen, Optionen, Quellen, Reviews und unveränderliche Revisionen bleiben die Grundlage. Das versionierte Lösungsschema, die Veröffentlichungsreferenz und redaktionelle Zielmengen sind additive Erweiterungen. [Versionsmodell](docs/QUESTION_VERSIONING.md)
+
+## Plattformverwaltung
+
+Ein separates Admin-Modul und ein verzögert geladener Layoutbereich nutzen die vorhandene Authentifizierung. Privilegierte Aktionen werden mit dem Audit in derselben Datenbanktransaktion gespeichert. [Admin-API](docs/ADMIN_API.md)
+
 `PlayerProfile` und `UserSettings` wurden um Profilgestaltung, Datenschutz und Versionierung erweitert. Eine relationale Zuordnung speichert Favoriten, Hauptinteressen und das Loadout. PostgreSQL schützt Positionen und Eindeutigkeit. Der PlayerProvider lädt einmal pro Konto und synchronisiert beim Fokussieren. Die öffentliche Projektion wird im Server gemeinsam für Vorschau und öffentlichen Besuch verwendet. [Profil-API](docs/PROFILE_API.md)
 
 Das Authentifizierungsmodul verwendet PostgreSQL als Quelle für Kontostatus, Rollen und widerrufbare Sitzungen. Redis begrenzt Authentifizierungsaktionen instanzübergreifend. Die Shell erhält ihre Identität über einen AuthProvider. REST und der geschützte Socket.IO-Namespace verwenden dieselbe Sitzungsprüfung. [Sitzungen](docs/SESSION_MANAGEMENT.md) · [Authentifizierungs-API](docs/AUTH_API.md)

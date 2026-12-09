@@ -64,17 +64,21 @@ test("PostgreSQL connection, migration ledger, UTC timestamps and all models", a
   assert.match(record.engine, /^PostgreSQL 17\./);
   const [ledger] =
     await db.$queryRaw`SELECT count(*)::int AS applied FROM "_prisma_migrations" WHERE finished_at IS NOT NULL`;
-  assert.equal(ledger.applied, 5);
+  assert.equal(ledger.applied, 10);
   const tables =
     await db.$queryRaw`SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()`;
   assert.equal(
     tables.filter((r) => r.table_name !== "_prisma_migrations").length,
-    19,
+    25,
   );
   for (const table of [
     "AuthenticationSession",
     "AuthenticationToken",
     "SecurityEvent",
+    "AdminAuditEvent",
+    "ProfileReport",
+    "PlatformControl",
+    "Announcement",
   ])
     assert.ok(
       tables.some((record) => record.table_name === table),
@@ -483,6 +487,13 @@ test("real category endpoints: root list, detail, children, tree, search, filter
   const inactive = await db.category.create({
     data: { ...categoryInput("fixture-inactive", geography.id), active: false },
   });
+  const cities = await db.category.findUniqueOrThrow({
+    where: { slug: "geografie-staedte" },
+  });
+  const [grandchild, hidden] = await Promise.all([
+    db.category.create({ data: categoryInput("fixture-grandchild", cities.id) }),
+    db.category.create({ data: categoryInput("fixture-hidden", inactive.id) }),
+  ]);
   const host = await startApi(t, databaseUrl);
   async function get(suffix, status = 200) {
     const response = await fetch(host + CATEGORY_PATH + suffix);
@@ -544,6 +555,14 @@ test("real category endpoints: root list, detail, children, tree, search, filter
   assert.ok(
     (await get("/tree?depth=1")).data.every((row) => row.children.length === 0),
   );
+  const geoSubtree = (await get("/tree?depth=3")).data.find(
+    (row) => row.id === geography.id,
+  );
+  assert.deepEqual(
+    geoSubtree.children.find((row) => row.id === cities.id).children.map(({ id }) => id),
+    [grandchild.id],
+  );
+  assert.doesNotMatch(JSON.stringify(geoSubtree), new RegExp(hidden.id));
   for (const suffix of [
     "/" + inactive.id,
     "/" + inactive.id + "/children",

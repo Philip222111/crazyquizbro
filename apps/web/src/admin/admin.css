@@ -1,0 +1,211 @@
+.admin-app {
+  --admin-line: #30354a;
+  --admin-panel: #171c2b;
+  --admin-text: #eef0f8;
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  min-height: 100dvh;
+  background: #101421;
+  color: var(--admin-text);
+}
+.admin-sidebar {
+  border-right: 1px solid var(--admin-line);
+  background: #131827;
+  padding: 1.25rem;
+}
+.admin-brand {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  font-weight: 800;
+  margin-bottom: 1.5rem;
+}
+.admin-brand img {
+  width: 2rem;
+}
+.admin-sidebar nav {
+  display: grid;
+  gap: 0.25rem;
+}
+.admin-sidebar nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.7rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.55rem;
+}
+.admin-sidebar nav a:hover,
+.admin-sidebar nav a.active {
+  background: #29243d;
+  color: #e4d8ff;
+}
+.admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--admin-line);
+}
+.admin-content {
+  max-width: 95rem;
+  display: grid;
+  align-content: start;
+  gap: 1.2rem;
+  padding: clamp(1rem, 4vw, 3rem);
+  min-width: 0;
+}
+.admin-content h1 {
+  margin: 0.5rem 0;
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+}
+.admin-content h2 {
+  font-size: 1.2rem;
+  margin-bottom: 0.8rem;
+}
+.admin-content a:not(.admin-brand) {
+  color: #dfd1ff;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.admin-app :focus-visible {
+  outline: 2px solid #76ead4;
+  outline-offset: 3px;
+}
+.admin-panel,
+.admin-table,
+.admin-tree {
+  padding: 1rem;
+  background: var(--admin-panel);
+  border: 1px solid var(--admin-line);
+  border-radius: 0.7rem;
+}
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+}
+.admin-stats strong {
+  display: block;
+  font-size: 1.8rem;
+  margin-top: 0.35rem;
+}
+.admin-table {
+  max-width: 100%;
+  overflow: auto;
+}
+.admin-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.admin-table th,
+.admin-table td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--admin-line);
+  overflow-wrap: anywhere;
+  min-width: 5rem;
+}
+.admin-table th {
+  color: #cbd3ee;
+}
+.admin-actions,
+.admin-filters,
+.admin-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+.admin-app button,
+.admin-form button {
+  background: #29243d;
+  color: #efe9ff;
+  border: 1px solid #5b4f7b;
+  border-radius: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  min-height: 2.65rem;
+  cursor: pointer;
+}
+.admin-app button:disabled,
+.admin-form button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.admin-app label,
+.admin-form label,
+.admin-form {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.admin-app input:not([type="checkbox"]),
+.admin-app select,
+.admin-form input:not([type="checkbox"]),
+.admin-form select {
+  border: 1px solid #59627d;
+  border-radius: 0.45rem;
+  padding: 0.45rem 0.6rem;
+  background: #151927;
+  color: #f2f2ff;
+  min-height: 2.55rem;
+  max-width: 100%;
+}
+.admin-form {
+  gap: 0.8rem;
+}
+.admin-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.8rem;
+}
+.admin-fields dd {
+  margin: 0.3rem 0;
+  overflow-wrap: anywhere;
+}
+.admin-fields dt {
+  color: #c2c9e3;
+}
+.admin-chart {
+  list-style: none;
+  padding: 0;
+}
+.admin-chart li {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: 0.4rem;
+}
+.admin-chart meter {
+  width: 100%;
+}
+.admin-tree ul {
+  list-style: none;
+  padding-inline-start: 1rem;
+}
+.admin-tree li {
+  margin-block: 0.5rem;
+}
+.admin-tree small {
+  margin-inline-start: 0.35rem;
+  color: #bfc8e4;
+}
+@media (max-width: 800px) {
+  .admin-app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--admin-line);
+  }
+  .admin-sidebar nav {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+}
+
+.admin-field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}

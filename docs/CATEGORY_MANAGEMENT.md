@@ -1,0 +1,3 @@
+# Kategorienverwaltung
+
+Admin und Editor ändern das bestehende Kategorieobjekt mit kontrollierten Symbolen und Hex-Farbe. Die öffentliche API liefert die aktiven Einträge. Das Wissensuniversum verwendet bei neuen Slugs seinen neutralen Kategoriefallback. Untergeordnete aktive Kategorien benötigen einen aktiven Elternknoten. Deaktivierung von Eltern verlangt die vorherige Deaktivierung aktiver Kinder. Archivierung von Eltern verlangt die vorherige Archivierung aller Kinder. Umhängen prüft Selbstreferenz, Zyklen und die maximale Tiefe. Bestehende Fragen, Favoriten und Loadouts behalten ihre Referenzen. Auswahlen werden über die bestehenden Aktivitätsfilter bereitgestellt. Der Inhaltsstatus verwendet gruppierte Fragen- und Kategorieabfragen.

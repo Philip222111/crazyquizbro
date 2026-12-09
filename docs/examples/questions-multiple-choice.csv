@@ -1,0 +1,2 @@
+categoryId,language,difficulty,text,explanation,timeLimit,correct,option1,option2,option3,option4,option5,option6,sourceTitle,sourceUrl,accessed
+"00000000-0000-4000-8000-000000000001","de","EASY","Beispielinhalt: Welche Option markiert die Vorlage?","Die markierte Option wurde für die isolierte Prüfung definiert.","25","1","Erste Option","Zweite Option","","","","","Testreferenz","https://example.org/reference","2026-12-05"

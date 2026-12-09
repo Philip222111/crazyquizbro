@@ -1,5 +1,13 @@
 # Bekannte Probleme und Grenzen
 
+## Task 14
+
+Bild, Audio, Geografie und Hotspots sind als redaktionelle Datensätze vorbereitet. Veröffentlichung und autoritative Spielauswertung folgen mit der Medienintegration. Manuelle Geräte- und Screenreaderprüfungen bleiben offen.
+
+## Task 13
+
+Für das Admin-Panel stehen manuelle Screenreader-Prüfung, physische Geräte, Speicherfristen, Pflicht-2FA und der Produktions-Bootstrap noch aus. [Prüfungen](docs/ADMIN_TESTING.md)
+
 ## Cloud-Abnahme ab 5. Dezember
 
 In diesem Executor fehlen die nativen Prisma-Engines. Der offizielle Download liefert HTTP 403. GitHub Actions führt den vollständigen Datenbank- und Browserpfad aus. Das mobile Dashboard verfehlte beim letzten dokumentierten Labortest den vorläufigen LCP-Zielwert (2,73 s). Reale INP-Felddaten stehen noch aus. [Prüfblockaden](docs/BLOCKED_CHECKS.md)

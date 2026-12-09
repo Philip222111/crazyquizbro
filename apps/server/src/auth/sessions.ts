@@ -88,6 +88,10 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
     const secret = newSecret();
     const result = await this.prisma.db.$transaction(async (tx) => {
       await lockUser(tx, userId);
+      await tx.user.updateMany({
+        where: { id: userId, status: "SUSPENDED", suspendedUntil: { lte: new Date() } },
+        data: { status: "ACTIVE", suspendedUntil: null },
+      });
       const user = await tx.user.findUnique({
         where: { id: userId },
         select: { ...userSelection, passwordHash: true },
@@ -116,6 +120,12 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
     return { secret, user: result };
   }
 
+  async identifySocket(secret: string | undefined, touch = true) {
+    if (!secret) return null;
+    const platform = await this.prisma.db.platformControl.findUnique({ where: { id: 1 }, select: { maintenance: true } });
+    return platform?.maintenance ? null : this.identify(secret, touch);
+  }
+
   async identify(
     secret: string | undefined,
     touch = true,
@@ -123,7 +133,13 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
     if (!secret) return null;
     const session = await this.prisma.db.authenticationSession.findUnique({
       where: { tokenHash: digest(secret) },
-      include: { user: { select: userSelection } },
+      select: {
+        id: true,
+        expiresAt: true,
+        lastSeenAt: true,
+        remembered: true,
+        user: { select: userSelection },
+      },
     });
     const now = Date.now();
     if (

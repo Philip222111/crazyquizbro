@@ -1,5 +1,13 @@
 # Sicherheitskonzept
 
+## Redaktionelle Inhalte
+
+Redaktionsrouten trennen Spielerdaten von Lösungen und protokollieren Änderungen ohne Lösungspayload. [Sicherheitsregeln](docs/QUESTION_SECURITY.md)
+
+## Administrative Aktionen
+
+Zugriff, Schreibvorgang und Audit folgen der serverseitigen [Admin-Berechtigungsmatrix](docs/ADMIN_PERMISSIONS.md). [Sicherheitsgrenzen](docs/ADMIN_SECURITY.md)
+
 ## Kontowechsel bei offenen Profilseiten
 
 Cookies gelten für mehrere Tabs derselben Website. Zwei Konten können dieselbe Profilrevision haben. Die Profil-UI übermittelt deshalb bei jeder eigenen Operation die erwartete Konto-ID. Der AuthGuard vergleicht sie nach der Sitzungsprüfung mit dem ermittelten Konto und weist eine Abweichung vor dem Handler mit HTTP 409 zurück. Besitz, Rolle und Auswahl des Datensatzes stammen weiterhin aus der serverseitigen Sitzung. Die Integration prüft Lesen, Vorschau, Schreiben, Export und Anonymisierung nach Austausch des Cookies.

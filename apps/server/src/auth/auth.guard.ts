@@ -36,14 +36,15 @@ export class AuthGuard implements CanActivate {
   }
 }
 
+export function requestIdentity(request: AuthRequest) {
+  const identity = request[identityKey];
+  if (!identity) throw new ApiException("UNAUTHENTICATED", 401);
+  return identity;
+}
+
 export const CurrentUser = createParamDecorator(
-  (_data: unknown, context: ExecutionContext) => {
-    const identity = context.switchToHttp().getRequest<AuthRequest>()[
-      identityKey
-    ];
-    if (!identity) throw new ApiException("UNAUTHENTICATED", 401);
-    return identity;
-  },
+  (_data: unknown, context: ExecutionContext) =>
+    requestIdentity(context.switchToHttp().getRequest<AuthRequest>()),
 );
 
 export const Roles = (...roles: AuthRole[]) => SetMetadata(rolesKey, roles);

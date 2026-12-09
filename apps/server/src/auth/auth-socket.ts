@@ -18,7 +18,7 @@ export function attachAuthenticatedSockets(
       const identity =
         redis.current === "available" &&
         security.allowedOrigin(origin) &&
-        (await sessions.identify(secret));
+        (await sessions.identifySocket(secret));
       if (!identity) return next(new Error("UNAUTHENTICATED"));
       socket.data.identity = identity;
       next();
@@ -29,7 +29,7 @@ export function attachAuthenticatedSockets(
   namespace.on("connection", (socket) => {
     const secret = security.cookie(socket.handshake.headers.cookie);
     const check = async () =>
-      redis.current === "available" ? sessions.identify(secret, false) : null;
+      redis.current === "available" ? sessions.identifySocket(secret, false) : null;
     let checking = false;
     const heartbeat = setInterval(() => {
       if (checking) return;

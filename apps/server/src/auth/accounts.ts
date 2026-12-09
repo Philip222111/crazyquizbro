@@ -70,6 +70,7 @@ export class Accounts {
       select: {
         id: true,
         status: true,
+        suspendedUntil: true,
         passwordHash: true,
         emailVerified: true,
       },
@@ -81,7 +82,8 @@ export class Accounts {
     if (
       !matches ||
       !account?.passwordHash ||
-      !["ACTIVE", "PENDING_VERIFICATION"].includes(account.status)
+      (!["ACTIVE", "PENDING_VERIFICATION"].includes(account.status) &&
+        !(account.status === "SUSPENDED" && account.suspendedUntil && +account.suspendedUntil <= Date.now()))
     ) {
       await this.security.event("login_failed");
       throw new ApiException("INVALID_CREDENTIALS", 401);

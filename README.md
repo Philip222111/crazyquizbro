@@ -1,5 +1,13 @@
 # MINDCLASH
 
+## Fragenverwaltung
+
+Die Redaktion verwaltet Fragen unter `/admin/questions`. Hintergründe zu Quellen, Review, Versionen und Austauschformaten stehen im [Question Management Center](docs/QUESTION_MANAGEMENT.md).
+
+## Administration
+
+Die geschützte Plattformverwaltung steht unter `/admin`. Rollen, Test-Bootstrap und vorhandene Konfigurationen sind in der [Administrationsdokumentation](docs/ADMIN_PANEL.md) beschrieben.
+
 Angemeldete Spieler können unter `/profile` ihr Profil gestalten und die öffentliche Ansicht prüfen. Die Kontoeinstellungen enthalten Datenschutz, Datenexport, Kontolöschung und die geordnete Themenauswahl. [Spielerprofile](docs/PLAYER_PROFILES.md) · [Einstellungen](docs/PLAYER_SETTINGS.md)
 
 Nach `corepack pnpm infra:up` stellt der lokale Stack Mailpit bereit. Registrierungs- und Wiederherstellungsmails erscheinen unter [Mailpit](http://127.0.0.1:8025). [Authentifizierung](docs/AUTHENTICATION.md) · [Prüfanleitung](docs/AUTH_TESTING.md)
