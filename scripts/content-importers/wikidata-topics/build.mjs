@@ -198,6 +198,7 @@ function eligibleLabels(rows) {
     languages.every((l) => seen.get(l + "|" + clean(f.labels[l])) === 1),
   );
 }
+export { uuid, all, clean, option, pick, sorted, eligibleLabels, source };
 export function topicDrafts(data, check = {}) {
   const { key } = data,
     t = topics[key];

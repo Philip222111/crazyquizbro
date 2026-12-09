@@ -113,7 +113,7 @@ const headers = {
   "User-Agent":
     "MINDCLASH-Quiz/1.0 (https://github.com/Philip222111/crazyquizbro)",
 };
-async function get(url) {
+export async function get(url) {
   for (let i = 0; i < 3; i++) {
     const res = await fetch(url, {
       headers,
@@ -136,7 +136,7 @@ function queryFor(t) {
     return `SELECT DISTINCT ?s WHERE { ?s wdt:P166 wd:${t.award}; wdt:P31 wd:Q5 . } ORDER BY ?s LIMIT 600`;
   return `SELECT DISTINCT ?s ?n WHERE { VALUES ?class { ${t.types.map((id) => "wd:" + id).join(" ")} } ?s wdt:P31 ?class; wdt:${t.prop} ?value; wikibase:sitelinks ?n . FILTER(?n >= 10) } ORDER BY DESC(?n) ?s LIMIT 380`;
 }
-async function getEntityBatch(ids, props) {
+export async function getEntityBatch(ids, props) {
   const query = new URLSearchParams({
     action: "wbgetentities",
     format: "json",
@@ -149,7 +149,7 @@ async function getEntityBatch(ids, props) {
   if (!response.entities) throw Error("No entities / " + response.error?.code);
   return Object.values(response.entities);
 }
-function labels(e) {
+export function labels(e) {
   const ls = Object.fromEntries(
     contentLocales.map((l) => [l, e.labels?.[l]?.value]),
   );
