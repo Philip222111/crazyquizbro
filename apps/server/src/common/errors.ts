@@ -51,6 +51,11 @@ export class ApiException extends HttpException {
     super(API_ERROR_MESSAGES[code], status);
   }
 }
+export class RateWindowException extends ApiException {
+  constructor(readonly retryAfterSeconds: number) {
+    super("RATE_LIMITED", 429);
+  }
+}
 export function classifyError(error: unknown): [number, ApiErrorCode] {
   if (error instanceof ApiException) return [error.getStatus(), error.code];
   if (error instanceof HttpException) {
@@ -88,7 +93,9 @@ export class ApiExceptionFilter implements ExceptionFilter {
         code,
         requestId: metadata(response).requestId,
       });
-    if (!response.headersSent && !response.destroyed)
+    if (!response.headersSent && !response.destroyed) {
+      if(error instanceof RateWindowException) response.setHeader("Retry-After",String(error.retryAfterSeconds));
       writeError(response, status, code);
+    }
   }
 }

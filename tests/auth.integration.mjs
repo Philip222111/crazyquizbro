@@ -295,7 +295,10 @@ test(
         (await signIn(i % 2 ? server : b, address, "wrong")).status,
         401,
       );
-    assert.equal((await signIn(b, address, "wrong")).status, 429);
+    const limited = await signIn(b, address, "wrong");
+    assert.equal(limited.status, 429);
+    const retryAfter=Number(limited.headers.get("retry-after"));
+    assert.ok(retryAfter>=1 && retryAfter<=900);
 
     const downstream = new URL(redis);
     const relay = await proxy(t, Number(downstream.port));
