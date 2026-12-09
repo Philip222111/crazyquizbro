@@ -1,6 +1,7 @@
 import { Component, useState, type ReactNode } from "react";
 import { ArrowUpRight, Newspaper, RadioTower } from "lucide-react";
-import { Link, useOutletContext } from "react-router-dom";
+import { Link, useLocation, useOutletContext } from "react-router-dom";
+import type { OwnProfile } from "@mindclash/shared";
 import { networkLabels, type ShellContext } from "../app/Shell";
 import { Card, StatusBadge, Switch, type Tone } from "../components/ui";
 import { ResponsiveStack } from "../components/layout";
@@ -18,6 +19,8 @@ import {
 } from "./PlayerWidgets";
 import type { DashboardData } from "./contracts";
 import { useAuth } from "../auth/AuthProvider";
+import { usePlayer } from "../profiles/PlayerProvider";
+import "../profiles/profiles.css";
 import "./dashboard.css";
 
 const unavailable = { state: "unavailable" } as const;
@@ -104,10 +107,12 @@ export function Dashboard({
   data,
   preview = false,
   accountId,
+  profile,
 }: {
   data: DashboardData;
   preview?: boolean;
   accountId?: string;
+  profile?: OwnProfile;
 }) {
   const { network } = useOutletContext<ShellContext>();
   const [compact, setCompact] = useState(readCompact);
@@ -141,12 +146,17 @@ export function Dashboard({
             <KnowledgeDiscovery
               key={accountId ?? "guest"}
               accountId={accountId}
+              favorites={
+                profile?.knowledge.favorites.length
+                  ? profile.knowledge.favorites
+                  : undefined
+              }
               offline={network === "offline"}
             />
           </WidgetBoundary>
           <div className="dash-rail">
             <WidgetBoundary>
-              <PlayerProgress visitor={data.visitor} />
+              <PlayerProgress visitor={data.visitor} profile={profile} />
             </WidgetBoundary>
             <WidgetBoundary>
               <DailyChallenges data={data.challenges} />
@@ -209,16 +219,31 @@ export function Dashboard({
 
 export default function DashboardPage() {
   const { state } = useAuth();
-  if (state.status !== "authenticated") return <Dashboard data={guestData} />;
+  const { profile } = usePlayer();
+  const location = useLocation();
+  const removed = (location.state as { accountRemoved?: boolean } | null)
+    ?.accountRemoved;
+  if (state.status !== "authenticated")
+    return (
+      <>
+        {removed && (
+          <p role="status">
+            Dein Konto wurde anonymisiert und deine Sitzungen wurden beendet.
+          </p>
+        )}
+        <Dashboard data={guestData} />
+      </>
+    );
   return (
     <Dashboard
       accountId={state.user.id}
+      profile={profile}
       data={{
         ...guestData,
         visitor: {
           kind: "account",
           username: state.user.username,
-          displayName: state.user.displayName,
+          displayName: profile?.displayName ?? state.user.displayName,
         },
       }}
     />

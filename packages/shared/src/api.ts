@@ -14,6 +14,8 @@ export const API_ERROR_MESSAGES = {
   FORBIDDEN: "Keine Berechtigung für diese Aktion.",
   RESOURCE_NOT_FOUND: "Die angeforderte Ressource wurde nicht gefunden.",
   CONFLICT: "Die Anfrage steht im Konflikt mit bestehenden Daten.",
+  PROFILE_CHANGED:
+    "Deine Kontodaten wurden inzwischen geändert. Lade den aktuellen Stand und prüfe deine Änderungen erneut.",
   DUPLICATE_RESOURCE: "Der Datensatz existiert bereits.",
   PAYLOAD_TOO_LARGE: "Die Anfrage ist zu gross.",
   UNSUPPORTED_MEDIA: "Das Inhaltsformat wird nicht unterstützt.",

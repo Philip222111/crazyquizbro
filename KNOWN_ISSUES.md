@@ -1,5 +1,14 @@
 # Bekannte Probleme und Grenzen
 
+## Cloud-Abnahme ab 5. Dezember
+
+In diesem Executor fehlen die nativen Prisma-Engines. Der offizielle Download liefert HTTP 403. GitHub Actions führt den vollständigen Datenbank- und Browserpfad aus. Das mobile Dashboard verfehlte beim letzten dokumentierten Labortest den vorläufigen LCP-Zielwert (2,73 s). Reale INP-Felddaten stehen noch aus. [Prüfblockaden](docs/BLOCKED_CHECKS.md)
+
+## Stand nach Task 12
+
+- Individuelle Uploads, Benutzernamensänderungen und E-Mail-Änderungen warten auf ihre vollständigen Speicher- und Sicherheitsabläufe.
+- Externe SMTP-Zustellbarkeit, HTTPS im Zielhosting, rechtliche Datenschutzfreigaben und manuelle Screenreader-Abnahme bleiben für die Bereitstellung zu prüfen. [Medien](docs/PROFILE_MEDIA_STORAGE.md)
+
 ## Stand nach Task 11
 
 - Externe SMTP-Zustellbarkeit, rechtliche Texte und Zielhosting werden vor einer öffentlichen Bereitstellung geprüft. Der Entwicklungsstack nutzt Mailpit.

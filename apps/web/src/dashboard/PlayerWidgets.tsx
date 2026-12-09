@@ -1,4 +1,10 @@
 import type { ReactNode } from "react";
+import type { OwnProfile } from "@mindclash/shared";
+import {
+  KnowledgePassport,
+  PlayerIdentityCard,
+  ProfileBanner,
+} from "../profiles/ProfileArt";
 import {
   Activity,
   CalendarDays,
@@ -88,7 +94,13 @@ function Widget<T extends { id: string }>({
   );
 }
 
-export function PlayerProgress({ visitor }: { visitor: DashboardVisitor }) {
+export function PlayerProgress({
+  visitor,
+  profile,
+}: {
+  visitor: DashboardVisitor;
+  profile?: OwnProfile;
+}) {
   return (
     <Card className="dash-profile">
       <WidgetHeading icon={Shield}>Spielerfortschritt</WidgetHeading>
@@ -109,6 +121,18 @@ export function PlayerProgress({ visitor }: { visitor: DashboardVisitor }) {
             </div>
           </div>
         </div>
+      ) : profile ? (
+        <>
+          <ProfileBanner banner={profile.banner} />
+          <PlayerIdentityCard player={profile} linked />
+          {profile.settings.showInterestsOnDashboard &&
+            profile.interestTopics.length > 0 && (
+              <KnowledgePassport topics={profile.interestTopics} />
+            )}
+          <Link to="/universe#themenauswahl">
+            Themenauswahl · {profile.knowledge.loadout.length}
+          </Link>
+        </>
       ) : visitor.kind === "account" ? (
         <div className="dash-person">
           <Avatar name={visitor.displayName} />

@@ -1,0 +1,228 @@
+import { randomBytes } from "node:crypto";
+import { Injectable } from "@nestjs/common";
+import { Prisma, type PlayerCategoryKind } from "@prisma/client";
+import type { ProfileKnowledge, ProfileUpdate } from "@mindclash/shared";
+import { AuthSecurity } from "../auth/security.js";
+import { lockUser, type Identity } from "../auth/sessions.js";
+import { ApiException } from "../common/errors.js";
+import { PrismaService } from "../database/prisma.service.js";
+import {
+  ownProfile,
+  profileSelect,
+  publicProfile,
+  publicProfileSelect,
+} from "./profile-view.js";
+
+const kinds = {
+  favorites: "FAVORITE",
+  interests: "INTEREST",
+  loadout: "LOADOUT",
+} as const satisfies Record<keyof ProfileKnowledge, PlayerCategoryKind>;
+
+@Injectable()
+export class ProfilesService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly security: AuthSecurity,
+  ) {}
+
+  private async validateSession(
+    tx: Prisma.TransactionClient,
+    identity: Identity,
+  ) {
+    await lockUser(tx, identity.user.id);
+    const row = await tx.authenticationSession.findFirst({
+      where: {
+        id: identity.sessionId,
+        userId: identity.user.id,
+        expiresAt: { gt: new Date() },
+        user: { status: "ACTIVE", emailVerified: true },
+      },
+      select: { id: true },
+    });
+    if (!row) throw new ApiException("UNAUTHENTICATED", 401);
+  }
+
+  private async readOwn(tx: Prisma.TransactionClient, id: string) {
+    const row = await tx.user.findUnique({
+      where: { id },
+      select: profileSelect,
+    });
+    if (!row || row.status !== "ACTIVE" || !row.emailVerified)
+      throw new ApiException("UNAUTHENTICATED", 401);
+    return ownProfile(row);
+  }
+
+  me(id: string) {
+    return this.prisma.db.$transaction((tx) => this.readOwn(tx, id), {
+      isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+    });
+  }
+
+  async readPublic(username: string) {
+    const profile = await this.prisma.db.$transaction(
+      async (tx) => {
+        const row = await tx.user.findFirst({
+          where: {
+            username,
+            status: "ACTIVE",
+            emailVerified: true,
+            settings: { profileVisibility: "PUBLIC" },
+          },
+          select: publicProfileSelect,
+        });
+        return row && publicProfile(row);
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+    if (!profile) throw new ApiException("RESOURCE_NOT_FOUND", 404);
+    return profile;
+  }
+
+  async preview(id: string) {
+    return this.prisma.db.$transaction(
+      async (tx) => {
+        const row = await tx.user.findUnique({
+          where: { id },
+          select: publicProfileSelect,
+        });
+        return row ? publicProfile(row) : null;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
+  update(identity: Identity, input: ProfileUpdate) {
+    return this.prisma.db.$transaction(async (tx) => {
+      await this.validateSession(tx, identity);
+      const userId = identity.user.id;
+      await tx.userSettings.upsert({
+        where: { userId },
+        update: {},
+        create: { userId },
+      });
+      const updated = await tx.userSettings.updateMany({
+        where: { userId, revision: input.revision },
+        data: {
+          revision: { increment: 1 },
+          ...input.settings,
+          ...(input.privacy
+            ? {
+                profileVisibility: input.privacy.publicProfile
+                  ? "PUBLIC"
+                  : "PRIVATE",
+                showBio: input.privacy.bio,
+                showInterests: input.privacy.interests,
+                showSignature: input.privacy.signature,
+                showJoinedAt: input.privacy.joinedAt,
+              }
+            : {}),
+        },
+      });
+      if (updated.count !== 1) throw new ApiException("PROFILE_CHANGED", 409);
+      if (input.edit) {
+        const { displayName, bio, avatar, banner, accent } = input.edit;
+        const data = {
+          displayName,
+          bio: bio || null,
+          avatarRef: avatar,
+          bannerRef: banner,
+          accent,
+        };
+        await tx.playerProfile.upsert({
+          where: { userId },
+          update: data,
+          create: { userId, ...data },
+        });
+      }
+      if (input.knowledge) {
+        const listNames = Object.keys(kinds) as (keyof ProfileKnowledge)[];
+        for (const listName of listNames) {
+          const ids = input.knowledge[listName];
+          if (!ids) continue;
+          const validCount = await tx.category.count({
+            where: {
+              id: { in: ids },
+              active: true,
+              ...(listName === "interests" ? { parentId: null } : {}),
+            },
+          });
+          if (validCount !== ids.length)
+            throw new ApiException("VALIDATION_FAILED", 400);
+          const kind = kinds[listName];
+          await tx.playerCategoryPreference.deleteMany({
+            where: { userId, kind },
+          });
+          if (ids.length)
+            await tx.playerCategoryPreference.createMany({
+              data: ids.map((categoryId, position) => ({
+                userId,
+                categoryId,
+                kind,
+                position,
+              })),
+            });
+        }
+      }
+      return this.readOwn(tx, userId);
+    });
+  }
+
+  async export(id: string) {
+    return {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      account: await this.me(id),
+    };
+  }
+
+  async removeAccount(identity: Identity, password: string) {
+    const id = identity.user.id;
+    const user = await this.prisma.db.user.findUnique({
+      where: { id },
+      select: { passwordHash: true },
+    });
+    if (
+      !(await this.security.matches(password, user?.passwordHash)) ||
+      !user?.passwordHash
+    )
+      throw new ApiException("INVALID_CREDENTIALS", 401);
+    await this.prisma.db.$transaction(async (tx) => {
+      await this.validateSession(tx, identity);
+      const alias = "removed_" + randomBytes(11).toString("hex");
+      const result = await tx.user.updateMany({
+        where: { id, passwordHash: user.passwordHash, status: "ACTIVE" },
+        data: {
+          status: "ANONYMIZED",
+          username: alias,
+          email: alias + "@accounts.invalid",
+          passwordHash: null,
+          emailVerified: false,
+          emailVerifiedAt: null,
+          role: "PLAYER",
+        },
+      });
+      if (result.count !== 1) throw new ApiException("UNAUTHENTICATED", 401);
+      await tx.playerProfile.updateMany({
+        where: { userId: id },
+        data: {
+          displayName: "Ehemaliger Spieler",
+          avatarRef: null,
+          bannerRef: null,
+          bio: null,
+          region: null,
+          accent: "violett",
+        },
+      });
+      await tx.userSettings.deleteMany({ where: { userId: id } });
+      await tx.playerCategoryPreference.deleteMany({ where: { userId: id } });
+      await tx.authenticationToken.deleteMany({ where: { userId: id } });
+      await tx.authenticationSession.deleteMany({ where: { userId: id } });
+      await tx.securityEvent.updateMany({
+        where: { userId: id },
+        data: { userId: null },
+      });
+    });
+    return { deleted: true };
+  }
+}

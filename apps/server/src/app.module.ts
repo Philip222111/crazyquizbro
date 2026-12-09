@@ -10,6 +10,7 @@ import { QuestionsModule } from "./modules/questions/questions.module.js";
 import type { JsonLogger } from "./common/logger.js";
 import { RealtimeModule } from "./realtime/realtime.module.js";
 import { AuthModule } from "./auth/auth.module.js";
+import { ProfilesModule } from "./profiles/profiles.module.js";
 
 @Module({})
 export class AppModule {
@@ -23,6 +24,7 @@ export class AppModule {
         CategoriesModule,
         QuestionsModule,
         AuthModule,
+        ProfilesModule,
         ...(config.realtime.enabled ? [RealtimeModule] : []),
       ],
     };

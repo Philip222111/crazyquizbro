@@ -18,6 +18,7 @@ Der vorgesehene Umfang beträgt 60 Arbeitspakete. Der verbindliche Gesamtplan wu
 | 09/60 | Interaktives Wissensuniversum, Kategoriedetails und lokale Themenauswahl |
 | 10/60 | Responsivität, Animationen, Sounddesign und visuelle Qualitätsoptimierung |
 | 11/60 | Registrierung und sichere Authentifizierung |
-| 12–60 | Vollständige Arbeitspakete nicht übermittelt. |
+| 12/60 | Spielerprofile, Individualisierung und persönliche Einstellungen. 12.1 führt dieses Paket ab dem gesicherten Zwischenstand in Codex Cloud fort. |
+| 13–60 | Vollständige Arbeitspakete nicht übermittelt. |
 
 Für die weitere Planung wird die vollständige Originalroadmap benötigt. Es wurden keine Ersatzpakete definiert.

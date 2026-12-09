@@ -1,5 +1,11 @@
 # Prüfblockaden
 
+## Codex-Executor am 5. Dezember 2026
+
+Die an das Lockfile gebundene Prisma-Version 6.19.3 benötigt unter Linux das Ziel debian-openssl-3.0.x. Die Prüfsumme für schema-engine.gz auf binaries.prisma.sh lieferte HTTP 403. Die geprüften Caches enthielten keine passende native Engine. Reguläre Prisma-Generierung, Migration über Prisma und datenbankgestützte API-, Coverage-, Browser- und System-E2E-Läufe werden auf GitHub Actions ausgeführt. Die Cloud-Dienste selbst wurden erfolgreich gestartet. Der Playwright-Download für Firefox wurde vom Executor mit HTTP 403 abgewiesen; Firefox und WebKit werden in CI installiert.
+
+Task 12 verwendet Kataloggrafiken ohne Upload-Endpunkt. Tests zur Bilddekodierung und Mediendateiverwaltung werden mit einem späteren Upload-Anbieter ausgeführt. Hosting, externe Mailzustellung, rechtliche Prüfungen und manuelle Screenreader-Prüfung bleiben gesondert. [Medien](PROFILE_MEDIA_STORAGE.md)
+
 Task 11 verwendet Mailpit für die lokale SMTP-Abnahme. Externe Zustellbarkeit, HTTPS-Cookie-Verhalten im Zielhosting, rechtliche Freigaben und manuelle Screenreader-Prüfung benötigen die jeweilige Bereitstellungs- oder Prüfumgebung. [E-Mail-Service](EMAIL_SERVICE.md)
 
 Die lokal nachholbaren Prisma-, PostgreSQL-, Redis-, Mehrinstanz-, Last- und Browserprüfungen wurden am 3. Dezember 2026 ausgeführt. Befunde und Messwerte stehen im [Abnahmebericht](ACCEPTANCE_07_1.md). Manuelle Screenreader-Prüfung des Gesamtprodukts und späteres Produktionshosting bleiben ausserhalb der lokalen Prüfumgebung.

@@ -20,7 +20,14 @@ jobs:
       - run: corepack pnpm typecheck
       - run: corepack pnpm lint
       - run: corepack pnpm audit:deps
-      - run: corepack pnpm test:coverage
+      - name: Run coverage and annotate failing tests
+        shell: bash
+        run: |
+          set -o pipefail
+          corepack pnpm test:coverage | tee "$RUNNER_TEMP/coverage-tests.log" || {
+            awk '/^not ok [0-9]+ -/ || /^  location:/ || /^  (actual|expected): [0-9]+$/ || /at TestContext\.<anonymous> .*tests\// {print "::error::" $0}' "$RUNNER_TEMP/coverage-tests.log"
+            exit 1
+          }
       - name: Select Chromium browser
         run: |
           if command -v google-chrome >/dev/null && google-chrome --version; then
@@ -33,6 +40,17 @@ jobs:
       - run: corepack pnpm test:universe
       - run: corepack pnpm test:phase2
       - run: corepack pnpm test:auth
+      - run: corepack pnpm test:profiles
+      - name: Install Firefox and WebKit for profile regression
+        run: corepack pnpm exec playwright-core install --with-deps firefox webkit
+      - name: Verify profile flow in Firefox
+        run: node --env-file=.env --test tests/profiles.browser.mjs
+        env:
+          TEST_BROWSER: firefox
+      - name: Verify profile flow in WebKit
+        run: node --env-file=.env --test tests/profiles.browser.mjs
+        env:
+          TEST_BROWSER: webkit
       - run: corepack pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: always()

@@ -6,7 +6,7 @@ import type { RuntimeConfig } from "../config/runtime-config.js";
 import type { JsonLogger } from "./logger.js";
 import { trackRequests } from "./http-context.js";
 import { writeError } from "./errors.js";
-import { AUTH_PATH } from "@mindclash/shared";
+import { AUTH_PATH, PROFILE_PATH } from "@mindclash/shared";
 
 function parseJson(config: RuntimeConfig): RequestHandler {
   const parse = express.json({
@@ -70,15 +70,17 @@ export function setupHttp(
     }),
   );
   app.enableCors((request: express.Request, callback) => {
-    const auth = request.path.startsWith(AUTH_PATH + "/");
+    const auth = [AUTH_PATH, PROFILE_PATH].some((path) =>
+      request.path.startsWith(path + "/"),
+    );
     callback(null, {
       origin: [...config.origins],
       methods: auth
-        ? ["GET", "HEAD", "OPTIONS", "POST", "DELETE"]
+        ? ["GET", "HEAD", "OPTIONS", "POST", "PATCH", "DELETE"]
         : ["GET", "HEAD", "OPTIONS"],
       credentials: auth,
       allowedHeaders: auth
-        ? ["Accept", "Content-Type", "X-Mindclash-Auth"]
+        ? ["Accept", "Content-Type", "X-Mindclash-Auth", "X-Mindclash-Account"]
         : undefined,
       exposedHeaders: ["X-Request-Id", "Retry-After"],
     });

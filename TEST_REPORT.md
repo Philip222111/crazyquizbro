@@ -1,5 +1,39 @@
 # Prüfberichte
 
+## Task 12.1 · Codex Cloud, 5. Dezember 2026
+
+Der geprüfte GitHub-Branch war `feat/mindclash-player-profiles`. Der wiederhergestellte Commit `5bceeccc23964dba59f5ffc0b3d8d41512f91d9a` enthält den vorhandenen Profilstack. Der zugehörige Acceptance-Lauf bestand einschliesslich Migration, Coverage, Authentifizierung, Profilintegration, Chromium und System-E2E. Die Browserergebnisse vom 4. Dezember unten stammen vom damaligen Rechner. [Ausgangslauf](https://github.com/Philip222111/crazyquizbro/actions/runs/47371035883)
+
+| In Codex Cloud ausgeführt | Ergebnis |
+| --- | --- |
+| Installation anhand des Lockfiles und Aufbau des Teststacks | pnpm 10.28.2 mit Node 24; PostgreSQL, Redis und Mailpit im Healthcheck bereit. Eine SMTP-Testnachricht war über die Mailpit-API abrufbar. |
+| Datenbankschema | Alle fünf unveränderten SQL-Migrationen mit psql und Fehlerabbruch in separater leerer PostgreSQL-Datenbank angewendet. 19 öffentliche Tabellen. Der Prisma-Upgrade-Test mit bestehenden Konten läuft in CI. |
+| Regulärer Build-Vorlauf | Prisma 6.19.3 erhielt HTTP 403 für die native Linux-Engine. Der erste separate Backend-Typlauf fand die temporär erzeugten Typen am falschen Ausgabeort. Nach Zuordnung zum installierten Client bestanden die Paketprüfungen. |
+| Paketbuilds, strikter Typecheck, ESLint, Audit | Shared, Server und Produktionsfrontend erfolgreich gebaut; Typprüfung aller drei Pakete und ESLint erfolgreich. Audit ohne gemeldeten Befund. Die Backend-Kompilierung verwendete schemaabgeleitete Typen ohne native Laufzeit. |
+| Unabhängige Tests | 10 Unit-/API-Fälle, 11 Design-, Navigations-, Redis- und Echtzeitfälle sowie 3 Dashboard-/Bewegungs-/Audiofälle bestanden (24 gesamt). Chromium, echte Serverprozesse und Redis kamen zum Einsatz. |
+| Browserinstallation | Chromium verfügbar. Der zusätzliche Playwright-Download stoppte bei Firefox mit HTTP 403; für Firefox und WebKit verwendet das Projekt GitHub Actions. |
+| Produktions- und Geräteabnahme | Physische Smartphones, Screenreader, echtes Safari, Feld-INP, mobiles Dashboard-LCP, HTTPS, externer SMTP-Dienst, Datenschutzrecht und Backup-Aufbewahrung bleiben offen. |
+
+Bei den ersten Folgeprüfungen scheiterte der Rollentest im Coverage-Schritt: Das Test-Request stellt Standard-Header bereit, aber keine Express-Methode `get`. Der Fehler wurde im Executor reproduziert. Seit `9f99dee` liest die Kontoprüfung den Standard-Header direkt. Danach bestanden der Rollentest und der Produktionscookie-Test zusätzlich zu den 24 obigen Fällen. Der separate Chromium-Systemlauf bestand bei 360, 768 und 1440 px mit echter API, eingeschränkter Datenbankbereitschaft, Timeout und Wiederholung. [CI des korrigierten Codes](https://github.com/Philip222111/crazyquizbro/actions/runs/47510432564) Der Workflow meldet Testfehler jetzt zusätzlich als Check-Annotationen. Die integrierte Prüfumgebung verwendet den nativen Prisma-Client; die Cloud-Prüfungen ohne Engine bewerten keine Datenbankzugriffe. [PR mit aktuellen Checks](https://github.com/Philip222111/crazyquizbro/pull/5)
+
+## Task 12/60 · 4. Dezember 2026
+
+Ausgangspunkt war der saubere und getestete `main`-Commit `be3608d`. PR #4 war zusammengeführt, der GitHub-Lauf auf dem Merge-Commit erfolgreich. Der tatsächliche Diff von Task 11 umfasst 70 Dateien. Vor Task 12 bestanden 10 Basistests und der Authentifizierungsablauf. Ein Windows-Dateisperrenfehler im Backend-Vorlauf verschwand bei der Wiederholung. Die Testgruppen decken teilweise dieselben Fälle ab. [GitHub-Abnahme Task 11](https://github.com/Philip222111/crazyquizbro/actions/runs/47360883436)
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Build, Typecheck, ESLint und Abhängigkeitsaudit | Erfolgreich. 10/10 Basistests, keine bekannten verwundbaren Abhängigkeiten gemeldet. |
+| Profilintegration | Bestehendes Konto mit gültiger Sitzung aus den vier Vorgängermigrationen blieb nach dem Upgrade funktionsfähig. Geprüft wurden Profil-Backfill, verbindliche Revision, zwei Server, öffentliche Projektion, Besitzgrenzen, ungültige Eingaben, CSRF, Export und Anonymisierung. |
+| Browser | Vollständiger Profilablauf in Chrome 158, Playwright Firefox 159 und WebKit 27.2. Der Ablauf deckt Bearbeitung, öffentliche und private Ansicht, Gastdatenübernahme, zwei Browser-Kontexte, geordnete Loadouts, Download und bestätigte Kontolöschung ab. Axe prüfte die Kontoeinstellungen in Chromium. |
+| Authentifizierung und System-E2E | 4/4 Authentifizierungsfälle. System-E2E bei 360, 768 und 1440 CSS-Pixeln mit echter API und Datenbank erfolgreich. |
+| Entwicklungsdatenbank | Fünfte Migration erfolgreich. Der Referenzbestand enthält weiterhin 24 Hauptkategorien, 72 Unterkategorien und 120 Entwurfsfragen. Zu diesem Zeitpunkt gab es dort keine Konten. |
+
+Die neue Migration korrigiert zusätzlich den älteren Benutzernamen-Constraint für Bindestriche, die Task 11 im Formular bereits erlaubt. Beim ersten Build wurden Typfehler in der Profil-UI behoben. Ein Vorlauf der Coverage traf auf eine Windows-Dateisperre. Die Coverage-Läufe verwenden deshalb eine sequenzielle Testreihenfolge.
+
+Das Browserprotokoll erzeugte 16 lokale PNGs unter `artifacts/task-12/`. Es enthält die vier geforderten Viewports, eigene und öffentliche Ansichten, Editor, Datenschutz, Wissenspass und Signatur, synchronisiertes Loadout, Dashboard und Kontolöschung. Die Visuellprüfung erfasste insbesondere Profilkopf, Katalog und öffentliche Projektion.
+
+Im lokalen Labor dauerten je zwölf Profilabfragen im Median 6,8 ms privat und 5,4 ms öffentlich. Eine transaktionale Änderung von Einstellung und Loadout dauerte 13,7 ms. Der Vite-Einstieg liegt bei 366,67 kB oder 119,69 kB gzip. Das verzögert geladene Profil-Artwork liegt bei 12,57 kB oder 5,01 kB gzip. Das mobile Dashboard erreichte in Chrome mit dem bisherigen Lighthouse-Mobilprofil Performance 95, Accessibility 100, LCP 2,73 s und CLS 0. Der vorläufige LCP-Zielwert bleibt offen.
+
 ## Task 11/60 · 4. Dezember 2026
 
 Der Ausgangscommit `3a8a6ac` bestand vor Änderungen 10 Basis- und 26 Integrations-/Browserfälle. Die elf Commits bis Task 10 wurden über PR 3 mit grünen Prüfungen in `main` integriert. Der Authentifizierungsbranch basiert auf Merge-Commit `02725c4`. [PR 3](https://github.com/Philip222111/crazyquizbro/pull/3)
