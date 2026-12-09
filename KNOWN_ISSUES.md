@@ -2,7 +2,7 @@
 
 ## Task 15 · Initialer Fragenpool
 
-- **Bestand und Redaktion:** 2'162 Entwürfe fehlen. Vier Antworten wurden mit Originalquellen abgeglichen, zwölf formale Lösungsnachweise wurden berechnet. Vollständiger fachlicher Review und redaktionelle Freigabe sind offen.
+- **Bestand und Redaktion:** 2'162 Entwürfe fehlen. Fünf Antworten wurden mit Originalquellen abgeglichen, zwölf formale Lösungsnachweise wurden berechnet. Vollständiger fachlicher Review und redaktionelle Freigabe sind offen.
 - **Externe Abhängigkeit:** Für die Lösungsdateien fehlt die Adresse eines privaten GitHub-Repositorys. Das öffentliche Repository sichert Infrastruktur, Tests und aggregierte Berichte.
 - **Laufzeitgrenzen:** Die Testdatenbank wurde mit 238 Entwürfen geprüft. Ein 2'400-Fragen-Lauf und die spätere Auswertung erweiterter Formate in Matches stehen aus.
 

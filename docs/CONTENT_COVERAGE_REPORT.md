@@ -44,6 +44,6 @@ Validierter Bestand vom 9. Dezember 2026 mit 238 eindeutigen Entwürfen in 24 Wi
 | TIMELINE | 2 |
 | IMAGE, AUDIO, MAP, HOTSPOT | je 0 |
 
-Der Bestand enthält 238 DRAFT, 0 IN_REVIEW, 0 APPROVED und 0 PUBLISHED. Die Strukturprüfung ergab 0 Fehler, 0 Warnungen und 0 exakte Text- oder Kennungsduplikate. Die Ähnlichkeitsprüfung meldete 0 Kandidaten bei ihren konfigurierten Regeln. 226 Fragen haben vorgeschlagene Quellen, 12 einen formalen Lösungsnachweis. 1 Frage ist mit Wiedervorlage und Gültigkeitsdatum versehen. Die Freigabeprüfung blockiert derzeit alle 238 Entwürfe. 0 Fragen sind vollständig quellengeprüft.
+Der Bestand enthält 238 DRAFT, 0 IN_REVIEW, 0 APPROVED und 0 PUBLISHED. Die Strukturprüfung ergab 0 Fehler, 0 Warnungen und 0 exakte Text- oder Kennungsduplikate. Die Ähnlichkeitsprüfung meldete 0 Kandidaten bei ihren konfigurierten Regeln. 226 Fragen haben vorgeschlagene Quellen, 12 einen formalen Lösungsnachweis. 1 Frage ist mit Wiedervorlage und Gültigkeitsdatum versehen. Die Freigabeprüfung blockiert derzeit alle 238 Entwürfe. Fünf Antworten wurden durch Codex mit der Originalquelle abgeglichen. 0 Fragen sind vollständig redaktionell quellengeprüft.
 
 Die Admin-Matrix zählt den tatsächlichen Datenbankbestand. Status und Format sind filterbar. Der Unterkategoriefilter zeigt die Zahlen für den gewählten Teilbaum auf Ebene der jeweiligen Wissenswelt. Veröffentlichung, Quellenstatus und Wiedervorlagen werden aus der laufenden Arbeits- beziehungsweise veröffentlichten Fassung berechnet. Die 120 Entwicklungsfragen zählen separat.
