@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readdir, readFile } from "node:fs/promises";
+import { lstat, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import {
@@ -213,7 +213,7 @@ export async function inspectContent(root, { checkManifest = true } = {}) {
     });
   const seen = new Set();
   const loadStart = performance.now();
-  let files = [];
+  const files = [];
   try {
     const directories = await readdir(root, { withFileTypes: true });
     for (const dir of directories) {
@@ -228,7 +228,9 @@ export async function inspectContent(root, { checkManifest = true } = {}) {
     for (const locale of contentLocales) {
       const dir = directories.find((item) => item.name === locale);
       if (!dir) continue;
-      if (!dir.isDirectory()) throw new Error();
+      const directory = await lstat(join(root, locale));
+      if (directory.isSymbolicLink() || !directory.isDirectory())
+        throw new Error();
       const listing = await readdir(join(root, locale), {
         withFileTypes: true,
       });
@@ -240,8 +242,16 @@ export async function inspectContent(root, { checkManifest = true } = {}) {
             .map(async (entry) => {
               const file = locale + "/" + entry.name;
               try {
-                if (!entry.isFile()) throw new Error();
-                const raw = await readFile(join(root, file));
+                // On Windows a OneDrive reparse point can yield a symlink Dirent for a regular file.
+                const path = join(root, file);
+                const info = await lstat(path);
+                if (
+                  info.isSymbolicLink() ||
+                  !info.isFile() ||
+                  info.size > maxBytes
+                )
+                  throw new Error();
+                const raw = await readFile(path);
                 if (raw.length > maxBytes) throw new Error();
                 return { file, raw, locale };
               } catch {
