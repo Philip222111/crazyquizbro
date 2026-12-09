@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## Task 16/60 · Serverseitige Game Engine
+
+Der interne Referenzmodus verwendet serverseitige Match- und Rundenzustände, veröffentlichte Fragenrevisionen, verbindliche Single-Choice-Antworten und einen persistierten Scheduler. Task 16 liegt im gestapelten Draft-PR #14 auf dem noch offenen Task-15-Branch. Die gezählte Gesamtzahl vollständig integrierter Haupttasks steigt dadurch noch nicht. Phase 4 enthält damit 1 von 5 technisch implementierten Arbeitspaketen. [Abnahme](docs/ACCEPTANCE_TASK_16.md) · [Draft-PR #14](https://github.com/Philip222111/crazyquizbro/pull/14)
+
 ## Task 15/60 · Initialer Fragenpool und Content-Infrastruktur
 
 Teilweise umgesetzt. Geografie enthält das Referenzpaket mit 100 Entwürfen. Insgesamt decken 238 Entwürfe alle 24 Wissenswelten und 72 Unterkategorien ab. Zum Ziel fehlen 2'162. Der isolierte Import und der unveränderte Wiederholungsimport wurden geprüft. Die private GitHub-Sicherung der Lösungsdateien wartet auf die Adresse des Ziel-Repositorys. Phase 3 und der Meilenstein 15/60 bleiben offen. [Abnahme](docs/ACCEPTANCE_TASK_15.md)

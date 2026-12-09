@@ -1,5 +1,9 @@
 # Technische Architektur
 
+## Autoritative Match-Engine
+
+Die Engine erweitert die bestehenden Match- und Rundenmodelle. PostgreSQL hält den autoritativen Zustand, Termine, idempotente Kommandos und das Ereignisjournal. Die API projiziert pro Teilnehmer die freigegebenen Daten. Der Scheduler verarbeitet fällige Übergänge transaktional. [Game Engine](docs/GAME_ENGINE.md) · [Persistenz](docs/GAME_ENGINE_PERSISTENCE.md)
+
 ## Versionierte Content-Pakete
 
 Der Offline-Validator nutzt die bestehenden Frageverträge und den Seed-Katalog. Der CLI-Import löst Kategorie-Slugs über den aktiven Kategoriebaum auf und verwendet den administrativen Fragenimport. Die Datenbank bindet die Content-Kennung an die vorhandene Frage und speichert Content-Revision, importierte Arbeitsversion und Inhalts-Hash. Die Transaktions- und Audit-Grenze der Administration gilt pro Batch.

@@ -1,5 +1,11 @@
 # Prüfberichte
 
+## Task 16 · Autoritative Game Engine
+
+Die Baseline auf `b07b594` bestand Build und 15/15 Basistests. Die lokale Engine-Abnahme umfasst sechs deterministische Unit-Fälle und vier Integrationsfälle. Die Zehn-Runden-Simulation prüft zwei Teilnehmer, parallele Worker, genau eine Freigabe je Runde, Sperrgrenzen, Timeouts, alte Revisionen und gespeicherte Ereignisse. Der HTTP-Test prüft das Referenz-API über zwei lokale Backend-Instanzen. Die separate Migration startet mit Daten aus dem Task-15-Schema. Der finale Lauf für Engine, Migration, PostgreSQL, Redaktion und Content-Import bestand 23/23 Fälle. Der Prebuilt-Dev-E2E-Lauf ist lokal auf freien Ports erfolgreich. [Ausführliche Abnahme](docs/ACCEPTANCE_TASK_16.md)
+
+Bei der ersten breiten Regression war eine Datei im OneDrive-Checkout durch Windows belegt (`EBUSY`). Die betroffene Fragenintegration bestand im gezielten Wiederholungslauf. Alle GitHub-Actions-Läufe für Task 16 wurden auf Wunsch ausgelassen.
+
 ## Task 15 · Content-Infrastruktur und Entwürfe
 
 Die Baseline auf `b890180` bestand Build, 12 Basistests, 22 Integrationsfälle und zwei Browserfälle. Die neue Infrastruktur umfasst Offline-Vertragsprüfungen und einen API-Test für Stable IDs, Rollback, Wiederholung, Versionskonflikt, Rechte und Audit. 238 private Fragen wurden offline validiert und in ein isoliertes PostgreSQL-Schema importiert. Ein erneuter Lauf erfasste 0 neue Fragen. Alle 120 Entwicklungsfixtures blieben erhalten. Die lokale Browserprüfung für Authentifizierung, Profile, Administration und Fragenredaktion bestand 4/4 Fälle. [Prüfstand und gemessene Laufzeiten](docs/ACCEPTANCE_TASK_15.md)

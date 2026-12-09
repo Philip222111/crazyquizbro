@@ -1,5 +1,11 @@
 # Bekannte Probleme und Grenzen
 
+## Task 16 · Serverseitige Game Engine
+
+- Der interne Referenzmodus verwendet Single Choice. Spielbare Oberfläche, dynamische Punkte, Verbindungsstatus und Socket.IO-Broadcast folgen in späteren Tasks.
+- Der Task-15-Pool enthält 238 Entwürfe. Ohne publizierte, gültige Single-Choice-Fragen in aktiven Unterkategorien meldet die Engine einen zu kleinen Pool.
+- Die Engine ist auf dem offenen Task-15-Branch aufgebaut. GitHub Actions wurden auf Wunsch ausgelassen. Die lokale Lastprüfung erfasst den Teststack mit kleinen Fragenpools. [Abnahme](docs/ACCEPTANCE_TASK_16.md)
+
 ## Task 15 · Initialer Fragenpool
 
 - **Bestand und Redaktion:** 2'162 Entwürfe fehlen. Fünf Antworten wurden mit Originalquellen abgeglichen, zwölf formale Lösungsnachweise wurden berechnet. Vollständiger fachlicher Review und redaktionelle Freigabe sind offen.

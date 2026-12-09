@@ -1,5 +1,9 @@
 # MINDCLASH
 
+## Serverseitige Game Engine
+
+Task 16 stellt einen internen Referenzmatch mit serverseitigem Rundenfortschritt, verbindlicher Single-Choice-Auswertung und persistierten Ereignissen bereit. Die Referenz-API lässt sich lokal mit `GAME_ENGINE_ENABLED=true` einschalten. Sie setzt tatsächlich veröffentlichte Fragen in aktiven Unterkategorien voraus. [Engine und API](docs/GAME_ENGINE.md) · [Lokale Prüfungen](docs/GAME_ENGINE_TESTING.md)
+
 ## Initialer Fragenpool
 
 Task 15 stellt einen Validator und einen versionierten Import für redaktionelle Content-Pakete bereit. Der erste Bestand umfasst 238 Entwürfe. Informationen zu den getrennt verwahrten Paketen, zur Validierung und zum lokalen Dry Run stehen in der [Content-Dokumentation](docs/INITIAL_QUESTION_POOL.md).
