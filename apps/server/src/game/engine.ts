@@ -21,6 +21,7 @@ import {
 } from "./domain.js";
 import { abortGame, advanceGame, beginGame } from "./lifecycle.js";
 import { canUsePinnedQuestion, selectGameQuestions } from "./questions.js";
+import { currentScoringVersion } from "./scoring/rules.js";
 import { eventPage, snapshot, summary } from "./reads.js";
 import {
   account,
@@ -95,13 +96,17 @@ export class GameEngine {
     const parsed = gameCreateSchema.safeParse(input);
     if (!parsed.success) throw invalid();
     const { requestId, config, invitees } = parsed.data;
+    const { scoringStrategy, ...legacyConfig } = config;
+    // Old reference commands did not encode the default scoring selector.
+    const fingerprintConfig =
+      scoringStrategy === "STANDARD" ? legacyConfig : config;
     const creatorId = actor.user.id;
     if (invitees.includes(creatorId)) throw invalid();
     const members = [creatorId, ...invitees];
     return this.command(
       actor,
       requestId,
-      ["create", config, invitees],
+      ["create", fingerprintConfig, invitees],
       async (tx, now) => {
         const [eligible, created, memberships] = await Promise.all([
           tx.playerProfile.count({
@@ -135,6 +140,7 @@ export class GameEngine {
             creatorId,
             gamePhase: "WAITING_FOR_PLAYERS",
             gameConfig: config,
+            scoringVersion: currentScoringVersion(config.scoringStrategy),
             gameDueAt: plus(now, gameLimits.waitingMs),
             participants: {
               create: members.map((playerId) => ({

@@ -6,6 +6,9 @@ import {
   type GameResult,
   type GameSnapshot,
 } from "@mindclash/shared/game";
+import { roundScoreSchema } from "@mindclash/shared/scoring";
+import { scoringRules } from "./scoring/rules.js";
+import { storedScoreResult } from "./scoring/persistence.js";
 import { questionHandlers, stateConflict } from "./domain.js";
 import { canUsePinnedQuestion } from "./questions.js";
 import {
@@ -28,6 +31,9 @@ export async function snapshot(
   const participantCount = await tx.matchParticipant.count({
     where: { matchId },
   });
+  const policy = match.scoringVersion
+    ? scoringRules(match.scoringVersion)
+    : null;
   const result: GameSnapshot = {
     matchId,
     phase: match.gamePhase,
@@ -40,6 +46,17 @@ export async function snapshot(
     startedAt: match.startedAt?.toISOString() ?? null,
     endedAt: match.endedAt?.toISOString() ?? null,
     endReason: match.gameEndReason,
+    scoring: policy
+      ? {
+          participantId: participant.id,
+          strategy: policy.strategy,
+          version: policy.version,
+          total: participant.score,
+          combo: participant.combo,
+          longestCombo: participant.longestCombo,
+          round: null,
+        }
+      : null,
     round: null,
   };
   if (!match.gameRound || participant.gamePhase === "INVITED") return result;
@@ -79,6 +96,8 @@ export async function snapshot(
   });
   view.submitted = answer !== null && answer.gameOutcome !== "TIMEOUT";
   if (released && answer?.gameOutcome && answer.gameOutcome !== "PENDING") {
+    if (result.scoring && answer.scoreBreakdown)
+      result.scoring.round = roundScoreSchema.parse(answer.scoreBreakdown);
     const selection = optionAnswer.safeParse(answer.answer);
     view.resolution = {
       correctOptionId: rules.correctOption(pinned),
@@ -111,6 +130,7 @@ export async function summary(
     startedAt: match.startedAt.toISOString(),
     endedAt: match.endedAt.toISOString(),
     durationMs: match.gameDurationMs,
+    scoring: await storedScoreResult(tx, match, participant.id),
     own: {
       correct: participant.correctCount,
       incorrect: participant.wrongCount,
@@ -126,23 +146,27 @@ export async function eventPage(
   userId: string,
   after: number,
 ): Promise<GameEvent[]> {
-  await ownParticipant(tx, matchId, userId);
+  const participant = await ownParticipant(tx, matchId, userId);
   const events = await tx.gameEvent.findMany({
     where: {
       matchId,
       version: { gt: after },
       type: { not: "ANSWER_ACCEPTED" },
+      OR: [{ participantId: null }, { participantId: participant.id }],
     },
     orderBy: { version: "asc" },
     take: gameLimits.eventPage,
   });
-  return events.map(({ id, type, matchId, roundId, version, at }) => ({
-    id,
-    type: eventType.parse(type),
-    matchId,
-    roundId,
-    version,
-    at: at.toISOString(),
-    schemaVersion: 1,
-  }));
+  return events.map(
+    ({ id, type, matchId, roundId, participantId, version, at }) => ({
+      id,
+      type: eventType.parse(type),
+      matchId,
+      roundId,
+      participantId,
+      version,
+      at: at.toISOString(),
+      schemaVersion: 1,
+    }),
+  );
 }

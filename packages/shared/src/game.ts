@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { API_V1 } from "./api.js";
 import { questionDifficulties } from "./questions.js";
+import {
+  scoringEventTypes,
+  scoringStrategies,
+  type MatchScoreProgress,
+  type MatchScoreSummary,
+  type PublicScoreEvent,
+} from "./scoring.js";
 
 export const GAME_PATH = API_V1 + "/matches";
 export const gameLimits = {
@@ -59,6 +66,7 @@ export const gameEventTypes = [
   "MATCH_COMPLETED",
   "MATCH_CANCELLED",
   "MATCH_FAILED",
+  ...scoringEventTypes,
 ] as const;
 export const gameEndReasons = [
   "HOST_CANCELLED",
@@ -77,6 +85,7 @@ const distinctIds = (max: number) =>
     .refine((ids) => new Set(ids).size === ids.length);
 export const gameConfigSchema = z.strictObject({
   mode: z.literal("REFERENCE").default("REFERENCE"),
+  scoringStrategy: z.enum(scoringStrategies).default("STANDARD"),
   questionCount: z.number().int().min(1).max(gameLimits.questions).default(10),
   rootIds: distinctIds(gameLimits.categories).default([]),
   categoryIds: distinctIds(gameLimits.categories).default([]),
@@ -109,7 +118,7 @@ export type GameEventType = (typeof gameEventTypes)[number];
 export type GameEndReason = (typeof gameEndReasons)[number];
 export type AnswerOutcome = "CORRECT" | "INCORRECT" | "TIMEOUT";
 export type GameAck = { matchId: string; version: number };
-export interface GameEvent {
+export interface GameEvent extends PublicScoreEvent {
   id: string;
   type: GameEventType;
   matchId: string;
@@ -142,6 +151,7 @@ export interface GameSnapshot {
   startedAt: string | null;
   endedAt: string | null;
   endReason: GameEndReason | null;
+  scoring: MatchScoreProgress | null;
   round: null | {
     id: string;
     number: number;
@@ -163,4 +173,5 @@ export interface GameResult {
   endedAt: string;
   durationMs: number;
   own: { correct: number; incorrect: number; timeout: number };
+  scoring: MatchScoreSummary | null;
 }

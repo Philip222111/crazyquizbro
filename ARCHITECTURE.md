@@ -1,5 +1,9 @@
 # Technische Architektur
 
+## Autoritative Bewertung
+
+Die Punkteberechnung verwendet fixierte Fragenrevisionen, die Datenbankzeit des Matches und eine gespeicherte Strategieversion. Rundenbelege, Punkte und Ereignisse gehören zur bestehenden Auswertungstransaktion. Die Endabrechnung rekonstruiert die Matchpunkte und schreibt unveränderliche Resultate. [Scoring-Persistenz](docs/SCORING_PERSISTENCE.md)
+
 ## Autoritative Match-Engine
 
 Die Engine erweitert die bestehenden Match- und Rundenmodelle. PostgreSQL hält den autoritativen Zustand, Termine, idempotente Kommandos und das Ereignisjournal. Die API projiziert pro Teilnehmer die freigegebenen Daten. Der Scheduler verarbeitet fällige Übergänge transaktional. [Game Engine](docs/GAME_ENGINE.md) · [Persistenz](docs/GAME_ENGINE_PERSISTENCE.md)

@@ -128,6 +128,7 @@ enum Outcome {
   DRAW
   FORFEIT
   CANCELLED
+  SOLO
 }
 
 model User {
@@ -392,6 +393,7 @@ model Match {
   gameDueAt DateTime? @db.Timestamptz(3)
   gameEndReason GameEndReason?
   gameDurationMs Int?
+  scoringVersion String? @db.VarChar(40)
   gameEvents GameEvent[]
   gameCommands GameCommand[]
 
@@ -420,6 +422,9 @@ model MatchParticipant {
   readyAt DateTime? @db.Timestamptz(3)
   lastSeenAt DateTime? @db.Timestamptz(3)
   timeoutCount Int @default(0)
+  combo Int @default(0)
+  longestCombo Int @default(0)
+  gameEvents GameEvent[]
 
   @@unique([matchId, playerId])
   @@unique([matchId, id])
@@ -484,6 +489,7 @@ model PlayerAnswer {
   correct         Boolean?
   gameOutcome GameAnswerOutcome?
   points          Int              @default(0)
+  scoreBreakdown Json?
 
   @@unique([matchId, participantId, matchQuestionId, attempt])
   @@index([matchId, matchQuestionId])
@@ -495,6 +501,8 @@ model GameEvent {
   match Match @relation(fields: [matchId], references: [id], onDelete: Restrict)
   roundId String? @db.Uuid
   round MatchRound? @relation(fields: [matchId, roundId], references: [matchId, id], onDelete: Restrict)
+  participantId String? @db.Uuid
+  participant MatchParticipant? @relation(fields: [matchId, participantId], references: [matchId, id], onDelete: Restrict)
   version Int
   type String @db.VarChar(35)
   at DateTime @db.Timestamptz(3)
@@ -525,6 +533,7 @@ model MatchResult {
   placement       Int?
   experience      Int              @default(0)
   ratingDelta     Int              @default(0)
+  scoreSummary Json?
 
   @@unique([matchId, participantId])
 }
