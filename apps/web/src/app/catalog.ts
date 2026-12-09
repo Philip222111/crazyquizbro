@@ -150,7 +150,7 @@ export const modes: readonly GameMode[] = [
     description: "Gegen computergesteuerte Gegner üben.",
     format: "1 Spieler + Bots",
     icon: Bot,
-    availability: "PLANNED",
+    availability: "AVAILABLE",
   },
 ];
 export const sections = [

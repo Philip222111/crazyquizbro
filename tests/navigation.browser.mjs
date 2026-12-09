@@ -88,7 +88,7 @@ test("deep links, history, guest navigation and persistent display settings", as
     await page.setViewportSize({ width, height });
     await page.goto(base + "/play");
     await page
-      .getByRole("link", { name: /Geplant Training gegen Bots/ })
+      .getByRole("link", { name: /Fragenbestand im Trainingszentrum prüfen Training gegen Bots/ })
       .waitFor();
     assert.ok(
       await page.evaluate(

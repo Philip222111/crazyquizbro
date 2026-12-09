@@ -1,11 +1,11 @@
 import { Prisma } from "@prisma/client";
 import { profileDefaults } from "@mindclash/shared";
 import type {
-  GameConfig,
   MatchCategoryView,
   MatchPresentation,
 } from "@mindclash/shared/game";
-import type { ManagedMatch, Tx } from "./store.js";
+import { readBotSpec } from "./bots/rules.js";
+import type { ManagedMatch, EngineConfig, Tx } from "./store.js";
 
 export function matchCategory(tx: Tx, ids: string[]) {
   if (!ids.length) return Promise.resolve([]);
@@ -24,7 +24,7 @@ export function matchCategory(tx: Tx, ids: string[]) {
 export async function matchPresentation(
   tx: Tx,
   match: ManagedMatch,
-  config: GameConfig,
+  config: EngineConfig,
   own: { id: string; gamePhase: string | null },
   userId: string,
   comboMultiplierBps: number,
@@ -37,6 +37,8 @@ export async function matchPresentation(
         id: true,
         score: true,
         gamePhase: true,
+        kind: true,
+        botSpec: true,
         player: {
           select: {
             displayName: true,
@@ -67,26 +69,54 @@ export async function matchPresentation(
     participantCount: members.length,
     presentation: {
       mode: config.mode,
+      ...(config.mode === "TRAINING"
+        ? {
+            trainingMode: config.trainingMode,
+            reviewMistakes: config.reviewMistakes,
+          }
+        : {}),
       ownParticipantId: own.id,
       canStart: host && match.gamePhase === "READY",
       canCancel:
         host &&
         match.gameDueAt !== null &&
-        (match.gameRound === 0 || members.length === 1),
-      participants: members.flatMap(({ id, score, gamePhase, player }) =>
-        gamePhase && (joined || id === own.id)
-          ? [
+        (config.mode === "TRAINING" ||
+          match.gameRound === 0 ||
+          members.length === 1),
+      participants: members.flatMap(
+        ({ id, score, gamePhase, player, kind, botSpec }) => {
+          if (!gamePhase || (!joined && id !== own.id)) return [];
+          const base = { id, phase: gamePhase, total: score };
+          if (kind === "BOT") {
+            const bot = readBotSpec(botSpec);
+            return [
               {
-                id,
-                phase: gamePhase,
-                total: score,
-                name: player.displayName,
-                avatar: player.avatarRef ?? profileDefaults.avatar,
-                banner: player.bannerRef ?? profileDefaults.banner,
-                accent: player.accent,
+                ...base,
+                name: bot.name,
+                avatar: bot.avatar,
+                banner: bot.avatar,
+                accent: bot.accent,
+                bot: {
+                  personality: bot.id,
+                  difficulty: bot.difficulty,
+                  behavior: bot.behavior,
+                  answered: false,
+                },
               },
-            ]
-          : [],
+            ];
+          }
+          return player
+            ? [
+                {
+                  ...base,
+                  name: player.displayName,
+                  avatar: player.avatarRef ?? profileDefaults.avatar,
+                  banner: player.bannerRef ?? profileDefaults.banner,
+                  accent: player.accent,
+                },
+              ]
+            : [];
+        },
       ),
       categories,
       difficulties: config.difficulties,

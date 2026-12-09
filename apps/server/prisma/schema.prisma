@@ -397,17 +397,27 @@ model Match {
   gameEvents GameEvent[]
   gameCommands GameCommand[]
 
+  @@index([creatorId, mode, endedAt])
+
   @@index([status, createdAt])
   @@index([creatorId, gamePhase])
   @@index([gameDueAt, id])
+}
+
+enum ParticipantKind {
+  HUMAN
+  BOT
 }
 
 model MatchParticipant {
   id            String        @id @default(uuid()) @db.Uuid
   matchId       String        @db.Uuid
   match         Match         @relation(fields: [matchId], references: [id], onDelete: Restrict)
-  playerId      String        @db.Uuid
-  player        PlayerProfile @relation(fields: [playerId], references: [userId], onDelete: Restrict)
+  playerId      String?       @db.Uuid
+  player        PlayerProfile? @relation(fields: [playerId], references: [userId], onDelete: Restrict)
+  kind          ParticipantKind @default(HUMAN)
+  botSpec       Json?
+  botTurns      BotTurn[]
   team          String?       @db.VarChar(40)
   score         Int           @default(0)
   correctCount  Int           @default(0)
@@ -470,9 +480,25 @@ model MatchQuestion {
   optionOrder String[] @default([]) @db.Uuid
   answers         PlayerAnswer[]
 
+  botTurns        BotTurn[]
+
   @@unique([roundId, position])
   @@unique([matchId, id])
   @@index([questionId, questionVersion])
+}
+
+model BotTurn {
+  matchId String @db.Uuid
+  participantId String @db.Uuid
+  participant MatchParticipant @relation(fields: [matchId, participantId], references: [matchId, id], onDelete: Restrict)
+  matchQuestionId String @db.Uuid
+  matchQuestion MatchQuestion @relation(fields: [matchId, matchQuestionId], references: [matchId, id], onDelete: Restrict)
+  optionId String? @db.Uuid
+  fireAt DateTime? @db.Timestamptz(3)
+  handledAt DateTime? @db.Timestamptz(3)
+
+  @@id([participantId, matchQuestionId])
+  @@index([matchId, matchQuestionId, fireAt])
 }
 
 model PlayerAnswer {

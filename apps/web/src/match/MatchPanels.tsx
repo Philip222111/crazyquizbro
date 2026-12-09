@@ -21,6 +21,7 @@ import { worldTheme, worldStyle } from "../design-system/themes";
 import { ProfileAvatar, ProfileBanner } from "../profiles/ProfileArt";
 import { points } from "./MatchScore";
 import type { MatchSession } from "./useMatch";
+import { difficultyNames, behaviorLabels } from "../training/BotPicker";
 
 export const difficultyLabels = {
   EASY: "Einfach",
@@ -130,37 +131,54 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
         <span>{ordered.length}</span>
       </h2>
       <ul>
-        {ordered.map(({ id, name, phase, avatar, banner, accent, total }) => {
-          const owned = id === presentation.ownParticipantId;
-          const key = Object.hasOwn(profileAccents, accent)
-            ? (accent as keyof typeof profileAccents)
-            : profileDefaults.accent;
-          return (
-            <li
-              key={id}
-              className="match-player"
-              style={{ borderInlineStartColor: profileAccents[key][1] }}
-            >
-              <ProfileAvatar avatar={avatar} size={42} />
-              <div>
-                <strong>{name}</strong>
-                <small>
-                  {owned ? "Du · " : ""}
-                  {phases[phase]}
-                </small>
-              </div>
-              <span
-                className="match-player-total"
-                aria-label={points(total) + " Punkte"}
+        {ordered.map(
+          ({ id, name, phase, avatar, banner, accent, total, bot }) => {
+            const owned = id === presentation.ownParticipantId;
+            const key = Object.hasOwn(profileAccents, accent)
+              ? (accent as keyof typeof profileAccents)
+              : profileDefaults.accent;
+            return (
+              <li
+                key={id}
+                className="match-player"
+                style={{ borderInlineStartColor: profileAccents[key][1] }}
               >
-                {points(total)}
-              </span>
-              <div className="match-player-banner" aria-hidden="true">
-                <ProfileBanner banner={banner} />
-              </div>
-            </li>
-          );
-        })}
+                <ProfileAvatar avatar={avatar} size={42} />
+                <div>
+                  <strong>{name}</strong>
+                  <small>
+                    {owned ? "Du · " : ""}
+                    {bot
+                      ? "Bot · " + difficultyNames[bot.difficulty]
+                      : phases[phase]}
+                  </small>
+                  {bot && (
+                    <small>
+                      {snapshot.round?.phase === "QUESTION_ACTIVE"
+                        ? bot.answered
+                          ? "Antwort abgegeben"
+                          : "Überlegt"
+                        : snapshot.round?.resolution
+                          ? bot.answered
+                            ? "Runde abgeschlossen"
+                            : "Zeit abgelaufen"
+                          : behaviorLabels[bot.behavior]}
+                    </small>
+                  )}
+                </div>
+                <span
+                  className="match-player-total"
+                  aria-label={points(total) + " Punkte"}
+                >
+                  {points(total)}
+                </span>
+                <div className="match-player-banner" aria-hidden="true">
+                  <ProfileBanner banner={banner} />
+                </div>
+              </li>
+            );
+          },
+        )}
       </ul>
       {tied && <p className="match-compare">Punktgleichstand</p>}
       {ordered.length > 1 &&
@@ -333,6 +351,16 @@ export function MatchCompletion({
               <dd>{result.own.timeout}</dd>
             </div>
           </dl>
+          {own && snapshot.presentation.mode === "TRAINING" && (
+            <p>
+              Genauigkeit{" "}
+              {new Intl.NumberFormat("de-CH", {
+                style: "percent",
+                maximumFractionDigits: 1,
+              }).format(own.accuracy ?? 0)}{" "}
+              · Längste Combo {own.longestCombo}
+            </p>
+          )}
           {own?.perfect && (
             <p className="match-milestone">
               Perfect Match

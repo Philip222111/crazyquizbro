@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { API_V1 } from "./api.js";
 import { questionDifficulties } from "./questions.js";
+import type {
+  BotBehavior,
+  BotDifficulty,
+  BotPersonality,
+  TrainingMode,
+} from "./training.js";
 import {
   scoringEventTypes,
   scoringStrategies,
@@ -71,6 +77,8 @@ export const gameEventTypes = [
   "MATCH_COMPLETED",
   "MATCH_CANCELLED",
   "MATCH_FAILED",
+  "BOT_PROGRESS",
+  "TRAINING_COMPLETED",
   ...scoringEventTypes,
 ] as const;
 export const gameEndReasons = [
@@ -166,10 +174,18 @@ export type MatchParticipantView = {
   accent: string;
   phase: ParticipantPhase;
   total: number;
+  bot?: {
+    personality: BotPersonality;
+    difficulty: BotDifficulty;
+    behavior: BotBehavior;
+    answered: boolean;
+  };
 };
 export type MatchCategoryView = { id: string; name: string; rootSlug: string };
 export type MatchPresentation = {
-  mode: "REFERENCE";
+  mode: "REFERENCE" | "TRAINING";
+  trainingMode?: TrainingMode;
+  reviewMistakes?: boolean;
   ownParticipantId: string;
   canStart: boolean;
   canCancel: boolean;

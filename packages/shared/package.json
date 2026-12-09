@@ -12,6 +12,10 @@
       "types": "./dist/game.d.ts",
       "default": "./dist/game.js"
     },
+    "./training": {
+      "types": "./dist/training.d.ts",
+      "default": "./dist/training.js"
+    },
     "./scoring": {
       "types": "./dist/scoring.d.ts",
       "default": "./dist/scoring.js"

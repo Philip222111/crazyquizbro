@@ -232,11 +232,12 @@ export function CategoryDetail({
       {!close && (
         <section className="ku-module ku-category-availability">
           <h2>Mit dieser Wissenswelt spielen</h2>
-          <p>
-            Training und die Auswahl für Matches sind für spätere Spielmodi
-            vorgesehen. Du kannst diese Kategorie bereits lokal vormerken.
-          </p>
-          <StatusBadge>Geplant</StatusBadge>
+          <Link
+            className="ds-button ds-button--outline"
+            to={"/training?welt=" + encodeURIComponent(entry.node.id)}
+          >
+            Wissenswelt trainieren
+          </Link>
         </section>
       )}
     </div>

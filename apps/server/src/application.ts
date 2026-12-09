@@ -53,7 +53,7 @@ export async function startApplication(
         app.get(Connections),
         app.get(AuthSecurity),
         app.get(Sessions),
-        config.gameEngine ? app.get(GameEngine) : undefined,
+        config.gameEngine || config.training ? app.get(GameEngine) : undefined,
       ),
     );
   const state = app.get(HealthState);

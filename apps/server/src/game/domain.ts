@@ -110,6 +110,7 @@ const singleChoiceRules = {
 };
 export const questionHandlers = { MULTIPLE_CHOICE: singleChoiceRules } as const;
 export const gameRulesets = {
+  TRAINING: { version: "training/1", questions: questionHandlers },
   REFERENCE: {
     version: "reference/1",
     questions: questionHandlers,
