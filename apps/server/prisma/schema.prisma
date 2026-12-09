@@ -246,6 +246,10 @@ model Question {
   status         QuestionStatus   @default(DRAFT)
   version        Int              @default(1)
   developmentKey String? @unique
+  contentKey String? @unique @db.VarChar(120)
+  contentRevision Int?
+  contentQuestionVersion Int?
+  contentDigest String? @db.Char(64)
   editorial Json?
   publishedVersion Int?
   authorId String? @db.Uuid

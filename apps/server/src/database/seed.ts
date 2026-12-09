@@ -3,7 +3,7 @@ import { catalog, difficulties } from "./seed-catalog.js";
 import { QuestionService } from "./question.service.js";
 import type { PrismaService } from "./prisma.service.js";
 
-function slugify(name: string) {
+export function slugify(name: string) {
   return name
     .toLowerCase()
     .replaceAll("ä", "ae")

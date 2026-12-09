@@ -114,10 +114,9 @@ function options(draft: QuestionDraft) {
       position,
       isCorrect: (position === 0) === solution.answer,
     }));
-  if (
-    solution.format === "MULTIPLE_CHOICE" ||
-    solution.format === "MULTIPLE_SELECT"
-  )
+  // The legacy option table enforces one correct answer. Extended formats
+  // use the typed editorial payload as their source of truth.
+  if (solution.format === "MULTIPLE_CHOICE")
     return solution.options.map(({ text, correct }, position) => ({
       text,
       position,
@@ -147,7 +146,7 @@ function record(draft: QuestionDraft, editorId: string) {
         name: source.title,
         reference: source.url,
         verifiedAt:
-          source.status === "CHECKED" ? new Date(source.accessed) : null,
+          source.status === "CHECKED" && source.accessed ? new Date(source.accessed) : null,
       })),
     },
   };
