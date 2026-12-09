@@ -192,6 +192,7 @@ function compile({
   sources,
   date,
   level,
+  currency = null,
 }) {
   if (!choices) return [];
   return langs.map((language, i) => ({
@@ -212,7 +213,7 @@ function compile({
       tags: ["wikidata"],
       notes: "",
       sources: [source(f, date), ...sources],
-      currency: null,
+      currency,
       translationOf: null,
       solution: {
         format: "MULTIPLE_CHOICE",
@@ -445,7 +446,7 @@ export async function build(dir, target) {
   }
   console.log(body);
 }
-export { sharesName, biology, events, relations };
+export { sharesName, biology, events, relations, compile, sourceOf };
 if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
