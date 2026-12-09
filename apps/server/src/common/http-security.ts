@@ -3,6 +3,8 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import rateLimit, { MemoryStore } from "express-rate-limit";
 import helmet from "helmet";
 import type { RuntimeConfig } from "../config/runtime-config.js";
+import { RedisService } from "../redis/redis.service.js";
+import { RedisHttpRateStore } from "./redis-http-rate-store.js";
 import type { JsonLogger } from "./logger.js";
 import { trackRequests } from "./http-context.js";
 import { writeError } from "./errors.js";
@@ -102,7 +104,9 @@ export function setupHttp(
     ["GET", "HEAD"].includes(request.method) &&
     publicStatus.has(request.path.toLowerCase().replace(/\/+$/, ""));
   const statusStore = new MemoryStore();
-  const applicationStore = new MemoryStore();
+  const applicationStore = config.sharedHttpRateLimit
+    ? new RedisHttpRateStore(app.get(RedisService), config.rateWindowMs)
+    : new MemoryStore();
   const window = {
     windowMs: config.rateWindowMs,
     limit: config.rateMax,
@@ -119,12 +123,21 @@ export function setupHttp(
       skip: (request) => !isPublicStatus(request),
     }),
   );
-  app.use(
-    rateLimit({ ...window, store: applicationStore, skip: isPublicStatus }),
-  );
+  const limitApplication = rateLimit({
+    ...window,
+    store: applicationStore,
+    skip: isPublicStatus,
+  });
+  const applicationLimiter: RequestHandler = (request, response, next) =>
+    limitApplication(request, response, (error?: unknown) => {
+      if (!error) return next();
+      logger.event("WARN", "http.rate_limit_store_unavailable");
+      writeError(response, 503, "SERVICE_UNAVAILABLE");
+    });
+  app.use(applicationLimiter);
   app.use(parseJson(config));
   return () => {
     statusStore.shutdown();
-    applicationStore.shutdown();
+    if (applicationStore instanceof MemoryStore) applicationStore.shutdown();
   };
 }

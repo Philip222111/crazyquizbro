@@ -253,8 +253,15 @@ if (process.env.CONTENT_TEST_ROOT) {
       const config = { api: server.base, origin, cookie: admin.cookie };
       const dry = await runImport(report.rows, config);
       assert.equal(dry.itemCount, 0);
-      assert.ok(
-        dry.results.every((row) => row.action === "create" && row.valid),
+      assert.deepEqual(
+        dry.results
+          .filter((row) => row.action !== "create" || !row.valid)
+          .map(({ action, issues }) => ({
+            action,
+            codes: issues.map(({ code }) => code),
+          })),
+        [],
+        "The validated bundle must import into a fresh database",
       );
       assert.equal(await database.db.question.count(), before);
       const initial = await runImport(report.rows, {

@@ -83,6 +83,7 @@ jobs:
       - name: Verify the game, scoring, match interface and training
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: |
+          node --env-file=.env --test tests/redis-http-rate.integration.mjs
           corepack pnpm test:game
           corepack pnpm test:scoring
           corepack pnpm test:match:browser

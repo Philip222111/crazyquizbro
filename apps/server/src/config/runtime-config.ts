@@ -94,9 +94,13 @@ export function readConfig(env: NodeJS.ProcessEnv) {
   );
   const origins = readOrigins(env, environment);
   const redis = readRedisConfig(env, environment);
-  const host = env.HOST ?? "127.0.0.1";
+  const sharedHttpRateLimit = env.RATE_LIMIT_SHARED === "true";
+  if (sharedHttpRateLimit && !redis.url) {
+    throw new Error("RATE_LIMIT_SHARED requires REDIS_URL");
+  }
+  const host = env.BIND_HOST ?? "127.0.0.1";
   if (!isIP(host) && host !== "localhost") {
-    throw new Error("HOST must be an IP address or localhost");
+    throw new Error("BIND_HOST must be an IP address or localhost");
   }
   return {
     host,
@@ -107,6 +111,7 @@ export function readConfig(env: NodeJS.ProcessEnv) {
     database,
     origins,
     redis,
+    sharedHttpRateLimit,
     mail: readMail(env, environment === "production", origins),
     realtime: readRealtimeConfig(env, environment, origins, Boolean(redis.url)),
     logLevel,

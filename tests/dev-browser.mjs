@@ -48,6 +48,7 @@ try {
   const env = {
     ...process.env,
     NODE_ENV: "development",
+    BIND_HOST: "127.0.0.1",
     DATABASE_URL: scratch?.databaseUrl ?? "",
     REDIS_URL: process.env.TEST_REDIS_URL ?? "",
     PORT: String(apiPort),

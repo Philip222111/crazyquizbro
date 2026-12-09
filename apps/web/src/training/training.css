@@ -133,6 +133,16 @@
   font-size: 0.91rem;
   min-width: 0;
 }
+.training-saved-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.9rem;
+  margin-block: 0.65rem;
+}
+.training-saved-presets .ds-button {
+  margin-block-start: 0.35rem;
+}
+.training-field input,
 .training-field select {
   width: 100%;
   min-height: 44px;
@@ -171,7 +181,8 @@
   height: 1rem;
   flex: none;
 }
-.training-topics {
+.training-topics,
+.training-preset-panel {
   margin-top: 0.7rem;
   padding: 0.8rem;
   border: 1px solid var(--border);

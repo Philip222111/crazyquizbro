@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import {
   Link,
+  useLocation,
   useMatches,
   useNavigate,
   useSearchParams,
@@ -34,6 +35,7 @@ import { Button } from "../components/ui";
 import { errorLabel, uncertain } from "../match/api";
 import { BotPicker } from "./BotPicker";
 import { trainingApi } from "./api";
+import { SavedTrainingPresets } from "./SavedTrainingPresets";
 import { TrainingStats } from "./TrainingStats";
 import "./training.css";
 
@@ -96,10 +98,19 @@ function withTopics(
 export default function TrainingPage() {
   const { state } = useAuth();
   const title = String(useMatches().at(-1)?.handle ?? "Trainingszentrum");
+  const [params] = useSearchParams();
+  const topicId = params.get("welt");
+  const { pathname } = useLocation();
+  const botLane = pathname.endsWith("/bots");
   return (
     <PageLayout title={title} variant="full">
       {state.status === "authenticated" ? (
-        <TrainingCenter key={state.user.id} account={state.user.id} />
+        <TrainingCenter
+          key={state.user.id + pathname + (topicId ?? "")}
+          account={state.user.id}
+          botLane={botLane}
+          topicId={topicId}
+        />
       ) : (
         <section className="training-panel">
           <p>
@@ -121,12 +132,17 @@ export default function TrainingPage() {
   );
 }
 
-function TrainingCenter({ account }: { account: string }) {
-  const [params] = useSearchParams();
+function TrainingCenter({
+  account,
+  botLane,
+  topicId,
+}: {
+  account: string;
+  botLane: boolean;
+  topicId: string | null;
+}) {
   const navigate = useNavigate();
   const { profile } = usePlayer();
-  const botLane = location.pathname.endsWith("/bots");
-  const topicId = params.get("welt");
   const [config, setConfig] = useState(() =>
     changeMode(
       quickTraining,
@@ -142,6 +158,7 @@ function TrainingCenter({ account }: { account: string }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string>();
   const [catalogError, setCatalogError] = useState<string>();
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [retry, setRetry] = useState(false);
   const controller = useRef<AbortController>(undefined);
   const intent = useRef<{
@@ -178,7 +195,7 @@ function TrainingCenter({ account }: { account: string }) {
       scope.abort();
       controller.current?.abort();
     };
-  }, [account, topicId]);
+  }, [account, topicId, catalogAttempt]);
 
   function choose(next: TrainingConfig) {
     if (retry) return;
@@ -275,10 +292,23 @@ function TrainingCenter({ account }: { account: string }) {
   }
   if (!catalog)
     return (
-      <section className="training-panel" role="status">
-        {catalogError
-          ? "Das Trainingsangebot ist derzeit nicht verfügbar. " + catalogError
-          : "Trainingsangebot wird geladen."}
+      <section className="training-panel">
+        <p role="status">
+          {catalogError
+            ? "Das Trainingsangebot ist derzeit nicht verfügbar. " +
+              catalogError
+            : "Trainingsangebot wird geladen."}
+        </p>
+        {catalogError && (
+          <Button
+            onClick={() => {
+              setCatalogError(undefined);
+              setCatalogAttempt((attempt) => attempt + 1);
+            }}
+          >
+            Erneut laden
+          </Button>
+        )}
       </section>
     );
   const relaxed = config.trainingMode === "SOLO_RELAXED";
@@ -376,6 +406,16 @@ function TrainingCenter({ account }: { account: string }) {
             </select>
           </label>
         </div>
+        <SavedTrainingPresets
+          account={account}
+          config={config}
+          disabled={locked}
+          onLoad={(saved) => {
+            choose(saved);
+            if (saved.rootIds.length || saved.categoryIds.length)
+              setTopicsOpen(true);
+          }}
+        />
         <div className="training-form">
           <label className="training-field">
             Fragenanzahl
