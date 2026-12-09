@@ -47,6 +47,7 @@ try {
   }
   const env = {
     ...process.env,
+    LOCAL_SOLO_EDITORIAL: "false",
     NODE_ENV: "development",
     BIND_HOST: "127.0.0.1",
     DATABASE_URL: scratch?.databaseUrl ?? "",

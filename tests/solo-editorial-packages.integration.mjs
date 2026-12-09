@@ -122,6 +122,37 @@ test(
       await env.database.db.question.count({ where: { status: "PUBLISHED" } }),
       candidates,
     );
+    const { rows: originals } = await inspectContent(
+      join(root, "revisions", "19.2-c"),
+    );
+    const releases = await env.database.db.question.findMany({
+      where: { status: "PUBLISHED" },
+      select: {
+        contentKey: true,
+        text: true,
+        options: {
+          select: { text: true, isCorrect: true },
+          orderBy: { position: "asc" },
+        },
+      },
+    });
+    const byKey = new Map(releases.map((q) => [q.contentKey, q]));
+    for (const { identity, draft } of originals) {
+      const release = byKey.get(identity.key);
+      assert.ok(
+        release && release.text === draft.text,
+        "Veröffentlichter Fragetext weicht vom Original ab",
+      );
+      assert.equal(release.options.length, draft.solution.options.length);
+      assert.ok(
+        release.options.every(
+          (option, index) =>
+            option.text === draft.solution.options[index].text &&
+            option.isCorrect === draft.solution.options[index].correct,
+        ),
+        "Veröffentlichte Antworten weichen vom privaten Original ab",
+      );
+    }
     const availability = await editorialRequest(
       server,
       "/api/v1/training/availability",

@@ -17,6 +17,7 @@ import { freePort } from "./system-fixture.mjs";
 import { launchBrowser } from "./browser-fixture.mjs";
 import { loginCookie } from "./profile-fixture.mjs";
 import { PrismaService } from "../apps/server/dist/database/prisma.service.js";
+import { proxy, until } from "./realtime-fixture.mjs";
 
 test("solo configuration defaults off and refuses production, nonlocal origins, binds and database targets", () => {
   const env = {
@@ -60,6 +61,24 @@ test(
       origin,
     );
     const db = env.database.db;
+    const databaseUrl = new URL(env.database.databaseUrl);
+    const connection = await proxy(
+      t,
+      Number(databaseUrl.port),
+      databaseUrl.hostname,
+    );
+    databaseUrl.port = String(connection.port);
+    const recovering = new PrismaService(
+      { database: databaseUrl.href, environment: "production" },
+      { event() {} },
+    );
+    t.after(() => recovering.onApplicationShutdown());
+    connection.pause();
+    await recovering.onModuleInit();
+    assert.throws(() => recovering.db, /readiness check/);
+    connection.resume();
+    await until(async () => (await recovering.status()) === "available");
+    assert.equal(await recovering.db.question.count(), 0);
     const child = await db.category.create({
       data: {
         name: "Unterwelt",
@@ -283,6 +302,8 @@ test(
       .getByRole("button", { name: "Ausgewählte Revisionen veröffentlichen" })
       .click();
     await page.getByText(/1 lokal veröffentlicht/).waitFor();
+    assert.equal(await recovering.status(), "unavailable");
+    assert.throws(() => recovering.db, /readiness check/);
     const productionCheck = new PrismaService(
       { database: env.database.databaseUrl, environment: "production" },
       { event() {} },
