@@ -136,7 +136,12 @@ function AuthForm({ title, path }: { title: string; path: string }) {
                     "Dein Passwort wurde geändert. Melde dich mit dem neuen Passwort an.",
                   );
                 } else if (verify) {
-                  await authApi.action("verify-email", { token });
+                  const change = params.get("wechsel") === "1";
+                  await authApi.action(
+                    change ? "confirm-email-change" : "verify-email",
+                    { token },
+                  );
+                  if (change) await auth.refresh();
                   setFinished("Deine E-Mail-Adresse wurde bestätigt.");
                 } else {
                   await authApi.action(

@@ -82,3 +82,5 @@ Eigenständige Profiluploads, Loginname- und E-Mail-Änderung bleiben im aktuell
 ## Fortschreibung
 
 Die Kennungen bleiben bei Bestätigung oder Korrektur erhalten. Fehlende Originale und Änderungen werden nach den [Dokumentationsregeln](README.md) nachgetragen.
+
+Am 9. Dezember 2026 hat der Projektinhaber den sicheren Namens- und Adresswechsel, historische Identitäten, Exportumfang und Anonymisierung für T12-009, T12-010, T12-012 und T19.2-17 verbindlich konkretisiert. [Originalauftrag 19.2-B](sources/TASK_19_2_B_WORK_ORDER.md) · [Technischer Nachweis](../acceptance/TASK_19_2_B.md)

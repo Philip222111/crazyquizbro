@@ -1,3 +1,4 @@
+import { AccountChanges } from "./account-changes.js";
 import { FactorService } from "./factor.service.js";
 import { FactorController } from "./factor.controller.js";
 import { Module } from "@nestjs/common";
@@ -14,6 +15,7 @@ import { Sessions } from "./sessions.js";
   imports: [DatabaseModule, RedisModule],
   controllers: [AuthController, FactorController],
   providers: [
+    AccountChanges,
     FactorService,
     Accounts,
     AuthGuard,

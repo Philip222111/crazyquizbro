@@ -346,6 +346,13 @@ test(
 
     const exported = await read("me/export", otherCookie);
     assert.equal(exported.data.account.email, other.email);
+    assert.ok(exported.data.activity.sessions.length > 0);
+    assert.equal(exported.data.activity.status, "ACTIVE");
+    assert.equal(exported.data.trainingStatistics.matches, 0);
+    assert.doesNotMatch(
+      JSON.stringify(exported.data),
+      /recoveryHashes|factorVerifiedAt|requestId|passwordHash|tokenHash|smtp|secret/i,
+    );
     assert.ok(!JSON.stringify(exported.data).includes(first.email));
     assert.doesNotMatch(
       JSON.stringify((await read("me/export")).data),

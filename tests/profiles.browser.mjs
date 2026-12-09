@@ -9,6 +9,7 @@ import { launchBrowser } from "./browser-fixture.mjs";
 import {
   authEnvironment,
   credentials,
+  mailLink,
   registerVerified,
 } from "./auth-fixture.mjs";
 import { seedProfileTopics } from "./profile-fixture.mjs";
@@ -56,6 +57,34 @@ test(
     const { roots } = await seedProfileTopics(database);
     const user = credentials();
     await registerVerified(server, user, origin);
+    const peer = credentials();
+    await registerVerified(server, peer, origin);
+    const people = await database.db.user.findMany({
+      where: { username: { in: [user.username, peer.username] } },
+      select: { id: true },
+    });
+    const fixture = await database.db.match.create({
+      data: {
+        mode: "profile-test",
+        ruleVersion: "test",
+        participants: {
+          create: people.map(({ id }, i) => ({ playerId: id, score: i + 1 })),
+        },
+      },
+      include: { participants: true },
+    });
+    const results = await Promise.all(
+      fixture.participants.map((row, index) =>
+        database.db.matchResult.create({
+          data: {
+            matchId: fixture.id,
+            participantId: row.id,
+            outcome: index === 0 ? "WON" : "LOST",
+            placement: index + 1,
+          },
+        }),
+      ),
+    );
     const previous = process.env.VITE_API_URL;
     process.env.VITE_API_URL = server.base;
     t.after(() => {
@@ -172,6 +201,19 @@ test(
     await page.getByRole("button", { name: "Einstellungen speichern" }).click();
     await page.getByText("Deine Einstellungen wurden gespeichert.").waitFor();
     await shot(page, "privatsphaere");
+    const viewer = await browser.newContext();
+    const viewerPage = await viewer.newPage();
+    await signIn(viewerPage, origin, peer);
+    await viewerPage.goto(origin + "/profile/" + user.username);
+    await viewerPage
+      .getByText("Helvetia Testspiel", { exact: true })
+      .first()
+      .waitFor();
+    assert.equal(
+      await viewerPage.getByText(user.email, { exact: false }).count(),
+      0,
+    );
+    await viewer.close();
     await secondPage.goto(origin + "/profile/" + user.username);
     await secondPage.getByText("Helvetia Testspiel", { exact: true }).waitFor();
     assert.equal(
@@ -243,6 +285,41 @@ test(
     await page.goto(origin + "/settings?bereich=Konto");
     await page.getByRole("heading", { name: "Aktive Sitzungen" }).waitFor();
     await shot(page, "sicherheitsuebersicht");
+    const newName = credentials().username;
+    const newEmail = credentials().email;
+    const previousName = user.username;
+    const password = page.getByLabel("Mit aktuellem Passwort bestätigen");
+    const submit = page.getByRole("button", {
+      name: "Kontoänderung bestätigen",
+    });
+    await page.getByRole("button", { name: "Kontodaten ändern" }).click();
+    await page.getByLabel("Neuer Benutzername").fill(newName);
+    await password.fill(user.password);
+    await submit.click();
+    await page.getByText("Benutzername geändert.", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Diese Sitzung beenden" }).click();
+    user.username = newName;
+    await signIn(page, origin, user, "Helvetia Testspiel");
+    await page.goto(origin + "/profile/" + previousName);
+    await page
+      .getByText("Helvetia Testspiel", { exact: true })
+      .first()
+      .waitFor();
+    await page.goto(origin + "/settings?bereich=Konto");
+    await page.getByRole("button", { name: "Kontodaten ändern" }).click();
+    await page
+      .getByLabel("Kontoänderung", { exact: true })
+      .selectOption("email");
+    await page.getByLabel("Neue E-Mail-Adresse").fill(newEmail);
+    await password.fill(user.password);
+    await submit.click();
+    await page.goto(await mailLink(newEmail, "/verify-email"));
+    await page
+      .getByRole("button", { name: "E-Mail-Adresse bestätigen" })
+      .click();
+    await page.getByText("Deine E-Mail-Adresse wurde bestätigt.").waitFor();
+    user.email = newEmail;
+    await signIn(page, origin, user, "Helvetia Testspiel");
     await page.goto(origin + "/settings?bereich=Datenschutz");
     const downloaded = page.waitForEvent("download");
     await page
@@ -252,6 +329,14 @@ test(
       await readFile(await (await downloaded).path(), "utf8"),
     );
     assert.equal(exported.account.email, user.email);
+    assert.equal(exported.matches.length, 1);
+    assert.equal(exported.matches[0].results.length, 1);
+    assert.equal(exported.matches[0].match.id, fixture.id);
+    assert.deepEqual(
+      exported.usernames.map((x) => x.name),
+      [previousName, newName],
+    );
+    assert.ok(!JSON.stringify(exported).includes(peer.email));
     assert.doesNotMatch(JSON.stringify(exported), /passwordHash|tokenHash/);
     await page
       .getByRole("button", { name: "Konto löschen", exact: true })
@@ -273,6 +358,20 @@ test(
         "Dein Konto wurde anonymisiert und deine Sitzungen wurden beendet.",
       )
       .waitFor();
+    assert.deepEqual(
+      await database.db.matchParticipant.findMany({
+        where: { matchId: fixture.id },
+        orderBy: { id: "asc" },
+      }),
+      fixture.participants.sort((a, b) => a.id.localeCompare(b.id)),
+    );
+    assert.deepEqual(
+      await database.db.matchResult.findMany({
+        where: { matchId: fixture.id },
+        orderBy: { id: "asc" },
+      }),
+      results.sort((a, b) => a.id.localeCompare(b.id)),
+    );
     await secondPage.goto(origin + "/profile");
     await secondPage
       .getByText("Melde dich an, um dein Spielerprofil zu öffnen.")

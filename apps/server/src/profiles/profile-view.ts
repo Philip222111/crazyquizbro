@@ -68,6 +68,7 @@ export const profileSelect = {
   settings: {
     select: { ...publicProfileSelect.settings.select, trainingPresets: true },
   },
+  pendingEmail: { select: { email: true, expiresAt: true } },
   email: true,
 } as const satisfies Prisma.UserSelect;
 type ProfileRow = Prisma.UserGetPayload<{ select: typeof profileSelect }>;
@@ -162,6 +163,10 @@ export function ownProfile(row: ProfileRow): OwnProfile {
     complete,
     interestTopics: interestsFor(row),
     revision: row.settings?.revision ?? 0,
+    pendingEmail:
+      row.pendingEmail && +row.pendingEmail.expiresAt > Date.now()
+        ? row.pendingEmail.email
+        : null,
     email: row.email,
     emailVerified: row.emailVerified,
     joinedAt: row.createdAt.toISOString(),

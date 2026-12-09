@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { AuthSession } from "@mindclash/shared";
 import { useAuth } from "./AuthProvider";
+import { IdentitySettings } from "./IdentitySettings";
 import { authApi } from "./auth-api";
 import { usePlayer } from "../profiles/PlayerProvider";
 import {
@@ -88,6 +89,7 @@ function AccountSecurity() {
           {profile.emailVerified ? "Verifiziert" : "Bestätigung offen"}
         </p>
       )}
+      {profile && <IdentitySettings profile={profile} />}
       <h3>Passwort ändern</h3>
       <form
         className="auth-fields"

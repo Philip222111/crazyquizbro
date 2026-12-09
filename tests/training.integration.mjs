@@ -226,6 +226,16 @@ test(
     assert.equal(exportedSolo.answers.length, 2);
     assert.ok(
       exportedSolo.answers.every(
+        (row) => row.scoreBreakdown?.total === row.points,
+      ),
+    );
+    assert.equal(
+      exportedSolo.results[0].scoreSummary.total,
+      exportedSolo.score,
+    );
+    assert.ok(ownExport.trainingStatistics.matches > 0);
+    assert.ok(
+      exportedSolo.answers.every(
         (answer) => answer.correct && answer.answer.optionId,
       ),
     );

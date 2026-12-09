@@ -96,6 +96,7 @@ import type { SavedTrainingPreset } from "./training.js";
 export type OwnProfile = PlayerIdentity & {
   trainingPresets: SavedTrainingPreset[];
   revision: number;
+  pendingEmail?: string | null;
   email: string;
   emailVerified: boolean;
   joinedAt: string;

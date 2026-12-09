@@ -1,8 +1,17 @@
+import { z } from "zod";
+import { gameConfigSchema } from "@mindclash/shared/game";
+import { trainingConfigSchema } from "@mindclash/shared/training";
+import {
+  roundScoreSchema,
+  participantScoreSchema,
+} from "@mindclash/shared/scoring";
+import { trainingStatistics } from "../game/training-statistics.js";
 import { randomBytes } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { Prisma, type PlayerCategoryKind } from "@prisma/client";
 import type { ProfileKnowledge, ProfileUpdate } from "@mindclash/shared";
-import { AuthSecurity } from "../auth/security.js";
+import { verifiedSessionRole } from "../auth/factor-session.js";
+import { AuthSecurity, digest } from "../auth/security.js";
 import { lockUser, type Identity } from "../auth/sessions.js";
 import { ApiException } from "../common/errors.js";
 import { PrismaService } from "../database/prisma.service.js";
@@ -12,6 +21,14 @@ import {
   publicProfile,
   publicProfileSelect,
 } from "./profile-view.js";
+
+const exportAnswer = z.object({ optionId: z.uuid() }).nullable().catch(null);
+const exportConfig = z
+  .union([trainingConfigSchema, gameConfigSchema])
+  .nullable()
+  .catch(null);
+const exportScore = participantScoreSchema.nullable().catch(null);
+const exportRound = roundScoreSchema.nullable().catch(null);
 
 const kinds = {
   favorites: "FAVORITE",
@@ -64,7 +81,7 @@ export class ProfilesService {
       async (tx) => {
         const row = await tx.user.findFirst({
           where: {
-            username,
+            usernameClaims: { some: { key: digest(username.toLowerCase()) } },
             status: "ACTIVE",
             emailVerified: true,
             settings: { profileVisibility: "PUBLIC" },
@@ -175,7 +192,7 @@ export class ProfilesService {
     return this.prisma.db.$transaction(
       async (tx) => {
         const account = await this.readOwn(tx, id);
-        const matches = await tx.matchParticipant.findMany({
+        const entries = await tx.matchParticipant.findMany({
           where: { playerId: id },
           orderBy: [{ match: { createdAt: "asc" } }, { id: "asc" }],
           select: {
@@ -188,6 +205,15 @@ export class ProfilesService {
             placement: true,
             outcome: true,
             joinedAt: true,
+            results: {
+              select: {
+                outcome: true,
+                placement: true,
+                experience: true,
+                ratingDelta: true,
+                scoreSummary: true,
+              },
+            },
             answers: {
               orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
               select: {
@@ -199,6 +225,7 @@ export class ProfilesService {
                 correct: true,
                 gameOutcome: true,
                 points: true,
+                scoreBreakdown: true,
               },
             },
             match: {
@@ -214,6 +241,24 @@ export class ProfilesService {
             },
           },
         });
+        const matches = entries.map(
+          ({ match, results, answers, ...participation }) => ({
+            ...participation,
+            match: {
+              ...match,
+              gameConfig: exportConfig.parse(match.gameConfig),
+            },
+            results: results.map((row) => ({
+              ...row,
+              scoreSummary: exportScore.parse(row.scoreSummary),
+            })),
+            answers: answers.map((row) => ({
+              ...row,
+              answer: exportAnswer.parse(row.answer),
+              scoreBreakdown: exportRound.parse(row.scoreBreakdown),
+            })),
+          }),
+        );
         // Keep the existing compact training export for older consumers.
         const training = matches
           .filter(({ match }) => match.mode === "TRAINING" && !match.ranked)
@@ -247,7 +292,52 @@ export class ProfilesService {
           exportedAt: new Date().toISOString(),
           account,
           training,
+          trainingStatistics: await trainingStatistics(tx, id),
           matches,
+          activity: await tx.user.findUniqueOrThrow({
+            where: { id },
+            select: {
+              status: true,
+              role: true,
+              emailVerifiedAt: true,
+              sessions: {
+                select: {
+                  createdAt: true,
+                  lastSeenAt: true,
+                  expiresAt: true,
+                  remembered: true,
+                },
+              },
+              submittedReports: {
+                select: {
+                  reason: true,
+                  status: true,
+                  createdAt: true,
+                  updatedAt: true,
+                },
+              },
+              auditEntries: {
+                select: { action: true, result: true, createdAt: true },
+              },
+              authoredQuestions: { select: { id: true, createdAt: true } },
+              editedQuestions: { select: { id: true, updatedAt: true } },
+              reviews: {
+                select: { version: true, status: true, reviewedAt: true },
+              },
+              questionImports: { select: { createdAt: true } },
+              createdGameMatches: { select: { id: true, createdAt: true } },
+            },
+          }),
+          usernames: await tx.usernameClaim.findMany({
+            where: { userId: id },
+            select: { name: true, claimedAt: true },
+            orderBy: { claimedAt: "asc" },
+          }),
+          securityEvents: await tx.securityEvent.findMany({
+            where: { userId: id },
+            select: { type: true, createdAt: true },
+            orderBy: { createdAt: "asc" },
+          }),
         };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
@@ -267,11 +357,21 @@ export class ProfilesService {
       throw new ApiException("INVALID_CREDENTIALS", 401);
     await this.prisma.db.$transaction(async (tx) => {
       await this.validateSession(tx, identity);
+      const active = await tx.authenticationSession.findUniqueOrThrow({
+        where: { id: identity.sessionId },
+        include: { user: { select: { role: true } } },
+      });
       if (
-        (await tx.user.findUnique({ where: { id }, select: { role: true } }))
-          ?.role === "ADMIN"
+        active.user.role === "ADMIN" ||
+        (active.user.role !== "PLAYER" &&
+          verifiedSessionRole(active) !== active.user.role)
       )
         throw new ApiException("FORBIDDEN", 403);
+      await tx.pendingEmailChange.deleteMany({ where: { userId: id } });
+      await tx.usernameClaim.updateMany({
+        where: { userId: id },
+        data: { userId: null, name: null },
+      });
       const alias = "removed_" + randomBytes(11).toString("hex");
       const result = await tx.user.updateMany({
         where: { id, passwordHash: user.passwordHash, status: "ACTIVE" },
@@ -296,6 +396,15 @@ export class ProfilesService {
           region: null,
           accent: "violett",
         },
+      });
+      await tx.gameCommand.deleteMany({ where: { actorId: id } });
+      await tx.profileReport.updateMany({
+        where: { reporterId: id },
+        data: { detail: "" },
+      });
+      await tx.profileReport.updateMany({
+        where: { assigneeId: id },
+        data: { assigneeId: null },
       });
       await tx.userSettings.deleteMany({ where: { userId: id } });
       await tx.playerCategoryPreference.deleteMany({ where: { userId: id } });

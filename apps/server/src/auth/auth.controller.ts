@@ -16,6 +16,8 @@ import { AUTH_PATH } from "@mindclash/shared";
 import { ApiException } from "../common/errors.js";
 import { Envelope } from "../common/envelope.js";
 import { CommonErrors } from "../common/openapi.js";
+import { AccountChanges } from "./account-changes.js";
+import { IdentityChangeDto } from "./auth.dto.js";
 import { Accounts } from "./accounts.js";
 import {
   RegisterDto,
@@ -38,10 +40,34 @@ import { Sessions, type Identity } from "./sessions.js";
 @CommonErrors(400, 401, 403, 404, 409, 429, 503)
 export class AuthController {
   constructor(
+    private readonly changes: AccountChanges,
     private readonly accounts: Accounts,
     private readonly sessions: Sessions,
     private readonly security: AuthSecurity,
   ) {}
+
+  @Post("change-identity")
+  @HttpCode(200)
+  @UseGuards(AuthGuard)
+  async changeIdentity(
+    @CurrentUser() identity: Identity,
+    @Body() input: IdentityChangeDto,
+    @Req() request: Request,
+  ) {
+    await this.security.limit(
+      "account-change",
+      this.ip(request),
+      identity.user.id,
+      8,
+    );
+    return this.changes.change(identity, input);
+  }
+  @Post("confirm-email-change")
+  @HttpCode(200)
+  async confirmChange(@Body() input: TokenDto, @Req() request: Request) {
+    await this.security.limit("email-confirm", this.ip(request));
+    return this.changes.confirm(input.token);
+  }
 
   @Post("register")
   @HttpCode(202)

@@ -16,3 +16,14 @@ Alle Routen liegen unter `/api/v1/profiles` und verwenden die bestehende JSON-H�
 | GET /:username          | Öffentlich freigegebener Profilstand. Fehlende, private und gesperrte Profile liefern 404.                                                                                                       |
 
 Swagger gruppiert die Routen unter «Spielerprofile». Identität und Rollen werden serverseitig aus der Sitzung bestimmt. Eingaben mit unbekannten Feldern werden abgelehnt.
+
+## Kontoidentität
+
+`GET /api/v1/profiles/me` liefert die noch gültige Zieladresse in `pendingEmail` oder `null`. Die öffentliche Projektion enthält dieses Feld nicht.
+
+| Methode und Route | Eingabe und Wirkung |
+| --- | --- |
+| POST /api/v1/auth/change-identity | Aktive Sitzung, CSRF-Schutz und aktuelles Passwort. Genau eine Aktion über `username`, `email` oder `resend` angeben. `resend: true` ersetzt den Bestätigungslink, `resend: false` bricht den Vorgang ab. Der Webclient sendet die erwartete Konto-ID. |
+| POST /api/v1/auth/confirm-email-change | Einmalcode aus dem Bestätigungsformular. Der Server prüft die auslösende Sitzung, den Faktorstatus und die Ablauffrist erneut. Erfolgreiche Bestätigung widerruft alle Sitzungen. |
+
+Kontoänderungen sind auf acht Versuche je Konto und 35 je IP innerhalb von 15 Minuten begrenzt. Reservierte oder belegte Namen und Adressen können nicht übernommen werden. Besteht eine laufende Adressänderung, kann der Inhaber sie abbrechen oder den Versand wiederholen.

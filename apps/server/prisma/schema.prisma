@@ -146,6 +146,8 @@ model User {
   settings      UserSettings?
   reviews       QuestionReview[]
   sessions      AuthenticationSession[]
+  usernameClaims UsernameClaim[]
+  pendingEmail PendingEmailChange?
   secondFactor  SecondFactor?
   authTokens    AuthenticationToken[]
   securityEvents SecurityEvent[]
@@ -170,6 +172,7 @@ enum AuthenticationTokenPurpose {
 }
 
 model AuthenticationSession {
+  pendingChanges PendingEmailChange[]
   id String @id @default(uuid()) @db.Uuid
   userId String @db.Uuid
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -183,6 +186,25 @@ model AuthenticationSession {
 
   @@index([userId, expiresAt])
   @@index([expiresAt])
+}
+
+model UsernameClaim {
+  key String @id
+  userId String? @db.Uuid
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name String?
+  claimedAt DateTime @default(now()) @db.Timestamptz(3)
+  @@index([userId])
+}
+
+model PendingEmailChange {
+  userId String @id @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email String @unique
+  tokenHash String @unique
+  sessionId String @db.Uuid
+  session AuthenticationSession @relation(fields:[sessionId],references:[id],onDelete:Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
 }
 
 model SecondFactor {

@@ -8,8 +8,19 @@ import {
 import { ApiException } from "../common/errors.js";
 import type { JsonLogger } from "../common/logger.js";
 
-type MailKind = "verification" | "reset" | "changed";
+type MailKind =
+  | "verification"
+  | "reset"
+  | "changed"
+  | "username"
+  | "requested"
+  | "confirmChange"
+  | "emailChanged";
 const subjects: Record<MailKind, string> = {
+  username: "MINDCLASH · Benutzername geändert",
+  requested: "MINDCLASH · Änderung deiner E-Mail-Adresse angefordert",
+  confirmChange: "MINDCLASH · Neue E-Mail-Adresse bestätigen",
+  emailChanged: "MINDCLASH · Konto-E-Mail-Adresse geändert",
   verification: "MINDCLASH · E-Mail-Adresse bestätigen",
   reset: "MINDCLASH · Passwort zurücksetzen",
   changed: "MINDCLASH · Passwort geändert",
@@ -63,7 +74,11 @@ export class AuthMail {
     const link =
       token &&
       new URL(
-        kind === "verification" ? "/verify-email" : "/reset-password",
+        kind === "confirmChange"
+          ? "/verify-email?wechsel=1"
+          : kind === "verification"
+            ? "/verify-email"
+            : "/reset-password",
         this.origin,
       );
     if (link) link.hash = new URLSearchParams({ token }).toString();
@@ -72,7 +87,10 @@ export class AuthMail {
         "\n\n" +
         link.href +
         "\n\nFalls du die Anfrage nicht gestellt hast, kannst du diese Nachricht ignorieren."
-      : "Das Passwort für dein MINDCLASH-Konto wurde geändert. Falls du das nicht warst, setze das Passwort über die Website zurück.";
+      : kind !== "changed"
+        ? subjects[kind] +
+          ". Falls du dies nicht angefordert hast, prüfe deine Kontosicherheit."
+        : "Das Passwort für dein MINDCLASH-Konto wurde geändert. Falls du das nicht warst, setze das Passwort über die Website zurück.";
     this.pending++;
     void this.transport
       .sendMail({ from: this.from, to, subject: subjects[kind], text })

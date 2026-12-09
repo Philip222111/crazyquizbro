@@ -40,6 +40,17 @@ export class RegisterDto {
     })
     .refine((value) => value.password === value.confirmPassword);
 }
+export class IdentityChangeDto {
+  declare password: string;
+  declare username?: string;
+  declare email?: string;
+  declare resend?: boolean;
+  static schema = z.union([
+    z.strictObject({ username, password: suppliedPassword }),
+    z.strictObject({ email, password: suppliedPassword }),
+    z.strictObject({ resend: z.boolean(), password: suppliedPassword }),
+  ]);
+}
 export class LoginDto {
   @ApiProperty({ description: "Benutzername oder E-Mail-Adresse" })
   declare identity: string;

@@ -15,7 +15,7 @@
 | [09](acceptance/TASK_09.md) | Interaktives Wissensuniversum | VOLLSTÄNDIG ABGESCHLOSSEN | Offen |
 | [10](acceptance/TASK_10.md) | Responsivität, Animationen, Sounddesign und visuelle Qualitätsoptimierung | IMPLEMENTIERT – ABNAHME OFFEN | Offen |
 | [11](acceptance/TASK_11.md) | Registrierung und sichere Authentifizierung | IMPLEMENTIERT – ABNAHME OFFEN | Offen |
-| [12](acceptance/TASK_12.md) | Spielerprofile, Individualisierung und persönliche Einstellungen | IMPLEMENTIERT – ABNAHME OFFEN | Offen |
+| [12](acceptance/TASK_12.md) | Spielerprofile, Individualisierung und persönliche Einstellungen | IMPLEMENTIERT – ABNAHME OFFEN | [Technische Profilabnahme 19.2-B](acceptance/TASK_19_2_B.md). Betriebliche Freigabe offen. |
 | [13](acceptance/TASK_13.md) | Administrationspanel und Plattformverwaltung | IMPLEMENTIERT – ABNAHME OFFEN | Offen |
 | [14](acceptance/TASK_14.md) | Redaktionelle Fragenverwaltung | IMPLEMENTIERT – ABNAHME OFFEN | Offen |
 | [15](acceptance/TASK_15.md) | Initialer umfangreicher Fragenpool und Content-Infrastruktur | TEILWEISE IMPLEMENTIERT | Offen |
@@ -26,7 +26,7 @@
 
 ## Stand für die Entscheidung
 
-1. Vollständige Pflichtfunktionen: nein. Pflicht-2FA mit Recovery sowie sichere Änderungen von E-Mail und Benutzername fehlen.
+1. Die Gesamtabnahme bleibt offen. Pflicht-2FA und Recovery sind in 19.2-A geprüft. Namenswechsel und bestätigter Adresswechsel sind in [19.2-B](acceptance/TASK_19_2_B.md) geprüft.
 2. Vollständige Regression: offen. Bestandene Teilprüfungen und korrigierte Wiederholungsläufe sind im Prüfstand dokumentiert.
 3. Sämtliche blockierenden Fehler behoben: nicht belegt.
 4. Fragenziel: 344 zuvor, 8 neu, 352 von 2 400. Es fehlen 2 048.

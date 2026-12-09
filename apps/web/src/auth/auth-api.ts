@@ -57,6 +57,11 @@ export const authApi = {
     api.post(AUTH_PATH + "/login", input, user, options),
   action: (name: string, body: Record<string, unknown> = {}) =>
     api.post(AUTH_PATH + "/" + name, body, data, options),
+  changeIdentity: (expectedAccount: string, body: Record<string, unknown>) =>
+    api.post(AUTH_PATH + "/change-identity", body, data, {
+      ...options,
+      expectedAccount,
+    }),
   sessions: (signal: AbortSignal) =>
     api.get(AUTH_PATH + "/sessions", sessions, { ...options, signal }),
   revoke: (id: string) =>

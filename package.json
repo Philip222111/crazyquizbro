@@ -66,7 +66,7 @@
     "content:test": "node --test tests/question-content.test.mjs",
     "test:questions": "node --env-file=.env --test --test-concurrency=1 tests/question-editorial.test.mjs tests/questions.integration.mjs tests/question-content.integration.mjs tests/questions.browser.mjs",
     "test:admin": "node --env-file=.env --test --test-concurrency=1 tests/admin.integration.mjs tests/admin.browser.mjs",
-    "test:profiles": "node --env-file=.env --test --test-concurrency=1 tests/profiles.integration.mjs tests/profiles.browser.mjs"
+    "test:profiles": "node --env-file=.env --test --test-concurrency=1 tests/account-changes.integration.mjs tests/profiles.integration.mjs tests/profiles.browser.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

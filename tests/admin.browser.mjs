@@ -210,5 +210,15 @@ test(
     await publicPage
       .getByRole("heading", { name: "CI-Plattformhinweis" })
       .waitFor();
+    await admin.goto(origin + "/settings?bereich=Konto");
+    await admin.getByRole("button", { name: "Kontodaten ändern" }).click();
+    await admin.getByLabel("Neuer Benutzername").fill(credentials().username);
+    await admin
+      .getByLabel("Mit aktuellem Passwort bestätigen")
+      .fill(operator.password);
+    await admin
+      .getByRole("button", { name: "Kontoänderung bestätigen" })
+      .click();
+    await admin.getByText("Benutzername geändert.", { exact: true }).waitFor();
   },
 );

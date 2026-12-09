@@ -13,3 +13,5 @@ Grundlage ist der [Originalauftrag](../requirements/sources/TASK_19_2_WORK_ORDER
 | 7 | K/L: Remote verifizieren, PR-Kette abgleichen, Einzelabnahmen und Abschlussbericht erstellen | Zwischenstand beider Repos gesichert, individuelle Prüfblätter angelegt; Integration offen |
 
 Die lokale Prüfung läuft auf dem konsolidierten Branch docs/requirements-01-19. Produktänderungen und private Content-Änderungen werden getrennt gesichert. Für die verifizierten Einzelschritte und die nächste offene Anforderung siehe [Wiederaufnahme](TASK_19_2_RESUME.md).
+
+Paket 19.2-B behandelt die Konto- und Profilfunktionen aus Schritt 5. [Abnahme und lokale Prüfbefehle](TASK_19_2_B.md)
