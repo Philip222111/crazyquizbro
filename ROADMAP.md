@@ -24,7 +24,7 @@ Nachweise: `PROGRESS.md`, `TEST_REPORT.md`, `KNOWN_ISSUES.md` und die verlinkten
 | 02/60  | Datenbank und Datenmodelle      | PostgreSQL, Prisma, Migrationen, Entwicklungsdaten und Datenbank-Readiness. PostgreSQL 17 mit 14 Fachtabellen und zwei Migrationen; Seed mit 24 Hauptkategorien, 72 Unterkategorien und 120 Entwurfsfragen.            | ABGESCHLOSSEN           |
 | 03/60  | Backend-Grundarchitektur und REST API | Systemprobes, Kategorien, interner Fragenzugriff, API-Client und OpenAPI. Versionierte Kategorie-API, strikte Validierung, Sicherheitsmiddleware, 15 Fachtabellen; 10 Unit-/System-/API- und 9 Datenbank-/REST-Tests sowie beide Chrome-Läufe bestanden. | ABGESCHLOSSEN           |
 | 04/60  | Redis und WebSocket-Grundlage   | Echtzeitcode mit echtem Redis, zwei Backend-Prozessen und zwei Browser-Kontexten geprüft. Die native Prisma- und gemeinsame Readiness-Abnahme bleiben offen. [Redis](docs/REDIS.md) · [Echtzeit](docs/REALTIME.md)       | TEILWEISE IMPLEMENTIERT |
-| 05/60  | Tests und Continuous Integration | Zentrale Testarchitektur und CI gemäss Task 07.1 Abschnitt 14. Der Aufgabenauftrag und ein ausgewiesener Abnahmestand fehlen. Ein GitHub-Actions-Workflow (`.github/workflows/acceptance.yml`) ist vorhanden und wird ab Task 11 genutzt; eine Task-05-Abnahme ist nicht dokumentiert. | AUSSTEHEND              |
+| 05/60  | Tests und Continuous Integration | Zentrale Testarchitektur und CI gemäss Task 07.1 Abschnitt 14. Der Aufgabenauftrag und ein ausgewiesener Abnahmestand fehlen. Ein GitHub-Actions-Workflow (`.github/workflows/acceptance.yml`) ist vorhanden und wird für die Abnahmeläufe verwendet; eine Task-05-Abnahme ist nicht dokumentiert. | AUSSTEHEND              |
 
 ## Phase 2 – Gaming-Oberfläche
 

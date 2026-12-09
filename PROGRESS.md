@@ -5,7 +5,7 @@
 Bearbeitet am 9. Dezember 2026 auf `main` bei `c0cc08b` (Merge von PR #8). Der Vorgängerstand Task 14 mit Qualitätsprüfung ist damit in `main` integriert.
 
 - Die vollständige Roadmap mit 60 Haupttasks in zwölf Phasen wurde in `ROADMAP.md` übernommen. Die vorhandenen Detailbeschreibungen von Task 01–14 bleiben erhalten; 15–60 sind als ausstehend markiert. Task 14.2 zählt nicht als Haupttask.
-- Der zuletzt beobachtete Fehlschlag in `tests/api.test.mjs` („rate limiting ignores caller-supplied forwarding headers“, erwartet HTTP 200, erhalten HTTP 429) trat am 9. Dezember zweimal auf und war in 17 anschliessenden Läufen nicht reproduzierbar. Die Analyse trennt nachgewiesene von vermuteten Ursachen. [Analyse](docs/TASK_14_2_ANALYSIS.md)
+- Der zuletzt beobachtete Fehlschlag in `tests/api.test.mjs` („rate limiting ignores caller-supplied forwarding headers“, erwartet HTTP 200, erhalten HTTP 429) trat am 9. Dezember zweimal auf und war in 17 gezählten Wiederholungsläufen nicht reproduzierbar. Die Analyse trennt nachgewiesene von vermuteten Ursachen. [Analyse](docs/TASK_14_2_ANALYSIS.md)
 - Geprüft wurden ESLint, Typecheck und die Unit-Suite. Nach den zwei Anfangsfehlschlägen liefen drei vollständige Unit-Läufe mit 12/12 Fällen grün. Es wurden keine Authentifizierungs-, Rate-Limit- oder Spielfunktionen geändert.
 
 ## Task 14 · Fragenverwaltung
