@@ -1,8 +1,8 @@
 # Entwicklungsroadmap
 
-Stand: 9. Dezember 2026 · Arbeitspaket 14.2-A · Basis `main` @ `c0cc08b`
+Stand: 9. Dezember 2026 · Arbeitspakete 14.2-A bis 14.2-D (technische Endabnahme) · Basis `main` @ `b890180`
 
-Die vollständige Roadmap umfasst 60 Haupttasks in zwölf Phasen. Sie wurde mit dem Arbeitspaket 14.2-A übermittelt und ersetzt den früheren Hinweis, der Gesamtplan sei nicht mitgeliefert worden. Das ergänzende Arbeitspaket 07.1 prüfte die technischen Grundlagen von Task 01–07. Task 14.2-A ist eine technische Zwischenaufgabe und zählt nicht als zusätzliche Haupttask. Professionelle E-Sport-Funktionen sind vorerst ausgeschlossen.
+Die vollständige Roadmap umfasst 60 Haupttasks in zwölf Phasen. Sie wurde mit dem Arbeitspaket 14.2-A übermittelt und ersetzt den früheren Hinweis, der Gesamtplan sei nicht mitgeliefert worden. Das ergänzende Arbeitspaket 07.1 prüfte die technischen Grundlagen von Task 01–07. Task 14.2 ist eine technische Zwischenaufgabe und zählt nicht als zusätzliche Haupttask. Professionelle E-Sport-Funktionen sind vorerst ausgeschlossen.
 
 ## Statuslegende
 
@@ -14,7 +14,32 @@ Die vollständige Roadmap umfasst 60 Haupttasks in zwölf Phasen. Sie wurde mit 
 | AUSSTEHEND              | Kein Implementierungs- oder Testnachweis im Repository.                                                                |
 | ZURÜCKGESTELLT          | Vom Auftraggeber vorerst verschoben.                                                                                    |
 
-Nachweise: `PROGRESS.md`, `TEST_REPORT.md`, `KNOWN_ISSUES.md` und die verlinkten Fachdokumente. Der GitHub-Acceptance-Lauf zu `c0cc08b` war am 9. Dezember 2026 erfolgreich (`local-stack`).
+Nachweise: `PROGRESS.md`, `TEST_REPORT.md`, `KNOWN_ISSUES.md` und die verlinkten Fachdokumente. Der GitHub-Acceptance-Lauf zu `610ee6b` (Workflow-Lauf `48273423526`) war am 9. Dezember 2026 vollständig erfolgreich (`local-stack`, alle 28 Schritte). Nach dem Merge von PR #11 ist dieser Stand als `b890180` in `main` integriert.
+
+## Technische Endabnahme 14.2-C/D · Status der Tasks 01–14
+
+Die folgende Übersicht trennt Implementierung, Integration in `main`, lokale Prüfung, GitHub-CI-Nachweis und verbleibende Einschränkungen. Die Detailstatus stehen in den Task-Zeilen der Phasen 1–3. Die vollständige Roadmap mit 60 Haupttasks bleibt unverändert erhalten.
+
+| Task | Implementiert | In `main` integriert | Lokal getestet | GitHub CI geprüft | Verbleibend |
+| --- | --- | --- | --- | --- | --- |
+| 01 Projektinitialisierung | Ja | Ja | Ja | Ja | – |
+| 02 Datenbank und Datenmodelle | Ja | Ja | Ja | Ja | – |
+| 03 Backend-Grundarchitektur und REST API | Ja | Ja | Ja | Ja | – |
+| 04 Redis und WebSocket-Grundlage | Ja | Ja | Teilweise (lokale Redis-CRLF-Grenze) | Ja | Native Prisma- und gemeinsame Readiness-Abnahme |
+| 05 Tests und Continuous Integration | Ja (Workflow vorhanden) | Ja | Ja (Basissuite, Lint) | Ja | Eigene Task-05-Abnahme nicht dokumentiert |
+| 06 Globales Designsystem | Ja | Ja | Ja | Ja | Manuelle Plattform-/Screenreader-Abnahme |
+| 07 Hauptnavigation und Seitenstruktur | Ja | Ja | Ja | Ja | – |
+| 08 Dashboard und Gaming-Startseite | Ja | Ja | Ja | Ja | – |
+| 09 Interaktives Wissensuniversum | Ja | Ja | Ja | Ja | – |
+| 10 Responsivität, Animationen und Audio | Ja | Ja | Ja | Ja | Physische Geräte, Safari, Screenreader, INP-Felddaten |
+| 11 Registrierung und Authentifizierung | Ja | Ja | Ja | Ja | Externe SMTP-Zustellung, Zielhosting |
+| 12 Spielerprofile und Einstellungen | Ja | Ja | Ja | Ja | Individuelle Uploads, Namens-/E-Mail-Änderungen |
+| 13 Administrationspanel | Ja | Ja | Ja | Ja | Pflicht-2FA, Speicherfristen, manuelle Screenreader-/Geräteprüfung, Produktions-Bootstrap |
+| 14 Fragenverwaltung | Ja | Ja | Ja | Ja | Medienintegration (Bild, Audio, Geografie, Hotspots) |
+
+**Extern blockiert beziehungsweise für spätere Entwicklungsphasen vorgesehen:** Produktionshosting und HTTPS, externe SMTP-Zustellung, verpflichtende 2FA, individuelle Profilmedien, manuelle Barrierefreiheits- und physische Geräteprüfungen, produktionsbezogene Performance- und Datenschutzabnahme sowie alle Aufgaben ab Task 15. Diese Punkte werden in diesem Arbeitspaket nicht eigenständig behoben.
+
+Task 14.2 gilt als abgeschlossen, weil der gemergte Stand `b890180` die vollständige GitHub-Acceptance-Pipeline bestanden hat und die lokale Baseline (`test:unit` 12/12, ESLint) erfolgreich war.
 
 ## Phase 1 – Projektfundament
 
@@ -44,7 +69,7 @@ Nachweise: `PROGRESS.md`, `TEST_REPORT.md`, `KNOWN_ISSUES.md` und die verlinkten
 | 12/60  | Spielerprofile und Einstellungen | Eigene und öffentliche Profile, 24 Avatare, 24 Banner, Akzentfarben und Wissenspass; Datenschutz und Wissensauswahlen serverseitig; JSON-Export und Kontoanonymisierung. 12.1 führte das Paket ab dem gesicherten Zwischenstand in Codex Cloud fort und sicherte eigene Profilaktionen gegen Sitzungswechsel. Individuelle Uploads sowie Namens- und E-Mail-Änderungen bleiben offen. [Spielerprofile](docs/PLAYER_PROFILES.md) | IMPLEMENTIERT           |
 | 13/60  | Administrationspanel            | Admin-Layout, Rollenmatrix, Kontoaktionen, Kategoriepflege, geschützte Fragenansicht, Moderation, Audit, Ankündigungen und serverseitige Plattformsteuerung. Manuelle Screenreader-/Geräteprüfung, Speicherfristen, Pflicht-2FA und Produktions-Bootstrap bleiben offen. [Admin-Panel](docs/ADMIN_PANEL.md) | IMPLEMENTIERT           |
 | 14/60  | Fragenverwaltung                | Fragenübersicht, typisierte Editoren, unabhängige Freigabe, Veröffentlichung, Revisionen, Qualitätsprüfung, Dateiaustausch und Abdeckungsmatrix. Die Qualitätsprüfung nach Task 14 ist über PR #8 in `main` integriert. Medienauswertung für Bild, Audio, Geografie und Hotspots folgt mit der Medienintegration. [Fragenverwaltung](docs/QUESTION_MANAGEMENT.md) | IMPLEMENTIERT           |
-| 15/60  | Initialer Fragenpool            | Umfangreicher initialer Fragenpool; im Repository sind 120 redaktionell nicht geprüfte Entwurfsfragen als Seed vorhanden. Kein Abnahmebeleg für den produktiven Fragenpool. | AUSSTEHEND              |
+| 15/60  | Initialer Fragenpool            | 238 neue Entwürfe, alle 24 Wissenswelten und 72 Unterkategorien, versionierter Import und Coverage. 2'162 Fragen fehlen zum Ziel. [Abnahme](docs/ACCEPTANCE_TASK_15.md) | TEILWEISE UMGESETZT |
 
 ## Phase 4 – Quiz-Engine
 

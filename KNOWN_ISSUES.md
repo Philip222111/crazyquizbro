@@ -1,5 +1,25 @@
 # Bekannte Probleme und Grenzen
 
+## Task 15 · Initialer Fragenpool
+
+- **Bestand und Redaktion:** 2'162 Entwürfe fehlen. Fünf Antworten wurden mit Originalquellen abgeglichen, zwölf formale Lösungsnachweise wurden berechnet. Vollständiger fachlicher Review und redaktionelle Freigabe sind offen.
+- **Externe Abhängigkeit:** Für die Lösungsdateien fehlt die Adresse eines privaten GitHub-Repositorys. Das öffentliche Repository sichert Infrastruktur, Tests und aggregierte Berichte.
+- **Laufzeitgrenzen:** Die Testdatenbank wurde mit 238 Entwürfen geprüft. Ein 2'400-Fragen-Lauf und die spätere Auswertung erweiterter Formate in Matches stehen aus.
+
+## Task 14.2-C/D · Technische Endabnahme
+
+Die technische Endabnahme ist erfolgreich. PR #11 wurde nach `main` gemergt (`b890180`); der GitHub-Acceptance-Lauf `48273423526` bestand alle 28 Schritte, und die lokale Baseline (`test:unit` 12/12, ESLint) war erfolgreich. Die folgenden Grenzen bleiben bewusst bestehen und wurden in diesem Arbeitspaket nicht eigenständig behoben:
+
+- **Inkrementeller TypeScript-Build:** Ein ausschliesslich manuell manipuliertes Dist-Artefakt ohne Quelländerung wird bei aktuellem `.tsbuildinfo` nicht zwingend neu erzeugt. Ein Quell-/Dist-Versatz nach einem Pull wird erkannt.
+- **Lokale Redis-Prüfung unter Windows/OneDrive:** CRLF-Zeilenenden im eingebundenen `infrastructure/redis-start.sh` verhindern den Containerstart lokal. Die Echtzeitprüfungen laufen in GitHub Actions.
+- **Externe SMTP-Zustellung:** Der Entwicklungsstack nutzt Mailpit; echte Zustellung und rechtliche Texte bleiben vor einer öffentlichen Bereitstellung zu prüfen.
+- **Produktionshosting und HTTPS:** Zielhosting, TLS und produktionsbezogene Konfiguration sind nicht Teil des lokalen Stacks.
+- **Verpflichtende 2FA für privilegierte Konten:** Noch nicht umgesetzt.
+- **Individuelle Profilmedien:** Uploads sowie Namens- und E-Mail-Änderungen warten auf ihre vollständigen Speicher- und Sicherheitsabläufe.
+- **Manuelle Barrierefreiheitsprüfung:** Screenreader- und WCAG-2.2-AA-Abnahme stehen aus.
+- **Physische Geräteprüfungen:** iOS, Android und Safari auf macOS liegen ausserhalb der lokalen Windows-Prüfmatrix.
+- **Produktionsbezogene Performance- und Datenschutzabnahme:** Reale INP-Felddaten, Lastprofile und Datenschutzfreigaben stehen aus.
+
 ## Task 14.2-B · Rate-Limit-Test
 
 - **Behoben – veralteter Server-Dist:** `tests/api.test.mjs` · „rate limiting ignores caller-supplied forwarding headers“ schlug mit „erwartet 200, erhalten 429“ fehl, weil `apps/server/dist` noch vom Klonstand `be3608d` stammte. Dieser Stand verwendete einen gemeinsamen Zähler für Status- und Anwendungsanfragen. Nach dem Pull auf `c0cc08b` waren Test und Shared-Vertrag aktuell, der Server-Dist aber nicht. Der Fall wurde mit dem alten kompilierten `http-security.js` deterministisch reproduziert. `pnpm test:unit` baut jetzt vor dem Testlauf `build:base`; der Test meldet bei einem Fehlschlag Index und `RateLimit`-Header und weist auf einen veralteten Build hin.

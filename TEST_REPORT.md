@@ -1,5 +1,42 @@
 # Prüfberichte
 
+## Task 15 · Content-Infrastruktur und Entwürfe
+
+Die Baseline auf `b890180` bestand Build, 12 Basistests, 22 Integrationsfälle und zwei Browserfälle. Die neue Infrastruktur umfasst Offline-Vertragsprüfungen und einen API-Test für Stable IDs, Rollback, Wiederholung, Versionskonflikt, Rechte und Audit. 238 private Fragen wurden offline validiert und in ein isoliertes PostgreSQL-Schema importiert. Ein erneuter Lauf erfasste 0 neue Fragen. Alle 120 Entwicklungsfixtures blieben erhalten. Die lokale Browserprüfung für Authentifizierung, Profile, Administration und Fragenredaktion bestand 4/4 Fälle. [Prüfstand und gemessene Laufzeiten](docs/ACCEPTANCE_TASK_15.md)
+
+## Task 14.2-C/D · Technische Endabnahme
+
+Ausgangspunkt war `main` @ `9924fae`. PR #11 (`610ee6b`) war offen, mergebar (`clean`), ohne Branch-Protection und ohne fehlende Pflichtfreigaben; beide `local-stack`-Prüfungen waren erfolgreich. Er wurde als `b890180` nach `main` gemergt. Lokal und `origin/main` stimmen überein.
+
+### GitHub-Acceptance
+
+Der vollständige Lauf [`48273423526`](https://github.com/Philip222111/crazyquizbro/actions/runs/48273423526) zu `610ee6b` wurde ausgewertet. Alle 28 Schritte des Jobs `local-stack` bestanden:
+
+| Bereich | Nachgewiesene Schritte |
+| --- | --- |
+| Installation und Infrastruktur | `pnpm install --frozen-lockfile`, `env:init`, `infra:test:up` |
+| Statische Prüfungen | `build`, `typecheck`, `lint`, `audit:deps` |
+| Tests und Coverage | Coverage-Lauf mit Annotation fehlschlagender Tests |
+| Administration | Integration und Browser-Tests inkl. Screenshot-Artefakt |
+| Fragen | Redaktion, Releases, Import und Abdeckung inkl. Screenshot-Artefakt |
+| Design, Navigation, Realtime | Browser- und Lastprüfungen |
+| Weitere Oberflächen | Dashboard, Universum, Phase 2, Auth, Profile, E2E |
+| Browser-Matrix | Chromium, Firefox und WebKit für den Profilablauf |
+| Aufräumen | `infra:test:down` |
+
+Damit sind Build, Typecheck, ESLint, Dependency-Audit, Coverage, Datenbank-, Authentifizierungs-, Profil-, Administrations-, Fragen- und Import- sowie Browser- und Realtime-Prüfungen durch GitHub CI belegt. Umfangreiche Reihen wurden gemäss Auftrag nicht lokal wiederholt.
+
+### Lokale Baseline
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `corepack pnpm test:unit` | 12 Tests, 12 bestanden, 0 fehlgeschlagen |
+| `corepack pnpm lint` | Erfolgreich (Exit 0) |
+
+### Integration und Grenzen
+
+`610ee6b` ist als Vorfahre von `b890180` enthalten; die sechs PR-Dateien sind in `main` vorhanden. Die lokale Änderung an `infrastructure/redis-start.sh` blieb unverändert. Die in `KNOWN_ISSUES.md` dokumentierten Grenzen (inkrementeller Build, Redis/CRLF, SMTP, Produktionshosting, 2FA, Profilmedien, Barrierefreiheit, physische Geräte, Performance/Datenschutz) bleiben bestehen. Task 14.2 ist damit technisch abgeschlossen; Task 15 wurde nicht begonnen.
+
 ## Task 14.2-B · Rate-Limit-Test stabilisieren
 
 Ausgangspunkt war `main` @ `9924fae` nach dem Merge von PR #10. Bearbeitet auf `fix/task-14.2-b-api-test`. Der Test „rate limiting ignores caller-supplied forwarding headers“ schlug zuvor mit „erwartet 200, erhalten 429“ fehl.

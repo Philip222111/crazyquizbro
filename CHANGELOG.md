@@ -1,5 +1,13 @@
 # Änderungen
 
+## Task 15 · Teilumsetzung
+
+- Offline-Paketvalidator mit Manifest, Abdeckung und Duplikatprüfung.
+- Versionierter, wiederholbarer Import über die vorhandenen Redaktionsrouten. Mehrfachauswahl nutzt den vollständigen typisierten Fragenentwurf.
+- Administrationsmatrix mit Zahlen zu veröffentlichten Fragen, Quellen und Wiedervorlagen.
+- 238 eigenständige Entwürfe separat gesichert. [Fragenpool](docs/INITIAL_QUESTION_POOL.md)
+
+
 ## Qualitätsprüfung nach Task 14
 
 Das Admin-Dashboard und das Content Health Center zählen veröffentlichte Fragen unter der Kategorie der veröffentlichten Version. Fragenliste und öffentlicher Kategoriebaum lesen ihre Daten mit je einer SQL-Abfrage. Die Shell pausiert Statusabfragen bei ausgeblendeten Tabs. Die serverseitige Sitzungsprüfung liest die für die Autorisierung benötigten Felder.

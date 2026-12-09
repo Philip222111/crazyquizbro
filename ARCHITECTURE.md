@@ -1,5 +1,12 @@
 # Technische Architektur
 
+## Versionierte Content-Pakete
+
+Der Offline-Validator nutzt die bestehenden Frageverträge und den Seed-Katalog. Der CLI-Import löst Kategorie-Slugs über den aktiven Kategoriebaum auf und verwendet den administrativen Fragenimport. Die Datenbank bindet die Content-Kennung an die vorhandene Frage und speichert Content-Revision, importierte Arbeitsversion und Inhalts-Hash. Die Transaktions- und Audit-Grenze der Administration gilt pro Batch.
+
+Für Mehrfachauswahl bleibt der typisierte Entwurf die Datenquelle. Die Legacy-Optionstabelle bleibt auf Formate mit einer richtigen Antwort beschränkt. [Import und Konflikte](docs/CONTENT_IMPORT_WORKFLOW.md)
+
+
 ## Fragenredaktion
 
 Vorhandene Fragen, Optionen, Quellen, Reviews und unveränderliche Revisionen bleiben die Grundlage. Das versionierte Lösungsschema, die Veröffentlichungsreferenz und redaktionelle Zielmengen sind additive Erweiterungen. [Versionsmodell](docs/QUESTION_VERSIONING.md)

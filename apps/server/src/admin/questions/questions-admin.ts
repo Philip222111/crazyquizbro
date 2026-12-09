@@ -1,4 +1,4 @@
-import { allowed, type AdminRight } from "@mindclash/shared";
+import type { AdminRight } from "@mindclash/shared";
 import {
   Body,
   Controller,
@@ -17,7 +17,11 @@ import {
   questionDraftSchema,
   type QuestionDraft,
 } from "@mindclash/shared/questions";
-import { AuthGuard, AuthOriginGuard } from "../../auth/auth.guard.js";
+import {
+  AuthGuard,
+  AuthOriginGuard,
+  requestIdentity,
+} from "../../auth/auth.guard.js";
 import type { Identity } from "../../auth/sessions.js";
 import { Envelope } from "../../common/envelope.js";
 import { ApiException } from "../../common/errors.js";
@@ -51,6 +55,12 @@ import {
   type Stored,
 } from "./question-store.js";
 
+import {
+  canEditQuestion,
+  planContentImport,
+  saveContentImport,
+} from "./content-import.js";
+
 const decisionRights = {
   submit: "questions.submit",
   "request-changes": "questions.review",
@@ -61,11 +71,7 @@ const decisionRights = {
   restore: "questions.editOwn",
 } satisfies Record<Decision["action"], AdminRight>;
 function owner(row: Stored, actor: Identity) {
-  if (
-    row.authorId !== actor.user.id &&
-    !allowed(actor.user.role, "questions.editAny")
-  )
-    throw new ApiException("FORBIDDEN", 403);
+  if (!canEditQuestion(row, actor)) throw new ApiException("FORBIDDEN", 403);
 }
 function submitted(tx: Prisma.TransactionClient, row: Stored, actor: Identity) {
   owner(row, actor);
@@ -148,7 +154,8 @@ export class QuestionsAdmin {
           FROM releases
         ),`
         : Prisma.empty;
-    const source = q.status === "PUBLISHED" ? Prisma.sql`entries` : Prisma.sql`"Question"`;
+    const source =
+      q.status === "PUBLISHED" ? Prisma.sql`entries` : Prisma.sql`"Question"`;
     const rows = await this.prisma.db.$queryRaw<
       Prisma.QuestionGetPayload<{ select: typeof listSelect }>[]
     >`
@@ -177,27 +184,34 @@ export class QuestionsAdmin {
         difficulty: string;
         status: string;
         count: number;
+        unchecked: number;
+        overdue: number;
       }[]
     >`WITH RECURSIVE topics AS (
    SELECT id,id AS root FROM "Category" WHERE "parentId" IS NULL
    UNION ALL SELECT c.id,t.root FROM "Category" c JOIN topics t ON c."parentId"=t.id
   ), entries AS (
-    SELECT q."categoryId",q.difficulty,q.status,q.type,q.language FROM "Question" q WHERE q.status <> 'PUBLISHED'
+    SELECT q."categoryId",q.difficulty,q.status,q.type,q.language,q.editorial
+    FROM "Question" q WHERE q.status <> 'PUBLISHED' AND q."developmentKey" IS NULL
     UNION ALL
     SELECT (s.content->>'categoryId')::uuid,(s.content->>'difficulty')::"Difficulty",'PUBLISHED'::"QuestionStatus",
-           (s.content->>'type')::"QuestionType",s.content->>'language'
+           (s.content->>'type')::"QuestionType",s.content->>'language',s.content->'editorial'
     FROM "Question" q LEFT JOIN "QuestionRevision" r ON r."questionId"=q.id AND r.version=q."publishedVersion"
     CROSS JOIN LATERAL (SELECT coalesce(r.snapshot,to_jsonb(q)) AS content) s
     WHERE q."publishedVersion" IS NOT NULL
   ), totals AS (
-   SELECT t.root,q.difficulty,q.status,count(*)::integer AS count
+   SELECT t.root,q.difficulty,q.status,count(*)::integer AS count,
+     count(*) FILTER (WHERE NOT coalesce(q.editorial->'sources' @> '[{"status":"CHECKED"}]'::jsonb,false))::integer AS unchecked,
+     count(*) FILTER (WHERE q.editorial->'currency'->>'nextReview' < (now() AT TIME ZONE 'UTC')::date::text
+       OR q.editorial->'currency'->>'validUntil' < (now() AT TIME ZONE 'UTC')::date::text)::integer AS overdue
    FROM entries q JOIN topics t ON t.id=q."categoryId"
    WHERE (${q.categoryId ?? null}::uuid IS NULL OR q."categoryId"=${q.categoryId ?? null}::uuid)
      AND (${q.type ?? null}::"QuestionType" IS NULL OR q.type=${q.type ?? null}::"QuestionType")
      AND (${q.language ?? null}::text IS NULL OR lower(q.language)=${q.language ?? null})
      AND (${q.status ?? null}::"QuestionStatus" IS NULL OR q.status=${q.status ?? null}::"QuestionStatus")
    GROUP BY t.root,q.difficulty,q.status
-  ) SELECT c.id,c.name,totals.difficulty,totals.status,coalesce(totals.count,0) AS count
+  ) SELECT c.id,c.name,totals.difficulty,totals.status,coalesce(totals.count,0) AS count,
+      coalesce(totals.unchecked,0) AS unchecked,coalesce(totals.overdue,0) AS overdue
     FROM "Category" c LEFT JOIN totals ON totals.root=c.id WHERE c."parentId" IS NULL
     ORDER BY c."sortOrder",c.name,c.id LIMIT 20000`;
   }
@@ -517,8 +531,9 @@ export class QuestionsAdmin {
         options: { text: string; correct: boolean }[];
       }[]
     >`
-      SELECT q.id,q.text,q.status,coalesce((SELECT jsonb_agg(jsonb_build_object('text',o.text,'correct',o."isCorrect"))
-        FROM "QuestionOption" o WHERE o."questionId"=q.id),'[]'::jsonb) AS options
+      SELECT q.id,q.text,q.status,coalesce(q.editorial->'solution'->'options',
+        (SELECT jsonb_agg(jsonb_build_object('text',o.text,'correct',o."isCorrect"))
+         FROM "QuestionOption" o WHERE o."questionId"=q.id),'[]'::jsonb) AS options
       FROM "Question" q WHERE lower(q.language)=${draft.language.toLowerCase()} AND (
         q."normalizedKey"=${key}
         OR to_tsvector('simple',q.text) @@ plainto_tsquery('simple',${draft.text})
@@ -559,7 +574,7 @@ export class QuestionsAdmin {
 
   @Post("import/preview")
   @Requires("questions.import")
-  preview(@Body() input: ImportPreview) {
+  preview(@Req() request: Request, @Body() input: ImportPreview) {
     return this.prisma.db.$transaction(async (tx) => {
       const rows = [];
       const seen = new Set<string>();
@@ -580,6 +595,25 @@ export class QuestionsAdmin {
         );
         const repeated = seen.has(key);
         seen.add(key);
+        const identity = input.content?.[index];
+        if (identity) {
+          const plan = await planContentImport(
+            tx,
+            parsed.data,
+            identity,
+            requestIdentity(request),
+          );
+          rows.push({
+            index,
+            valid: !repeated && plan.action !== "conflict",
+            repeated,
+            key: identity.key,
+            action: plan.action,
+            issues: plan.action === "conflict" ? [plan.message] : [],
+            quality: qualityIssues(parsed.data),
+          });
+          continue;
+        }
         const result = await this.previewRow(tx, parsed.data);
         const valid =
           !repeated &&
@@ -597,7 +631,13 @@ export class QuestionsAdmin {
       request,
       "questions.import",
       async (tx, actor, audit) => {
-        const digest = hash(JSON.stringify(input.questions));
+        const digest = hash(
+          JSON.stringify(
+            input.content
+              ? { questions: input.questions, content: input.content }
+              : input.questions,
+          ),
+        );
         const batch = await tx.questionImportBatch.findUnique({
           where: { id: input.batchId },
         });
@@ -607,7 +647,17 @@ export class QuestionsAdmin {
           return { items: batch.result, replayed: true };
         }
         const items = [];
-        for (const draft of input.questions) {
+        for (const [index, draft] of input.questions.entries()) {
+          const identity = input.content?.[index];
+          if (identity) {
+            const plan = await planContentImport(tx, draft, identity, actor);
+            if (plan.action === "conflict")
+              throw new ApiException("CONFLICT", 409);
+            items.push(
+              await saveContentImport(tx, draft, identity, actor.user.id, plan),
+            );
+            continue;
+          }
           if ((await this.duplicates(tx, draft)).some((row) => row.exact))
             throw new ApiException("CONFLICT", 409);
           items.push(await create(tx, draft, actor.user.id, "IMPORTED"));

@@ -126,7 +126,7 @@ export function readQuestionExchange(input: string, format: "csv" | "json") {
                 {
                   title,
                   url,
-                  accessed,
+                  accessed: accessed || undefined,
                   author: "",
                   description: "",
                   note: "",

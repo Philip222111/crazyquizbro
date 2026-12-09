@@ -222,6 +222,12 @@ test(
     await author.getByText("1 Entwürfe gespeichert.").waitFor();
     await author.goto(workspace + "/coverage");
     await author.getByRole("table").waitFor();
+    for (const name of [
+      "Veröffentlicht",
+      "Ohne geprüfte Quelle",
+      "Wiedervorlage fällig",
+    ])
+      await author.getByRole("columnheader", { name, exact: true }).waitFor();
     await capture(author, "12-coverage-desktop");
     await author.setViewportSize({ width: 390, height: 844 });
     await capture(author, "13-coverage-mobil");
