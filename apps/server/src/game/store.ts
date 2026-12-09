@@ -1,0 +1,119 @@
+import { randomUUID } from "node:crypto";
+import { Prisma, type Match } from "@prisma/client";
+import {
+  gameConfigSchema,
+  type GameEventType,
+  type MatchPhase,
+} from "@mindclash/shared/game";
+import type { Identity } from "../auth/sessions.js";
+import { ApiException } from "../common/errors.js";
+import { stateConflict } from "./domain.js";
+
+export type Tx = Prisma.TransactionClient;
+export type GameActor = {
+  sessionId: string;
+  user: Pick<Identity["user"], "id">;
+};
+export type GameClock = (tx: Tx) => Promise<Date>;
+export const databaseClock: GameClock = async (tx) => {
+  const [row] = await tx.$queryRaw<{ now: Date }[]>`
+    SELECT date_trunc('milliseconds', clock_timestamp()) AS now`;
+  if (!row) throw new Error("Database clock is unavailable");
+  return row.now;
+};
+export type ManagedMatch = Match & { gamePhase: MatchPhase; creatorId: string };
+export const gameNotFound = () => new ApiException("GAME_NOT_FOUND", 404);
+const managed = (match: Match | null): match is ManagedMatch =>
+  match !== null && match.gamePhase !== null && match.creatorId !== null;
+
+export async function readMatch(tx: Tx, id: string) {
+  const match = await tx.match.findUnique({ where: { id } });
+  if (!managed(match)) throw gameNotFound();
+  return match;
+}
+export async function lockMatch(tx: Tx, id: string) {
+  await tx.$queryRaw`SELECT id FROM "Match" WHERE id = ${id}::uuid FOR UPDATE`;
+  return readMatch(tx, id);
+}
+export function ownParticipant(tx: Tx, matchId: string, userId: string) {
+  return tx.matchParticipant
+    .findUnique({ where: { matchId_playerId: { matchId, playerId: userId } } })
+    .then((participant) => {
+      if (!participant?.gamePhase) throw gameNotFound();
+      return participant;
+    });
+}
+export async function account(tx: Tx, actor: GameActor, now: Date) {
+  const [session, control] = await Promise.all([
+    tx.authenticationSession.findFirst({
+      where: {
+        id: actor.sessionId,
+        userId: actor.user.id,
+        expiresAt: { gt: now },
+      },
+      select: {
+        user: { select: { status: true, emailVerified: true, role: true } },
+      },
+    }),
+    tx.platformControl.findUnique({
+      where: { id: 1 },
+      select: { maintenance: true },
+    }),
+  ]);
+  if (
+    !session ||
+    session.user.status !== "ACTIVE" ||
+    !session.user.emailVerified
+  )
+    throw new ApiException("UNAUTHENTICATED", 401);
+  if (control?.maintenance) throw new ApiException("SERVICE_UNAVAILABLE", 503);
+  return session.user.role;
+}
+export function storedConfig(match: ManagedMatch) {
+  return gameConfigSchema.parse(match.gameConfig);
+}
+export type Round = NonNullable<Awaited<ReturnType<typeof loadRound>>>;
+export function loadRound(tx: Tx, matchId: string, number: number) {
+  return tx.matchRound.findUnique({
+    where: { matchId_number: { matchId, number } },
+    include: { questions: { orderBy: { position: "asc" }, take: 1 } },
+  });
+}
+export const plus = (time: Date, ms: number) => new Date(time.valueOf() + ms);
+type StateEvent = { type: GameEventType; roundId?: string };
+type MatchChange = Pick<
+  Prisma.MatchUpdateManyMutationInput,
+  | "status"
+  | "gamePhase"
+  | "gameDueAt"
+  | "gameRound"
+  | "startedAt"
+  | "endedAt"
+  | "gameEndReason"
+  | "gameDurationMs"
+>;
+export async function record(
+  tx: Tx,
+  match: ManagedMatch,
+  now: Date,
+  changes: MatchChange,
+  events: StateEvent[],
+) {
+  const version = match.gameVersion + events.length;
+  const updated = await tx.match.updateMany({
+    where: { id: match.id, gameVersion: match.gameVersion },
+    data: { ...changes, gameVersion: version },
+  });
+  if (updated.count !== 1) throw stateConflict();
+  await tx.gameEvent.createMany({
+    data: events.map(({ type, roundId }, index) => ({
+      id: randomUUID(),
+      matchId: match.id,
+      roundId,
+      type,
+      at: now,
+      version: match.gameVersion + index + 1,
+    })),
+  });
+  return { matchId: match.id, version };
+}

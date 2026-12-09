@@ -75,7 +75,7 @@ Task 14.2 gilt als abgeschlossen, weil der gemergte Stand `b890180` die vollstä
 
 | Nummer | Arbeitspaket                    | Status     |
 | ------ | ------------------------------- | ---------- |
-| 16/60  | Serverseitige Game Engine       | AUSSTEHEND |
+| 16/60  | Serverseitige Game Engine       | IMPLEMENTIERT · interne Referenz-Engine, lokale Abnahme auf dem Task-15-Branch. [Abnahme](docs/ACCEPTANCE_TASK_16.md) |
 | 17/60  | Dynamisches Punktesystem        | AUSSTEHEND |
 | 18/60  | Interaktive Matchoberfläche     | AUSSTEHEND |
 | 19/60  | Trainingsmodus und Bots         | AUSSTEHEND |

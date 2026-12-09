@@ -1,5 +1,11 @@
 # Änderungen
 
+## Task 16 · Serverseitige Game Engine
+
+- Interne Referenzmatches mit validierten Konfigurationen, expliziten Zuständen und fixierten veröffentlichten Fragenrevisionen.
+- Transaktionale Single-Choice-Antwortannahme, serverseitige Deadline, Timeouts, Auswertung, Abschluss und Abbruch.
+- Persistierte Termine, konkurrierende Scheduler, idempotente Kommandos und ein versioniertes Ereignisjournal. [Game Engine](docs/GAME_ENGINE.md)
+
 ## Task 15 · Teilumsetzung
 
 - Offline-Paketvalidator mit Manifest, Abdeckung und Duplikatprüfung.

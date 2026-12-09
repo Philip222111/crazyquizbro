@@ -75,6 +75,52 @@ enum MatchStatus {
   CANCELLED
 }
 
+enum GameMatchPhase {
+  WAITING_FOR_PLAYERS
+  READY
+  STARTING
+  IN_PROGRESS
+  FINISHING
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum GameRoundPhase {
+  PENDING
+  PREPARING
+  QUESTION_ACTIVE
+  RESOLVED
+  COMPLETED
+  CANCELLED
+}
+
+enum GameParticipantPhase {
+  INVITED
+  JOINED
+  READY
+  ACTIVE
+  DISCONNECTED
+  FINISHED
+  ABANDONED
+}
+
+enum GameAnswerOutcome {
+  PENDING
+  CORRECT
+  INCORRECT
+  TIMEOUT
+}
+
+enum GameEndReason {
+  HOST_CANCELLED
+  ADMIN_CANCELLED
+  WAITING_EXPIRED
+  RECOVERY_EXPIRED
+  CONTENT_WITHDRAWN
+  INCONSISTENT_STATE
+}
+
 enum Outcome {
   PENDING
   WON
@@ -105,6 +151,8 @@ model User {
   authoredQuestions Question[] @relation("QuestionAuthor")
   editedQuestions Question[] @relation("QuestionEditor")
   questionImports QuestionImportBatch[]
+  createdGameMatches Match[]
+  gameCommands GameCommand[]
   auditEntries AdminAuditEvent[]
   reportedProfiles ProfileReport[] @relation("reported")
   submittedReports ProfileReport[] @relation("reporter")
@@ -335,8 +383,21 @@ model Match {
   endedAt      DateTime?          @db.Timestamptz(3)
   participants MatchParticipant[]
   rounds       MatchRound[]
+  creatorId String? @db.Uuid
+  creator User? @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+  gameConfig Json?
+  gamePhase GameMatchPhase?
+  gameVersion Int @default(0)
+  gameRound Int @default(0)
+  gameDueAt DateTime? @db.Timestamptz(3)
+  gameEndReason GameEndReason?
+  gameDurationMs Int?
+  gameEvents GameEvent[]
+  gameCommands GameCommand[]
 
   @@index([status, createdAt])
+  @@index([creatorId, gamePhase])
+  @@index([gameDueAt, id])
 }
 
 model MatchParticipant {
@@ -354,6 +415,11 @@ model MatchParticipant {
   outcome       Outcome       @default(PENDING)
   answers       PlayerAnswer[]
   results       MatchResult[]
+  gamePhase GameParticipantPhase?
+  joinedAt DateTime? @db.Timestamptz(3)
+  readyAt DateTime? @db.Timestamptz(3)
+  lastSeenAt DateTime? @db.Timestamptz(3)
+  timeoutCount Int @default(0)
 
   @@unique([matchId, playerId])
   @@unique([matchId, id])
@@ -371,6 +437,13 @@ model MatchRound {
   startedAt  DateTime?       @db.Timestamptz(3)
   endedAt    DateTime?       @db.Timestamptz(3)
   questions  MatchQuestion[]
+  gamePhase GameRoundPhase?
+  preparingAt DateTime? @db.Timestamptz(3)
+  opensAt DateTime? @db.Timestamptz(3)
+  deadlineAt DateTime? @db.Timestamptz(3)
+  resolvedAt DateTime? @db.Timestamptz(3)
+  revealUntil DateTime? @db.Timestamptz(3)
+  gameEvents GameEvent[]
 
   @@unique([matchId, number])
   @@unique([matchId, id])
@@ -389,6 +462,7 @@ model MatchQuestion {
   difficulty      Difficulty
   timeLimitMs     Int
   snapshot        Json
+  optionOrder String[] @default([]) @db.Uuid
   answers         PlayerAnswer[]
 
   @@unique([roundId, position])
@@ -407,11 +481,39 @@ model PlayerAnswer {
   answer          Json
   answeredAt      DateTime         @default(now()) @db.Timestamptz(3)
   responseTimeMs  Int
-  correct         Boolean
+  correct         Boolean?
+  gameOutcome GameAnswerOutcome?
   points          Int              @default(0)
 
   @@unique([matchId, participantId, matchQuestionId, attempt])
   @@index([matchId, matchQuestionId])
+}
+
+model GameEvent {
+  id String @id @db.Uuid
+  matchId String @db.Uuid
+  match Match @relation(fields: [matchId], references: [id], onDelete: Restrict)
+  roundId String? @db.Uuid
+  round MatchRound? @relation(fields: [matchId, roundId], references: [matchId, id], onDelete: Restrict)
+  version Int
+  type String @db.VarChar(35)
+  at DateTime @db.Timestamptz(3)
+  schemaVersion Int @default(1)
+
+  @@unique([matchId, version])
+}
+
+model GameCommand {
+  actorId String @db.Uuid
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  requestId String @db.Uuid
+  matchId String @db.Uuid
+  match Match @relation(fields: [matchId], references: [id], onDelete: Restrict)
+  digest String @db.Char(64)
+  version Int
+
+  @@id([actorId, requestId])
+  @@index([matchId])
 }
 
 model MatchResult {
