@@ -16,7 +16,7 @@ Die vollständige Roadmap umfasst 60 Haupttasks in zwölf Phasen. Sie wurde mit 
 
 Nachweise: `PROGRESS.md`, `TEST_REPORT.md`, `KNOWN_ISSUES.md` und die verlinkten Fachdokumente. Der GitHub-Acceptance-Lauf zu `610ee6b` (Workflow-Lauf `48273423526`) war am 9. Dezember 2026 vollständig erfolgreich (`local-stack`, alle 28 Schritte). Nach dem Merge von PR #11 ist dieser Stand als `b890180` in `main` integriert.
 
-## Technische Endabnahme 14.2-C/D · Status der Tasks 01–14
+## Historische technische Endabnahme 14.2-C/D · Status der Tasks 01–14
 
 Die folgende Übersicht trennt Implementierung, Integration in `main`, lokale Prüfung, GitHub-CI-Nachweis und verbleibende Einschränkungen. Die Detailstatus stehen in den Task-Zeilen der Phasen 1–3. Die vollständige Roadmap mit 60 Haupttasks bleibt unverändert erhalten.
 
@@ -40,6 +40,10 @@ Die folgende Übersicht trennt Implementierung, Integration in `main`, lokale Pr
 **Extern blockiert beziehungsweise für spätere Entwicklungsphasen vorgesehen:** Produktionshosting und HTTPS, externe SMTP-Zustellung, verpflichtende 2FA, individuelle Profilmedien, manuelle Barrierefreiheits- und physische Geräteprüfungen, produktionsbezogene Performance- und Datenschutzabnahme sowie alle Aufgaben ab Task 15. Diese Punkte werden in diesem Arbeitspaket nicht eigenständig behoben.
 
 Task 14.2 gilt als abgeschlossen, weil der gemergte Stand `b890180` die vollständige GitHub-Acceptance-Pipeline bestanden hat und die lokale Baseline (`test:unit` 12/12, ESLint) erfolgreich war.
+
+## Zwischenstand 19.1
+
+Die Konsolidierung liegt separat zur Aufnahme in `main` vor. Der aktuelle Status pro Task und die verbleibenden Abnahmen stehen im [Stabilisierungsbericht](docs/PROJECT_STABILIZATION_TASK_19_1.md). Task 19.1 zählt als Zwischenpaket innerhalb der 60 Haupttasks.
 
 ## Phase 1 – Projektfundament
 

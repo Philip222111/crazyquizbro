@@ -1,5 +1,7 @@
 # Task 15/60 · Initialer Fragenpool und Content-Infrastruktur
 
+Task 19.1 erweitert den Bestand auf 344 Entwürfe. Der historische Stand und die damals gemessenen Werte sind unten erhalten. [Aktuelle Abnahme](PROJECT_STABILIZATION_TASK_19_1.md)
+
 **Status: BLOCKIERT · teilweise umgesetzt.** Der Bestand umfasst 238 von 2'400 geforderten Fragen. 2'162 Entwürfe fehlen. Für die GitHub-Sicherung der Lösungsdateien ist die Adresse des gewählten privaten Repositorys erforderlich. Benötigt werden weitere redaktionelle Erstellung und fachliche Prüfung. Phase 3 bleibt offen.
 
 ## Vorgänger und Repository

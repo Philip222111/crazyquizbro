@@ -1,5 +1,7 @@
 # MINDCLASH
 
+[Lokale Einrichtung](docs/LOCAL_DEVELOPMENT.md) · [Hosting vorbereiten](docs/DEPLOYMENT_PREPARATION.md) · [Projektstabilisierung nach Task 19](docs/PROJECT_STABILIZATION_TASK_19_1.md)
+
 ## Trainingszentrum und Quiz-Bots
 
 Unter /training lassen sich Solo-Training, Themen- und Schwierigkeitsübungen, Bot-Duelle und die Bot-Arena konfigurieren. Training nutzt veröffentlichte Fragen und die bestehende Matchoberfläche. [Lokal starten und prüfen](docs/TRAINING_TESTING.md) · [Trainingsmodi](docs/TRAINING_MODE.md)

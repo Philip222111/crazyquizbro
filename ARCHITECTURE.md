@@ -1,5 +1,9 @@
 # Technische Architektur
 
+## Konsolidierung nach Task 19
+
+Der Web-Workspace baut den Shared-Vertrag selbständig. Der Root-Build erzeugt Prisma und Shared vor dem Backend. Vercel verwendet nur den Web-Build. Serverseitige HTTP-Limits können bei mehreren Instanzen einen gemeinsamen Redis-Zähler nutzen. Persönliche Trainingsvorlagen speichern nur ihre Konfiguration geräte- und kontogebunden im Browser. Die vorhandene Engine validiert vor jedem Start den aktuellen Spielbestand. [Hosting](docs/DEPLOYMENT_PREPARATION.md) · [Stabilisierung](docs/PROJECT_STABILIZATION_TASK_19_1.md)
+
 ## Training und serverseitige Bots
 
 TRAINING erweitert den bestehenden Match-Regelsatz. Der Scheduler übernimmt fixierte Bot-Pläne unter der Matchsperre und schreibt über die gemeinsame Antwortannahme. Scoring und Rangfolge nutzen dieselben Punktregeln wie der Referenzmatch. Trainingsprojektionen geben nur bestätigte Zustände aus. [Bot Engine](docs/BOT_ENGINE.md) · [Scheduler](docs/BOT_SCHEDULER.md)

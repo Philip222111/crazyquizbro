@@ -1,5 +1,13 @@
 # Änderungen
 
+## Task 19.1 · Projektstabilisierung
+
+- Integrationsstand über Tasks 01–19 mit zusammengeführter Dokumentationshistorie.
+- Eigenständiger Web-Build, Vercel-Konfiguration, LF-Shellskripte und isolierte Build- und Deploy-Prüfpfade.
+- Optionale gemeinsame Redis-Drosselung für die HTTP-Anwendung.
+- Eigene benannte Trainingsvorlagen im Browserspeicher und Wiederholung eines gescheiterten Katalogabrufs.
+- Privater Bestand um 106 Single-Choice-Entwürfe erweitert und als geprüftes lokales Git-Bundle gesichert. [Abnahme](docs/PROJECT_STABILIZATION_TASK_19_1.md)
+
 ## Task 19 · Trainingszentrum und Quiz-Bots
 
 - Sechs ungewertete Trainingsmodi mit Themenwahl, Vorlagen, Wiederholung und persönlichen Statistiken.

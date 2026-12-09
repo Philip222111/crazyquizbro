@@ -1,5 +1,7 @@
 # Abdeckung des initialen Fragenpools
 
+Die Tabelle dokumentiert den Task-15-Stand. Task 19.1 erhöht den privaten Bestand mit 106 zusätzlichen Single-Choice-Entwürfen auf 344. [Aktuelle Abdeckung und Freigabestatus](PROJECT_STABILIZATION_TASK_19_1.md)
+
 Validierter Bestand vom 9. Dezember 2026 mit 238 eindeutigen Entwürfen in 24 Wissenswelten und 72 Unterkategorien. Abdeckungslücke zum Zielbestand 2'162. Geografie erreicht 100. Jede andere Welt benötigt weitere 94 Fragen. Weltraum enthält bisher keine EASY-Frage.
 
 | Welt | Gesamt | EASY / MEDIUM / HARD / EXPERT | Unterkategorien, verkürzte Slugs |

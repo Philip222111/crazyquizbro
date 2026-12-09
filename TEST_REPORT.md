@@ -1,5 +1,9 @@
 # Prüfberichte
 
+## Task 19.1 · Projektstabilisierung
+
+Die aktuelle Matrix enthält die Nachweise für Clean Build, Workspace-Auflösung, PostgreSQL, isolierten Vollimport, Mehrinstanz-HTTP, die Browser-Spielerreise und die verbleibenden Prüfgrenzen. Die GitHub-Workflow-Ausführung blieb auf Wunsch ausgesetzt. [Aktuelle Prüfung und Messwerte](docs/PROJECT_STABILIZATION_TASK_19_1.md)
+
 ## Task 19 · Trainingsmodus und Quiz-Bots
 
 Die Baseline auf 6871fa7 bestand 38/38 Fälle. Der neue Satz enthält drei Unit-Fälle, zwei Trainingsintegrationen, einen Upgrade-Test und einen abgestuften Lasttest bis 50 gleichzeitig aktive Bot-Matches. Die kontrollierten Engine-Fälle prüfen zehn Szenarien einschliesslich verspäteter Bot-Planung und identischer Wiederholung. Der isolierte Datenbank- und Trainingslauf bestand 11/11 nach der Ergänzung des Modells BotTurn im Datenbankschema-Test.

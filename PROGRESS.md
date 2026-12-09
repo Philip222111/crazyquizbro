@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## Task 19.1 · Konsolidierung und Stabilisierung
+
+Der Integrationsbranch vereint die Entwicklungsstände bis Task 19 und die bereits zuvor inhaltlich übernommene Abnahme aus PR #12. Die vier fehlenden lokalen Migrationen wurden angewendet. Ein frischer Web-Build kompiliert seine Shared-Artefakte selbst. Der private Bestand umfasst 344 strukturell validierte Entwürfe mit 0 Veröffentlichungen. Die vollständige fachliche und betriebliche Freigabe steht aus. [Stabilisierungsbericht](docs/PROJECT_STABILIZATION_TASK_19_1.md)
+
 ## Task 19/60 · Trainingszentrum und Quiz-Bots
 
 Sechs ungewertete Modi, fünf Stufen und zwölf Computergegner sind implementiert. Draft-PR #17 baut auf dem offenen Match-UI-PR #16 auf. Phase 4 umfasst vier von fünf technisch implementierten Haupttasks. Der reguläre Fragenbestand braucht weiterhin redaktionelle Freigaben. [Abnahme](docs/ACCEPTANCE_TASK_19.md)

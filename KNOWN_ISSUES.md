@@ -1,5 +1,15 @@
 # Bekannte Probleme und Grenzen
 
+## Aktueller Stand nach Task 19.1
+
+- Die historischen Einträge zu den ausstehenden lokalen Migrationen und CRLF bei neuen Checkouts sind durch 14/14 Migrationen und die LF-Regel für Shellskripte abgelöst. Bereits vorhandene Arbeitsbäume behalten ihre lokalen Dateien.
+- Der frühere Typauflösungsfehler aus Vercel ist mit einem eigenständigen lokalen Web-Build geprüft. Projektumstellung, externe SMTP-Zustellung, TLS und eine tatsächliche Hosting-Abnahme stehen aus.
+- Es fehlen 2'056 neue Entwürfe bis zum ursprünglichen Fragenziel. Alle 344 vorhandenen Inhaltsfragen warten auf Freigabe. Die vorhandenen Bundles sichern den privaten Bestand lokal. Für GitHub ist weiterhin ein autorisiertes privates Ziel erforderlich.
+- Ohne veröffentlichten Fragenbestand bleiben alle sechs Trainingsmodi in der regulären Entwicklungsdatenbank unstartbar. Produktions-2FA, Geräteprüfungen und Felddaten stehen aus.
+- HTTP-Anwendungslimits können bei mehreren Prozessen Redis gemeinsam nutzen. Die tatsächliche Proxy-Topologie, Match-Journal-Last und Regeln des Ingress sind gesondert abzunehmen.
+
+[Status je Review-Fund](docs/PROJECT_STABILIZATION_TASK_19_1.md)
+
 ## Task 19 · Training und Bots
 
 - Produktionsfreigabe hängt an TRAINING_ENABLED und einem geeigneten redaktionell veröffentlichten Fragenbestand. Task 15 besteht aus 238 Entwürfen und 0 Veröffentlichungen.

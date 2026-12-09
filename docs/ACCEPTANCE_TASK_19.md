@@ -1,5 +1,7 @@
 # Task 19/60 · Trainingsmodus und intelligente Quiz-Bots
 
+Task 19.1 ergänzt benannte Browser-Vorlagen und die vollständige Spielerreise als Regression. Die technischen Einzelprüfungen unten dokumentieren Task 19. [Aktuelle Abnahme](PROJECT_STABILIZATION_TASK_19_1.md)
+
 **Technische Abnahme: ABGESCHLOSSEN.** Die reguläre Freigabe hängt am veröffentlichten Fragenbestand und an der Integration der offenen Vorgänger.
 
 ## Repository und Vorgänger

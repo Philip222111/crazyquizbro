@@ -18,6 +18,6 @@ Administrative Änderungen erfordern einen serverseitig abgesicherten Endpunkt, 
 
 ## Vorübergehende Cloud-Entwicklungsstrategie
 
-Ab Task 12.1 ausschliesslich in Codex Cloud und im Repository Philip222111/crazyquizbro arbeiten, bis der Auftraggeber die Rückkehr zum Haupt-PC ausdrücklich bestätigt. Alle Installationen, Dienste und Tests laufen in der isolierten Cloud oder in GitHub Actions. Der verwendete Computer benötigt keine Entwicklungswerkzeuge. Projektcode und Migrationen bleiben plattformunabhängig.
+Ab Task 12.1 wurde bei der Cloud-Wiederaufnahme in der isolierten Umgebung gearbeitet. Für die laufende Entwicklung hat der Auftraggeber lokale und Cloud-Arbeitsbäume freigegeben. Beide verwenden dieselben versionierten Befehle und isolierte Testdatenbanken. Projektcode und Migrationen bleiben plattformunabhängig. Für die produktive Integration gilt der Pull-Request-Prozess. Für Task 19.1 bleiben GitHub-Actions-Ausführungen auf Wunsch ausgesetzt.
 
 Vor der Wiederaufnahme Branch und Commit auf GitHub verifizieren. Zusammenhängende Änderungen regelmässig committen und auf den Entwicklungsbranch pushen. Keine privaten Umgebungsdateien, Tokens oder Testartefakte einchecken. Keine Force-Pushes. Für main den vereinbarten Pull-Request-Prozess verwenden. Blockierte Prüfungen mit tatsächlicher Ursache und alternativem Prüfort dokumentieren und unabhängige Arbeiten fortsetzen.
