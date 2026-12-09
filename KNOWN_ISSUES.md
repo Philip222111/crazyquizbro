@@ -1,5 +1,11 @@
 # Bekannte Probleme und Grenzen
 
+## Task 14.2-A · Roadmap und Testanalyse
+
+- **Flaky Rate-Limit-Test:** `tests/api.test.mjs` · „rate limiting ignores caller-supplied forwarding headers“ schlug am 9. Dezember 2026 zweimal mit „erwartet 200, erhalten 429“ fehl. In 17 gezählten Wiederholungsläufen (acht Einzeldateiläufe, drei vollständige Unit-Läufe, sechs Läufe mit gleichzeitigem Shared-Build) trat der Fehler nicht mehr auf. Nachgewiesen ist, dass die Weiterleitungsheader das Limit nicht umgehen: `trust proxy` ist deaktiviert, der Standardschlüssel verwendet `request.ip`, und nach erschöpftem Status-Limit bleibt der Anwendungszähler unabhängig. Vermutet wird eine Testisolations- oder Port-Race beziehungsweise ein bereits verbrauchter Zähler durch einen anderen Server; die Ursache ist nicht bewiesen. [Analyse](docs/TASK_14_2_ANALYSIS.md)
+- **Lokale Redis-Prüfung unter Windows/OneDrive:** Der Redis-Container startet mit CRLF-Zeilenenden im eingebundenen `infrastructure/redis-start.sh` nicht (`/bin/sh: illegal option -`). Ursache ist `core.autocrlf=true` ohne passende `.gitattributes`-Regel für Shellskripte. Workaround: Datei mit LF auschecken oder einen Linux-Checkout verwenden. Kein Fehler des Anwendungscodes; die Echtzeitprüfungen werden in GitHub Actions ausgeführt.
+- In diesem Arbeitspaket wurden keine Authentifizierungs- oder Rate-Limit-Implementierungen verändert.
+
 ## Task 14
 
 Bild, Audio, Geografie und Hotspots sind als redaktionelle Datensätze vorbereitet. Veröffentlichung und autoritative Spielauswertung folgen mit der Medienintegration. Manuelle Geräte- und Screenreaderprüfungen bleiben offen.
