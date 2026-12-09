@@ -3,12 +3,15 @@ import { AUTH_SOCKET_NAMESPACE } from "@mindclash/shared";
 import type { AuthSecurity } from "./security.js";
 import type { Sessions } from "./sessions.js";
 import type { RedisService } from "../redis/redis.service.js";
+import type { GameEngine } from "../game/engine.js";
+import { attachMatchStream } from "../game/realtime.js";
 
 export function attachAuthenticatedSockets(
   server: Server,
   security: AuthSecurity,
   sessions: Sessions,
   redis: RedisService,
+  game?: GameEngine,
 ) {
   const namespace = server.of(AUTH_SOCKET_NAMESPACE);
   namespace.use(async (socket, next) => {
@@ -28,8 +31,12 @@ export function attachAuthenticatedSockets(
   });
   namespace.on("connection", (socket) => {
     const secret = security.cookie(socket.handshake.headers.cookie);
+    if (game)
+      attachMatchStream(socket, game, () => redis.current === "available");
     const check = async () =>
-      redis.current === "available" ? sessions.identifySocket(secret, false) : null;
+      redis.current === "available"
+        ? sessions.identifySocket(secret, false)
+        : null;
     let checking = false;
     const heartbeat = setInterval(() => {
       if (checking) return;

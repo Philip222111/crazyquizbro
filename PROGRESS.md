@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## Task 18/60 · Interaktive Matchoberfläche
+
+Die fokussierte Arena verbindet die Referenz-Engine und Scoring-Regeln der Vorgänger mit responsiven Fragen, serverbasiertem Timer, Antwortauflösung, Teilnehmeranzeige und Wiederherstellung. Draft-PR #16 baut auf #15 auf. Phase 4 umfasst drei von fünf technisch implementierten Haupttasks. Die Integration der offenen Vorgänger in main steht aus. [Technischer Bericht](docs/ACCEPTANCE_TASK_18.md) · [Draft-PR #16](https://github.com/Philip222111/crazyquizbro/pull/16)
+
 ## Task 17/60 · Dynamisches Punktesystem
 
 Die Referenz-Engine berechnet versionierte Basis-, Speed-, Combo- und Perfect-Match-Punkte und speichert die Rangfolge transaktional. Der Draft-PR #15 baut auf Task 16 in #14 auf. Phase 4 enthält 2 von 5 technisch implementierten Arbeitspaketen. Die Integration der offenen Vorgänger bleibt ausstehend. [Abnahme](docs/ACCEPTANCE_TASK_17.md) · [Draft-PR #15](https://github.com/Philip222111/crazyquizbro/pull/15)

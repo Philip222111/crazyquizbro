@@ -1,5 +1,9 @@
 # Technische Architektur
 
+## Interaktive Matchoberfläche
+
+Der Match-Fokusmodus verwendet versionierte REST-Snapshots und den authentifizierten Socket.IO-Kanal. Der Client interpoliert nur die Uhr und die sichtbare Punkteanimation. Die Engine entscheidet über Zustandsübergänge, Gültigkeit von Antworten, Rundenschluss und Punkte. [Architektur](docs/MATCH_UI_ARCHITECTURE.md) · [Echtzeitkanal](docs/MATCH_UI_REALTIME.md)
+
 ## Autoritative Bewertung
 
 Die Punkteberechnung verwendet fixierte Fragenrevisionen, die Datenbankzeit des Matches und eine gespeicherte Strategieversion. Rundenbelege, Punkte und Ereignisse gehören zur bestehenden Auswertungstransaktion. Die Endabrechnung rekonstruiert die Matchpunkte und schreibt unveränderliche Resultate. [Scoring-Persistenz](docs/SCORING_PERSISTENCE.md)

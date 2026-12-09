@@ -62,6 +62,14 @@ const activeVersions: Readonly<
   PURE_ACCURACY: "PURE_ACCURACY_V1",
 });
 
+export function comboRate(rule: ScoringRules, combo: number) {
+  return (
+    rule.comboBonusBps[
+      Math.min(Math.max(0, combo - 1), rule.comboBonusBps.length - 1)
+    ] ?? 0
+  );
+}
+
 export function currentScoringVersion(strategy: ScoringStrategyId) {
   if (!Object.hasOwn(activeVersions, strategy))
     throw new RangeError("Unknown scoring strategy");
