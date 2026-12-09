@@ -48,6 +48,8 @@
     "content:duplicates": "node scripts/content.mjs duplicates",
     "content:import:dry-run": "node scripts/content.mjs dry-run",
     "content:import": "node scripts/content.mjs import",
+    "test:match:unit": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/match-ui.test.mjs",
+    "test:match:browser": "node --env-file=.env --test tests/match-ui.browser.mjs",
     "test:scoring": "node --env-file=.env --test --test-concurrency=1 tests/scoring.test.mjs tests/scoring.integration.mjs",
     "test:scoring:upgrade": "node --env-file=.env --test tests/scoring-upgrade.integration.mjs",
     "scoring:simulate": "node scripts/scoring-simulation.mjs",

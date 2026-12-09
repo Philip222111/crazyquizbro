@@ -135,7 +135,7 @@ export function QuestionScreen({
   shortcuts: boolean;
   sound: boolean;
 }) {
-  const [expiry, setExpiry] = useState<string>();
+  const [expiryTick, setExpiryTick] = useState(0);
   const title = useRef<HTMLHeadingElement>(null);
   const focused = useRef(false);
   const question = round.question;
@@ -143,8 +143,11 @@ export function QuestionScreen({
   const active = round.phase === "QUESTION_ACTIVE";
   const closed =
     round.deadlineAt !== null &&
-    (expiry === round.deadlineAt ||
-      remaining(clock, round.deadlineAt, performance.now()) === 0);
+    remaining(
+      clock,
+      round.deadlineAt,
+      Math.max(expiryTick, performance.now()),
+    ) === 0;
   useEffect(() => {
     if (active && !overlay && !focused.current) {
       focused.current = true;
@@ -187,6 +190,7 @@ export function QuestionScreen({
     pending ||
     !!action?.ambiguous ||
     session.link === "offline" ||
+    session.link === "syncing" ||
     !!session.error;
   const Icon = worldTheme(round.category?.rootSlug ?? "").icon;
   const phaseLabel = active
@@ -215,7 +219,7 @@ export function QuestionScreen({
           duration={duration}
           sound={sound}
           onExpired={() => {
-            setExpiry(round.deadlineAt ?? undefined);
+            setExpiryTick(performance.now());
             session.refresh();
           }}
         />
@@ -281,10 +285,13 @@ export function QuestionScreen({
       {!active && resolution && (
         <section className="match-resolution" aria-label="Rundenauflösung">
           <div className="match-explanation">
-            <h2 role="status">
+            <h2>
               <ResolutionIcon size={22} aria-hidden="true" />{" "}
               {outcomeLabels[resolution.outcome]}
             </h2>
+            <p className="match-sr" role="status">
+              {outcomeLabels[resolution.outcome]}
+            </p>
             {resolution.explanation && <p>{resolution.explanation}</p>}
           </div>
           {score?.round?.roundId === round.id && (

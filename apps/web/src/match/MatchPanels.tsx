@@ -127,7 +127,7 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
     <aside className="match-participants" aria-labelledby="match-participants">
       <h2 id="match-participants">
         <UsersRound size={17} aria-hidden="true" /> Teilnehmer{" "}
-        <span>{snapshot.participantCount}</span>
+        <span>{ordered.length}</span>
       </h2>
       <ul>
         {ordered.map(({ id, name, phase, avatar, banner, accent, total }) => {

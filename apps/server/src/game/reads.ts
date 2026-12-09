@@ -33,7 +33,7 @@ export async function snapshot(
   const policy = match.scoringVersion
     ? scoringRules(match.scoringVersion)
     : null;
-  const presentation = await matchPresentation(
+  const { presentation, participantCount } = await matchPresentation(
     tx,
     match,
     config,
@@ -49,7 +49,7 @@ export async function snapshot(
     serverTime: now.toISOString(),
     ownPhase: participant.gamePhase!,
     presentation,
-    participantCount: presentation.participants.length,
+    participantCount,
     totalRounds: config.questionCount,
     startedAt: match.startedAt?.toISOString() ?? null,
     endedAt: match.endedAt?.toISOString() ?? null,

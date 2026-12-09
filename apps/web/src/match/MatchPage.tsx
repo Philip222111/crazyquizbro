@@ -35,9 +35,15 @@ function useMatchCues(snapshot: GameSnapshot | undefined, audible: boolean) {
     previous.current = snapshot;
     if (!before || !audible || document.hidden) return;
     let cue: AudioCue | undefined;
+    let pointsEarned = false;
     if (snapshot.phase === "COMPLETED") cue = "matchEnd";
     else if (snapshot.phase === "STARTING" && before.phase !== "STARTING")
       cue = "matchFound";
+    else if (
+      snapshot.round?.phase === "PREPARING" &&
+      snapshot.round.id !== before.round?.id
+    )
+      cue = "roundEnd";
     else if (
       snapshot.round?.phase === "QUESTION_ACTIVE" &&
       (before.round?.id !== snapshot.round.id ||
@@ -49,6 +55,7 @@ function useMatchCues(snapshot: GameSnapshot | undefined, audible: boolean) {
       (before.round?.id !== snapshot.round.id || !before.round.resolution)
     ) {
       const score = snapshot.scoring?.round;
+      pointsEarned = Boolean(score?.total && !score?.milestone);
       cue = score?.milestone
         ? "streak"
         : snapshot.round.resolution.outcome === "CORRECT"
@@ -58,6 +65,10 @@ function useMatchCues(snapshot: GameSnapshot | undefined, audible: boolean) {
             : "timerExpired";
     }
     if (cue) void audio.play(cue);
+    if (pointsEarned) {
+      const timer = window.setTimeout(() => void audio.play("points"), 310);
+      return () => window.clearTimeout(timer);
+    }
   }, [snapshot, audible]);
 }
 function useMotion(prefs: DisplaySettings) {
@@ -79,7 +90,7 @@ export function MatchAuth({
   children: (id: string) => React.ReactNode;
 }) {
   return (
-    <AuthProvider>
+    <AuthProvider keepSessionOnNetworkError>
       <MatchAccess>{children}</MatchAccess>
     </AuthProvider>
   );

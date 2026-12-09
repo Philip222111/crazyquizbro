@@ -7,6 +7,7 @@ import type { JsonLogger } from "./logger.js";
 import { trackRequests } from "./http-context.js";
 import { writeError } from "./errors.js";
 import { API, AUTH_PATH, PROFILE_PATH } from "@mindclash/shared";
+import { GAME_PATH } from "@mindclash/shared/game";
 
 function parseJson(config: RuntimeConfig): RequestHandler {
   const parse = express.json({
@@ -70,9 +71,13 @@ export function setupHttp(
     }),
   );
   app.enableCors((request: express.Request, callback) => {
-    const auth = [AUTH_PATH, PROFILE_PATH, "/api/v1/admin"].some((path) =>
-      request.path.startsWith(path + "/"),
-    );
+    const auth =
+      [AUTH_PATH, PROFILE_PATH, "/api/v1/admin"].some((path) =>
+        request.path.startsWith(path + "/"),
+      ) ||
+      (config.gameEngine &&
+        (request.path === GAME_PATH ||
+          request.path.startsWith(GAME_PATH + "/")));
     callback(null, {
       origin: [...config.origins],
       methods: auth

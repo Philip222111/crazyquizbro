@@ -36,6 +36,7 @@ export function MatchClock({
     };
   }, []);
   useEffect(() => {
+    if (ms > 0) expired.current = false;
     if (ms === 0 && !expired.current) {
       expired.current = true;
       onExpired?.();

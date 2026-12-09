@@ -28,7 +28,7 @@ export async function matchPresentation(
   own: { id: string; gamePhase: string | null },
   userId: string,
   comboMultiplierBps: number,
-): Promise<MatchPresentation> {
+): Promise<{ participantCount: number; presentation: MatchPresentation }> {
   const [members, categories, grades] = await Promise.all([
     tx.matchParticipant.findMany({
       where: { matchId: match.id, gamePhase: { not: null } },
@@ -64,36 +64,39 @@ export async function matchPresentation(
   const host = match.creatorId === userId;
   const joined = own.gamePhase !== "INVITED";
   return {
-    mode: config.mode,
-    ownParticipantId: own.id,
-    canStart: host && match.gamePhase === "READY",
-    canCancel:
-      host &&
-      match.gameDueAt !== null &&
-      (match.gameRound === 0 || members.length === 1),
-    participants: members.flatMap(({ id, score, gamePhase, player }) =>
-      gamePhase && (joined || id === own.id)
-        ? [
-            {
-              id,
-              phase: gamePhase,
-              total: score,
-              name: player.displayName,
-              avatar: player.avatarRef ?? profileDefaults.avatar,
-              banner: player.bannerRef ?? profileDefaults.banner,
-              accent: player.accent,
-            },
-          ]
-        : [],
-    ),
-    categories,
-    difficulties: config.difficulties,
-    answerMs: config.answerMs,
-    comboMultiplierBps,
-    history: grades.flatMap(({ gameOutcome, matchQuestion }) =>
-      gameOutcome && gameOutcome !== "PENDING"
-        ? [{ number: matchQuestion.round.number, outcome: gameOutcome }]
-        : [],
-    ),
+    participantCount: members.length,
+    presentation: {
+      mode: config.mode,
+      ownParticipantId: own.id,
+      canStart: host && match.gamePhase === "READY",
+      canCancel:
+        host &&
+        match.gameDueAt !== null &&
+        (match.gameRound === 0 || members.length === 1),
+      participants: members.flatMap(({ id, score, gamePhase, player }) =>
+        gamePhase && (joined || id === own.id)
+          ? [
+              {
+                id,
+                phase: gamePhase,
+                total: score,
+                name: player.displayName,
+                avatar: player.avatarRef ?? profileDefaults.avatar,
+                banner: player.bannerRef ?? profileDefaults.banner,
+                accent: player.accent,
+              },
+            ]
+          : [],
+      ),
+      categories,
+      difficulties: config.difficulties,
+      answerMs: config.answerMs,
+      comboMultiplierBps,
+      history: grades.flatMap(({ gameOutcome, matchQuestion }) =>
+        gameOutcome && gameOutcome !== "PENDING"
+          ? [{ number: matchQuestion.round.number, outcome: gameOutcome }]
+          : [],
+      ),
+    },
   };
 }
