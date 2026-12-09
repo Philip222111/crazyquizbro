@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  booleanAnswerLabels,
   questionDraftSchema,
   solutionSchema,
   qualityIssues,
@@ -12,6 +13,18 @@ import {
   writeQuestionCsv,
 } from "../packages/shared/dist/question-exchange.js";
 import { draftFor } from "./question-fixture.mjs";
+
+test("true/false answer displays follow the question's own language", () => {
+  for (const [language, expected] of Object.entries({
+    en: ["True", "False"],
+    "de-CH": ["Wahr", "Falsch"],
+    fr: ["Vrai", "Faux"],
+    it: ["Vero", "Falso"],
+    es: ["Verdadero", "Falso"],
+    pt: ["Verdadeiro", "Falso"],
+  }))
+    assert.deepEqual(booleanAnswerLabels(language), expected);
+});
 
 const numeric = {
   value: 10,

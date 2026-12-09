@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
+import {isLocale} from "@mindclash/shared";
 import { Prisma } from "@prisma/client";
 import {
+  booleanAnswerLabels,
   normalizeQuestionText,
   qualityIssues,
   questionDraftSchema,
@@ -114,7 +116,7 @@ export async function validatedCategory(
     where: { id: draft.categoryId, active: true, archivedAt: null },
     select: { id: true },
   });
-  if (!category || draft.translationOf === id)
+  if (!category || draft.translationOf === id || !isLocale(draft.language.toLowerCase().split("-")[0]))
     throw new ApiException("VALIDATION_FAILED", 400);
   if (draft.translationOf) {
     const source = await tx.question.findUnique({
@@ -133,9 +135,7 @@ export async function validatedCategory(
 function options(draft: QuestionDraft) {
   const solution = draft.solution;
   if (solution.format === "TRUE_FALSE")
-    return (
-      draft.language.startsWith("en") ? ["True", "False"] : ["Wahr", "Falsch"]
-    ).map((text, position) => ({
+    return booleanAnswerLabels(draft.language).map((text, position) => ({
       text,
       position,
       isCorrect: (position === 0) === solution.answer,

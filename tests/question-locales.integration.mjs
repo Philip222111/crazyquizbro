@@ -4,6 +4,10 @@ import { test } from "node:test";
 import { gameConfigSchema } from "../packages/shared/dist/game.js";
 import { questionDraftSchema } from "../packages/shared/dist/questions.js";
 import { create } from "../apps/server/dist/admin/questions/question-store.js";
+import {
+  playableCoverage,
+  trainingAvailability,
+} from "../apps/server/dist/game/questions.js";
 import { authEnvironment } from "./auth-fixture.mjs";
 import {
   draftFor,
@@ -52,6 +56,9 @@ test("six localized releases share one solution and keep the language, order and
       invitees: [],
     });
   const releases = {};
+  const tomorrow = new Date(clock.timestamp() + 86400000)
+    .toISOString()
+    .slice(0, 10);
   function localized(language, reverse) {
     const options = words[language].map((text, index) => ({
       text,
@@ -65,6 +72,9 @@ test("six localized releases share one solution and keep the language, order and
     return {
       ...draftFor(topic.id, `Test ${language}: 1 + 0 = ?`),
       language,
+      ...(language === "it" && {
+        currency: { nextReview: tomorrow, validUntil: tomorrow },
+      }),
       explanation: `${language}: 1 + 0 = 1.`,
       solution: { format: "MULTIPLE_CHOICE", options },
       international: {
@@ -81,6 +91,14 @@ test("six localized releases share one solution and keep the language, order and
     };
   }
   const en = localized("en", false);
+  const outOfScope = await editorialRequest(server, "", {
+    cookie: editor.cookie,
+    body: {
+      draft: { ...draftFor(topic.id), language: "ja" },
+      reason: "Isolierter Sprachvertragstest",
+    },
+  });
+  assert.equal(outOfScope.status, 400);
   assert.equal(
     gameConfigSchema.safeParse(config({ language: "ja" })).success,
     false,
@@ -106,6 +124,10 @@ test("six localized releases share one solution and keep the language, order and
     cookie: player.cookie,
   });
   assert.equal(protectedDraft.status, 403);
+  assert.equal(protectedDraft.data, undefined);
+  const anonymous = await editorialRequest(server, releases.en.id);
+  assert.equal(anonymous.status, 401);
+  assert.equal(anonymous.data, undefined);
   const review = await editorialRequest(server, releases.en.id, {
     cookie: admin.cookie,
   });
@@ -190,8 +212,8 @@ test("six localized releases share one solution and keep the language, order and
     await engine.advanceDue();
     const shown = await engine.get(actor, matchId);
     assert.doesNotMatch(
-      JSON.stringify(shown.round.question),
-      /isCorrect|explanation|answerIds|canonicalId/,
+      JSON.stringify(shown),
+      /isCorrect|explanation|correctOptionId|answerIds|canonicalId|provenance/,
     );
     await engine.answer(actor, matchId, question.roundId, {
       requestId: randomUUID(),
@@ -216,4 +238,28 @@ test("six localized releases share one solution and keep the language, order and
     editFixture(db, releases.en.id, { ...en, language: "de" }, editor.id),
     /immutable/,
   );
+  const afterExpiry = new Date(clock.timestamp() + 2 * 86400000);
+  const available = async (language) =>
+    (
+      await trainingAvailability(
+        db,
+        config({ language }),
+        afterExpiry,
+        player.id,
+      )
+    ).available;
+  assert.equal(await available("en"), 1);
+  assert.equal(await available("it"), 0);
+  const coverage = await playableCoverage(db, afterExpiry);
+  assert.equal(coverage.total, 1);
+  assert.deepEqual(
+    coverage.languages.filter((v) => v.count === 0).map((v) => v.language),
+    ["it"],
+  );
+  await db.question.update({
+    where: { id: releases.pt.id },
+    data: { status: "ARCHIVED", publishedVersion: null },
+  });
+  await assert.rejects(createMatch("pt"), { code: "GAME_POOL_INSUFFICIENT" });
+  assert.equal(await available("es"), 1);
 });

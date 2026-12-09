@@ -1,5 +1,10 @@
 import { useI18n } from "../../i18n/LanguageProvider";
-import type { AuthUser, Locale } from "@mindclash/shared";
+import {
+  supportedLocales,
+  type AuthUser,
+  type Locale,
+} from "@mindclash/shared";
+import { nativeNames } from "../../i18n/messages";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -97,9 +102,9 @@ export function Editor({
   admin: AuthUser;
   question?: QuestionInfo;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [draft, setDraft] = useState<QuestionDraft>(
-    question?.editorial ?? emptyDraft,
+    question?.editorial ?? { ...emptyDraft, language: locale },
   );
   const [reason, setReason] = useState("");
   const [messages, setMessages] = useState<string[]>([]);
@@ -244,13 +249,23 @@ export function Editor({
                   ))}
                 </select>
               </label>
-              {draft.international ? (
-                <p>{draft.language}</p>
-              ) : (
-                field("Sprache", draft.language, (value) =>
-                  set("language", value),
-                )
-              )}
+              <label>
+                {t("Sprache")}
+                <select
+                  value={draft.language}
+                  disabled={!!draft.international}
+                  onChange={(event) => set("language", event.target.value)}
+                >
+                  {!supportedLocales.some(
+                    (code) => code === draft.language,
+                  ) && <option value={draft.language}>{draft.language}</option>}
+                  {supportedLocales.map((code) => (
+                    <option key={code} value={code}>
+                      {nativeNames[code]}
+                    </option>
+                  ))}
+                </select>
+              </label>
               {field(
                 "Zeitlimit in Sekunden",
                 draft.timeLimit,

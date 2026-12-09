@@ -1,5 +1,17 @@
 import { z } from "zod";
-import { supportedLocales } from "./locales.js";
+import { asLocale, supportedLocales, type Locale } from "./locales.js";
+
+const booleanAnswers: Record<Locale, [string, string]> = {
+  en: ["True", "False"],
+  de: ["Wahr", "Falsch"],
+  fr: ["Vrai", "Faux"],
+  it: ["Vero", "Falso"],
+  es: ["Verdadero", "Falso"],
+  pt: ["Verdadeiro", "Falso"],
+};
+export function booleanAnswerLabels(language: string): [string, string] {
+  return [...booleanAnswers[asLocale(language.toLowerCase().split("-")[0])]];
+}
 
 export const questionFormats = {
   MULTIPLE_CHOICE: ["Eine richtige Antwort", true],
