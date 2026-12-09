@@ -156,7 +156,9 @@ test(
     await take(page, "04-wissenswelten", ".training-topics");
     await page.getByRole("button", { name: /Bot-Duell Tritt/ }).click();
     await page.getByLabel("Fragenanzahl").selectOption("5");
-    await page.getByRole("combobox", { name: /Antwortzeit/ }).selectOption("5000");
+    await page
+      .getByRole("combobox", { name: /Antwortzeit/ })
+      .selectOption("5000");
     await page.getByRole("checkbox", { name: "Mittel", exact: true }).uncheck();
     await take(
       page,
@@ -189,6 +191,20 @@ test(
     const other = await foreign.newPage();
     await other.goto(page.url());
     await other.getByRole("link", { name: "Anmelden", exact: true }).waitFor();
+    const outsider = user.player.cookie;
+    const separator = outsider.indexOf("=");
+    await foreign.addCookies([
+      {
+        name: outsider.slice(0, separator),
+        value: outsider.slice(separator + 1),
+        url: server.base,
+      },
+    ]);
+    await other.reload();
+    await other
+      .getByRole("heading", { name: "Match nicht verfügbar" })
+      .waitFor();
+    assert.equal(await other.locator(".match-answer").count(), 0);
     await foreign.close();
     await page.getByRole("button", { name: "Bereit melden" }).click();
     await page.getByRole("button", { name: "Match starten" }).click();

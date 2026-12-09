@@ -8,7 +8,12 @@ import {
   Timer,
   Zap,
 } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useMatches,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import {
   quickTraining,
   trainingConfigSchema,
@@ -90,8 +95,9 @@ function withTopics(
 
 export default function TrainingPage() {
   const { state } = useAuth();
+  const title = String(useMatches().at(-1)?.handle ?? "Trainingszentrum");
   return (
-    <PageLayout title="Trainingszentrum" variant="full">
+    <PageLayout title={title} variant="full">
       {state.status === "authenticated" ? (
         <TrainingCenter key={state.user.id} account={state.user.id} />
       ) : (

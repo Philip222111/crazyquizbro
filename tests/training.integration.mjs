@@ -52,7 +52,13 @@ test(
     }
     async function play(
       config,
-      { timeout = false, recover = false, cancel = false, existing } = {},
+      {
+        timeout = false,
+        recover = false,
+        cancel = false,
+        existing,
+        late = false,
+      } = {},
     ) {
       const input = { requestId: id(), config };
       const created = existing ?? (await engine.createTraining(actor, input));
@@ -124,7 +130,9 @@ test(
           const now = await engine.get(actor, matchId);
           if (now.round.phase === "RESOLVED") break;
           if (recover) {
-            const due = (await match(matchId)).gameDueAt;
+            const due = late
+              ? now.round.deadlineAt
+              : (await match(matchId)).gameDueAt;
             clock.at(due);
             const fresh = clock.newWorker();
             await Promise.all([
@@ -144,14 +152,26 @@ test(
         const after = await db.botTurn.findMany({
           where: { matchId, matchQuestionId: pinned.id },
         });
-        assert.deepEqual(
-          after
-            .map(({ handledAt, ...row }) => row)
-            .sort((a, b) => a.participantId.localeCompare(b.participantId)),
-          privateRows
-            .map(({ handledAt, ...row }) => row)
-            .sort((a, b) => a.participantId.localeCompare(b.participantId)),
-        );
+        if (late) assert.ok(after.every((turn) => turn.handledAt === null));
+        const fixedPlans = (rows) =>
+          rows
+            .map(
+              ({
+                matchId,
+                participantId,
+                matchQuestionId,
+                optionId,
+                fireAt,
+              }) => ({
+                matchId,
+                participantId,
+                matchQuestionId,
+                optionId,
+                fireAt,
+              }),
+            )
+            .sort((a, b) => a.participantId.localeCompare(b.participantId));
+        assert.deepEqual(fixedPlans(after), fixedPlans(privateRows));
         await next(matchId);
       }
       await next(matchId);
@@ -190,7 +210,10 @@ test(
       }),
     );
     await play(configuration("DIFFICULTY_TRAINING"), { timeout: true });
-    await play(configuration("BOT_DUEL", [bot("CASUAL")]), { recover: true });
+    await play(configuration("BOT_DUEL", [bot("CASUAL")]), {
+      recover: true,
+      late: true,
+    });
     await play(configuration("BOT_DUEL", [bot("CASUAL")]), { cancel: true });
     const replay = await engine.repeatTraining(actor, solo, id());
     assert.notEqual(replay.matchId, solo);

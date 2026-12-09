@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## Task 19/60 · Trainingszentrum und Quiz-Bots
+
+Sechs ungewertete Modi, fünf Stufen und zwölf Computergegner sind implementiert. Draft-PR #17 baut auf dem offenen Match-UI-PR #16 auf. Phase 4 umfasst vier von fünf technisch implementierten Haupttasks. Der reguläre Fragenbestand braucht weiterhin redaktionelle Freigaben. [Abnahme](docs/ACCEPTANCE_TASK_19.md)
+
 ## Task 18/60 · Interaktive Matchoberfläche
 
 Die fokussierte Arena verbindet die Referenz-Engine und Scoring-Regeln der Vorgänger mit responsiven Fragen, serverbasiertem Timer, Antwortauflösung, Teilnehmeranzeige und Wiederherstellung. Draft-PR #16 baut auf #15 auf. Phase 4 umfasst drei von fünf technisch implementierten Haupttasks. Die Integration der offenen Vorgänger in main steht aus. [Technischer Bericht](docs/ACCEPTANCE_TASK_18.md) · [Draft-PR #16](https://github.com/Philip222111/crazyquizbro/pull/16)
