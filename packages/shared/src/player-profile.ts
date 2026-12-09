@@ -1,3 +1,5 @@
+import type { Locale } from "./locales.js";
+
 export const PROFILE_PATH = "/api/v1/profiles";
 export const playerLimits = {
   bio: 300,
@@ -83,7 +85,7 @@ export type ProfileEdit = {
   accent: ProfileAccent;
 };
 export type ProfileSettings = {
-  language: "de";
+  language: Locale;
   showInterestsOnDashboard: boolean;
 };
 export type ProfileKnowledge = {

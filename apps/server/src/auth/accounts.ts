@@ -35,7 +35,7 @@ export class Accounts {
           passwordHash,
           status: "PENDING_VERIFICATION",
           profile: { create: { displayName: username } },
-          settings: { create: {} },
+          settings: { create: { language: input.language ?? "en" } },
           authTokens: {
             create: {
               purpose: "VERIFY_EMAIL",
@@ -47,7 +47,7 @@ export class Accounts {
         select: { id: true },
       });
       await this.security.event("registered", user.id);
-      this.mail.send(email, "verification", token);
+      this.mail.send(email, "verification", input.language, token);
     } catch (error) {
       if (
         !(error instanceof Prisma.PrismaClientKnownRequestError) ||
@@ -131,6 +131,7 @@ export class Accounts {
         select: {
           id: true,
           email: true,
+          settings: { select: { language: true } },
           status: true,
           emailVerified: true,
           passwordHash: true,
@@ -159,7 +160,11 @@ export class Accounts {
         create: { ...data, userId: user.id, purpose },
         update: data,
       });
-      return { id: user.id, email: user.email };
+      return {
+        id: user.id,
+        email: user.email,
+        language: user.settings?.language,
+      };
     });
     await this.security.event(
       purpose === "VERIFY_EMAIL" ? "verification_requested" : "reset_requested",
@@ -169,6 +174,7 @@ export class Accounts {
       this.mail.send(
         account.email,
         purpose === "VERIFY_EMAIL" ? "verification" : "reset",
+        account.language,
         token,
       );
   }
@@ -223,15 +229,20 @@ export class Accounts {
       async (tx, id) => {
         const user = await tx.user.findUnique({
           where: { id },
-          select: { status: true, email: true, emailVerified: true },
+          select: {
+            status: true,
+            email: true,
+            emailVerified: true,
+            settings: { select: { language: true } },
+          },
         });
         if (user?.status !== "ACTIVE" || !user.emailVerified) invalidToken();
         await this.replacePassword(tx, id, passwordHash);
-        return { id, email: user.email };
+        return { id, email: user.email, language: user.settings?.language };
       },
     );
     await this.security.event("password_reset", changed.id);
-    this.mail.send(changed.email, "changed");
+    this.mail.send(changed.email, "changed", changed.language);
     return { changed: true };
   }
 
@@ -239,7 +250,11 @@ export class Accounts {
     const id = identity.user.id;
     const user = await this.prisma.db.user.findUnique({
       where: { id },
-      select: { email: true, passwordHash: true },
+      select: {
+        email: true,
+        passwordHash: true,
+        settings: { select: { language: true } },
+      },
     });
     if (
       !(await this.security.matches(currentPassword, user?.passwordHash)) ||
@@ -275,7 +290,7 @@ export class Accounts {
       await this.replacePassword(tx, id, passwordHash);
     });
     await this.security.event("password_changed", id);
-    this.mail.send(user.email, "changed");
+    this.mail.send(user.email, "changed", user.settings?.language);
     return { changed: true };
   }
 

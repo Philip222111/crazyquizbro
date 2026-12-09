@@ -1,3 +1,4 @@
+import { supportedLocales } from "@mindclash/shared";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { savedTrainingPresetsSchema } from "@mindclash/shared/training";
 import { z } from "zod";
@@ -61,7 +62,7 @@ const edit = z.strictObject({
   accent,
 });
 const settings = z.strictObject({
-  language: z.literal("de"),
+  language: z.enum(supportedLocales),
   showInterestsOnDashboard: z.boolean(),
 });
 const privacy = z.strictObject({

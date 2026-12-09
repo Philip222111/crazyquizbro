@@ -181,7 +181,7 @@ test(
       { knowledge: { loadout: [a, a] } },
       { knowledge: { interests: [child.id] } },
       { knowledge: { loadout: roots.slice(0, 6).map((root) => root.id) } },
-      { settings: { language: "en", showInterestsOnDashboard: true } },
+      { settings: { language: "nl", showInterestsOnDashboard: true } },
     ])
       assert.equal(
         (await write({ revision: profile.revision, ...body })).status,

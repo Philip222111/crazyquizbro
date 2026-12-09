@@ -30,6 +30,7 @@ export class AccountChanges {
       include: {
         user: {
           select: {
+            settings: { select: { language: true } },
             username: true,
             email: true,
             passwordHash: true,
@@ -90,7 +91,11 @@ export class AccountChanges {
         await tx.securityEvent.create({
           data: { userId, type: "username_changed" },
         });
-        return { old: user.email, kind: "username" as const };
+        return {
+          language: user.settings?.language,
+          old: user.email,
+          kind: "username" as const,
+        };
       }
       if (
         input.email &&
@@ -108,7 +113,11 @@ export class AccountChanges {
       if (!email) {
         if (input.resend) throw new ApiException("RESOURCE_NOT_FOUND", 404);
         await tx.pendingEmailChange.deleteMany({ where: { userId } });
-        return { old: user.email, kind: "cancel" as const };
+        return {
+          language: user.settings?.language,
+          old: user.email,
+          kind: "cancel" as const,
+        };
       }
       if (
         await tx.user.findFirst({
@@ -135,12 +144,18 @@ export class AccountChanges {
       await tx.securityEvent.create({
         data: { userId, type: "email_change_requested" },
       });
-      return { old: user.email, email, kind: "email" as const };
+      return {
+        language: user.settings?.language,
+        old: user.email,
+        email,
+        kind: "email" as const,
+      };
     });
-    if (result.kind === "username") this.mail.send(result.old, "username");
+    if (result.kind === "username")
+      this.mail.send(result.old, "username", result.language);
     if (result.kind === "email") {
-      this.mail.send(result.old, "requested");
-      this.mail.send(result.email, "confirmChange", token);
+      this.mail.send(result.old, "requested", result.language);
+      this.mail.send(result.email, "confirmChange", result.language, token);
     }
     return { changed: true };
   }
@@ -168,10 +183,10 @@ export class AccountChanges {
       await tx.securityEvent.create({
         data: { userId, type: "email_changed" },
       });
-      return { old: user.email, email };
+      return { language: user.settings?.language, old: user.email, email };
     });
-    this.mail.send(changed.old, "emailChanged");
-    this.mail.send(changed.email, "emailChanged");
+    this.mail.send(changed.old, "emailChanged", changed.language);
+    this.mail.send(changed.email, "emailChanged", changed.language);
     return { changed: true };
   }
 }

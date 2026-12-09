@@ -19,6 +19,7 @@ export function credentials() {
     email: username + "@example.test",
     password,
     confirmPassword: password,
+    language: "de",
   };
 }
 

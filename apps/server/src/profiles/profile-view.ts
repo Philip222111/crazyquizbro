@@ -1,3 +1,4 @@
+import { asLocale } from "@mindclash/shared";
 import { savedTrainingPresetsSchema } from "@mindclash/shared/training";
 import type { Prisma } from "@prisma/client";
 import {
@@ -179,7 +180,7 @@ export function ownProfile(row: ProfileRow): OwnProfile {
     ).toISOString(),
     privacy: privacyFor(row),
     settings: {
-      language: "de",
+      language: asLocale(row.settings?.language),
       showInterestsOnDashboard: row.settings?.showInterestsOnDashboard ?? true,
     },
   };
