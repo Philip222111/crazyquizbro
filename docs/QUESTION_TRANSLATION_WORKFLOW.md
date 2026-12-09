@@ -41,6 +41,8 @@ Für eine nachweislich gleichwertige Bestandsfrage kann ein berechtigtes Redakti
 
 Der Endpunkt verlangt eine authentifizierte, für die Redaktion freigeschaltete Sitzung mit `questions.editAny`, die bestehenden Origin- und CSRF-Prüfungen und eine Begründung. Er prüft beide gespeicherten Revisionen, ihre Sprache, Kategorie, Single-Choice-Lösung und den richtigen Antworttext. Die Änderung und das Audit erfolgen gemeinsam in einer Transaktion. Ein identisch wiederholter Aufruf führt zu keiner zusätzlichen Änderung.
 
+Ein privater Überschneidungsbefund kann einen Fakt auch in umgekehrter Fragerichtung feststellen, etwa eine Beschreibung zur Bezeichnung und die Bezeichnung zur Beschreibung. Dafür enthält der Auftrag zusätzlich `inverseEvidence: {legacy, equivalent}`. Jeder Wert ist der hexadezimale SHA-256 von UTF-8-`JSON.stringify({text,correct})` mit dem exakten Fragetext und richtigen Antworttext der jeweiligen Revision. Der Server vergleicht beide Werte mit den gespeicherten Inhalten und erfasst die abweichende Fragerichtung samt Prüfsummen im Audit. Die inhaltliche Begründung stammt aus dem privaten Befund.
+
 Im Spielpool und in der Verfügbarkeitszählung zählt die verknüpfte Revision einmal pro Wissensfrage. Innerhalb der gewählten Filter hat eine spielbare internationale Ausgabe Vorrang. Eine allein spielbare Bestandsausgabe verwendet ihre eigenen lokal freigegebenen Antwortoptionen. Eine neu veröffentlichte Bestandsrevision braucht eine eigene Zuordnung. Bereits gespielte Runden behalten ihre ursprünglich ausgelieferte Revision und Antwortreihenfolge.
 
 ## Isolierte Nachweise

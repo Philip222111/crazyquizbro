@@ -124,6 +124,12 @@ export class CanonicalAlias {
       legacyVersion: version,
       equivalentVersion: version,
       action: z.enum(["link", "unlink"]).default("link"),
+      inverseEvidence: z
+        .strictObject({
+          legacy: z.string().regex(/^[a-f0-9]{64}$/),
+          equivalent: z.string().regex(/^[a-f0-9]{64}$/),
+        })
+        .optional(),
       reason,
     })
     .refine((value) => value.legacy !== value.equivalent);
@@ -132,6 +138,7 @@ export class CanonicalAlias {
   declare legacyVersion: number;
   declare equivalentVersion: number;
   declare action: "link" | "unlink";
+  declare inverseEvidence?: { legacy: string; equivalent: string };
   declare reason: string;
 }
 export class ImportConfirm {

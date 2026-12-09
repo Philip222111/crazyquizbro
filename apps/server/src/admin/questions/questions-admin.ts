@@ -648,7 +648,8 @@ export class QuestionsAdmin {
       const result = await setCanonicalAlias(tx,input);
       if (result.changed)
         await audit("question-alias-" + input.action, "question-version", result.questionId + ":" + input.legacyVersion,
-          input.reason, { equivalent:input.equivalent, equivalentVersion:input.equivalentVersion, canonicalId:result.canonicalId });
+          input.reason, { equivalent:input.equivalent, equivalentVersion:input.equivalentVersion, canonicalId:result.canonicalId,
+            relation:input.inverseEvidence ? "inverse-fact" : "same-answer", ...(input.inverseEvidence && {inverseEvidence:input.inverseEvidence}) });
       return result;
     });
   }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { gameConfigSchema } from "../packages/shared/dist/game.js";
 import { questionDraftSchema } from "../packages/shared/dist/questions.js";
@@ -309,7 +309,7 @@ test("a reviewed legacy equivalence deduplicates the available fact and preserve
     admin,
     topic.id,
     {
-      ...draftFor(topic.id, "Historische isolierte Addition?"),
+      ...draftFor(topic.id, "Welche Testmarke zeigt genau zwei Punkte?"),
       language: "de-ch",
     },
     "IMPORTED",
@@ -331,7 +331,7 @@ test("a reviewed legacy equivalence deduplicates the available fact and preserve
   const { matchId } = await game(1);
   const oldPin = (await getPinned(db, matchId))[0];
   const draft = {
-    ...draftFor(topic.id, "Internationale isolierte Addition?"),
+    ...draftFor(topic.id, "Welche der Testmarken trägt zwei Punkte?"),
     international: {
       canonicalId: randomUUID(),
       answerIds: [randomUUID(), randomUUID()],
@@ -385,17 +385,18 @@ test("a reviewed legacy equivalence deduplicates the available fact and preserve
     [...draft.international.answerIds].sort(),
   );
   assert.deepEqual((await getPinned(db, matchId))[0].snapshot, oldPin.snapshot);
+  const inverseText = "Wie viele Punkte zeigt die Testmarke Erste Option?";
   const changed = await editFixture(
     db,
     original.id,
     {
       ...original.draft,
-      text: "Eine andere Testfrage?",
+      text: inverseText,
       solution: {
         format: "MULTIPLE_CHOICE",
         options: [
-          { text: "Falsche Zuordnung", correct: true },
-          { text: "Andere Wahl", correct: false },
+          { text: "Zwei", correct: true },
+          { text: "Drei", correct: false },
         ],
       },
     },
@@ -405,6 +406,39 @@ test("a reviewed legacy equivalence deduplicates the available fact and preserve
     (await call(admin.cookie, { ...input, legacyVersion: changed.version }))
       .status,
     409,
+  );
+  const digest = (text, correct) =>
+    createHash("sha256")
+      .update(JSON.stringify({ text, correct }))
+      .digest("hex");
+  const inverse = {
+    ...input,
+    legacyVersion: changed.version,
+    inverseEvidence: {
+      legacy: digest(inverseText, "Zwei"),
+      equivalent: digest(draft.text, "Erste Option"),
+    },
+  };
+  assert.equal(
+    (
+      await call(admin.cookie, {
+        ...inverse,
+        inverseEvidence: { ...inverse.inverseEvidence, legacy: "0".repeat(64) },
+      })
+    ).status,
+    409,
+  );
+  assert.equal((await call(admin.cookie, inverse)).data.changed, true);
+  assert.equal(
+    (
+      await db.adminAuditEvent.findFirstOrThrow({
+        where: {
+          action: "question-alias-link",
+          resourceId: original.id + ":" + changed.version,
+        },
+      })
+    ).details.relation,
+    "inverse-fact",
   );
   await db.question.update({
     where: { id: target.id },

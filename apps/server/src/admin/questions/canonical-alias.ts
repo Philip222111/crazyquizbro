@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { ApiException } from "../../common/errors.js";
 import type { CanonicalAlias } from "./question.dto.js";
-import { readDraft } from "./question-store.js";
+import { hash, readDraft } from "./question-store.js";
 
 async function revision(
   tx: Prisma.TransactionClient,
@@ -22,7 +22,19 @@ function answer(draft: ReturnType<typeof readDraft>) {
     throw new ApiException("CONFLICT", 409);
   const value = draft.solution.options.find((option) => option.correct)?.text;
   if (!value) throw new ApiException("CONFLICT", 409);
-  return value.normalize("NFC").trim().toLowerCase();
+  return value;
+}
+
+function normalizedAnswer(value: string) {
+  return value
+    .normalize("NFC")
+    .trim()
+    .toLowerCase()
+    .replace(/\s*([(),])\s*/gu, "$1");
+}
+
+function evidence(text: string, correct: string) {
+  return hash(JSON.stringify({ text, correct }));
 }
 
 export async function setCanonicalAlias(
@@ -41,10 +53,17 @@ export async function setCanonicalAlias(
     legacy.draft.international ||
     legacy.draft.categoryId !== equivalent.draft.categoryId ||
     legacy.draft.language.toLowerCase().split("-")[0] !==
-      equivalent.draft.language ||
-    answer(legacy.draft) !== answer(equivalent.draft)
+      equivalent.draft.language
   )
     throw new ApiException("CONFLICT", 409);
+  const formerAnswer = answer(legacy.draft),
+    currentAnswer = answer(equivalent.draft);
+  const attestation = input.inverseEvidence;
+  const matches = attestation
+    ? attestation.legacy === evidence(legacy.draft.text, formerAnswer) &&
+      attestation.equivalent === evidence(equivalent.draft.text, currentAnswer)
+    : normalizedAnswer(formerAnswer) === normalizedAnswer(currentAnswer);
+  if (!matches) throw new ApiException("CONFLICT", 409);
   const [existing] = await tx.$queryRaw<{ canonicalId: string }[]>`
     SELECT "canonicalId" FROM "QuestionCanonicalAlias"
     WHERE "questionId"=${legacy.id}::uuid AND version=${input.legacyVersion}`;
