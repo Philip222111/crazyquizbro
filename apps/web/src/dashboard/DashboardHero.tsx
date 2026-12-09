@@ -1,8 +1,10 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { ArrowRight, Compass, Swords } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { DashboardVisitor } from "./contracts";
 
 export function DashboardHero({ visitor }: { visitor: DashboardVisitor }) {
+  const { t, label } = useI18n();
   const guest = visitor.kind === "guest";
   const greetings = {
     new: "Willkommen",
@@ -13,42 +15,44 @@ export function DashboardHero({ visitor }: { visitor: DashboardVisitor }) {
   return (
     <section className="dash-hero" aria-labelledby="dashboard-title">
       <div className="dash-hero-copy">
-        <p className="dash-kicker">Willkommen bei MINDCLASH</p>
+        <p className="dash-kicker">{t("Willkommen bei MINDCLASH")}</p>
         <h1 id="dashboard-title">
           {guest ? (
             <>
-              Dein Wissen.
+              {t("Dein Wissen.")}
               <br />
-              <em>Deine Arena.</em>
+              <em>{t("Deine Arena.")}</em>
             </>
           ) : visitor.kind === "account" ? (
             <>
-              Willkommen zurück,
+              {t("Willkommen zurück,")}
               <br />
               <em>{visitor.displayName}</em>
             </>
           ) : (
             <>
-              {greetings[visitor.kind]},<br />
+              {label(greetings[visitor.kind])},<br />
               <em>{visitor.player.name}</em>
             </>
           )}
         </h1>
         <p className="dash-hero-description">
-          Entdecke die Wissenswelten und lerne die Spielmodi kennen. Hier
-          beginnt dein Weg in die Arena.
+          {t(
+            "Entdecke die Wissenswelten und lerne die Spielmodi kennen. Hier beginnt dein Weg in die Arena.",
+          )}
         </p>
         <div className="dash-hero-actions">
           <Link className="ds-button ds-button--primary" to="/play">
             <Swords size={18} aria-hidden="true" />
-            Spielmodi entdecken <ArrowRight size={17} aria-hidden="true" />
+            {t("Spielmodi entdecken")}{" "}
+            <ArrowRight size={17} aria-hidden="true" />
           </Link>
           <Link className="ds-button ds-button--outline" to="/training">
-            Training öffnen
+            {t("Training öffnen")}
           </Link>
           <a className="ds-button ds-button--outline" href="#wissenswelten">
             <Compass size={18} aria-hidden="true" />
-            Wissenswelten ansehen
+            {t("Wissenswelten ansehen")}
           </a>
         </div>
       </div>

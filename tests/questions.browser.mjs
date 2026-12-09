@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
 import { authEnvironment } from "./auth-fixture.mjs";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 import {
   draftFor,
@@ -26,10 +26,7 @@ test(
     const port = await freePort(),
       origin = "http://127.0.0.1:" + port;
     const env = await authEnvironment(t, origin);
-    const { editor, admin, player, category } = await editorialFixture(
-      env,
-      origin,
-    );
+    const { editor, admin, player, category } = await editorialFixture(env, origin, "de");
     const previous = process.env.VITE_API_URL;
     process.env.VITE_API_URL = env.server.base;
     t.after(() => {
@@ -44,15 +41,15 @@ test(
     t.after(() => vite.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const context = await browser.newContext({
+    const context = await germanContext(browser, {
       viewport: { width: 1440, height: 1000 },
       reducedMotion: "reduce",
     });
-    const reviewerContext = await browser.newContext({
+    const reviewerContext = await germanContext(browser, {
       viewport: { width: 1440, height: 1000 },
       reducedMotion: "reduce",
     });
-    const playerContext = await browser.newContext();
+    const playerContext = await germanContext(browser);
     const author = await context.newPage();
     const reviewer = await reviewerContext.newPage();
     const outsider = await playerContext.newPage();

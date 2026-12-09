@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Flame, Layers3, Trophy, Zap } from "lucide-react";
 import type { GameSnapshot } from "@mindclash/shared/game";
@@ -22,6 +23,7 @@ export function ScoreCounter({
   total: number;
   motion: boolean;
 }) {
+  const { t } = useI18n();
   const previous = useRef(total);
   const [shown, setShown] = useState(total);
   useLayoutEffect(() => {
@@ -54,36 +56,43 @@ export function ScoreCounter({
           {points(motion ? shown : total)}
         </strong>
         <span className="match-sr" role="status">
-          {points(total)} bestätigte Punkte
+          {points(total)} {t("bestätigte Punkte")}
         </span>
-        <small>Punkte</small>
+        <small>{t("Punkte")}</small>
       </div>
     </div>
   );
 }
 
 export function ComboIndicator({ snapshot }: { snapshot: GameSnapshot }) {
+  const { t } = useI18n();
   const score = snapshot.scoring;
   if (!score || score.strategy !== "STANDARD" || score.combo < 2) return null;
   return (
     <p className="match-combo">
-      <Flame size={15} aria-hidden="true" /> Combo ×
+      <Flame size={15} aria-hidden="true" /> {t("Combo ×")}
       {(snapshot.presentation.comboMultiplierBps / 10_000).toFixed(2)}
-      <span>{score.combo} in Folge</span>
+      <span>
+        {score.combo} {t("in Folge")}
+      </span>
     </p>
   );
 }
 
 export function ScoreBreakdown({ round }: { round: RoundScoreBreakdown }) {
+  const { t } = useI18n();
   return (
-    <section className="match-breakdown" aria-label="Punkteaufschlüsselung">
+    <section
+      className="match-breakdown"
+      aria-label={t("Punkteaufschlüsselung")}
+    >
       <div className="match-breakdown-title">
-        <strong>+{points(round.total)}</strong> Punkte
+        <strong>+{points(round.total)}</strong> {t("Punkte")}
       </div>
       <dl>
         <div>
           <dt>
-            <Layers3 size={15} aria-hidden="true" /> Basis
+            <Layers3 size={15} aria-hidden="true" /> {t("Basis")}
           </dt>
           <dd>+{points(round.base)}</dd>
         </div>
@@ -91,13 +100,13 @@ export function ScoreBreakdown({ round }: { round: RoundScoreBreakdown }) {
           <>
             <div>
               <dt>
-                <Zap size={15} aria-hidden="true" /> Speed
+                <Zap size={15} aria-hidden="true" /> {t("Speed")}
               </dt>
               <dd>+{points(round.speedBonus)}</dd>
             </div>
             <div>
               <dt>
-                <Flame size={15} aria-hidden="true" /> Combo
+                <Flame size={15} aria-hidden="true" /> {t("Combo")}
               </dt>
               <dd>+{points(round.comboBonus)}</dd>
             </div>
@@ -112,7 +121,9 @@ export function ScoreBreakdown({ round }: { round: RoundScoreBreakdown }) {
       )}
       {round.strategy === "STANDARD" &&
         round.comboBefore > 1 &&
-        !round.comboAfter && <p className="match-combo-lost">Combo beendet</p>}
+        !round.comboAfter && (
+          <p className="match-combo-lost">{t("Combo beendet")}</p>
+        )}
     </section>
   );
 }

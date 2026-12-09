@@ -1,7 +1,9 @@
-import type { AuthUser } from "@mindclash/shared";
+import { useI18n } from "../../i18n/LanguageProvider";
+import type { AuthUser, Locale } from "@mindclash/shared";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  booleanAnswerLabels,
   questionDraftSchema,
   qualityIssues,
   questionDifficulties,
@@ -26,6 +28,15 @@ export type QuestionInfo = {
   id: string;
   version: number;
   versionCount: number;
+  languageVersions: {
+    language: Locale;
+    id: string | null;
+    version: number | null;
+    publishedVersion: number | null;
+    status: string | null;
+    sourcesChecked: boolean;
+    playable: boolean;
+  }[];
   publishedVersion: number | null;
   status: string;
   category: {
@@ -86,6 +97,7 @@ export function Editor({
   admin: AuthUser;
   question?: QuestionInfo;
 }) {
+  const { t } = useI18n();
   const [draft, setDraft] = useState<QuestionDraft>(
     question?.editorial ?? emptyDraft,
   );
@@ -170,7 +182,7 @@ export function Editor({
   );
   return (
     <>
-      <Heading title={question ? "Frage bearbeiten" : "Neue Frage"} />
+      <Heading title={question ? t("Frage bearbeiten") : "Neue Frage"} />
       <div className="question-editor">
         <form
           className="question-form"
@@ -180,9 +192,9 @@ export function Editor({
           }}
         >
           <fieldset className="question-panel">
-            <legend>Inhalt und Themenzuordnung</legend>
+            <legend>{t("Inhalt und Themenzuordnung")}</legend>
             <QuestionTextarea
-              label="Fragetext"
+              label={t("Fragetext")}
               required
               maxLength={1200}
               value={draft.text}
@@ -190,13 +202,13 @@ export function Editor({
             />
             <div className="question-fields">
               <label>
-                Kategorie
+                {t("Kategorie")}
                 <select
                   required
                   value={draft.categoryId}
                   onChange={(event) => set("categoryId", event.target.value)}
                 >
-                  <option value="">Kategorie wählen</option>
+                  <option value="">{t("Kategorie wählen")}</option>
                   {categories.data.items
                     .filter(
                       (category) =>
@@ -217,7 +229,7 @@ export function Editor({
                 </select>
               </label>
               <label>
-                Schwierigkeit
+                {t("Schwierigkeit")}
                 <select
                   value={draft.difficulty}
                   onChange={(event) =>
@@ -232,8 +244,12 @@ export function Editor({
                   ))}
                 </select>
               </label>
-              {field("Sprache", draft.language, (value) =>
-                set("language", value),
+              {draft.international ? (
+                <p>{draft.language}</p>
+              ) : (
+                field("Sprache", draft.language, (value) =>
+                  set("language", value),
+                )
               )}
               {field(
                 "Zeitlimit in Sekunden",
@@ -243,17 +259,17 @@ export function Editor({
               )}
             </div>
             <QuestionTextarea
-              label="Erklärung"
+              label={t("Erklärung")}
               value={draft.explanation}
               onChange={(event) => set("explanation", event.target.value)}
             />
             <QuestionTextarea
-              label="Redaktionelle Notizen"
+              label={t("Redaktionelle Notizen")}
               value={draft.notes}
               onChange={(event) => set("notes", event.target.value)}
             />
             <QuestionTextarea
-              label="Hinweise (eine Zeile pro Hinweis)"
+              label={t("Hinweise (eine Zeile pro Hinweis)")}
               defaultValue={draft.hints.join("\n")}
               onBlur={(event) =>
                 set(
@@ -266,7 +282,7 @@ export function Editor({
               }
             />
             <label>
-              Tags (durch Komma getrennt)
+              {t("Tags (durch Komma getrennt)")}
               <input
                 defaultValue={draft.tags.join(", ")}
                 onBlur={(event) =>
@@ -280,18 +296,20 @@ export function Editor({
                 }
               />
             </label>
-            {field(
-              "Originalfrage bei Übersetzungen (ID)",
-              draft.translationOf ?? "",
-              (value) => set("translationOf", value || null),
-            )}
+            {!draft.international &&
+              field(
+                "Originalfrage bei Übersetzungen (ID)",
+                draft.translationOf ?? "",
+                (value) => set("translationOf", value || null),
+              )}
           </fieldset>
           <QuestionSolutionFields
+            answerIds={draft.international?.answerIds}
             solution={draft.solution}
             change={(value) => set("solution", value)}
           />
           <fieldset className="question-panel">
-            <legend>Quellen und Aktualität</legend>
+            <legend>{t("Quellen und Aktualität")}</legend>
             {draft.sources.map((source, index) => {
               const update = (values: Partial<QuestionSourceInput>) =>
                 set(
@@ -302,7 +320,9 @@ export function Editor({
                 );
               return (
                 <fieldset key={index} className="question-option">
-                  <legend>Quelle {index + 1}</legend>
+                  <legend>
+                    {t("Quelle")} {index + 1}
+                  </legend>
                   {field("Quellentitel", source.title, (title) =>
                     update({ title }),
                   )}
@@ -351,7 +371,7 @@ export function Editor({
                       )
                     }
                   >
-                    Quelle entfernen
+                    {t("Quelle entfernen")}
                   </button>
                 </fieldset>
               );
@@ -361,7 +381,7 @@ export function Editor({
               disabled={draft.sources.length >= 10}
               onClick={() => set("sources", [...draft.sources, newSource()])}
             >
-              Quelle hinzufügen
+              {t("Quelle hinzufügen")}
             </button>
             {flag("Zeitabhängige Frage", Boolean(draft.currency), (enabled) =>
               set("currency", enabled ? { nextReview: "" } : null),
@@ -401,7 +421,7 @@ export function Editor({
             )}
           </fieldset>
           <label>
-            Änderungsgrund
+            {t("Änderungsgrund")}
             <input
               value={reason}
               minLength={3}
@@ -412,14 +432,14 @@ export function Editor({
           </label>
           <div className="question-inline">
             <button type="submit" disabled={busy}>
-              Entwurf speichern
+              {t("Entwurf speichern")}
             </button>
             <button
               type="button"
               disabled={busy}
               onClick={() => void run("check")}
             >
-              Qualität prüfen
+              {t("Qualität prüfen")}
             </button>
           </div>
           {messages.length > 0 && (
@@ -431,14 +451,14 @@ export function Editor({
           )}
           {candidates.length > 0 && (
             <section>
-              <h2>Potenzielle Duplikate</h2>
+              <h2>{t("Potenzielle Duplikate")}</h2>
               <ul>
                 {candidates.map((c) => (
                   <li key={c.id}>
                     <Link to={base + "/" + c.id}>{c.text}</Link> ·{" "}
                     {c.exact
-                      ? "Gleicher normalisierter Text"
-                      : "Ähnliche Suchbegriffe"}
+                      ? t("Gleicher normalisierter Text")
+                      : t("Ähnliche Suchbegriffe")}
                   </li>
                 ))}
               </ul>
@@ -473,6 +493,7 @@ export function QuestionDNA({
   version?: number;
   status?: string;
 }) {
+  const { t } = useI18n();
   const quality = qualityIssues(draft);
   const features = [
     Boolean(draft.text),
@@ -484,7 +505,7 @@ export function QuestionDNA({
   ];
   return (
     <section className="admin-panel">
-      <h2>Question DNA</h2>
+      <h2>{t("Question DNA")}</h2>
       <dl className="admin-fields">
         {Object.entries({
           Kategorie: category ?? "–",
@@ -504,7 +525,7 @@ export function QuestionDNA({
         ))}
       </dl>
       <p>
-        Strukturelle Vollständigkeit{" "}
+        {t("Strukturelle Vollständigkeit")}{" "}
         <strong>
           {features.filter(Boolean).length} / {features.length}
         </strong>
@@ -528,6 +549,7 @@ export function Preview({
   draft: QuestionDraft;
   category?: { slug: string; name: string };
 }) {
+  const { t } = useI18n();
   const [answer, write] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const sol = draft.solution;
@@ -535,9 +557,7 @@ export function Preview({
   if (sol.format === "MULTIPLE_CHOICE" || sol.format === "MULTIPLE_SELECT")
     choices = sol.options.map((option) => option.text);
   if (sol.format === "TRUE_FALSE")
-    choices = draft.language.startsWith("en")
-      ? ["True", "False"]
-      : ["Wahr", "Falsch"];
+    choices = booleanAnswerLabels(draft.language);
   const correct = () => {
     const value = answer[0] ?? "";
     switch (sol.format) {
@@ -615,11 +635,11 @@ export function Preview({
         : null;
   return (
     <section className="admin-panel question-preview">
-      <h2>Redaktionelle Vorschau</h2>
+      <h2>{t("Redaktionelle Vorschau")}</h2>
       {category && <CategoryCard slug={category.slug} title={category.name} />}
       <p>
         <DifficultyBadge level={draft.difficulty} /> · {draft.timeLimit}{" "}
-        Sekunden
+        {t("Sekunden")}
       </p>
       <h3>{draft.text || "Fragetext"}</h3>
       {choices.length > 0 ? (
@@ -645,12 +665,12 @@ export function Preview({
       ) : order ? (
         order.map((_, i) => (
           <label key={i}>
-            Position {i + 1}
+            {t("Position")} {i + 1}
             <select
               value={answer[i] ?? ""}
               onChange={(e) => select(i, e.target.value)}
             >
-              <option value="">Auswählen</option>
+              <option value="">{t("Auswählen")}</option>
               {[...order].sort().map((item, i) => (
                 <option key={i}>{item}</option>
               ))}
@@ -665,7 +685,7 @@ export function Preview({
               value={answer[i] ?? ""}
               onChange={(e) => select(i, e.target.value)}
             >
-              <option value="">Auswählen</option>
+              <option value="">{t("Auswählen")}</option>
               {sol.right.map((right) => (
                 <option key={right.id} value={right.id}>
                   {right.text || right.id}
@@ -695,11 +715,11 @@ export function Preview({
             )}
         </>
       ) : (
-        <p>Medienformat redaktionell vorbereitet.</p>
+        <p>{t("Medienformat redaktionell vorbereitet.")}</p>
       )}
       <div className="question-inline">
         <button type="button" onClick={() => setChecked(true)}>
-          Testantwort prüfen
+          {t("Testantwort prüfen")}
         </button>
         <button
           type="button"
@@ -708,21 +728,21 @@ export function Preview({
             setChecked(false);
           }}
         >
-          Vorschau zurücksetzen
+          {t("Vorschau zurücksetzen")}
         </button>
       </div>
       {checked && (
         <div role="status">
           <p>
             {correct() === undefined
-              ? "Vorschau ohne Medienauswertung"
+              ? t("Vorschau ohne Medienauswertung")
               : correct()
-                ? "Strukturell richtige Antwort"
-                : "Abweichende Antwort"}
+                ? t("Strukturell richtige Antwort")
+                : t("Abweichende Antwort")}
           </p>
           <p>{draft.explanation}</p>
           <details>
-            <summary>Lösungsdefinition anzeigen</summary>
+            <summary>{t("Lösungsdefinition anzeigen")}</summary>
             <pre>{JSON.stringify(sol, null, 2)}</pre>
           </details>
         </div>

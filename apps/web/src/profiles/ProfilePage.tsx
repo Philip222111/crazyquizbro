@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { profileAccents, type PublicPlayer } from "@mindclash/shared";
@@ -18,10 +19,11 @@ import "./profiles.css";
 import { ReportProfile } from "./ReportProfile";
 
 function ProfileHero({ player }: { player: PublicPlayer }) {
+  const { t } = useI18n();
   return (
     <section
       className="profile-hero"
-      aria-label="Spieleridentität"
+      aria-label={t("Spieleridentität")}
       style={
         {
           "--profile-accent": profileAccents[player.accent][1],
@@ -33,7 +35,7 @@ function ProfileHero({ player }: { player: PublicPlayer }) {
         <PlayerIdentityCard player={player} />
         {player.joinedAt && (
           <p>
-            Dabei seit{" "}
+            {t("Dabei seit")}{" "}
             {new Intl.DateTimeFormat("de-CH", {
               month: "long",
               year: "numeric",
@@ -53,17 +55,19 @@ function ProfileTopics({
   player: PublicPlayer;
   own?: boolean;
 }) {
+  const { t } = useI18n();
   if (!own && !player.interests?.length && !player.signature?.length)
     return null;
   return (
     <Card className="profile-knowledge">
-      <h2>Wissenspass</h2>
+      <h2>{t("Wissenspass")}</h2>
       {player.interests?.length ? (
         <KnowledgePassport topics={player.interests} />
       ) : own ? (
         <p>
-          Welches Thema begeistert dich? Im Editor kannst du deine
-          Wissensinteressen auswählen.
+          {t(
+            "Welches Thema begeistert dich? Im Editor kannst du deine Wissensinteressen auswählen.",
+          )}
         </p>
       ) : null}
       {player.signature && <KnowledgeSignature topics={player.signature} />}
@@ -79,6 +83,7 @@ function PublicView({
   username,
   owner,
 }: { username: string; owner?: never } | { username?: never; owner: string }) {
+  const { t } = useI18n();
   const [attempt, retry] = useState(0);
   const [result, setResult] = useState<PublicResult>({ kind: "loading" });
   useEffect(() => {
@@ -113,7 +118,7 @@ function PublicView({
   if (result.kind === "loading")
     return (
       <Card>
-        <p role="status">Profil wird geladen …</p>
+        <p role="status">{t("Profil wird geladen …")}</p>
       </Card>
     );
   if (result.kind === "error")
@@ -128,7 +133,7 @@ function PublicView({
             retry(attempt + 1);
           }}
         >
-          Erneut laden
+          {t("Erneut laden")}
         </button>
       </Card>
     );
@@ -137,8 +142,10 @@ function PublicView({
       <Card>
         <p>
           {username
-            ? "Dieses Spielerprofil ist öffentlich nicht verfügbar."
-            : "Dein Profil ist privat. Besuchende sehen zurzeit keine Profildaten."}
+            ? t("Dieses Spielerprofil ist öffentlich nicht verfügbar.")
+            : t(
+                "Dein Profil ist privat. Besuchende sehen zurzeit keine Profildaten.",
+              )}
         </p>
       </Card>
     );
@@ -154,10 +161,11 @@ function PublicView({
 }
 
 export default function ProfilePage() {
+  const { t } = useI18n();
   const { username } = useParams();
   if (username)
     return (
-      <PageLayout title="Öffentliches Profil" variant="detail">
+      <PageLayout title={t("Öffentliches Profil")} variant="detail">
         <PublicView key={username} username={username} />
       </PageLayout>
     );
@@ -165,6 +173,7 @@ export default function ProfilePage() {
 }
 
 function OwnProfileView() {
+  const { t } = useI18n();
   const { state } = useAuth();
   const player = usePlayer();
   const [params, setParams] = useSearchParams();
@@ -172,12 +181,12 @@ function OwnProfileView() {
   const preview = params.get("vorschau") === "1";
   const profile = player.profile;
   return (
-    <PageLayout title="Profil" variant="detail">
+    <PageLayout title={t("Profil")} variant="detail">
       {state.status === "guest" ? (
         <Card>
-          <p>Melde dich an, um dein Spielerprofil zu öffnen.</p>
+          <p>{t("Melde dich an, um dein Spielerprofil zu öffnen.")}</p>
           <Link to={"/login?weiter=" + encodeURIComponent("/profile")}>
-            Anmelden
+            {t("Anmelden")}
           </Link>
         </Card>
       ) : !profile ? (
@@ -191,7 +200,7 @@ function OwnProfileView() {
                 : "Spielerprofil wird geladen …")}
           </p>
           {player.error && (
-            <button onClick={player.reload}>Erneut laden</button>
+            <button onClick={player.reload}>{t("Erneut laden")}</button>
           )}
         </Card>
       ) : preview ? (
@@ -201,7 +210,7 @@ function OwnProfileView() {
               className="ds-button ds-button--outline"
               onClick={() => setParams({})}
             >
-              Zurück zum eigenen Profil
+              {t("Zurück zum eigenen Profil")}
             </button>
           </div>
           <PublicView key={profile.id} owner={profile.id} />
@@ -215,7 +224,7 @@ function OwnProfileView() {
                 className="ds-button ds-button--primary"
                 onClick={() => setParams({ bearbeiten: "1" })}
               >
-                Profil bearbeiten
+                {t("Profil bearbeiten")}
               </button>
             )}
             {!editing && (
@@ -223,14 +232,14 @@ function OwnProfileView() {
                 className="ds-button ds-button--outline"
                 onClick={() => setParams({ vorschau: "1" })}
               >
-                Öffentliche Vorschau
+                {t("Öffentliche Vorschau")}
               </button>
             )}
             <Link
               className="ds-button ds-button--outline"
               to="/settings?bereich=Datenschutz"
             >
-              Datenschutz
+              {t("Datenschutz")}
             </Link>
           </div>
           {editing && (
@@ -241,15 +250,15 @@ function OwnProfileView() {
             />
           )}
           <Card className="profile-completeness">
-            <h2>Profil-Vollständigkeit</h2>
+            <h2>{t("Profil-Vollständigkeit")}</h2>
             <progress
-              aria-label="Profil-Vollständigkeit"
+              aria-label={t("Profil-Vollständigkeit")}
               value={profile.complete}
               max={6}
             />
             <p>
               {Math.round((profile.complete / 6) * 100)} % · {profile.complete}{" "}
-              von 6 Angaben
+              {t("von 6 Angaben")}
             </p>
           </Card>
           <ProfileTopics
@@ -261,8 +270,8 @@ function OwnProfileView() {
             own
           />
           <Card>
-            <h2>Spielfortschritt</h2>
-            <p>Ränge, Erfolge und Spielhistorie sind geplant.</p>
+            <h2>{t("Spielfortschritt")}</h2>
+            <p>{t("Ränge, Erfolge und Spielhistorie sind geplant.")}</p>
           </Card>
         </>
       )}

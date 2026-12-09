@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useState, type FormEvent } from "react";
 import {
   trainingConfigSchema,
@@ -43,6 +44,7 @@ export function SavedTrainingPresets({
   disabled: boolean;
   onLoad: (config: TrainingConfig) => void;
 }) {
+  const { t } = useI18n();
   const key = "mindclash.training.presets.v1:" + account;
   const { profile, busy, save: update } = usePlayer();
   const [legacy] = useState(() => readPresets(key));
@@ -107,11 +109,11 @@ export function SavedTrainingPresets({
   }
   return (
     <details className="training-preset-panel">
-      <summary>Meine Trainingsvorlagen</summary>
+      <summary>{t("Meine Trainingsvorlagen")}</summary>
       <div className="training-saved-presets">
         <form onSubmit={save}>
           <label className="training-field">
-            Vorlagenname
+            {t("Vorlagenname")}
             <input
               type="text"
               value={name}
@@ -121,12 +123,12 @@ export function SavedTrainingPresets({
             />
           </label>
           <Button type="submit" disabled={disabled || !name.trim()}>
-            Konfiguration speichern
+            {t("Konfiguration speichern")}
           </Button>
         </form>
         {legacy.length > 0 && (
           <label className="training-field">
-            Alte Gerätevorlage zur Übernahme laden
+            {t("Alte Gerätevorlage zur Übernahme laden")}
             <select
               value=""
               disabled={disabled}
@@ -141,7 +143,7 @@ export function SavedTrainingPresets({
                 }
               }}
             >
-              <option value="">Gerätevorlage auswählen</option>
+              <option value="">{t("Gerätevorlage auswählen")}</option>
               {legacy.map((preset, index) => (
                 <option key={index} value={index}>
                   {preset.name}
@@ -153,13 +155,13 @@ export function SavedTrainingPresets({
         {presets.length > 0 && (
           <div>
             <label className="training-field">
-              Gespeicherte Vorlage
+              {t("Gespeicherte Vorlage")}
               <select
                 value={selected}
                 disabled={disabled}
                 onChange={(event) => setSelected(event.target.value)}
               >
-                <option value="">Vorlage auswählen</option>
+                <option value="">{t("Vorlage auswählen")}</option>
                 {presets.map(({ name }) => (
                   <option key={name}>{name}</option>
                 ))}
@@ -175,7 +177,7 @@ export function SavedTrainingPresets({
                   }
                 }}
               >
-                Laden
+                {t("Laden")}
               </Button>
               <Button
                 disabled={disabled || !active}
@@ -189,7 +191,7 @@ export function SavedTrainingPresets({
                     );
                 }}
               >
-                Konfiguration aktualisieren
+                {t("Konfiguration aktualisieren")}
               </Button>
               <Button
                 disabled={disabled || !active}
@@ -203,7 +205,7 @@ export function SavedTrainingPresets({
                     setSelected("");
                 }}
               >
-                Entfernen
+                {t("Entfernen")}
               </Button>
             </div>
           </div>

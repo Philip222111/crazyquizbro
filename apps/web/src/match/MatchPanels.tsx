@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import {
   Check,
   Circle,
@@ -45,6 +46,7 @@ const phases: Record<ParticipantPhase, string> = {
   ABANDONED: "Ausgeschieden",
 };
 export function ConnectionStatus({ link }: { link: MatchSession["link"] }) {
+  const { label } = useI18n();
   const labels = {
     connecting: "Verbinden",
     live: "Live",
@@ -54,18 +56,19 @@ export function ConnectionStatus({ link }: { link: MatchSession["link"] }) {
   };
   return (
     <span className="match-connection" data-link={link} role="status">
-      <Radio size={15} aria-hidden="true" /> {labels[link]}
+      <Radio size={15} aria-hidden="true" /> {label(labels[link])}
     </span>
   );
 }
 export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
+  const { t, label } = useI18n();
   const history = new Map(
     snapshot.presentation.history.map((item) => [item.number, item.outcome]),
   );
   return (
-    <section className="match-progress" aria-label="Rundenfortschritt">
+    <section className="match-progress" aria-label={t("Rundenfortschritt")}>
       <div>
-        <span>Rundenfortschritt</span>
+        <span>{t("Rundenfortschritt")}</span>
         <strong>
           {snapshot.round?.number ?? 0} / {snapshot.totalRounds}
         </strong>
@@ -100,12 +103,12 @@ export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
             >
               <Icon size={12} aria-hidden="true" />
               <span className="match-sr">
-                Runde {n},{" "}
+                {t("Runde")} {n},{" "}
                 {outcome
-                  ? outcomeLabels[outcome]
+                  ? label(outcomeLabels[outcome])
                   : active
-                    ? "aktuell"
-                    : "ausstehend"}
+                    ? t("aktuell")
+                    : t("ausstehend")}
               </span>
             </li>
           );
@@ -115,6 +118,7 @@ export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
   );
 }
 export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
+  const { t, label } = useI18n();
   const { presentation } = snapshot;
   const ordered = [...presentation.participants].sort(
     (a, b) =>
@@ -127,7 +131,7 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
   return (
     <aside className="match-participants" aria-labelledby="match-participants">
       <h2 id="match-participants">
-        <UsersRound size={17} aria-hidden="true" /> Teilnehmer{" "}
+        <UsersRound size={17} aria-hidden="true" /> {t("Teilnehmer")}{" "}
         <span>{ordered.length}</span>
       </h2>
       <ul>
@@ -147,28 +151,28 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
                 <div>
                   <strong>{name}</strong>
                   <small>
-                    {owned ? "Du · " : ""}
+                    {owned ? t("Du · ") : ""}
                     {bot
-                      ? "Bot · " + difficultyNames[bot.difficulty]
-                      : phases[phase]}
+                      ? "Bot · " + label(difficultyNames[bot.difficulty])
+                      : label(phases[phase])}
                   </small>
                   {bot && (
                     <small>
                       {snapshot.round?.phase === "QUESTION_ACTIVE"
                         ? bot.answered
-                          ? "Antwort abgegeben"
-                          : "Überlegt"
+                          ? t("Antwort abgegeben")
+                          : t("Überlegt")
                         : snapshot.round?.resolution
                           ? bot.answered
-                            ? "Runde abgeschlossen"
-                            : "Zeit abgelaufen"
-                          : behaviorLabels[bot.behavior]}
+                            ? t("Runde abgeschlossen")
+                            : t("Zeit abgelaufen")
+                          : label(behaviorLabels[bot.behavior])}
                     </small>
                   )}
                 </div>
                 <span
                   className="match-player-total"
-                  aria-label={points(total) + " Punkte"}
+                  aria-label={points(total) + " " + t("Punkte")}
                 >
                   {points(total)}
                 </span>
@@ -180,13 +184,13 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
           },
         )}
       </ul>
-      {tied && <p className="match-compare">Punktgleichstand</p>}
+      {tied && <p className="match-compare">{t("Punktgleichstand")}</p>}
       {ordered.length > 1 &&
         !tied &&
         ordered[0] &&
         leader > ordered[0].total && (
           <p className="match-compare">
-            {points(leader - ordered[0].total)} Punkte Rückstand
+            {points(leader - ordered[0].total)} {t("Punkte Rückstand")}
           </p>
         )}
     </aside>
@@ -199,6 +203,7 @@ export function Preparation({
   snapshot: GameSnapshot;
   session: MatchSession;
 }) {
+  const { t, label } = useI18n();
   const { presentation } = snapshot;
   const canJoin = snapshot.ownPhase === "INVITED";
   const canReady = snapshot.ownPhase === "JOINED";
@@ -212,33 +217,35 @@ export function Preparation({
   return (
     <section className="match-stage match-preparation">
       <Swords className="match-stage-emblem" size={42} aria-hidden="true" />
-      <h1>Matchvorbereitung</h1>
+      <h1>{t("Matchvorbereitung")}</h1>
       <p>
         {snapshot.scoring?.strategy === "PURE_ACCURACY"
-          ? "Pure Accuracy"
+          ? t("Pure Accuracy")
           : snapshot.scoring
-            ? "Standard"
-            : "Referenzregeln"}
+            ? t("Standard")
+            : t("Referenzregeln")}
       </p>
       <dl className="match-rules">
         <div>
-          <dt>Fragen</dt>
+          <dt>{t("Fragen")}</dt>
           <dd>{snapshot.totalRounds}</dd>
         </div>
         <div>
-          <dt>Antwortzeit</dt>
-          <dd>{presentation.answerMs / 1000} s</dd>
+          <dt>{t("Antwortzeit")}</dt>
+          <dd>
+            {presentation.answerMs / 1000} {t("s")}
+          </dd>
         </div>
         <div>
-          <dt>Schwierigkeit</dt>
+          <dt>{t("Schwierigkeit")}</dt>
           <dd>
             {presentation.difficulties
-              .map((item) => difficultyLabels[item])
+              .map((item) => label(difficultyLabels[item]))
               .join(", ")}
           </dd>
         </div>
       </dl>
-      <div className="match-worlds" aria-label="Wissenswelten">
+      <div className="match-worlds" aria-label={t("Wissenswelten")}>
         {presentation.categories.length ? (
           presentation.categories.map((item) => {
             const Icon = worldTheme(item.rootSlug).icon;
@@ -249,7 +256,7 @@ export function Preparation({
             );
           })
         ) : (
-          <span>Alle freigegebenen Wissenswelten</span>
+          <span>{t("Alle freigegebenen Wissenswelten")}</span>
         )}
       </div>
       {action ? (
@@ -262,16 +269,16 @@ export function Preparation({
           onClick={() => session.command(action)}
         >
           {action === "join"
-            ? "Einladung annehmen"
+            ? t("Einladung annehmen")
             : action === "ready"
-              ? "Bereit melden"
-              : "Match starten"}
+              ? t("Bereit melden")
+              : t("Match starten")}
         </Button>
       ) : (
         <p role="status">
           {snapshot.phase === "READY"
-            ? "Warte auf den Start durch den Host."
-            : "Warte auf die übrigen Teilnehmer."}
+            ? t("Warte auf den Start durch den Host.")
+            : t("Warte auf die übrigen Teilnehmer.")}
         </p>
       )}
       {session.action?.intent.kind !== "answer" && session.action?.message && (
@@ -292,21 +299,22 @@ export function MatchCompletion({
   resultError?: string;
   refresh: () => void;
 }) {
+  const { t } = useI18n();
   if (snapshot.phase !== "COMPLETED")
     return (
       <section className="match-stage match-finish">
         <Flag className="match-stage-emblem" size={42} aria-hidden="true" />
         <h1>
           {snapshot.phase === "CANCELLED"
-            ? "Match abgebrochen"
-            : "Match beendet"}
+            ? t("Match abgebrochen")
+            : t("Match beendet")}
         </h1>
         <p>
           {snapshot.endReason === "CONTENT_WITHDRAWN"
-            ? "Eine vorgesehene Frage ist nicht mehr verfügbar."
+            ? t("Eine vorgesehene Frage ist nicht mehr verfügbar.")
             : snapshot.phase === "CANCELLED"
-              ? "Dieser Match wurde vorzeitig beendet."
-              : "Der Match konnte nicht regulär abgeschlossen werden."}
+              ? t("Dieser Match wurde vorzeitig beendet.")
+              : t("Der Match konnte nicht regulär abgeschlossen werden.")}
         </p>
       </section>
     );
@@ -318,68 +326,68 @@ export function MatchCompletion({
   return (
     <section className="match-stage match-finish">
       <Flag className="match-stage-emblem" size={42} aria-hidden="true" />
-      <h1>Match abgeschlossen</h1>
+      <h1>{t("Match abgeschlossen")}</h1>
       {resultError && (
         <div role="alert">
           {resultError}{" "}
           <Button onClick={refresh} variant="outline">
-            Erneut laden
+            {t("Erneut laden")}
           </Button>
         </div>
       )}
       {!result && !resultError && (
-        <p role="status">Abschlussdaten werden geladen.</p>
+        <p role="status">{t("Abschlussdaten werden geladen.")}</p>
       )}
       {result && (
         <>
           {own && (
             <p className="match-final-total">
-              {points(own.total)} <span>Punkte</span>
+              {points(own.total)} <span>{t("Punkte")}</span>
             </p>
           )}
           <dl className="match-rules">
             <div>
-              <dt>Richtig</dt>
+              <dt>{t("Richtig")}</dt>
               <dd>{result.own.correct}</dd>
             </div>
             <div>
-              <dt>Falsch</dt>
+              <dt>{t("Falsch")}</dt>
               <dd>{result.own.incorrect}</dd>
             </div>
             <div>
-              <dt>Timeout</dt>
+              <dt>{t("Timeout")}</dt>
               <dd>{result.own.timeout}</dd>
             </div>
           </dl>
           {own && snapshot.presentation.mode === "TRAINING" && (
             <p>
-              Genauigkeit{" "}
+              {t("Genauigkeit")}{" "}
               {new Intl.NumberFormat("de-CH", {
                 style: "percent",
                 maximumFractionDigits: 1,
               }).format(own.accuracy ?? 0)}{" "}
-              · Längste Combo {own.longestCombo}
+              {t("· Längste Combo")} {own.longestCombo}
             </p>
           )}
           {own?.perfect && (
             <p className="match-milestone">
-              Perfect Match
+              {t("Perfect Match")}
               {own.perfectBonus > 0
-                ? " · +" + points(own.perfectBonus) + " Punkte"
+                ? " · +" + points(own.perfectBonus) + " " + t("Punkte")
                 : ""}
             </p>
           )}
-          {place?.outcome === "DRAW" && <p>Unentschieden</p>}
-          {place?.outcome === "WON" && <p>Du hast gewonnen.</p>}
+          {place?.outcome === "DRAW" && <p>{t("Unentschieden")}</p>}
+          {place?.outcome === "WON" && <p>{t("Du hast gewonnen.")}</p>}
           {ranking.length > 1 && (
-            <ol className="match-rank" aria-label="Schlussrangfolge">
+            <ol className="match-rank" aria-label={t("Schlussrangfolge")}>
               {ranking.map((player) => (
                 <li key={player.participantId}>
                   <span>
                     {player.placement}.{" "}
                     {snapshot.presentation.participants.find(
                       (p) => p.id === player.participantId,
-                    )?.name ?? "Teilnehmer"}
+                    )?.name ?? t("Teilnehmer")}
                   </span>
                   <strong>{points(player.total)}</strong>
                 </li>

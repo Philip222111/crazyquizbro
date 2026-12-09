@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import {
   Award,
   CalendarDays,
@@ -132,11 +133,12 @@ export function PlayerCard({
   meta,
   opponent = false,
 }: PlayerProps & { opponent?: boolean }) {
+  const { t } = useI18n();
   return (
     <Card className={`ds-player ${opponent ? "ds-player--opponent" : ""}`}>
       <Avatar name={name} src={avatar} />
       <div>
-        <small>{opponent ? "Gegner" : "Spieler"}</small>
+        <small>{opponent ? t("Gegner") : t("Spieler")}</small>
         <h3>{name}</h3>
         {meta && <p className="ds-muted">{meta}</p>}
       </div>
@@ -148,9 +150,10 @@ export function OpponentCard(props: PlayerProps) {
   return <PlayerCard {...props} opponent />;
 }
 export function VersusIndicator() {
+  const { t } = useI18n();
   return (
     <span className="ds-versus">
-      <Swords size={16} aria-hidden="true" /> VS
+      <Swords size={16} aria-hidden="true" /> {t("VS")}
     </span>
   );
 }
@@ -191,9 +194,11 @@ export function RoundIndicator({
   current: number;
   total: number;
 }) {
+  const { t } = useI18n();
   return (
     <span className="ds-badge">
-      <Crosshair size={14} aria-hidden="true" /> Runde {current} / {total}
+      <Crosshair size={14} aria-hidden="true" /> {t("Runde")} {current} /{" "}
+      {total}
     </span>
   );
 }
@@ -306,10 +311,12 @@ export function LoadoutSlot({
   );
 }
 export function XPProgress({ value }: { value: number }) {
-  return <ProgressBar label="Erfahrung" value={value} />;
+  const { t } = useI18n();
+  return <ProgressBar label={t("Erfahrung")} value={value} />;
 }
 export function MasteryProgress({ value }: { value: number }) {
-  return <ProgressBar label="Meisterschaft" value={value} />;
+  const { t } = useI18n();
+  return <ProgressBar label={t("Meisterschaft")} value={value} />;
 }
 export function MatchStatusIndicator({
   status,
@@ -358,22 +365,25 @@ function ResultBanner({
   );
 }
 export function VictoryBanner({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   return (
-    <ResultBanner title="Sieg" tone="success">
+    <ResultBanner title={t("Sieg")} tone="success">
       {children}
     </ResultBanner>
   );
 }
 export function DefeatBanner({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   return (
-    <ResultBanner title="Niederlage" tone="danger">
+    <ResultBanner title={t("Niederlage")} tone="danger">
       {children}
     </ResultBanner>
   );
 }
 export function DrawBanner({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   return (
-    <ResultBanner title="Unentschieden" tone="neutral">
+    <ResultBanner title={t("Unentschieden")} tone="neutral">
       {children}
     </ResultBanner>
   );
@@ -389,6 +399,7 @@ export function LeaderboardRow({
   rank: Rank;
   score: number;
 }) {
+  const { t } = useI18n();
   return (
     <tr>
       <td>{position}</td>
@@ -397,7 +408,7 @@ export function LeaderboardRow({
         <RankBadge rank={rank} />
       </td>
       <td>
-        <ScoreDisplay label="Punkte" score={score} />
+        <ScoreDisplay label={t("Punkte")} score={score} />
       </td>
     </tr>
   );

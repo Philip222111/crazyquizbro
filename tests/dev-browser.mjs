@@ -1,5 +1,5 @@
 // Run from the repository root. Prebuilt mode isolates ports from a running dev stack.
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanPage } from "./browser-fixture.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
@@ -112,7 +112,7 @@ try {
   }
   assert.ok(ready, "Both development services should respond");
   browser = await launchBrowser();
-  const page = await browser.newPage();
+  const page = await germanPage(browser);
   page.setDefaultTimeout(10000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -166,7 +166,7 @@ try {
     .waitFor();
   await page.unroute(health);
   if (scratch) {
-    const swagger = await browser.newPage();
+    const swagger = await germanPage(browser);
     swagger.setDefaultTimeout(10000);
     await swagger.goto(api + "/api/docs/");
     const title = swagger.locator(".swagger-ui .info .title");

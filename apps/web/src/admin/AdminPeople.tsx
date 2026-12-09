@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useParams } from "react-router-dom";
 import { allowed, type AdminRight, type AuthUser } from "@mindclash/shared";
 import { changeAdmin, useAdminQuery } from "./admin-api";
@@ -13,13 +14,14 @@ import {
 } from "./AdminComponents";
 
 export function UserDetail({ admin }: { admin: AuthUser }) {
+  const { t } = useI18n();
   const { id } = useParams();
   const q = useAdminQuery<{ user: Row; history: Row[]; events: Row[] | null }>(
     "users/" + id,
     admin.id,
   );
   if (!allowed(admin.role, "users.read"))
-    return <Heading title="Zugriff verweigert" />;
+    return <Heading title={t("Zugriff verweigert")} />;
   if (!q.data) return <Feedback error={q.error} />;
   const { user, history, events } = q.data;
   const profile = user.profile as Row | null;
@@ -96,7 +98,7 @@ export function UserDetail({ admin }: { admin: AuthUser }) {
                   {action === "role" && (
                     <Text
                       name="role"
-                      label="Neue Rolle"
+                      label={t("Neue Rolle")}
                       options={["PLAYER", "EDITOR", "MODERATOR", "ADMIN"]}
                       initial={String(user.role)}
                       required
@@ -105,15 +107,15 @@ export function UserDetail({ admin }: { admin: AuthUser }) {
                   {action === "suspend" && (
                     <Text
                       name="until"
-                      label="Gesperrt bis (optional)"
+                      label={t("Gesperrt bis (optional)")}
                       type="datetime-local"
                     />
                   )}
-                  <Text name="reason" label="Begründung" required />
+                  <Text name="reason" label={t("Begründung")} required />
                   {action !== "note" && (
                     <Text
                       name="password"
-                      label="Dein Passwort"
+                      label={t("Dein Passwort")}
                       type="password"
                       required
                     />
@@ -124,12 +126,12 @@ export function UserDetail({ admin }: { admin: AuthUser }) {
       </section>
       {events && (
         <section>
-          <h2>Sicherheitsereignisse</h2>
+          <h2>{t("Sicherheitsereignisse")}</h2>
           <Table rows={events} columns={["type", "createdAt"]} />
         </section>
       )}
       <section>
-        <h2>Administrative Historie</h2>
+        <h2>{t("Administrative Historie")}</h2>
         <Table
           rows={history}
           columns={["action", "reason", "details", "actorId", "createdAt"]}
@@ -139,15 +141,16 @@ export function UserDetail({ admin }: { admin: AuthUser }) {
   );
 }
 export function ReportDetail({ admin }: { admin: AuthUser }) {
+  const { t } = useI18n();
   const { id } = useParams();
   const q = useAdminQuery<Row>("moderation/reports/" + id, admin.id);
   if (!allowed(admin.role, "moderation.manage"))
-    return <Heading title="Zugriff verweigert" />;
+    return <Heading title={t("Zugriff verweigert")} />;
   if (!q.data) return <Feedback error={q.error} />;
   const row = q.data;
   return (
     <>
-      <Heading title="Profilmeldung" />
+      <Heading title={t("Profilmeldung")} />
       <section className="admin-panel">
         <Fields
           data={row}
@@ -170,7 +173,7 @@ export function ReportDetail({ admin }: { admin: AuthUser }) {
         )}
         {["OPEN", "ASSIGNED"].includes(String(row.status)) && (
           <Action
-            title="Meldung bearbeiten"
+            title={t("Meldung bearbeiten")}
             submit={async (data) => {
               await changeAdmin("moderation/reports/" + id, admin.id, {
                 action: data.get("action"),
@@ -184,26 +187,26 @@ export function ReportDetail({ admin }: { admin: AuthUser }) {
           >
             <Text
               name="action"
-              label="Bearbeitung"
+              label={t("Bearbeitung")}
               options={["assign", "resolve", "reject"]}
               initial="assign"
               required
             />
             <Text
               name="priority"
-              label="Priorität"
+              label={t("Priorität")}
               options={["0", "1", "2"]}
               initial={String(row.priority)}
               required
             />
             <Text
               name="remove"
-              label="Profilinhalt entfernen"
+              label={t("Profilinhalt entfernen")}
               options={["none", "bio", "name", "avatar"]}
               initial="none"
               required
             />
-            <Text name="reason" label="Entscheidungsgrund" required />
+            <Text name="reason" label={t("Entscheidungsgrund")} required />
           </Action>
         )}
       </section>

@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { allowed, categoryIcons, type AuthUser } from "@mindclash/shared";
@@ -27,6 +28,7 @@ type Category = Row & {
   };
 };
 export function Categories({ owner }: { owner: string }) {
+  const { t } = useI18n();
   const q = useAdminQuery<{ items: Category[]; truncated: boolean }>(
     "categories",
     owner,
@@ -48,7 +50,11 @@ export function Categories({ owner }: { owner: string }) {
           <Link to={"/admin/categories/" + row.id}>
             {row.name}{" "}
             <small>
-              {row.archivedAt ? "Archiviert" : row.active ? "Aktiv" : "Inaktiv"}
+              {row.archivedAt
+                ? t("Archiviert")
+                : row.active
+                  ? t("Aktiv")
+                  : t("Inaktiv")}
             </small>
           </Link>
         );
@@ -71,13 +77,15 @@ export function Categories({ owner }: { owner: string }) {
     <>
       <div className="admin-actions">
         <label>
-          Baum durchsuchen
+          {t("Baum durchsuchen")}
           <input value={filter} onChange={(e) => setFilter(e.target.value)} />
         </label>
         <CategoryEditor owner={owner} parents={items} reload={q.reload} />
       </div>
-      {truncated && <p>Die Ansicht ist auf 2’000 Kategorien begrenzt.</p>}
-      <section className="admin-tree" aria-label="Kategoriehierarchie">
+      {truncated && (
+        <p>{t("Die Ansicht ist auf 2’000 Kategorien begrenzt.")}</p>
+      )}
+      <section className="admin-tree" aria-label={t("Kategoriehierarchie")}>
         {filter ? (
           <ul>
             {items.filter(matching).map((row) => (
@@ -94,11 +102,12 @@ export function Categories({ owner }: { owner: string }) {
   );
 }
 export function CategoryDetail({ admin }: { admin: AuthUser }) {
+  const { t } = useI18n();
   const { id } = useParams();
   const q = useAdminQuery<Category>("categories/" + id, admin.id);
   const parents = useAdminQuery<{ items: Category[] }>("categories", admin.id);
   if (!allowed(admin.role, "categories.read"))
-    return <Heading title="Zugriff verweigert" />;
+    return <Heading title={t("Zugriff verweigert")} />;
   if (!q.data) return <Feedback error={q.error} />;
   const item = q.data;
   return (
@@ -117,7 +126,7 @@ export function CategoryDetail({ admin }: { admin: AuthUser }) {
             "iconRef",
           ]}
         />
-        <h2>Abhängigkeiten</h2>
+        <h2>{t("Abhängigkeiten")}</h2>
         <Fields
           data={item._count}
           keys={["children", "questions", "rounds", "playerPreferences"]}
@@ -133,7 +142,7 @@ export function CategoryDetail({ admin }: { admin: AuthUser }) {
               />
             )}
             <Action
-              title="Kategorie archivieren"
+              title={t("Kategorie archivieren")}
               submit={async (data) => {
                 await changeAdmin("categories/" + id + "/archive", admin.id, {
                   reason: data.get("reason"),
@@ -142,11 +151,11 @@ export function CategoryDetail({ admin }: { admin: AuthUser }) {
               }}
             >
               <p>
-                Archivierung blendet die Kategorie öffentlich aus. Referenzen
-                bleiben gespeichert. Unterkategorien müssen zuerst archiviert
-                sein.
+                {t(
+                  "Archivierung blendet die Kategorie öffentlich aus. Referenzen bleiben gespeichert. Unterkategorien müssen zuerst archiviert sein.",
+                )}
               </p>
-              <Text name="reason" label="Begründung" required />
+              <Text name="reason" label={t("Begründung")} required />
             </Action>
           </div>
         )}
@@ -165,6 +174,7 @@ function CategoryEditor({
   item?: Category;
   reload: () => void;
 }) {
+  const { t } = useI18n();
   const [name, setName] = useState(item?.name ?? "");
   const [slug, setSlug] = useState(item?.slug ?? "");
   return (
@@ -193,7 +203,7 @@ function CategoryEditor({
       }}
     >
       <label>
-        Name
+        {t("Name")}
         <input
           name="name"
           required
@@ -202,7 +212,7 @@ function CategoryEditor({
         />
       </label>
       <label>
-        Slug
+        {t("Slug")}
         <input
           name="slug"
           value={slug}
@@ -213,14 +223,14 @@ function CategoryEditor({
       <CategoryCard title={name || "Kategorie"} slug={slug} />
       <Text
         name="description"
-        label="Beschreibung"
+        label={t("Beschreibung")}
         initial={String(item?.description ?? "")}
         required
       />
       <label>
-        Übergeordnete Kategorie
+        {t("Übergeordnete Kategorie")}
         <select name="parentId" defaultValue={item?.parentId ?? ""}>
-          <option value="">Hauptkategorie</option>
+          <option value="">{t("Hauptkategorie")}</option>
           {parents
             .filter((p) => !p.archivedAt)
             .map((row) => (
@@ -233,20 +243,20 @@ function CategoryEditor({
       <Text
         name="sortOrder"
         type="number"
-        label="Sortierung"
+        label={t("Sortierung")}
         initial={Number(item?.sortOrder ?? 0)}
         required
       />
       <Text
         name="themeColor"
         type="color"
-        label="Themenfarbe"
+        label={t("Themenfarbe")}
         initial={String(item?.themeColor ?? "#bba5ff")}
         required
       />
       <Text
         name="iconRef"
-        label="Symbol"
+        label={t("Symbol")}
         options={categoryIcons}
         initial={String(item?.iconRef ?? "globe")}
         required
@@ -257,9 +267,9 @@ function CategoryEditor({
           name="active"
           defaultChecked={item?.active ?? true}
         />{" "}
-        Aktiv
+        {t("Aktiv")}
       </label>
-      <Text name="reason" label="Begründung" required />
+      <Text name="reason" label={t("Begründung")} required />
     </Action>
   );
 }

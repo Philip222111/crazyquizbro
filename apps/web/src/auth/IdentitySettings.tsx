@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useState } from "react";
 import { Dialog } from "../components/ui";
 import { Link } from "react-router-dom";
@@ -8,6 +9,7 @@ import { usePlayer } from "../profiles/PlayerProvider";
 import { formValues, useAuthAction } from "./AuthFields";
 
 export function IdentitySettings({ profile }: { profile: OwnProfile }) {
+  const { t } = useI18n();
   const auth = useAuth();
   const player = usePlayer();
   const [open, setOpen] = useState(false);
@@ -16,15 +18,19 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
   const action = useAuthAction();
   return (
     <section>
-      <h3>Benutzername und E-Mail ändern</h3>
-      <p>Aktueller Benutzername: {profile.username}</p>
+      <h3>{t("Benutzername und E-Mail ändern")}</h3>
+      <p>
+        {t("Aktueller Benutzername:")} {profile.username}
+      </p>
       {profile.pendingEmail && (
-        <p>Bestätigung ausstehend: {profile.pendingEmail}</p>
+        <p>
+          {t("Bestätigung ausstehend:")} {profile.pendingEmail}
+        </p>
       )}
       {auth.state.status === "authenticated" &&
         auth.state.user.role !== "PLAYER" && (
           <p>
-            <Link to="/admin">Zwei-Faktor-Sicherheit verwalten</Link>
+            <Link to="/admin">{t("Zwei-Faktor-Sicherheit verwalten")}</Link>
           </p>
         )}
       <button
@@ -35,12 +41,12 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
           setMessage("");
         }}
       >
-        Kontodaten ändern
+        {t("Kontodaten ändern")}
       </button>
       {message && <p role="status">{message}</p>}
       <Dialog
         open={open}
-        title="Kontodaten ändern"
+        title={t("Kontodaten ändern")}
         close={() => {
           if (!action.pending) setOpen(false);
         }}
@@ -82,9 +88,9 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
             }}
           >
             <label>
-              Kontoänderung
+              {t("Kontoänderung")}
               <select
-                aria-label="Kontoänderung"
+                aria-label={t("Kontoänderung")}
                 value={mode}
                 disabled={action.pending}
                 onChange={(e) => {
@@ -92,12 +98,14 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
                   setMessage("");
                 }}
               >
-                <option value="username">Benutzername ändern</option>
-                <option value="email">E-Mail-Adresse ändern</option>
+                <option value="username">{t("Benutzername ändern")}</option>
+                <option value="email">{t("E-Mail-Adresse ändern")}</option>
                 {profile.pendingEmail && (
                   <>
-                    <option value="resend">Bestätigung erneut senden</option>
-                    <option value="cancel">Änderung abbrechen</option>
+                    <option value="resend">
+                      {t("Bestätigung erneut senden")}
+                    </option>
+                    <option value="cancel">{t("Änderung abbrechen")}</option>
                   </>
                 )}
               </select>
@@ -105,8 +113,8 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
             {(mode === "username" || mode === "email") && (
               <label key={mode}>
                 {mode === "email"
-                  ? "Neue E-Mail-Adresse"
-                  : "Neuer Benutzername"}
+                  ? t("Neue E-Mail-Adresse")
+                  : t("Neuer Benutzername")}
                 <input
                   required
                   name="value"
@@ -117,7 +125,7 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
               </label>
             )}
             <label>
-              Mit aktuellem Passwort bestätigen
+              {t("Mit aktuellem Passwort bestätigen")}
               <input
                 required
                 maxLength={128}
@@ -131,8 +139,8 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
               disabled={action.pending}
             >
               {action.pending
-                ? "Wird verarbeitet …"
-                : "Kontoänderung bestätigen"}
+                ? t("Wird verarbeitet …")
+                : t("Kontoänderung bestätigen")}
             </button>
             {action.error && <p role="alert">{action.error}</p>}
           </form>

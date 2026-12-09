@@ -1,3 +1,4 @@
+import { useI18n } from "../../i18n/LanguageProvider";
 import { useRef, useState } from "react";
 import { soloDecisionLimit } from "@mindclash/shared/question-exchange";
 import type {
@@ -47,6 +48,7 @@ type Item = { id: string; version: number; status: string; reason: string };
 type Plan = { batch: Batch; rows: Preview[] };
 
 export default function LocalEditorial({ owner }: { owner: string }) {
+  const { t } = useI18n();
   const q = useAdminQuery<Workspace>("local-editorial", owner);
   const [plans, setPlans] = useState<Plan[]>();
   const [busy, setBusy] = useState(false);
@@ -65,8 +67,8 @@ export default function LocalEditorial({ owner }: { owner: string }) {
   if (!data.enabled)
     return (
       <>
-        <Heading title="Lokale Solo-Redaktion" />
-        <p>Der lokale Solo-Modus ist deaktiviert.</p>
+        <Heading title={t("Lokale Solo-Redaktion")} />
+        <p>{t("Der lokale Solo-Modus ist deaktiviert.")}</p>
       </>
     );
   const rows = data.rows;
@@ -158,16 +160,18 @@ export default function LocalEditorial({ owner }: { owner: string }) {
   }
   return (
     <section className="local-editorial">
-      <Heading title="Lokale Solo-Redaktion" />
+      <Heading title={t("Lokale Solo-Redaktion")} />
       <p>
-        <strong>Solo-Modus aktiv.</strong> Deine Entscheidung gilt für diese
-        Entwicklungsdatenbank. Für eine öffentliche Produktionsfreigabe ist eine
-        unabhängige redaktionelle Prüfung erforderlich.
+        <strong>{t("Solo-Modus aktiv.")}</strong>{" "}
+        {t(
+          "Deine Entscheidung gilt für diese Entwicklungsdatenbank. Für eine öffentliche Produktionsfreigabe ist eine unabhängige redaktionelle Prüfung erforderlich.",
+        )}
       </p>
-      <h2>Privaten Bestand importieren</h2>
+      <h2>{t("Privaten Bestand importieren")}</h2>
       <p>
-        {rows.length} Fragen, {rows.filter((r) => r.proof).length} fachlich
-        belegte Folgerevisionen. Privater Stand {data.commit.slice(0, 12)}.
+        {rows.length} {t("Fragen,")} {rows.filter((r) => r.proof).length}{" "}
+        {t("fachlich belegte Folgerevisionen. Privater Stand")}{" "}
+        {data.commit.slice(0, 12)}.
       </p>
       <button
         disabled={busy}
@@ -180,13 +184,14 @@ export default function LocalEditorial({ owner }: { owner: string }) {
           })
         }
       >
-        Importvorschau öffnen
+        {t("Importvorschau öffnen")}
       </button>
       {plans && (
         <>
           <details>
             <summary>
-              Basisvorschau · {plans.flatMap((p) => p.rows).length} Einträge
+              {t("Basisvorschau ·")} {plans.flatMap((p) => p.rows).length}{" "}
+              {t("Einträge")}
             </summary>
             <ul>
               {plans
@@ -199,13 +204,13 @@ export default function LocalEditorial({ owner }: { owner: string }) {
             </ul>
           </details>
           <details>
-            <summary>Vorgesehene Folgerevisionen</summary>
+            <summary>{t("Vorgesehene Folgerevisionen")}</summary>
             <ul>
               {data.revisions
                 .flatMap((b) => b.content)
                 .map((i) => (
                   <li key={i.key}>
-                    {i.key} · Revision {i.revision}
+                    {i.key} {t("· Revision")} {i.revision}
                   </li>
                 ))}
             </ul>
@@ -228,19 +233,21 @@ export default function LocalEditorial({ owner }: { owner: string }) {
               })
             }
           >
-            Basis und Folgerevisionen importieren
+            {t("Basis und Folgerevisionen importieren")}
           </button>
         </>
       )}
-      <h2>Revisionen prüfen</h2>
+      <h2>{t("Revisionen prüfen")}</h2>
       <p>
-        {rows.filter((r) => r.action === "approve").length} zur lokalen Freigabe
-        · {rows.filter((r) => r.action === "publish").length} zur
-        Veröffentlichung · {rows.filter((r) => r.action === "done").length}{" "}
-        lokal veröffentlicht.
+        {rows.filter((r) => r.action === "approve").length}{" "}
+        {t("zur lokalen Freigabe ·")}{" "}
+        {rows.filter((r) => r.action === "publish").length}{" "}
+        {t("zur Veröffentlichung ·")}{" "}
+        {rows.filter((r) => r.action === "done").length}{" "}
+        {t("lokal veröffentlicht.")}
       </p>
       <fieldset disabled={busy}>
-        <legend>Aktion</legend>
+        <legend>{t("Aktion")}</legend>
         <label>
           <input
             type="radio"
@@ -248,7 +255,7 @@ export default function LocalEditorial({ owner }: { owner: string }) {
             checked={stage === "approve"}
             onChange={() => selectStage("approve")}
           />{" "}
-          Solo-Freigabe
+          {t("Solo-Freigabe")}
         </label>{" "}
         <label>
           <input
@@ -257,7 +264,7 @@ export default function LocalEditorial({ owner }: { owner: string }) {
             checked={stage === "publish"}
             onChange={() => selectStage("publish")}
           />{" "}
-          Veröffentlichung
+          {t("Veröffentlichung")}
         </label>
         <p>
           <button
@@ -267,10 +274,10 @@ export default function LocalEditorial({ owner }: { owner: string }) {
             }}
             disabled={!eligible.length}
           >
-            Alle {eligible.length} geeigneten Revisionen auswählen
+            {t("Alle")} {eligible.length} {t("geeigneten Revisionen auswählen")}
           </button>{" "}
           <button onClick={resetSelection} disabled={!selected.length}>
-            Auswahl aufheben
+            {t("Auswahl aufheben")}
           </button>
         </p>
         <label>
@@ -279,11 +286,11 @@ export default function LocalEditorial({ owner }: { owner: string }) {
             checked={showBlocked}
             onChange={(e) => setShowBlocked(e.target.checked)}
           />{" "}
-          Auch übrige Fragen und Ausschlussgründe anzeigen
+          {t("Auch übrige Fragen und Ausschlussgründe anzeigen")}
         </label>
         <ul
           className="local-review-list"
-          aria-label="Fragen und Versionsnachweise"
+          aria-label={t("Fragen und Versionsnachweise")}
         >
           {rows
             .filter((r) => showBlocked || r.proof)
@@ -307,10 +314,10 @@ export default function LocalEditorial({ owner }: { owner: string }) {
                 </label>
                 <details>
                   <summary>
-                    Paketrevision {r.revision} ·{" "}
+                    {t("Paketrevision")} {r.revision} ·{" "}
                     {r.version
                       ? "Arbeitsversion " + r.version
-                      : "ausstehender Import"}{" "}
+                      : t("ausstehender Import")}{" "}
                     · {r.reason}
                   </summary>
                   {r.proof && (
@@ -321,7 +328,7 @@ export default function LocalEditorial({ owner }: { owner: string }) {
                         {r.options.map((o) => (
                           <li key={o.text}>
                             {o.text}
-                            {o.correct ? " · geprüfte Lösung" : ""}
+                            {o.correct ? t(" · geprüfte Lösung") : ""}
                           </li>
                         ))}
                       </ul>
@@ -336,8 +343,8 @@ export default function LocalEditorial({ owner }: { owner: string }) {
                           </a>{" "}
                           {s.accessed && " · abgerufen " + s.accessed} ·{" "}
                           {["publish", "done"].includes(r.action)
-                            ? "lokal bestätigt"
-                            : "persönliche Prüfung offen"}
+                            ? t("lokal bestätigt")
+                            : t("persönliche Prüfung offen")}
                         </li>
                       ))}
                     </ul>
@@ -348,9 +355,12 @@ export default function LocalEditorial({ owner }: { owner: string }) {
         </ul>
         {chosen.length > 0 && (
           <>
-            <h3>Entscheidung für {chosen.length} ausgewählte Revisionen</h3>
+            <h3>
+              {t("Entscheidung für")} {chosen.length}{" "}
+              {t("ausgewählte Revisionen")}
+            </h3>
             <label>
-              Begründung{" "}
+              {t("Begründung")}{" "}
               <input
                 value={reason}
                 maxLength={400}
@@ -368,8 +378,12 @@ export default function LocalEditorial({ owner }: { owner: string }) {
                   onChange={(e) => setConfirmed(e.target.checked)}
                 />
                 {stage === "approve"
-                  ? " Ich habe die angegebenen Lösungen und Quellen geprüft und bestätige meine lokale Solo-Freigabe."
-                  : " Ich bestätige die lokale Veröffentlichung der ausgewählten freigegebenen Arbeitsversionen."}
+                  ? t(
+                      " Ich habe die angegebenen Lösungen und Quellen geprüft und bestätige meine lokale Solo-Freigabe.",
+                    )
+                  : t(
+                      " Ich bestätige die lokale Veröffentlichung der ausgewählten freigegebenen Arbeitsversionen.",
+                    )}
               </label>
             </p>
             <button
@@ -418,8 +432,8 @@ export default function LocalEditorial({ owner }: { owner: string }) {
               }
             >
               {stage === "approve"
-                ? "Ausgewählte Revisionen lokal freigeben"
-                : "Ausgewählte Revisionen veröffentlichen"}
+                ? t("Ausgewählte Revisionen lokal freigeben")
+                : t("Ausgewählte Revisionen veröffentlichen")}
             </button>
           </>
         )}
@@ -429,11 +443,11 @@ export default function LocalEditorial({ owner }: { owner: string }) {
       {error && <p role="alert">{error}</p>}
       {outcomes.length > 0 && (
         <details open>
-          <summary>Ergebnisse pro Frage</summary>
+          <summary>{t("Ergebnisse pro Frage")}</summary>
           <ul>
             {outcomes.map((r) => (
               <li key={r.id}>
-                {rows.find((q) => q.id === r.id)?.text ?? r.id} · Version{" "}
+                {rows.find((q) => q.id === r.id)?.text ?? r.id} {t("· Version")}{" "}
                 {r.version} · {r.status} · {r.reason}
               </li>
             ))}

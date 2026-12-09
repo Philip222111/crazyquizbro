@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { Component, useState, type ReactNode } from "react";
 import { ArrowUpRight, Newspaper, RadioTower } from "lucide-react";
 import { Link, useLocation, useOutletContext } from "react-router-dom";
@@ -45,19 +46,21 @@ const publicUpdates = [
 ];
 
 function UpdateFeed() {
+  const { t, label } = useI18n();
   return (
     <Card className="dash-widget">
       <h2 className="widget-title">
         <Newspaper size={18} aria-hidden="true" />
-        Spielupdates
+        {t("Spielupdates")}
       </h2>
       <ul className="widget-feed">
         {publicUpdates.map((update) => (
           <li key={update.title}>
-            <strong>{update.title}</strong>
-            <p>{update.description}</p>
+            <strong>{label(update.title)}</strong>
+            <p>{label(update.description)}</p>
             <Link to={update.path}>
-              {update.action} <ArrowUpRight size={14} aria-hidden="true" />
+              {label(update.action)}{" "}
+              <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
           </li>
         ))}
@@ -114,6 +117,7 @@ export function Dashboard({
   accountId?: string;
   profile?: OwnProfile;
 }) {
+  const { t } = useI18n();
   const { network } = useOutletContext<ShellContext>();
   const [compact, setCompact] = useState(readCompact);
   function toggleCompact() {
@@ -129,8 +133,10 @@ export function Dashboard({
       <ResponsiveStack>
         {preview && (
           <p className="dash-preview-notice">
-            <StatusBadge tone="warning">Entwicklungsvorschau</StatusBadge>{" "}
-            Persönliche Beispieldaten
+            <StatusBadge tone="warning">
+              {t("Entwicklungsvorschau")}
+            </StatusBadge>{" "}
+            {t("Persönliche Beispieldaten")}
           </p>
         )}
         <DashboardHero visitor={data.visitor} />
@@ -166,9 +172,9 @@ export function Dashboard({
         <GameModeShowcase />
         <section className="dash-section" aria-labelledby="extras-title">
           <div className="dash-section-head">
-            <h2 id="extras-title">Aktivitäten und Updates</h2>
+            <h2 id="extras-title">{t("Aktivitäten und Updates")}</h2>
             <Switch
-              label="Kompakte Ansicht"
+              label={t("Kompakte Ansicht")}
               checked={compact}
               onChange={toggleCompact}
             />
@@ -199,7 +205,7 @@ export function Dashboard({
             <Card className="dash-widget">
               <h2 className="widget-title">
                 <RadioTower size={18} aria-hidden="true" />
-                Verbindungsstatus
+                {t("Verbindungsstatus")}
               </h2>
               <div role="status">
                 <StatusBadge tone={networkTone[network]}>
@@ -207,7 +213,8 @@ export function Dashboard({
                 </StatusBadge>
               </div>
               <Link to="/system">
-                Systemdetails <ArrowUpRight size={14} aria-hidden="true" />
+                {t("Systemdetails")}{" "}
+                <ArrowUpRight size={14} aria-hidden="true" />
               </Link>
             </Card>
           </div>
@@ -218,6 +225,7 @@ export function Dashboard({
 }
 
 export default function DashboardPage() {
+  const { t } = useI18n();
   const { state } = useAuth();
   const { profile } = usePlayer();
   const location = useLocation();
@@ -228,7 +236,9 @@ export default function DashboardPage() {
       <>
         {removed && (
           <p role="status">
-            Dein Konto wurde anonymisiert und deine Sitzungen wurden beendet.
+            {t(
+              "Dein Konto wurde anonymisiert und deine Sitzungen wurden beendet.",
+            )}
           </p>
         )}
         <Dashboard data={guestData} />

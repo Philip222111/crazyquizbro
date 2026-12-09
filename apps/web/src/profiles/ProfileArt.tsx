@@ -1,3 +1,5 @@
+import { categoryName } from "../i18n/categories";
+import { useI18n } from "../i18n/LanguageProvider";
 import { useId, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -194,17 +196,20 @@ export function KnowledgePassport({
 }: {
   topics: readonly ProfileTopic[];
 }) {
+  const { t, locale } = useI18n();
   return (
     <ul
       className="knowledge-passport"
-      aria-label="Persönliche Wissensinteressen"
+      aria-label={t("Persönliche Wissensinteressen")}
     >
       {topics.map((topic) => {
         const Icon = worldTheme(topic.slug).icon;
         return (
           <li key={topic.id} style={worldStyle(topic.slug)}>
             <Icon size={18} aria-hidden="true" />
-            <Link to={`/universe/${topic.slug}`}>{topic.name}</Link>
+            <Link to={`/universe/${topic.slug}`}>
+              {categoryName(topic.slug, locale, topic.name)}
+            </Link>
           </li>
         );
       })}
@@ -217,6 +222,7 @@ export function KnowledgeSignature({
 }: {
   topics: readonly ProfileTopic[];
 }) {
+  const { t, locale } = useI18n();
   if (!topics.length) return null;
   const points = topics.map((topic, index) => ({
     ...topic,
@@ -254,8 +260,10 @@ export function KnowledgeSignature({
         ))}
       </svg>
       <figcaption>
-        Wissenssignatur meiner Interessen ·{" "}
-        {topics.map((topic) => topic.name).join(" · ")}
+        {t("Wissenssignatur meiner Interessen ·")}{" "}
+        {topics
+          .map((topic) => categoryName(topic.slug, locale, topic.name))
+          .join(" · ")}
       </figcaption>
     </figure>
   );

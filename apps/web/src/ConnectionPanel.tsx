@@ -1,3 +1,4 @@
+import { useI18n } from "./i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { API, type PublicCategory } from "@mindclash/shared";
 import { getHealth, getVersion, getCategories } from "./system-data";
@@ -25,6 +26,7 @@ function failure(error: unknown) {
 }
 
 export function ConnectionPanel() {
+  const { t, locale } = useI18n();
   const [view, setView] = useState<Dashboard>({ status: "loading" });
   const [attempt, retry] = useState(0);
   useEffect(() => {
@@ -43,12 +45,12 @@ export function ConnectionPanel() {
       (result) => update({ version: result.version }),
       () => update({ version: undefined }),
     );
-    void getCategories(signal).then(
+    void getCategories(signal, locale).then(
       (categories) => update({ categories }),
       (error: unknown) => update({ categoryError: failure(error) }),
     );
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, locale]);
 
   const descriptions = {
     loading: "Die Statusanfrage wird an den Server gesendet.",
@@ -62,8 +64,8 @@ export function ConnectionPanel() {
     <>
       <section aria-labelledby="connection" className="panel">
         <div className="panelhead">
-          <h2 id="connection">Backend-Verbindung</h2>
-          <span className="mono">HTTP / GET</span>
+          <h2 id="connection">{t("Backend-Verbindung")}</h2>
+          <span className="mono">{t("HTTP / GET")}</span>
         </div>
         <div role="status" className={"status " + view.status}>
           <i />
@@ -75,7 +77,7 @@ export function ConnectionPanel() {
             <code>{API.health}</code>
             {view.version && (
               <p>
-                API-Version: <span className="mono">{view.version}</span>
+                {t("API-Version:")} <span className="mono">{view.version}</span>
               </p>
             )}
           </div>
@@ -86,7 +88,7 @@ export function ConnectionPanel() {
               retry((n) => n + 1);
             }}
           >
-            Erneut prüfen <span aria-hidden="true">↗</span>
+            {t("Erneut prüfen")} <span aria-hidden="true">↗</span>
           </button>
         </div>
       </section>
@@ -98,16 +100,18 @@ export function ConnectionPanel() {
           <h2 id="category-list">
             {view.categories
               ? view.categories.total + " Hauptkategorien"
-              : "Hauptkategorien"}
+              : t("Hauptkategorien")}
           </h2>
           {view.categoryError && <p>{view.categoryError}</p>}
           {view.categories &&
             (view.categories.roots.length === 0 ? (
-              <p>Keine aktiven Hauptkategorien vorhanden.</p>
+              <p>{t("Keine aktiven Hauptkategorien vorhanden.")}</p>
             ) : (
               <>
                 {view.categories.roots.length < view.categories.total && (
-                  <p>{view.categories.roots.length} werden angezeigt.</p>
+                  <p>
+                    {view.categories.roots.length} {t("werden angezeigt.")}
+                  </p>
                 )}
                 <ul>
                   {view.categories.roots.map((category) => (

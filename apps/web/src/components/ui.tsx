@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import {
   useEffect,
   useId,
@@ -379,8 +380,9 @@ export function Avatar({ name, src }: { name: string; src?: string }) {
   );
 }
 export function AvatarGroup({ names }: { names: readonly string[] }) {
+  const { t } = useI18n();
   return (
-    <div className="ds-avatar-group" aria-label="Teilnehmende">
+    <div className="ds-avatar-group" aria-label={t("Teilnehmende")}>
       {names.map((name, index) => (
         <Avatar key={`${name}-${index}`} name={name} />
       ))}
@@ -420,6 +422,7 @@ export function Dialog({
   children: ReactNode;
   variant?: "dialog" | "modal" | "drawer";
 }) {
+  const { t } = useI18n();
   const node = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement>(null);
   const titleId = useId();
@@ -458,7 +461,7 @@ export function Dialog({
     >
       <div className="ds-dialog-heading">
         <h3 id={titleId}>{title}</h3>
-        <IconButton label="Schliessen" variant="ghost" onClick={close}>
+        <IconButton label={t("Schliessen")} variant="ghost" onClick={close}>
           <X size={18} />
         </IconButton>
       </div>
@@ -478,12 +481,13 @@ export function ConfirmationDialog({
   children,
   ...props
 }: OverlayProps & { confirm: () => void }) {
+  const { t } = useI18n();
   return (
     <Dialog {...props}>
       {children}
       <div className="ds-actions">
         <Button variant="outline" onClick={props.close}>
-          Abbrechen
+          {t("Abbrechen")}
         </Button>
         <Button
           variant="danger"
@@ -492,7 +496,7 @@ export function ConfirmationDialog({
             props.close();
           }}
         >
-          Bestätigen
+          {t("Bestätigen")}
         </Button>
       </div>
     </Dialog>
@@ -654,6 +658,7 @@ export function Toast({
   message?: string;
   dismiss: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="ds-toast-region">
       <div role="status">
@@ -666,7 +671,7 @@ export function Toast({
       </div>
       {message && (
         <IconButton
-          label="Meldung schliessen"
+          label={t("Meldung schliessen")}
           onClick={dismiss}
           variant="ghost"
         >

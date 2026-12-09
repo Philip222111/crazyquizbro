@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { AuthSession } from "@mindclash/shared";
@@ -15,19 +16,20 @@ import {
 import "./auth.css";
 
 export function AccountPanel() {
+  const { t } = useI18n();
   const auth = useAuth();
   if (auth.state.status === "initializing")
-    return <p role="status">Sitzung wird geprüft …</p>;
+    return <p role="status">{t("Sitzung wird geprüft …")}</p>;
   if (auth.state.status === "error")
     return (
       <div role="alert">
-        <p>Die Sitzung konnte nicht geprüft werden.</p>
+        <p>{t("Die Sitzung konnte nicht geprüft werden.")}</p>
         <button
           type="button"
           className="ds-button ds-button--outline"
           onClick={() => void auth.refresh()}
         >
-          Erneut prüfen
+          {t("Erneut prüfen")}
         </button>
       </div>
     );
@@ -35,12 +37,14 @@ export function AccountPanel() {
     return (
       <div>
         <p>
-          Für die Kontoeinstellungen ist eine gültige Anmeldung erforderlich.
+          {t(
+            "Für die Kontoeinstellungen ist eine gültige Anmeldung erforderlich.",
+          )}
         </p>
         <Link
           to={"/login?weiter=" + encodeURIComponent("/settings?bereich=Konto")}
         >
-          Anmelden
+          {t("Anmelden")}
         </Link>
       </div>
     );
@@ -48,6 +52,7 @@ export function AccountPanel() {
 }
 
 function AccountSecurity() {
+  const { t } = useI18n();
   const { refresh, signedOut } = useAuth();
   const { profile } = usePlayer();
   const navigate = useNavigate();
@@ -85,12 +90,12 @@ function AccountSecurity() {
     <div className="auth-fields">
       {profile && (
         <p>
-          <strong>E-Mail-Adresse</strong> {profile.email} ·{" "}
-          {profile.emailVerified ? "Verifiziert" : "Bestätigung offen"}
+          <strong>{t("E-Mail-Adresse")}</strong> {profile.email} ·{" "}
+          {profile.emailVerified ? t("Verifiziert") : t("Bestätigung offen")}
         </p>
       )}
       {profile && <IdentitySettings profile={profile} />}
-      <h3>Passwort ändern</h3>
+      <h3>{t("Passwort ändern")}</h3>
       <form
         className="auth-fields"
         onSubmit={(event) => {
@@ -109,7 +114,7 @@ function AccountSecurity() {
         }}
       >
         <label>
-          Aktuelles Passwort
+          {t("Aktuelles Passwort")}
           <input
             type="password"
             name="currentPassword"
@@ -119,20 +124,20 @@ function AccountSecurity() {
           />
         </label>
         <PasswordFields confirmation />
-        <p>Nach der Änderung werden alle Sitzungen beendet.</p>
+        <p>{t("Nach der Änderung werden alle Sitzungen beendet.")}</p>
         <button
           className="ds-button ds-button--primary"
           disabled={action.pending}
         >
-          Passwort ändern
+          {t("Passwort ändern")}
         </button>
       </form>
-      <h3>Aktive Sitzungen</h3>
+      <h3>{t("Aktive Sitzungen")}</h3>
       {loadError ? (
         <div role="alert">
-          Die Sitzungen konnten nicht geladen werden.{" "}
+          {t("Die Sitzungen konnten nicht geladen werden.")}{" "}
           <button onClick={() => setRevision((value) => value + 1)}>
-            Erneut prüfen
+            {t("Erneut prüfen")}
           </button>
         </div>
       ) : sessions ? (
@@ -140,11 +145,12 @@ function AccountSecurity() {
           {sessions.map((session) => (
             <li key={session.id}>
               <strong>
-                {session.current ? "Diese Sitzung" : "Weitere Sitzung"}
+                {session.current ? t("Diese Sitzung") : t("Weitere Sitzung")}
               </strong>
               <p>
-                Erstellt {new Date(session.createdAt).toLocaleString("de-CH")} ·
-                Zuletzt aktiv{" "}
+                {t("Erstellt")}{" "}
+                {new Date(session.createdAt).toLocaleString("de-CH")}{" "}
+                {t("· Zuletzt aktiv")}{" "}
                 {new Date(session.lastSeenAt).toLocaleString("de-CH")}
               </p>
               <button
@@ -153,13 +159,15 @@ function AccountSecurity() {
                 disabled={action.pending}
                 onClick={() => endSession("one", session)}
               >
-                {session.current ? "Diese Sitzung beenden" : "Sitzung beenden"}
+                {session.current
+                  ? t("Diese Sitzung beenden")
+                  : t("Sitzung beenden")}
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <p role="status">Sitzungen werden geladen …</p>
+        <p role="status">{t("Sitzungen werden geladen …")}</p>
       )}
       <div className="auth-links">
         <button
@@ -170,7 +178,7 @@ function AccountSecurity() {
           }
           onClick={() => endSession("others")}
         >
-          Alle anderen Sitzungen beenden
+          {t("Alle anderen Sitzungen beenden")}
         </button>
         <button
           type="button"
@@ -178,7 +186,7 @@ function AccountSecurity() {
           disabled={action.pending}
           onClick={() => endSession("all")}
         >
-          Alle Sitzungen beenden
+          {t("Alle Sitzungen beenden")}
         </button>
       </div>
       {action.error && <p role="alert">{action.error}</p>}

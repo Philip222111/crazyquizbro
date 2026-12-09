@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import {
   useCallback,
   useEffect,
@@ -18,6 +19,7 @@ export function FactorGate({
   owner: string;
   children: ReactNode;
 }) {
+  const { t } = useI18n();
   const [status, setStatus] = useState<Status>();
   const [manage, setManage] = useState(false);
   const [action, setAction] = useState<Action>("verify");
@@ -110,10 +112,11 @@ export function FactorGate({
   if (codes.length)
     return (
       <main className="admin-content factor-panel">
-        <h1>Wiederherstellungscodes sichern</h1>
+        <h1>{t("Wiederherstellungscodes sichern")}</h1>
         <p>
-          Bewahre diese zehn Einmalcodes getrennt vom Authenticator auf. Nach
-          dem Schliessen kannst du sie nicht erneut anzeigen.
+          {t(
+            "Bewahre diese zehn Einmalcodes getrennt vom Authenticator auf. Nach dem Schliessen kannst du sie nicht erneut anzeigen.",
+          )}
         </p>
         <ul>
           {codes.map((c) => (
@@ -123,7 +126,7 @@ export function FactorGate({
           ))}
         </ul>
         <button type="button" onClick={() => setCodes([])}>
-          Codes gesichert
+          {t("Codes gesichert")}
         </button>
       </main>
     );
@@ -137,66 +140,67 @@ export function FactorGate({
             setManage(true);
           }}
         >
-          Zwei-Faktor-Sicherheit verwalten
+          {t("Zwei-Faktor-Sicherheit verwalten")}
         </button>
         {children}
       </>
     );
   return (
     <main className="admin-content factor-panel">
-      <h1>Zwei-Faktor-Sicherheit</h1>
+      <h1>{t("Zwei-Faktor-Sicherheit")}</h1>
       {!status ? (
         <>
           {error ? (
-            <button onClick={() => void read()}>Erneut laden</button>
+            <button onClick={() => void read()}>{t("Erneut laden")}</button>
           ) : (
-            <p role="status">Sicherheitsstatus wird geladen …</p>
+            <p role="status">{t("Sicherheitsstatus wird geladen …")}</p>
           )}
         </>
       ) : (
         <>
           {status.enrolled && action !== "confirm" && (
-            <nav aria-label="Sicherheitsaktion">
+            <nav aria-label={t("Sicherheitsaktion")}>
               {!status.verified && (
                 <button onClick={() => select("verify")}>
-                  Anmeldung bestätigen
+                  {t("Anmeldung bestätigen")}
                 </button>
               )}
               {status.verified && (
                 <button onClick={() => select("renew")}>
-                  Wiederherstellungscodes erneuern
+                  {t("Wiederherstellungscodes erneuern")}
                 </button>
               )}
               <button onClick={() => select("setup")}>
-                Authenticator ersetzen
+                {t("Authenticator ersetzen")}
               </button>
             </nav>
           )}
           <form onSubmit={submit}>
             <h2>
               {action === "setup"
-                ? "Authenticator einrichten"
+                ? t("Authenticator einrichten")
                 : action === "confirm"
-                  ? "Einrichtung bestätigen"
+                  ? t("Einrichtung bestätigen")
                   : action === "renew"
-                    ? "Neue Wiederherstellungscodes"
-                    : "Zweiten Faktor bestätigen"}
+                    ? t("Neue Wiederherstellungscodes")
+                    : t("Zweiten Faktor bestätigen")}
             </h2>
             {secret && (
               <>
                 <p>
-                  Im Authenticator ein zeitbasiertes Konto für MINDCLASH
-                  hinzufügen. SHA-1, sechs Ziffern, 30 Sekunden.
+                  {t(
+                    "Im Authenticator ein zeitbasiertes Konto für MINDCLASH hinzufügen. SHA-1, sechs Ziffern, 30 Sekunden.",
+                  )}
                 </p>
                 <p>
-                  Einrichtungsschlüssel:{" "}
+                  {t("Einrichtungsschlüssel:")}{" "}
                   <code data-factor-secret>{secret}</code>
                 </p>
               </>
             )}
             {(action === "setup" || action === "renew") && (
               <label>
-                Aktuelles Passwort
+                {t("Aktuelles Passwort")}
                 <input
                   autoComplete="current-password"
                   type="password"
@@ -209,8 +213,8 @@ export function FactorGate({
             {(action !== "setup" || status.enrolled) && (
               <label>
                 {action === "confirm"
-                  ? "Erster Authenticator-Code"
-                  : "Authenticator- oder Wiederherstellungscode"}
+                  ? t("Erster Authenticator-Code")
+                  : t("Authenticator- oder Wiederherstellungscode")}
                 <input
                   autoComplete="one-time-code"
                   spellCheck={false}
@@ -223,16 +227,17 @@ export function FactorGate({
             )}
             {action === "setup" && status.enrolled && (
               <p>
-                Zum Gerätewechsel einen frischen Code des bisherigen Geräts oder
-                einen unbenutzten Wiederherstellungscode eingeben.
+                {t(
+                  "Zum Gerätewechsel einen frischen Code des bisherigen Geräts oder einen unbenutzten Wiederherstellungscode eingeben.",
+                )}
               </p>
             )}
             <button disabled={busy}>
               {busy
-                ? "Wird geprüft …"
+                ? t("Wird geprüft …")
                 : action === "setup"
-                  ? "Einrichtung starten"
-                  : "Bestätigen"}
+                  ? t("Einrichtung starten")
+                  : t("Bestätigen")}
             </button>
           </form>
           {status.verified && (
@@ -243,7 +248,7 @@ export function FactorGate({
                 setManage(false);
               }}
             >
-              Zur Verwaltung
+              {t("Zur Verwaltung")}
             </button>
           )}
         </>

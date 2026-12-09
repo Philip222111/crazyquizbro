@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import {
   authEnvironment,
   credentials,
@@ -56,9 +56,9 @@ test(
     const { server, database } = await authEnvironment(t, origin);
     const { roots } = await seedProfileTopics(database);
     const user = credentials();
-    await registerVerified(server, user, origin);
+    await registerVerified(server, { ...user, language: "de" }, origin);
     const peer = credentials();
-    await registerVerified(server, peer, origin);
+    await registerVerified(server, { ...peer, language: "de" }, origin);
     const people = await database.db.user.findMany({
       where: { username: { in: [user.username, peer.username] } },
       select: { id: true },
@@ -100,11 +100,11 @@ test(
     const browser = await launchBrowser();
     t.after(() => browser.close());
     t.diagnostic(browser.browserType().name() + " " + browser.version());
-    const first = await browser.newContext({
+    const first = await germanContext(browser, {
       viewport: { width: 390, height: 844 },
       reducedMotion: "reduce",
     });
-    const second = await browser.newContext({
+    const second = await germanContext(browser, {
       viewport: { width: 1440, height: 900 },
       reducedMotion: "reduce",
     });
@@ -201,7 +201,7 @@ test(
     await page.getByRole("button", { name: "Einstellungen speichern" }).click();
     await page.getByText("Deine Einstellungen wurden gespeichert.").waitFor();
     await shot(page, "privatsphaere");
-    const viewer = await browser.newContext();
+    const viewer = await germanContext(browser);
     const viewerPage = await viewer.newPage();
     await signIn(viewerPage, origin, peer);
     await viewerPage.goto(origin + "/profile/" + user.username);

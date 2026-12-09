@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import {
   ArrowDown,
   ArrowRight,
@@ -36,6 +37,7 @@ export function CategoryResults({
   favorites: ReadonlySet<string>;
   onSelect: (entry: CatalogEntry) => void;
 }) {
+  const { t } = useI18n();
   return (
     <ul className={view === "cards" ? "ku-result-grid" : "ku-result-list"}>
       {entries.map((entry) => (
@@ -62,7 +64,9 @@ export function CategoryResults({
               )}
               <small>
                 {entry.sector.label} ·{" "}
-                {entry.node.parentId ? "Unterkategorie" : "Hauptkategorie"}
+                {entry.node.parentId
+                  ? t("Unterkategorie")
+                  : t("Hauptkategorie")}
               </small>
             </span>
             <ArrowRight
@@ -93,6 +97,7 @@ function EntryActions({
   entry: CatalogEntry;
   actions: CategoryActions;
 }) {
+  const { t } = useI18n();
   const id = entry.node.id;
   const favorite = actions.favorites.has(id);
   const selected = actions.loadout.includes(id);
@@ -110,7 +115,7 @@ function EntryActions({
           fill={favorite ? "currentColor" : "none"}
           aria-hidden="true"
         />
-        {favorite ? "Favorit entfernen" : "Als Favorit merken"}
+        {favorite ? t("Favorit entfernen") : t("Als Favorit merken")}
       </Button>
       <Button
         variant="outline"
@@ -119,7 +124,7 @@ function EntryActions({
         disabled={!selected && actions.loadout.length >= selectionLimit}
         onClick={() => actions.toggleLoadout(id)}
       >
-        {selected ? "Aus Themenauswahl entfernen" : "Zur Themenauswahl"}
+        {selected ? t("Aus Themenauswahl entfernen") : t("Zur Themenauswahl")}
       </Button>
       <Button
         variant="outline"
@@ -128,7 +133,7 @@ function EntryActions({
         disabled={!compared && actions.compare.length >= comparisonLimit}
         onClick={() => actions.toggleCompare(id)}
       >
-        {compared ? "Aus Vergleich entfernen" : "Zum Vergleich"}
+        {compared ? t("Aus Vergleich entfernen") : t("Zum Vergleich")}
       </Button>
     </div>
   );
@@ -143,6 +148,7 @@ function Subcategories({
   catalog: Catalog;
   inline: boolean;
 }) {
+  const { t } = useI18n();
   const children = entry.node.children.flatMap(({ id }) => {
     const child = catalog.byId.get(id);
     return child ? [child] : [];
@@ -150,7 +156,7 @@ function Subcategories({
   return (
     <section className="ku-subcategories">
       <h2>
-        Unterkategorien <span>{children.length}</span>
+        {t("Unterkategorien")} <span>{children.length}</span>
       </h2>
       {children.length ? (
         <ul className={inline ? "ku-sub-list" : "ku-sub-grid"}>
@@ -167,7 +173,7 @@ function Subcategories({
           ))}
         </ul>
       ) : (
-        <p>Für diese Kategorie sind keine Unterkategorien verfügbar.</p>
+        <p>{t("Für diese Kategorie sind keine Unterkategorien verfügbar.")}</p>
       )}
     </section>
   );
@@ -184,6 +190,7 @@ export function CategoryDetail({
   actions: CategoryActions;
   close?: () => void;
 }) {
+  const { t } = useI18n();
   const parent = entry.node.parentId
     ? catalog.byId.get(entry.node.parentId)
     : undefined;
@@ -196,7 +203,7 @@ export function CategoryDetail({
             <span>{entry.sector.label}</span>
             <IconButton
               variant="ghost"
-              label="Kategorie-Panel schliessen"
+              label={t("Kategorie-Panel schliessen")}
               onClick={close}
             >
               <X size={18} />
@@ -224,19 +231,20 @@ export function CategoryDetail({
         <EntryActions entry={entry} actions={actions} />
         {close && (
           <Link to={entry.path} className="ku-detail-link">
-            Kategorie-Detailseite <ArrowUpRight size={16} aria-hidden="true" />
+            {t("Kategorie-Detailseite")}{" "}
+            <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         )}
       </div>
       <Subcategories entry={entry} catalog={catalog} inline={Boolean(close)} />
       {!close && (
         <section className="ku-module ku-category-availability">
-          <h2>Mit dieser Wissenswelt spielen</h2>
+          <h2>{t("Mit dieser Wissenswelt spielen")}</h2>
           <Link
             className="ds-button ds-button--outline"
             to={"/training?welt=" + encodeURIComponent(entry.node.id)}
           >
-            Wissenswelt trainieren
+            {t("Wissenswelt trainieren")}
           </Link>
         </section>
       )}
@@ -255,16 +263,18 @@ export function KnowledgeSelection({
   resetLoadout: () => void;
   staleFavorites: readonly string[];
 }) {
+  const { t } = useI18n();
   const loadout = actions.loadout;
   const compare = actions.compare;
   return (
     <div className="ku-selection" id="themenauswahl">
       <section className="ku-module" aria-labelledby="ku-loadout-title">
         <h2 id="ku-loadout-title">
-          <Layers3 size={19} aria-hidden="true" /> Persönliche Themenauswahl
+          <Layers3 size={19} aria-hidden="true" />{" "}
+          {t("Persönliche Themenauswahl")}
         </h2>
         <p role="status">
-          {loadout.length} von {selectionLimit} Plätzen belegt
+          {loadout.length} {t("von")} {selectionLimit} {t("Plätzen belegt")}
         </p>
         {loadout.length ? (
           <>
@@ -276,7 +286,7 @@ export function KnowledgeSelection({
                     {entry ? (
                       <Link to={entry.path}>{entry.node.name}</Link>
                     ) : (
-                      <span>Nicht mehr verfügbar</span>
+                      <span>{t("Nicht mehr verfügbar")}</span>
                     )}
                     <IconButton
                       variant="ghost"
@@ -290,27 +300,29 @@ export function KnowledgeSelection({
               })}
             </ul>
             <Button variant="ghost" onClick={resetLoadout}>
-              Themenauswahl zurücksetzen
+              {t("Themenauswahl zurücksetzen")}
             </Button>
           </>
         ) : (
-          <p>Öffne eine Kategorie, um sie hier vorzumerken.</p>
+          <p>{t("Öffne eine Kategorie, um sie hier vorzumerken.")}</p>
         )}
         {staleFavorites.length > 0 && (
           <Button
             variant="outline"
             onClick={() => actions.toggleFavorite(staleFavorites[0]!)}
           >
-            Nicht mehr verfügbaren Favoriten entfernen ({staleFavorites.length})
+            {t("Nicht mehr verfügbaren Favoriten entfernen (")}
+            {staleFavorites.length})
           </Button>
         )}
       </section>
       <section className="ku-module" aria-labelledby="ku-compare-title">
         <h2 id="ku-compare-title">
-          <Layers3 size={19} aria-hidden="true" /> Kategorievergleich
+          <Layers3 size={19} aria-hidden="true" /> {t("Kategorievergleich")}
         </h2>
         <p role="status">
-          {compare.length} von {comparisonLimit} Kategorien im Vergleich
+          {compare.length} {t("von")} {comparisonLimit}{" "}
+          {t("Kategorien im Vergleich")}
         </p>
         {compare.length ? (
           <ul className="ku-compare-items">
@@ -338,10 +350,10 @@ export function KnowledgeSelection({
                       ? entry.node.children
                           .map((child) => child.name)
                           .join(", ")
-                      : "Keine Unterkategorien"}
+                      : t("Keine Unterkategorien")}
                   </p>
                   {actions.favorites.has(id) && (
-                    <StatusBadge>Favorit</StatusBadge>
+                    <StatusBadge>{t("Favorit")}</StatusBadge>
                   )}
                 </li>
               );
@@ -349,8 +361,9 @@ export function KnowledgeSelection({
           </ul>
         ) : (
           <p>
-            Merke bis zu drei Kategorien über ihre Detailansicht zum Vergleichen
-            vor.
+            {t(
+              "Merke bis zu drei Kategorien über ihre Detailansicht zum Vergleichen vor.",
+            )}
           </p>
         )}
       </section>
@@ -359,9 +372,11 @@ export function KnowledgeSelection({
 }
 
 export function SelectionShortcut() {
+  const { t } = useI18n();
   return (
     <a href="#themenauswahl" className="ku-back">
-      Themenauswahl und Vergleich <ArrowDown size={16} aria-hidden="true" />
+      {t("Themenauswahl und Vergleich")}{" "}
+      <ArrowDown size={16} aria-hidden="true" />
     </a>
   );
 }

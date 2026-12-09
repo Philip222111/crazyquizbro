@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useState } from "react";
 import {
   playerLimits,
@@ -44,6 +45,7 @@ function ImportOptions({
   profile: OwnProfile;
   accountId?: string;
 }) {
+  const { t } = useI18n();
   const store = usePlayer();
   const [snapshot, setSnapshot] = useState(() => readLocalSelection(accountId));
   const [dismissed, setDismissed] = useState(false);
@@ -92,11 +94,11 @@ function ImportOptions({
   return (
     <section className="profile-guest-integration">
       <h3>
-        {accountId ? "Frühere lokale Kontoauswahl" : "Lokale Gastauswahl"}
+        {accountId ? t("Frühere lokale Kontoauswahl") : t("Lokale Gastauswahl")}
       </h3>
       <p>
-        {snapshot.favorites.length} Favoriten und {snapshot.loadout.length}{" "}
-        Themen auf diesem Gerät.
+        {snapshot.favorites.length} {t("Favoriten und")}{" "}
+        {snapshot.loadout.length} {t("Themen auf diesem Gerät.")}
       </p>
       <div className="ds-actions">
         <button
@@ -105,7 +107,7 @@ function ImportOptions({
           disabled={action.pending || store.busy}
           onClick={() => save("replace")}
         >
-          Lokale Auswahl übernehmen
+          {t("Lokale Auswahl übernehmen")}
         </button>
         <button
           type="button"
@@ -113,7 +115,7 @@ function ImportOptions({
           disabled={action.pending || store.busy}
           onClick={() => save("merge")}
         >
-          Auswahlen zusammenführen
+          {t("Auswahlen zusammenführen")}
         </button>
         <button
           type="button"
@@ -121,7 +123,7 @@ function ImportOptions({
           disabled={action.pending}
           onClick={() => setDismissed(true)}
         >
-          Kontoauswahl behalten
+          {t("Kontoauswahl behalten")}
         </button>
         <button
           type="button"
@@ -133,7 +135,7 @@ function ImportOptions({
             setFeedback("Die lokale Auswahl wurde verworfen.");
           }}
         >
-          Lokale Auswahl verwerfen
+          {t("Lokale Auswahl verwerfen")}
         </button>
       </div>
       {action.error && <p role="alert">{action.error}</p>}

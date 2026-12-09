@@ -1,12 +1,14 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Dialog } from "../components/ui";
 
 export function Heading({ title }: { title: string }) {
+  const { t } = useI18n();
   return (
     <header className="admin-heading">
-      <nav aria-label="Brotkrümel">
-        <Link to="/admin">Verwaltung</Link>
+      <nav aria-label={t("Brotkrümel")}>
+        <Link to="/admin">{t("Verwaltung")}</Link>
       </nav>
       <h1>{title}</h1>
     </header>
@@ -68,13 +70,15 @@ export function Table({
   link?: string;
   onSelect?: (row: Row) => void;
 }) {
-  if (!rows.length) return <p className="admin-panel">Keine Einträge.</p>;
+  const { t } = useI18n();
+  if (!rows.length)
+    return <p className="admin-panel">{t("Keine Einträge.")}</p>;
   return (
     <div
       className="admin-table"
       tabIndex={0}
       role="region"
-      aria-label="Ergebnistabelle"
+      aria-label={t("Ergebnistabelle")}
     >
       <table>
         <thead>
@@ -84,7 +88,7 @@ export function Table({
                 {labels[key] ?? key}
               </th>
             ))}
-            {(link || onSelect) && <th scope="col">Aktion</th>}
+            {(link || onSelect) && <th scope="col">{t("Aktion")}</th>}
           </tr>
         </thead>
         <tbody>
@@ -96,7 +100,7 @@ export function Table({
                   row[key] &&
                   typeof row[key] === "object" ? (
                     <details>
-                      <summary>Änderung anzeigen</summary>
+                      <summary>{t("Änderung anzeigen")}</summary>
                       <code>{JSON.stringify(row[key])}</code>
                     </details>
                   ) : (
@@ -107,14 +111,14 @@ export function Table({
               {link && (
                 <td>
                   <Link to={"/admin/" + link + "/" + String(row.id)}>
-                    Details
+                    {t("Details")}
                   </Link>
                 </td>
               )}
               {onSelect && (
                 <td>
                   <button type="button" onClick={() => onSelect(row)}>
-                    Bearbeiten
+                    {t("Bearbeiten")}
                   </button>
                 </td>
               )}
@@ -145,6 +149,7 @@ export function Text({
   type?: string;
   required?: boolean;
 }) {
+  const { t } = useI18n();
   const id = useId();
   return (
     <div className="admin-field">
@@ -156,7 +161,7 @@ export function Text({
           defaultValue={initial ?? ""}
           required={required}
         >
-          {!required && <option value="">Alle</option>}
+          {!required && <option value="">{t("Alle")}</option>}
           {options.map((v) => (
             <option key={v} value={v}>
               {v}
@@ -196,6 +201,7 @@ export function Action({
   children: ReactNode;
   submit: (data: FormData) => Promise<unknown>;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -240,7 +246,7 @@ export function Action({
             {children}
             {status && <p role="alert">{status}</p>}
             <button disabled={busy}>
-              {busy ? "Wird gespeichert …" : "Bestätigen"}
+              {busy ? t("Wird gespeichert …") : t("Bestätigen")}
             </button>
           </form>
         )}

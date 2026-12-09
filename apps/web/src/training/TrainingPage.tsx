@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -97,7 +98,10 @@ function withTopics(
 
 export default function TrainingPage() {
   const { state } = useAuth();
-  const title = String(useMatches().at(-1)?.handle ?? "Trainingszentrum");
+  const { t, label } = useI18n();
+  const title = label(
+    String(useMatches().at(-1)?.handle ?? "Trainingszentrum"),
+  );
   const [params] = useSearchParams();
   const topicId = params.get("welt");
   const { pathname } = useLocation();
@@ -115,15 +119,17 @@ export default function TrainingPage() {
         <section className="training-panel">
           <p>
             {state.status === "initializing"
-              ? "Sitzung wird geprüft."
-              : "Melde dich an, um Trainingsmatches und persönliche Ergebnisse zu nutzen."}
+              ? t("Sitzung wird geprüft.")
+              : t(
+                  "Melde dich an, um Trainingsmatches und persönliche Ergebnisse zu nutzen.",
+                )}
           </p>
           {state.status !== "initializing" && (
             <Link
               className="ds-button ds-button--primary"
               to="/login?weiter=%2Ftraining"
             >
-              Anmelden
+              {t("Anmelden")}
             </Link>
           )}
         </section>
@@ -142,6 +148,7 @@ function TrainingCenter({
   topicId: string | null;
 }) {
   const navigate = useNavigate();
+  const { t, locale, label } = useI18n();
   const { profile } = usePlayer();
   const [config, setConfig] = useState(() =>
     changeMode(
@@ -179,7 +186,7 @@ function TrainingCenter({
       if (!scope.signal.aborted && error?.status !== 404)
         setNotice(errorLabel(error));
     });
-    getCategoryTree(scope.signal).then(
+    getCategoryTree(scope.signal, true, locale).then(
       (tree) => {
         const entries = flatten(tree);
         if (scope.signal.aborted) return;
@@ -195,7 +202,7 @@ function TrainingCenter({
       scope.abort();
       controller.current?.abort();
     };
-  }, [account, topicId, catalogAttempt]);
+  }, [account, topicId, catalogAttempt, locale]);
 
   function choose(next: TrainingConfig) {
     if (retry) return;
@@ -206,7 +213,10 @@ function TrainingCenter({
   const patch = (change: Partial<TrainingConfig>) =>
     choose({ ...config, ...change });
   function settings(input: TrainingConfig) {
-    const parsed = trainingConfigSchema.safeParse(input);
+    const parsed = trainingConfigSchema.safeParse({
+      ...input,
+      language: profile ? locale : undefined,
+    });
     if (!parsed.success) {
       setNotice(
         parsed.error.issues[0]?.message ?? "Prüfe die Trainingskonfiguration.",
@@ -297,7 +307,7 @@ function TrainingCenter({
           {catalogError
             ? "Das Trainingsangebot ist derzeit nicht verfügbar. " +
               catalogError
-            : "Trainingsangebot wird geladen."}
+            : t("Trainingsangebot wird geladen.")}
         </p>
         {catalogError && (
           <Button
@@ -306,7 +316,7 @@ function TrainingCenter({
               setCatalogAttempt((attempt) => attempt + 1);
             }}
           >
-            Erneut laden
+            {t("Erneut laden")}
           </Button>
         )}
       </section>
@@ -317,17 +327,19 @@ function TrainingCenter({
     <div className="training-hub">
       <section className="training-hero">
         <div>
-          <h2>Dein nächstes Training</h2>
+          <h2>{t("Dein nächstes Training")}</h2>
           <p>
-            Wissenswelten gezielt wiederholen oder echte Duelle gegen
-            computergesteuerte Gegner spielen.
+            {t(
+              "Wissenswelten gezielt wiederholen oder echte Duelle gegen computergesteuerte Gegner spielen.",
+            )}
           </p>
           <div className="training-actions">
             <Button
               disabled={locked}
               onClick={() => void check(quickTraining, true)}
             >
-              <Zap size={18} aria-hidden="true" /> Schnelltraining starten
+              <Zap size={18} aria-hidden="true" />{" "}
+              {t("Schnelltraining starten")}
             </Button>
             <Button
               disabled={locked}
@@ -337,7 +349,7 @@ function TrainingCenter({
                 void check(quickTraining, false);
               }}
             >
-              Schnelltraining konfigurieren
+              {t("Schnelltraining konfigurieren")}
             </Button>
           </div>
         </div>
@@ -346,7 +358,7 @@ function TrainingCenter({
         </div>
       </section>
       <section aria-labelledby="training-modes" className="training-panel">
-        <h2 id="training-modes">Trainingsmodus</h2>
+        <h2 id="training-modes">{t("Trainingsmodus")}</h2>
         <div className="training-modes">
           {trainingModes.map((mode) => {
             const Icon = modeIcons[mode];
@@ -360,8 +372,8 @@ function TrainingCenter({
                 onClick={() => choose(changeMode(config, mode))}
               >
                 <Icon aria-hidden="true" />
-                <strong>{trainingModeCatalog[mode].name}</strong>
-                <span>{trainingModeCatalog[mode].description}</span>
+                <strong>{label(trainingModeCatalog[mode].name)}</strong>
+                <span>{label(trainingModeCatalog[mode].description)}</span>
               </button>
             );
           })}
@@ -370,11 +382,11 @@ function TrainingCenter({
       <section className="training-panel" aria-labelledby="training-config">
         <div className="training-section-head">
           <div>
-            <h2 id="training-config">Match konfigurieren</h2>
-            <p>Single Choice · Ungewertet</p>
+            <h2 id="training-config">{t("Match konfigurieren")}</h2>
+            <p>{t("Single Choice · Ungewertet")}</p>
           </div>
           <label className="training-field">
-            Vorlage
+            {t("Vorlage")}
             <select
               disabled={locked}
               value=""
@@ -397,10 +409,10 @@ function TrainingCenter({
                 }
               }}
             >
-              <option value="">Vorlage auswählen</option>
+              <option value="">{t("Vorlage auswählen")}</option>
               {catalog.presets.map((item, i) => (
                 <option value={i} key={item.name}>
-                  {item.name}
+                  {label(item.name)}
                 </option>
               ))}
             </select>
@@ -418,7 +430,7 @@ function TrainingCenter({
         />
         <div className="training-form">
           <label className="training-field">
-            Fragenanzahl
+            {t("Fragenanzahl")}
             <select
               disabled={locked}
               value={config.questionCount}
@@ -430,13 +442,13 @@ function TrainingCenter({
                 .sort((a, b) => a - b)
                 .map((value) => (
                   <option key={value} value={value}>
-                    {value} Fragen
+                    {value} {t("Fragen")}
                   </option>
                 ))}
             </select>
           </label>
           <label className="training-field">
-            Antwortzeit
+            {t("Antwortzeit")}
             <select
               disabled={relaxed || locked}
               value={config.answerMs}
@@ -450,13 +462,13 @@ function TrainingCenter({
                 )
                 .map((value) => (
                   <option key={value} value={value}>
-                    {value / 1000} Sekunden
+                    {value / 1000} {t("Sekunden")}
                   </option>
                 ))}
             </select>
           </label>
           <label className="training-field">
-            Bewertung
+            {t("Bewertung")}
             <select
               disabled={relaxed || locked}
               value={config.scoringStrategy}
@@ -470,14 +482,16 @@ function TrainingCenter({
               }
             >
               <option value="STANDARD">
-                Standard · Basis, Tempo und Combo
+                {t("Standard · Basis, Tempo und Combo")}
               </option>
-              <option value="PURE_ACCURACY">Pure Accuracy · Basispunkte</option>
+              <option value="PURE_ACCURACY">
+                {t("Pure Accuracy · Basispunkte")}
+              </option>
             </select>
           </label>
           {config.trainingMode === "BOT_ARENA" && (
             <label className="training-field">
-              Anzahl Computergegner
+              {t("Anzahl Computergegner")}
               <select
                 disabled={locked}
                 value={config.bots.length}
@@ -488,14 +502,14 @@ function TrainingCenter({
                   patch({ bots });
                 }}
               >
-                <option value={2}>2 Bots</option>
-                <option value={3}>3 Bots</option>
+                <option value={2}>{t("2 Bots")}</option>
+                <option value={3}>{t("3 Bots")}</option>
               </select>
             </label>
           )}
         </div>
         <fieldset className="training-choices" disabled={locked}>
-          <legend>Frageschwierigkeit</legend>
+          <legend>{t("Frageschwierigkeit")}</legend>
           {difficulties.map((item) => (
             <label key={item}>
               <input
@@ -509,7 +523,7 @@ function TrainingCenter({
                   })
                 }
               />
-              {difficultyLabels[item]}
+              {label(difficultyLabels[item])}
             </label>
           ))}
           <label>
@@ -518,7 +532,7 @@ function TrainingCenter({
               checked={config.ascending}
               onChange={(event) => patch({ ascending: event.target.checked })}
             />{" "}
-            Aufsteigend
+            {t("Aufsteigend")}
           </label>
           {!config.bots.length && (
             <label>
@@ -529,7 +543,7 @@ function TrainingCenter({
                   patch({ reviewMistakes: event.target.checked })
                 }
               />{" "}
-              Früher falsch beantwortete Fragen
+              {t("Früher falsch beantwortete Fragen")}
             </label>
           )}
         </fieldset>
@@ -539,7 +553,7 @@ function TrainingCenter({
           disabled={locked}
           onClick={() => setTopicsOpen(!topicsOpen)}
         >
-          Wissenswelten{" "}
+          {t("Wissenswelten")}{" "}
           {config.rootIds.length + config.categoryIds.length || "· alle"}
         </Button>
         {topicsOpen && (
@@ -550,7 +564,7 @@ function TrainingCenter({
                 variant="ghost"
                 onClick={() => patch({ rootIds: [], categoryIds: [] })}
               >
-                Alle Wissenswelten
+                {t("Alle Wissenswelten")}
               </Button>
               {Boolean(profile?.knowledge.favorites.length) && (
                 <Button
@@ -562,7 +576,7 @@ function TrainingCenter({
                     )
                   }
                 >
-                  Favoriten übernehmen
+                  {t("Favoriten übernehmen")}
                 </Button>
               )}
               {Boolean(profile?.knowledge.loadout.length) && (
@@ -575,12 +589,12 @@ function TrainingCenter({
                     )
                   }
                 >
-                  Themen-Loadout übernehmen
+                  {t("Themen-Loadout übernehmen")}
                 </Button>
               )}
             </div>
             <fieldset className="training-topic-options" disabled={locked}>
-              <legend>Bis zu zwölf aktive Themen</legend>
+              <legend>{t("Bis zu zwölf aktive Themen")}</legend>
               {nodes.map((node) => (
                 <label data-child={!!node.parentId} key={node.id}>
                   <input
@@ -607,17 +621,17 @@ function TrainingCenter({
       )}
       <section
         className="training-panel training-actions"
-        aria-label="Training starten"
+        aria-label={t("Training starten")}
       >
         <Button disabled={locked} onClick={() => void check(config, true)}>
-          Training starten <ArrowRight size={18} aria-hidden="true" />
+          {t("Training starten")} <ArrowRight size={18} aria-hidden="true" />
         </Button>
         <Button
           variant="outline"
           disabled={locked}
           onClick={() => void check(config, false)}
         >
-          Fragenbestand prüfen
+          {t("Fragenbestand prüfen")}
         </Button>
         {stats?.lastConfig && (
           <Button
@@ -625,16 +639,19 @@ function TrainingCenter({
             disabled={locked}
             onClick={() => choose(stats.lastConfig!)}
           >
-            Letzte Konfiguration laden
+            {t("Letzte Konfiguration laden")}
           </Button>
         )}
         {availability && (
           <p role="status">
             {availability.canStart
-              ? availability.available + " geeignete Fragen gefunden."
-              : "Zu wenige freigegebene Fragen. Maximal " +
-                availability.maximum +
-                " Fragen mit dieser Konfiguration."}
+              ? t("{count} geeignete Fragen gefunden.", {
+                  count: availability.available,
+                })
+              : t(
+                  "Zu wenige freigegebene Fragen. Maximal {count} Fragen mit dieser Konfiguration.",
+                  { count: availability.maximum },
+                )}
           </p>
         )}
         {availability && !availability.canStart && availability.maximum > 0 && (
@@ -643,7 +660,7 @@ function TrainingCenter({
             disabled={locked}
             onClick={() => patch({ questionCount: availability.maximum })}
           >
-            {availability.maximum} verfügbare Fragen übernehmen
+            {availability.maximum} {t("verfügbare Fragen übernehmen")}
           </Button>
         )}
         {notice && <p role="alert">{notice}</p>}
@@ -655,7 +672,7 @@ function TrainingCenter({
               void run(intent.current!.key, intent.current!.execute)
             }
           >
-            Dieselbe Anfrage wiederholen
+            {t("Dieselbe Anfrage wiederholen")}
           </Button>
         )}
       </section>

@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -18,6 +19,7 @@ export function KnowledgeDiscovery({
   accountId?: string;
   favorites?: readonly string[];
 }) {
+  const { t, locale } = useI18n();
   const heading = useRef<HTMLHeadingElement>(null);
   const [request, setRequest] = useState(0);
   const [result, setResult] = useState<
@@ -32,6 +34,7 @@ export function KnowledgeDiscovery({
     void getFeaturedCategories(
       controller.signal,
       accountId ? (favorites ?? []) : readFavoriteIds(),
+      locale,
     ).then(
       (data) => {
         if (!controller.signal.aborted) setResult({ state: "ready", ...data });
@@ -41,7 +44,7 @@ export function KnowledgeDiscovery({
       },
     );
     return () => controller.abort();
-  }, [offline, request, accountId, favorites]);
+  }, [offline, request, accountId, favorites, locale]);
 
   return (
     <section
@@ -52,23 +55,25 @@ export function KnowledgeDiscovery({
     >
       <div className="dash-section-head">
         <h2 id="worlds-title" tabIndex={-1} ref={heading}>
-          Wissenswelten entdecken
+          {t("Wissenswelten entdecken")}
         </h2>
         <Link to="/universe">
-          Zum Wissensuniversum <ArrowUpRight size={16} aria-hidden="true" />
+          {t("Zum Wissensuniversum")}{" "}
+          <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </div>
       {offline ? (
         <Card>
           <p role="status">
-            Dein Browser ist offline. Die Wissenswelten werden nach der
-            Wiederverbindung geladen.
+            {t(
+              "Dein Browser ist offline. Die Wissenswelten werden nach der Wiederverbindung geladen.",
+            )}
           </p>
         </Card>
       ) : result.state === "loading" ? (
         <div aria-busy="true">
           <p role="status" className="dash-intro">
-            Wissenswelten werden geladen …
+            {t("Wissenswelten werden geladen …")}
           </p>
           <div className="dash-worlds" aria-hidden="true">
             {[0, 1, 2].map((key) => (
@@ -80,7 +85,9 @@ export function KnowledgeDiscovery({
         </div>
       ) : result.state === "error" ? (
         <Card>
-          <p role="alert">Die Wissenswelten konnten nicht geladen werden.</p>
+          <p role="alert">
+            {t("Die Wissenswelten konnten nicht geladen werden.")}
+          </p>
           <Button
             variant="outline"
             onClick={() => {
@@ -88,7 +95,7 @@ export function KnowledgeDiscovery({
               setRequest((previous) => previous + 1);
             }}
           >
-            Wissenswelten erneut laden
+            {t("Wissenswelten erneut laden")}
           </Button>
         </Card>
       ) : (
@@ -97,8 +104,8 @@ export function KnowledgeDiscovery({
           <div>
             <p className="dash-intro">
               {result.preferred
-                ? "Lokale Favoriten zuerst"
-                : "Auswahl aus dem Katalog"}
+                ? t("Lokale Favoriten zuerst")
+                : t("Auswahl aus dem Katalog")}
             </p>
             <div className="dash-worlds">
               {result.items.map(({ id, slug, name, description }) => (
@@ -115,7 +122,7 @@ export function KnowledgeDiscovery({
         ) : (
           <Card>
             <p role="status">
-              Der Katalog enthält aktuell keine aktiven Wissenswelten.
+              {t("Der Katalog enthält aktuell keine aktiven Wissenswelten.")}
             </p>
           </Card>
         ))

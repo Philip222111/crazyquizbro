@@ -1,3 +1,6 @@
+import { useI18n } from "../i18n/LanguageProvider";
+import { PlayerProvider } from "../profiles/PlayerProvider";
+import { LanguageProvider } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Radio, Settings2 } from "lucide-react";
@@ -93,7 +96,11 @@ export function MatchAuth({
 }) {
   return (
     <AuthProvider keepSessionOnNetworkError>
-      <MatchAccess>{children}</MatchAccess>
+      <PlayerProvider>
+        <LanguageProvider>
+          <MatchAccess>{children}</MatchAccess>
+        </LanguageProvider>
+      </PlayerProvider>
     </AuthProvider>
   );
 }
@@ -102,6 +109,7 @@ function MatchAccess({
 }: {
   children: (id: string) => React.ReactNode;
 }) {
+  const { t } = useI18n();
   const { state, refresh } = useAuth();
   const location = useLocation();
   if (state.status === "authenticated") return children(state.user.id);
@@ -111,24 +119,24 @@ function MatchAccess({
         <Brand />
         <h1>
           {state.status === "initializing"
-            ? "Sitzung wird geprüft"
-            : "Matchzugang"}
+            ? t("Sitzung wird geprüft")
+            : t("Matchzugang")}
         </h1>
         {state.status === "guest" && (
           <Link
             className="ds-button"
             to={"/login?weiter=" + encodeURIComponent(location.pathname)}
           >
-            Anmelden
+            {t("Anmelden")}
           </Link>
         )}
         {state.status === "error" && (
           <>
-            <p role="alert">Die Sitzung konnte nicht geprüft werden.</p>
-            <Button onClick={() => void refresh()}>Erneut prüfen</Button>
+            <p role="alert">{t("Die Sitzung konnte nicht geprüft werden.")}</p>
+            <Button onClick={() => void refresh()}>{t("Erneut prüfen")}</Button>
           </>
         )}
-        <Link to="/">Zur Übersicht</Link>
+        <Link to="/">{t("Zur Übersicht")}</Link>
       </section>
     </main>
   );
@@ -143,6 +151,7 @@ function Brand() {
   );
 }
 function MatchArena({ account, id }: { account: string; id: string }) {
+  const { label, t } = useI18n();
   const session = useMatch(account, id);
   const { frame, result, resultError, error, link } = session;
   const snapshot = frame?.snapshot;
@@ -206,19 +215,21 @@ function MatchArena({ account, id }: { account: string; id: string }) {
       }}
     >
       <a href="#match-main" className="skip">
-        Zum Match
+        {t("Zum Match")}
       </a>
       <header className="match-header">
         <div className="match-mark">
           <Brand />
           <span>
-            {training ? trainingModeCatalog[training].name : "Referenzmatch"}
+            {training
+              ? label(trainingModeCatalog[training].name)
+              : t("Referenzmatch")}
           </span>
         </div>
         <div className="match-controls">
           <ConnectionStatus link={link} />
           <IconButton
-            label="Match-Einstellungen"
+            label={t("Match-Einstellungen")}
             variant="ghost"
             onClick={(event) => {
               event.currentTarget.focus({ preventScroll: true });
@@ -228,7 +239,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
             <Settings2 size={20} />
           </IconButton>
           <IconButton
-            label="Match verlassen"
+            label={t("Match verlassen")}
             variant="ghost"
             onClick={(event) => {
               event.currentTarget.focus({ preventScroll: true });
@@ -242,11 +253,13 @@ function MatchArena({ account, id }: { account: string; id: string }) {
       <main className="match-content" id="match-main">
         {!snapshot || !frame ? (
           <section className="match-stage match-standalone">
-            <h1>{error ? "Match nicht verfügbar" : "Match wird geladen"}</h1>
+            <h1>
+              {error ? t("Match nicht verfügbar") : t("Match wird geladen")}
+            </h1>
             {error && (
               <div role="alert">
                 <p>{error}</p>
-                <Button onClick={session.refresh}>Erneut laden</Button>
+                <Button onClick={session.refresh}>{t("Erneut laden")}</Button>
               </div>
             )}
           </section>
@@ -255,16 +268,19 @@ function MatchArena({ account, id }: { account: string; id: string }) {
             {error && (
               <div className="match-notice" role="alert">
                 <Radio size={18} aria-hidden="true" />
-                <span>{error} Letzter bestätigter Stand.</span>
+                <span>
+                  {error} {t("Letzter bestätigter Stand.")}
+                </span>
                 <Button onClick={session.refresh} variant="outline">
-                  Synchronisieren
+                  {t("Synchronisieren")}
                 </Button>
               </div>
             )}
             {link === "offline" && !error && (
               <p className="match-notice" role="status">
-                Verbindung unterbrochen. Die Antwortzeit läuft auf dem Server
-                weiter.
+                {t(
+                  "Verbindung unterbrochen. Die Antwortzeit läuft auf dem Server weiter.",
+                )}
               </p>
             )}
             <div className="match-layout">
@@ -284,8 +300,8 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                   <section className="match-stage match-intro">
                     <h1>
                       {snapshot.round.number === 1
-                        ? "Match startet"
-                        : "Nächste Runde"}
+                        ? t("Match startet")
+                        : t("Nächste Runde")}
                     </h1>
                     {snapshot.round.opensAt && (
                       <MatchClock
@@ -299,7 +315,8 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                       />
                     )}
                     <p>
-                      Runde {snapshot.round.number} von {snapshot.totalRounds}
+                      {t("Runde")} {snapshot.round.number} {t("von")}{" "}
+                      {snapshot.totalRounds}
                     </p>
                   </section>
                 ) : snapshot.round ? (
@@ -316,7 +333,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                   />
                 ) : (
                   <section className="match-stage">
-                    <h1>Warte auf die nächste Phase</h1>
+                    <h1>{t("Warte auf die nächste Phase")}</h1>
                   </section>
                 )}
               </div>
@@ -324,7 +341,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                 {snapshot.scoring && (
                   <section
                     className="match-score-panel"
-                    aria-label="Deine Punkte"
+                    aria-label={t("Deine Punkte")}
                   >
                     <ScoreCounter
                       total={snapshot.scoring.total}
@@ -335,7 +352,9 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                 )}
                 <Participants snapshot={snapshot} />
                 {snapshot.round?.number === snapshot.totalRounds &&
-                  !completed && <p className="match-last">Letzte Runde</p>}
+                  !completed && (
+                    <p className="match-last">{t("Letzte Runde")}</p>
+                  )}
               </div>
             </div>
             {completed && (
@@ -344,7 +363,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                   <RepeatTraining account={account} matchId={id} />
                 )}
                 <Link className="match-return" to={exitPath}>
-                  {training ? "Zum Trainingszentrum" : "Zur Übersicht"}
+                  {training ? t("Zum Trainingszentrum") : t("Zur Übersicht")}
                 </Link>
               </div>
             )}
@@ -354,46 +373,52 @@ function MatchArena({ account, id }: { account: string; id: string }) {
       <Modal
         open={overlay === "settings"}
         close={() => setOverlay(undefined)}
-        title="Match-Einstellungen"
+        title={t("Match-Einstellungen")}
       >
         <div className="match-dialog-body" data-motion-level={prefs.motion}>
           {snapshot && !completed && (
             <p>
-              Die Antwortzeit läuft weiter, während dieser Dialog geöffnet ist.
+              {t(
+                "Die Antwortzeit läuft weiter, während dieser Dialog geöffnet ist.",
+              )}
             </p>
           )}
-          <h4>Darstellung</h4>
+          <h4>{t("Darstellung")}</h4>
           <DisplayOptions
             value={prefs}
             change={changeDisplay}
             showSidebar={false}
           />
           <Switch
-            label="Tastaturhinweise und Zifferntasten"
+            label={t("Tastaturhinweise und Zifferntasten")}
             checked={shortcuts}
             onChange={(event) => setShortcuts(event.target.checked)}
           />
-          <h4>Audio</h4>
+          <h4>{t("Audio")}</h4>
           <AudioOptions />
         </div>
       </Modal>
       <Modal
         open={overlay === "exit"}
         close={() => setOverlay(undefined)}
-        title="Match verlassen"
+        title={t("Match verlassen")}
       >
         <div className="match-dialog-body">
           <p>
             {canCancel
-              ? "Du kannst die Ansicht verlassen oder den Match für alle abbrechen."
-              : "Der Match läuft weiter. Über denselben Link kannst du zurückkehren."}
+              ? t(
+                  "Du kannst die Ansicht verlassen oder den Match für alle abbrechen.",
+                )
+              : t(
+                  "Der Match läuft weiter. Über denselben Link kannst du zurückkehren.",
+                )}
           </p>
           <div className="ds-actions">
             <Button variant="outline" onClick={() => setOverlay(undefined)}>
-              Weiterspielen
+              {t("Weiterspielen")}
             </Button>
             <Button onClick={() => void navigate(exitPath)}>
-              Zur Übersicht
+              {t("Zur Übersicht")}
             </Button>
             {canCancel && (
               <Button
@@ -401,7 +426,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                 disabled={session.action?.pending || link === "offline"}
                 onClick={() => session.command("cancel")}
               >
-                Match abbrechen
+                {t("Match abbrechen")}
               </Button>
             )}
           </div>
@@ -416,13 +441,14 @@ function MatchArena({ account, id }: { account: string; id: string }) {
 }
 
 export default function MatchPage() {
+  const { t } = useI18n();
   const { matchId } = useParams();
   if (!matchId || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(matchId))
     return (
       <main className="match-shell">
         <section className="match-stage match-standalone">
-          <h1>Match nicht verfügbar</h1>
-          <Link to="/">Zur Übersicht</Link>
+          <h1>{t("Match nicht verfügbar")}</h1>
+          <Link to="/">{t("Zur Übersicht")}</Link>
         </section>
       </main>
     );

@@ -11,7 +11,7 @@ import {
   credentials,
   registerVerified,
 } from "./auth-fixture.mjs";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext, germanPage } from "./browser-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 
 const web = new URL("../apps/web/", import.meta.url);
@@ -28,8 +28,8 @@ test(
     const { server, database } = await authEnvironment(t, origin);
     const operator = credentials();
     const player = credentials();
-    await registerVerified(server, operator, origin);
-    await registerVerified(server, player, origin);
+    await registerVerified(server, { ...operator, language: "de" }, origin);
+    await registerVerified(server, { ...player, language: "de" }, origin);
     await database.db.user.update({
       where: { username: operator.username },
       data: { role: "ADMIN" },
@@ -48,12 +48,12 @@ test(
     t.after(() => vite.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const administratorContext = await browser.newContext({
+    const administratorContext = await germanContext(browser, {
       viewport: { width: 1440, height: 980 },
       reducedMotion: "reduce",
     });
     const admin = await administratorContext.newPage();
-    const publicPage = await browser.newPage({
+    const publicPage = await germanPage(browser, {
       viewport: { width: 390, height: 844 },
     });
     const folder = process.env.ADMIN_SCREENSHOT_DIR;
@@ -103,7 +103,7 @@ test(
     const replacement=await admin.locator(".factor-panel li code").first().innerText();
     assert.ok(replacement!==firstCode);
     await admin.getByRole("button",{name:"Codes gesichert"}).click();
-    const recovered=await browser.newPage({viewport:{width:390,height:844}});
+    const recovered=await germanPage(browser, {viewport:{width:390,height:844}});
     try{
       await signIn(recovered,operator);
       await recovered.getByLabel("Authenticator- oder Wiederherstellungscode").fill(replacement);

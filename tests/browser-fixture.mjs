@@ -13,3 +13,17 @@ export function launchBrowser({ bundledChromium = false } = {}) {
         : process.env.BROWSER_CHANNEL || "chrome",
   });
 }
+
+async function preferGerman(pageOrContext) {
+  await pageOrContext.addInitScript(() => {
+    if (!localStorage.getItem("mindclash.locale")) localStorage.setItem("mindclash.locale", "de");
+  });
+  return pageOrContext;
+}
+
+export async function germanPage(browser, options) {
+  return preferGerman(await browser.newPage(options));
+}
+export async function germanContext(browser, options) {
+  return preferGerman(await browser.newContext(options));
+}

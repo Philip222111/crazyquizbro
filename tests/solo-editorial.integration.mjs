@@ -14,7 +14,7 @@ import {
   draftFor,
 } from "./question-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanPage } from "./browser-fixture.mjs";
 import { loginCookie } from "./profile-fixture.mjs";
 import { PrismaService } from "../apps/server/dist/database/prisma.service.js";
 import { proxy, until } from "./realtime-fixture.mjs";
@@ -56,10 +56,7 @@ test(
     const port = await freePort(),
       origin = "http://127.0.0.1:" + port;
     const env = await authEnvironment(t, origin);
-    const { admin, editor, player, category } = await editorialFixture(
-      env,
-      origin,
-    );
+    const { admin, editor, player, category } = await editorialFixture(env, origin, "de");
     const db = env.database.db;
     const databaseUrl = new URL(env.database.databaseUrl);
     const connection = await proxy(
@@ -216,7 +213,7 @@ test(
     t.after(() => vite.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const page = await browser.newPage();
+    const page = await germanPage(browser);
     page.setDefaultTimeout(12000);
     // This session belongs exclusively to the test stack created above.
     const [name, value] = admin.cookie.split("=");

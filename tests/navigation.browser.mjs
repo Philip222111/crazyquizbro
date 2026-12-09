@@ -3,7 +3,7 @@ import test from "node:test";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanPage } from "./browser-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 const require = createRequire(
   new URL("../apps/web/package.json", import.meta.url),
@@ -19,7 +19,7 @@ test("deep links, history, guest navigation and persistent display settings", as
   t.after(() => new Promise((r) => server.httpServer.close(r)));
   const browser = await launchBrowser();
   t.after(() => browser.close());
-  const page = await browser.newPage();
+  const page = await germanPage(browser);
   page.setDefaultTimeout(5000);
   const base = "http://127.0.0.1:" + port;
   for (const path of [

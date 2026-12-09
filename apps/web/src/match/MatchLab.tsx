@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { ScoringStrategyId } from "@mindclash/shared/scoring";
@@ -13,6 +14,7 @@ export default function MatchLab() {
   );
 }
 function ReferenceForm({ account }: { account: string }) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [questions, setQuestions] = useState(3);
   const [strategy, setStrategy] = useState<ScoringStrategyId>("STANDARD");
@@ -68,7 +70,7 @@ function ReferenceForm({ account }: { account: string }) {
           }}
         >
           <label>
-            Fragen{" "}
+            {t("Fragen")}{" "}
             <input
               type="number"
               min="1"
@@ -80,7 +82,7 @@ function ReferenceForm({ account }: { account: string }) {
             />
           </label>
           <label>
-            Bewertung{" "}
+            {t("Bewertung")}{" "}
             <select
               value={strategy}
               disabled={busy || retry}
@@ -92,16 +94,18 @@ function ReferenceForm({ account }: { account: string }) {
                 )
               }
             >
-              <option value="STANDARD">Standard</option>
-              <option value="PURE_ACCURACY">Pure Accuracy</option>
+              <option value="STANDARD">{t("Standard")}</option>
+              <option value="PURE_ACCURACY">{t("Pure Accuracy")}</option>
             </select>
           </label>
           <Button type="submit" disabled={busy}>
-            {retry ? "Dieselbe Anfrage wiederholen" : "Referenzmatch erstellen"}
+            {retry
+              ? t("Dieselbe Anfrage wiederholen")
+              : "Referenzmatch erstellen"}
           </Button>
         </form>
         {message && <p role="alert">{message}</p>}
-        <Link to="/">Zur Übersicht</Link>
+        <Link to="/">{t("Zur Übersicht")}</Link>
       </section>
     </main>
   );

@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useId, useState } from "react";
 import { Volume2 } from "lucide-react";
 import { Button, Slider, Switch } from "../components/ui";
@@ -63,45 +64,48 @@ export function DisplayOptions({
   change: (patch: Partial<DisplaySettings>) => void;
   showSidebar?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <div className="settings-options">
       {showSidebar && (
         <Switch
-          label="Sidebar einklappen"
+          label={t("Sidebar einklappen")}
           checked={value.collapsed}
           onChange={(event) => change({ collapsed: event.target.checked })}
         />
       )}
       <SelectSetting
-        label="Animationen"
+        label={t("Animationen")}
         value={value.motion}
         options={levels}
         change={(motion) => change({ motion })}
       />
       <SelectSetting
-        label="Hintergrundeffekte"
+        label={t("Hintergrundeffekte")}
         value={value.background}
         options={levels}
         change={(background) => change({ background })}
       />
       <SelectSetting
-        label="Grafikqualität"
+        label={t("Grafikqualität")}
         value={value.quality}
         options={quality}
         change={(quality) => change({ quality })}
       />
       <Switch
-        label="Partikel anzeigen"
+        label={t("Partikel anzeigen")}
         checked={value.particles}
         onChange={(event) => change({ particles: event.target.checked })}
       />
       <Switch
-        label="Leuchteffekte anzeigen"
+        label={t("Leuchteffekte anzeigen")}
         checked={value.glow}
         onChange={(event) => change({ glow: event.target.checked })}
       />
       <p>
-        Die Bewegungseinstellung deines Geräts wird ebenfalls berücksichtigt.
+        {t(
+          "Die Bewegungseinstellung deines Geräts wird ebenfalls berücksichtigt.",
+        )}
       </p>
     </div>
   );
@@ -117,6 +121,7 @@ type Volume = keyof typeof channels;
 const volumeKeys = Object.keys(channels) as Volume[];
 
 export function AudioOptions() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState(readAudio);
   const [status, setStatus] = useState("");
   function change(patch: Partial<AudioSettings>) {
@@ -151,12 +156,12 @@ export function AudioOptions() {
   return (
     <div className="settings-options" data-sound="off">
       <Switch
-        label="Audio aktivieren"
+        label={t("Audio aktivieren")}
         checked={settings.enabled}
         onChange={(event) => change({ enabled: event.target.checked })}
       />
       <Switch
-        label="Stummschaltung"
+        label={t("Stummschaltung")}
         checked={settings.muted}
         onChange={(event) => change({ muted: event.target.checked })}
       />
@@ -178,17 +183,18 @@ export function AudioOptions() {
         ))}
       </div>
       <p>
-        Die Musiklautstärke wird gespeichert. Für dieses Entwicklungsstadium
-        sind noch keine Musikstücke eingebunden.
+        {t(
+          "Die Musiklautstärke wird gespeichert. Für dieses Entwicklungsstadium sind noch keine Musikstücke eingebunden.",
+        )}
       </p>
       <div className="ds-actions">
         <Button variant="outline" onClick={() => void preview("confirm")}>
           <Volume2 size={18} aria-hidden="true" />
-          UI-Testton
+          {t("UI-Testton")}
         </Button>
         <Button variant="outline" onClick={() => void preview("correct")}>
           <Volume2 size={18} aria-hidden="true" />
-          Spiel-Testton
+          {t("Spiel-Testton")}
         </Button>
       </div>
       <p role="status">{status}</p>

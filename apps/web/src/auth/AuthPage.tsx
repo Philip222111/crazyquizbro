@@ -1,3 +1,5 @@
+import { useI18n } from "../i18n/LanguageProvider";
+import { LanguageSelect } from "../i18n/LanguageSelect";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -29,6 +31,7 @@ export default function AuthPage() {
 }
 
 function AuthForm({ title, path }: { title: string; path: string }) {
+  const { t, label, locale } = useI18n();
   const [params] = useSearchParams();
   const locationState = useLocation().state as {
     passwordChanged?: boolean;
@@ -71,8 +74,9 @@ function AuthForm({ title, path }: { title: string; path: string }) {
     return <Navigate replace to={next} />;
 
   return (
-    <PageLayout title={title} variant="auth">
+    <PageLayout title={label(title)} variant="auth">
       <Card className="auth-card">
+        {login && <LanguageSelect />}
         <img
           className="auth-brand"
           src="/branding/mindclash-horizontal.svg"
@@ -80,24 +84,25 @@ function AuthForm({ title, path }: { title: string; path: string }) {
         />
         {login && locationState?.passwordChanged && (
           <p role="status">
-            Dein Passwort wurde geändert. Melde dich erneut an.
+            {t("Dein Passwort wurde geändert. Melde dich erneut an.")}
           </p>
         )}
         {pendingEmail && (
           <p role="status">
-            Wenn die Registrierung möglich war, wurde die Bestätigung per E-Mail
-            angefordert.
+            {t(
+              "Wenn die Registrierung möglich war, wurde die Bestätigung per E-Mail angefordert.",
+            )}
           </p>
         )}
         {finished ? (
           <div role="status">
-            <p>{finished}</p>
-            <Link to="/login">Zur Anmeldung</Link>
+            <p>{label(finished)}</p>
+            <Link to="/login">{t("Zur Anmeldung")}</Link>
           </div>
         ) : reset && !token ? (
           <p role="alert">
-            Dieser Link enthält keinen Wiederherstellungscode.{" "}
-            <Link to="/forgot-password">Neuen Link anfordern</Link>
+            {t("Dieser Link enthält keinen Wiederherstellungscode.")}{" "}
+            <Link to="/forgot-password">{t("Neuen Link anfordern")}</Link>
           </p>
         ) : (
           <form
@@ -120,6 +125,7 @@ function AuthForm({ title, path }: { title: string; path: string }) {
                     );
                   await authApi.action("register", {
                     username: name,
+                    language: locale,
                     email: get("email"),
                     ...checkPassword(get),
                   });
@@ -157,7 +163,7 @@ function AuthForm({ title, path }: { title: string; path: string }) {
           >
             {login && (
               <label>
-                Benutzername oder E-Mail-Adresse
+                {t("Benutzername oder E-Mail-Adresse")}
                 <input
                   name="identity"
                   autoComplete="username"
@@ -168,7 +174,9 @@ function AuthForm({ title, path }: { title: string; path: string }) {
             )}
             {register && (
               <div className="auth-fields">
-                <label htmlFor="registration-username">Benutzername</label>
+                <label htmlFor="registration-username">
+                  {t("Benutzername")}
+                </label>
                 <input
                   id="registration-username"
                   name="username"
@@ -181,14 +189,16 @@ function AuthForm({ title, path }: { title: string; path: string }) {
                 />
                 <small id="username-rule">
                   {name && !validUsername(name)
-                    ? "Dieser Benutzername entspricht den Regeln noch nicht."
-                    : "3–24 Buchstaben, Zahlen, Bindestriche oder Unterstriche."}
+                    ? t("Dieser Benutzername entspricht den Regeln noch nicht.")
+                    : t(
+                        "3–24 Buchstaben, Zahlen, Bindestriche oder Unterstriche.",
+                      )}
                 </small>
               </div>
             )}
             {wantsEmail && (
               <label>
-                E-Mail-Adresse
+                {t("E-Mail-Adresse")}
                 <input
                   name="email"
                   type="email"
@@ -203,45 +213,47 @@ function AuthForm({ title, path }: { title: string; path: string }) {
             )}
             {login && (
               <label className="auth-remember">
-                <input type="checkbox" name="remember" /> Angemeldet bleiben
+                <input type="checkbox" name="remember" />{" "}
+                {t("Angemeldet bleiben")}
               </label>
             )}
             {register && (
               <p>
-                Wir verwenden deine E-Mail-Adresse zur Kontoverifizierung und
-                Wiederherstellung.
+                {t(
+                  "Wir verwenden deine E-Mail-Adresse zur Kontoverifizierung und Wiederherstellung.",
+                )}
               </p>
             )}
-            {action.error && <p role="alert">{action.error}</p>}
+            {action.error && <p role="alert">{label(action.error)}</p>}
             <button
               className="ds-button ds-button--primary"
               disabled={action.pending}
             >
               {action.pending
-                ? "Wird verarbeitet …"
+                ? t("Wird verarbeitet …")
                 : login
-                  ? "Anmelden"
+                  ? t("Anmelden")
                   : register
-                    ? "Konto erstellen"
+                    ? t("Konto erstellen")
                     : reset
-                      ? "Passwort speichern"
+                      ? t("Passwort speichern")
                       : verify
-                        ? "E-Mail-Adresse bestätigen"
-                        : "Link anfordern"}
+                        ? t("E-Mail-Adresse bestätigen")
+                        : t("Link anfordern")}
             </button>
           </form>
         )}
-        <nav aria-label="Kontoaktionen" className="auth-links">
-          {!login && !finished && <Link to="/login">Zur Anmeldung</Link>}
+        <nav aria-label={t("Kontoaktionen")} className="auth-links">
+          {!login && !finished && <Link to="/login">{t("Zur Anmeldung")}</Link>}
           {login && (
             <>
-              <Link to="/register">Registrieren</Link>
-              <Link to="/forgot-password">Passwort vergessen</Link>
+              <Link to="/register">{t("Registrieren")}</Link>
+              <Link to="/forgot-password">{t("Passwort vergessen")}</Link>
             </>
           )}
           {(login || verify) && (
             <Link to={verificationRequest}>
-              Bestätigungslink erneut anfordern
+              {t("Bestätigungslink erneut anfordern")}
             </Link>
           )}
         </nav>

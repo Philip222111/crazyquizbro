@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import {
   REALTIME_EVENTS as E,
@@ -61,6 +62,7 @@ const describe = (status: string) =>
       : "Nicht konfiguriert";
 
 export default function RealtimeLab() {
+  const { t } = useI18n();
   const [state, setState] = useState(initialLab);
   const [health, setHealth] = useState<RealtimeHealth>();
   const [healthError, setHealthError] = useState<string>();
@@ -136,7 +138,7 @@ export default function RealtimeLab() {
       className="panel category-panel realtime-lab"
       aria-labelledby="realtime-title"
     >
-      <h2 id="realtime-title">Echtzeit-Testlabor</h2>
+      <h2 id="realtime-title">{t("Echtzeit-Testlabor")}</h2>
       <p>Nur Entwicklung · Technische Sitzungen ohne Benutzerkonto</p>
       <dl className="realtime-facts">
         <div>
@@ -186,7 +188,7 @@ export default function RealtimeLab() {
           <dd data-testid="room-id">{activeRoom ?? "—"}</dd>
         </div>
         <div>
-          <dt>Teilnehmer</dt>
+          <dt>{t("Teilnehmer")}</dt>
           <dd data-testid="room-count">{state.room?.memberCount ?? "—"}</dd>
         </div>
         <div>

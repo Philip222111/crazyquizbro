@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { Clock3 } from "lucide-react";
 import { audio } from "../audio/AudioService";
@@ -18,6 +19,7 @@ export function MatchClock({
   countdown?: boolean;
   sound?: boolean;
 }) {
+  const { t } = useI18n();
   const [tick, setTick] = useState(() => performance.now());
   const expired = useRef(false);
   const previousSecond = useRef<number | undefined>(undefined);
@@ -57,30 +59,30 @@ export function MatchClock({
         <p className="match-sr" role="status">
           {seconds
             ? "Start in " + seconds + " Sekunden"
-            : "Warte auf Fragenfreigabe"}
+            : t("Warte auf Fragenfreigabe")}
         </p>
       </div>
     );
 
   const announcement =
     seconds === 10 || seconds === 5
-      ? "Noch " + seconds + " Sekunden"
+      ? t("{count} Sekunden verbleibend", { count: seconds })
       : seconds === 0
-        ? "Antwortzeit abgelaufen"
+        ? t("Antwortzeit abgelaufen")
         : "";
   return (
     <div className="match-clock" data-tone={tone}>
       <div className="match-clock-line">
         <span>
-          <Clock3 size={17} aria-hidden="true" /> Antwortzeit
+          <Clock3 size={17} aria-hidden="true" /> {t("Antwortzeit")}
         </span>
         <strong
           role="timer"
           aria-live="off"
-          aria-label={seconds + " Sekunden verbleibend"}
+          aria-label={t("{count} Sekunden verbleibend", { count: seconds })}
         >
           {seconds}
-          <small> s</small>
+          <small> {t("s")}</small>
         </strong>
       </div>
       <div className="match-clock-track" aria-hidden="true">

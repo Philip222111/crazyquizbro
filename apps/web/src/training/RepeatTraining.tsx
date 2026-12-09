@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../components/ui";
@@ -11,6 +12,7 @@ export function RepeatTraining({
   account: string;
   matchId: string;
 }) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const request = useRef<string>(undefined);
   const pending = useRef<AbortController>(undefined);
@@ -45,7 +47,7 @@ export function RepeatTraining({
   return (
     <>
       <Button disabled={busy} onClick={() => void repeat()}>
-        Noch einmal spielen
+        {t("Noch einmal spielen")}
       </Button>
       {error && <p role="alert">{error}</p>}
     </>

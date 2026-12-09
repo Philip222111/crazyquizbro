@@ -12,7 +12,7 @@ import {
 } from "../packages/shared/dist/index.js";
 import { GAME_PATH, MATCH_STREAM } from "../packages/shared/dist/game.js";
 import { authEnvironment } from "./auth-fixture.mjs";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import { config, publishFixture, subcategory } from "./game-engine-fixture.mjs";
 import {
   draftFor,
@@ -54,7 +54,7 @@ async function capture(page, name) {
   });
 }
 async function cookieContext(browser, base, value, preferences) {
-  const context = await browser.newContext(preferences);
+  const context = await germanContext(browser, preferences);
   const index = value.indexOf("=");
   await context.addCookies([
     { name: value.slice(0, index), value: value.slice(index + 1), url: base },
@@ -69,7 +69,7 @@ test(
     const port = await freePort();
     const origin = "http://127.0.0.1:" + port;
     const env = await authEnvironment(t, origin);
-    const users = await editorialFixture(env, origin);
+    const users = await editorialFixture(env, origin, "de");
     const db = env.database.db;
     await db.category.update({
       where: { id: users.category.id },

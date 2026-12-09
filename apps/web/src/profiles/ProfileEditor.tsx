@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "react-router-dom";
 import {
@@ -21,6 +22,7 @@ export function ProfileEditor({
   profile: OwnProfile;
   close: () => void;
 }) {
+  const { t } = useI18n();
   const player = usePlayer();
   const [draft, setDraft] = useState(profile.edit);
   const [interests, setInterests] = useState(profile.knowledge.interests);
@@ -51,8 +53,8 @@ export function ProfileEditor({
   }, [dirty]);
   return (
     <Card className="profile-editor">
-      <h2>Profil bearbeiten</h2>
-      <div className="profile-editor-preview" aria-label="Profilvorschau">
+      <h2>{t("Profil bearbeiten")}</h2>
+      <div className="profile-editor-preview" aria-label={t("Profilvorschau")}>
         <ProfileBanner banner={draft.banner ?? profileDefaults.banner} />
         <PlayerIdentityCard
           player={{
@@ -81,7 +83,7 @@ export function ProfileEditor({
         }}
       >
         <label>
-          Anzeigename
+          {t("Anzeigename")}
           <input
             required
             minLength={2}
@@ -93,7 +95,7 @@ export function ProfileEditor({
           />
         </label>
         <label>
-          Kurzbeschreibung
+          {t("Kurzbeschreibung")}
           <textarea
             maxLength={playerLimits.bio}
             rows={4}
@@ -105,10 +107,10 @@ export function ProfileEditor({
           />
         </label>
         <small id="profile-bio-length">
-          {draft.bio.length} / {playerLimits.bio} Zeichen
+          {draft.bio.length} / {playerLimits.bio} {t("Zeichen")}
         </small>
         <label>
-          Profil-Akzentfarbe
+          {t("Profil-Akzentfarbe")}
           <select
             value={draft.accent}
             onChange={(event) =>
@@ -126,7 +128,7 @@ export function ProfileEditor({
           </select>
         </label>
         <fieldset className="profile-fieldset">
-          <legend>Profilgestaltung</legend>
+          <legend>{t("Profilgestaltung")}</legend>
           <div className="ds-actions">
             <button
               type="button"
@@ -134,7 +136,7 @@ export function ProfileEditor({
               aria-pressed={picker === "avatar"}
               onClick={() => setPicker("avatar")}
             >
-              Avatare
+              {t("Avatare")}
             </button>
             <button
               type="button"
@@ -142,22 +144,22 @@ export function ProfileEditor({
               aria-pressed={picker === "banner"}
               onClick={() => setPicker("banner")}
             >
-              Banner
+              {t("Banner")}
             </button>
           </div>
           {picker && (
             <>
               <label>
-                Kataloggruppe
+                {t("Kataloggruppe")}
                 <select
                   value={group}
                   onChange={(event) => setGroup(event.target.value)}
                 >
-                  <option value="">Alle Gruppen</option>
-                  <option value="entdecken">Entdecken</option>
-                  <option value="kultur">Kultur</option>
-                  <option value="forschung">Forschung</option>
-                  <option value="wettbewerb">Wettbewerb</option>
+                  <option value="">{t("Alle Gruppen")}</option>
+                  <option value="entdecken">{t("Entdecken")}</option>
+                  <option value="kultur">{t("Kultur")}</option>
+                  <option value="forschung">{t("Forschung")}</option>
+                  <option value="wettbewerb">{t("Wettbewerb")}</option>
                 </select>
               </label>
               <div
@@ -191,25 +193,28 @@ export function ProfileEditor({
                 onClick={() => setDraft({ ...draft, [picker]: null })}
               >
                 {picker === "avatar"
-                  ? "Standardavatar verwenden"
-                  : "Standardbanner verwenden"}
+                  ? t("Standardavatar verwenden")
+                  : t("Standardbanner verwenden")}
               </button>
             </>
           )}
         </fieldset>
         <TopicPicker
-          title="Wissenspass"
+          title={t("Wissenspass")}
           selected={interests}
           limit={playerLimits.interests}
           change={setInterests}
         />
         {revision !== profile.revision && (
           <p role="status">
-            Auf einem anderen Gerät wurden Änderungen gespeichert. Du kannst den
-            aktuellen Stand übernehmen.
+            {t(
+              "Auf einem anderen Gerät wurden Änderungen gespeichert. Du kannst den aktuellen Stand übernehmen.",
+            )}
           </p>
         )}
-        {saved && !dirty && <p role="status">Dein Profil wurde gespeichert.</p>}
+        {saved && !dirty && (
+          <p role="status">{t("Dein Profil wurde gespeichert.")}</p>
+        )}
         {action.error && <p role="alert">{action.error}</p>}
         <div className="ds-actions">
           <button
@@ -217,7 +222,7 @@ export function ProfileEditor({
             className="ds-button ds-button--primary"
             disabled={!dirty || player.busy || revision !== profile.revision}
           >
-            Profil speichern
+            {t("Profil speichern")}
           </button>
           {revision !== profile.revision && (
             <button
@@ -233,7 +238,7 @@ export function ProfileEditor({
                 setSaved(false);
               }}
             >
-              Aktuellen Stand übernehmen
+              {t("Aktuellen Stand übernehmen")}
             </button>
           )}
           <button
@@ -245,7 +250,7 @@ export function ProfileEditor({
               close();
             }}
           >
-            {dirty ? "Änderungen verwerfen" : "Bearbeitung schliessen"}
+            {dirty ? t("Änderungen verwerfen") : t("Bearbeitung schliessen")}
           </button>
         </div>
       </form>
@@ -254,11 +259,12 @@ export function ProfileEditor({
         close={() => {
           if (blocker.state === "blocked") blocker.reset();
         }}
-        title="Ungespeicherte Profiländerungen"
+        title={t("Ungespeicherte Profiländerungen")}
       >
         <p>
-          Wenn du die Seite verlässt, gehen deine ungespeicherten Änderungen
-          verloren.
+          {t(
+            "Wenn du die Seite verlässt, gehen deine ungespeicherten Änderungen verloren.",
+          )}
         </p>
         <div className="ds-actions">
           <button
@@ -267,7 +273,7 @@ export function ProfileEditor({
               if (blocker.state === "blocked") blocker.reset();
             }}
           >
-            Weiter bearbeiten
+            {t("Weiter bearbeiten")}
           </button>
           <button
             className="ds-button ds-button--primary"
@@ -275,7 +281,7 @@ export function ProfileEditor({
               if (blocker.state === "blocked") blocker.proceed();
             }}
           >
-            Verwerfen und Seite verlassen
+            {t("Verwerfen und Seite verlassen")}
           </button>
         </div>
       </Dialog>

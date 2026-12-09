@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "corepack pnpm --filter @mindclash/shared build && corepack pnpm run build:app",
-    "build:app": "tsc --noEmit && vite build",
+    "build:app": "tsc --noEmit && node build.mjs",
     "check": "tsc --noEmit",
     "dev:watch": "vite --strictPort"
   },

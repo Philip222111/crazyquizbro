@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
 import { authEnvironment, credentials, mailLink } from "./auth-fixture.mjs";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import { editorialFixture } from "./question-fixture.mjs";
 import {
   getPinned,
@@ -45,7 +45,7 @@ test(
     const port = await freePort();
     const origin = "http://127.0.0.1:" + port;
     const env = await authEnvironment(t, origin);
-    const user = await editorialFixture(env, origin);
+    const user = await editorialFixture(env, origin, "de");
     await env.database.db.category.update({
       where: { id: user.category.id },
       data: { slug: "wissenschaft", name: "Wissenschaft" },
@@ -72,7 +72,7 @@ test(
       bundledChromium: Boolean(screenshots),
     });
     t.after(() => browser.close());
-    const context = await browser.newContext({
+    const context = await germanContext(browser, {
       viewport: team,
       reducedMotion: "reduce",
     });
@@ -209,7 +209,7 @@ test(
     await page.getByLabel("Vorlagenname").fill("Fünf Runden gegen Atlas");
     await page.getByRole("button", { name: "Konfiguration speichern" }).click();
     await page.getByText("Vorlage gespeichert.", { exact: true }).waitFor();
-    const secondDevice = await browser.newContext();
+    const secondDevice = await germanContext(browser);
     try {
       const secondPage = await secondDevice.newPage();
       await secondPage.goto(origin + "/login");
@@ -292,7 +292,7 @@ test(
       await page.getByText("Bot · Rookie", { exact: true }).isVisible(),
     );
     await take(page, "08-bot-duell-intro");
-    const foreign = await browser.newContext();
+    const foreign = await germanContext(browser);
     const other = await foreign.newPage();
     await other.goto(page.url());
     await other.getByRole("link", { name: "Anmelden", exact: true }).waitFor();

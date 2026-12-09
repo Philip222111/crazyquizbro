@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import {
   authEnvironment,
   credentials,
@@ -66,10 +66,10 @@ test(
     const browser = await launchBrowser();
     t.after(() => browser.close());
     t.diagnostic(browser.browserType().name() + " " + browser.version());
-    const a = await browser.newContext({
+    const a = await germanContext(browser, {
       viewport: { width: 390, height: 844 },
     });
-    const b = await browser.newContext({
+    const b = await germanContext(browser, {
       viewport: { width: 1440, height: 900 },
     });
     const page = await a.newPage();
@@ -172,7 +172,7 @@ test(
     await screenshot(page, "dashboard-auth-390x844");
     await page.setViewportSize({ width: 1920, height: 1080 });
 
-    await registerVerified(server, other, origin);
+    await registerVerified(server, { ...other, language: "de" }, origin);
     await otherPage.goto(origin + "/login");
     await fillCredentials(otherPage, other);
     await loginButton(otherPage).click();

@@ -1,3 +1,6 @@
+import { useI18n } from "../i18n/LanguageProvider";
+import { LanguageSelect } from "../i18n/LanguageSelect";
+import { LanguageProvider } from "../i18n/LanguageProvider";
 import {
   lazy,
   Suspense,
@@ -71,22 +74,23 @@ function Links({
   compact?: boolean;
   done?: () => void;
 }) {
+  const { label } = useI18n();
   return (
     <>
       {groups.map(([group, items]) => (
         <section key={group}>
-          <h2>{group}</h2>
+          <h2>{label(group)}</h2>
           {items.map(([url, title, Icon]) => (
             <NavLink
               key={url}
               to={url}
               end={url === "/"}
-              title={compact ? title : undefined}
-              aria-label={title}
+              title={compact ? label(title) : undefined}
+              aria-label={label(title)}
               onClick={done}
             >
               <Icon size={17} />
-              <span>{title}</span>
+              <span>{label(title)}</span>
             </NavLink>
           ))}
         </section>
@@ -152,13 +156,16 @@ export default function Shell() {
   return (
     <AuthProvider>
       <PlayerProvider>
-        <ApplicationShell />
+        <LanguageProvider>
+          <ApplicationShell />
+        </LanguageProvider>
       </PlayerProvider>
     </AuthProvider>
   );
 }
 
 function ApplicationShell() {
+  const { t, label } = useI18n();
   const { profile } = usePlayer();
   const auth = useAuth();
   const logout = useAuthAction();
@@ -170,7 +177,7 @@ function ApplicationShell() {
   const platform = usePlatform();
   const busy = useNavigation().state === "loading";
   const matches = useMatches();
-  const title = String(matches.at(-1)?.handle || "Seite nicht gefunden");
+  const title = label(String(matches.at(-1)?.handle || "Seite nicht gefunden"));
   const content = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const moreTrigger = useRef<HTMLButtonElement>(null);
@@ -180,9 +187,11 @@ function ApplicationShell() {
   useVisualViewport(frame);
   useEffect(() => {
     document.title = title + " | MINDCLASH";
+  }, [title]);
+  useEffect(() => {
     content.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, [pathname, title]);
+  }, [pathname]);
   useEffect(() => {
     const media = matchMedia(
       "(max-width: 800px), (max-width: 1024px) and (max-height: 510px) and (orientation: landscape)",
@@ -224,10 +233,10 @@ function ApplicationShell() {
       onClick={playControl}
     >
       <a className="skip" href="#page">
-        Zum Inhalt
+        {t("Zum Inhalt")}
       </a>
       <aside className="rail">
-        <Link to="/" aria-label="MINDCLASH Start">
+        <Link to="/" aria-label={t("MINDCLASH Start")}>
           <img
             src={
               prefs.collapsed
@@ -239,32 +248,33 @@ function ApplicationShell() {
         </Link>
         <button
           onClick={() => update({ collapsed: !prefs.collapsed })}
-          aria-label="Sidebar umschalten"
+          aria-label={t("Sidebar umschalten")}
           aria-expanded={!prefs.collapsed}
         >
           {prefs.collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
         </button>
-        <nav aria-label="Hauptnavigation">
+        <nav aria-label={t("Hauptnavigation")}>
           <Links compact={prefs.collapsed} />
         </nav>
       </aside>
       <div className="app-body">
         <header className="app-top">
           <Link className="mobile-mark" to="/">
-            <img src="/favicon.svg" alt="MINDCLASH Start" />
+            <img src="/favicon.svg" alt={t("MINDCLASH Start")} />
           </Link>
           <span>
             {pathname.startsWith("/play/") && (
               <>
-                <Link to="/play">Spielen</Link> /{" "}
+                <Link to="/play">{t("Spielen")}</Link> /{" "}
               </>
             )}
             {title}
           </span>
           <Link className="network" to="/system">
             <Wifi size={15} aria-hidden="true" />
-            {networkLabels[network]}
+            {label(networkLabels[network])}
           </Link>
+          <LanguageSelect />
           <details key={pathname} className="guest">
             <summary>
               {profile ? (
@@ -277,7 +287,7 @@ function ApplicationShell() {
               <span className="account-name">
                 {auth.state.status === "authenticated"
                   ? (profile?.displayName ?? auth.state.user.displayName)
-                  : "Gast"}
+                  : t("Gast")}
               </span>
             </summary>
             <div>
@@ -298,12 +308,12 @@ function ApplicationShell() {
                 ] as const
               ).map(([url, name]) => (
                 <Link key={url} to={url}>
-                  {name}
+                  {label(name)}
                 </Link>
               ))}
               {auth.state.status === "authenticated" &&
                 allowed(auth.state.user.role, "admin.dashboard.read") && (
-                  <Link to="/admin">Administration</Link>
+                  <Link to="/admin">{t("Administration")}</Link>
                 )}
               {auth.state.status === "authenticated" && (
                 <button
@@ -312,7 +322,7 @@ function ApplicationShell() {
                   disabled={logout.pending}
                   onClick={() => void logout.run(auth.logout)}
                 >
-                  Abmelden
+                  {t("Abmelden")}
                 </button>
               )}
               {logout.error && <p role="alert">{logout.error}</p>}
@@ -320,7 +330,9 @@ function ApplicationShell() {
           </details>
         </header>
         <div className="route-progress" role="status">
-          {busy && <span className="sr-only">Ansicht wird geladen …</span>}
+          {busy && (
+            <span className="sr-only">{t("Ansicht wird geladen …")}</span>
+          )}
         </div>
         <main id="page" tabIndex={-1} ref={content} aria-busy={busy}>
           {platform?.maintenance &&
@@ -341,7 +353,7 @@ function ApplicationShell() {
           )}
         </main>
       </div>
-      <nav className="bottom" aria-label="Mobile Navigation">
+      <nav className="bottom" aria-label={t("Mobile Navigation")}>
         {(
           [
             ["/", "Start", House],
@@ -352,7 +364,7 @@ function ApplicationShell() {
         ).map(([url, name, Icon]) => (
           <NavLink key={url} to={url} end={url === "/"}>
             <Icon size={18} />
-            {name}
+            {label(name)}
           </NavLink>
         ))}
         <button
@@ -365,7 +377,7 @@ function ApplicationShell() {
           }}
         >
           <Menu size={18} />
-          Mehr
+          {t("Mehr")}
         </button>
       </nav>
       <Drawer
@@ -376,13 +388,17 @@ function ApplicationShell() {
             moreTrigger.current?.focus({ preventScroll: true });
           restoreMoreFocus.current = false;
         }}
-        title="Mehr"
+        title={t("Mehr")}
       >
+        <LanguageSelect />
         <nav className="drawer-links">
           <Links done={() => setMore(false)} />
         </nav>
       </Drawer>
-      <Toast message={toast} dismiss={() => setToast(undefined)} />
+      <Toast
+        message={toast && label(toast)}
+        dismiss={() => setToast(undefined)}
+      />
     </div>
   );
 }

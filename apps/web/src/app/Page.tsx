@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import {
   Link,
   useLocation,
@@ -22,6 +23,7 @@ import { AudioOptions, DisplayOptions } from "../settings/SettingsOptions";
 import { AccountPanel } from "../auth/AccountPanel";
 import { ProfileSettingsPanel } from "../profiles/ProfileSettings";
 export default function Page() {
+  const { t, label } = useI18n();
   const { pathname } = useLocation();
   const matches = useMatches();
   const title = String(matches.at(-1)?.handle);
@@ -43,7 +45,7 @@ export default function Page() {
   return (
     <PageLayout
       variant={mode || username ? "detail" : variants[path]}
-      title={username ? title + " · " + username : title}
+      title={username ? label(title) + " · " + username : label(title)}
     >
       {path === "/play" ? (
         <GameModeShowcase standalone />
@@ -54,14 +56,14 @@ export default function Page() {
               <Link
                 aria-current={s === section ? "page" : undefined}
                 to={{ search: "?bereich=" + encodeURIComponent(s) }}
-                key={s}
+                key={label(s)}
               >
-                {s}
+                {label(s)}
               </Link>
             ))}
           </nav>
           <Card>
-            <h2>{section}</h2>
+            <h2>{label(section)}</h2>
             {["Allgemein", "Darstellung", "Barrierefreiheit"].includes(
               section,
             ) ? (
@@ -75,12 +77,12 @@ export default function Page() {
               ) ? (
               <ProfileSettingsPanel section={section} />
             ) : (
-              <p>Dieser Einstellungsbereich ist geplant.</p>
+              <p>{t("Dieser Einstellungsbereich ist geplant.")}</p>
             )}
           </Card>
           {section === "Allgemein" && (
             <Card>
-              <h2>Kontopräferenzen</h2>
+              <h2>{t("Kontopräferenzen")}</h2>
               <ProfileSettingsPanel section={section} />
             </Card>
           )}
@@ -90,28 +92,28 @@ export default function Page() {
           <ConnectionPanel />
           {import.meta.env.DEV && (
             <nav>
-              <Link to="/dev/design-system">Designsystem</Link>
-              <Link to="/dev/motion-audio">Animation und Audio</Link>
+              <Link to="/dev/design-system">{t("Designsystem")}</Link>
+              <Link to="/dev/motion-audio">{t("Animation und Audio")}</Link>
               {import.meta.env.VITE_REALTIME_LAB === "true" && (
-                <Link to="/dev/realtime">Echtzeit-Testlabor</Link>
+                <Link to="/dev/realtime">{t("Echtzeit-Testlabor")}</Link>
               )}
             </nav>
           )}
         </>
       ) : path === "/offline" ? (
-        <OfflineState title="Keine Internetverbindung">
-          Die Navigation bleibt erreichbar.
+        <OfflineState title={t("Keine Internetverbindung")}>
+          {t("Die Navigation bleibt erreichbar.")}
         </OfflineState>
       ) : path === "/maintenance" ? (
-        <MaintenanceState title="Wartungsansicht">
-          Informationen zu laufenden Wartungsarbeiten erscheinen hier.
+        <MaintenanceState title={t("Wartungsansicht")}>
+          {t("Informationen zu laufenden Wartungsarbeiten erscheinen hier.")}
         </MaintenanceState>
       ) : path === "/error" || title === "Seite nicht gefunden" ? (
         <ErrorState
           title={path === "/error" ? "Ansicht fehlgeschlagen" : "404"}
-          action={<Link to="/">Zur Startseite</Link>}
+          action={<Link to="/">{t("Zur Startseite")}</Link>}
         >
-          Diese Seite ist nicht verfügbar.
+          {t("Diese Seite ist nicht verfügbar.")}
         </ErrorState>
       ) : (
         <Card>
@@ -119,7 +121,7 @@ export default function Page() {
             title={mode ? "Modusinformationen" : "In Planung"}
             action={
               <Link to={mode ? "/play" : "/"}>
-                {mode ? "Alle Spielmodi" : "Zur Startseite"}
+                {mode ? t("Alle Spielmodi") : t("Zur Startseite")}
               </Link>
             }
           >

@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { ArrowDownRight, ArrowUpRight, Clock3, UsersRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import { modes, type GameMode } from "../app/catalog";
@@ -6,8 +7,9 @@ import { StatusBadge } from "../components/ui";
 import "./modes.css";
 
 export function FeatureBadge({ status }: { status: Availability }) {
+  const { label: localized } = useI18n();
   const { label, tone } = availabilityLabels[status];
-  return <StatusBadge tone={tone}>{label}</StatusBadge>;
+  return <StatusBadge tone={tone}>{localized(label)}</StatusBadge>;
 }
 
 export function QuickPlayCard({
@@ -19,6 +21,7 @@ export function QuickPlayCard({
   featured?: boolean;
   recent?: boolean;
 }) {
+  const { t, label } = useI18n();
   const {
     slug,
     title,
@@ -44,19 +47,19 @@ export function QuickPlayCard({
         </span>
       )}
       <div className="mode-copy">
-        {recent && <span className="mode-recent">Zuletzt gespielt</span>}
+        {recent && <span className="mode-recent">{t("Zuletzt gespielt")}</span>}
         {slug === "bots" ? (
           <span className="mode-format">
-            Fragenbestand im Trainingszentrum prüfen
+            {t("Fragenbestand im Trainingszentrum prüfen")}
           </span>
         ) : (
           <FeatureBadge status={availability} />
         )}
-        <h3>{title}</h3>
-        {featured && <p>{description}</p>}
+        <h3>{label(title)}</h3>
+        {featured && <p>{label(description)}</p>}
         <span className="mode-format">
           <UsersRound size={14} aria-hidden="true" />
-          {format}
+          {label(format)}
         </span>
         {duration && (
           <span className="mode-format">
@@ -79,15 +82,16 @@ const quickModes: readonly string[] = [
 ];
 
 export function QuickPlaySection({ recentMode }: { recentMode?: string }) {
+  const { t } = useI18n();
   const shortcuts = modes.filter(
     ({ slug: id }) => id === recentMode && !quickModes.includes(id),
   );
   return (
     <section className="dash-section" aria-labelledby="quick-title">
       <div className="dash-section-head">
-        <h2 id="quick-title">Schnellstart</h2>
+        <h2 id="quick-title">{t("Schnellstart")}</h2>
         <a href="#spielmodi">
-          Alle Modi <ArrowDownRight size={16} aria-hidden="true" />
+          {t("Alle Modi")} <ArrowDownRight size={16} aria-hidden="true" />
         </a>
       </div>
       <div className="quick-modes">
@@ -116,6 +120,7 @@ export function GameModeShowcase({
 }: {
   standalone?: boolean;
 }) {
+  const { t } = useI18n();
   const featured = new Set(["duel", "conquest", "royale"]);
   const ordered = standalone
     ? modes
@@ -131,11 +136,12 @@ export function GameModeShowcase({
       tabIndex={-1}
     >
       <div className="dash-section-head">
-        <h2 id="mode-title">Spielmodi</h2>
+        <h2 id="mode-title">{t("Spielmodi")}</h2>
       </div>
       <p className="dash-intro">
-        Vom Duell bis zur Eroberung. Entdecke, wie die geplanten Modi
-        funktionieren.
+        {t(
+          "Vom Duell bis zur Eroberung. Entdecke, wie die geplanten Modi funktionieren.",
+        )}
       </p>
       <div className="dash-modes">
         {ordered.map((mode) => (

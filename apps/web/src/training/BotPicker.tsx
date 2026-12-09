@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useI18n } from "../i18n/LanguageProvider";
+import { categoryName } from "../i18n/categories";
 import { Bot, ChevronRight } from "lucide-react";
 import {
   botDifficulties,
@@ -29,7 +31,6 @@ const tempo = {
   EXPERT: "15–50 %",
   MINDMASTER: "10–40 %",
 };
-const topic = (slug: string) => slug.replaceAll("-", " ");
 
 export function BotPicker({
   bots,
@@ -40,6 +41,8 @@ export function BotPicker({
   choices: BotChoice[];
   update: (choices: BotChoice[]) => void;
 }) {
+  const { t, locale, label } = useI18n();
+  const topic = (slug: string) => categoryName(slug, locale);
   const [slot, selectSlot] = useState(0);
   const [compare, setCompare] = useState(false);
   const index = Math.min(slot, choices.length - 1);
@@ -54,9 +57,11 @@ export function BotPicker({
     <section className="training-panel bot-picker" aria-labelledby="bot-picker">
       <div className="training-section-head">
         <div>
-          <h2 id="bot-picker">Computergegner</h2>
+          <h2 id="bot-picker">{t("Computergegner")}</h2>
           <p>
-            Avatar, Wissensprofil und Schwierigkeitsstufe vor dem Start wählen.
+            {t(
+              "Avatar, Wissensprofil und Schwierigkeitsstufe vor dem Start wählen.",
+            )}
           </p>
         </div>
         <Button
@@ -66,11 +71,11 @@ export function BotPicker({
             setCompare(true);
           }}
         >
-          Bots vergleichen
+          {t("Bots vergleichen")}
         </Button>
       </div>
       {choices.length > 1 && (
-        <nav className="training-slots" aria-label="Bot-Plätze">
+        <nav className="training-slots" aria-label={t("Bot-Plätze")}>
           {choices.map((item, i) => (
             <button
               type="button"
@@ -78,7 +83,7 @@ export function BotPicker({
               aria-pressed={index === i}
               onClick={() => selectSlot(i)}
             >
-              Bot {i + 1} ·{" "}
+              {t("Bot")} {i + 1} ·{" "}
               {bots.find((bot) => bot.id === item.personality)?.name ??
                 "Zufall"}
             </button>
@@ -86,7 +91,7 @@ export function BotPicker({
         </nav>
       )}
       <label className="training-field">
-        Bot-Schwierigkeit
+        {t("Bot-Schwierigkeit")}
         <select
           value={choice.difficulty}
           onChange={(event) => {
@@ -98,20 +103,22 @@ export function BotPicker({
         >
           {botDifficulties.map((item) => (
             <option key={item} value={item}>
-              {difficultyNames[item]}
+              {label(difficultyNames[item])}
             </option>
           ))}
         </select>
       </label>
       <p className="training-muted">
-        {difficultyNames[choice.difficulty]} nutzt typischerweise{" "}
-        {tempo[choice.difficulty]} des Antwortfensters. Persönlichkeit und Frage
-        beeinflussen das Tempo.
+        {label(difficultyNames[choice.difficulty])} {t("nutzt typischerweise")}{" "}
+        {tempo[choice.difficulty]}{" "}
+        {t(
+          "des Antwortfensters. Persönlichkeit und Frage beeinflussen das Tempo.",
+        )}
       </p>
       <div
         className="training-bots"
         role="group"
-        aria-label="Bot-Persönlichkeit"
+        aria-label={t("Bot-Persönlichkeit")}
       >
         <button
           className="training-bot"
@@ -120,8 +127,8 @@ export function BotPicker({
           onClick={() => change({ personality: null })}
         >
           <Bot size={36} aria-hidden="true" />
-          <strong>Zufälliger Gegner</strong>
-          <small>Server wählt beim Erstellen</small>
+          <strong>{t("Zufälliger Gegner")}</strong>
+          <small>{t("Server wählt beim Erstellen")}</small>
         </button>
         {bots.map((bot) => (
           <button
@@ -137,33 +144,37 @@ export function BotPicker({
           >
             <ProfileAvatar avatar={bot.avatar} size={42} />
             <strong>{bot.name}</strong>
-            <small>{behaviorLabels[bot.behavior]}</small>
-            <span>{bot.description}</span>
+            <small>{label(behaviorLabels[bot.behavior])}</small>
+            <span>{label(bot.description)}</span>
           </button>
         ))}
       </div>
       {selected && (
         <p className="training-muted">
           <ChevronRight size={16} aria-hidden="true" />
-          {selected.name} · Stärken{" "}
-          {selected.strengths.map(topic).join(", ") || "ausgewogen"} · Schwächen{" "}
-          {selected.weaknesses.map(topic).join(", ") || "keine Spezialisierung"}
+          {selected.name} {t("· Stärken")}{" "}
+          {selected.strengths.map(topic).join(", ") || label("ausgewogen")}{" "}
+          {t("· Schwächen")}{" "}
+          {selected.weaknesses.map(topic).join(", ") ||
+            label("keine Spezialisierung")}
         </p>
       )}
       <Modal
         open={compare}
         close={() => setCompare(false)}
-        title="Computergegner vergleichen"
+        title={t("Computergegner vergleichen")}
       >
         <ul className="training-bot-compare">
           {bots.map((bot) => (
             <li key={bot.id}>
-              <strong>{bot.name}</strong> · {behaviorLabels[bot.behavior]}
+              <strong>{bot.name}</strong> ·{" "}
+              {label(behaviorLabels[bot.behavior])}
               <p>
-                Stärken {bot.strengths.map(topic).join(", ") || "ausgewogen"} ·
-                Schwächen{" "}
+                {t("Stärken")}{" "}
+                {bot.strengths.map(topic).join(", ") || label("ausgewogen")}{" "}
+                {t("· Schwächen")}{" "}
                 {bot.weaknesses.map(topic).join(", ") ||
-                  "keine Spezialisierung"}
+                  label("keine Spezialisierung")}
               </p>
             </li>
           ))}

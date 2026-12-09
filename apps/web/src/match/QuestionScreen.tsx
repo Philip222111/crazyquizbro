@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { Check, CircleHelp, Clock3, LockKeyhole, Send, X } from "lucide-react";
 import type { GameQuestion, GameSnapshot } from "@mindclash/shared/game";
@@ -48,6 +49,7 @@ const symbols: Partial<
   selected: { icon: CircleHelp, label: "Ausgewählt" },
 };
 function SingleChoice(view: AnswerProps) {
+  const { t, label } = useI18n();
   useEffect(() => {
     if (view.closed || !view.shortcuts) return;
     const key = (event: KeyboardEvent) => {
@@ -76,7 +78,7 @@ function SingleChoice(view: AnswerProps) {
   return (
     <div
       className="match-answers"
-      aria-label="Antwortmöglichkeiten"
+      aria-label={t("Antwortmöglichkeiten")}
       role="group"
     >
       {view.question.options.map((option, index) => {
@@ -105,7 +107,7 @@ function SingleChoice(view: AnswerProps) {
             {marker && (
               <span className="match-answer-mark">
                 <marker.icon size={18} aria-hidden="true" />
-                <span className="match-sr">{marker.label}</span>
+                <span className="match-sr">{label(marker.label)}</span>
               </span>
             )}
           </button>
@@ -135,6 +137,7 @@ export function QuestionScreen({
   shortcuts: boolean;
   sound: boolean;
 }) {
+  const { t, label } = useI18n();
   const [expiryTick, setExpiryTick] = useState(0);
   const title = useRef<HTMLHeadingElement>(null);
   const focused = useRef(false);
@@ -160,16 +163,18 @@ export function QuestionScreen({
   if (!question)
     return (
       <section className="match-stage">
-        <h1>Frage wird geladen</h1>
-        <p role="status">Warte auf die Daten der Game Engine.</p>
+        <h1>{t("Frage wird geladen")}</h1>
+        <p role="status">{t("Warte auf die Daten der Game Engine.")}</p>
       </section>
     );
   const Renderer = renderers[question.type];
   if (!Renderer)
     return (
       <section className="match-stage">
-        <h1>Fragetyp nicht unterstützt</h1>
-        <p>Diese Frage kann in dieser Oberfläche nicht beantwortet werden.</p>
+        <h1>{t("Fragetyp nicht unterstützt")}</h1>
+        <p>
+          {t("Diese Frage kann in dieser Oberfläche nicht beantwortet werden.")}
+        </p>
       </section>
     );
   const action =
@@ -231,7 +236,7 @@ export function QuestionScreen({
               <Icon size={16} aria-hidden="true" /> {round.category.name}
             </span>
           )}
-          <span>{difficultyLabels[question.difficulty]}</span>
+          <span>{label(difficultyLabels[question.difficulty])}</span>
           <span>{phaseLabel}</span>
         </div>
         <h1 ref={title} tabIndex={-1}>
@@ -239,7 +244,7 @@ export function QuestionScreen({
         </h1>
         {active && !locked && !closed && (
           <p className="match-answer-hint">
-            Wähle eine Antwort. Deine Auswahl wird direkt abgegeben.
+            {t("Wähle eine Antwort. Deine Auswahl wird direkt abgegeben.")}
           </p>
         )}
       </div>
@@ -258,16 +263,16 @@ export function QuestionScreen({
         <div className="match-submission">
           <p role="status">
             {pending
-              ? "Antwort wird gesendet …"
+              ? t("Antwort wird gesendet …")
               : locked
-                ? "Antwort gespeichert. Warte auf die Auflösung."
+                ? t("Antwort gespeichert. Warte auf die Auflösung.")
                 : closed
-                  ? "Antwortzeit abgelaufen. Warte auf die Auswertung."
+                  ? t("Antwortzeit abgelaufen. Warte auf die Auswertung.")
                   : ""}
           </p>
           {action?.message && (
             <p role="alert">
-              {action.ambiguous ? "Antwortstatus unklar. " : ""}
+              {action.ambiguous ? t("Antwortstatus unklar. ") : ""}
               {action.message}
             </p>
           )}
@@ -277,20 +282,20 @@ export function QuestionScreen({
               disabled={session.link === "offline"}
               onClick={session.retryAnswer}
             >
-              Dieselbe Antwort erneut senden
+              {t("Dieselbe Antwort erneut senden")}
             </Button>
           )}
         </div>
       )}
       {!active && resolution && (
-        <section className="match-resolution" aria-label="Rundenauflösung">
+        <section className="match-resolution" aria-label={t("Rundenauflösung")}>
           <div className="match-explanation">
             <h2>
               <ResolutionIcon size={22} aria-hidden="true" />{" "}
-              {outcomeLabels[resolution.outcome]}
+              {label(outcomeLabels[resolution.outcome])}
             </h2>
             <p className="match-sr" role="status">
-              {outcomeLabels[resolution.outcome]}
+              {label(outcomeLabels[resolution.outcome])}
             </p>
             {resolution.explanation && <p>{resolution.explanation}</p>}
           </div>
