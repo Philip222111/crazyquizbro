@@ -20,7 +20,7 @@ export function Controls({
   owner: string;
   section: string;
 }) {
-  const { t } = useI18n();
+  const { t, label, locale } = useI18n();
   const q = useAdminQuery<Row>("settings", owner);
   if (!q.data) return <Feedback error={q.error} />;
   const row = q.data;
@@ -37,11 +37,12 @@ export function Controls({
   }[key];
   return (
     <section className="admin-panel">
-      <h2>{title}</h2>
+      <h2>{label(title)}</h2>
       <p>{row[key] ? t("Aktiv") : t("Deaktiviert")}</p>
       {key === "maintenance" && (
         <p>
-          {display(row.message)} {t("· Ende")} {display(row.until)}
+          {display(row.message, "message", locale, label)} {t("· Ende")}{" "}
+          {display(row.until, "until", locale, label)}
         </p>
       )}
       {key === "publicProfiles" && (
@@ -55,13 +56,15 @@ export function Controls({
         <Table
           columns={["name", "Technischer Status"]}
           rows={modes.map((mode) => ({
-            name: mode.title,
-            "Technischer Status": availabilityLabels[mode.availability].label,
+            name: label(mode.title),
+            "Technischer Status": label(
+              availabilityLabels[mode.availability].label,
+            ),
           }))}
         />
       )}
       <Action
-        title={t("{title} ändern", { title })}
+        title={t("{title} ändern", { title: label(title) })}
         submit={async (data) => {
           await changeAdmin(
             "settings",

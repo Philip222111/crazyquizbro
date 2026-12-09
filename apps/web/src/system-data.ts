@@ -169,10 +169,7 @@ export async function getFeaturedCategories(
   };
 }
 
-export async function getCategories(
-  signal: AbortSignal,
-  locale: Locale = defaultLocale,
-) {
+export async function getCategories(signal: AbortSignal) {
   const read = (page: number) =>
     api.get(CATEGORY_PATH + "?level=root&page=" + page, categoryPage, {
       signal,
@@ -189,6 +186,6 @@ export async function getCategories(
   }
   return {
     total: first.meta.total,
-    roots: roots.slice(0, 100).map((node) => localizeCategory(node, locale)),
+    roots: roots.slice(0, 100),
   };
 }

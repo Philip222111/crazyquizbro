@@ -16,8 +16,12 @@ Gäste speichern die Wahl unter `mindclash.locale` auf ihrem Gerät. Bei der Reg
 | Mobile Anmeldung | Playwright prüfte für jede der sechs Sprachen den Seitentitel im Inhaltsbereich, beide Auswahllisten und das Weiterbestehen desselben Dokuments. Das Browserprofil hatte die Region Deutsch (Schweiz) und startete ohne Präferenz auf Englisch. |
 | Gäste | Neuladen behielt Portugiesisch bei. Tastatursteuerung wechselte auf Englisch. Das mobile Menü schaltete auf Italienisch um, das anschliessend in den Spracheinstellungen erschien. |
 | Konto und Konflikt | Zwei getrennte Browserkontexte mit einem simulierten geschützten Profilendpunkt. Bestätigt sind der Vorrang der französischen Kontopräferenz, die revisionsgesicherte Änderung auf Spanisch, das Laden im zweiten Kontext und die Rückkehr zur gespeicherten Sprache bei abgewiesener Aktualisierung. |
+| Reale Konten und 2FA | Sechs getrennte PostgreSQL-Testschemata mit eigenem Backend, Redis-Namensraum, Mailpit und bestätigtem Testkonto. Die Browseranmeldung mit zweitem Faktor, der gespeicherte Sprachwert in PostgreSQL und die Anmeldung in einem zweiten unabhängigen Browserkontext bestanden in allen sechs Sprachen. |
+| Tiefe Routen | Playwright prüfte 20 Routen je Sprache, insgesamt 120 Aufrufe. Abgedeckt sind Dashboard, Wissensuniversum, Profil, Darstellungs- und Kontoeinstellungen, Training, Offline-, Fehler- und Systemansicht sowie die Verwaltung mit Kategorien, Fragenliste, neuer Frage, Import, Abdeckungsmatrix, Qualitätsstatistik, Inhaltszustand, Ankündigungen, Konten und Systemstatus. Ein Meldungstext oder zugänglicher Name pro Route, die Prüfungen auf sichtbare deutsche UI- und Kategorienbezeichnungen sowie die tatsächlichen Selektionswerte im Admin- und Fragenformular bestanden. |
+| Frageneditor | Die Sprache eines neuen Entwurfs wird nach dem Laden der Kontopräferenz gesetzt. Der Browser prüfte die Formatauswahl, den Wechsel auf Reihenfolge, das nummerierte Eingabefeld und die Rückkehr zur Einfachauswahl. Ein separater Vertragstest bestätigte für ein ungültiges Feld dieselben Fehlerpfade und sechs verschiedene sprachabhängige Diagnosen bei unveränderter Validierungsentscheidung. |
 | Authentifizierungsfehler | Ein simulierter Serverfehler `INVALID_CREDENTIALS` erschien in Portugiesisch. Der Wechsel auf Deutsch übersetzte die bereits sichtbare Meldung. |
 | Bestehende Funktionen | Navigation, beide Dashboardprüfungen und der Wissensuniversum-Browsertest bestanden. Die deutschsprachigen Regressionstests setzen Deutsch ausdrücklich als Gast- oder Kontopräferenz. |
+| Redaktionsregression | Der deutschsprachige Admin-Browsertest bestand mit Kategorieeditor, Ankündigungen und Wartung. Im Fragen-Browsertest waren noch zwei Erwartungen an interne Statuscodes gebunden. Nach Umstellung auf die sichtbaren Bezeichnungen „Änderungen angefordert“ und „Entwurf“ bestand der vollständige Ablauf mit getrenntem Autor und Prüfer, Veröffentlichung, Revisionen und Import. |
 | Eigenständige Entwicklungsansichten | Die Designsystemansicht und das Echtzeitlabor verwenden einen gemeinsamen reinen Gastprovider für gespeicherte Sprache und Sprachwechsel anderer Tabs. Das Designsystem erzeugt dabei keine Kontozugriffe. Designsystem-Browsersuite 3/3, Echtzeit-Browsersuite mit zwei Browserkontexten 1/1 bestanden. |
 | Produktionsvorschau | Im lokalen Entwicklungs-Setup hatte der Produktionsbuild Entwicklungsrouten eingebunden. Der Build setzt jetzt seinen eigenen Produktionsmodus. Die Produktionsvorschau lieferte die erwartete 404-Ansicht für Entwicklungsrouten. |
 
@@ -30,11 +34,15 @@ corepack pnpm --filter @mindclash/web build
 node --test tests/ui-locales.test.mjs tests/i18n.browser.mjs tests/navigation.browser.mjs
 corepack pnpm test:dashboard
 corepack pnpm test:universe
+node --env-file=.env --test tests/localized-routes.browser.mjs
+node --test tests/question-editorial.test.mjs
 node scripts/report-ui-locales.mjs --summary
 node scripts/report-ui-locales.mjs --json
 ```
 
 ## Umfang und Prüfgrenzen
+
+Der Katalog enthält 1.277 Nachrichten in jeder der sechs Sprachdateien. Die statische Prüfung fand bei direkten JSX-Texten und sichtbaren Attributen keine undeklarierten oder am Katalog vorbeigeführten Literale. Die gemeinsam verwendeten Formularfeld-Helfer verwiesen vollständig auf vorhandene Texte. Alle 27 standardisierten API-Fehlermeldungen hatten Einträge.
 
 Das Inventar weist statische JSX-Texte, sichtbare Attributwerte, zusammengesetzte Texte, dynamische Ausgaben und mögliche weitere Quelltexte mit Datei und Zeile aus. Einen Lauf ohne `--summary` oder mit `--json` verwenden, um die einzelnen Fundstellen einzusehen. Getrennte Fachkataloge für Kategorien, Bot-Persönlichkeiten und Fragen gehören zur jeweiligen Inhaltsprüfung. Namen von Spielern, private Notizen, Frageninhalte und Auditwerte werden durch einen Sprachwechsel nicht umgeschrieben.
 

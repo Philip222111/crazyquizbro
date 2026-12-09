@@ -18,7 +18,9 @@ const props = new Set([
   "unavailable",
   "message",
 ]);
+const labelHelpers = new Set(["field", "flag", "lines"]);
 const localized = new Set([
+  "editorialLabel",
   "t",
   "label",
   "localized",
@@ -197,6 +199,30 @@ for (const name of (await readdir(web, { recursive: true })).sort()) {
       looksLikeCopy(node.text)
     )
       record(file, tree, node, "uncatalogued-source-candidate", node.text);
+    if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      labelHelpers.has(node.expression.text) &&
+      node.arguments[0]
+    ) {
+      const first = node.arguments[0];
+      if (ts.isStringLiteralLike(first) && !keys.has(first.text))
+        record(file, tree, first, "missing-form-field-label", first.text);
+    }
+    if (
+      ts.isTemplateExpression(node) &&
+      [node.head, ...node.templateSpans.map((span) => span.literal)].some(
+        (part) => looksLikeCopy(part.text.trim()),
+      )
+    ) {
+      record(
+        file,
+        tree,
+        node,
+        "interpolated-source-candidate",
+        node.getText(tree),
+      );
+    }
     if (ts.isJsxText(node))
       checkLiteral(file, tree, node, node.getFullText(tree));
     if (

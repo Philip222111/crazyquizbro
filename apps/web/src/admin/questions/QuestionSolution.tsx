@@ -228,7 +228,7 @@ export function QuestionSolutionFields({
   change: (value: QuestionSolution) => void;
   answerIds?: readonly string[];
 }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   let content: ReactNode;
   switch (solution.format) {
     case "MULTIPLE_CHOICE":
@@ -244,8 +244,13 @@ export function QuestionSolutionFields({
                 {t("Antwort")} {index + 1}
               </legend>
               {answerIds && <code>{answerIds[index]}</code>}
-              {field(`Antworttext ${index + 1}`, option.text, (text) =>
-                update(changeAt(solution.options, index, { ...option, text })),
+              {field(
+                t("Antworttext {n}", { n: index + 1 }),
+                option.text,
+                (text) =>
+                  update(
+                    changeAt(solution.options, index, { ...option, text }),
+                  ),
               )}
               <label className="question-check">
                 <input
@@ -431,7 +436,7 @@ export function QuestionSolutionFields({
         <>
           {solution.items.map((item, index) => (
             <div className="question-item" key={index}>
-              {field(`Element ${index + 1}`, item, (value) =>
+              {field(t("Element {n}", { n: index + 1 }), item, (value) =>
                 update(changeAt(solution.items, index, value)),
               )}
               {rowActions(solution.items, index, update, 2, t)}
@@ -764,7 +769,7 @@ export function QuestionSolutionFields({
         >
           {Object.entries(questionFormats).map(([key, [name, supported]]) => (
             <option key={key} value={key}>
-              {name}
+              {label(name)}
               {supported ? "" : t(" (vorbereitet)")}
             </option>
           ))}

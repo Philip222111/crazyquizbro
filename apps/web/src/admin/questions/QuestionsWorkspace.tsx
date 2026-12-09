@@ -1,3 +1,5 @@
+import { categoryName } from "../../i18n/categories";
+import { editorialLabel } from "../editorial-labels";
 import { useI18n } from "../../i18n/LanguageProvider";
 import { useState, type FormEvent } from "react";
 import {
@@ -22,7 +24,14 @@ import {
   readQuestionExchange,
   writeQuestionCsv,
 } from "@mindclash/shared/question-exchange";
-import { Action, Feedback, Heading, Table, Text } from "../AdminComponents";
+import {
+  Action,
+  Feedback,
+  Heading,
+  Table,
+  Text,
+  adminFieldLabel,
+} from "../AdminComponents";
 import { changeAdmin, useAdminQuery } from "../admin-api";
 import {
   base,
@@ -144,7 +153,11 @@ type ListItem = {
   language: string;
   version: number;
   publishedVersion: number | null;
-  category: { name: string; parent?: { name: string } };
+  category: {
+    name: string;
+    slug: string;
+    parent?: { name: string; slug: string };
+  };
   updatedAt: string;
   createdAt: string;
   editorId: string | null;
@@ -162,9 +175,14 @@ function filtersForm(
   set(values);
 }
 function Categories({ owner, value }: { owner: string; value?: string }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const result = useAdminQuery<{
-    items: { id: string; name: string; parentId: string | null }[];
+    items: {
+      id: string;
+      name: string;
+      slug: string;
+      parentId: string | null;
+    }[];
   }>("categories", owner);
   return (
     <label>
@@ -174,7 +192,7 @@ function Categories({ owner, value }: { owner: string; value?: string }) {
         {result.data?.items.map((category) => (
           <option key={category.id} value={category.id}>
             {category.parentId ? "↳ " : ""}
-            {category.name}
+            {categoryName(category.slug, locale, category.name)}
           </option>
         ))}
       </select>
@@ -190,7 +208,7 @@ function QuestionList({
   queue?: boolean;
   archived?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, label, locale } = useI18n();
   const [query, set] = useSearchParams();
   const params = new URLSearchParams(query);
   if (archived) params.set("status", "ARCHIVED");
@@ -340,12 +358,20 @@ function QuestionList({
                     </td>
                     <td>
                       {row.category.parent?.name &&
-                        row.category.parent.name + " / "}
-                      {row.category.name}
+                        categoryName(
+                          row.category.parent.slug,
+                          locale,
+                          row.category.parent.name,
+                        ) + " / "}
+                      {categoryName(
+                        row.category.slug,
+                        locale,
+                        row.category.name,
+                      )}
                     </td>
-                    <td>{showFormat(row.type)}</td>
-                    <td>{row.difficulty}</td>
-                    <td>{row.status}</td>
+                    <td>{label(showFormat(row.type))}</td>
+                    <td>{editorialLabel(row.difficulty, label)}</td>
+                    <td>{editorialLabel(row.status, label)}</td>
                     <td>
                       {row.version}
                       {row.publishedVersion &&
@@ -356,7 +382,9 @@ function QuestionList({
                         : ""}
                     </td>
                     <td>{row.language}</td>
-                    <td title={row.createdAt}>{row.updatedAt.slice(0, 10)}</td>
+                    <td title={new Date(row.createdAt).toLocaleString(locale)}>
+                      {new Date(row.updatedAt).toLocaleDateString(locale)}
+                    </td>
                     <td>
                       {!row.developmentKey &&
                         row.status === "DRAFT" &&
@@ -448,7 +476,7 @@ function Detail({
   admin: AuthUser;
   view?: "edit" | "versions";
 }) {
-  const { t } = useI18n();
+  const { t, label, locale } = useI18n();
   const { id } = useParams();
   const q = useAdminQuery<QuestionInfo>("questions/" + id, admin.id);
   if (!q.data) return <Feedback error={q.error} />;
@@ -520,7 +548,7 @@ function Detail({
       </div>
       <p>
         {row.id} {t("· Version")} {row.version} {t("von")} {row.versionCount} ·{" "}
-        {row.status}
+        {editorialLabel(row.status, label)}
         {row.publishedVersion
           ? t(" · Veröffentlicht: {version}", { version: row.publishedVersion })
           : ""}
@@ -546,33 +574,42 @@ function Detail({
                     <a href={source.url} target="_blank" rel="noreferrer">
                       {source.title}
                     </a>{" "}
-                    · {source.author} · {source.status}
+                    · {source.author} · {editorialLabel(source.status, label)}
                   </li>
                 ))}
               </ul>
               {row.reviews.map((review, i) => (
                 <article key={i}>
                   <strong>
-                    {review.status} {t("· Version")} {review.version}
+                    {editorialLabel(review.status, label)} {t("· Version")}{" "}
+                    {review.version}
                   </strong>
                   <p>{review.comment}</p>
-                  <small>{review.reviewedAt}</small>
+                  <small>
+                    {new Date(review.reviewedAt).toLocaleString(locale)}
+                  </small>
                 </article>
               ))}
             </section>
           </div>
           <QuestionDNA
             draft={row.editorial}
-            category={row.category.name}
+            category={categoryName(
+              row.category.slug,
+              locale,
+              row.category.name,
+            )}
             version={row.version}
-            status={row.status}
+            status={editorialLabel(row.status, label)}
           />
         </div>
       ) : (
         <section className="admin-panel">
           <h2>{row.text}</h2>
           <p>
-            {row.category.name} · {showFormat(row.type)} · {row.difficulty}
+            {categoryName(row.category.slug, locale, row.category.name)} ·{" "}
+            {label(showFormat(row.type))} ·{" "}
+            {editorialLabel(row.difficulty, label)}
           </p>
           <ul>
             {row.options.map((option) => (
@@ -634,7 +671,7 @@ function Versions({
   row: QuestionInfo;
   editable: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale, label } = useI18n();
   const [page, setPage] = useState(1);
   const [search] = useSearchParams();
   const requested = search.get("version");
@@ -676,7 +713,8 @@ function Versions({
             )}
           {q.data?.items.map((item) => (
             <option value={item.version} key={item.version}>
-              {t("Version")} {item.version} · {item.recordedAt.slice(0, 10)}
+              {t("Version")} {item.version} ·{" "}
+              {new Date(item.recordedAt).toLocaleDateString(locale)}
             </option>
           ))}
         </select>
@@ -705,7 +743,7 @@ function Versions({
                 )
                 .map((key) => (
                   <article key={key}>
-                    <h3>{key}</h3>
+                    <h3>{adminFieldLabel(key, label)}</h3>
                     <div>
                       <section>
                         <strong>
@@ -758,12 +796,13 @@ function Versions({
   );
 }
 function Coverage({ admin }: { admin: AuthUser }) {
-  const { t } = useI18n();
+  const { t, label, locale } = useI18n();
   const [query, set] = useSearchParams();
   const result = useAdminQuery<
     {
       id: string;
       name: string;
+      slug: string;
       difficulty: string | null;
       status: string | null;
       count: number;
@@ -776,7 +815,7 @@ function Coverage({ admin }: { admin: AuthUser }) {
       categoryId: string;
       difficulty: string;
       target: number;
-      category: { name: string; parentId: string | null };
+      category: { name: string; slug: string; parentId: string | null };
     }[]
   >("questions/targets?" + query, admin.id);
   const groups = new Map<
@@ -791,7 +830,7 @@ function Coverage({ admin }: { admin: AuthUser }) {
   >();
   for (const row of result.data ?? []) {
     const group = groups.get(row.id) ?? {
-      name: row.name,
+      name: categoryName(row.slug, locale, row.name),
       count: {},
       published: 0,
       unchecked: 0,
@@ -883,7 +922,7 @@ function Coverage({ admin }: { admin: AuthUser }) {
                 <th scope="col">{t("Wissenswelt")}</th>
                 {questionDifficulties.map((difficulty) => (
                   <th key={difficulty} scope="col">
-                    {difficulty}
+                    {editorialLabel(difficulty, label)}
                   </th>
                 ))}
                 <th scope="col">{t("Veröffentlicht")}</th>
@@ -934,7 +973,11 @@ function Coverage({ admin }: { admin: AuthUser }) {
             rows={targets.data
               .filter((item) => item.target > 0)
               .map((item) => ({
-                name: item.category.name,
+                name: categoryName(
+                  item.category.slug,
+                  locale,
+                  item.category.name,
+                ),
                 difficulty: item.difficulty,
                 Ziel: item.target,
               }))}
@@ -948,7 +991,7 @@ function Coverage({ admin }: { admin: AuthUser }) {
   );
 }
 function Statistics({ admin }: { admin: AuthUser }) {
-  const { t } = useI18n();
+  const { t, label, locale } = useI18n();
   const q = useAdminQuery<{
     published: number;
     withoutSources: number;
@@ -969,8 +1012,8 @@ function Statistics({ admin }: { admin: AuthUser }) {
               "Aktualitätsprüfung fällig": q.data.due,
             }).map(([key, value]) => (
               <div key={key} className="admin-panel">
-                {key}
-                <strong>{value}</strong>
+                {label(key)}
+                <strong>{value.toLocaleString(locale)}</strong>
               </div>
             ))}
           </div>

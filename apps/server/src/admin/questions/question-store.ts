@@ -24,7 +24,7 @@ const include = {
       name: true,
       slug: true,
       active: true,
-      parent: { select: { id: true, name: true } },
+      parent: { select: { id: true, name: true, slug: true } },
     },
   },
   options: {
@@ -245,7 +245,8 @@ export const listSelect = {
     select: {
       id: true,
       name: true,
-      parent: { select: { id: true, name: true } },
+      slug: true,
+      parent: { select: { id: true, name: true, slug: true } },
     },
   },
 } as const satisfies Prisma.QuestionSelect;

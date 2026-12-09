@@ -155,6 +155,7 @@ export function PlayerIdentityCard({
   status?: string;
   level?: number;
 }) {
+  const { t, label } = useI18n();
   return (
     <div
       className="player-identity"
@@ -177,10 +178,10 @@ export function PlayerIdentityCard({
         {(title || rank || status || level !== undefined) && (
           <small>
             {[
-              title,
-              rank,
-              status,
-              level !== undefined ? `Level ${level}` : undefined,
+              title && label(title),
+              rank && label(rank),
+              status && label(status),
+              level !== undefined ? t("Level {n}", { n: level }) : undefined,
             ]
               .filter(Boolean)
               .join(" · ")}

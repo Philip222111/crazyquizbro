@@ -1,3 +1,4 @@
+import { editorialLabel } from "../editorial-labels";
 import { Link } from "react-router-dom";
 import { useI18n } from "../../i18n/LanguageProvider";
 import { nativeNames } from "../../i18n/messages";
@@ -55,7 +56,7 @@ export function TranslationStatus({ row }: { row: QuestionInfo }) {
                 </th>
                 <td>
                   {v.status
-                    ? label(v.status) + " · v" + v.version
+                    ? editorialLabel(v.status, label) + " · v" + v.version
                     : label("Fehlt")}
                 </td>
                 <td>

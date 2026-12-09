@@ -45,14 +45,25 @@ function ImportOptions({
   profile: OwnProfile;
   accountId?: string;
 }) {
-  const { label: localizedMessage, t, label: localized } = useI18n();
+  const { t, label } = useI18n();
   const store = usePlayer();
   const [snapshot, setSnapshot] = useState(() => readLocalSelection(accountId));
   const [dismissed, setDismissed] = useState(false);
-  const [feedback, setFeedback] = useState("");
+  const [feedback, setFeedback] = useState<"discarded" | number>();
   const action = useAuthAction();
   if (dismissed || (!snapshot.favorites.length && !snapshot.loadout.length))
-    return feedback ? <p role="status">{localized(feedback)}</p> : null;
+    return feedback === undefined ? null : (
+      <p role="status">
+        {feedback === "discarded"
+          ? t("Die lokale Auswahl wurde verworfen.")
+          : feedback === 0
+            ? t("Die Auswahl wurde für dein Konto gespeichert.")
+            : t(
+                "Auswahl gespeichert. {count} ungültige oder überzählige Einträge wurden ausgelassen.",
+                { count: feedback },
+              )}
+      </p>
+    );
 
   function save(mode: "replace" | "merge") {
     void action.run(async () => {
@@ -83,11 +94,7 @@ function ImportOptions({
       await store.save({ revision: profile.revision, knowledge });
       clearLocalSelection(accountId);
       setSnapshot({ favorites: [], loadout: [] });
-      setFeedback(
-        skipped
-          ? `Auswahl gespeichert. ${skipped} ungültige oder überzählige Einträge wurden ausgelassen.`
-          : "Die Auswahl wurde für dein Konto gespeichert.",
-      );
+      setFeedback(skipped);
     });
   }
 
@@ -132,13 +139,13 @@ function ImportOptions({
           onClick={() => {
             clearLocalSelection(accountId);
             setSnapshot({ favorites: [], loadout: [] });
-            setFeedback("Die lokale Auswahl wurde verworfen.");
+            setFeedback("discarded");
           }}
         >
           {t("Lokale Auswahl verwerfen")}
         </button>
       </div>
-      {action.error && <p role="alert">{localizedMessage(action.error)}</p>}
+      {action.error && <p role="alert">{label(action.error)}</p>}
     </section>
   );
 }

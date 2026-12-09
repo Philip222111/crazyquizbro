@@ -1,3 +1,4 @@
+import { categoryName } from "../i18n/categories";
 import { Link } from "react-router-dom";
 import type { Locale } from "@mindclash/shared";
 import { nativeNames } from "../i18n/messages";
@@ -87,7 +88,7 @@ export function Records({
   );
 }
 export function Dashboard({ owner }: { owner: string }) {
-  const { t, label } = useI18n();
+  const { t, label, locale } = useI18n();
   const q = useAdminQuery<{
     accounts: {
       status: string;
@@ -183,13 +184,17 @@ export function Dashboard({ owner }: { owner: string }) {
         <ul className="admin-chart">
           {recent.map((day) => (
             <li key={day.day}>
-              <span>{day.day}</span>
+              <time dateTime={day.day}>
+                {new Date(day.day).toLocaleDateString(locale, {
+                  timeZone: "UTC",
+                })}
+              </time>
               <meter
                 min={0}
                 max={Math.max(1, ...recent.map((d) => d.registrations))}
                 value={day.registrations}
               />
-              <strong>{day.registrations}</strong>
+              <strong>{day.registrations.toLocaleString(locale)}</strong>
             </li>
           ))}
         </ul>
@@ -228,9 +233,9 @@ export function System({ owner }: { owner: string }) {
   );
 }
 export function ContentHealth({ owner }: { owner: string }) {
-  const { t, label } = useI18n();
+  const { t, label, locale } = useI18n();
   const q = useAdminQuery<{
-    categories: Row[];
+    categories: (Row & { name: string; slug: string })[];
     playableQuestions: number;
     playableByLanguage: { language: Locale; count: number }[];
     statuses: { status: string; _count: { _all: number } }[];
@@ -291,6 +296,7 @@ export function ContentHealth({ owner }: { owner: string }) {
           ]}
           rows={q.data.categories.map((category) => ({
             ...category,
+            name: categoryName(category.slug, locale, category.name),
             currentVersions: category.questions,
           }))}
         />
