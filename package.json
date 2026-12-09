@@ -32,7 +32,7 @@
     "env:init": "node scripts/local-env.mjs",
     "infra:test:up": "docker compose --env-file .env -f infrastructure/compose.test.yaml up -d --wait && docker compose --env-file .env -f infrastructure/compose.realtime-test.yaml up -d --wait && docker compose -f infrastructure/compose.auth-test.yaml up -d --wait",
     "infra:test:down": "docker compose -f infrastructure/compose.auth-test.yaml down && docker compose --env-file .env -f infrastructure/compose.realtime-test.yaml down && docker compose --env-file .env -f infrastructure/compose.test.yaml down",
-    "test:unit": "node --test tests/*.test.mjs",
+    "test:unit": "corepack pnpm build:base && node --test tests/*.test.mjs",
     "test:integration": "node --env-file=.env --test tests/database.integration.mjs tests/redis.integration.mjs tests/realtime.integration.mjs",
     "test:dashboard": "node --env-file-if-exists=.env --test tests/dashboard.browser.mjs",
     "test:universe": "node --env-file-if-exists=.env --test tests/universe.browser.mjs",

@@ -1,5 +1,28 @@
 # Prüfberichte
 
+## Task 14.2-B · Rate-Limit-Test stabilisieren
+
+Ausgangspunkt war `main` @ `9924fae` nach dem Merge von PR #10. Bearbeitet auf `fix/task-14.2-b-api-test`. Der Test „rate limiting ignores caller-supplied forwarding headers“ schlug zuvor mit „erwartet 200, erhalten 429“ fehl.
+
+**Ursache:** `apps/server/dist` stammte noch vom Klonstand `be3608d` (ein gemeinsamer Rate-Limit-Zähler). Nach dem Pull auf `c0cc08b` waren Test und Shared-Vertrag aktuell, der Server-Dist aber nicht. Die drei `/api/version`-Anfragen erschöpften den gemeinsamen Zähler; die erste Live-Anfrage erhielt 429. Der Fall wurde durch Einsetzen des alten kompilierten `http-security.js` deterministisch reproduziert.
+
+**Korrektur:** `test:unit` baut vor dem Testlauf `build:base`. Der Test meldet bei einem Fehlschlag Index, Status und `RateLimit`-Header und weist auf einen veralteten Build hin. Die Sicherheitsprüfung und die produktive Rate-Limit-Architektur blieben unverändert.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Gezielter Test vor der Korrektur, fünf Läufe | 5/5 bestanden. |
+| `tests/api.test.mjs` vor der Korrektur, fünf Läufe | 5/5 bestanden (je 6/6). |
+| Deterministische Reproduktion mit altem `http-security.js` | 1/1 fehlgeschlagen, 429 statt 200. |
+| Shared-Build | Erfolgreich. |
+| `corepack pnpm test:unit` nach der Korrektur | 12/12 bestanden. |
+| Gezielter Test nach der Korrektur, zehn Läufe | 10/10 bestanden. |
+| Vollständige Basissuite, drei Läufe | 3× 12/12 bestanden. |
+| `corepack pnpm lint` | Erfolgreich. |
+| Stale-Dist-Fall mit Quelländerung und `test:unit` | 12/12 bestanden; der Build erneuerte den Dist. |
+| Zurückgebliebene Testprozesse | Keine gefunden. |
+
+**Verbleibende Unsicherheit:** Ein ausschliesslich ersetztes Dist-Artefakt ohne Quelländerung wird bei aktuellem `.tsbuildinfo` nicht neu geschrieben. Der beobachtete Fehlschlag war ein Quell-/Dist-Versatz nach einem Pull und wird durch den Build erkannt. Die frühere Port-Race-Vermutung ist als Ursache widerlegt; ein doppelter Bind endet auf diesem System mit `EADDRINUSE`.
+
 ## Qualitätsprüfung nach Task 14
 
 Ausgangsstand war `8ce0943` auf `feat/mindclash-question-management`. Beide GitHub-Acceptance-Läufe dieses Stands bestanden. Die Review deckt Server, öffentliche Oberfläche, Administration, Sitzungen und bestehende CI-Prüfungen ab. [Ausgangsprüfungen](https://github.com/Philip222111/crazyquizbro/pull/7/checks)

@@ -206,9 +206,18 @@ test("real HTTP: system probes, request correlation, body parsing and restricted
 
 test("rate limiting ignores caller-supplied forwarding headers", async (t) => {
   const { base } = await serve(t, { RATE_LIMIT_MAX: "2" });
+  // The application and public-status endpoints use separate buckets. A
+  // compiled server from before that split uses one bucket for both, so this
+  // test fails with 429 on the first live request when apps/server/dist is
+  // stale. Run `corepack pnpm build:base` before this test.
   for (const expected of [200, 200, 429]) {
     const version = await fetch(base + API.version);
-    assert.equal(version.status, expected);
+    const limit = version.headers.get("ratelimit") ?? "missing";
+    assert.equal(
+      version.status,
+      expected,
+      `version request returned ${version.status}; ratelimit=${limit}`,
+    );
     await version.json();
   }
   for (let i = 0; i < 3; i++) {
@@ -218,7 +227,14 @@ test("rate limiting ignores caller-supplied forwarding headers", async (t) => {
         Forwarded: "for=192.0.2." + i,
       },
     });
-    assert.equal(response.status, i < 2 ? 200 : 429);
+    const limit = response.headers.get("ratelimit") ?? "missing";
+    assert.equal(
+      response.status,
+      i < 2 ? 200 : 429,
+      `live request ${i} returned ${response.status}; ratelimit=${limit}. ` +
+        "A first-request 429 usually means apps/server/dist is stale; " +
+        "run corepack pnpm build:base.",
+    );
     if (i === 2) {
       assert.ok(response.headers.get("retry-after"));
       assert.equal((await response.json()).error.code, "RATE_LIMITED");

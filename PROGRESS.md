@@ -1,11 +1,20 @@
 # Entwicklungsstand
 
+## Task 14.2-B · Rate-Limit-Test stabilisieren
+
+Bearbeitet am 9. Dezember 2026 auf `fix/task-14.2-b-api-test`, Basis `main` @ `9924fae`. PR #10 wurde nach zwei erfolgreichen `local-stack`-Prüfungen nach `main` gemergt.
+
+- **Ursache:** `apps/server/dist` stammte noch vom Klonstand `be3608d`, der einen gemeinsamen Rate-Limit-Zähler besass. Nach dem Pull auf `c0cc08b` waren Test und Shared-Vertrag aktuell, der Server-Dist aber nicht. Die drei `/api/version`-Anfragen erschöpften den gemeinsamen Zähler; die erste `/api/health/live`-Anfrage erhielt dadurch 429. Der Fall wurde mit dem alten kompilierten `http-security.js` deterministisch reproduziert.
+- **Korrektur:** `pnpm test:unit` führt vor dem Testlauf `build:base` aus. Der betroffene Test nennt bei einem Fehlschlag den Schleifenindex, den `RateLimit`-Header und den Hinweis auf einen veralteten Build. Keine produktive Rate-Limit-Architektur und keine Sicherheitsprüfung wurde verändert.
+- **Prüfungen:** Shared-Build erfolgreich; gezielter Test 10/10; Basissuite dreimal 12/12; ESLint erfolgreich. Der Stale-Dist-Fall wurde gezielt nachgestellt und durch den Build behoben.
+- **Restgrenze:** Ein ausschliesslich manipuliertes Dist-Artefakt ohne Quelländerung wird von `tsc` nicht neu geschrieben, solange `.tsbuildinfo` aktuell ist. Der beobachtete Fall war ein Quell-/Dist-Versatz nach einem Pull und wird durch den Build erkannt.
+
 ## Task 14.2-A · Roadmap-Vervollständigung und Testanalyse
 
-Bearbeitet am 9. Dezember 2026 auf `main` bei `c0cc08b` (Merge von PR #8). Der Vorgängerstand Task 14 mit Qualitätsprüfung ist damit in `main` integriert.
+Bearbeitet am 9. Dezember 2026 auf `main` bei `c0cc08b`. Der Stand ist über PR #10 als `9924fae` in `main` integriert.
 
 - Die vollständige Roadmap mit 60 Haupttasks in zwölf Phasen wurde in `ROADMAP.md` übernommen. Die vorhandenen Detailbeschreibungen von Task 01–14 bleiben erhalten; 15–60 sind als ausstehend markiert. Task 14.2 zählt nicht als Haupttask.
-- Der zuletzt beobachtete Fehlschlag in `tests/api.test.mjs` („rate limiting ignores caller-supplied forwarding headers“, erwartet HTTP 200, erhalten HTTP 429) trat am 9. Dezember zweimal auf und war in 17 gezählten Wiederholungsläufen nicht reproduzierbar. Die Analyse trennt nachgewiesene von vermuteten Ursachen. [Analyse](docs/TASK_14_2_ANALYSIS.md)
+- Der Fehlschlag in `tests/api.test.mjs` („rate limiting ignores caller-supplied forwarding headers“, erwartet HTTP 200, erhalten HTTP 429) trat am 9. Dezember zweimal auf. Task 14.2-B hat als tatsächliche Ursache einen veralteten Server-Dist nachgewiesen; die frühere Port-Race-Vermutung war nicht ursächlich. [Analyse](docs/TASK_14_2_ANALYSIS.md)
 - Geprüft wurden ESLint, Typecheck und die Unit-Suite. Nach den zwei Anfangsfehlschlägen liefen drei vollständige Unit-Läufe mit 12/12 Fällen grün. Es wurden keine Authentifizierungs-, Rate-Limit- oder Spielfunktionen geändert.
 
 ## Task 14 · Fragenverwaltung
