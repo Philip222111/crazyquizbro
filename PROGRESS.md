@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## Task 17/60 · Dynamisches Punktesystem
+
+Die Referenz-Engine berechnet versionierte Basis-, Speed-, Combo- und Perfect-Match-Punkte und speichert die Rangfolge transaktional. Der Draft-PR #15 baut auf Task 16 in #14 auf. Phase 4 enthält 2 von 5 technisch implementierten Arbeitspaketen. Die Integration der offenen Vorgänger bleibt ausstehend. [Abnahme](docs/ACCEPTANCE_TASK_17.md) · [Draft-PR #15](https://github.com/Philip222111/crazyquizbro/pull/15)
+
 ## Task 16/60 · Serverseitige Game Engine
 
 Der interne Referenzmodus verwendet serverseitige Match- und Rundenzustände, veröffentlichte Fragenrevisionen, verbindliche Single-Choice-Antworten und einen persistierten Scheduler. Task 16 liegt im gestapelten Draft-PR #14 auf dem noch offenen Task-15-Branch. Die gezählte Gesamtzahl vollständig integrierter Haupttasks steigt dadurch noch nicht. Phase 4 enthält damit 1 von 5 technisch implementierten Arbeitspaketen. [Abnahme](docs/ACCEPTANCE_TASK_16.md) · [Draft-PR #14](https://github.com/Philip222111/crazyquizbro/pull/14)

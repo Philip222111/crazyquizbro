@@ -1,5 +1,11 @@
 # Änderungen
 
+## Task 17 · Dynamisches Punktesystem
+
+- Versionierte STANDARD- und PURE_ACCURACY-Bewertung mit autoritativer Zeit, Combo und Perfect-Match-Bonus.
+- Unveränderliche Rundenbelege, idempotente Vergabe und gespeicherte Rangfolge mit geteilten Plätzen.
+- Teilnehmerbezogene Score-Projektionen, Diagnose und reproduzierbare Balancing-Simulationen. [Scoring Engine](docs/SCORING_ENGINE.md)
+
 ## Task 16 · Serverseitige Game Engine
 
 - Interne Referenzmatches mit validierten Konfigurationen, expliziten Zuständen und fixierten veröffentlichten Fragenrevisionen.

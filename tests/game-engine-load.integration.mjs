@@ -17,7 +17,7 @@ import {
 const require = createRequire(
   new URL("../apps/server/package.json", import.meta.url),
 );
-const { PrismaClient } = require("@prisma/client");
+const { Prisma, PrismaClient } = require("@prisma/client");
 
 async function batch(items, work) {
   const result = [];
@@ -122,6 +122,24 @@ test(
       const matchIds = live.map(({ matchId }) => matchId);
       assert.equal(
         await db.playerAnswer.count({ where: { matchId: { in: matchIds } } }),
+        count,
+      );
+      assert.equal(
+        await db.playerAnswer.count({
+          where: {
+            matchId: { in: matchIds },
+            scoreBreakdown: { not: Prisma.DbNull },
+          },
+        }),
+        count,
+      );
+      assert.equal(
+        await db.matchResult.count({
+          where: {
+            matchId: { in: matchIds },
+            scoreSummary: { not: Prisma.DbNull },
+          },
+        }),
         count,
       );
       assert.equal(

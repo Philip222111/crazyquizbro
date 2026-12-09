@@ -1,5 +1,11 @@
 # Bekannte Probleme und Grenzen
 
+## Task 17 · Scoring
+
+- Bewertungswerte stammen aus einem reproduzierbaren synthetischen Balancing-Test. Spielerdaten und Netzwerklatenz erfordern später eine eigene Kalibrierung.
+- Der Referenzmodus bleibt intern. Die Punkteoberfläche, Socket.IO-Auslieferung, Ranked-Wertung, Account-XP und Power-ups folgen in späteren Aufgaben.
+- Der offene Engine-PR #14 und dessen Vorgänger sind die Merge-Abhängigkeiten. GitHub Actions wurden auf Wunsch ausgelassen. [Abnahme](docs/ACCEPTANCE_TASK_17.md)
+
 ## Task 16 · Serverseitige Game Engine
 
 - Der interne Referenzmodus verwendet Single Choice. Spielbare Oberfläche, dynamische Punkte, Verbindungsstatus und Socket.IO-Broadcast folgen in späteren Tasks.

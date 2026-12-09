@@ -26,8 +26,8 @@ function random(seed) {
   };
 }
 
-const inputs = Array.from({ length: simulations }, (_, index) => {
-  const draw = random(index + 7021);
+const draw = random(7021);
+const inputs = Array.from({ length: simulations }, () => {
   const board = Array.from(
     { length: 10 },
     () => difficulties[Math.floor(draw() * 4)],

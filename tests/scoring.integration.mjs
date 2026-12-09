@@ -106,6 +106,19 @@ async function play(setup, plan, strategy = "STANDARD") {
       const option = question.snapshot.options.find(
         ({ isCorrect }) => isCorrect === (response.outcome === "CORRECT"),
       );
+      if (index === 1 && row === 0 && totals[row].combo > 0) {
+        await assert.rejects(
+          engine.answer(actor, matchId, question.roundId, {
+            requestId: id(),
+            optionId: id(),
+          }),
+          { code: "GAME_ANSWER_INVALID" },
+        );
+        assert.equal(
+          (await engine.get(actor, matchId)).scoring.combo,
+          totals[row].combo,
+        );
+      }
       const request = { requestId: id(), optionId: option.id };
       const ack = await engine.answer(
         actor,

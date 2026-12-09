@@ -1,5 +1,13 @@
 # Prüfberichte
 
+## Task 17 · Dynamisches Punktesystem
+
+Die Baseline auf `165d9f5` bestand Build und 21/21 Tests. Shared-, Server- und Web-Build, Typecheck, ESLint und Dependency-Audit waren nach der Implementierung erfolgreich. Der Scoring-Satz enthält sieben Unit-Fälle, drei PostgreSQL-/API-Fälle und einen Upgrade-Test. Sieben vollständige Matchsimulationen, zwei Scoring-Integrationsfälle mit parallelen Workern beziehungsweise separaten Backend-Prozessen und der Recovery-Test prüfen berechnete und persistierte Werte. Der Upgrade-Test migrierte einen laufenden Task-16-Match bei erhaltenem Vertrag.
+
+Lokal bestanden 15/15 Browserprüfungen und der Prebuilt-Dev-E2E-Lauf auf freien Ports. Der erste breite lokale Lauf bestand 59/60 Unit-, API- und Integrationsfälle. Der bestehende Realtime-Test für Lab-Routen und Limits erreichte im ersten breiten Lauf den Backend-Start-Timeout. Alle vier Realtime-Fälle bestanden in der separaten Wiederholung. Der Legacy-Upgrade-Test und der WebSocket-Lasttest bestanden ergänzend. GitHub Actions wurden auf Wunsch ausgelassen.
+
+Die Content-Validierung des privaten Vorgängerbestands ergab 238 formal gültige Entwürfe. Der isolierte Import und dessen Wiederholung bestanden. Der Lasttest für 1, 10 und 50 gleichzeitig aktive Referenzmatches bestätigte eine vollständige Buchung pro Match. [Abnahme mit Testumfang und Messwerten](docs/ACCEPTANCE_TASK_17.md)
+
 ## Task 16 · Autoritative Game Engine
 
 Die Baseline auf `b07b594` bestand Build und 15/15 Basistests. Die lokale Engine-Abnahme umfasst sechs deterministische Unit-Fälle und vier Integrationsfälle. Die Zehn-Runden-Simulation prüft zwei Teilnehmer, parallele Worker, genau eine Freigabe je Runde, Sperrgrenzen, Timeouts, alte Revisionen und gespeicherte Ereignisse. Der HTTP-Test prüft das Referenz-API über zwei lokale Backend-Instanzen. Die separate Migration startet mit Daten aus dem Task-15-Schema. Der finale Lauf für Engine, Migration, PostgreSQL, Redaktion und Content-Import bestand 23/23 Fälle. Der Prebuilt-Dev-E2E-Lauf ist lokal auf freien Ports erfolgreich. [Ausführliche Abnahme](docs/ACCEPTANCE_TASK_16.md)

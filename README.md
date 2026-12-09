@@ -1,5 +1,9 @@
 # MINDCLASH
 
+## Dynamisches Punktesystem
+
+Task 17 ergänzt den Referenzmatch um serverseitige Basis- und Bonuspunkte, Combo, Perfect-Match-Bonus und Rangfolge. STANDARD und PURE_ACCURACY sind als versionierte Strategien verfügbar. [Scoring und API](docs/SCORING_ENGINE.md) · [Lokale Prüfungen](docs/SCORING_TESTING.md)
+
 ## Serverseitige Game Engine
 
 Task 16 stellt einen internen Referenzmatch mit serverseitigem Rundenfortschritt, verbindlicher Single-Choice-Auswertung und persistierten Ereignissen bereit. Die Referenz-API lässt sich lokal mit `GAME_ENGINE_ENABLED=true` einschalten. Sie setzt tatsächlich veröffentlichte Fragen in aktiven Unterkategorien voraus. [Engine und API](docs/GAME_ENGINE.md) · [Lokale Prüfungen](docs/GAME_ENGINE_TESTING.md)

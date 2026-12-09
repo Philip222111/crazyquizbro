@@ -15,4 +15,4 @@ Der einzige angebotene Modus heisst `REFERENCE` und verwendet den fixierten Rege
 
 Ein Host darf höchstens drei aktive Matches besitzen. Ein Teilnehmer kann höchstens acht aktive Mitgliedschaften haben. Offene Einladungen werden erst nach Beitritt angerechnet. Ein Match wartet höchstens 15 Minuten auf den Start.
 
-`gameRulesets` und `questionHandlers` halten Regelsatz und Fragelogik getrennt. Das Auswertungsergebnis, gemessene Antwortzeiten, Schwierigkeit, Typ, Rundenindex und fixierte Regelversion stehen für Task 17 zur Verfügung. Das Referenzmatch zählt Ergebnisse ohne dynamische Punkte, Gewinnerregeln oder XP.
+`gameRulesets` und `questionHandlers` halten Regelsatz und Fragelogik getrennt. Das Auswertungsergebnis, gemessene Antwortzeiten, Schwierigkeit, Typ, Rundenindex und fixierte Regelversion stehen für Task 17 zur Verfügung. Neue Referenzmatches fixieren zusätzlich die Scoring-Strategie und berechnen die Matchrangfolge. Account-XP bleibt eine spätere Aufgabe. [Bewertungsregeln](SCORING_RULESETS.md)

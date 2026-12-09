@@ -6,4 +6,4 @@ Eine Wiederholung derselben akzeptierten Anfrage gibt dieselbe Matchversion zur�
 
 Bis zum Ende der Runde bleibt die Auswertung offen. Ein fehlender Eintrag erhält beim Schliessen `TIMEOUT`. Gespeicherte Antworten erhalten `CORRECT` oder `INCORRECT`. Antwortdauer ist die Differenz zwischen tatsächlicher serverseitiger Öffnung und Annahme. Timeout hat im öffentlichen Vertrag keine Antwortdauer und keine gewählte Option.
 
-Die öffentliche Auflösung enthält die richtige Options-ID, die Erklärung und das eigene Ergebnis. Andere Antworten bleiben privat. Die Engine fasst die drei Ergebniszahlen pro Teilnehmer zusammen. [Deadline-Regeln](GAME_TIME_AUTHORITY.md)
+Die öffentliche Auflösung enthält die richtige Options-ID, die Erklärung und das eigene Ergebnis. Andere Antworten bleiben privat. Die Engine fasst Ergebniszahlen und Matchpunkte pro Teilnehmer zusammen. [Deadline-Regeln](GAME_TIME_AUTHORITY.md) · [Scoring](SCORING_ENGINE.md)
