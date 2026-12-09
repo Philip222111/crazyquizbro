@@ -174,3 +174,26 @@ test("content detects duplicate IDs and exact text with shuffled options", async
     /lokalen HTTP-Origin/,
   );
 });
+
+test("import refuses incomplete previews before confirming any batch", async (t) => {
+  const [row] = sample().questions;
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    calls.push(url);
+    const data = url.includes("/categories/tree")
+      ? [{ children: [{ slug: row.identity.category, id: "test" }] }]
+      : { rows: [] };
+    return Response.json({ data });
+  });
+  await assert.rejects(
+    runImport([row], {
+      api: "http://localhost:3000",
+      origin: "http://localhost:5173",
+      cookie: "fixture",
+      confirm: true,
+    }),
+    /Importvorschau/,
+  );
+  assert.equal(calls.length, 2);
+  assert.ok(calls.at(-1).endsWith("/preview"));
+});

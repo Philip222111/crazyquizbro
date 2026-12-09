@@ -3,6 +3,7 @@ import {
   trainingConfigSchema,
   type TrainingConfig,
 } from "@mindclash/shared/training";
+import { usePlayer } from "../profiles/PlayerProvider";
 import { Button } from "../components/ui";
 
 type Preset = { name: string; config: TrainingConfig };
@@ -34,7 +35,7 @@ function readPresets(key: string): Preset[] {
 export function SavedTrainingPresets({
   account,
   config,
-  disabled,
+  disabled: locked,
   onLoad,
 }: {
   account: string;
@@ -43,23 +44,30 @@ export function SavedTrainingPresets({
   onLoad: (config: TrainingConfig) => void;
 }) {
   const key = "mindclash.training.presets.v1:" + account;
-  const [presets, setPresets] = useState(() => readPresets(key));
+  const { profile, busy, save: update } = usePlayer();
+  const [legacy] = useState(() => readPresets(key));
+  const presets = profile?.trainingPresets ?? [];
+  const disabled = locked || busy || !profile || profile.id !== account;
   const [name, setName] = useState("");
   const [selected, setSelected] = useState("");
   const [message, setMessage] = useState("");
   const active = presets.find((preset) => preset.name === selected);
-  function persist(next: Preset[], success: string) {
+  async function persist(next: Preset[], success: string) {
     try {
-      localStorage.setItem(key, JSON.stringify(next));
-      setPresets(next);
+      if (!profile || disabled) return false;
+      await update({ revision: profile.revision, trainingPresets: next });
       setMessage(success);
       return true;
-    } catch {
-      setMessage("Der Browser konnte die Vorlagen nicht speichern.");
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Die Vorlagen konnten nicht gespeichert werden.",
+      );
       return false;
     }
   }
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const label = name.normalize("NFC").trim();
     const checked = trainingConfigSchema.safeParse(config);
@@ -88,7 +96,7 @@ export function SavedTrainingPresets({
       return;
     }
     if (
-      persist(
+      await persist(
         [...presets, { name: label, config: checked.data }],
         "Vorlage gespeichert.",
       )
@@ -99,7 +107,7 @@ export function SavedTrainingPresets({
   }
   return (
     <details className="training-preset-panel">
-      <summary>Meine Vorlagen auf diesem Gerät</summary>
+      <summary>Meine Trainingsvorlagen</summary>
       <div className="training-saved-presets">
         <form onSubmit={save}>
           <label className="training-field">
@@ -116,6 +124,32 @@ export function SavedTrainingPresets({
             Konfiguration speichern
           </Button>
         </form>
+        {legacy.length > 0 && (
+          <label className="training-field">
+            Alte Gerätevorlage zur Übernahme laden
+            <select
+              value=""
+              disabled={disabled}
+              onChange={(event) => {
+                const preset = legacy[Number(event.target.value)];
+                if (preset) {
+                  onLoad(preset.config);
+                  setName(preset.name);
+                  setMessage(
+                    "Gerätevorlage geladen. Zum Übernehmen im Konto speichern.",
+                  );
+                }
+              }}
+            >
+              <option value="">Gerätevorlage auswählen</option>
+              {legacy.map((preset, index) => (
+                <option key={index} value={index}>
+                  {preset.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {presets.length > 0 && (
           <div>
             <label className="training-field">
@@ -145,9 +179,23 @@ export function SavedTrainingPresets({
               </Button>
               <Button
                 disabled={disabled || !active}
-                onClick={() => {
+                onClick={async () => {
+                  if (active)
+                    await persist(
+                      presets.map((preset) =>
+                        preset === active ? { ...active, config } : preset,
+                      ),
+                      "Vorlage aktualisiert.",
+                    );
+                }}
+              >
+                Konfiguration aktualisieren
+              </Button>
+              <Button
+                disabled={disabled || !active}
+                onClick={async () => {
                   if (
-                    persist(
+                    await persist(
                       presets.filter(({ name }) => name !== selected),
                       "Vorlage entfernt.",
                     )

@@ -106,6 +106,9 @@ export class ProfilesService {
         data: {
           revision: { increment: 1 },
           ...input.settings,
+          ...(input.trainingPresets && {
+            trainingPresets: input.trainingPresets,
+          }),
           ...(input.privacy
             ? {
                 profileVisibility: input.privacy.publicProfile
@@ -169,36 +172,86 @@ export class ProfilesService {
   }
 
   async export(id: string) {
-    const [account, training] = await Promise.all([
-      this.me(id),
-      this.prisma.db.matchParticipant.findMany({
-        where: { playerId: id, match: { mode: "TRAINING", ranked: false } },
-        orderBy: { match: { createdAt: "asc" } },
-        select: {
-          score: true,
-          correctCount: true,
-          wrongCount: true,
-          timeoutCount: true,
-          longestCombo: true,
-          outcome: true,
-          match: {
-            select: {
-              id: true,
-              gameConfig: true,
-              gamePhase: true,
-              createdAt: true,
-              endedAt: true,
+    return this.prisma.db.$transaction(
+      async (tx) => {
+        const account = await this.readOwn(tx, id);
+        const matches = await tx.matchParticipant.findMany({
+          where: { playerId: id },
+          orderBy: [{ match: { createdAt: "asc" } }, { id: "asc" }],
+          select: {
+            score: true,
+            correctCount: true,
+            wrongCount: true,
+            timeoutCount: true,
+            longestCombo: true,
+            averageTimeMs: true,
+            placement: true,
+            outcome: true,
+            joinedAt: true,
+            answers: {
+              orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
+              select: {
+                matchQuestionId: true,
+                attempt: true,
+                answer: true,
+                answeredAt: true,
+                responseTimeMs: true,
+                correct: true,
+                gameOutcome: true,
+                points: true,
+              },
+            },
+            match: {
+              select: {
+                id: true,
+                mode: true,
+                ranked: true,
+                gameConfig: true,
+                gamePhase: true,
+                createdAt: true,
+                endedAt: true,
+              },
             },
           },
-        },
-      }),
-    ]);
-    return {
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      account,
-      training,
-    };
+        });
+        // Keep the existing compact training export for older consumers.
+        const training = matches
+          .filter(({ match }) => match.mode === "TRAINING" && !match.ranked)
+          .map(
+            ({
+              score,
+              correctCount,
+              wrongCount,
+              timeoutCount,
+              longestCombo,
+              outcome,
+              match,
+            }) => ({
+              score,
+              correctCount,
+              wrongCount,
+              timeoutCount,
+              longestCombo,
+              outcome,
+              match: {
+                id: match.id,
+                gameConfig: match.gameConfig,
+                gamePhase: match.gamePhase,
+                createdAt: match.createdAt,
+                endedAt: match.endedAt,
+              },
+            }),
+          );
+        return {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          account,
+          training,
+          matches,
+        };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
   }
 
   async removeAccount(identity: Identity, password: string) {

@@ -1,3 +1,4 @@
+import { savedTrainingPresetsSchema } from "@mindclash/shared/training";
 import type { Prisma } from "@prisma/client";
 import {
   profileAccents,
@@ -64,6 +65,9 @@ export const publicProfileSelect = {
 
 export const profileSelect = {
   ...publicProfileSelect,
+  settings: {
+    select: { ...publicProfileSelect.settings.select, trainingPresets: true },
+  },
   email: true,
 } as const satisfies Prisma.UserSelect;
 type ProfileRow = Prisma.UserGetPayload<{ select: typeof profileSelect }>;
@@ -150,6 +154,9 @@ export function ownProfile(row: ProfileRow): OwnProfile {
   ].filter(Boolean).length;
   return {
     ...player,
+    trainingPresets: savedTrainingPresetsSchema.parse(
+      row.settings?.trainingPresets ?? [],
+    ),
     edit,
     knowledge,
     complete,

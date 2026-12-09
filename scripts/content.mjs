@@ -66,6 +66,20 @@ export async function runImport(
   const start = performance.now();
   for (const batch of batches) {
     const preview = await request(base + "preview", batch);
+    if (
+      !Array.isArray(preview?.rows) ||
+      preview.rows.length !== batch.content.length ||
+      !preview.rows.every(
+        (row, index) =>
+          row?.index === index &&
+          typeof row.valid === "boolean" &&
+          (!row.valid ||
+            (row.key === batch.content[index].key &&
+              ["create", "revise", "skip"].includes(row.action))),
+      )
+    ) {
+      throw new Error("Unvollständige oder widersprüchliche Importvorschau.");
+    }
     results.push(
       ...preview.rows.map(({ key, action, issues, valid }) => ({
         key,

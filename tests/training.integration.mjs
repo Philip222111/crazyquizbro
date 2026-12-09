@@ -215,6 +215,26 @@ test(
       late: true,
     });
     await play(configuration("BOT_DUEL", [bot("CASUAL")]), { cancel: true });
+    const { ProfilesService } =
+      await import("../apps/server/dist/profiles/profiles.service.js");
+    const profiles = new ProfilesService(env.database);
+    const ownExport = await profiles.export(actor.user.id);
+    assert.deepEqual((await profiles.export(outsider.user.id)).matches, []);
+    const exportedSolo = ownExport.matches.find(
+      ({ match }) => match.id === solo,
+    );
+    assert.equal(exportedSolo.answers.length, 2);
+    assert.ok(
+      exportedSolo.answers.every(
+        (answer) => answer.correct && answer.answer.optionId,
+      ),
+    );
+    assert.ok(ownExport.matches.every((entry) => entry.answers.length <= 2));
+    assert.equal(ownExport.training.length, ownExport.matches.length);
+    assert.doesNotMatch(
+      JSON.stringify(ownExport),
+      /botSpec|snapshot|isCorrect|tokenHash|passwordHash/,
+    );
     const replay = await engine.repeatTraining(actor, solo, id());
     assert.notEqual(replay.matchId, solo);
     assert.equal(

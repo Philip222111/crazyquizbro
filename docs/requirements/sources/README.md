@@ -11,6 +11,7 @@ Hier liegen die aus den Chat-Anlagen übernommenen vollständigen Aufträge für
 | [TASK_17_ORIGINAL.md](TASK_17_ORIGINAL.md) | Vollständige User-Textanlage des entsprechenden Haupttasks. | `591ef387dae06c15df3b2ddb2a5069d7f2b2e21992b7887c77e476a33c612e6a` |
 | [TASK_18_ORIGINAL.md](TASK_18_ORIGINAL.md) | Vollständige User-Textanlage des entsprechenden Haupttasks. | `3a5ae4d3ed2fbadf5b1e26187ccb649a97b250f8abfd5afcbd1fd7db491a5cee` |
 | [TASK_19_1_WORK_ORDER.md](TASK_19_1_WORK_ORDER.md) | User-Textanlage zur Stabilisierung. Folgeauftrag. | `e7cd1f5c1a69c46020a0a90c1dd4b032f270b5eae96f7dc566f4bfa3a7c59fe3` |
+| [TASK_19_2_WORK_ORDER.md](TASK_19_2_WORK_ORDER.md) | Folgeauftrag zur lokalen Funktionsabnahme. | `66e23ec8d72e349b96cba9c4b9c8f31ea1c1a598af419b15ffbc23e881e25a83` |
 | [TASK_19_ORIGINAL.md](TASK_19_ORIGINAL.md) | Vollständige User-Textanlage des entsprechenden Haupttasks. | `bf35e2ae56cdf6dfcc3a63cc3444f1d05db4b8e2630e35a4e4c7cf493d4b3465` |
 
 Die Originalaufträge 01–14 konnten in den verfügbaren Anlagen, MINDCLASH-User-Nachrichten, Git-Quellen und verlinkten Projektunterlagen nicht vollständig gefunden werden. Ihre Rekonstruktionen bleiben bis zur Ergänzung oder Bestätigung durch den Projektinhaber als solche gekennzeichnet. [Task-Index](../README.md)

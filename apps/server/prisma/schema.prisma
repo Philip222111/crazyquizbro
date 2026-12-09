@@ -237,6 +237,7 @@ model UserSettings {
   showInterests        Boolean           @default(false)
   showSignature        Boolean           @default(false)
   showJoinedAt         Boolean           @default(false)
+  trainingPresets Json @default("[]")
   showInterestsOnDashboard Boolean        @default(true)
 }
 

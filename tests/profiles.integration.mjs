@@ -303,6 +303,47 @@ test(
       [a],
     );
 
+    const { quickTraining } =
+      await import("../packages/shared/dist/training.js");
+    const preset = { name: "Mein Training", config: quickTraining };
+    const revision = filtered.revision;
+    for (const invalid of [
+      [preset, { ...preset, name: "MEIN TRAINING" }],
+      [{ ...preset, config: { ...quickTraining, questionCount: -1 } }],
+      Array.from({ length: 13 }, (_, i) => ({ ...preset, name: String(i) })),
+    ]) {
+      assert.equal(
+        (await write({ revision, trainingPresets: invalid })).status,
+        400,
+      );
+    }
+    assert.equal(
+      (await write({ revision, trainingPresets: [preset] })).status,
+      200,
+    );
+    const synced = (await read("me", anotherSession, secondNode)).data;
+    assert.deepEqual(synced.trainingPresets, [preset]);
+    assert.deepEqual((await read("me", otherCookie)).data.trainingPresets, []);
+    assert.equal(
+      Object.hasOwn((await read(first.username, "")).data, "trainingPresets"),
+      false,
+    );
+    assert.equal((await write({ revision, trainingPresets: [] })).status, 409);
+    const renamed = { ...preset, name: "Zweite Fassung" };
+    const changed = await write({
+      revision: synced.revision,
+      trainingPresets: [renamed],
+    });
+    assert.equal(changed.status, 200);
+    assert.deepEqual((await read("me/export")).data.account.trainingPresets, [
+      renamed,
+    ]);
+    assert.equal(
+      (await write({ revision: changed.data.revision, trainingPresets: [] }))
+        .status,
+      200,
+    );
+
     const exported = await read("me/export", otherCookie);
     assert.equal(exported.data.account.email, other.email);
     assert.ok(!JSON.stringify(exported.data).includes(first.email));

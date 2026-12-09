@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { savedTrainingPresetsSchema } from "@mindclash/shared/training";
 import { z } from "zod";
 import {
   normalizeUsername,
@@ -106,9 +107,12 @@ export class ProfileUpdateDto implements ProfileUpdate {
     description: "Geordnete UUID-Listen favorites, interests und loadout",
   })
   declare knowledge?: ProfileUpdate["knowledge"];
+  @ApiPropertyOptional({ type: Array, description: "Eigene Trainingsvorlagen" })
+  declare trainingPresets?: ProfileUpdate["trainingPresets"];
   static schema = z
     .strictObject({
       revision: z.number().int().min(0).max(2_147_483_646),
+      trainingPresets: savedTrainingPresetsSchema.optional(),
       edit: edit.optional(),
       settings: settings.optional(),
       privacy: privacy.optional(),

@@ -114,15 +114,14 @@ test(
       .fill("Training Abnahme");
     await page.getByRole("button", { name: "Profil speichern" }).click();
     await page.getByText("Dein Profil wurde gespeichert.").waitFor();
-    await page.route(
-      server.base + "/api/v1/training/catalog",
-      (route) => route.abort(),
-      { times: 1 },
+    await page.route(server.base + "/api/v1/training/catalog", (route) =>
+      route.abort(),
     );
     await page.goto(origin + "/training");
     await page
       .getByText(/Das Trainingsangebot ist derzeit nicht verfügbar/)
       .waitFor();
+    await page.unroute(server.base + "/api/v1/training/catalog");
     await page.getByRole("button", { name: "Erneut laden" }).click();
     await page
       .getByRole("heading", { name: "Dein nächstes Training" })
@@ -207,14 +206,45 @@ test(
     await page.getByRole("button", { name: /Atlas Spezialisiert/ }).click();
     await page.getByLabel("Bot-Schwierigkeit").selectOption("ROOKIE");
     await page
-      .getByText("Meine Vorlagen auf diesem Gerät", { exact: true })
+      .getByText("Meine Trainingsvorlagen", { exact: true })
       .click();
     await page.getByLabel("Vorlagenname").fill("Fünf Runden gegen Atlas");
     await page.getByRole("button", { name: "Konfiguration speichern" }).click();
     await page.getByText("Vorlage gespeichert.", { exact: true }).waitFor();
+    const secondDevice = await browser.newContext();
+    try {
+      const secondPage = await secondDevice.newPage();
+      await secondPage.goto(origin + "/login");
+      await secondPage
+        .getByLabel("Benutzername oder E-Mail-Adresse")
+        .fill(player.username);
+      await secondPage
+        .getByLabel("Passwort", { exact: true })
+        .fill(player.password);
+      await secondPage
+        .getByRole("button", { name: "Anmelden", exact: true })
+        .click();
+      await secondPage.waitForURL((url) => url.pathname !== "/login");
+      await secondPage.goto(origin + "/training");
+      await secondPage
+        .getByText("Meine Trainingsvorlagen", { exact: true })
+        .click();
+      await secondPage
+        .getByLabel("Gespeicherte Vorlage")
+        .selectOption({ label: "Fünf Runden gegen Atlas" });
+      await secondPage
+        .getByRole("button", { name: "Laden", exact: true })
+        .click();
+      assert.equal(
+        await secondPage.getByLabel("Fragenanzahl").inputValue(),
+        "5",
+      );
+    } finally {
+      await secondDevice.close();
+    }
     await page.reload();
     await page
-      .getByText("Meine Vorlagen auf diesem Gerät", { exact: true })
+      .getByText("Meine Trainingsvorlagen", { exact: true })
       .click();
     await page
       .getByLabel("Gespeicherte Vorlage")
@@ -244,7 +274,7 @@ test(
     await page.getByText("Vorlage entfernt.", { exact: true }).waitFor();
     assert.equal(await page.getByLabel("Gespeicherte Vorlage").count(), 0);
     await page
-      .getByText("Meine Vorlagen auf diesem Gerät", { exact: true })
+      .getByText("Meine Trainingsvorlagen", { exact: true })
       .click();
     await take(page, "05-bot-auswahl", ".bot-picker");
     await take(page, "06-bot-schwierigkeit", ".bot-picker .training-field");

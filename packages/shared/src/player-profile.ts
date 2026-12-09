@@ -91,7 +91,10 @@ export type ProfileKnowledge = {
   loadout: string[];
   interests: string[];
 };
+import type { SavedTrainingPreset } from "./training.js";
+
 export type OwnProfile = PlayerIdentity & {
+  trainingPresets: SavedTrainingPreset[];
   revision: number;
   email: string;
   emailVerified: boolean;
@@ -105,6 +108,7 @@ export type OwnProfile = PlayerIdentity & {
   complete: number;
 };
 export type ProfileUpdate = {
+  trainingPresets?: SavedTrainingPreset[];
   revision: number;
   edit?: ProfileEdit;
   settings?: ProfileSettings;

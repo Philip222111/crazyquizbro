@@ -146,6 +146,24 @@ export const trainingConfigSchema = gameConfigSchema
       problem("reviewMistakes", "Fehlertraining ist solo");
   });
 export type TrainingConfig = z.output<typeof trainingConfigSchema>;
+export const savedTrainingPresetsSchema = z
+  .array(
+    z.strictObject({
+      name: z.string().normalize("NFC").trim().min(1).max(50),
+      config: trainingConfigSchema,
+    }),
+  )
+  .max(12)
+  .refine(
+    (rows) =>
+      new Set(rows.map((row) => row.name.toLocaleLowerCase("de-CH"))).size ===
+      rows.length,
+    "Vorlagennamen müssen eindeutig sein.",
+  );
+export type SavedTrainingPreset = z.output<
+  typeof savedTrainingPresetsSchema
+>[number];
+
 export type BotChoice = z.output<typeof botChoiceSchema>;
 export const trainingCreateSchema = z.strictObject({
   requestId: z.uuid(),
