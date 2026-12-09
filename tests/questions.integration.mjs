@@ -126,11 +126,13 @@ test(
       "no-store",
     );
     assert.equal(
-      (await edit(2, {
-        ...draft,
-        text: "Neue Arbeitsfassung",
-        categoryId: draftCategory.id,
-      })).data.version,
+      (
+        await edit(2, {
+          ...draft,
+          text: "Neue Arbeitsfassung",
+          categoryId: draftCategory.id,
+        })
+      ).data.version,
       3,
     );
     const historic = await request(admin, id + "/versions/2");
@@ -189,10 +191,19 @@ test(
       dashboard.data.emptyPublishedCategories,
       beforeRelease.emptyPublishedCategories - 1,
     );
-    const health = (await getContentHealth()).data.categories;
+    const contentHealth = (await getContentHealth()).data;
+    // The pinned release belongs directly to a root, outside the training pool.
+    assert.equal(contentHealth.playableQuestions, 0);
+    const health = contentHealth.categories;
     assert.equal(health.find((row) => row.id === category.id).published, 1);
-    assert.equal(health.find((row) => row.id === draftCategory.id).published, 0);
-    assert.equal(health.find((row) => row.id === draftCategory.id).questions, 1);
+    assert.equal(
+      health.find((row) => row.id === draftCategory.id).published,
+      0,
+    );
+    assert.equal(
+      health.find((row) => row.id === draftCategory.id).questions,
+      1,
+    );
     const releaseFile = await request(admin, "export", {
       ids: [id],
       status: "PUBLISHED",
@@ -280,5 +291,30 @@ test(
       JSON.stringify(audits),
       /Erste Option|Testreferenz|example.org/,
     );
+    const childQuestion = await request(editor, "", {
+      draft: {
+        ...draftFor(draftCategory.id, "Neue Frage im Trainingspool?"),
+        difficulty: "EXPERT",
+      },
+      reason,
+    });
+    assert.equal(childQuestion.status, 201);
+    for (const [actor, action] of [
+      [editor, "submit"],
+      [admin, "approve"],
+      [admin, "publish"],
+    ]) {
+      assert.equal(
+        (
+          await request(actor, childQuestion.data.id + "/decision", {
+            action,
+            version: 1,
+            reason,
+          })
+        ).status,
+        201,
+      );
+    }
+    assert.equal((await getContentHealth()).data.playableQuestions, 1);
   },
 );

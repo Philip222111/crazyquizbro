@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { editorialStatuses } from "@mindclash/shared/questions";
 import { useState, type ReactNode } from "react";
 import { useAdminQuery } from "./admin-api";
 import { Feedback, Fields, Table, Text, type Row } from "./AdminComponents";
@@ -221,9 +222,11 @@ export function System({ owner }: { owner: string }) {
 export function ContentHealth({ owner }: { owner: string }) {
   const q = useAdminQuery<{
     categories: Row[];
+    playableQuestions: number;
     statuses: { status: string; _count: { _all: number } }[];
   }>("content-health", owner);
   if (!q.data) return <Feedback error={q.error} />;
+  const { statuses } = q.data;
   return (
     <>
       <p>
@@ -232,11 +235,19 @@ export function ContentHealth({ owner }: { owner: string }) {
       </p>
       <section>
         <h2>Redaktionsstand</h2>
+        <p>
+          Fragen insgesamt:{" "}
+          {statuses.reduce((total, row) => total + row._count._all, 0)}
+        </p>
+        <p>
+          Im regulären Trainingspool spielbare Single-Choice-Fragen:{" "}
+          {q.data.playableQuestions}
+        </p>
         <Table
           columns={["status", "Fragen"]}
-          rows={q.data.statuses.map((s) => ({
-            status: s.status,
-            Fragen: s._count._all,
+          rows={editorialStatuses.map((status) => ({
+            status,
+            Fragen: statuses.find((s) => s.status === status)?._count._all ?? 0,
           }))}
         />
       </section>

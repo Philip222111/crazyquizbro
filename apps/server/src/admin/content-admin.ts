@@ -17,6 +17,8 @@ import { AdminGuard, AdminWrites, Requires } from "./admin-security.js";
 import { found } from "./admin-data.js";
 import { CategoryChange, Id, Reason } from "./admin.dto.js";
 import { publishedQuestionCategories } from "./questions/question-store.js";
+import { trainingConfigSchema } from "@mindclash/shared/training";
+import { trainingAvailability } from "../game/questions.js";
 
 @Controller("/api/v1/admin")
 @Envelope()
@@ -170,8 +172,14 @@ export class ContentAdmin {
   @Requires("questions.read")
   async contentHealth() {
     const db = this.prisma.db;
-    const [statuses, categories] = await Promise.all([
+    const [statuses, pool, categories] = await Promise.all([
       db.question.groupBy({ by: ["status"], _count: { _all: true } }),
+      trainingAvailability(
+        db,
+        trainingConfigSchema.parse({ trainingMode: "SOLO_STANDARD" }),
+        new Date(),
+        "",
+      ),
       db.$queryRaw<
         {
           id: string;
@@ -192,6 +200,6 @@ export class ContentAdmin {
     LEFT JOIN (SELECT "categoryId",count(*) n FROM releases GROUP BY "categoryId") published ON published."categoryId"=c.id
     WHERE c.active ORDER BY c.name,c.id LIMIT 2000`,
     ]);
-    return { statuses, categories };
+    return { statuses, categories, playableQuestions: pool.available };
   }
 }
