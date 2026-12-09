@@ -911,3 +911,13 @@ Die IDs beziehen sich auf die Abschnitte des [Auftrags 19.2](sources/TASK_19_2_W
 | T19.2-40 | Tatsächlichen lokalen Spielbetrieb herstellen | Lokale Dienste bereit, Trainingspool leer. [Verfügbarkeitsmatrix](../acceptance/REGULAR_TRAINING_AVAILABILITY.md) |
 | T19.2-41 | Alle sechs Modi vollständig spielen | 0/6 reguläre Abschlüsse. Für alle sechs fehlen veröffentlichte Fragen. |
 | T19.2-42 | Vollständige Benutzerreise | Konto-, Profil- und Fixture-Abläufe technisch geprüft. Zusammenhängende reguläre Reise mit Trainingsresultat und Statistik offen. |
+
+## Ergänzung des Projektinhabers 19.2-C.1
+
+| Auftragsabschnitt | Anforderung und Bezug | Stand |
+| --- | --- | --- |
+| C.1 §3–5, §11 | T19.2-26, Task 14. Explizit lokaler Solo-Modus, privilegierte 2FA, versionsgebundene Sammelfreigabe, gesonderte Publikation und Audit | Implementiert und mit echten API-, DB- und Browserabläufen in isolierter Umgebung geprüft. Standardredaktion erneut geprüft. |
+| C.1 §6–8 | T19.2-27. Privater Browserimport, Vorschau, Konflikte und Wiederholung | 352 Basisfragen und 105 Folgerevisionen technisch validiert und im Volltest importiert. Regulärer Import und persönliche Entscheidungen stehen aus. |
+| C.1 §9–10 | T19.2-40 bis -42. Trainingsaktivierung und reguläre Spielbarkeit | Einmalige lokale Aktivierung wartet auf hinreichenden veröffentlichten Bestand. Regulär 0 spielbare Fragen und 0/6 Modi. |
+
+[Originalentscheidung](sources/TASK_19_2_C_1_WORK_ORDER.md) · [Abnahme und Nachweise](../acceptance/TASK_19_2_C_1.md)

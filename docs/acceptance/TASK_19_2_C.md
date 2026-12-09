@@ -1,5 +1,7 @@
 # Task 19.2-C · Reguläre Spielbarkeit, Content-Import und redaktionelle Freigabe
 
+**Nachtrag 19.2-C.1.** Für die lokale Einzelentwicklung hat der Inhaber inzwischen die versionsgebundene Solo-Redaktion autorisiert. Der unten beschriebene Bedarf an einer zweiten Person gehört zum damaligen Stand der Standardredaktion. Der aktuelle Browserablauf umfasst Import, bewusste lokale Freigabe und gesonderte Veröffentlichung. [Aktueller Prüfbericht und persönliche Schritte](TASK_19_2_C_1.md)
+
 **BLOCKED_EXTERNAL · 9. Dezember 2026.** Die reguläre Datenbank enthält 0 importierte Content-Fragen, 0 freigegebene und 0 veröffentlichte Fragen. Die Game Engine findet in allen 24 Wissenswelten zusammen 0 spielbare Fragen. Trainingsfeature aus, 0/6 reguläre Matchabschlüsse, 0 Ergebniszeilen. Ein reguläres Spiel ist zurzeit nicht möglich. [Verfügbarkeit je Welt und Schwierigkeit](REGULAR_TRAINING_AVAILABILITY.md)
 
 ## Repositories und Vorgänger

@@ -16,4 +16,6 @@ Die lokale Prüfung läuft auf dem konsolidierten Branch docs/requirements-01-19
 
 Paket 19.2-B behandelt die Konto- und Profilfunktionen aus Schritt 5. [Abnahme und lokale Prüfbefehle](TASK_19_2_B.md)
 
+**Ergänzung zu Schritt 4, Task 19.2-C.1.** Die lokal autorisierte Solo-Redaktion ist eingerichtet. Der Inhaber entscheidet in seiner persönlichen 2FA-Sitzung über die geeigneten Revisionen. Die reguläre Matchabnahme folgt auf die bestätigte Veröffentlichung und Trainingsaktivierung. [Aktuelle Wiederaufnahme](TASK_19_2_C_1.md)
+
 **Schritt 4, Stand 19.2-C.** Die Einzelprüfung liegt für 106 Fragen vor. Basis und 105 Folgerevisionen sind isoliert importiert und wiederholt. Der reguläre Import braucht die Sitzung der Redaktion. Danach folgen unabhängige Freigabe, Publikation, lokale Aktivierung und sechs vollständige Matchabnahmen. [Prüfung und Wiederaufnahme](TASK_19_2_C.md)

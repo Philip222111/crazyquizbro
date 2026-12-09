@@ -1,5 +1,9 @@
 # Bekannte Probleme und Grenzen
 
+## Task 19.2-C.1 · Ausstehende persönliche Veröffentlichung
+
+Die lokale Einzelentwicklung kann die vorbereiteten 105 Revisionen mit dem persönlichen Administratorkonto freigeben. Die reguläre Datenbank enthält zum Prüfzeitpunkt 120 technische Entwürfe und null veröffentlichte Fragen. Trainingsaktivierung und sechs reguläre Matchabschlüsse stehen aus. [Drei Schritte in der persönlichen Sitzung](docs/acceptance/TASK_19_2_C_1.md)
+
 ## Aktueller Stand nach Task 19.1
 
 - Die historischen Einträge zu den ausstehenden lokalen Migrationen und CRLF bei neuen Checkouts sind durch 14/14 Migrationen und die LF-Regel für Shellskripte abgelöst. Bereits vorhandene Arbeitsbäume behalten ihre lokalen Dateien.

@@ -1,17 +1,39 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { unlink } from "node:fs/promises";
-import { homedir } from "node:os";
+import { mkdtemp, readFile, rm, unlink, writeFile } from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { promisify } from "node:util";
+import { parseEnv, promisify } from "node:util";
 import { seedDevelopmentData } from "../apps/server/dist/database/seed.js";
 import { runImport } from "../scripts/content.mjs";
+import {
+  readyForTraining,
+  writeTrainingFlag,
+} from "../scripts/enable-training-after-publication.mjs";
 import { inspectContent } from "../scripts/question-content.mjs";
 import { soloDecisionLimit } from "../packages/shared/dist/question-exchange.js";
 import { authEnvironment } from "./auth-fixture.mjs";
 import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
+
+test("training flag activation preserves adjacent settings and detects concurrent configuration edits", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "mindclash-flag-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = join(dir, ".env");
+  for (const middle of ["TRAINING_ENABLED=false\r\n", ""]) {
+    const start = "# Schräge Zeichen\r\n";
+    const end = "ANOTHER_SETTING=example\r\n";
+    const contents = start + middle + end;
+    await writeFile(file, contents);
+    await assert.rejects(writeTrainingFlag(file, contents + "changed"));
+    assert.equal(await readFile(file, "utf8"), contents);
+    await writeTrainingFlag(file, contents);
+    const updated = await readFile(file, "utf8");
+    assert.equal(parseEnv(updated).TRAINING_ENABLED, "true");
+    assert.ok(updated.includes(start) && updated.includes(end));
+  }
+});
 
 test(
   "private package selection remains playable after complete isolated batches",
@@ -49,6 +71,8 @@ test(
       assert.equal((await runImport(rows, config)).itemCount, 0);
     }
     const endpoint = "/api/v1/admin/local-editorial";
+    const later = () => new Date(Date.now() + 61000);
+    assert.equal(await readyForTraining(env.database.db, pin, later()), false);
     for (const action of ["approve", "publish"]) {
       const workspace = await editorialRequest(server, endpoint, {
         cookie: admin.cookie,
@@ -105,6 +129,15 @@ test(
     );
     assert.equal(availability.status, 201);
     assert.equal(availability.data.available, candidates);
+    assert.equal(
+      await readyForTraining(env.database.db, pin, new Date()),
+      false,
+    );
+    assert.equal(await readyForTraining(env.database.db, pin, later()), true);
+    assert.equal(
+      await readyForTraining(env.database.db, "0".repeat(64), later()),
+      false,
+    );
     console.log(
       JSON.stringify({
         isolated: true,

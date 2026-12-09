@@ -15,6 +15,7 @@ Hier liegen die aus den Chat-Anlagen übernommenen vollständigen Aufträge für
 | [TASK_19_2_A_WORK_ORDER.md](TASK_19_2_A_WORK_ORDER.md) | User-Textanlage zum privilegierten Erstzugang und zur Wiederherstellung. | `7ccdfc381c298a251e628d8421975ec8194d766902ab311660802854f41a83a5` |
 | [TASK_19_2_B_WORK_ORDER.md](TASK_19_2_B_WORK_ORDER.md) | Vollständiger Auftrag für Spielerprofile, Kontoänderungen und Datenschutz. | `989fd6ed324d421a99dd772a5d90533cb9b85e1f10cc7abc565ed41061c0326e` |
 | [TASK_19_2_C_WORK_ORDER.md](TASK_19_2_C_WORK_ORDER.md) | Reguläre Spielbarkeit, Content-Import und redaktionelle Freigabe. | `600d1a69cbf49bb2d934c6bb5614269cdf3049c7f8848365b4fe9e8eee0e6bb7` |
+| [TASK_19_2_C_1_WORK_ORDER.md](TASK_19_2_C_1_WORK_ORDER.md) | Entscheidung des Inhabers zur lokalen Solo-Redaktion und regulären Spielabnahme. | `af3d5413be910099b4769ce6db4a73a4161278d4aca6934ef7465498e0df7af7` |
 | [TASK_19_ORIGINAL.md](TASK_19_ORIGINAL.md) | Vollständige User-Textanlage des entsprechenden Haupttasks. | `bf35e2ae56cdf6dfcc3a63cc3444f1d05db4b8e2630e35a4e4c7cf493d4b3465` |
 
 Die Originalaufträge 01–14 konnten in den verfügbaren Anlagen, MINDCLASH-User-Nachrichten, Git-Quellen und verlinkten Projektunterlagen nicht vollständig gefunden werden. Ihre Rekonstruktionen bleiben bis zur Ergänzung oder Bestätigung durch den Projektinhaber als solche gekennzeichnet. [Task-Index](../README.md)

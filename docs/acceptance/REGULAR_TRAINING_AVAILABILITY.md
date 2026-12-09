@@ -1,5 +1,7 @@
 # Reguläre Trainingsverfügbarkeit · 9. Dezember 2026
 
+Die erneute Abfrage in 19.2-C.1 ergab in der regulären Datenbank weiterhin null verfügbare Fragen. Die Engine fand im separaten Volltest mit dem privaten Paket nach bestätigter Veröffentlichung 105 Fragen. Für die nächste reguläre Messung erst die persönliche Freigabe und Veröffentlichung abschliessen. [Prüfbericht C.1](TASK_19_2_C_1.md)
+
 **0 von 6 Trainingsmodi mit spielbarer Konfiguration.** Messung in `mindclash_dev` am 2026-12-09T19:48:58.443Z. Die Game Engine wurde lesend für jede aktive Wurzel einzeln mit jeder Schwierigkeit und mit allen vier Stufen abgefragt. Es gab in der gesamten Datenbank keine veröffentlichte Revision.
 
 | Wissenswelt | EASY | MEDIUM | HARD | EXPERT | Veröffentlicht (Single Choice) | Spielbar (Single Choice) | Unterstützte Matchlängen |

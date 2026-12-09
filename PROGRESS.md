@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## Task 19.2-C.1 · Lokale Solo-Redaktion
+
+Privater Browserimport und getrennte, auditierte Sammelfreigabe und Veröffentlichung sind auf dem lokalen Entwicklungsgerät eingerichtet. Der vollständige technische Pakettest ergab 352 importierte Fragen, 105 veröffentlichte Revisionen und 105 verfügbare Fragen. Die reguläre Datenbank wartet auf die persönlichen Entscheidungen. [Abnahme und Einstieg](docs/acceptance/TASK_19_2_C_1.md)
+
 ## Task 19.1 · Konsolidierung und Stabilisierung
 
 Der Integrationsbranch vereint die Entwicklungsstände bis Task 19 und die bereits zuvor inhaltlich übernommene Abnahme aus PR #12. Die vier fehlenden lokalen Migrationen wurden angewendet. Ein frischer Web-Build kompiliert seine Shared-Artefakte selbst. Der private Bestand umfasst 344 strukturell validierte Entwürfe mit 0 Veröffentlichungen. Die vollständige fachliche und betriebliche Freigabe steht aus. [Stabilisierungsbericht](docs/PROJECT_STABILIZATION_TASK_19_1.md)

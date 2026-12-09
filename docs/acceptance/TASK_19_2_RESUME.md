@@ -2,7 +2,11 @@
 
 Entwicklungsbranch `docs/requirements-01-19`, Basis `af1bb48`. Privater Stand `f1401e9`. Für den neuesten gesicherten Produktcommit `git ls-remote origin refs/heads/docs/requirements-01-19` verwenden. Der [Originalauftrag](../requirements/sources/TASK_19_2_WORK_ORDER.md) und die [Matrix](../requirements/REQUIREMENTS_MATRIX.md) sind verbindlich. Die alten Taskberichte dokumentieren ihren jeweiligen Zeitpunkt.
 
-## Aktueller Einstieg · Task 19.2-C
+## Aktueller Einstieg · Task 19.2-C.1
+
+Die lokale Umgebung besitzt den vorbereiteten privaten Katalog für 352 Fragen und 105 Folgerevisionen. In der persönlichen Adminsitzung die Vorschau und den Import auslösen, nach Quellenprüfung die gewünschten Revisionen lokal freigeben und separat veröffentlichen. Dann Trainingsverfügbarkeit und alle sechs regulären Matchabschlüsse prüfen. Die automatische Trainingsaktivierung und die Bedingungen stehen im [Prüfbericht mit lokalen URLs](TASK_19_2_C_1.md).
+
+## Historischer Einstieg · Task 19.2-C
 
 Am 9. Dezember 2026 waren Konto, Bestätigung und persönlicher Faktor eingerichtet. Privater Stand `711e1ed`. 106 Fachnachweise, 105 vorbereitete Revisionen. Ursache für 0/6 reguläre Modi sind der ausstehende Import durch eine echte Redaktion und die unabhängige Freigabe. Die nachfolgende Liste dokumentiert den früheren Stand. [Ausführbarer Ablauf und lokale URLs](TASK_19_2_C.md) · [Wissenswelten](REGULAR_TRAINING_AVAILABILITY.md)
 

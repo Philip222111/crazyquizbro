@@ -1,5 +1,7 @@
 # Funktionsabnahme Tasks 01–19 · Zwischenstand Task 19.2
 
+Für den aktuellen Stand des lokalen Fragenbestands, die persönliche Solo-Freigabe und die offene reguläre Spielabnahme gilt der [Prüfbericht 19.2-C.1](acceptance/TASK_19_2_C_1.md).
+
 **NOCH NICHT GRÜN – KONKRET AUFGELISTETE PFLICHTANFORDERUNGEN FEHLEN.** Der erste gesicherte Umsetzungsschritt ist Produktcommit `43a6134`. Die Gesamtzählung nach verpflichtenden Einzel-IDs ist ausstehend. Ein bestandener Test zählt nur für den geprüften Fall. Offen bedeutet, dass die endgültige Einzelentscheidung für 19.2 aussteht.
 
 | Task | Bereich | Historische Entscheidung vor 19.2 | Endgültige Abnahme 19.2 |
