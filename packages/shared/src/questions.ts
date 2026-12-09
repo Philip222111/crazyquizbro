@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { supportedLocales } from "./locales.js";
 
 export const questionFormats = {
   MULTIPLE_CHOICE: ["Eine richtige Antwort", true],
@@ -304,7 +305,20 @@ export const solutionSchema = z.discriminatedUnion("format", [
     radius: z.number().positive().max(1),
   }),
 ]);
-export const questionDraftSchema = z.strictObject({
+const international = z.strictObject({
+  canonicalId: z.uuid().toLowerCase(),
+  answerIds: z.array(z.uuid().toLowerCase()).min(2).max(6).refine(unique),
+  languageSpecific: z.boolean(),
+  provenance: z
+    .strictObject({
+      source: z.enum(["open-quiz-bank", "wikidata", "mindclash"]),
+      version: plain(128),
+      reference: plain(512),
+      license: z.enum(["CC0-1.0", "MINDCLASH"]),
+    })
+    .refine((p) => (p.source === "mindclash") === (p.license === "MINDCLASH")),
+});
+const draftFields = z.strictObject({
   schemaVersion: z.literal(1),
   text: plain(1200),
   categoryId: z.uuid(),
@@ -336,8 +350,24 @@ export const questionDraftSchema = z.strictObject({
     )
     .nullable(),
   translationOf: z.uuid().nullable(),
+  international: international.optional(),
   solution: solutionSchema,
 });
+function validIdentity(
+  draft: Omit<z.output<typeof draftFields>, "categoryId">,
+) {
+  if (!draft.international) return true;
+  return (
+    draft.translationOf === null &&
+    supportedLocales.some((locale) => locale === draft.language) &&
+    draft.solution.format === "MULTIPLE_CHOICE" &&
+    draft.international.answerIds.length === draft.solution.options.length
+  );
+}
+export const questionDraftSchema = draftFields.refine(
+  validIdentity,
+  "Invalid canonical question or answer identity.",
+);
 const contentSlug = z
   .string()
   .max(120)
@@ -347,20 +377,21 @@ export const contentIdentitySchema = z
     key: z
       .string()
       .max(120)
-      .regex(/^de\.[a-z0-9-]+\.[a-z0-9]+(?:-[a-z0-9]+)*$/),
+      .regex(/^(en|de|fr|it|es|pt)\.[a-z0-9-]+\.[a-z0-9]+(?:-[a-z0-9]+)*$/),
     revision: z.number().int().min(1).max(2147483647),
     world: contentSlug,
     category: contentSlug,
   })
-  .refine((value) => value.key.startsWith("de." + value.world + "."));
+  .refine((value) => value.key.split(".")[1] === value.world);
 
 export type ContentIdentity = z.infer<typeof contentIdentitySchema>;
 
-export const questionContentDraftSchema = questionDraftSchema
+export const questionContentDraftSchema = draftFields
   .omit({ categoryId: true })
+  .refine(validIdentity, "Invalid canonical question or answer identity.")
   .refine(
     (draft) =>
-      draft.language === "de-ch" &&
+      (draft.language === "de-ch" || Boolean(draft.international)) &&
       draft.explanation.length > 0 &&
       draft.translationOf === null &&
       questionFormats[draft.solution.format][1] &&
@@ -371,7 +402,7 @@ export const questionContentDraftSchema = questionDraftSchema
       draft.sources.every((source) => source.status === "TO_CHECK") &&
       (!draft.currency ||
         Boolean(draft.currency.validUntil && !draft.currency.checked)),
-    "Content benötigt de-CH, eine Erklärung, ein Textformat und ungeprüfte Quellen oder einen Lösungsnachweis.",
+    "Content benötigt eine unterstützte Sprachversion, eine Erklärung, ein Textformat und ungeprüfte Quellen oder einen Lösungsnachweis.",
   );
 
 export type QuestionDraft = z.input<typeof questionDraftSchema>;

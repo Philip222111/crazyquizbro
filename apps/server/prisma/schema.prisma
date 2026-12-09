@@ -260,7 +260,7 @@ model PlayerProfile {
 model UserSettings {
   userId               String            @id @db.Uuid
   user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  language             String            @default("de") @db.VarChar(35)
+  language             String            @default("en") @db.VarChar(35)
   timeZone             String            @default("UTC") @db.VarChar(64)
   soundEnabled         Boolean           @default(true)
   musicEnabled         Boolean           @default(true)
@@ -361,6 +361,13 @@ model Question {
   @@index([normalizedKey, language])
   @@index([publishedVersion])
   @@index([updatedAt,id])
+}
+
+model CanonicalAnswerSet {
+  id             String   @id @db.Uuid
+  answers        String[] @db.Uuid
+  correct        String   @db.Uuid
+  languageSpecific Boolean
 }
 
 model QuestionRevision {

@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { allowed } from "@mindclash/shared";
 import type { Identity } from "../../auth/sessions.js";
 import {
@@ -19,7 +19,13 @@ export function canEditQuestion(
 }
 
 export function importDigest(draft: QuestionDraft, identity: ContentIdentity) {
-  return hash(JSON.stringify({ ...draft, world: identity.world, category: identity.category }));
+  return hash(
+    JSON.stringify({
+      ...draft,
+      world: identity.world,
+      category: identity.category,
+    }),
+  );
 }
 
 export async function planContentImport(
@@ -33,6 +39,8 @@ export async function planContentImport(
     message,
   });
   const { categoryId, ...fields } = draft;
+  if (identity.key.split(".")[0] !== draft.language.toLowerCase().split("-")[0])
+    return conflict("Die Paketsprache passt nicht zur Fragenkennung.");
   if (!questionContentDraftSchema.safeParse(fields).success)
     return conflict("Der Entwurf verletzt die Regeln für Content-Pakete.");
   const category = await tx.category.findFirst({
@@ -55,6 +63,54 @@ export async function planContentImport(
   const row = await tx.question.findUnique({
     where: { contentKey: identity.key },
   });
+  const meta = draft.international;
+  if (meta && draft.solution.format === "MULTIPLE_CHOICE") {
+    const [canonical] = await tx.$queryRaw<
+      {
+        answers: string[];
+        correct: string;
+        languageSpecific: boolean;
+        localeRow: string | null;
+      }[]
+    >`SELECT c.answers,c.correct,c."languageSpecific",q.id AS "localeRow"
+      FROM "CanonicalAnswerSet" c
+      LEFT JOIN "Question" q ON q.editorial->'international'->>'canonicalId' = c.id::text
+        AND lower(q.language) = ${draft.language}
+      WHERE c.id = ${meta.canonicalId}::uuid`;
+    const correct = draft.solution.options.findIndex(
+      (option) => option.correct,
+    );
+    if (
+      canonical &&
+      ((canonical.localeRow && canonical.localeRow !== row?.id) ||
+        canonical.correct !== meta.answerIds[correct] ||
+        canonical.languageSpecific !== meta.languageSpecific ||
+        canonical.answers.length !== meta.answerIds.length ||
+        canonical.answers.some((id) => !meta.answerIds.includes(id)))
+    ) {
+      return conflict(
+        "Sprachversion und kanonischer Antwortschlüssel stimmen nicht überein.",
+      );
+    }
+  }
+  if (
+    row?.editorial &&
+    typeof row.editorial === "object" &&
+    !Array.isArray(row.editorial)
+  ) {
+    const previous = row.editorial.international;
+    if (
+      previous &&
+      typeof previous === "object" &&
+      !Array.isArray(previous) &&
+      (previous.canonicalId !== meta?.canonicalId ||
+        row.language !== draft.language)
+    ) {
+      return conflict(
+        "Die kanonische Fragenkennung und die Sprache sind versionsgebunden.",
+      );
+    }
+  }
   if (
     row?.contentRevision === identity.revision &&
     row.contentDigest === digest

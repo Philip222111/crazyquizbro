@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { Prisma, type UserRole } from "@prisma/client";
+import { isLocale } from "@mindclash/shared";
 import {
   trainingCreateSchema,
   trainingConfigSchema,
@@ -144,11 +145,19 @@ export class GameEngine {
         const previous = await readMatch(tx, previousId, ["TRAINING"]);
         if (previous.creatorId !== actor.user.id) throw gameNotFound();
         if (previous.gamePhase !== "COMPLETED") throw stateConflict();
+        const config = storedConfig(previous);
+        if (!config.language) {
+          const [pinned] = await tx.$queryRaw<{ language: string | null }[]>`
+            SELECT split_part(lower(mq.snapshot->>'language'),'-',1) AS language
+            FROM "MatchQuestion" mq JOIN "MatchRound" r ON r.id=mq."roundId"
+            WHERE mq."matchId"=${previous.id}::uuid ORDER BY r.number,mq.position LIMIT 1`;
+          if (isLocale(pinned?.language)) config.language = pinned.language;
+        }
         return createMatch(
           tx,
           now,
           actor.user.id,
-          storedConfig(previous),
+          config,
           [],
           this.salt(),
           this.pickIndex,

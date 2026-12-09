@@ -235,7 +235,7 @@ export type TrainingStatistics = {
     outcome: MatchPlacement["outcome"];
   } | null;
   lastConfig: TrainingConfig | null;
-  categories: { id: string; name: string; correct: number; total: number }[];
+  categories: { id: string; slug: string; name: string; correct: number; total: number }[];
   difficulties: {
     difficulty: TrainingConfig["difficulties"][number];
     correct: number;

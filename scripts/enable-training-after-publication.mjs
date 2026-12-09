@@ -38,11 +38,11 @@ export async function readyForTraining(db, pin, now) {
       details: { path: ["catalog"], equals: pin },
     },
     orderBy: { createdAt: "desc" },
-    select: { createdAt: true },
+    select: { createdAt: true, actorId: true },
   });
   // Let a sequence of confirmed batches finish before restarting the API.
-  if (!published || +now - +published.createdAt < 60000) return false;
-  if (!(await trainingAvailability(db, quickTraining, now, "")).canStart)
+  if (!published?.actorId || +now - +published.createdAt < 60000) return false;
+  if (!(await trainingAvailability(db, quickTraining, now, published.actorId)).canStart)
     return false;
   const roots = await db.category.findMany({
     where: { active: true, archivedAt: null, parentId: null },
@@ -60,7 +60,7 @@ export async function readyForTraining(db, pin, now) {
             questionCount: 5,
           },
           now,
-          "",
+          published.actorId,
         )
       ).canStart
     )

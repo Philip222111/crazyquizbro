@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { supportedLocales } from "./locales.js";
 import { API_V1 } from "./api.js";
 import { questionDifficulties } from "./questions.js";
 import type {
@@ -97,6 +98,7 @@ const distinctIds = (max: number) =>
     .max(max)
     .refine((ids) => new Set(ids).size === ids.length);
 export const gameConfigSchema = z.strictObject({
+  language: z.enum(supportedLocales).optional(),
   mode: z.literal("REFERENCE").default("REFERENCE"),
   scoringStrategy: z.enum(scoringStrategies).default("STANDARD"),
   questionCount: z.number().int().min(1).max(gameLimits.questions).default(10),

@@ -1,4 +1,5 @@
-import type { AdminRight } from "@mindclash/shared";
+import { supportedLocales, type AdminRight } from "@mindclash/shared";
+import { playableQuestions } from "../../game/questions.js";
 import {
   Body,
   Controller,
@@ -309,10 +310,31 @@ export class QuestionsAdmin {
         const count = await tx.questionRevision.count({
           where: { questionId: id },
         });
+        const draft = row.editorial ? readDraft(row.editorial) : null;
+        const canonical = draft?.international?.canonicalId;
+        const original = row.originalId ?? row.id;
+        const versions = await tx.$queryRaw<{
+          id:string; language:string; version:number; publishedVersion:number|null;
+          status:string; sourcesChecked:boolean;
+        }[]>`SELECT id,language,version,"publishedVersion",status,
+          coalesce(jsonb_array_length(editorial->'sources') > 0,false)
+          AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(editorial->'sources') s
+            WHERE s->>'status' IS DISTINCT FROM 'CHECKED') AS "sourcesChecked"
+          FROM "Question" WHERE ${canonical
+            ? Prisma.sql`editorial->'international'->>'canonicalId' = ${canonical}`
+            : Prisma.sql`id=${original}::uuid OR "originalId"=${original}::uuid`}
+          ORDER BY (id=${id}::uuid) DESC,id`;
+        const playable = await playableQuestions(tx,versions.map(v=>v.id),new Date());
         return {
           ...row,
           versionCount: count + 1,
-          quality: row.editorial ? qualityIssues(readDraft(row.editorial)) : [],
+          quality: draft ? qualityIssues(draft) : [],
+          languageVersions: supportedLocales.map(language => {
+            const v = versions.find(v=>v.language.toLowerCase().split("-")[0]===language);
+            return { language,id:v?.id ?? null, version:v?.version ?? null,
+              publishedVersion:v?.publishedVersion ?? null,status:v?.status ?? null,
+              sourcesChecked:v?.sourcesChecked ?? false, playable:v ? playable.has(v.id) : false };
+          }),
         };
       },
       { isolationLevel: "RepeatableRead" },

@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import {
   contentIdentitySchema,
+  questionContentDraftSchema,
   questionDraftSchema,
   qualityIssues,
   type QuestionDraft,
@@ -22,8 +23,21 @@ const pack = z
 const catalogSchema = z.strictObject({
   commit: z.string().regex(/^[0-9a-f]{40}$/),
   base: z.array(pack).min(1),
-  revisions: z.array(pack).min(1),
+  revisions: z.array(pack),
   evidence: z.record(z.string(), z.string().trim().min(1)),
+  translationEvidence: z
+    .array(
+      z.strictObject({
+        key: z.string(),
+        revision: z.number().int().positive(),
+        digest: z.hash("sha256"),
+        answerId: z.uuid(),
+        checked: z.iso.date(),
+        references: z.array(z.url()).min(1).max(10),
+        note: z.string().trim().min(12).max(1500),
+      }),
+    )
+    .optional(),
 });
 type Candidate = {
   draft: QuestionDraft;
@@ -38,6 +52,9 @@ export function loadSoloCatalog(pin: string) {
   );
   if (hash(bytes) !== pin)
     throw new Error("Prüfsumme des privaten Fragenpakets stimmt nicht.");
+  return parseSoloCatalog(bytes);
+}
+export function parseSoloCatalog(bytes: string) {
   const data = catalogSchema.parse(JSON.parse(bytes));
   const candidates = new Map<string, Candidate>();
   for (const batch of data.revisions) {
@@ -64,6 +81,48 @@ export function loadSoloCatalog(pin: string) {
       });
     }
   }
+  const proofs = new Map(
+    data.translationEvidence?.map((proof) => [proof.key, proof]),
+  );
+  if (proofs.size !== (data.translationEvidence?.length ?? 0))
+    throw new Error("Doppelter Übersetzungsnachweis.");
+  for (const batch of data.base) {
+    for (const [index, identity] of batch.content.entries()) {
+      const proof = proofs.get(identity.key);
+      if (!proof) continue;
+      const draft = batch.questions[index]!;
+      const input:Partial<QuestionDraft> = {...draft};
+      delete input.categoryId;
+      const portable = questionContentDraftSchema.parse(input);
+      const meta = portable.international;
+      if (
+        candidates.has(identity.key) ||
+        proof.revision !== identity.revision ||
+        !meta ||
+        portable.solution.format !== "MULTIPLE_CHOICE" ||
+        meta.answerIds[
+          portable.solution.options.findIndex((o) => o.correct)
+        ] !== proof.answerId ||
+        hash(JSON.stringify({ identity, draft: portable })) !== proof.digest ||
+        proof.checked > new Date().toISOString().slice(0, 10) ||
+        proof.references.length !== portable.sources.length ||
+        !portable.sources.every((s) => proof.references.includes(s.url))
+      ) {
+        throw new Error(
+          "Übersetzungsnachweis, Quellen und ausgewählte Fragenrevision stimmen nicht überein.",
+        );
+      }
+      candidates.set(identity.key, {
+        draft,
+        revision: identity.revision,
+        digest: importDigest(draft, identity),
+        proof: proof.note,
+      });
+      proofs.delete(identity.key);
+    }
+  }
+  if (proofs.size)
+    throw new Error("Übersetzungsnachweis ohne zugehörige Sprachversion.");
   return { data, candidates };
 }
 export function attest(draft: QuestionDraft, today: string): QuestionDraft {

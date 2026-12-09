@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { gameLimits } from "@mindclash/shared/game";
+import { asLocale, supportedLocales } from "@mindclash/shared";
 import type { EngineConfig } from "./store.js";
 import { ApiException } from "../common/errors.js";
 import { publishedRevisionJoin } from "../modules/questions/question-read-model.js";
@@ -24,6 +25,21 @@ const uuidList = (ids: string[]) =>
 const inList = (ids: string[], column: Prisma.Sql) =>
   ids.length ? Prisma.sql`AND ${column} IN (${uuidList(ids)})` : Prisma.empty;
 
+export async function gameLanguage(
+  tx: Prisma.TransactionClient,
+  config: EngineConfig,
+  playerId: string,
+) {
+  if (config.language) return config.language;
+  const settings = playerId
+    ? await tx.userSettings.findUnique({
+        where: { userId: playerId },
+        select: { language: true },
+      })
+    : null;
+  return asLocale(settings?.language?.toLowerCase().split("-")[0]);
+}
+
 async function questionFilters(
   tx: Prisma.TransactionClient,
   config: EngineConfig,
@@ -43,7 +59,7 @@ async function questionFilters(
     )
       throw new ApiException("GAME_CATEGORY_INVALID", 400);
   }
-  const day = eligibilityDay(date);
+  const language = await gameLanguage(tx, config, playerId);
   const topics =
     config.mode === "TRAINING" &&
     config.rootIds.length &&
@@ -60,6 +76,14 @@ async function questionFilters(
           AND m."gamePhase" = 'COMPLETED' AND mq."questionId" = q.id AND pa."gameOutcome" = 'INCORRECT'
       )`
       : Prisma.empty;
+  return Prisma.sql`${eligibleReleases(date, config.format)}
+    AND split_part(lower(release.content->>'language'), '-', 1) = ${language}
+    AND release.content->>'difficulty' IN (${Prisma.join(config.difficulties)})
+    ${topics} ${mistakes}`;
+}
+
+function eligibleReleases(date: Date, format: EngineConfig["format"]) {
+  const day = eligibilityDay(date);
   return Prisma.sql`
     FROM "Question" q
     ${publishedRevisionJoin}
@@ -72,14 +96,45 @@ async function questionFilters(
     ) qopts
     WHERE q."publishedVersion" IS NOT NULL
       AND q."developmentKey" IS NULL AND q.status NOT IN ('ARCHIVED','REJECTED')
-      AND release.content->>'type' = ${config.format} AND btrim(release.content->>'explanation') <> ''
-      AND release.content->>'difficulty' IN (${Prisma.join(config.difficulties)})
+      AND release.content->>'type' = ${format} AND btrim(release.content->>'explanation') <> ''
       AND release.content->'editorial'->'sources' @> '[{"status":"CHECKED"}]'::jsonb
       AND coalesce(release.content->'editorial'->'currency'->>'validUntil', '9999-12-31') >= ${day}
       AND coalesce(release.content->'editorial'->'currency'->>'nextReview', '9999-12-31') >= ${day}
       AND jsonb_array_length(qopts.options) BETWEEN 2 AND 6
-      AND (SELECT count(*) FROM jsonb_array_elements(qopts.options) o WHERE o->'isCorrect' = 'true') = 1
-      ${topics} ${mistakes}`;
+      AND (SELECT count(*) FROM jsonb_array_elements(qopts.options) o WHERE o->'isCorrect' = 'true') = 1`;
+}
+
+export async function playableQuestions(
+  tx: Prisma.TransactionClient,
+  ids: string[],
+  date: Date,
+) {
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    ${categories} SELECT q.id ${eligibleReleases(date, "MULTIPLE_CHOICE")}
+      AND q.id IN (${uuidList(ids)})`;
+  return new Set(rows.map((row) => row.id));
+}
+
+export async function playableCoverage(
+  tx: Prisma.TransactionClient,
+  date: Date,
+) {
+  const rows = await tx.$queryRaw<{ language: string | null; count: number }[]>`
+    ${categories}, pool AS (
+      SELECT split_part(lower(release.content->>'language'),'-',1) AS language,
+        coalesce(release.content->'editorial'->'international'->>'canonicalId',
+                 release.content->>'originalId',q.id::text) AS canonical
+      ${eligibleReleases(date, "MULTIPLE_CHOICE")})
+    SELECT language,count(DISTINCT canonical)::int AS count FROM pool
+    WHERE language IN (${Prisma.join(supportedLocales.map((code) => Prisma.sql`${code}`))})
+    GROUP BY GROUPING SETS ((language),())`;
+  return {
+    total: rows.find((r) => r.language === null)?.count ?? 0,
+    languages: supportedLocales.map((language) => ({
+      language,
+      count: rows.find((r) => r.language === language)?.count ?? 0,
+    })),
+  };
 }
 
 export async function trainingAvailability(

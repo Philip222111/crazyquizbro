@@ -3,7 +3,7 @@ import { gameLimits } from "@mindclash/shared/game";
 import { ApiException } from "../common/errors.js";
 import { assignBots } from "./bots/rules.js";
 import { gameRulesets } from "./domain.js";
-import { selectGameQuestions } from "./questions.js";
+import { gameLanguage, selectGameQuestions } from "./questions.js";
 import { currentScoringVersion } from "./scoring/rules.js";
 import { plus, record, type EngineConfig, type Tx } from "./store.js";
 
@@ -18,11 +18,15 @@ export async function createMatch(
   tx: Tx,
   now: Date,
   creatorId: string,
-  config: EngineConfig,
+  selection: EngineConfig,
   invitees: string[],
   salt: string,
   pick: (max: number) => number,
 ) {
+  const config = {
+    ...selection,
+    language: await gameLanguage(tx, selection, creatorId),
+  };
   const members = [creatorId, ...invitees];
   const [eligible, created, memberships] = await Promise.all([
     tx.playerProfile.count({

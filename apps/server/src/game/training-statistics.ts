@@ -55,6 +55,7 @@ export async function trainingStatistics(
     tx.$queryRaw<
       {
         id: string;
+        slug: string;
         name: string;
         difficulty: TrainingStatistics["difficulties"][number]["difficulty"];
         correct: number;
@@ -63,7 +64,7 @@ export async function trainingStatistics(
         answered: number;
       }[]
     >`
-      SELECT c.id, c.name, mq.difficulty, count(*)::int AS total,
+      SELECT c.id, c.slug, c.name, mq.difficulty, count(*)::int AS total,
         count(*) FILTER (WHERE pa."gameOutcome" = 'CORRECT')::int AS correct,
         coalesce(sum(pa."responseTimeMs") FILTER (WHERE pa."gameOutcome" IN ('CORRECT','INCORRECT')),0)::double precision AS duration,
         count(*) FILTER (WHERE pa."gameOutcome" IN ('CORRECT','INCORRECT'))::int AS answered
@@ -88,6 +89,7 @@ export async function trainingStatistics(
   for (const row of grouped) {
     const category = categories.get(row.id) ?? {
       id: row.id,
+      slug: row.slug,
       name: row.name,
       correct: 0,
       total: 0,

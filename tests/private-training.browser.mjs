@@ -14,7 +14,7 @@ import {
   credentials,
   registerVerified,
 } from "./auth-fixture.mjs";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanPage } from "./browser-fixture.mjs";
 import { enroll } from "./factor-fixture.mjs";
 import { loginCookie } from "./profile-fixture.mjs";
 import { editorialRequest } from "./question-fixture.mjs";
@@ -31,7 +31,7 @@ async function web(port, api) {
   const vite = await createServer({
     root: fileURLToPath(root),
     define: { "import.meta.env.VITE_API_URL": JSON.stringify(api) },
-    server: { host: "127.0.0.1", port, strictPort: true },
+    server: { host: "127.0.0.1", port, strictPort: true, hmr:false },
   });
   await vite.listen();
   return vite;
@@ -41,7 +41,7 @@ async function publish(t, env, browser, port) {
   const db = env.database.db;
   await seedDevelopmentData(db);
   const admin = credentials();
-  await registerVerified(env.server, admin, env.origin);
+  await registerVerified(env.server, { ...admin, language: "de" }, env.origin);
   const { id } = await db.user.findUniqueOrThrow({
     where: { username: admin.username },
     select: { id: true },
@@ -72,7 +72,7 @@ async function publish(t, env, browser, port) {
     TRAINING_ENABLED: "false",
   });
   const vite = await web(port, api.base);
-  const page = await browser.newPage();
+  const page = await germanPage(browser);
   try {
     const [name, value] = verified.cookie.split("=");
     await page
@@ -172,10 +172,11 @@ test(
     const vite = await web(port, server.base);
     t.after(() => vite.close());
     const player = credentials();
-    await registerVerified(server, player, origin);
-    const page = await browser.newPage({ reducedMotion: "reduce" });
+    await registerVerified(server, { ...player, language: "de" }, origin);
+    const page = await germanPage(browser, { reducedMotion: "reduce" });
     page.setDefaultTimeout(25000);
     await page.goto(origin + "/login");
+    await page.locator(".app-top select").selectOption("de");
     await page
       .getByLabel("Benutzername oder E-Mail-Adresse")
       .fill(player.username);
