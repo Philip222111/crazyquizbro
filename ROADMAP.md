@@ -78,7 +78,7 @@ Task 14.2 gilt als abgeschlossen, weil der gemergte Stand `b890180` die vollstä
 | 16/60  | Serverseitige Game Engine       | IMPLEMENTIERT · interne Referenz-Engine, lokale Abnahme auf dem Task-15-Branch. [Abnahme](docs/ACCEPTANCE_TASK_16.md) |
 | 17/60  | Dynamisches Punktesystem        | IMPLEMENTIERT · STANDARD und PURE_ACCURACY, versionierte Bewertung und Rangfolge. [Abnahme](docs/ACCEPTANCE_TASK_17.md) |
 | 18/60  | Interaktive Matchoberfläche     | IMPLEMENTIERT · interne Arena mit autoritativen Fragen, Timer, Punkteanzeige und Wiederherstellung. [Abnahme](docs/ACCEPTANCE_TASK_18.md) |
-| 19/60  | Trainingsmodus und Bots         | AUSSTEHEND |
+| 19/60  | Trainingsmodus und Bots         | IMPLEMENTIERT · sechs Trainingsmodi und serverseitige Bots. [Abnahme](docs/ACCEPTANCE_TASK_19.md) |
 | 20/60  | Matchabschluss und Ergebnisbildschirm | AUSSTEHEND |
 
 ## Phase 5 – Echtzeit-Multiplayer

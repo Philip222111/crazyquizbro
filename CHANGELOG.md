@@ -1,5 +1,11 @@
 # Änderungen
 
+## Task 19 · Trainingszentrum und Quiz-Bots
+
+- Sechs ungewertete Trainingsmodi mit Themenwahl, Vorlagen, Wiederholung und persönlichen Statistiken.
+- Zwölf versionierte Bot-Persönlichkeiten mit fünf Stufen, persistenten Entscheidungen und autoritativer Punktevergabe.
+- Einstieg über Dashboard, Wissensuniversum und Modusübersicht. Training verwendet die bestehende Matchoberfläche. [Trainingsmodi](docs/TRAINING_MODE.md)
+
 ## Task 18 · Interaktive Matchoberfläche
 
 - Eigene Matchroute mit Vorbereitung, Countdown, Single Choice, Zeitfenster, visueller Auflösung, bestätigten Punkten und Grundresultat.

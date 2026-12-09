@@ -11,6 +11,7 @@ import {
   stateConflict,
 } from "./domain.js";
 import { canUsePinnedQuestion } from "./questions.js";
+import { advanceBots, scheduleBots } from "./bots/scheduler.js";
 import { awardRoundScore, commitFinalScores } from "./scoring/persistence.js";
 import {
   loadRound,
@@ -114,12 +115,18 @@ async function openRound(tx: Tx, match: ManagedMatch, round: Round, now: Date) {
         gamePhase: moveMatch(match.gamePhase, "IN_PROGRESS"),
         status: "IN_PROGRESS",
         startedAt: now,
-        gameDueAt: due,
+        gameDueAt: await scheduleBots(tx, match, round, now, due),
       },
       events,
     );
   }
-  return record(tx, match, now, { gameDueAt: due }, events);
+  return record(
+    tx,
+    match,
+    now,
+    { gameDueAt: await scheduleBots(tx, match, round, now, due) },
+    events,
+  );
 }
 
 async function resolveRound(
@@ -337,7 +344,13 @@ function completeGame(
       endedAt: now,
       gameDurationMs: now.valueOf() - startedAt.valueOf(),
     },
-    [...events, { type: "MATCH_COMPLETED" }],
+    [
+      ...events,
+      ...(match.mode === "TRAINING"
+        ? [{ type: "TRAINING_COMPLETED" } as const]
+        : []),
+      { type: "MATCH_COMPLETED" },
+    ],
   );
 }
 
@@ -345,20 +358,44 @@ export async function advanceGame(tx: Tx, match: ManagedMatch, now: Date) {
   if (!match.gameDueAt || match.gameDueAt > now) return null;
   if (match.gamePhase === "WAITING_FOR_PLAYERS" || match.gamePhase === "READY")
     return abortGame(tx, match, now, "WAITING_EXPIRED", "CANCELLED");
-  if (now.valueOf() - match.gameDueAt.valueOf() > gameLimits.recoveryMs)
+  const activeTraining =
+    match.mode === "TRAINING" && match.gamePhase === "IN_PROGRESS";
+  if (
+    !activeTraining &&
+    now.valueOf() - match.gameDueAt.valueOf() > gameLimits.recoveryMs
+  )
     return abortGame(tx, match, now, "RECOVERY_EXPIRED", "FAILED");
   if (match.gamePhase === "FINISHING") return finishGame(tx, match, now);
   const round = await loadRound(tx, match.id, match.gameRound);
   if (!round?.questions[0])
     return abortGame(tx, match, now, "INCONSISTENT_STATE", "FAILED");
+  if (
+    activeTraining &&
+    now.valueOf() -
+      (round.gamePhase === "QUESTION_ACTIVE"
+        ? (round.deadlineAt ?? match.gameDueAt)
+        : match.gameDueAt
+      ).valueOf() >
+      gameLimits.recoveryMs
+  )
+    return abortGame(tx, match, now, "RECOVERY_EXPIRED", "FAILED");
   if (!(await canUsePinnedQuestion(tx, round.questions[0], now, true)))
     return abortGame(tx, match, now, "CONTENT_WITHDRAWN", "FAILED");
 
   switch (round.gamePhase) {
     case "PREPARING":
       return openRound(tx, match, round, now);
-    case "QUESTION_ACTIVE":
+    case "QUESTION_ACTIVE": {
+      const config = storedConfig(match);
+      if (
+        config.mode === "TRAINING" &&
+        config.bots.length &&
+        round.deadlineAt &&
+        now < round.deadlineAt
+      )
+        return advanceBots(tx, match, round, now);
       return resolveRound(tx, match, round, now);
+    }
     case "RESOLVED":
       return closeRound(tx, match, round, now);
     default:

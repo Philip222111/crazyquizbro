@@ -1,5 +1,11 @@
 # Bekannte Probleme und Grenzen
 
+## Task 19 · Training und Bots
+
+- Produktionsfreigabe hängt an TRAINING_ENABLED und einem geeigneten redaktionell veröffentlichten Fragenbestand. Task 15 besteht aus 238 Entwürfen und 0 Veröffentlichungen.
+- Statistiken sind eine persönliche Trainingsübersicht. Benannte eigene Vorlagen und eine vollständige Matchhistorie sind spätere Erweiterungen.
+- Der Trainings-Draft baut auf dem offenen PR #16 auf. GitHub Actions werden wie gewünscht ausgelassen. [Abnahme](docs/ACCEPTANCE_TASK_19.md)
+
 ## Task 18 · Interaktive Matchoberfläche
 
 - Der Referenzmodus setzt eine verifizierte Sitzung, den internen Feature-Schalter und freigegebene Single-Choice-Fragen voraus. Task 15 enthält weiterhin keine publizierten redaktionellen Fragen.

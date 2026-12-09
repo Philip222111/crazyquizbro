@@ -1,5 +1,11 @@
 # Prüfberichte
 
+## Task 19 · Trainingsmodus und Quiz-Bots
+
+Die Baseline auf 6871fa7 bestand 38/38 Fälle. Der neue Satz enthält drei Unit-Fälle, zwei Trainingsintegrationen, einen Upgrade-Test und einen abgestuften Lasttest bis 50 gleichzeitig aktive Bot-Matches. Die kontrollierten Engine-Fälle prüfen zehn Szenarien einschliesslich verspäteter Bot-Planung und identischer Wiederholung. Der isolierte Datenbank- und Trainingslauf bestand 11/11 nach der Ergänzung des Modells BotTurn im Datenbankschema-Test.
+
+Das echte Fünf-Runden-Duell bestand in Chromium, Firefox und WebKit. Chromium erstellte 16 Screenshots. Der breite Lauf bestand zunächst 67/68 Fälle und deckte den gezielt korrigierten Tabellenzähler auf. Die breite Browserregression erreichte zunächst 14/16. Navigation und Phase-2-Matrix bestanden erneut in getrennten Läufen. Der Dev-E2E-Lauf sowie Build, Typecheck, Lint und Dependency-Audit waren erfolgreich. Die lokale Simulation führte 50'000 reproduzierbare Entscheidungen durch. [Abnahme und Messwerte](docs/ACCEPTANCE_TASK_19.md)
+
 ## Task 18 · Interaktive Matchoberfläche
 
 Die Vorgängerbaseline auf 6ace111 bestand Build und 36/36 Fälle. Drei neue Tests prüfen Serverzeit, Snapshot-Reihenfolge und die Annahmegrenzen. Die breite lokale Regression erreichte zunächst 63/64. Der isolierte Scoring-Test bestand anschliessend. Die vorhandenen Browserprüfungen erreichten zunächst 14/15. Der betroffene Profilfall bestand im Einzellauf. Der Dev-E2E-Lauf war auf 360, 768 und 1440 CSS-Pixel erfolgreich.

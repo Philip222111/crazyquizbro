@@ -43,6 +43,9 @@ export function DashboardHero({ visitor }: { visitor: DashboardVisitor }) {
             <Swords size={18} aria-hidden="true" />
             Spielmodi entdecken <ArrowRight size={17} aria-hidden="true" />
           </Link>
+          <Link className="ds-button ds-button--outline" to="/training">
+            Training öffnen
+          </Link>
           <a className="ds-button ds-button--outline" href="#wissenswelten">
             <Compass size={18} aria-hidden="true" />
             Wissenswelten ansehen

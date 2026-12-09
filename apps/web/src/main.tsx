@@ -20,6 +20,9 @@ const dashboard = async () => {
 const universe = async () => ({
   Component: (await import("./universe/UniversePage")).default,
 });
+const training = async () => ({
+  Component: (await import("./training/TrainingPage")).default,
+});
 const authentication = async () => ({
   Component: (await import("./auth/AuthPage")).default,
 });
@@ -96,11 +99,13 @@ const router = createBrowserRouter([
             ? dashboard
             : path === "/universe"
               ? universe
-              : authRoutes.has(path)
-                ? authentication
-                : path === "/profile" || path === "/profile/:username"
-                  ? playerProfile
-                  : page,
+              : path === "/training" || path === "/play/bots"
+                ? training
+                : authRoutes.has(path)
+                  ? authentication
+                  : path === "/profile" || path === "/profile/:username"
+                    ? playerProfile
+                    : page,
       })),
       ...(import.meta.env.DEV
         ? [

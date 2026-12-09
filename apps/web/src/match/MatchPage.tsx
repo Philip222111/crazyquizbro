@@ -25,6 +25,8 @@ import { ComboIndicator, ScoreCounter } from "./MatchScore";
 import { QuestionScreen } from "./QuestionScreen";
 import { terminal } from "./state";
 import { useMatch } from "./useMatch";
+import { trainingModeCatalog } from "@mindclash/shared/training";
+import { RepeatTraining } from "../training/RepeatTraining";
 import "./match.css";
 
 function useMatchCues(snapshot: GameSnapshot | undefined, audible: boolean) {
@@ -154,9 +156,11 @@ function MatchArena({ account, id }: { account: string; id: string }) {
   useMatchCues(snapshot, audible);
   const completed = terminal(snapshot?.phase);
   const category = snapshot?.round?.category;
+  const training = snapshot?.presentation.trainingMode;
+  const exitPath = training ? "/training" : "/";
   const canCancel = !completed && snapshot?.presentation.canCancel;
   const leave = () => {
-    if (!snapshot || completed) void navigate("/");
+    if (!snapshot || completed) void navigate(exitPath);
     else setOverlay("exit");
   };
   useEffect(() => {
@@ -207,7 +211,9 @@ function MatchArena({ account, id }: { account: string; id: string }) {
       <header className="match-header">
         <div className="match-mark">
           <Brand />
-          <span>Referenzmatch</span>
+          <span>
+            {training ? trainingModeCatalog[training].name : "Referenzmatch"}
+          </span>
         </div>
         <div className="match-controls">
           <ConnectionStatus link={link} />
@@ -333,9 +339,14 @@ function MatchArena({ account, id }: { account: string; id: string }) {
               </div>
             </div>
             {completed && (
-              <Link className="match-return" to="/">
-                Zur Übersicht
-              </Link>
+              <div className="ds-actions">
+                {training && result && (
+                  <RepeatTraining account={account} matchId={id} />
+                )}
+                <Link className="match-return" to={exitPath}>
+                  {training ? "Zum Trainingszentrum" : "Zur Übersicht"}
+                </Link>
+              </div>
             )}
           </>
         )}
@@ -374,14 +385,16 @@ function MatchArena({ account, id }: { account: string; id: string }) {
         <div className="match-dialog-body">
           <p>
             {canCancel
-              ? "Du kannst zur Übersicht oder den Referenzmatch für alle abbrechen."
+              ? "Du kannst die Ansicht verlassen oder den Match für alle abbrechen."
               : "Der Match läuft weiter. Über denselben Link kannst du zurückkehren."}
           </p>
           <div className="ds-actions">
             <Button variant="outline" onClick={() => setOverlay(undefined)}>
               Weiterspielen
             </Button>
-            <Button onClick={() => void navigate("/")}>Zur Übersicht</Button>
+            <Button onClick={() => void navigate(exitPath)}>
+              Zur Übersicht
+            </Button>
             {canCancel && (
               <Button
                 variant="danger"

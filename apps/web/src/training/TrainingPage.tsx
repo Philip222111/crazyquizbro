@@ -1,0 +1,625 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight,
+  Bot,
+  Crosshair,
+  Flag,
+  Orbit,
+  Timer,
+  Zap,
+} from "lucide-react";
+import {
+  Link,
+  useMatches,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
+import {
+  quickTraining,
+  trainingConfigSchema,
+  trainingModeCatalog,
+  trainingModes,
+  trainingTimes,
+  type TrainingAvailability,
+  type TrainingConfig,
+  type TrainingMode,
+  type TrainingStatistics,
+} from "@mindclash/shared/training";
+import type { CategoryNode } from "@mindclash/shared";
+import { getCategoryTree } from "../system-data";
+import { useAuth } from "../auth/AuthProvider";
+import { usePlayer } from "../profiles/PlayerProvider";
+import { PageLayout } from "../app/PageLayout";
+import { Button } from "../components/ui";
+import { errorLabel, uncertain } from "../match/api";
+import { BotPicker } from "./BotPicker";
+import { trainingApi } from "./api";
+import { TrainingStats } from "./TrainingStats";
+import "./training.css";
+
+const modeIcons = {
+  SOLO_STANDARD: Zap,
+  SOLO_RELAXED: Timer,
+  CATEGORY_TRAINING: Orbit,
+  DIFFICULTY_TRAINING: Crosshair,
+  BOT_DUEL: Bot,
+  BOT_ARENA: Flag,
+};
+const difficultyLabels = {
+  EASY: "Einfach",
+  MEDIUM: "Mittel",
+  HARD: "Schwierig",
+  EXPERT: "Experte",
+};
+const difficulties = Object.keys(
+  difficultyLabels,
+) as TrainingConfig["difficulties"];
+function changeMode(
+  config: TrainingConfig,
+  trainingMode: TrainingMode,
+): TrainingConfig {
+  const mode = trainingModeCatalog[trainingMode];
+  const bots = config.bots.slice(0, mode.maxBots);
+  while (bots.length < mode.minBots)
+    bots.push({ personality: null, difficulty: "CASUAL" });
+  return {
+    ...config,
+    trainingMode,
+    bots,
+    reviewMistakes: bots.length ? false : config.reviewMistakes,
+    ...(trainingMode === "SOLO_RELAXED"
+      ? { answerMs: 120000, scoringStrategy: "PURE_ACCURACY", revealMs: 10000 }
+      : config.trainingMode === "SOLO_RELAXED"
+        ? { answerMs: 15000, revealMs: 4000 }
+        : {}),
+  };
+}
+function flatten(nodes: CategoryNode[]): CategoryNode[] {
+  return nodes.flatMap((node) => [node, ...flatten(node.children)]);
+}
+function withTopics(
+  config: TrainingConfig,
+  ids: readonly string[],
+  nodes: CategoryNode[],
+) {
+  const known = new Map(nodes.map((node) => [node.id, node]));
+  const chosen = [...new Set(ids)]
+    .flatMap((id) => (known.has(id) ? [known.get(id)!] : []))
+    .slice(0, 12);
+  return {
+    ...config,
+    rootIds: chosen.filter((node) => !node.parentId).map((node) => node.id),
+    categoryIds: chosen.filter((node) => node.parentId).map((node) => node.id),
+  };
+}
+
+export default function TrainingPage() {
+  const { state } = useAuth();
+  const title = String(useMatches().at(-1)?.handle ?? "Trainingszentrum");
+  return (
+    <PageLayout title={title} variant="full">
+      {state.status === "authenticated" ? (
+        <TrainingCenter key={state.user.id} account={state.user.id} />
+      ) : (
+        <section className="training-panel">
+          <p>
+            {state.status === "initializing"
+              ? "Sitzung wird geprüft."
+              : "Melde dich an, um Trainingsmatches und persönliche Ergebnisse zu nutzen."}
+          </p>
+          {state.status !== "initializing" && (
+            <Link
+              className="ds-button ds-button--primary"
+              to="/login?weiter=%2Ftraining"
+            >
+              Anmelden
+            </Link>
+          )}
+        </section>
+      )}
+    </PageLayout>
+  );
+}
+
+function TrainingCenter({ account }: { account: string }) {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { profile } = usePlayer();
+  const botLane = location.pathname.endsWith("/bots");
+  const topicId = params.get("welt");
+  const [config, setConfig] = useState(() =>
+    changeMode(
+      quickTraining,
+      botLane ? "BOT_DUEL" : topicId ? "CATEGORY_TRAINING" : "SOLO_STANDARD",
+    ),
+  );
+  const [catalog, setCatalog] =
+    useState<Awaited<ReturnType<typeof trainingApi.catalog>>>();
+  const [nodes, setNodes] = useState<CategoryNode[]>([]);
+  const [topicsOpen, setTopicsOpen] = useState(!!topicId);
+  const [stats, setStats] = useState<TrainingStatistics>();
+  const [availability, setAvailability] = useState<TrainingAvailability>();
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string>();
+  const [catalogError, setCatalogError] = useState<string>();
+  const [retry, setRetry] = useState(false);
+  const controller = useRef<AbortController>(undefined);
+  const intent = useRef<{
+    key: string;
+    requestId: string;
+    execute: (
+      requestId: string,
+      signal: AbortSignal,
+    ) => Promise<{ matchId: string }>;
+  }>(undefined);
+
+  useEffect(() => {
+    const scope = new AbortController();
+    trainingApi.catalog(account, scope.signal).then(setCatalog, (error) => {
+      if (!scope.signal.aborted) setCatalogError(errorLabel(error));
+    });
+    trainingApi.statistics(account, scope.signal).then(setStats, (error) => {
+      if (!scope.signal.aborted && error?.status !== 404)
+        setNotice(errorLabel(error));
+    });
+    getCategoryTree(scope.signal).then(
+      (tree) => {
+        const entries = flatten(tree);
+        if (scope.signal.aborted) return;
+        setNodes(entries);
+        if (topicId)
+          setConfig((current) => withTopics(current, [topicId], entries));
+      },
+      (error) => {
+        if (!scope.signal.aborted) setNotice(errorLabel(error));
+      },
+    );
+    return () => {
+      scope.abort();
+      controller.current?.abort();
+    };
+  }, [account, topicId]);
+
+  function choose(next: TrainingConfig) {
+    if (retry) return;
+    setConfig(next);
+    setAvailability(undefined);
+    setNotice(undefined);
+  }
+  const patch = (change: Partial<TrainingConfig>) =>
+    choose({ ...config, ...change });
+  function settings(input: TrainingConfig) {
+    const parsed = trainingConfigSchema.safeParse(input);
+    if (!parsed.success) {
+      setNotice(
+        parsed.error.issues[0]?.message ?? "Prüfe die Trainingskonfiguration.",
+      );
+      return null;
+    }
+    return parsed.data;
+  }
+  async function run(
+    key: string,
+    execute: (
+      requestId: string,
+      signal: AbortSignal,
+    ) => Promise<{ matchId: string }>,
+  ) {
+    if (controller.current || (intent.current && intent.current.key !== key))
+      return;
+    const pending = intent.current ?? {
+      key,
+      requestId: crypto.randomUUID(),
+      execute,
+    };
+    intent.current = pending;
+    const scope = new AbortController();
+    controller.current = scope;
+    setBusy(true);
+    setNotice(undefined);
+    try {
+      const match = await pending.execute(pending.requestId, scope.signal);
+      if (!scope.signal.aborted) void navigate("/match/" + match.matchId);
+    } catch (error) {
+      if (!scope.signal.aborted) {
+        setNotice(errorLabel(error));
+        const ambiguous = uncertain(error);
+        if (!ambiguous) intent.current = undefined;
+        setRetry(ambiguous);
+      }
+    } finally {
+      if (controller.current === scope) controller.current = undefined;
+      if (!scope.signal.aborted) setBusy(false);
+    }
+  }
+  async function check(candidate: TrainingConfig, start: boolean) {
+    if (controller.current) return;
+    const parsed = settings(candidate);
+    if (!parsed) return;
+    const scope = new AbortController();
+    controller.current = scope;
+    setBusy(true);
+    setNotice(undefined);
+    let allowed = false;
+    try {
+      const state = await trainingApi.available(account, parsed, scope.signal);
+      if (scope.signal.aborted) return;
+      setAvailability(state);
+      allowed = state.canStart;
+    } catch (error) {
+      if (!scope.signal.aborted) setNotice(errorLabel(error));
+    } finally {
+      if (controller.current === scope) controller.current = undefined;
+      if (!scope.signal.aborted) setBusy(false);
+    }
+    if (start && allowed)
+      await run(JSON.stringify(parsed), (id, signal) =>
+        trainingApi.start(account, parsed, id, signal),
+      );
+  }
+  const repeat = (id: string) =>
+    void run(id, (requestId, signal) =>
+      trainingApi.repeat(account, id, requestId, signal),
+    );
+  function topicChange(id: string) {
+    const chosen = [...config.rootIds, ...config.categoryIds];
+    choose(
+      withTopics(
+        config,
+        chosen.includes(id)
+          ? chosen.filter((item) => item !== id)
+          : [...chosen, id],
+        nodes,
+      ),
+    );
+  }
+  if (!catalog)
+    return (
+      <section className="training-panel" role="status">
+        {catalogError
+          ? "Das Trainingsangebot ist derzeit nicht verfügbar. " + catalogError
+          : "Trainingsangebot wird geladen."}
+      </section>
+    );
+  const relaxed = config.trainingMode === "SOLO_RELAXED";
+  const locked = busy || retry;
+  return (
+    <div className="training-hub">
+      <section className="training-hero">
+        <div>
+          <h2>Dein nächstes Training</h2>
+          <p>
+            Wissenswelten gezielt wiederholen oder echte Duelle gegen
+            computergesteuerte Gegner spielen.
+          </p>
+          <div className="training-actions">
+            <Button
+              disabled={locked}
+              onClick={() => void check(quickTraining, true)}
+            >
+              <Zap size={18} aria-hidden="true" /> Schnelltraining starten
+            </Button>
+            <Button
+              disabled={locked}
+              variant="outline"
+              onClick={() => {
+                choose(quickTraining);
+                void check(quickTraining, false);
+              }}
+            >
+              Schnelltraining konfigurieren
+            </Button>
+          </div>
+        </div>
+        <div className="training-hero-sigil" aria-hidden="true">
+          <Orbit strokeWidth={0.9} />
+        </div>
+      </section>
+      <section aria-labelledby="training-modes" className="training-panel">
+        <h2 id="training-modes">Trainingsmodus</h2>
+        <div className="training-modes">
+          {trainingModes.map((mode) => {
+            const Icon = modeIcons[mode];
+            return (
+              <button
+                className="training-mode"
+                disabled={locked}
+                key={mode}
+                type="button"
+                aria-pressed={config.trainingMode === mode}
+                onClick={() => choose(changeMode(config, mode))}
+              >
+                <Icon aria-hidden="true" />
+                <strong>{trainingModeCatalog[mode].name}</strong>
+                <span>{trainingModeCatalog[mode].description}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+      <section className="training-panel" aria-labelledby="training-config">
+        <div className="training-section-head">
+          <div>
+            <h2 id="training-config">Match konfigurieren</h2>
+            <p>Single Choice · Ungewertet</p>
+          </div>
+          <label className="training-field">
+            Vorlage
+            <select
+              disabled={locked}
+              value=""
+              onChange={(event) => {
+                const preset = catalog.presets[Number(event.target.value)];
+                if (preset) {
+                  const next = changeMode(config, preset.config.trainingMode);
+                  choose({
+                    ...next,
+                    ...preset.config,
+                    difficulties:
+                      "difficulties" in preset.config
+                        ? [...preset.config.difficulties]
+                        : next.difficulties,
+                    bots:
+                      "bots" in preset.config
+                        ? [...preset.config.bots]
+                        : next.bots,
+                  });
+                }
+              }}
+            >
+              <option value="">Vorlage auswählen</option>
+              {catalog.presets.map((item, i) => (
+                <option value={i} key={item.name}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="training-form">
+          <label className="training-field">
+            Fragenanzahl
+            <select
+              disabled={locked}
+              value={config.questionCount}
+              onChange={(event) =>
+                patch({ questionCount: Number(event.target.value) })
+              }
+            >
+              {[...new Set([5, 10, 15, 20, 30, config.questionCount])]
+                .sort((a, b) => a - b)
+                .map((value) => (
+                  <option key={value} value={value}>
+                    {value} Fragen
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="training-field">
+            Antwortzeit
+            <select
+              disabled={relaxed || locked}
+              value={config.answerMs}
+              onChange={(event) =>
+                patch({ answerMs: Number(event.target.value) })
+              }
+            >
+              {trainingTimes
+                .filter((value) =>
+                  relaxed ? value === 120000 : value < 120000,
+                )
+                .map((value) => (
+                  <option key={value} value={value}>
+                    {value / 1000} Sekunden
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="training-field">
+            Bewertung
+            <select
+              disabled={relaxed || locked}
+              value={config.scoringStrategy}
+              onChange={(event) =>
+                patch({
+                  scoringStrategy:
+                    event.target.value === "PURE_ACCURACY"
+                      ? "PURE_ACCURACY"
+                      : "STANDARD",
+                })
+              }
+            >
+              <option value="STANDARD">
+                Standard · Basis, Tempo und Combo
+              </option>
+              <option value="PURE_ACCURACY">Pure Accuracy · Basispunkte</option>
+            </select>
+          </label>
+          {config.trainingMode === "BOT_ARENA" && (
+            <label className="training-field">
+              Anzahl Computergegner
+              <select
+                disabled={locked}
+                value={config.bots.length}
+                onChange={(event) => {
+                  const bots = config.bots.slice(0, Number(event.target.value));
+                  if (bots.length < Number(event.target.value))
+                    bots.push({ personality: null, difficulty: "CASUAL" });
+                  patch({ bots });
+                }}
+              >
+                <option value={2}>2 Bots</option>
+                <option value={3}>3 Bots</option>
+              </select>
+            </label>
+          )}
+        </div>
+        <fieldset className="training-choices" disabled={locked}>
+          <legend>Frageschwierigkeit</legend>
+          {difficulties.map((item) => (
+            <label key={item}>
+              <input
+                type="checkbox"
+                checked={config.difficulties.includes(item)}
+                onChange={() =>
+                  patch({
+                    difficulties: config.difficulties.includes(item)
+                      ? config.difficulties.filter((level) => level !== item)
+                      : [...config.difficulties, item],
+                  })
+                }
+              />
+              {difficultyLabels[item]}
+            </label>
+          ))}
+          <label>
+            <input
+              type="checkbox"
+              checked={config.ascending}
+              onChange={(event) => patch({ ascending: event.target.checked })}
+            />{" "}
+            Aufsteigend
+          </label>
+          {!config.bots.length && (
+            <label>
+              <input
+                type="checkbox"
+                checked={config.reviewMistakes}
+                onChange={(event) =>
+                  patch({ reviewMistakes: event.target.checked })
+                }
+              />{" "}
+              Früher falsch beantwortete Fragen
+            </label>
+          )}
+        </fieldset>
+        <Button
+          variant="outline"
+          aria-expanded={topicsOpen}
+          disabled={locked}
+          onClick={() => setTopicsOpen(!topicsOpen)}
+        >
+          Wissenswelten{" "}
+          {config.rootIds.length + config.categoryIds.length || "· alle"}
+        </Button>
+        {topicsOpen && (
+          <div className="training-topics">
+            <div className="training-actions">
+              <Button
+                disabled={locked}
+                variant="ghost"
+                onClick={() => patch({ rootIds: [], categoryIds: [] })}
+              >
+                Alle Wissenswelten
+              </Button>
+              {Boolean(profile?.knowledge.favorites.length) && (
+                <Button
+                  disabled={locked}
+                  variant="ghost"
+                  onClick={() =>
+                    choose(
+                      withTopics(config, profile!.knowledge.favorites, nodes),
+                    )
+                  }
+                >
+                  Favoriten übernehmen
+                </Button>
+              )}
+              {Boolean(profile?.knowledge.loadout.length) && (
+                <Button
+                  disabled={locked}
+                  variant="ghost"
+                  onClick={() =>
+                    choose(
+                      withTopics(config, profile!.knowledge.loadout, nodes),
+                    )
+                  }
+                >
+                  Themen-Loadout übernehmen
+                </Button>
+              )}
+            </div>
+            <fieldset className="training-topic-options" disabled={locked}>
+              <legend>Bis zu zwölf aktive Themen</legend>
+              {nodes.map((node) => (
+                <label data-child={!!node.parentId} key={node.id}>
+                  <input
+                    type="checkbox"
+                    checked={
+                      config.rootIds.includes(node.id) ||
+                      config.categoryIds.includes(node.id)
+                    }
+                    onChange={() => topicChange(node.id)}
+                  />
+                  {node.name}
+                </label>
+              ))}
+            </fieldset>
+          </div>
+        )}
+      </section>
+      {!!config.bots.length && (
+        <BotPicker
+          bots={catalog.bots}
+          choices={config.bots}
+          update={(bots) => patch({ bots })}
+        />
+      )}
+      <section
+        className="training-panel training-actions"
+        aria-label="Training starten"
+      >
+        <Button disabled={locked} onClick={() => void check(config, true)}>
+          Training starten <ArrowRight size={18} aria-hidden="true" />
+        </Button>
+        <Button
+          variant="outline"
+          disabled={locked}
+          onClick={() => void check(config, false)}
+        >
+          Fragenbestand prüfen
+        </Button>
+        {stats?.lastConfig && (
+          <Button
+            variant="ghost"
+            disabled={locked}
+            onClick={() => choose(stats.lastConfig!)}
+          >
+            Letzte Konfiguration laden
+          </Button>
+        )}
+        {availability && (
+          <p role="status">
+            {availability.canStart
+              ? availability.available + " geeignete Fragen gefunden."
+              : "Zu wenige freigegebene Fragen. Maximal " +
+                availability.maximum +
+                " Fragen mit dieser Konfiguration."}
+          </p>
+        )}
+        {availability && !availability.canStart && availability.maximum > 0 && (
+          <Button
+            variant="outline"
+            disabled={locked}
+            onClick={() => patch({ questionCount: availability.maximum })}
+          >
+            {availability.maximum} verfügbare Fragen übernehmen
+          </Button>
+        )}
+        {notice && <p role="alert">{notice}</p>}
+        {retry && intent.current && (
+          <Button
+            disabled={busy}
+            variant="outline"
+            onClick={() =>
+              void run(intent.current!.key, intent.current!.execute)
+            }
+          >
+            Dieselbe Anfrage wiederholen
+          </Button>
+        )}
+      </section>
+      <TrainingStats stats={stats} repeat={repeat} busy={locked} />
+    </div>
+  );
+}

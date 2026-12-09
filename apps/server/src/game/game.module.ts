@@ -43,7 +43,8 @@ import {
 import { DatabaseModule } from "../database/database.module.js";
 import { PrismaService } from "../database/prisma.service.js";
 import { GameEngine } from "./engine.js";
-import { gameNotFound } from "./store.js";
+import { gameNotFound, type EngineMode } from "./store.js";
+import { TrainingController } from "./training.controller.js";
 
 class CreateMatch implements GameCreate {
   static schema = gameCreateSchema;
@@ -86,7 +87,7 @@ class EventCursor {
 class GameScope implements CanActivate {
   constructor(@Inject(CONFIG) private readonly config: RuntimeConfig) {}
   canActivate() {
-    if (!this.config.gameEngine) throw gameNotFound();
+    if (!this.config.gameEngine && !this.config.training) throw gameNotFound();
     return true;
   }
 }
@@ -207,7 +208,11 @@ class GameScheduler implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit() {
-    if (!this.config.gameEngine || !this.config.database) return;
+    if (
+      (!this.config.gameEngine && !this.config.training) ||
+      !this.config.database
+    )
+      return;
     const poll = () => {
       if (this.running) return;
       this.running = this.engine.advanceDue(({ matchId, version }) =>
@@ -242,14 +247,19 @@ class GameScheduler implements OnModuleInit, OnModuleDestroy {
 
 @Module({
   imports: [DatabaseModule, AuthModule],
-  controllers: [GameController],
+  controllers: [GameController, TrainingController],
   providers: [
     GameScope,
     GameScheduler,
     {
       provide: GameEngine,
-      useFactory: (prisma: PrismaService) => new GameEngine(prisma),
-      inject: [PrismaService],
+      useFactory: (prisma: PrismaService, config: RuntimeConfig) => {
+        const modes: EngineMode[] = [];
+        if (config.gameEngine) modes.push("REFERENCE");
+        if (config.training) modes.push("TRAINING");
+        return new GameEngine(prisma, undefined, undefined, undefined, modes);
+      },
+      inject: [PrismaService, CONFIG],
     },
   ],
   exports: [GameEngine],

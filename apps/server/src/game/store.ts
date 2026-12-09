@@ -5,7 +5,10 @@ import {
   type GameEventType,
   type MatchPhase,
 } from "@mindclash/shared/game";
+import { trainingConfigSchema } from "@mindclash/shared/training";
 import type { Identity } from "../auth/sessions.js";
+import type { GameConfig } from "@mindclash/shared/game";
+import type { TrainingConfig } from "@mindclash/shared/training";
 import { ApiException } from "../common/errors.js";
 import { stateConflict } from "./domain.js";
 
@@ -26,9 +29,16 @@ export const gameNotFound = () => new ApiException("GAME_NOT_FOUND", 404);
 const managed = (match: Match | null): match is ManagedMatch =>
   match !== null && match.gamePhase !== null && match.creatorId !== null;
 
-export async function readMatch(tx: Tx, id: string) {
+export type EngineConfig = GameConfig | TrainingConfig;
+export type EngineMode = EngineConfig["mode"];
+export async function readMatch(
+  tx: Tx,
+  id: string,
+  modes?: readonly EngineMode[],
+) {
   const match = await tx.match.findUnique({ where: { id } });
-  if (!managed(match)) throw gameNotFound();
+  if (!managed(match) || (modes && !modes.some((mode) => mode === match.mode)))
+    throw gameNotFound();
   return match;
 }
 export async function lockMatch(tx: Tx, id: string) {
@@ -70,7 +80,9 @@ export async function account(tx: Tx, actor: GameActor, now: Date) {
   return session.user.role;
 }
 export function storedConfig(match: ManagedMatch) {
-  return gameConfigSchema.parse(match.gameConfig);
+  return match.mode === "TRAINING"
+    ? trainingConfigSchema.parse(match.gameConfig)
+    : gameConfigSchema.parse(match.gameConfig);
 }
 export type Round = NonNullable<Awaited<ReturnType<typeof loadRound>>>;
 export function loadRound(tx: Tx, matchId: string, number: number) {

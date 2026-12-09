@@ -1,5 +1,9 @@
 # MINDCLASH
 
+## Trainingszentrum und Quiz-Bots
+
+Unter /training lassen sich Solo-Training, Themen- und Schwierigkeitsübungen, Bot-Duelle und die Bot-Arena konfigurieren. Training nutzt veröffentlichte Fragen und die bestehende Matchoberfläche. [Lokal starten und prüfen](docs/TRAINING_TESTING.md) · [Trainingsmodi](docs/TRAINING_MODE.md)
+
 ## Interaktive Matchoberfläche
 
 Die interne Arena unter /match/:matchId zeigt die autoritative Vorbereitung, Single-Choice-Fragen, aufgelöste Antworten und bestätigte Punkte. Das Entwicklungslabor /dev/match-ui legt mit einer gültigen Sitzung echte Referenzmatches an. [Lokal starten und prüfen](docs/MATCH_UI_TESTING.md) · [Architektur](docs/MATCH_UI_ARCHITECTURE.md)

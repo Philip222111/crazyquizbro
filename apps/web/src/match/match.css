@@ -562,6 +562,9 @@
   color: var(--muted);
   font-size: 0.77rem;
 }
+.match-player small {
+  display: block;
+}
 .match-player-total {
   font-size: 0.83rem;
 }

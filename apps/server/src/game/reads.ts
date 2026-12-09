@@ -18,6 +18,7 @@ import {
   readMatch,
   storedConfig,
   type Tx,
+  type EngineMode,
 } from "./store.js";
 
 const optionAnswer = z.object({ optionId: z.uuid() });
@@ -26,8 +27,9 @@ export async function snapshot(
   matchId: string,
   userId: string,
   now: Date,
+  modes?: readonly EngineMode[],
 ): Promise<GameSnapshot> {
-  const match = await readMatch(tx, matchId);
+  const match = await readMatch(tx, matchId, modes);
   const participant = await ownParticipant(tx, matchId, userId);
   const config = storedConfig(match);
   const policy = match.scoringVersion
@@ -94,6 +96,19 @@ export async function snapshot(
   const rules = questionHandlers.MULTIPLE_CHOICE;
   const pinned = rules.parse.parse(question.snapshot);
   view.question = rules.project(pinned);
+  if (config.mode === "TRAINING" && config.bots.length) {
+    const sent = await tx.botTurn.findMany({
+      where: {
+        matchId,
+        matchQuestionId: question.id,
+        handledAt: { not: null },
+      },
+      select: { participantId: true },
+    });
+    const answered = new Set(sent.map(({ participantId }) => participantId));
+    for (const member of presentation.participants)
+      if (member.bot) member.bot.answered = answered.has(member.id);
+  }
   view.category = (await matchCategory(tx, [round.categoryId]))[0] ?? null;
   const answer = await tx.playerAnswer.findUnique({
     where: {
@@ -126,8 +141,9 @@ export async function summary(
   tx: Tx,
   matchId: string,
   userId: string,
+  modes?: readonly EngineMode[],
 ): Promise<GameResult> {
-  const match = await readMatch(tx, matchId);
+  const match = await readMatch(tx, matchId, modes);
   const participant = await ownParticipant(tx, matchId, userId);
   if (
     match.gamePhase !== "COMPLETED" ||
@@ -157,7 +173,9 @@ export async function eventPage(
   matchId: string,
   userId: string,
   after: number,
+  modes?: readonly EngineMode[],
 ): Promise<GameEvent[]> {
+  await readMatch(tx, matchId, modes);
   const participant = await ownParticipant(tx, matchId, userId);
   const events = await tx.gameEvent.findMany({
     where: {

@@ -95,7 +95,9 @@ export function readConfig(env: NodeJS.ProcessEnv) {
   const redis = readRedisConfig(env, environment);
   return {
     environment,
-    gameEngine: environment !== "production" && env.GAME_ENGINE_ENABLED === "true",
+    gameEngine:
+      environment !== "production" && env.GAME_ENGINE_ENABLED === "true",
+    training: env.TRAINING_ENABLED === "true",
     database,
     origins,
     redis,
