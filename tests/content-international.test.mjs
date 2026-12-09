@@ -1,0 +1,138 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { readLiteralRows } from "../scripts/content-importers/open-quiz-bank/source.mjs";
+import {
+  adapt,
+  mathFact,
+} from "../scripts/content-importers/open-quiz-bank/adapt.mjs";
+import { groupCapitals } from "../scripts/content-importers/open-quiz-bank/capitals.mjs";
+import { writePackages } from "../scripts/content-importers/packages.mjs";
+import { inspectContent } from "../scripts/question-content.mjs";
+
+// Synthetic data only. The package fixtures explicitly differ from the private selection.
+const sample = (fields = {}) => ({
+  path: "src/data/en/math.ts",
+  language: "en",
+  category: "math",
+  generatedPath: "data/en/generated/math.ts",
+  record: {
+    id: "en-math-synthetic-63",
+    lang: "en",
+    prompt: "What is 17 × 21?",
+    answer: "357",
+    distractors: ["317", "375", "407"],
+    difficulty: 4,
+    ...fields,
+  },
+});
+const data = () => adapt({ rows: [sample()] }, {}, "2026-12-09").rows;
+
+test("upstream literal parser never runs imported code", () => {
+  assert.equal(
+    readLiteralRows(
+      "import type {T} from './x'; export const QUESTIONS: T[]=[{ id:'fixture', n:2, list:['label'] }];",
+    )[0].list[0],
+    "label",
+  );
+  for (const source of [
+    "export const QUESTIONS = fetch('x')",
+    "export const QUESTIONS = [{id: sideEffect()}]",
+    "export const QUESTIONS = [ {...other} ]",
+    "export const QUESTIONS = [{id:'a',id:'b'}]",
+  ])
+    assert.throws(() => readLiteralRows(source));
+});
+test("predicate conversion verifies answers, deduplicates inverses, rejects unsupported source categories and lineage", () => {
+  const unknown = { ...sample(), generatedPath: null };
+  const wrong = sample({ id: "en-math-synthetic-bad", answer: "99" });
+  const duplicate = sample({
+    id: "en-math-synthetic-dupe",
+    prompt: "What is 21 × 17?",
+  });
+  const result = adapt(
+    {
+      rows: [
+        { ...unknown, record: { ...unknown.record, id: "en-math-old" } },
+        wrong,
+        sample(),
+        duplicate,
+      ],
+    },
+    {},
+    "2026-12-09",
+  );
+  assert.equal(result.accepted.length, 1);
+  assert.equal(result.rows.length, 6);
+  assert.deepEqual(result.excluded, {
+    outsideVerifiedGeneratedLineage: 1,
+    outsideVerifiedTemplates: 1,
+    duplicateCanonicalFact: 1,
+  });
+  assert.deepEqual(data(), result.rows);
+  assert.equal(
+    new Set(result.rows.map((r) => r.draft.international.canonicalId)).size,
+    1,
+  );
+  assert.equal(result.rows[0].draft.difficulty, "HARD");
+  assert.ok(
+    result.rows.every((r) =>
+      r.draft.sources.every((s) => s.status === "TO_CHECK"),
+    ),
+  );
+  assert.equal(mathFact("What is 900 × 900?"), undefined);
+  assert.equal(
+    mathFact("Which number does the Roman numeral IL represent?"),
+    undefined,
+  );
+});
+test("Wikidata enrichment excludes ambiguous capitals and incomplete language labels", () => {
+  const row = (lang, city = "Q9000002") => ({
+    country: { value: "http://www.wikidata.org/entity/Q9000001" },
+    iso: { value: "AG" },
+    rev: { value: "1" },
+    capital: { value: "http://www.wikidata.org/entity/" + city },
+    cityrev: { value: "2" },
+    city: { value: "Synthetic fixture " + lang },
+    lang: { value: lang },
+  });
+  const all = ["en", "de", "fr", "it", "es", "pt"].map((l) => row(l));
+  assert.equal(groupCapitals(all).length, 1);
+  assert.equal(groupCapitals(all.slice(1)).length, 0);
+  assert.equal(groupCapitals([...all, row("en", "Q9000003")]).length, 0);
+});
+test("international package validator detects divergent correct identities, missing versions and a changed manifest", async (t) => {
+  const temp = await mkdtemp(join(tmpdir(), "mindclash-content-fixture-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const path = join(temp, "generated");
+  const first = await writePackages(path, data(), "OPEN_QUIZ_BANK");
+  assert.equal(first.manifest.canonicalCount, 1);
+  assert.equal(first.manifest.questionCount, 6);
+  assert.deepEqual(
+    first.manifest,
+    (await writePackages(path, data(), "OPEN_QUIZ_BANK")).manifest,
+  );
+  const file = join(path, "fr", "mathematik.json");
+  const pkg = JSON.parse(await readFile(file, "utf8"));
+  const options = pkg.questions[0].draft.solution.options;
+  const yes = options.find((o) => o.correct);
+  const no = options.find((o) => !o.correct);
+  yes.correct = false;
+  no.correct = true;
+  await writeFile(file, JSON.stringify(pkg));
+  const report = await inspectContent(path);
+  assert.ok(report.issues.some((i) => i.code === "CANONICAL_MISMATCH"));
+  assert.ok(report.issues.some((i) => i.code === "MANIFEST"));
+  await assert.rejects(
+    writePackages(path, data(), "OPEN_QUIZ_BANK"),
+    /different content/,
+  );
+  await rm(file);
+  assert.ok(
+    (await inspectContent(path)).issues.some(
+      (i) => i.code === "INCOMPLETE_LANGUAGES",
+    ),
+  );
+});
