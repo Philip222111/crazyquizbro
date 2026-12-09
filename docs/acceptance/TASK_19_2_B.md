@@ -64,4 +64,6 @@ Remove-Item Env:TEST_BROWSER
 
 ## Abnahmegrenze
 
+**Task 19.2-B lokal technisch ABGESCHLOSSEN.** Der abschliessende separate Lauf von `corepack pnpm test:profiles` bestand 8/8 nach einer vorübergehenden Dateisperre beim Start eines Prisma-Prozesses. Build, Typprüfung, ESLint und Audit wurden zum Abschluss erneut erfolgreich ausgeführt. Der Produktcommit `2370f5ead3980520543ed6e001952534366b3b74` wurde auf den gemeinsamen Branch gepusht und mit `git ls-remote origin refs/heads/docs/requirements-01-19` verifiziert. Der Push verwendete `[skip ci]`. Nach dem Neustart antworteten Kontoeinstellungen, Administration und Mailpit mit HTTP 200. Die API meldete PostgreSQL und Redis als verfügbar. Die anonyme Änderungsanfrage erhielt HTTP 401.
+
 **T19.2-17 und T12-009:** lokal technisch abgenommen für die beschriebenen Profil-, Konto-, Export- und Löschfunktionen. Task 12 hat weiterhin offene betriebliche Nachweise für SMTP-Zustellung, produktives HTTPS, Backup-Aufbewahrung, physische Geräte und manuelle Barrierefreiheit. Die Gesamtfreigabe für den Produktivbetrieb bleibt offen.
