@@ -123,3 +123,7 @@ Der frühere Prisma-403, die gemeinsame Readiness und die lokale Browserintegrat
 ## Stand nach Task 07
 
 Der Gastzustand hat keine serverseitige Sitzung. 27 benannte Seiten zeigen ihren Planungsstatus. Der jeweilige Browser speichert Anzeigepräferenzen lokal. Die erneute PostgreSQL-/Prisma-Abnahme sowie die gemeinsame Readiness mit Redis bleiben ausstehend. [Prüfblockaden](docs/BLOCKED_CHECKS.md)
+
+## Task 19.2-C · BLOCKED_EXTERNAL
+
+Für die Import-CLI fehlt eine eigene autorisierte Redaktionssitzung. In der regulären DB existiert ein bestätigter ADMIN mit eingerichtetem Faktor. Die unabhängige Review verbietet die eigene Freigabe als Autor oder letzter Bearbeiter. 0/6 reguläre Spielabnahmen, Ergebnis- und Statistiknachweise sowie Matchscreenshots ausstehend. Die technische Wiederholung der Basis- und Folgerevisionen bestand im isolierten Stack. [Auflösung und Nachweise](docs/acceptance/TASK_19_2_C.md)

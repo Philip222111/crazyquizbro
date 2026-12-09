@@ -40,3 +40,7 @@
 12. Externe Nachweise: redaktionelle Freigabe, produktives Hosting, HTTPS, SMTP, reale Geräte, manuelle Screenreader-Prüfung und Feldmessung. Zusätzlich sind unabhängig lösbare Implementierungsarbeiten offen.
 
 [Messungen, Fehlbestand je Wissenswelt und nächste offene IDs](acceptance/TASK_19_2_RESUME.md) · [Gerätewechsel und Startbefehle](CROSS_DEVICE_DEVELOPMENT.md)
+
+## Reguläre Trainingsabnahme 19.2-C
+
+0/6 Modi mit regulärem Matchabschluss. In mindclash_dev sind alle 24 Wissenswelten ohne veröffentlichte Fragen. Die 105 vorbereiteten Folgerevisionen haben den isolierten Import bestanden. Eine echte redaktionelle Sitzung und eine unabhängige Freigabe fehlen. [Abnahme](acceptance/TASK_19_2_C.md) · [Matrix](acceptance/REGULAR_TRAINING_AVAILABILITY.md)

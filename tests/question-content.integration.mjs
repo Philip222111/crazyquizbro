@@ -296,6 +296,43 @@ if (process.env.CONTENT_TEST_ROOT) {
           replayMs: replay.previewMs,
         }),
       );
+      if (process.env.CONTENT_TEST_REVISION_ROOT) {
+        const revisions = await inspectContent(
+          process.env.CONTENT_TEST_REVISION_ROOT,
+        );
+        assert.deepEqual(
+          revisions.issues.filter((issue) => issue.level === "error"),
+          [],
+        );
+        const preview = await runImport(revisions.rows, config);
+        assert.ok(
+          preview.results.every((row) => row.valid && row.action === "revise"),
+        );
+        const applied = await runImport(revisions.rows, {
+          ...config,
+          confirm: true,
+        });
+        assert.equal(applied.itemCount, revisions.rows.length);
+        const repeated = await runImport(revisions.rows, {
+          ...config,
+          confirm: true,
+        });
+        assert.equal(repeated.itemCount, 0);
+        assert.ok(
+          repeated.results.every((row) => row.valid && row.action === "skip"),
+        );
+        assert.equal(
+          await database.db.question.count(),
+          before + report.rows.length,
+        );
+        console.log(
+          JSON.stringify({
+            revised: applied.itemCount,
+            batches: applied.batches,
+            replayWrites: repeated.itemCount,
+          }),
+        );
+      }
     },
   );
 }

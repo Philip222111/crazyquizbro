@@ -892,10 +892,22 @@ Rekonstruktion und offene Quellen stehen in der verlinkten Task-Datei. «Nachgew
 
 | ID | Anforderung und Herkunft | Implementierung | Nachweis | Status |
 | --- | --- | --- | --- | --- |
-| T19.2-19 | Verpflichtende 2FA und Recovery für privilegierte Konten. [Auftrag](sources/TASK_19_2_A_WORK_ORDER.md) | [FactorService](../../apps/server/src/auth/factor.service.ts), [AdminGuard](../../apps/server/src/admin/admin-security.ts), [Kontosicherheit](../../apps/web/src/auth/FactorGate.tsx) | [Integration](../../tests/factor.integration.mjs), [Browser](../../tests/admin.browser.mjs), [Migration](../../tests/factor-upgrade.integration.mjs), [Erstzugang](../acceptance/TASK_19_2_A.md) | Technisch lokal umgesetzt. Persönliche Einschreibung des Inhabers ausstehend. |
+| T19.2-19 | Verpflichtende 2FA und Recovery für privilegierte Konten. [Auftrag](sources/TASK_19_2_A_WORK_ORDER.md) | [FactorService](../../apps/server/src/auth/factor.service.ts), [AdminGuard](../../apps/server/src/admin/admin-security.ts), [Kontosicherheit](../../apps/web/src/auth/FactorGate.tsx) | [Integration](../../tests/factor.integration.mjs), [Browser](../../tests/admin.browser.mjs), [Migration](../../tests/factor-upgrade.integration.mjs), [Erstzugang](../acceptance/TASK_19_2_A.md) | Technisch lokal umgesetzt. Persönlicher Faktor des Inhabers am 9. Dezember 2026 bestätigt. [Nachprüfung](../acceptance/TASK_19_2_C.md) |
 
 ## Statusgrenzen
 
 Der private Content-Bestand, Produktionshosting, externer SMTP-Betrieb, Geräte- und manuelle Accessibility-Abnahmen sind gemäss technischem Bericht offen. Die Übersicht macht aus technischen Nachweisen keine Freigabe. Produktiv behauptete Ergebnisse benötigen einen eigenen Prüfbeleg. [Stabilisierungsbericht](../PROJECT_STABILIZATION_TASK_19_1.md)
 
 **T19.2-17, T12-009 und Kontoanteil T12-012.** [Auftrag](sources/TASK_19_2_B_WORK_ORDER.md) und [Prüfbericht](../acceptance/TASK_19_2_B.md). Individuelle Medien verbleiben bei OPTIONAL_DEFERRED. Betriebliche Backup-Löschung ist offen.
+
+## Folgeauftrag 19.2-C
+
+Die IDs beziehen sich auf die Abschnitte des [Auftrags 19.2](sources/TASK_19_2_WORK_ORDER.md). [Paketauftrag C](sources/TASK_19_2_C_WORK_ORDER.md) · [Prüfergebnisse](../acceptance/TASK_19_2_C.md)
+
+| ID | Anforderung | Nachweis und offener Schritt |
+| --- | --- | --- |
+| T19.2-26 | Redaktionelle Freigabe | 106 Einzelprüfungen, 105 vorbereitete Revisionen. Unabhängige Freigabe und Veröffentlichung offen. |
+| T19.2-27 | Vollständige Importprüfung | Struktur, Dubletten, Voll- und Wiederholungsimport von 352 Fragen plus 105 Revisionen isoliert bestanden. Reguläre Importvorschau benötigt Redaktionssitzung. |
+| T19.2-40 | Tatsächlichen lokalen Spielbetrieb herstellen | Lokale Dienste bereit, Trainingspool leer. [Verfügbarkeitsmatrix](../acceptance/REGULAR_TRAINING_AVAILABILITY.md) |
+| T19.2-41 | Alle sechs Modi vollständig spielen | 0/6 reguläre Abschlüsse. Für alle sechs fehlen veröffentlichte Fragen. |
+| T19.2-42 | Vollständige Benutzerreise | Konto-, Profil- und Fixture-Abläufe technisch geprüft. Zusammenhängende reguläre Reise mit Trainingsresultat und Statistik offen. |

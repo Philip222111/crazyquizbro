@@ -2,6 +2,10 @@
 
 Entwicklungsbranch `docs/requirements-01-19`, Basis `af1bb48`. Privater Stand `f1401e9`. Für den neuesten gesicherten Produktcommit `git ls-remote origin refs/heads/docs/requirements-01-19` verwenden. Der [Originalauftrag](../requirements/sources/TASK_19_2_WORK_ORDER.md) und die [Matrix](../requirements/REQUIREMENTS_MATRIX.md) sind verbindlich. Die alten Taskberichte dokumentieren ihren jeweiligen Zeitpunkt.
 
+## Aktueller Einstieg · Task 19.2-C
+
+Am 9. Dezember 2026 waren Konto, Bestätigung und persönlicher Faktor eingerichtet. Privater Stand `711e1ed`. 106 Fachnachweise, 105 vorbereitete Revisionen. Ursache für 0/6 reguläre Modi sind der ausstehende Import durch eine echte Redaktion und die unabhängige Freigabe. Die nachfolgende Liste dokumentiert den früheren Stand. [Ausführbarer Ablauf und lokale URLs](TASK_19_2_C.md) · [Wissenswelten](REGULAR_TRAINING_AVAILABILITY.md)
+
 ## Wiederaufnahme in Prioritätsreihenfolge
 
 1. **T13-009 und T19.2-19.** Pflicht-2FA, Recovery und lokaler Bootstrap wurden in 19.2-A umgesetzt. Der Projektinhaber richtet den ersten persönlichen Faktor ein. [Abnahme und Anleitung](TASK_19_2_A.md)
