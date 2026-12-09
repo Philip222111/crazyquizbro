@@ -1,3 +1,4 @@
+import { FactorGate } from "../auth/FactorGate";
 import { lazy, Suspense } from "react";
 import { type ReactNode } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
@@ -75,7 +76,7 @@ function AdminLayout() {
     );
   const admin = state.user;
   return (
-    <div className="admin-app">
+    <FactorGate key={admin.id} owner={admin.id}><div className="admin-app">
       <aside className="admin-sidebar">
         <Link to="/admin" className="admin-brand">
           <img src="/favicon.svg" alt="" /> MINDCLASH
@@ -135,7 +136,7 @@ function AdminLayout() {
           </Routes>
         </main>
       </div>
-    </div>
+    </div></FactorGate>
   );
 }
 function AdminPage({

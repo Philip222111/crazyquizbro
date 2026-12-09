@@ -29,6 +29,7 @@ export async function authEnvironment(t, origin = ORIGIN) {
   const prefix = namespace();
   const redis = fixtureUrl().toString();
   const config = {
+    AUTH_TOTP_KEY: randomBytes(32).toString("base64"),
     DATABASE_URL: database.databaseUrl,
     CORS_ORIGINS: origin,
     WEBSOCKET_ALLOWED_ORIGINS: origin,

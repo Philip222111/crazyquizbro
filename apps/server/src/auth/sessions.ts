@@ -1,3 +1,4 @@
+import {verifiedSessionRole} from "./factor-session.js";
 import {
   Injectable,
   type OnApplicationShutdown,
@@ -34,7 +35,7 @@ export async function lockUser(tx: Prisma.TransactionClient, id: string) {
 }
 
 const idleFor = (remembered: boolean) => (remembered ? 7 * day : 30 * minute);
-export type Identity = { sessionId: string; user: AuthUser };
+export type Identity = { sessionId: string; user: AuthUser; verifiedRole?: AuthUser["role"] | null };
 
 @Injectable()
 export class Sessions implements OnModuleInit, OnApplicationShutdown {
@@ -138,6 +139,8 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
         expiresAt: true,
         lastSeenAt: true,
         remembered: true,
+        verifiedRole: true,
+        factorVerifiedAt:true,
         user: { select: userSelection },
       },
     });
@@ -155,7 +158,7 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
         where: { id: session.id, lastSeenAt: session.lastSeenAt },
         data: { lastSeenAt: new Date(now) },
       });
-    return { sessionId: session.id, user: publicUser(session.user) };
+    return { sessionId: session.id, user: publicUser(session.user), verifiedRole: verifiedSessionRole(session) };
   }
 
   async list(identity: Identity) {

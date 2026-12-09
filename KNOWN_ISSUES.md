@@ -48,7 +48,7 @@ Die technische Endabnahme ist erfolgreich. PR #11 wurde nach `main` gemergt (`b8
 - **Lokale Redis-Prüfung unter Windows/OneDrive:** CRLF-Zeilenenden im eingebundenen `infrastructure/redis-start.sh` verhindern den Containerstart lokal. Die Echtzeitprüfungen laufen in GitHub Actions.
 - **Externe SMTP-Zustellung:** Der Entwicklungsstack nutzt Mailpit; echte Zustellung und rechtliche Texte bleiben vor einer öffentlichen Bereitstellung zu prüfen.
 - **Produktionshosting und HTTPS:** Zielhosting, TLS und produktionsbezogene Konfiguration sind nicht Teil des lokalen Stacks.
-- **Verpflichtende 2FA für privilegierte Konten:** Noch nicht umgesetzt.
+- **Pflicht-2FA und Recovery:** Lokal implementiert und mit isolierten Konten geprüft. Die persönliche Einschreibung des ersten lokalen Administrators und die Produktionsfreigabe stehen aus. [Abnahme 19.2-A](docs/acceptance/TASK_19_2_A.md)
 - **Individuelle Profilmedien:** Uploads sowie Namens- und E-Mail-Änderungen warten auf ihre vollständigen Speicher- und Sicherheitsabläufe.
 - **Manuelle Barrierefreiheitsprüfung:** Screenreader- und WCAG-2.2-AA-Abnahme stehen aus.
 - **Physische Geräteprüfungen:** iOS, Android und Safari auf macOS liegen ausserhalb der lokalen Windows-Prüfmatrix.
@@ -68,7 +68,7 @@ Bild, Audio, Geografie und Hotspots sind als redaktionelle Datensätze vorbereit
 
 ## Task 13
 
-Für das Admin-Panel stehen manuelle Screenreader-Prüfung, physische Geräte, Speicherfristen, Pflicht-2FA und der Produktions-Bootstrap noch aus. [Prüfungen](docs/ADMIN_TESTING.md)
+Für das Admin-Panel stehen manuelle Screenreader-Prüfung, physische Geräte, Speicherfristen, die Produktivabnahme der 2FA und der Produktions-Bootstrap noch aus. [Prüfungen](docs/ADMIN_TESTING.md)
 
 ## Cloud-Abnahme ab 5. Dezember
 

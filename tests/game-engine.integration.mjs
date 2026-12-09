@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { test } from "node:test";
 import { authEnvironment } from "./auth-fixture.mjs";
@@ -28,7 +28,7 @@ async function setup(t) {
   const [host, guest, outsider] = await Promise.all([
     actorFor(db, users.editor.id),
     actorFor(db, users.player.id),
-    actorFor(db, users.admin.id),
+    db.authenticationSession.findUniqueOrThrow({where:{tokenHash:createHash("sha256").update(users.admin.cookie.split("=")[1]).digest("hex")}}).then(s=>({sessionId:s.id,user:{id:users.admin.id}})),
   ]);
   const clock = await clockFixture(env.database);
   return {
@@ -522,6 +522,8 @@ test(
       await db.gameEvent.count({ where: { matchId, type: "ROUND_RESOLVED" } }),
       1,
     );
+    const passwordOnly = await actorFor(db, outsider.user.id);
+    await assert.rejects(engine.change(passwordOnly, matchId, "cancel", key()), err("GAME_NOT_FOUND"));
     await engine.change(outsider, matchId, "cancel", key());
     assert.equal(
       (await engine.get(host, matchId)).endReason,

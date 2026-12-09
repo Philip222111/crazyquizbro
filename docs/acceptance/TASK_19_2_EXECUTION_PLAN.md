@@ -5,7 +5,7 @@ Grundlage ist der [Originalauftrag](../requirements/sources/TASK_19_2_WORK_ORDER
 | Reihenfolge | Umsetzung und Nachweis | Stand |
 | --- | --- | --- |
 | 1 | Privates Ziel, Git-Stände, Vorgänger, Frozen-Installation und Unit-Basis prüfen | Ausgangsstände verifiziert; 34/34 Unit-Tests |
-| 2 | D/C und E: privilegierte Sitzungen, Wiederherstellung, Datenschutz, sichere Importe und reguläre Review-Grenzen | Export, Bootstrap-Zielprüfung und Importvorschau erweitert; 2FA offen |
+| 2 | D/C und E: privilegierte Sitzungen, Wiederherstellung, Datenschutz, sichere Importe und reguläre Review-Grenzen | Export, Bootstrap-Zielprüfung und Importvorschau erweitert. Pflicht-2FA und Recovery lokal umgesetzt ([19.2-A](TASK_19_2_A.md)) |
 | 3 | A/F: technische Basis, schreibende Operationen, Nebenläufigkeit und Datenintegrität | 15 Migrationen, drei Legacy-Upgrades und reale Stack-Tests bestanden; Einzelprüfung offen |
 | 4 | E/I: privaten Bestand nach Welt, Schwierigkeit und Quellen ergänzen, importieren und nach unabhängiger Freigabe sechs Modi durchspielen | 352 von 2 400, isolierter Vollimport bestanden, reguläre Publikation offen |
 | 5 | B/C/D/G/H: Kontoänderungen, Profile, Verwaltung, Matchoberfläche, synchronisierte Vorlagen und Bot-Parameter | Vorlagen synchronisiert, Dashboard-Anzeigename korrigiert, Bot-Simulation ausgeführt |

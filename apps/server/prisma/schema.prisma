@@ -146,6 +146,7 @@ model User {
   settings      UserSettings?
   reviews       QuestionReview[]
   sessions      AuthenticationSession[]
+  secondFactor  SecondFactor?
   authTokens    AuthenticationToken[]
   securityEvents SecurityEvent[]
   suspendedUntil DateTime? @db.Timestamptz(3)
@@ -176,10 +177,23 @@ model AuthenticationSession {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   lastSeenAt DateTime @default(now()) @db.Timestamptz(3)
   expiresAt DateTime @db.Timestamptz(3)
+  factorVerifiedAt DateTime? @db.Timestamptz(3)
+  verifiedRole UserRole?
   remembered Boolean
 
   @@index([userId, expiresAt])
   @@index([expiresAt])
+}
+
+model SecondFactor {
+  userId String @id @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secret String?
+  lastStep BigInt?
+  recoveryHashes String[] @default([])
+  pending String?
+  pendingSession String? @db.Uuid
+  pendingUntil DateTime? @db.Timestamptz(3)
 }
 
 model AuthenticationToken {

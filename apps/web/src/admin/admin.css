@@ -209,3 +209,9 @@
   gap: 0.35rem;
   min-width: 0;
 }
+
+.factor-panel {width:min(100%,38rem); margin-inline:auto; overflow-wrap:anywhere;}
+.factor-panel form,.factor-panel label {display:grid;gap:.6rem;margin-block:1rem;}
+.factor-panel nav {display:flex;gap:.5rem;flex-wrap:wrap;}
+.factor-panel input,.factor-panel button,.factor-manage {padding:.65rem;font:inherit;}
+.factor-manage {display:block;margin:.5rem .75rem .5rem auto;}

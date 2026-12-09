@@ -299,6 +299,7 @@ export class ProfilesService {
       });
       await tx.userSettings.deleteMany({ where: { userId: id } });
       await tx.playerCategoryPreference.deleteMany({ where: { userId: id } });
+      await tx.secondFactor.deleteMany({ where: { userId: id } });
       await tx.authenticationToken.deleteMany({ where: { userId: id } });
       await tx.authenticationSession.deleteMany({ where: { userId: id } });
       await tx.securityEvent.updateMany({

@@ -83,6 +83,7 @@ test(
       await page.getByLabel("Passwort", { exact: true }).fill(user.password);
       await page.getByRole("button", { name: "Anmelden", exact: true }).click();
       await page.waitForURL(origin + "/admin");
+      if(user.recoveryCodes){await page.getByLabel("Authenticator- oder Wiederherstellungscode").fill(user.recoveryCodes[0]); await page.getByRole("button",{name:"Bestätigen",exact:true}).click(); await page.getByRole("navigation",{name:"Verwaltung"}).waitFor();}
     }
     await signIn(outsider, player);
     await outsider.goto(workspace + "/new");

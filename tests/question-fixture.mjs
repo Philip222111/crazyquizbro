@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { credentials, registerVerified } from "./auth-fixture.mjs";
+import { enroll } from "./factor-fixture.mjs";
 import { loginCookie } from "./profile-fixture.mjs";
 import { ORIGIN } from "./realtime-fixture.mjs";
 
@@ -56,10 +57,11 @@ export async function editorialFixture({ server, database }, origin = ORIGIN) {
       data: { role },
       select: { id: true },
     });
+    const initialCookie = await loginCookie(server, user, origin);
     users[name] = {
       ...user,
       id: row.id,
-      cookie: await loginCookie(server, user, origin),
+      ...(role==="PLAYER" ? {cookie:initialCookie} : await enroll(server,user,initialCookie ,origin)),
     };
   }
   const category = await database.db.category.create({

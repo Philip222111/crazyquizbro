@@ -1,3 +1,4 @@
+import {verifiedSessionRole} from "../auth/factor-session.js";
 import { randomUUID } from "node:crypto";
 import { Prisma, type Match } from "@prisma/client";
 import {
@@ -62,6 +63,8 @@ export async function account(tx: Tx, actor: GameActor, now: Date) {
         expiresAt: { gt: now },
       },
       select: {
+        verifiedRole: true,
+        factorVerifiedAt:true,
         user: { select: { status: true, emailVerified: true, role: true } },
       },
     }),
@@ -77,7 +80,7 @@ export async function account(tx: Tx, actor: GameActor, now: Date) {
   )
     throw new ApiException("UNAUTHENTICATED", 401);
   if (control?.maintenance) throw new ApiException("SERVICE_UNAVAILABLE", 503);
-  return session.user.role;
+  return session.user.role === verifiedSessionRole(session) ? session.user.role : "PLAYER";
 }
 export function storedConfig(match: ManagedMatch) {
   return match.mode === "TRAINING"

@@ -350,7 +350,7 @@ test("server role guard uses only the resolved server principal", async () => {
   );
   for (const role of ["PLAYER", "MODERATOR", "ADMIN"]) {
     const auth = new AuthGuard(
-      { identify: async () => ({ user: { role }, sessionId: "test-session" }) },
+      { identify: async () => ({ user: { role }, verifiedRole:role, sessionId: "test-session" }) },
       security,
     );
     assert.equal(await auth.canActivate(host), true);

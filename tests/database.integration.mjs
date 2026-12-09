@@ -83,13 +83,14 @@ test("PostgreSQL connection, migration ledger, UTC timestamps and all models", a
     await db.$queryRaw`SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()`;
   assert.equal(
     tables.filter((r) => r.table_name !== "_prisma_migrations").length,
-    28,
+    29,
   );
   for (const table of [
     "BotTurn",
     "AuthenticationSession",
     "AuthenticationToken",
     "SecurityEvent",
+    "SecondFactor",
     "AdminAuditEvent",
     "ProfileReport",
     "PlatformControl",

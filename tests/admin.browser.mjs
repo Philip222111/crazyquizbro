@@ -1,3 +1,4 @@
+import {token} from "./factor-fixture.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -88,6 +89,27 @@ test(
       .getByRole("heading", { name: "Kein Administrationszugriff" })
       .waitFor();
     await signIn(admin, operator);
+    await admin.getByLabel("Aktuelles Passwort").fill(operator.password);
+    await admin.getByRole("button",{name:"Einrichtung starten"}).click();
+    const secret=await admin.locator("[data-factor-secret]").innerText();
+    await admin.getByLabel("Erster Authenticator-Code").fill(token(secret));
+    await admin.getByRole("button",{name:"Bestätigen",exact:true}).click();
+    const firstCode=await admin.locator(".factor-panel li code").first().innerText();
+    await admin.getByRole("button",{name:"Codes gesichert"}).click();
+    await admin.getByRole("button",{name:"Zwei-Faktor-Sicherheit verwalten"}).click();
+    await admin.getByLabel("Aktuelles Passwort").fill(operator.password);
+    await admin.getByLabel("Authenticator- oder Wiederherstellungscode").fill(firstCode);
+    await admin.getByRole("button",{name:"Bestätigen",exact:true}).click();
+    const replacement=await admin.locator(".factor-panel li code").first().innerText();
+    assert.ok(replacement!==firstCode);
+    await admin.getByRole("button",{name:"Codes gesichert"}).click();
+    const recovered=await browser.newPage({viewport:{width:390,height:844}});
+    try{
+      await signIn(recovered,operator);
+      await recovered.getByLabel("Authenticator- oder Wiederherstellungscode").fill(replacement);
+      await recovered.getByRole("button",{name:"Bestätigen",exact:true}).press("Enter");
+      await recovered.getByRole("navigation",{name:"Verwaltung"}).waitFor();
+    }finally{await recovered.close();}
     await admin
       .getByRole("heading", { name: "Registrierungen pro Tag (UTC)" })
       .waitFor();

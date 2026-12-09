@@ -61,7 +61,7 @@ export class RoleGuard implements CanActivate {
       identityKey
     ];
     if (!identity) throw new ApiException("UNAUTHENTICATED", 401);
-    if (!roles?.includes(identity.user.role))
+    if (!roles?.includes(identity.user.role) || (identity.user.role!=="PLAYER" && identity.verifiedRole!==identity.user.role))
       throw new ApiException("FORBIDDEN", 403);
     return true;
   }
