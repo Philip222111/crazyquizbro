@@ -9,10 +9,11 @@
   "scripts": {
     "dev": "corepack pnpm build:base && corepack pnpm --parallel -r run \"/^dev:(watch|compile)$/\"",
     "build:base": "corepack pnpm db:generate && corepack pnpm --filter @mindclash/shared build && corepack pnpm --filter @mindclash/server build",
-    "build": "corepack pnpm db:generate && corepack pnpm -r --if-present run build",
+    "build": "corepack pnpm build:base && corepack pnpm --filter @mindclash/web run build:app",
     "typecheck": "corepack pnpm db:generate && corepack pnpm --filter @mindclash/shared build && corepack pnpm -r --if-present run check",
     "lint": "eslint .",
     "test": "corepack pnpm build && node --test tests/*.test.mjs",
+    "test:web-build": "node --test tests/web-build.mjs",
     "format": "prettier --write .",
     "db:generate": "node scripts/database.mjs generate",
     "db:migrate": "node --experimental-strip-types scripts/database.mjs migrate",

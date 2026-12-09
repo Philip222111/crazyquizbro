@@ -14,6 +14,8 @@ jobs:
         with:
           node-version: 22.14.0
       - run: corepack pnpm install --frozen-lockfile
+      - name: Verify the standalone Vercel build from a fresh checkout
+        run: corepack pnpm test:web-build
       - run: corepack pnpm env:init
       - run: corepack pnpm infra:test:up
       - run: corepack pnpm build
@@ -78,6 +80,14 @@ jobs:
       - name: Verify profiles
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: bash scripts/ci-test.sh corepack pnpm test:profiles
+      - name: Verify the game, scoring, match interface and training
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: |
+          corepack pnpm test:game
+          corepack pnpm test:scoring
+          corepack pnpm test:match:browser
+          corepack pnpm test:training
+          corepack pnpm test:training:browser
       - name: Verify e2e
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: bash scripts/ci-test.sh corepack pnpm test:e2e

@@ -9,6 +9,9 @@ import { readConfig } from "../apps/server/dist/config.js";
 import { API, APPLICATION_VERSION } from "../packages/shared/dist/index.js";
 test("configuration defaults, overrides and invalid settings", () => {
   assert.equal(readConfig({}).port, 3000);
+  assert.equal(readConfig({}).host, "127.0.0.1");
+  assert.equal(readConfig({ HOST: "0.0.0.0" }).host, "0.0.0.0");
+  assert.throws(() => readConfig({ HOST: "https://api.example" }));
   assert.deepEqual(readConfig({}).origins, ["http://localhost:5173"]);
   assert.equal(readConfig({ PORT: "4123" }).port, 4123);
   for (const PORT of ["", "0", "-1", "65536", "no", "0.3"])

@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { Global, Module, type DynamicModule } from "@nestjs/common";
 import { API_VERSION, PAGINATION_DEFAULTS } from "@mindclash/shared";
 import { databaseUrl } from "../database/database-url.js";
@@ -93,7 +94,12 @@ export function readConfig(env: NodeJS.ProcessEnv) {
   );
   const origins = readOrigins(env, environment);
   const redis = readRedisConfig(env, environment);
+  const host = env.HOST ?? "127.0.0.1";
+  if (!isIP(host) && host !== "localhost") {
+    throw new Error("HOST must be an IP address or localhost");
+  }
   return {
+    host,
     environment,
     gameEngine:
       environment !== "production" && env.GAME_ENGINE_ENABLED === "true",
