@@ -16,6 +16,17 @@ Administrative Änderungen erfordern einen serverseitig abgesicherten Endpunkt, 
 10. Abschlussbericht: Nummer, Name, Vorgängerprüfung, Funktionen, neue und geänderte Dateien, Tests mit Ergebnissen, Fehlerbehebungen, offene Probleme, Sicherheit, Auswirkungen, lokale Start- und Prüfanleitung. ABGESCHLOSSEN nur nach erfüllten Abnahmekriterien und erfolgreichen relevanten Tests; sonst BLOCKIERT mit konkretem Entscheidungsbedarf.
 11. Erst nach erfolgreicher Prüfung der aktuellen und vorherigen Task nach der nächsten fragen. Die vorgegebene Abschlussformulierung verwenden. Bei Task 01 gilt der ursprüngliche Projektzustand anstelle der Vorgänger-Task.
 
+## Verbindliche Anforderungsdokumentation
+
+1. Vor Beginn einer Task die vollständige [Anforderungsdatei](docs/requirements/README.md) mit allen verlinkten Originalen und geltenden Änderungen lesen.
+2. Jeden zukünftigen detaillierten Entwicklungsauftrag vor der Implementierung mit Originalquelle, Task-Datei und stabilen Anforderungskennungen im Repository dokumentieren.
+3. Ursprüngliche Anforderungen im Repository erhalten, auch wenn ihre Umsetzung offen ist.
+4. Änderungen an Anforderungen mit Kennung, Datum, Grund und autorisierender Quelle nachvollziehbar dokumentieren. Vergebene Kennungen beibehalten.
+5. Jede Task anhand ihrer individuellen Anforderungen und Abnahmekriterien prüfen. Testnachweise und offenen Status in der [Anforderungsmatrix](docs/requirements/REQUIREMENTS_MATRIX.md) verlinken.
+6. Implementierungs- und Prüfberichte getrennt von den ursprünglichen Anforderungen führen.
+7. Fehlende ursprüngliche Spezifikationen ausdrücklich kennzeichnen. Rekonstruierte Anforderungen bis zur Bestätigung durch den Projektinhaber als Rekonstruktion ausweisen.
+8. Bei jedem Abschluss den Repository-Stand so dokumentieren, dass ein neuer Codex-Chat die Entwicklung aus Anforderungen, Abhängigkeiten, Nachweisen und offenen Punkten vollständig fortsetzen kann.
+
 ## Vorübergehende Cloud-Entwicklungsstrategie
 
 Ab Task 12.1 wurde bei der Cloud-Wiederaufnahme in der isolierten Umgebung gearbeitet. Für die laufende Entwicklung hat der Auftraggeber lokale und Cloud-Arbeitsbäume freigegeben. Beide verwenden dieselben versionierten Befehle und isolierte Testdatenbanken. Projektcode und Migrationen bleiben plattformunabhängig. Für die produktive Integration gilt der Pull-Request-Prozess. Für Task 19.1 bleiben GitHub-Actions-Ausführungen auf Wunsch ausgesetzt.

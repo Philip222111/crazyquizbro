@@ -1,0 +1,84 @@
+# MINDCLASH · Verbindliche Anforderungsdokumentation
+
+Dieser Katalog führt die Anforderungen der Haupttasks 01–19 mit stabilen Kennungen. Er enthält **fünf vollständige Originalaufträge** und **14 rekonstruierte Task-Dateien**. Die Rekonstruktionen bleiben bis zur Bestätigung durch den Projektinhaber als solche gekennzeichnet. Der technische Fortschritt wird in der Abnahmematrix und den bisherigen Berichten geführt.
+
+[Master-Anforderungen](MASTER_REQUIREMENTS.md) · [Zentrale Anforderungs- und Abnahmematrix](REQUIREMENTS_MATRIX.md) · [Roadmap](../../ROADMAP.md) · [Entwicklungsregeln](../../AGENTS.md)
+
+## Task-Index
+
+| Task | Anforderungsdatei | Stand der ursprünglichen Spezifikation |
+| --- | --- | --- |
+| 01 | [Projektinitialisierung](TASK_01.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 02 | [Datenbank und Datenmodelle](TASK_02.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 03 | [Backend-Grundarchitektur und REST-API](TASK_03.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 04 | [Redis und WebSocket-Grundlage](TASK_04.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 05 | [Testinfrastruktur und Continuous Integration](TASK_05.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 06 | [Globales Designsystem und visuelle Identität](TASK_06.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 07 | [Hauptnavigation und Seitenstruktur](TASK_07.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 08 | [Persönliches Dashboard und Gaming-Startseite](TASK_08.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 09 | [Interaktives Wissensuniversum](TASK_09.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 10 | [Responsivität, Animationen, Sounddesign und visuelle Qualitätsoptimierung](TASK_10.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 11 | [Registrierung und sichere Authentifizierung](TASK_11.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 12 | [Spielerprofile, Individualisierung und persönliche Einstellungen](TASK_12.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 13 | [Administrationspanel und Plattformverwaltung](TASK_13.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 14 | [Redaktionelle Fragenverwaltung](TASK_14.md) | Teilweise dokumentiert · Rekonstruktion zur Bestätigung |
+| 15 | [Initialer umfangreicher Fragenpool und Content-Infrastruktur](TASK_15.md) | Vollständig dokumentiert · Originalauftrag archiviert |
+| 16 | [Serverseitige Game Engine und autoritative Match-Zustandsmaschine](TASK_16.md) | Vollständig dokumentiert · Originalauftrag archiviert |
+| 17 | [Dynamisches Punktesystem und kompetitive Bewertungsarchitektur](TASK_17.md) | Vollständig dokumentiert · Originalauftrag archiviert |
+| 18 | [Interaktive Matchoberfläche und vollständiges visuelles Quiz-Erlebnis](TASK_18.md) | Vollständig dokumentiert · Originalauftrag archiviert |
+| 19 | [Trainingsmodus, intelligente Quiz-Bots und konfigurierbare Einzelspieler-Matches](TASK_19.md) | Vollständig dokumentiert · Originalauftrag archiviert |
+
+## Quellenbestand
+
+- **Primärquellen für Tasks 15–19:** Die fünf vollständigen Textanlagen aus den ursprünglichen Entwicklungsaufträgen sind im Repository erhalten. Aufgabenabschnitt, Zeile und gegebenenfalls Aufzählungseintrag sind direkt verlinkt. [Quellenarchiv](sources/README.md)
+- **Sekundärquellen für Tasks 01–14:** Roadmap, Fortschritts- und Prüfberichte, Abnahme 07.1, Phase-2-Abnahme, technische Endabnahme 14.2, Fachseiten, versionierter Quellcode, Tests und PR-Beschreibungen. Die Git-Historie, verfügbaren MINDCLASH-Anlagen und lokal zugänglichen User-Nachrichten enthielten für diese 14 Haupttasks keinen vollständigen Originaltext. Besonders Task 05 ist ausdrücklich nur über den dokumentierten Ergänzungsumfang von 07.1 belegbar. [Roadmap](../../ROADMAP.md) · [Task 07.1](../ACCEPTANCE_07_1.md) · [Phase 2](../PHASE_02_ACCEPTANCE.md) · [Endabnahme](../FINAL_ACCEPTANCE_CHECKLIST.md) · [Historische PRs](https://github.com/Philip222111/crazyquizbro/pulls?q=is%3Apr+is%3Aclosed)
+- **Nachträgliche Aufträge:** Der Gesamtprojekt-Review nach Task 19 und der Auftrag 19.1 liegen als Originale vor. Sie beschreiben eine spätere Bestandsaufnahme bzw. Stabilisierung. Sie werden als Folgeentscheid betrachtet, wenn ein später nachgewiesenes Verhalten von einem Haupttask-Auftrag abweicht. [Review-Auftrag](sources/PROJECT_REVIEW_TASK_19_WORK_ORDER.md) · [Task 19.1](sources/TASK_19_1_WORK_ORDER.md)
+- **Abnahmestand:** Code und Nachweise beziehen sich auf den konsolidierten Produktstand `405ffe5`. Der Hauptbranch lag bei Erstellung bei `b890180`. Das ist eine nachvollziehbare Momentaufnahme. Die Statusangaben basieren auf vorhandenen Prüfnachweisen. [Integrationsentwurf #18](https://github.com/Philip222111/crazyquizbro/pull/18) · [Stabilisierungsbericht](../PROJECT_STABILIZATION_TASK_19_1.md)
+
+## Anforderungskennungen
+
+| Form | Verwendung |
+| --- | --- |
+| `MC-014` | Projektweite Anforderung |
+| `T12-001` | Individuelle Anforderung im rekonstruierten Task 12. Die Zahl bleibt bei späterer Quellenbestätigung bestehen. |
+| `T15-006` | Abschnitt 6 des archivierten Hauptauftrags von Task 15 |
+| `T15-006.001` | Einzelpunkt aus Abschnitt 6. Die Kennung wird in der Detailmatrix geführt. |
+| `T15-051.001` | Ursprüngliches verbindliches Einzelkriterium aus dem Abnahmeabschnitt. Zeile und Nachweis stehen in der zentralen Matrix. |
+| `T15-011-e1` | Explizit ausgewiesene Option, Bedingung oder ergänzende Erläuterung zum angegebenen Originalabschnitt |
+
+Die zentrale Matrix führt die übergreifenden Anforderungen, alle Rekonstruktionen, Originalabschnitte und die verbindlichen Original-Abnahmekriterien. Die fünf verlinkten Detailmatrizen enthalten die übrigen erfassten Aufzählungs- und Sollpunkte mit Originalzeile und fachlichem Code-/Testbezug. Richtwerte, Beispiele, Kontext und Abgrenzungen haben ebenfalls Kennungen, damit ihr Geltungsbereich beim späteren Lesen erhalten bleibt. Wiederholt der Auftrag dasselbe Kriterium, können mehrere Quellenkennungen auf denselben Nachweis verweisen.
+
+## Status lesen
+
+| Status | Bedeutung |
+| --- | --- |
+| Nachgewiesen im angegebenen Umfang | Umsetzung und verlinkte Prüfung decken den bezeichneten Umfang ab. Testumgebung, Datum und Grenzen stehen im Test- oder Abnahmebericht. |
+| Teilweise nachgewiesen | Umsetzung, Nachweis oder Freigabe deckt einen Teil des beschriebenen Umfangs ab. |
+| Offen | Ein bekannter Teil fehlt oder ist noch freizugeben. |
+| Extern blockiert | Eine konkrete externe Voraussetzung fehlt. |
+| Abgegrenzt / später | Das Original ordnet die Umsetzung einer Folgephase zu oder schliesst sie aus dem laufenden Umfang aus. |
+| Kein Einzelnachweis | Die Matrix kennt einen fachlich passenden Bereich, aber keinen belastbaren separaten Prüfnachweis für genau diese Zeile. |
+| Vorgabe oder Referenzwert | Richtwert, Option, Beispiel oder sonstige Information ohne eigenen zwingenden Abschlussnachweis. |
+| Kontext | Ausgangslage, Rolle oder Einordnung des Originalauftrags. |
+
+**Quellenstatus und Umsetzungsstatus sind unabhängig.** Eine Implementierung beweist die vorhandene Funktion. Eine Rekonstruktion erhält erst mit nachgereichtem Original oder ausdrücklicher Bestätigung verbindlichen Soll-Status. Bei widersprüchlichen Unterlagen stehen Originaltext, Folgeentscheidung und Nachweis mit Geltungsstand nebeneinander.
+
+## Arbeitsablauf für neue Chats und Tasks
+
+1. Diese Seite, die [Entwicklungsregeln](../../AGENTS.md) und die Task-Datei einschliesslich Originalen und dokumentierten Folgeentscheidungen lesen. Den Vorgänger anhand seiner Abnahmekriterien und den aktuellen Repository-Stand prüfen.
+2. Einen neuen detaillierten Auftrag zuerst im Repository versionieren. Task-Datei auf Grundlage der tatsächlichen Quelle erfassen. Ziel, verbindliche und optionale Anforderungen, Technik, Design, Sicherheit, Abnahme, Abhängigkeiten und Abgrenzung festhalten. Ein Original kann im Quellenarchiv abgelegt werden, wenn es für das öffentliche Repository freigegeben ist.
+3. Jede Anforderung erhält eine dauerhaft eindeutige Kennung. Neue Anforderungen bekommen neue Kennungen. Ein ersetzter oder zurückgezogener Punkt bleibt mit Status und Verweis erhalten. Änderungen enthalten Datum, Kennung, bisherige und neue Fassung, Grund und autorisierende Quelle oder Entscheidung. Git hält die alten Versionen verfügbar.
+4. Implementierung und Prüfergebnisse separat in Fach- und Abnahmeberichten festhalten. Die Matrix führt die Kennung, aktuellen Codebezug, tatsächliche Tests und offenen Nachweise nach. Vollständige Abnahme erfordert die individuell verbindlichen Kriterien der Task.
+5. Bei einer Rekonstruktion offene Quellen, Annahmen und Bestätigungen einzeln notieren. Eine spätere Bestätigung ist ein neuer dokumentierter Entscheid und wird als solcher verlinkt. Historische Nachweise bleiben erhalten.
+
+## Noch zu ergänzende Originale
+
+Die Originalaufträge **01–14** fehlen in der verfügbaren Quellenlage. Task 05 benötigt insbesondere den vollständigen Einzelauftrag mit seiner Testarchitektur, Coverage-Zielen und Abnahmeregeln. Die anderen Task-Dateien nennen jeweils die konkret fehlenden Angaben, beispielsweise vorgeschriebene Routen und UI-Zustände, ursprüngliche Authentifizierungs- und Datenschutzgrenzen sowie zugesagte manuelle Prüfungen. Wo der Wortlaut fehlt, kann der Projektinhaber die Rekonstruktion ausdrücklich bestätigen oder korrigieren.
+
+Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspezifikation ausserhalb der vorhandenen Aufgaben und Roadmap. Die vollständigen Originaltexte für spätere Haupttasks liegen diesem Katalog nicht zugrunde.
+
+## Änderungshistorie
+
+| Datum | Betroffene Kennungen | Änderung | Quelle |
+| --- | --- | --- | --- |
+| 9. Dezember 2026 | MC-001–MC-021 und Task-Kennungen 01–19 | Erster versionierter Katalog. Originale 15–19 unverändert übernommen. 01–14 als Rekonstruktion gekennzeichnet. Regeln für Fortschreibung ergänzt. | [Auftrag «MINDCLASH – Verbindliche Anforderungsdokumentation»](sources/REQUIREMENTS_DOCUMENTATION_WORK_ORDER.md) |
