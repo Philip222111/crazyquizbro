@@ -78,7 +78,7 @@ export async function snapshot(
     },
   });
   view.submitted = answer !== null && answer.gameOutcome !== "TIMEOUT";
-  if (released && answer?.gameOutcome) {
+  if (released && answer?.gameOutcome && answer.gameOutcome !== "PENDING") {
     const selection = optionAnswer.safeParse(answer.answer);
     view.resolution = {
       correctOptionId: rules.correctOption(pinned),

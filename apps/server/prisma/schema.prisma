@@ -106,6 +106,7 @@ enum GameParticipantPhase {
 }
 
 enum GameAnswerOutcome {
+  PENDING
   CORRECT
   INCORRECT
   TIMEOUT

@@ -4,7 +4,7 @@ CREATE TYPE "GameMatchPhase" AS ENUM (
 );
 CREATE TYPE "GameRoundPhase" AS ENUM ('PENDING','PREPARING','QUESTION_ACTIVE','RESOLVED','COMPLETED','CANCELLED');
 CREATE TYPE "GameParticipantPhase" AS ENUM ('INVITED','JOINED','READY','ACTIVE','DISCONNECTED','FINISHED','ABANDONED');
-CREATE TYPE "GameAnswerOutcome" AS ENUM ('CORRECT','INCORRECT','TIMEOUT');
+CREATE TYPE "GameAnswerOutcome" AS ENUM ('PENDING','CORRECT','INCORRECT','TIMEOUT');
 CREATE TYPE "GameEndReason" AS ENUM (
   'HOST_CANCELLED','ADMIN_CANCELLED','WAITING_EXPIRED','RECOVERY_EXPIRED','CONTENT_WITHDRAWN','INCONSISTENT_STATE'
 );
@@ -58,11 +58,11 @@ CREATE UNIQUE INDEX game_round_question_unique ON "MatchQuestion" ("roundId")
 ALTER TABLE "PlayerAnswer" ALTER COLUMN correct DROP NOT NULL;
 ALTER TABLE "PlayerAnswer" ADD COLUMN "gameOutcome" "GameAnswerOutcome";
 ALTER TABLE "PlayerAnswer" ADD CONSTRAINT game_answer_outcome CHECK (
-  "gameOutcome" IS NULL OR (
-    attempt = 1 AND (("gameOutcome" = 'TIMEOUT' AND correct IS NULL)
-      OR ("gameOutcome" = 'CORRECT' AND correct IS TRUE)
-      OR ("gameOutcome" = 'INCORRECT' AND correct IS FALSE))
-  )
+  CASE WHEN "gameOutcome" IS NULL THEN correct IS NOT NULL
+  ELSE attempt = 1 AND (("gameOutcome" IN ('PENDING','TIMEOUT') AND correct IS NULL)
+    OR ("gameOutcome" = 'CORRECT' AND correct IS TRUE)
+    OR ("gameOutcome" = 'INCORRECT' AND correct IS FALSE))
+  END
 );
 
 CREATE TABLE "GameEvent" (
@@ -123,7 +123,7 @@ BEGIN
       OR jsonb_typeof(content->'options') IS DISTINCT FROM 'array'
       OR NOT EXISTS (SELECT 1 FROM "MatchRound" r JOIN "Category" c ON c.id = r."categoryId"
         WHERE r.id = NEW."roundId" AND r."matchId" = NEW."matchId"
-        AND c.id = (content->>'categoryId')::uuid AND c.active AND c."archivedAt" IS NULL)
+        AND c.id = (content->>'categoryId')::uuid AND c.active AND c."archivedAt" IS NULL AND c."parentId" IS NOT NULL)
       THEN RAISE EXCEPTION 'Game question snapshot is ineligible' USING ERRCODE = '23514';
     END IF;
     SELECT jsonb_agg(o.value ORDER BY ids.position) INTO ordered

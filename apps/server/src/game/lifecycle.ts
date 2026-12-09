@@ -159,6 +159,8 @@ async function resolveRound(
       });
       continue;
     }
+    if (answer.gameOutcome !== "PENDING")
+      throw new Error("Managed answer was already evaluated");
     const outcome = rules.resolve(snapshot, answer.answer);
     await tx.playerAnswer.update({
       where: { id: answer.id },

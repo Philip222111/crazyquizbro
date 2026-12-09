@@ -59,7 +59,7 @@ export async function selectGameQuestions(
            release.content || jsonb_build_object('options', qopts.options) AS snapshot
     FROM "Question" q
     ${publishedRevisionJoin}
-    JOIN active_categories a ON a.id = (release.content->>'categoryId')::uuid
+    JOIN active_categories a ON a.id = (release.content->>'categoryId')::uuid AND a.depth > 1
     CROSS JOIN LATERAL (
       SELECT CASE WHEN q.version = q."publishedVersion" THEN
         (SELECT jsonb_agg(jsonb_build_object('id', o.id, 'text', o.text, 'isCorrect', o."isCorrect") ORDER BY o.position)
@@ -113,7 +113,7 @@ export async function canUsePinnedQuestion(
   const rows = await tx.$queryRaw<{ id: string }[]>`
     ${categories}
     SELECT q.id FROM "Question" q
-    JOIN active_categories a ON a.id = ${parsed.data.categoryId}::uuid
+    JOIN active_categories a ON a.id = ${parsed.data.categoryId}::uuid AND a.depth > 1
     WHERE q.id = ${question.questionId}::uuid
       AND q."publishedVersion" IS NOT NULL
       AND q.status NOT IN ('ARCHIVED','REJECTED')

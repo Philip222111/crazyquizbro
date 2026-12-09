@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import { Prisma, type UserRole } from "@prisma/client";
+import type { UserRole } from "@prisma/client";
 import {
   gameAnswerSchema,
   gameCommandSchema,
@@ -9,6 +9,7 @@ import {
   type GameAnswer,
   type GameCreate,
 } from "@mindclash/shared/game";
+import { lockUser } from "../auth/sessions.js";
 import type { PrismaService } from "../database/prisma.service.js";
 import { ApiException } from "../common/errors.js";
 import {
@@ -42,6 +43,13 @@ const gameActive = {
   gameDueAt: { not: null },
 } as const;
 const invalid = () => new ApiException("VALIDATION_FAILED", 400);
+const matchLimit = () => new ApiException("GAME_LIMIT_REACHED", 409);
+
+function activeMemberships(tx: Tx, playerId: string) {
+  return tx.matchParticipant.count({
+    where: { playerId, gamePhase: { not: "INVITED" }, match: gameActive },
+  });
+}
 
 export class GameEngine {
   constructor(
@@ -56,18 +64,14 @@ export class GameEngine {
     requestId: string,
     fingerprint: unknown[],
     work: GameOperation,
-    lockIds: string[] = [],
   ) {
     const actorId = actor.user.id;
     const digest = createHash("sha256")
       .update(JSON.stringify(fingerprint))
       .digest("hex");
-    const ids = [...new Set([actorId, ...lockIds])];
     return this.db.db.$transaction(
       async (tx) => {
-        await tx.$queryRaw`
-        SELECT id FROM "User" WHERE id IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))})
-          ORDER BY id FOR UPDATE`;
+        await lockUser(tx, actorId);
         const now = await this.clock(tx);
         const role = await account(tx, actor, now);
         const key = { actorId_requestId: { actorId, requestId } };
@@ -107,20 +111,14 @@ export class GameEngine {
             },
           }),
           tx.match.count({ where: { creatorId, ...gameActive } }),
-          tx.matchParticipant.groupBy({
-            by: ["playerId"],
-            where: { playerId: { in: members }, match: gameActive },
-            _count: true,
-          }),
+          activeMemberships(tx, creatorId),
         ]);
         if (eligible !== members.length) throw invalid();
         if (
           created >= gameLimits.activePerCreator ||
-          memberships.some(
-            (row) => row._count >= gameLimits.activePerParticipant,
-          )
+          memberships >= gameLimits.activePerParticipant
         )
-          throw new ApiException("GAME_LIMIT_REACHED", 409);
+          throw matchLimit();
 
         const questions = await selectGameQuestions(
           tx,
@@ -180,7 +178,6 @@ export class GameEngine {
           [{ type: "MATCH_CREATED" }, { type: "PARTICIPANT_JOINED" }],
         );
       },
-      invitees,
     );
   }
 
@@ -198,11 +195,7 @@ export class GameEngine {
       async (tx, _now, role) => {
         const match = await lockMatch(tx, matchId);
         const now = await this.clock(tx);
-        if (
-          kind === "cancel" &&
-          role === "ADMIN" &&
-          actor.user.id !== match.creatorId
-        ) {
+        if (kind === "cancel" && role === "ADMIN") {
           const ack = await abortGame(
             tx,
             match,
@@ -245,6 +238,11 @@ export class GameEngine {
             own.gamePhase !== "INVITED"
           )
             throw stateConflict();
+          if (
+            (await activeMemberships(tx, actor.user.id)) >=
+            gameLimits.activePerParticipant
+          )
+            throw matchLimit();
           await tx.matchParticipant.update({
             where: { id: own.id },
             data: { gamePhase: "JOINED", joinedAt: now, lastSeenAt: now },
@@ -348,6 +346,7 @@ export class GameEngine {
             answer: { optionId },
             answeredAt: now,
             correct: null,
+            gameOutcome: "PENDING",
             responseTimeMs: now.valueOf() - round.startedAt.valueOf(),
           },
         });

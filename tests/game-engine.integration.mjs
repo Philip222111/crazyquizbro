@@ -364,6 +364,7 @@ test(
     await db.$transaction((tx) =>
       createDraft(tx, draftFor(child.id), users.editor.id, "MANUAL"),
     );
+    await publishFixture(db, users.editor, users.admin, users.category.id);
     await assert.rejects(
       makeMatch(engine, host, { categoryIds: [child.id] }),
       err("GAME_POOL_INSUFFICIENT"),
@@ -424,6 +425,24 @@ test(
     await assert.rejects(
       makeMatch(engine, host, { categoryIds: [child.id], questionCount: 2 }),
       err("GAME_POOL_INSUFFICIENT"),
+    );
+
+    await db.category.update({
+      where: { id: users.category.id },
+      data: { active: false },
+    });
+    await assert.rejects(
+      makeMatch(engine, host, { categoryIds: [child.id] }),
+      err("GAME_CATEGORY_INVALID"),
+    );
+    await db.category.update({
+      where: { id: users.category.id },
+      data: { active: true },
+    });
+    await makeMatch(engine, host, { categoryIds: [child.id] });
+    await assert.rejects(
+      makeMatch(engine, host, {}),
+      err("GAME_LIMIT_REACHED"),
     );
 
     await ready(engine, host, first);
@@ -494,7 +513,7 @@ test(
     assert.equal(
       (await db.playerAnswer.findFirstOrThrow({ where: { matchId } }))
         .gameOutcome,
-      null,
+      "PENDING",
     );
     await db.$executeRaw`DROP TRIGGER reject_game_test_event ON "GameEvent"`;
     assert.equal(await clock.newWorker().advanceDue(), 1);
@@ -535,6 +554,7 @@ test(
     const { db, users, child } = env;
     await publishFixture(db, users.editor, users.admin, child.id);
     const enabled = await env.node({ GAME_ENGINE_ENABLED: "true" });
+    const peer = await env.node({ GAME_ENGINE_ENABLED: "true" });
     const call = (screen, user, suffix, body, csrf = true) =>
       editorialRequest(screen, "/api/v1/matches" + suffix, {
         cookie: user?.cookie,
@@ -562,15 +582,28 @@ test(
         .status,
       201,
     );
-    assert.equal(
-      (await call(enabled, users.editor, path + "/start", { requestId: key() }))
-        .status,
-      201,
+    const startRequest = { requestId: key() };
+    const starts = await Promise.all(
+      [enabled, peer].map((instance) =>
+        call(instance, users.editor, path + "/start", startRequest),
+      ),
     );
+    assert.ok(starts.every((response) => response.status === 201));
+    assert.deepEqual(starts[0].data, starts[1].data);
     const active = await until(async () => {
       const result = await call(enabled, users.editor, path);
       return result.data?.round?.question ? result.data : null;
     });
+    assert.equal(
+      await db.gameEvent.count({ where: { matchId, type: "QUESTION_OPENED" } }),
+      1,
+    );
+    const events = await call(peer, users.editor, path + "/events?after=0");
+    assert.equal(events.status, 200);
+    assert.equal(
+      events.data.filter(({ type }) => type === "QUESTION_OPENED").length,
+      1,
+    );
     const answerPath = path + "/rounds/" + active.round.id + "/answer";
     assert.equal(
       (
@@ -581,17 +614,15 @@ test(
       ).status,
       400,
     );
-    assert.equal(
-      (
-        await call(
-          enabled,
-          users.editor,
-          answerPath,
-          attempt(active.round.question.options[0].id),
-        )
-      ).status,
-      201,
+    const answerInput = attempt(active.round.question.options[0].id);
+    const replies = await Promise.all(
+      [enabled, peer].map((instance) =>
+        call(instance, users.editor, answerPath, answerInput),
+      ),
     );
+    assert.ok(replies.every((response) => response.status === 201));
+    assert.deepEqual(replies[0].data, replies[1].data);
+    assert.equal(await db.playerAnswer.count({ where: { matchId } }), 1);
     await db.platformControl.update({
       where: { id: 1 },
       data: { maintenance: true },

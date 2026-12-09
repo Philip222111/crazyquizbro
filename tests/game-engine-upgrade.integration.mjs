@@ -121,4 +121,17 @@ test("upgrades the isolated Task 15 schema while preserving legacy rows", async 
   });
   assert.equal(answer.correct, true);
   assert.equal(answer.gameOutcome, null);
+  await assert.rejects(
+    db.playerAnswer.create({
+      data: {
+        matchId: rows.match.id,
+        participantId: answer.participantId,
+        matchQuestionId: rows.pinned.id,
+        attempt: 2,
+        responseTimeMs: 5,
+        answer: { fixture: true },
+        correct: null,
+      },
+    }),
+  );
 });
