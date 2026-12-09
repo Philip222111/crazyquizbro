@@ -919,5 +919,6 @@ Die IDs beziehen sich auf die Abschnitte des [Auftrags 19.2](sources/TASK_19_2_W
 | C.1 §3–5, §11 | T19.2-26, Task 14. Explizit lokaler Solo-Modus, privilegierte 2FA, versionsgebundene Sammelfreigabe, gesonderte Publikation und Audit | Implementiert und mit echten API-, DB- und Browserabläufen in isolierter Umgebung geprüft. Standardredaktion erneut geprüft. |
 | C.1 §6–8 | T19.2-27. Privater Browserimport, Vorschau, Konflikte und Wiederholung | 352 Basisfragen und 105 Folgerevisionen technisch validiert und im Volltest importiert. Regulärer Import und persönliche Entscheidungen stehen aus. |
 | C.1 §9–10 | T19.2-40 bis -42. Trainingsaktivierung und reguläre Spielbarkeit | Einmalige lokale Aktivierung wartet auf hinreichenden veröffentlichten Bestand. Regulär 0 spielbare Fragen und 0/6 Modi. |
+| T19.2-C.1-E2E | [Autorisierter Nachtrag](sources/TASK_19_2_C_1_TECHNICAL_ACCEPTANCE.md). Technische Spielabnahme mit privaten Originalpaketen, Test-Admin und Playwright | Abgeschlossen. 6/6 Modi, sieben Abschlüsse inklusive Wiederholung, ein Abbruch und 40 gewertete Spielerrunden. |
 
 [Originalentscheidung](sources/TASK_19_2_C_1_WORK_ORDER.md) · [Abnahme und Nachweise](../acceptance/TASK_19_2_C_1.md)

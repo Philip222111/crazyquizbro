@@ -2,7 +2,7 @@
 
 ## Task 19.2-C.1 · Lokale Solo-Redaktion
 
-Privater Browserimport und getrennte, auditierte Sammelfreigabe und Veröffentlichung sind auf dem lokalen Entwicklungsgerät eingerichtet. Der vollständige technische Pakettest ergab 352 importierte Fragen, 105 veröffentlichte Revisionen und 105 verfügbare Fragen. Die reguläre Datenbank wartet auf die persönlichen Entscheidungen. [Abnahme und Einstieg](docs/acceptance/TASK_19_2_C_1.md)
+**Technische Spielabnahme abgeschlossen.** In der isolierten Testdatenbank importierte ein autorisierter Test-Admin 352 Originalfragen über die Oberfläche, gab 105 Revisionen lokal frei und veröffentlichte sie. Playwright schloss alle sechs Modi und eine Wiederholung ab. Ein weiterer Abbruch hinterliess keine Ergebniszeile. Die Statistik bestätigte 32 richtige, sieben falsche und eine unbeantwortete Frage. Build, Typprüfung, Lint, 37 Unit- und 31 Integrationstests bestanden. Für den persönlichen Spielbetrieb wartet die lokale Umgebung auf die Inhaltsentscheidungen des Inhabers. [Ergebnisse je Modus und Einstieg](docs/acceptance/TASK_19_2_C_1.md)
 
 ## Task 19.1 · Konsolidierung und Stabilisierung
 

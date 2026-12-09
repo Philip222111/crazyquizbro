@@ -2,7 +2,7 @@
 
 ## Task 19.2-C.1 · Ausstehende persönliche Veröffentlichung
 
-Die lokale Einzelentwicklung kann die vorbereiteten 105 Revisionen mit dem persönlichen Administratorkonto freigeben. Die reguläre Datenbank enthält zum Prüfzeitpunkt 120 technische Entwürfe und null veröffentlichte Fragen. Trainingsaktivierung und sechs reguläre Matchabschlüsse stehen aus. [Drei Schritte in der persönlichen Sitzung](docs/acceptance/TASK_19_2_C_1.md)
+Die technische Abnahme aller sechs Modi mit privaten Originalfragen ist bestanden. Für das Spielen in `mindclash_dev` steht die persönliche Inhaltsentscheidung aus. Dort wurden 120 technische Entwürfe und null importierte oder veröffentlichte Inhaltsfragen gemessen. Die Trainingsaktivierung wartet auf den erforderlichen Pool. Der beim Test entdeckte Liveness-Fehler bei ausgefallener Produktionsdatenbank sowie die unbeabsichtigte Übernahme lokaler Redaktionseinstellungen durch allgemeine Testprozesse wurden korrigiert und erneut geprüft. [Abnahme und drei persönliche Schritte](docs/acceptance/TASK_19_2_C_1.md)
 
 ## Aktueller Stand nach Task 19.1
 

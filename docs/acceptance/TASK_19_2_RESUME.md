@@ -4,7 +4,7 @@ Entwicklungsbranch `docs/requirements-01-19`, Basis `af1bb48`. Privater Stand `f
 
 ## Aktueller Einstieg · Task 19.2-C.1
 
-Die lokale Umgebung besitzt den vorbereiteten privaten Katalog für 352 Fragen und 105 Folgerevisionen. In der persönlichen Adminsitzung die Vorschau und den Import auslösen, nach Quellenprüfung die gewünschten Revisionen lokal freigeben und separat veröffentlichen. Dann Trainingsverfügbarkeit und alle sechs regulären Matchabschlüsse prüfen. Die automatische Trainingsaktivierung und die Bedingungen stehen im [Prüfbericht mit lokalen URLs](TASK_19_2_C_1.md).
+Die lokale Umgebung besitzt den vorbereiteten privaten Katalog für 352 Fragen und 105 Folgerevisionen. Die technische Spielabnahme läuft automatisiert mit diesem Bestand im Teststack. Für den persönlichen Spielbetrieb in der Adminsitzung die Vorschau und den Import auslösen, nach Quellenprüfung die gewünschten Revisionen lokal freigeben und separat veröffentlichen. Die Ergebnisse je Modus und die automatische Trainingsaktivierung stehen im [Prüfbericht mit lokalen URLs](TASK_19_2_C_1.md).
 
 ## Historischer Einstieg · Task 19.2-C
 

@@ -73,6 +73,8 @@ Task 15 erstellt den Startpool. Die Match-Engine und Medienauswertung folgen sp�
 
 ## Fortschreibung
 
+**T19.2-C.1-E2E (9. Dezember 2026).** Der Inhaber beauftragt die automatisierte technische Spielabnahme mit den privaten Originalpaketen, echtem Test-Admin und Playwright in einer isolierten Datenbank. Die persönliche Inhaltsfreigabe in der Entwicklungsdatenbank ist eine eigene Entscheidung. [Autorisierter Nachtrag](sources/TASK_19_2_C_1_TECHNICAL_ACCEPTANCE.md)
+
 **T19.2-C.1 (9. Dezember 2026).** Der Inhaber autorisiert für seine lokale Entwicklung einen explizit konfigurierten, 2FA-geschützten Solo-Redaktionsweg. Er verlangt Beleg-, Versions- und Kategorieprüfung, eine bewusste Sammelentscheidung, separate Veröffentlichung und transaktionales Audit. Die unabhängige Regel T14-003 gilt weiter für die reguläre Redaktion. [Verbindlicher Auftrag, Abschnitte 3–11](sources/TASK_19_2_C_1_WORK_ORDER.md)
 
 Die Kennungen bleiben bei Bestätigung oder Korrektur erhalten. Fehlende Originale und Änderungen werden nach den [Dokumentationsregeln](README.md) nachgetragen.
