@@ -205,9 +205,7 @@ test(
     );
     await page.getByRole("button", { name: /Atlas Spezialisiert/ }).click();
     await page.getByLabel("Bot-Schwierigkeit").selectOption("ROOKIE");
-    await page
-      .getByText("Meine Trainingsvorlagen", { exact: true })
-      .click();
+    await page.getByText("Meine Trainingsvorlagen", { exact: true }).click();
     await page.getByLabel("Vorlagenname").fill("Fünf Runden gegen Atlas");
     await page.getByRole("button", { name: "Konfiguration speichern" }).click();
     await page.getByText("Vorlage gespeichert.", { exact: true }).waitFor();
@@ -224,7 +222,9 @@ test(
       await secondPage
         .getByRole("button", { name: "Anmelden", exact: true })
         .click();
-      await secondPage.waitForURL((url) => url.pathname !== "/login");
+      await secondPage
+        .getByRole("heading", { name: /Training Abnahme/, level: 1 })
+        .waitFor();
       await secondPage.goto(origin + "/training");
       await secondPage
         .getByText("Meine Trainingsvorlagen", { exact: true })
@@ -243,9 +243,7 @@ test(
       await secondDevice.close();
     }
     await page.reload();
-    await page
-      .getByText("Meine Trainingsvorlagen", { exact: true })
-      .click();
+    await page.getByText("Meine Trainingsvorlagen", { exact: true }).click();
     await page
       .getByLabel("Gespeicherte Vorlage")
       .selectOption({ label: "Fünf Runden gegen Atlas" });
@@ -273,9 +271,7 @@ test(
     await page.getByRole("button", { name: "Entfernen", exact: true }).click();
     await page.getByText("Vorlage entfernt.", { exact: true }).waitFor();
     assert.equal(await page.getByLabel("Gespeicherte Vorlage").count(), 0);
-    await page
-      .getByText("Meine Trainingsvorlagen", { exact: true })
-      .click();
+    await page.getByText("Meine Trainingsvorlagen", { exact: true }).click();
     await take(page, "05-bot-auswahl", ".bot-picker");
     await take(page, "06-bot-schwierigkeit", ".bot-picker .training-field");
     await page.getByRole("button", { name: "Bots vergleichen" }).click();

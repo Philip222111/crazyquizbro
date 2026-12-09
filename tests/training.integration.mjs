@@ -235,6 +235,18 @@ test(
       JSON.stringify(ownExport),
       /botSpec|snapshot|isCorrect|tokenHash|passwordHash/,
     );
+    const { quickTraining } =
+      await import("../packages/shared/dist/training.js");
+    const beforeRemoval = await engine.result(actor, solo);
+    const withPreset = await profiles.update(actor, {
+      revision: ownExport.account.revision,
+      trainingPresets: [{ name: "Historischer Lauf", config: quickTraining }],
+    });
+    await profiles.update(actor, {
+      revision: withPreset.revision,
+      trainingPresets: [],
+    });
+    assert.deepEqual(await engine.result(actor, solo), beforeRemoval);
     const replay = await engine.repeatTraining(actor, solo, id());
     assert.notEqual(replay.matchId, solo);
     assert.equal(

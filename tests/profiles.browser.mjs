@@ -36,13 +36,13 @@ async function shot(page, name) {
   });
 }
 
-async function signIn(page, origin, user) {
+async function signIn(page, origin, user, displayName = user.username) {
   await page.goto(origin + "/login");
   await page.getByLabel("Benutzername oder E-Mail-Adresse").fill(user.username);
   await page.getByLabel("Passwort", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
   await page
-    .getByRole("heading", { level: 1, name: new RegExp(user.username) })
+    .getByRole("heading", { level: 1, name: new RegExp(displayName) })
     .waitFor();
 }
 
@@ -185,7 +185,7 @@ test(
       0,
     );
     await shot(secondPage, "oeffentliches-profil");
-    await signIn(secondPage, origin, user);
+    await signIn(secondPage, origin, user, "Helvetia Testspiel");
     await page.goto(origin + "/universe");
     await page.getByRole("heading", { name: "Lokale Gastauswahl" }).waitFor();
     await shot(page, "gastdaten");

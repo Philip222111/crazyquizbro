@@ -25,7 +25,7 @@ export function DashboardHero({ visitor }: { visitor: DashboardVisitor }) {
             <>
               Willkommen zurück,
               <br />
-              <em>{visitor.username}</em>
+              <em>{visitor.displayName}</em>
             </>
           ) : (
             <>

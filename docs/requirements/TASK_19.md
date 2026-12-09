@@ -212,3 +212,7 @@ Die Formulierungen stammen aus dem Originalauftrag. Die Links führen zum funkti
 Technische Referenzabläufe laufen mit autorisierten Testfixtures. Die reguläre Datenbank hat 0 publizierte Fragen. 19.1 ergänzt benannte Vorlagen lokal am Gerät. Serverseitige Speicherung, Bearbeiten vorhandener Vorlagen und geräteübergreifende Verfügbarkeit sind davon nicht belegt.
 
 [Abnahmematrix](REQUIREMENTS_MATRIX.md#task-19)
+
+### Ergänzung Task 19.2
+
+T19.2-33 bestätigt die kontogebundene Speicherung nachträglich als Pflicht. Sie ist im Produktstand ab 43a6134 umgesetzt. Frühere Hinweise zu lokal gespeicherten Vorlagen beziehen sich auf 19.1. [Prüfstand](../acceptance/TASK_19.md)
