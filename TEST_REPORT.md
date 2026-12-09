@@ -1,5 +1,9 @@
 # Prüfberichte
 
+## Task 15 · Content-Infrastruktur und Entwürfe
+
+Die Baseline auf `b890180` bestand Build, 12 Basistests, 22 Integrationsfälle und zwei Browserfälle. Die neue Infrastruktur umfasst Offline-Vertragsprüfungen und einen API-Test für Stable IDs, Rollback, Wiederholung, Versionskonflikt, Rechte und Audit. 238 private Fragen wurden offline validiert und in ein isoliertes PostgreSQL-Schema importiert. Ein erneuter Lauf erfasste 0 neue Fragen. Alle 120 Entwicklungsfixtures blieben erhalten. Die lokale Browserprüfung für Authentifizierung, Profile, Administration und Fragenredaktion bestand 4/4 Fälle. [Prüfstand und gemessene Laufzeiten](docs/ACCEPTANCE_TASK_15.md)
+
 ## Task 14.2-C/D · Technische Endabnahme
 
 Ausgangspunkt war `main` @ `9924fae`. PR #11 (`610ee6b`) war offen, mergebar (`clean`), ohne Branch-Protection und ohne fehlende Pflichtfreigaben; beide `local-stack`-Prüfungen waren erfolgreich. Er wurde als `b890180` nach `main` gemergt. Lokal und `origin/main` stimmen überein.

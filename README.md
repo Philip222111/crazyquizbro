@@ -1,5 +1,9 @@
 # MINDCLASH
 
+## Initialer Fragenpool
+
+Task 15 stellt einen Validator und einen versionierten Import für redaktionelle Content-Pakete bereit. Der erste Bestand umfasst 238 Entwürfe. Informationen zu den getrennt verwahrten Paketen, zur Validierung und zum lokalen Dry Run stehen in der [Content-Dokumentation](docs/INITIAL_QUESTION_POOL.md).
+
 ## Fragenverwaltung
 
 Die Redaktion verwaltet Fragen unter `/admin/questions`. Hintergründe zu Quellen, Review, Versionen und Austauschformaten stehen im [Question Management Center](docs/QUESTION_MANAGEMENT.md).

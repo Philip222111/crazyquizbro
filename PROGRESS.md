@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## Task 15/60 · Initialer Fragenpool und Content-Infrastruktur
+
+Teilweise umgesetzt. Geografie enthält das Referenzpaket mit 100 Entwürfen. Insgesamt decken 238 Entwürfe alle 24 Wissenswelten und 72 Unterkategorien ab. Zum Ziel fehlen 2'162. Der isolierte Import und der unveränderte Wiederholungsimport wurden geprüft. Die private GitHub-Sicherung der Lösungsdateien wartet auf die Adresse des Ziel-Repositorys. Phase 3 und der Meilenstein 15/60 bleiben offen. [Abnahme](docs/ACCEPTANCE_TASK_15.md)
+
 ## Task 14.2-C/D · Technische Endabnahme
 
 Bearbeitet am 9. Dezember 2026. PR #11 (`fix/task-14.2-b-api-test`, Commit `610ee6b`) wurde nach erneuter Statusprüfung nach `main` gemergt. Der neue `main`-Commit ist `b890180`; lokal und `origin/main` stimmen überein.

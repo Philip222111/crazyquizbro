@@ -1,5 +1,11 @@
 # Bekannte Probleme und Grenzen
 
+## Task 15 · Initialer Fragenpool
+
+- **Bestand und Redaktion:** 2'162 Entwürfe fehlen. Vier Antworten wurden mit Originalquellen abgeglichen, zwölf formale Lösungsnachweise wurden berechnet. Vollständiger fachlicher Review und redaktionelle Freigabe sind offen.
+- **Externe Abhängigkeit:** Für die Lösungsdateien fehlt die Adresse eines privaten GitHub-Repositorys. Das öffentliche Repository sichert Infrastruktur, Tests und aggregierte Berichte.
+- **Laufzeitgrenzen:** Die Testdatenbank wurde mit 238 Entwürfen geprüft. Ein 2'400-Fragen-Lauf und die spätere Auswertung erweiterter Formate in Matches stehen aus.
+
 ## Task 14.2-C/D · Technische Endabnahme
 
 Die technische Endabnahme ist erfolgreich. PR #11 wurde nach `main` gemergt (`b890180`); der GitHub-Acceptance-Lauf `48273423526` bestand alle 28 Schritte, und die lokale Baseline (`test:unit` 12/12, ESLint) war erfolgreich. Die folgenden Grenzen bleiben bewusst bestehen und wurden in diesem Arbeitspaket nicht eigenständig behoben:

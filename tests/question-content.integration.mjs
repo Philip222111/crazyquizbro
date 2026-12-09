@@ -197,6 +197,35 @@ test(
     assert.equal(after.version, 3);
     assert.equal(after.publishedVersion, 3);
     assert.deepEqual(after.editorial, published.editorial);
+
+    const multiKey = "de.editorial-test.integration-multi";
+    const multiple = await confirm(
+      payload(
+        {
+          ...draft,
+          text: "Welche zwei markierten Optionen enthält die Mehrfachauswahl-Testfrage?",
+          solution: {
+            format: "MULTIPLE_SELECT",
+            options: draft.solution.options.map((option, index) => ({
+              ...option,
+              correct: index < 2,
+            })),
+          },
+        },
+        { ...identity, key: multiKey },
+      ),
+    );
+    assert.equal(multiple.status, 201);
+    const storedMulti = await database.db.question.findUniqueOrThrow({
+      where: { contentKey: multiKey },
+      include: { options: true },
+    });
+    assert.equal(
+      storedMulti.editorial.solution.options.filter((option) => option.correct)
+        .length,
+      2,
+    );
+    assert.equal(storedMulti.options.length, 0);
     assert.equal(
       await database.db.question.count({ where: { id: manual.data.id } }),
       1,
