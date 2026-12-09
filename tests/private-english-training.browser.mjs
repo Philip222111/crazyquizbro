@@ -11,197 +11,293 @@ import {
   credentials,
   registerVerified,
 } from "./auth-fixture.mjs";
+import { supportedLocales } from "../packages/shared/dist/index.js";
 import { launchBrowser } from "./browser-fixture.mjs";
 import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 
-// All decisions below belong to a generated test database and two MFA-enrolled test accounts.
-test(
-  "English Open Quiz Bank releases complete solo training and a bot duel in Chromium",
-  {
-    skip: !process.env.CONTENT_TEST_ROOT,
-    timeout: 420000,
-  },
-  async (t) => {
-    const { rows, issues } = await inspectContent(
-      join(process.env.CONTENT_TEST_ROOT, "international/open-quiz-bank"),
-    );
-    assert.equal(issues.filter((i) => i.level === "error").length, 0);
-    const sample = rows
-      .filter(
-        (row) => row.draft.language === "en" && row.draft.difficulty === "EASY",
-      )
-      .slice(0, 5);
-    assert.equal(sample.length, 5);
-    const port = await freePort(),
-      origin = "http://127.0.0.1:" + port;
-    const env = await authEnvironment(t, origin);
-    const { db } = env.database;
-    await seedDevelopmentData(db);
-    const { editor, admin } = await editorialFixture(env, origin);
-    const reason =
-      "Automated technical review simulation in the disposable test schema";
-    for (const { draft, identity } of sample) {
-      const category = await db.category.findUniqueOrThrow({
-        where: { slug: identity.category },
-      });
-      const entry = { ...draft, categoryId: category.id };
-      const send = (who, path, body, method) =>
-        editorialRequest(env.server, path, {
-          cookie: who.cookie,
-          body,
-          method,
-          origin,
-        });
-      const imported = await send(editor, "import/confirm", {
-        schemaVersion: 1,
-        questions: [entry],
-        content: [identity],
-        batchId: randomUUID(),
-        reason,
-      });
-      assert.equal(imported.status, 201);
-      const id = imported.data.items[0].id;
-      const revised = await send(
-        editor,
-        id,
-        {
-          version: 1,
-          reason,
-          draft: {
-            ...entry,
-            sources: entry.sources.map((s) => ({ ...s, status: "CHECKED" })),
-          },
-        },
-        "PATCH",
-      );
-      assert.equal(revised.status, 200);
-      for (const [who, action] of [
-        [editor, "submit"],
-        [admin, "approve"],
-        [admin, "publish"],
-      ]) {
-        assert.equal(
-          (
-            await send(who, id + "/decision", {
-              action,
-              version: revised.data.version,
-              reason,
-            })
-          ).status,
-          201,
-        );
-      }
-    }
-    const api = await env.node({ TRAINING_ENABLED: "true" });
-    const root = new URL("../apps/web/", import.meta.url);
-    const require = createRequire(new URL("package.json", root));
-    const { createServer } = await import(
-      pathToFileURL(require.resolve("vite")).href
-    );
-    const vite = await createServer({
-      root: fileURLToPath(root),
-      define: { "import.meta.env.VITE_API_URL": JSON.stringify(api.base) },
-      server: { host: "127.0.0.1", port, strictPort: true, hmr: false },
-    });
-    await vite.listen();
-    t.after(() => vite.close());
-    const browser = await launchBrowser();
-    t.after(() => browser.close());
-    const player = { ...credentials(), language: "en" };
-    await registerVerified(api, player, origin);
-    const page = await browser.newPage({ reducedMotion: "reduce" });
-    await page.goto(origin + "/login");
-    await page.getByLabel("Username or email address").fill(player.username);
-    await page.getByLabel("Password", { exact: true }).fill(player.password);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await page
+async function verifyAccountPreference(page, browser, origin, player) {
+  const second = await browser.newPage({ reducedMotion: "reduce" });
+  try {
+    await second.goto(origin + "/login");
+    await second.getByLabel("Username or email address").fill(player.username);
+    await second.getByLabel("Password", { exact: true }).fill(player.password);
+    await second.getByRole("button", { name: "Sign in", exact: true }).click();
+    await second
       .getByRole("heading", { name: new RegExp(player.username) })
       .waitFor();
-    for (const [mode, title] of [
-      ["SOLO_STANDARD", "Solo training"],
-      ["BOT_DUEL", "Bot duel"],
-    ]) {
-      await page.goto(origin + "/training");
-      await page
-        .locator(".training-mode")
-        .filter({ has: page.getByText(title, { exact: true }) })
-        .click();
-      await page.getByLabel("Number of questions").selectOption("5");
-      await page
-        .getByRole("combobox", { name: /Answer time/ })
-        .selectOption("5000");
-      await page
-        .getByRole("button", { name: "Start training", exact: true })
-        .click();
-      await page.getByRole("heading", { name: "Match preparation" }).waitFor();
-      const matchId = page.url().split("/").at(-1);
-      const match = await db.match.findUniqueOrThrow({
-        where: { id: matchId },
-      });
-      assert.deepEqual(
-        [match.gameConfig.language, match.gameConfig.trainingMode],
-        ["en", mode],
+    await second.waitForFunction(() => document.documentElement.lang === "fr");
+    const persisted = second.waitForResponse(
+      (response) =>
+        response.request().method() === "PATCH" &&
+        new URL(response.url()).pathname.endsWith("/me") &&
+        response.ok(),
+    );
+    await second
+      .locator("header .locale-select select:visible")
+      .first()
+      .selectOption("pt");
+    await persisted;
+    await page.reload();
+    await page.waitForFunction(() => document.documentElement.lang === "pt");
+    const restored = page.waitForResponse(
+      (response) =>
+        response.request().method() === "PATCH" &&
+        new URL(response.url()).pathname.endsWith("/me") &&
+        response.ok(),
+    );
+    await page
+      .locator("header .locale-select select:visible")
+      .first()
+      .selectOption("fr");
+    await restored;
+    await second.reload();
+    await second.waitForFunction(() => document.documentElement.lang === "fr");
+  } finally {
+    await second.close();
+  }
+}
+
+// All decisions below belong to a generated test database and two MFA-enrolled test accounts.
+const locales = process.env.CONTENT_GAME_LOCALES?.split(",") ?? ["en"];
+for (const language of locales) {
+  assert.ok(supportedLocales.includes(language));
+  test(
+    language +
+      " Open Quiz Bank releases complete solo training and a bot duel in Chromium",
+    {
+      skip: !process.env.CONTENT_TEST_ROOT,
+      timeout: 420000,
+    },
+    async (t) => {
+      const { rows, issues } = await inspectContent(
+        join(process.env.CONTENT_TEST_ROOT, "international/open-quiz-bank"),
       );
-      const questions = await db.matchQuestion.findMany({
-        where: { matchId },
-        orderBy: { round: { number: "asc" } },
+      assert.equal(issues.filter((i) => i.level === "error").length, 0);
+      const sample = rows
+        .filter(
+          (row) =>
+            row.draft.language === language && row.draft.difficulty === "EASY",
+        )
+        .slice(0, 5);
+      assert.equal(sample.length, 5);
+      const port = await freePort(),
+        origin = "http://127.0.0.1:" + port;
+      const env = await authEnvironment(t, origin);
+      const { db } = env.database;
+      await seedDevelopmentData(db);
+      const { editor, admin } = await editorialFixture(env, origin);
+      const reason =
+        "Automated technical review simulation in the disposable test schema";
+      for (const { draft, identity } of sample) {
+        const category = await db.category.findUniqueOrThrow({
+          where: { slug: identity.category },
+        });
+        const entry = { ...draft, categoryId: category.id };
+        const send = (who, path, body, method) =>
+          editorialRequest(env.server, path, {
+            cookie: who.cookie,
+            body,
+            method,
+            origin,
+          });
+        const imported = await send(editor, "import/confirm", {
+          schemaVersion: 1,
+          questions: [entry],
+          content: [identity],
+          batchId: randomUUID(),
+          reason,
+        });
+        assert.equal(imported.status, 201);
+        const id = imported.data.items[0].id;
+        const revised = await send(
+          editor,
+          id,
+          {
+            version: 1,
+            reason,
+            draft: {
+              ...entry,
+              sources: entry.sources.map((s) => ({ ...s, status: "CHECKED" })),
+            },
+          },
+          "PATCH",
+        );
+        assert.equal(revised.status, 200);
+        for (const [who, action] of [
+          [editor, "submit"],
+          [admin, "approve"],
+          [admin, "publish"],
+        ]) {
+          assert.equal(
+            (
+              await send(who, id + "/decision", {
+                action,
+                version: revised.data.version,
+                reason,
+              })
+            ).status,
+            201,
+          );
+        }
+      }
+      const api = await env.node({ TRAINING_ENABLED: "true" });
+      const root = new URL("../apps/web/", import.meta.url);
+      const require = createRequire(new URL("package.json", root));
+      const { createServer } = await import(
+        pathToFileURL(require.resolve("vite")).href
+      );
+      const vite = await createServer({
+        root: fileURLToPath(root),
+        define: { "import.meta.env.VITE_API_URL": JSON.stringify(api.base) },
+        server: { host: "127.0.0.1", port, strictPort: true, hmr: false },
       });
-      assert.equal(questions.length, 5);
-      await page.getByRole("button", { name: "Ready up" }).click();
+      await vite.listen();
+      t.after(() => vite.close());
+      const browser = await launchBrowser();
+      t.after(() => browser.close());
+      const player = { ...credentials(), language };
+      const { default: labels } = await vite.ssrLoadModule(
+        "/src/i18n/locales/" + language + ".ts",
+      );
+      await registerVerified(api, player, origin);
+      const page = await browser.newPage({ reducedMotion: "reduce" });
+      const failedRequests = [];
+      page.on("response", (r) => {
+        const path = new URL(r.url()).pathname;
+        if (path.startsWith("/api/") && r.status() >= 400)
+          failedRequests.push(path + " " + r.status());
+      });
+      await page.goto(origin + "/login");
+      await page.locator("main .locale-select select").selectOption(language);
+      await page.waitForFunction(
+        (lang) => document.documentElement.lang === lang,
+        language,
+      );
       await page
-        .getByRole("button", { name: "Start match", exact: true })
+        .getByLabel(labels["Benutzername oder E-Mail-Adresse"])
+        .fill(player.username);
+      await page
+        .getByLabel(labels.Passwort, { exact: true })
+        .fill(player.password);
+      await page
+        .getByRole("button", { name: labels.Anmelden, exact: true })
         .click();
-      for (const [index, q] of questions.entries()) {
-        assert.equal(q.snapshot.language, "en");
-        assert.ok(
-          sample.some(
-            (s) => s.draft.international.canonicalId === q.snapshot.canonicalId,
-          ),
-        );
-        const open = page.locator('.match-answer[aria-disabled="false"]');
+      await page
+        .getByRole("heading", { name: new RegExp(player.username) })
+        .waitFor();
+      if (language === "fr")
+        await verifyAccountPreference(page, browser, origin, player);
+      for (const [mode, title] of [
+        ["SOLO_STANDARD", labels["Solo-Training"]],
+        ["BOT_DUEL", labels["Bot-Duell"]],
+      ]) {
+        await page.goto(origin + "/training");
         await page
-          .getByText(q.snapshot.text, { exact: true })
-          .first()
-          .waitFor();
-        await open.first().waitFor();
-        const choice = q.snapshot.options.find(
-          (o) => o.isCorrect === (index !== 3),
-        );
-        await open
-          .filter({ has: page.getByText(choice.text, { exact: true }) })
+          .locator(".training-mode")
+          .filter({ has: page.getByText(title, { exact: true }) })
+          .click();
+        await page.getByLabel(labels.Fragenanzahl).selectOption("5");
+        await page
+          .getByRole("combobox", { name: new RegExp(labels.Antwortzeit) })
+          .selectOption("5000");
+        await page
+          .getByRole("button", {
+            name: labels["Training starten"],
+            exact: true,
+          })
           .click();
         await page
-          .locator(
-            '.match-question[data-resolution="' +
-              (index === 3 ? "INCORRECT" : "CORRECT") +
-              '"]',
-          )
+          .getByRole("heading", { name: labels.Matchvorbereitung })
+          .waitFor()
+          .catch(async (error) => {
+            throw Error(
+              "Match preparation failed for " +
+                language +
+                "/" +
+                mode +
+                " on " +
+                new URL(page.url()).pathname +
+                "; API " +
+                JSON.stringify(failedRequests.slice(-5)) +
+                "; alerts " +
+                JSON.stringify(await page.getByRole("alert").allTextContents()),
+              { cause: error },
+            );
+          });
+        const matchId = page.url().split("/").at(-1);
+        const match = await db.match.findUniqueOrThrow({
+          where: { id: matchId },
+        });
+        assert.deepEqual(
+          [match.gameConfig.language, match.gameConfig.trainingMode],
+          [language, mode],
+        );
+        const questions = await db.matchQuestion.findMany({
+          where: { matchId },
+          orderBy: { round: { number: "asc" } },
+        });
+        assert.equal(questions.length, 5);
+        await page
+          .getByRole("button", { name: labels["Bereit melden"] })
+          .click();
+        await page
+          .getByRole("button", { name: labels["Match starten"], exact: true })
+          .click();
+        for (const [index, q] of questions.entries()) {
+          assert.equal(q.snapshot.language, language);
+          assert.ok(
+            sample.some(
+              (s) =>
+                s.draft.international.canonicalId === q.snapshot.canonicalId,
+            ),
+          );
+          const open = page.locator('.match-answer[aria-disabled="false"]');
+          await page
+            .getByText(q.snapshot.text, { exact: true })
+            .first()
+            .waitFor();
+          await open.first().waitFor();
+          const choice = q.snapshot.options.find(
+            (o) => o.isCorrect === (index !== 3),
+          );
+          await open
+            .filter({ has: page.getByText(choice.text, { exact: true }) })
+            .click();
+          await page
+            .locator(
+              '.match-question[data-resolution="' +
+                (index === 3 ? "INCORRECT" : "CORRECT") +
+                '"]',
+            )
+            .waitFor();
+        }
+        await page
+          .getByRole("heading", { name: labels["Match abgeschlossen"] })
           .waitFor();
+        const human = await db.matchParticipant.findFirstOrThrow({
+          where: { matchId, kind: "HUMAN" },
+        });
+        assert.deepEqual(
+          [human.correctCount, human.wrongCount, human.longestCombo],
+          [4, 1, 3],
+        );
+        assert.ok(human.score > 0);
+        assert.equal(
+          await db.matchResult.count({ where: { matchId } }),
+          mode === "BOT_DUEL" ? 2 : 1,
+        );
+        console.log(
+          JSON.stringify({
+            language,
+            mode,
+            rounds: 5,
+            correct: 4,
+            incorrect: 1,
+            points: human.score,
+          }),
+        );
       }
-      await page.getByRole("heading", { name: "Match complete" }).waitFor();
-      const human = await db.matchParticipant.findFirstOrThrow({
-        where: { matchId, kind: "HUMAN" },
-      });
-      assert.deepEqual(
-        [human.correctCount, human.wrongCount, human.longestCombo],
-        [4, 1, 3],
-      );
-      assert.ok(human.score > 0);
-      assert.equal(
-        await db.matchResult.count({ where: { matchId } }),
-        mode === "BOT_DUEL" ? 2 : 1,
-      );
-      console.log(
-        JSON.stringify({
-          language: "en",
-          mode,
-          rounds: 5,
-          correct: 4,
-          incorrect: 1,
-          points: human.score,
-        }),
-      );
-    }
-  },
-);
+    },
+  );
+}

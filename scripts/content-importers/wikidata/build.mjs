@@ -3,10 +3,89 @@ import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { languages, topics } from "./collect.mjs";
+import { inspectContent } from "../../question-content.mjs";
 import { writePackages } from "../packages.mjs";
 
 // The first field asks for a property of a named entity. The second states the resolved relation.
 const wording = {
+  hardware: [
+    [
+      "Who manufactured the computer or console «@»?",
+      "The manufacturer credited for this hardware is #.",
+    ],
+    [
+      "Wer stellte den Computer oder die Konsole «@» her?",
+      "Als Hersteller dieser Hardware ist # angegeben.",
+    ],
+    [
+      "Qui a fabriqué l’ordinateur ou la console «@» ?",
+      "Le fabricant de ce matériel est #.",
+    ],
+    [
+      "Chi ha prodotto il computer o la console «@»?",
+      "Il produttore di questo hardware è #.",
+    ],
+    [
+      "¿Quién fabricó el ordenador o la consola «@»?",
+      "El fabricante de este equipo es #.",
+    ],
+    [
+      "Quem fabricou o computador ou a consola «@»?",
+      "O fabricante deste equipamento é #.",
+    ],
+  ],
+  launcher: [
+    [
+      "Which launch vehicle was used to launch «@»?",
+      "The launch vehicle recorded for «@» is #.",
+    ],
+    [
+      "Mit welchem Trägersystem startete «@»?",
+      "Für den Start von «@» kam das Trägersystem «#» zum Einsatz.",
+    ],
+    [
+      "Quel lanceur a servi à lancer «@» ?",
+      "Le lanceur employé pour «@» est #.",
+    ],
+    [
+      "Con quale vettore è stato lanciato «@»?",
+      "Il vettore utilizzato per «@» è #.",
+    ],
+    [
+      "¿Qué vehículo de lanzamiento se usó para lanzar «@»?",
+      "El vehículo de lanzamiento empleado para «@» fue #.",
+    ],
+    [
+      "Que veículo lançador foi usado para lançar «@»?",
+      "O veículo lançador utilizado para «@» foi #.",
+    ],
+  ],
+  grape: [
+    [
+      "Which country is recorded as the origin of the grape variety «@»?",
+      "The country of origin recorded for this grape variety is #.",
+    ],
+    [
+      "Welches Land ist als Herkunftsland der Rebsorte «@» verzeichnet?",
+      "Als Herkunftsland dieser Rebsorte ist # verzeichnet.",
+    ],
+    [
+      "Quel pays est indiqué comme pays d’origine du cépage «@» ?",
+      "Le pays d’origine indiqué pour ce cépage est #.",
+    ],
+    [
+      "Quale paese è indicato come origine del vitigno «@»?",
+      "Il paese di origine indicato per questo vitigno è #.",
+    ],
+    [
+      "¿Qué país figura como lugar de origen de la variedad de uva «@»?",
+      "El país de origen que consta para esta variedad es #.",
+    ],
+    [
+      "Que país é indicado como origem da casta «@»?",
+      "O país de origem indicado para esta casta é #.",
+    ],
+  ],
   satellite: [
     [
       "Which body does the natural satellite «@» orbit?",
@@ -530,10 +609,21 @@ function makeDrafts(key, data) {
     }
   const facts = [...distinct.values()].filter(
     (f) =>
+      (key !== "hardware" ||
+        languages.every((lang) => {
+          const brand = norm(label(f.value, lang)).replace(
+            / (inc|computer|corporation|ltd|co|company)( |$).*/,
+            "",
+          );
+          return (
+            brand.length < 3 ||
+            !(" " + norm(f.labels[lang]) + " ").includes(" " + brand + " ")
+          );
+        })) &&
       (key !== "symphony" ||
         !/^symphony(?: no\.?| number)?\s*\d+\s*$/i.test(f.labels.en)) &&
       (key !== "constellation" ||
-        !/^(?:HD|HIP|HR|TYC|BD|SAO|GJ|WDS|2MASS|V)\s*[0-9+\-]/i.test(
+        !/^(?:HD|HIP|HR|TYC|BD|SAO|GJ|WDS|2MASS|V)\s*[0-9+-]/i.test(
           f.labels.en,
         )) &&
       (key !== "bird" ||
@@ -594,8 +684,11 @@ function makeDrafts(key, data) {
         draft: {
           schemaVersion: 1,
           language,
-          difficulty:
-            key === "designer" || key === "painter" ? "HARD" : "MEDIUM",
+          difficulty: ["designer", "painter", "bird", "launcher"].includes(key)
+            ? "HARD"
+            : key === "hardware"
+              ? "EASY"
+              : "MEDIUM",
           text: render(prompt, subject, correct),
           explanation: render(feedback, subject, correct),
           timeLimit: 30,
@@ -637,7 +730,23 @@ function makeDrafts(key, data) {
     });
   });
 }
-export async function build(dir, target, ...additionalSnapshots) {
+export async function build(
+  dir,
+  target,
+  additionalSnapshots = [],
+  earlierPackages = [],
+) {
+  const earlierIds = new Set();
+  const earlierTexts = new Set();
+  for (const previous of earlierPackages) {
+    const report = await inspectContent(previous);
+    if (report.issues.some((i) => i.level === "error"))
+      throw Error("Invalid predecessor package");
+    for (const { draft } of report.rows) {
+      if (draft.international) earlierIds.add(draft.international.canonicalId);
+      earlierTexts.add(draft.language + ":" + norm(draft.text));
+    }
+  }
   const groups = new Map();
   const labelOwners = new Map();
   const ambiguous = new Set();
@@ -658,7 +767,13 @@ export async function build(dir, target, ...additionalSnapshots) {
         local.set(id, rows);
       }
       for (const [id, rows] of local) {
-        if (groups.has(id)) {
+        if (
+          groups.has(id) ||
+          earlierIds.has(id) ||
+          rows.some((r) =>
+            earlierTexts.has(r.draft.language + ":" + norm(r.draft.text)),
+          )
+        ) {
           repeatedFacts++;
           continue;
         }
@@ -702,6 +817,13 @@ if (
   await build(
     resolve(dir),
     resolve(target),
-    ...rest.map((folder) => resolve(folder)),
+    (rest.includes("--exclude")
+      ? rest.slice(0, rest.indexOf("--exclude"))
+      : rest
+    ).map((folder) => resolve(folder)),
+    (rest.includes("--exclude")
+      ? rest.slice(rest.indexOf("--exclude") + 1)
+      : []
+    ).map((folder) => resolve(folder)),
   );
 }

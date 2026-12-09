@@ -24,6 +24,9 @@ const searchQueries = {
   play: "haswbstatement:P7937=Q25379 haswbstatement:P50",
 };
 export const topics = {
+  hardware: ["Q68", "P176", "technologie", "informatik"],
+  launcher: ["Q148578", "P375", "weltraum", "raumfahrt"],
+  grape: ["Q958314", "P495", "essen-trinken", "zutaten"],
   satellite: ["Q2537", "P397", "weltraum", "astronomie"],
   browser: ["Q6368", "P178", "technologie", "internet"],
   database: ["Q3932296", "P178", "technologie", "informatik"],
@@ -77,13 +80,19 @@ async function get(url) {
     );
   }
 }
-async function entities(ids, claims) {
+async function entities(ids, claims, byTitle = false) {
   const entities = [];
   for (let i = 0; i < ids.length; i += 12) {
     const args = new URLSearchParams({
       action: "wbgetentities",
       format: "json",
-      ids: ids.slice(i, i + 12).join("|"),
+      ...(byTitle
+        ? {
+            sites: "enwiki",
+            titles: ids.slice(i, i + 12).join("|"),
+            redirects: "yes",
+          }
+        : { ids: ids.slice(i, i + 12).join("|") }),
       languages: languages.join("|"),
       props: claims ? "info|labels|claims" : "info|labels",
       maxlag: "5",
@@ -107,6 +116,38 @@ function labels(item) {
     ? out
     : null;
 }
+function vernacularNames(entity, scientific) {
+  const candidate = {};
+  for (const language of languages) {
+    const names = (entity.claims?.P1843 ?? [])
+      .filter(
+        (c) =>
+          c.rank !== "deprecated" &&
+          c.mainsnak.datavalue?.value?.language === language,
+      )
+      .map((c) => c.mainsnak.datavalue.value.text)
+      .filter(
+        (text) =>
+          typeof text === "string" &&
+          text.trim() &&
+          text.length < 100 &&
+          !text.toLowerCase().includes(scientific.toLowerCase()),
+      );
+    const known = entity.labels?.[language]?.value;
+    const name =
+      known &&
+      !known.toLowerCase().includes(scientific.toLowerCase()) &&
+      names.includes(known)
+        ? known
+        : names.sort(
+            (a, b) => a.length - b.length || a.localeCompare(b, language),
+          )[0];
+    if (!name) return null;
+    candidate[language] = name;
+  }
+  return candidate;
+}
+
 export function selectFact(entity, prop) {
   const values = (entity.claims?.[prop] || []).filter(
     (s) => s.rank !== "deprecated",
@@ -116,7 +157,17 @@ export function selectFact(entity, prop) {
   const qualifiers = Object.keys(claim.qualifiers ?? {});
   // Author and publication-date qualifiers describe a taxonomic name's attribution.
   if (
-    qualifiers.some((q) => prop !== "P225" || !["P405", "P574"].includes(q)) ||
+    qualifiers.some(
+      (q) =>
+        prop !== "P225" ||
+        (!["P405", "P574"].includes(q) &&
+          !(
+            q === "P3831" &&
+            claim.qualifiers[q].every(
+              (v) => v.datavalue?.value?.id === "Q14594740",
+            )
+          )),
+    ) ||
     claim.mainsnak.snaktype !== "value"
   )
     return null;
@@ -136,10 +187,14 @@ export function selectFact(entity, prop) {
     value = Number(v.time.slice(1, 5));
   if (prop === "P1086" && v?.unit === "1" && /^\+[0-9]+$/.test(v.amount))
     value = Number(v.amount);
-  if (!value || !entity.lastrevid || !labels(entity)) return null;
+  const names =
+    prop === "P225" && typeof value === "string"
+      ? vernacularNames(entity, value)
+      : labels(entity);
+  if (!value || !entity.lastrevid || !names) return null;
   return {
     subject: entity.id,
-    labels: labels(entity),
+    labels: names,
     revision: entity.lastrevid,
     property: prop,
     value,
@@ -152,7 +207,7 @@ async function collect(key, dir) {
   const [kind, prop, , , pattern] = topics[key];
   const core = pattern ?? "?s wdt:P31 wd:" + kind + "; wdt:" + prop + " ?v.";
   const search = searchQueries[key];
-  const query =
+  let query =
     search ??
     "SELECT DISTINCT ?s WHERE { " +
       core +
@@ -160,7 +215,31 @@ async function collect(key, dir) {
       (key === "element" ? 10 : 25) +
       ") } LIMIT 130";
   let ids;
-  if (search) {
+  let byTitle = false;
+  try {
+    const selected = JSON.parse(
+      await readFile(join(dir, key + ".titles.json"), "utf8"),
+    );
+    if (
+      !Array.isArray(selected) ||
+      selected.length > 150 ||
+      !selected.length ||
+      !selected.every(
+        (title) =>
+          typeof title === "string" &&
+          title.length > 0 &&
+          title.length < 160 &&
+          !title.includes("|"),
+      )
+    )
+      throw Error("Invalid private title selection");
+    ids = [...new Set(selected)];
+    byTitle = true;
+    query = "wbgetentities enwiki titles: " + key + ".titles.json";
+  } catch (err) {
+    if (err.code !== "ENOENT") throw err;
+  }
+  if (!byTitle && search) {
     const params = new URLSearchParams({
       action: "query",
       list: "search",
@@ -172,15 +251,31 @@ async function collect(key, dir) {
     });
     const found = await get("https://www.wikidata.org/w/api.php?" + params);
     ids = found.query.search.map((e) => e.title);
-  } else {
+  } else if (!byTitle) {
     const list = await get(
       "https://query.wikidata.org/sparql?format=json&query=" +
         encodeURIComponent(query),
     );
     ids = list.results.bindings.map((r) => r.s.value.split("/").at(-1));
   }
-  ids = [...new Set(ids.filter((id) => /^Q[1-9][0-9]*$/.test(id)))];
-  const facts = (await entities(ids, true))
+  if (!byTitle)
+    ids = [...new Set(ids.filter((id) => /^Q[1-9][0-9]*$/.test(id)))];
+  const facts = (await entities(ids, true, byTitle))
+    .filter(
+      (e) =>
+        key !== "bird" ||
+        (e.claims?.P3444?.length &&
+          e.claims?.P105?.some(
+            (c) => c.mainsnak.datavalue?.value?.id === "Q7432",
+          )),
+    )
+    .filter(
+      (e) =>
+        key !== "grape" ||
+        e.claims?.P31?.some(
+          (c) => c.mainsnak.datavalue?.value?.id === "Q958314",
+        ),
+    )
     .map((e) => selectFact(e, prop))
     .filter(Boolean);
   const answerIds = [
