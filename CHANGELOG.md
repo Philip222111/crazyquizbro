@@ -1,5 +1,11 @@
 # Änderungen
 
+## Task 18 · Interaktive Matchoberfläche
+
+- Eigene Matchroute mit Vorbereitung, Countdown, Single Choice, Zeitfenster, visueller Auflösung, bestätigten Punkten und Grundresultat.
+- Authentifizierte Match-Ereignisse, Abgleich nach Reload und Verbindungsunterbrechung, idempotente Antworten.
+- Responsive Ansichten, Tastaturbedienung, Audio, Darstellungsoptionen und interne Referenzmatches. [Matchoberfläche](docs/MATCH_UI_ARCHITECTURE.md)
+
 ## Task 17 · Dynamisches Punktesystem
 
 - Versionierte STANDARD- und PURE_ACCURACY-Bewertung mit autoritativer Zeit, Combo und Perfect-Match-Bonus.

@@ -1,5 +1,9 @@
 # MINDCLASH
 
+## Interaktive Matchoberfläche
+
+Die interne Arena unter /match/:matchId zeigt die autoritative Vorbereitung, Single-Choice-Fragen, aufgelöste Antworten und bestätigte Punkte. Das Entwicklungslabor /dev/match-ui legt mit einer gültigen Sitzung echte Referenzmatches an. [Lokal starten und prüfen](docs/MATCH_UI_TESTING.md) · [Architektur](docs/MATCH_UI_ARCHITECTURE.md)
+
 ## Dynamisches Punktesystem
 
 Task 17 ergänzt den Referenzmatch um serverseitige Basis- und Bonuspunkte, Combo, Perfect-Match-Bonus und Rangfolge. STANDARD und PURE_ACCURACY sind als versionierte Strategien verfügbar. [Scoring und API](docs/SCORING_ENGINE.md) · [Lokale Prüfungen](docs/SCORING_TESTING.md)

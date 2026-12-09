@@ -1,5 +1,11 @@
 # Prüfberichte
 
+## Task 18 · Interaktive Matchoberfläche
+
+Die Vorgängerbaseline auf 6ace111 bestand Build und 36/36 Fälle. Drei neue Tests prüfen Serverzeit, Snapshot-Reihenfolge und die Annahmegrenzen. Die breite lokale Regression erreichte zunächst 63/64. Der isolierte Scoring-Test bestand anschliessend. Die vorhandenen Browserprüfungen erreichten zunächst 14/15. Der betroffene Profilfall bestand im Einzellauf. Der Dev-E2E-Lauf war auf 360, 768 und 1440 CSS-Pixel erfolgreich.
+
+Der neue Match-UI-Lauf bestand in Chromium, Firefox und WebKit. Chromium lieferte 16 Screenshots. Der Lauf verwendet die tatsächliche Referenz-Engine, PostgreSQL, Redis, zwei Backend-Instanzen und isoliert freigegebene Fragen. Er prüft Antwortannahme, Reload, erneute Zustellung, unberechtigten Zugriff, richtige und falsche Auflösung, Timeout, Combo, Strategie, Abschluss, Abbruch, Touch, Tastatur und Layout. [Abnahme, Browserergebnisse und Messwerte](docs/ACCEPTANCE_TASK_18.md)
+
 ## Task 17 · Dynamisches Punktesystem
 
 Die Baseline auf `165d9f5` bestand Build und 21/21 Tests. Shared-, Server- und Web-Build, Typecheck, ESLint und Dependency-Audit waren nach der Implementierung erfolgreich. Der Scoring-Satz enthält sieben Unit-Fälle, drei PostgreSQL-/API-Fälle und einen Upgrade-Test. Sieben vollständige Matchsimulationen, zwei Scoring-Integrationsfälle mit parallelen Workern beziehungsweise separaten Backend-Prozessen und der Recovery-Test prüfen berechnete und persistierte Werte. Der Upgrade-Test migrierte einen laufenden Task-16-Match bei erhaltenem Vertrag.
