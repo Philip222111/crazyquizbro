@@ -38,7 +38,7 @@ export function UniverseControls({
   view: View;
   changeView: (value: View) => void;
 }) {
-  const { t } = useI18n();
+  const { t, label: localized } = useI18n();
   return (
     <section
       className="ku-controls"
@@ -74,7 +74,7 @@ export function UniverseControls({
               onClick={() => changeView(id)}
             >
               <Icon size={17} aria-hidden="true" />
-              {label}
+              {localized(label)}
             </Button>
           ))}
         </div>
@@ -128,7 +128,7 @@ export function KnowledgeCompass({
   hasOther: boolean;
   onChange: (id: Filter["sector"]) => void;
 }) {
-  const { t } = useI18n();
+  const { t, label: localized } = useI18n();
   const details = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const media = matchMedia("(max-width: 580px)");
@@ -169,7 +169,7 @@ export function KnowledgeCompass({
               onClick={() => onChange(id)}
             >
               <i aria-hidden="true" />
-              {label}
+              {localized(label)}
             </button>
           ),
         )}
@@ -197,7 +197,7 @@ export function KnowledgeRoulette({
   favorites: ReadonlySet<string>;
   onPick: (entry: CatalogEntry) => void;
 }) {
-  const { t } = useI18n();
+  const { t, label: localized } = useI18n();
   const [scope, setScope] = useState<RouletteScope>("roots");
   const [result, setResult] = useState<string>();
   const candidates =
@@ -239,7 +239,7 @@ export function KnowledgeRoulette({
         >
           {Object.entries(rouletteScopes).map(([id, label]) => (
             <option key={id} value={id}>
-              {label}
+              {localized(label)}
             </option>
           ))}
         </select>

@@ -48,7 +48,7 @@ type Item = { id: string; version: number; status: string; reason: string };
 type Plan = { batch: Batch; rows: Preview[] };
 
 export default function LocalEditorial({ owner }: { owner: string }) {
-  const { t } = useI18n();
+  const { label: localizedMessage, t } = useI18n();
   const q = useAdminQuery<Workspace>("local-editorial", owner);
   const [plans, setPlans] = useState<Plan[]>();
   const [busy, setBusy] = useState(false);
@@ -316,7 +316,7 @@ export default function LocalEditorial({ owner }: { owner: string }) {
                   <summary>
                     {t("Paketrevision")} {r.revision} ·{" "}
                     {r.version
-                      ? "Arbeitsversion " + r.version
+                      ? t("Arbeitsversion {version}", { version: r.version })
                       : t("ausstehender Import")}{" "}
                     · {r.reason}
                   </summary>
@@ -341,7 +341,9 @@ export default function LocalEditorial({ owner }: { owner: string }) {
                           <a href={s.url} target="_blank" rel="noreferrer">
                             {s.title}
                           </a>{" "}
-                          {s.accessed && " · abgerufen " + s.accessed} ·{" "}
+                          {s.accessed &&
+                            t(" · abgerufen {date}", { date: s.accessed })}{" "}
+                          ·{" "}
                           {["publish", "done"].includes(r.action)
                             ? t("lokal bestätigt")
                             : t("persönliche Prüfung offen")}
@@ -422,10 +424,15 @@ export default function LocalEditorial({ owner }: { owner: string }) {
                   resetSelection();
                   q.reload();
                   setNotice(
-                    results.filter((r) => r.status !== "excluded").length +
-                      " Versionen bearbeitet, " +
-                      results.filter((r) => r.status === "excluded").length +
-                      " ausgeschlossen.",
+                    t(
+                      "{edited} Versionen bearbeitet, {excluded} ausgeschlossen.",
+                      {
+                        edited: results.filter((r) => r.status !== "excluded")
+                          .length,
+                        excluded: results.filter((r) => r.status === "excluded")
+                          .length,
+                      },
+                    ),
                   );
                   if (stage === "approve") setStage("publish");
                 })
@@ -439,8 +446,8 @@ export default function LocalEditorial({ owner }: { owner: string }) {
         )}
       </fieldset>
       {progress && <p role="status">{progress}</p>}
-      {notice && <p role="status">{notice}</p>}
-      {error && <p role="alert">{error}</p>}
+      {notice && <p role="status">{localizedMessage(notice)}</p>}
+      {error && <p role="alert">{localizedMessage(error)}</p>}
       {outcomes.length > 0 && (
         <details open>
           <summary>{t("Ergebnisse pro Frage")}</summary>

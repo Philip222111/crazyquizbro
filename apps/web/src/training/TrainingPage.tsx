@@ -1,5 +1,5 @@
 import { useI18n } from "../i18n/LanguageProvider";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Bot,
@@ -27,7 +27,7 @@ import {
   type TrainingMode,
   type TrainingStatistics,
 } from "@mindclash/shared/training";
-import type { CategoryNode } from "@mindclash/shared";
+import type { CategoryNode, Locale } from "@mindclash/shared";
 import { getCategoryTree } from "../system-data";
 import { useAuth } from "../auth/AuthProvider";
 import { usePlayer } from "../profiles/PlayerProvider";
@@ -161,7 +161,15 @@ function TrainingCenter({
   const [nodes, setNodes] = useState<CategoryNode[]>([]);
   const [topicsOpen, setTopicsOpen] = useState(!!topicId);
   const [stats, setStats] = useState<TrainingStatistics>();
-  const [availability, setAvailability] = useState<TrainingAvailability>();
+  const [checked, setAvailability] = useState<{
+    language: Locale;
+    value: TrainingAvailability;
+  }>();
+  const availability = checked?.language === locale ? checked.value : undefined;
+  const activeLanguage = useRef(locale);
+  useLayoutEffect(() => {
+    activeLanguage.current = locale;
+  }, [locale]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string>();
   const [catalogError, setCatalogError] = useState<string>();
@@ -271,7 +279,8 @@ function TrainingCenter({
     try {
       const state = await trainingApi.available(account, parsed, scope.signal);
       if (scope.signal.aborted) return;
-      setAvailability(state);
+      if (activeLanguage.current !== locale) return;
+      setAvailability({ language: locale, value: state });
       allowed = state.canStart;
     } catch (error) {
       if (!scope.signal.aborted) setNotice(errorLabel(error));
@@ -305,8 +314,9 @@ function TrainingCenter({
       <section className="training-panel">
         <p role="status">
           {catalogError
-            ? "Das Trainingsangebot ist derzeit nicht verfügbar. " +
-              catalogError
+            ? t("Das Trainingsangebot ist derzeit nicht verfügbar. {error}", {
+                error: label(catalogError),
+              })
             : t("Trainingsangebot wird geladen.")}
         </p>
         {catalogError && (
@@ -663,7 +673,7 @@ function TrainingCenter({
             {availability.maximum} {t("verfügbare Fragen übernehmen")}
           </Button>
         )}
-        {notice && <p role="alert">{notice}</p>}
+        {notice && <p role="alert">{label(notice)}</p>}
         {retry && intent.current && (
           <Button
             disabled={busy}

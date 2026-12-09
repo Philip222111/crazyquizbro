@@ -4,6 +4,7 @@ import { passwordLimits } from "@mindclash/shared";
 import { ApiClientError } from "../api-client";
 
 export function useAuthAction() {
+  const { label } = useI18n();
   const lock = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -25,7 +26,7 @@ export function useAuthAction() {
       setPending(false);
     }
   }
-  return { pending, error, run };
+  return { pending, error: label(error), run };
 }
 
 export function formValues(event: FormEvent<HTMLFormElement>) {

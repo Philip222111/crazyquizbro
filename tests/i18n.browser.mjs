@@ -43,6 +43,7 @@ test("six languages switch without navigation, persist for guests, and follow th
     settings: { language: "fr", showInterestsOnDashboard: true },
   };
   let writes = 0;
+  let rejectWrite = false;
   async function device(signedIn = false) {
     const context = await browser.newContext({
       locale: "de-CH",
@@ -57,9 +58,19 @@ test("six languages switch without navigation, persist for guests, and follow th
         return signedIn
           ? reply(200, { success: true, data: user })
           : reply(401, {});
+      if (path.endsWith("/auth/login"))
+        return reply(401, {
+          success: false,
+          error: { code: "INVALID_CREDENTIALS" },
+        });
       if (signedIn && path.endsWith("/profiles/me")) {
         if (request.method() === "PATCH") {
           assert.equal(request.headers()["x-mindclash-account"], user.id);
+          if (rejectWrite)
+            return reply(409, {
+              success: false,
+              error: { code: "PROFILE_CHANGED" },
+            });
           const payload = request.postDataJSON();
           assert.equal(payload.revision, profile.revision);
           assert.equal(payload.settings.showInterestsOnDashboard, true);
@@ -104,7 +115,28 @@ test("six languages switch without navigation, persist for guests, and follow th
     assert.equal(await guest.locator("h1").textContent(), headings[i]);
     assert.equal(await guest.locator(".auth-card select").inputValue(), locale);
     assert.equal(await guest.evaluate(() => window.localeTestDocument), true);
+    assert.ok(
+      await guest.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      "mobile layout overflow: " + locale,
+    );
   }
+  await guest.locator('input[name="identity"]').fill("nonexistent_fixture");
+  await guest
+    .locator('input[name="password"]')
+    .fill("invalid-fixture-passphrase");
+  await guest.locator("form button.ds-button--primary").click();
+  await guest
+    .getByRole("alert")
+    .filter({ hasText: "As credenciais são inválidas" })
+    .waitFor();
+  await header.selectOption("de");
+  await guest
+    .getByRole("alert")
+    .filter({ hasText: "Die Zugangsdaten sind ungültig" })
+    .waitFor();
+  await header.selectOption("pt");
   await guest.reload();
   assert.equal(await header.inputValue(), "pt");
   await header.focus();
@@ -133,4 +165,9 @@ test("six languages switch without navigation, persist for guests, and follow th
   await second.goto(origin + "/settings?bereich=Sprache");
   await second.waitForFunction(() => document.documentElement.lang === "es");
   assert.equal(await second.locator("#page select").inputValue(), "es");
+  rejectWrite = true;
+  await second.locator("#page select").selectOption("it");
+  await second.locator("#page [role=alert]").waitFor();
+  assert.equal(await second.locator("#page select").inputValue(), "es");
+  assert.equal(writes, 1);
 });

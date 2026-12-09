@@ -179,7 +179,7 @@ function CategoryEditor({
   const [slug, setSlug] = useState(item?.slug ?? "");
   return (
     <Action
-      title={item ? "Kategorie bearbeiten" : "Kategorie erstellen"}
+      title={item ? t("Kategorie bearbeiten") : t("Kategorie erstellen")}
       submit={async (data) => {
         const parent = String(data.get("parentId") ?? "");
         const body = {

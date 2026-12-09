@@ -44,7 +44,7 @@ export function SavedTrainingPresets({
   disabled: boolean;
   onLoad: (config: TrainingConfig) => void;
 }) {
-  const { t } = useI18n();
+  const { t, label: localized } = useI18n();
   const key = "mindclash.training.presets.v1:" + account;
   const { profile, busy, save: update } = usePlayer();
   const [legacy] = useState(() => readPresets(key));
@@ -212,7 +212,7 @@ export function SavedTrainingPresets({
         )}
       </div>
       <p role="status" className="training-muted">
-        {message}
+        {localized(message)}
       </p>
     </details>
   );

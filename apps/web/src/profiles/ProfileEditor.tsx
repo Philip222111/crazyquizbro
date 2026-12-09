@@ -22,7 +22,7 @@ export function ProfileEditor({
   profile: OwnProfile;
   close: () => void;
 }) {
-  const { t } = useI18n();
+  const { label: localizedMessage, t } = useI18n();
   const player = usePlayer();
   const [draft, setDraft] = useState(profile.edit);
   const [interests, setInterests] = useState(profile.knowledge.interests);
@@ -215,7 +215,7 @@ export function ProfileEditor({
         {saved && !dirty && (
           <p role="status">{t("Dein Profil wurde gespeichert.")}</p>
         )}
-        {action.error && <p role="alert">{action.error}</p>}
+        {action.error && <p role="alert">{localizedMessage(action.error)}</p>}
         <div className="ds-actions">
           <button
             type="submit"

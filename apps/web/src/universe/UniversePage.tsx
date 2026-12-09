@@ -141,7 +141,7 @@ export default function UniversePage() {
 }
 
 function UniverseContent({ accountId }: { accountId?: string }) {
-  const { t } = useI18n();
+  const { label: localizedMessage, t } = useI18n();
   const { profile } = usePlayer();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -288,7 +288,7 @@ function UniverseContent({ accountId }: { accountId?: string }) {
         <>
           {prefs.error && (
             <div className="ku-module" role="alert">
-              <p>{prefs.error}</p>
+              <p>{localizedMessage(prefs.error)}</p>
               <button type="button" onClick={prefs.reload}>
                 {t("Kontoauswahl neu laden")}
               </button>
@@ -338,8 +338,8 @@ function UniverseContent({ accountId }: { accountId?: string }) {
                   <EmptyState
                     title={
                       filters.favorites && !activeFavoriteCount
-                        ? "Keine verfügbaren Favoriten"
-                        : "Keine passenden Kategorien"
+                        ? t("Keine verfügbaren Favoriten")
+                        : t("Keine passenden Kategorien")
                     }
                     action={
                       <Button

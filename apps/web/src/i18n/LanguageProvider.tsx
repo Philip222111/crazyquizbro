@@ -29,10 +29,11 @@ interface LanguageContext {
   busy: boolean;
   error: boolean;
 }
+const initialGuest = guestPreference();
 const Context = createContext<LanguageContext>({
-  locale: defaultLocale,
-  t: (id, values) => translate(defaultLocale, id, values),
-  label: (source) => translateLabel(defaultLocale, source),
+  locale: initialGuest,
+  t: (id, values) => translate(initialGuest, id, values),
+  label: (source) => translateLabel(initialGuest, source),
   changeLanguage: async () => {},
   busy: false,
   error: false,
@@ -114,6 +115,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     </Context.Provider>
   );
 }
+export function CatalogLabel({ source }: { source: string }) {
+  return useI18n().label(source);
+}
+
+export function MessageText({ id }: { id: Message }) {
+  return useI18n().t(id);
+}
+
 export function useI18n() {
   return useContext(Context);
 }

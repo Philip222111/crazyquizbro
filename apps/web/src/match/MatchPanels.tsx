@@ -20,7 +20,7 @@ import type {
 import { Button } from "../components/ui";
 import { worldTheme, worldStyle } from "../design-system/themes";
 import { ProfileAvatar, ProfileBanner } from "../profiles/ProfileArt";
-import { points } from "./MatchScore";
+import { usePoints } from "./MatchScore";
 import type { MatchSession } from "./useMatch";
 import { difficultyNames, behaviorLabels } from "../training/BotPicker";
 
@@ -118,6 +118,7 @@ export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
   );
 }
 export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
+  const points = usePoints();
   const { t, label } = useI18n();
   const { presentation } = snapshot;
   const ordered = [...presentation.participants].sort(
@@ -282,7 +283,7 @@ export function Preparation({
         </p>
       )}
       {session.action?.intent.kind !== "answer" && session.action?.message && (
-        <p role="alert">{session.action.message}</p>
+        <p role="alert">{label(session.action.message)}</p>
       )}
     </section>
   );
@@ -299,7 +300,8 @@ export function MatchCompletion({
   resultError?: string;
   refresh: () => void;
 }) {
-  const { t } = useI18n();
+  const points = usePoints();
+  const { t, locale } = useI18n();
   if (snapshot.phase !== "COMPLETED")
     return (
       <section className="match-stage match-finish">
@@ -362,7 +364,7 @@ export function MatchCompletion({
           {own && snapshot.presentation.mode === "TRAINING" && (
             <p>
               {t("Genauigkeit")}{" "}
-              {new Intl.NumberFormat("de-CH", {
+              {new Intl.NumberFormat(locale, {
                 style: "percent",
                 maximumFractionDigits: 1,
               }).format(own.accuracy ?? 0)}{" "}

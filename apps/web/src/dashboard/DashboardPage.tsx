@@ -1,4 +1,4 @@
-import { useI18n } from "../i18n/LanguageProvider";
+import { MessageText, useI18n } from "../i18n/LanguageProvider";
 import { Component, useState, type ReactNode } from "react";
 import { ArrowUpRight, Newspaper, RadioTower } from "lucide-react";
 import { Link, useLocation, useOutletContext } from "react-router-dom";
@@ -81,7 +81,7 @@ class WidgetBoundary extends Component<
     return this.state.failed ? (
       <Card>
         <p role="alert">
-          Dieser Dashboard-Bereich konnte nicht angezeigt werden.
+          <MessageText id="Dieser Dashboard-Bereich konnte nicht angezeigt werden." />
         </p>
       </Card>
     ) : (
@@ -117,7 +117,7 @@ export function Dashboard({
   accountId?: string;
   profile?: OwnProfile;
 }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   const { network } = useOutletContext<ShellContext>();
   const [compact, setCompact] = useState(readCompact);
   function toggleCompact() {
@@ -209,7 +209,7 @@ export function Dashboard({
               </h2>
               <div role="status">
                 <StatusBadge tone={networkTone[network]}>
-                  {networkLabels[network]}
+                  {label(networkLabels[network])}
                 </StatusBadge>
               </div>
               <Link to="/system">

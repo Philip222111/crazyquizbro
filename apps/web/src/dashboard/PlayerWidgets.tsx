@@ -28,11 +28,12 @@ import {
 import { FeatureBadge } from "./ModeCards";
 import type { DashboardData, DashboardVisitor, WidgetData } from "./contracts";
 
-const date = new Intl.DateTimeFormat("de-CH", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 function Time({ value }: { value: string }) {
+  const { locale } = useI18n();
+  const date = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
   return <time dateTime={value}>{date.format(new Date(value))}</time>;
 }
 
@@ -206,7 +207,10 @@ export function DailyChallenges({
           </p>
           {item.target > 0 && (
             <ProgressBar
-              label={`Ziel: ${item.progress} von ${item.target}`}
+              label={t("Ziel: {current} von {target}", {
+                current: item.progress,
+                target: item.target,
+              })}
               value={(100 * item.progress) / item.target}
             />
           )}
@@ -299,7 +303,7 @@ export function KnowledgeDnaPreview({
 }: {
   data: DashboardData["knowledge"];
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const ranked =
     data.state === "ready"
       ? {
@@ -322,7 +326,7 @@ export function KnowledgeDnaPreview({
         <>
           <ProgressBar label={item.category} value={item.accuracy} />
           <p>
-            Ø {(item.averageAnswerMs / 1000).toLocaleString("de-CH")} {t("s ·")}{" "}
+            Ø {(item.averageAnswerMs / 1000).toLocaleString(locale)} {t("s ·")}{" "}
             {item.change > 0 ? "+" : ""}
             {item.change} {t("Prozentpunkte")}
           </p>

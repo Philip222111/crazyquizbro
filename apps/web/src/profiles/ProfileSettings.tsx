@@ -74,7 +74,7 @@ function SettingsForm({
   profile: OwnProfile;
   section: string;
 }) {
-  const { t } = useI18n();
+  const { label: localizedMessage, t, label } = useI18n();
   const player = usePlayer();
   const [settings, setSettings] = useState(profile.settings);
   const [privacy, setPrivacy] = useState(profile.privacy);
@@ -124,7 +124,7 @@ function SettingsForm({
                     setSaved(false);
                   }}
                 />
-                {labels[key]}
+                {label(labels[key])}
               </label>
             ))}
             <Link to="/profile?vorschau=1">
@@ -161,7 +161,7 @@ function SettingsForm({
             </label>
           </>
         )}
-        {action.error && <p role="alert">{action.error}</p>}
+        {action.error && <p role="alert">{localizedMessage(action.error)}</p>}
         {saved && (
           <p role="status">{t("Deine Einstellungen wurden gespeichert.")}</p>
         )}
@@ -196,7 +196,7 @@ function SettingsForm({
 }
 
 function AccountData({ owner }: { owner: string }) {
-  const { t } = useI18n();
+  const { label: localizedMessage, t } = useI18n();
   const auth = useAuth();
   const navigate = useNavigate();
   const [confirm, setConfirm] = useState(false);
@@ -238,7 +238,9 @@ function AccountData({ owner }: { owner: string }) {
           {t("Konto löschen")}
         </button>
       </div>
-      {exportAction.error && <p role="alert">{exportAction.error}</p>}
+      {exportAction.error && (
+        <p role="alert">{localizedMessage(exportAction.error)}</p>
+      )}
       <Dialog
         open={confirm}
         close={() => {
@@ -289,7 +291,9 @@ function AccountData({ owner }: { owner: string }) {
                 maxLength={15}
               />
             </label>
-            {deleteAction.error && <p role="alert">{deleteAction.error}</p>}
+            {deleteAction.error && (
+              <p role="alert">{localizedMessage(deleteAction.error)}</p>
+            )}
             <button
               className="ds-button ds-button--primary"
               disabled={deleteAction.pending}

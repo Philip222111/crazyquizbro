@@ -258,7 +258,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
             </h1>
             {error && (
               <div role="alert">
-                <p>{error}</p>
+                <p>{label(error)}</p>
                 <Button onClick={session.refresh}>{t("Erneut laden")}</Button>
               </div>
             )}
@@ -269,7 +269,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
               <div className="match-notice" role="alert">
                 <Radio size={18} aria-hidden="true" />
                 <span>
-                  {error} {t("Letzter bestätigter Stand.")}
+                  {label(error)} {t("Letzter bestätigter Stand.")}
                 </span>
                 <Button onClick={session.refresh} variant="outline">
                   {t("Synchronisieren")}
@@ -432,7 +432,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
           </div>
           {session.action?.intent.kind === "cancel" &&
             session.action.message && (
-              <p role="alert">{session.action.message}</p>
+              <p role="alert">{label(session.action.message)}</p>
             )}
         </div>
       </Modal>

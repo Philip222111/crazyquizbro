@@ -1,0 +1,40 @@
+# Task 19.2-D · Sechssprachige Benutzeroberfläche
+
+Stand 9. Dezember 2026. Prüfgegenstand ist die öffentliche Webanwendung einschliesslich der Konto-, Verwaltungs- und Trainingsoberflächen.
+
+## Sprachwahl und Speicherung
+
+Die Oberfläche unterstützt die Auswahl von English, Deutsch, Français, Italiano, Español und Português. Ein Gast ohne gespeicherte Wahl startet auf Englisch. Die Auswahl im Kopfbereich, im mobilen Navigationsmenü, in der Anmeldekarte und in den Spracheinstellungen verwendet dieselbe native Auswahlliste mit Globus. Browser und Betriebssystem übernehmen Tastatursteuerung, Markierung und Schliessen der Liste. Beim Wechsel bleiben URL, Dokument und Formulare erhalten. Die Sprache des HTML-Dokuments folgt der aktiven Sprache.
+
+Gäste speichern die Wahl unter `mindclash.locale` auf ihrem Gerät. Bei der Registrierung übernimmt das Formular diese Wahl. Bei einer Anmeldung hat die Sprache aus dem eigenen Konto Vorrang. Änderungen verwenden die bestehende geschützte Profilmutation mit Konto-ID, Revisionsprüfung und den übrigen unveränderten Einstellungen. Eine abgewiesene Änderung stellt die letzte Kontosprache wieder her und zeigt eine lokalisierte Fehlermeldung. Ein neues Training übergibt die gewählte Sprache an Bestandsprüfung und Matcherstellung. Beim Wiederholen gelten die gespeicherten Regeln des Matches.
+
+## Nachweise
+
+| Prüfung | Tatsächlicher Nachweis |
+| --- | --- |
+| Sprachdateien | Sechs getrennte Dateien unter `apps/web/src/i18n/locales/`. Der Katalogtest kontrolliert vollständige Schlüsselmengen, nicht leere Werte, übereinstimmende Interpolationsparameter sowie alle Fehlercodes aus `API_ERROR_MESSAGES`. |
+| Mobile Anmeldung | Playwright prüfte für jede der sechs Sprachen den Seitentitel im Inhaltsbereich, beide Auswahllisten und das Weiterbestehen desselben Dokuments. Das Browserprofil hatte die Region Deutsch (Schweiz) und startete ohne Präferenz auf Englisch. |
+| Gäste | Neuladen behielt Portugiesisch bei. Tastatursteuerung wechselte auf Englisch. Das mobile Menü schaltete auf Italienisch um, das anschliessend in den Spracheinstellungen erschien. |
+| Konto und Konflikt | Zwei getrennte Browserkontexte mit einem simulierten geschützten Profilendpunkt. Bestätigt sind der Vorrang der französischen Kontopräferenz, die revisionsgesicherte Änderung auf Spanisch, das Laden im zweiten Kontext und die Rückkehr zur gespeicherten Sprache bei abgewiesener Aktualisierung. |
+| Authentifizierungsfehler | Ein simulierter Serverfehler `INVALID_CREDENTIALS` erschien in Portugiesisch. Der Wechsel auf Deutsch übersetzte die bereits sichtbare Meldung. |
+| Bestehende Funktionen | Navigation, beide Dashboardprüfungen und der Wissensuniversum-Browsertest bestanden. Die deutschsprachigen Regressionstests setzen Deutsch ausdrücklich als Gast- oder Kontopräferenz. |
+| Produktionsvorschau | Im lokalen Entwicklungs-Setup hatte der Produktionsbuild Entwicklungsrouten eingebunden. Der Build setzt jetzt seinen eigenen Produktionsmodus. Die Produktionsvorschau lieferte die erwartete 404-Ansicht für Entwicklungsrouten. |
+
+## Reproduzieren
+
+Im Repository-Stamm mit installierten Workspace-Abhängigkeiten, aktiver isolierter Testinfrastruktur und lokalem Testbrowser:
+
+```sh
+corepack pnpm --filter @mindclash/web build
+node --test tests/ui-locales.test.mjs tests/i18n.browser.mjs tests/navigation.browser.mjs
+corepack pnpm test:dashboard
+corepack pnpm test:universe
+node scripts/report-ui-locales.mjs --summary
+node scripts/report-ui-locales.mjs --json
+```
+
+## Umfang und Prüfgrenzen
+
+Das Inventar weist statische JSX-Texte, sichtbare Attributwerte, zusammengesetzte Texte, dynamische Ausgaben und mögliche weitere Quelltexte mit Datei und Zeile aus. Einen Lauf ohne `--summary` oder mit `--json` verwenden, um die einzelnen Fundstellen einzusehen. Getrennte Fachkataloge für Kategorien, Bot-Persönlichkeiten und Fragen gehören zur jeweiligen Inhaltsprüfung. Namen von Spielern, private Notizen, Frageninhalte und Auditwerte werden durch einen Sprachwechsel nicht umgeschrieben.
+
+Browsertests bestätigen die genannten Wege. Bei dynamischen Ausgaben kann die statische Prüfung weder den künftigen Serverinhalt noch die sprachliche Gleichwertigkeit jeder fachlichen Meldung bewerten. Beispiele sind Qualitätsbefunde aus dem Fragenprüfer, Vorschauen externer Importdateien und zeitabhängige Moderationsergebnisse. Der Bericht führt dafür keine vollumfängliche Sprachfreigabe. Die persönliche redaktionelle Prüfung der Fragen bleibt eine eigenständige Entscheidung.

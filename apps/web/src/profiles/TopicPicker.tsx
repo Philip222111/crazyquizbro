@@ -78,7 +78,7 @@ export function TopicPicker({
               <div>
                 <button
                   type="button"
-                  aria-label={label + " nach oben"}
+                  aria-label={t("{title} nach oben", { title: label })}
                   disabled={index === 0}
                   onClick={() => move(index, -1)}
                 >
@@ -86,7 +86,7 @@ export function TopicPicker({
                 </button>
                 <button
                   type="button"
-                  aria-label={label + " nach unten"}
+                  aria-label={t("{title} nach unten", { title: label })}
                   disabled={index === selected.length - 1}
                   onClick={() => move(index, 1)}
                 >
@@ -94,7 +94,7 @@ export function TopicPicker({
                 </button>
                 <button
                   type="button"
-                  aria-label={label + " entfernen"}
+                  aria-label={t("{title} entfernen", { title: label })}
                   onClick={() =>
                     change(selected.filter((entry) => entry !== id))
                   }

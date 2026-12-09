@@ -1,4 +1,4 @@
-import { useI18n } from "../../i18n/LanguageProvider";
+import { CatalogLabel, useI18n } from "../../i18n/LanguageProvider";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import {
   questionFormats,
@@ -27,10 +27,11 @@ function QuestionField({
   change: (value: string) => void;
   type: string;
 }) {
+  const { label: localized } = useI18n();
   const id = useId();
   return (
     <div className="admin-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{localized(label)}</label>
       <input
         id={id}
         type={type}
@@ -45,10 +46,11 @@ export function QuestionTextarea({
   label,
   ...props
 }: { label: string } & Omit<ComponentProps<"textarea">, "id">) {
+  const { label: localized } = useI18n();
   const id = useId();
   return (
     <div className="admin-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{localized(label)}</label>
       <textarea {...props} id={id} />
     </div>
   );
@@ -65,7 +67,7 @@ export function flag(
         checked={value}
         onChange={(event) => change(event.target.checked)}
       />
-      {label}
+      <CatalogLabel source={label} />
     </label>
   );
 }
@@ -187,12 +189,13 @@ function rowActions<T>(
   index: number,
   change: (items: T[]) => void,
   min: number,
+  t: ReturnType<typeof useI18n>["t"],
 ) {
   return (
     <div className="question-inline">
       <button
         type="button"
-        aria-label={`Eintrag ${index + 1} nach oben`}
+        aria-label={t("Eintrag {n} nach oben", { n: index + 1 })}
         disabled={index === 0}
         onClick={() => change(move(items, index, -1))}
       >
@@ -200,7 +203,7 @@ function rowActions<T>(
       </button>
       <button
         type="button"
-        aria-label={`Eintrag ${index + 1} nach unten`}
+        aria-label={t("Eintrag {n} nach unten", { n: index + 1 })}
         disabled={index === items.length - 1}
         onClick={() => change(move(items, index, 1))}
       >
@@ -211,7 +214,7 @@ function rowActions<T>(
         disabled={items.length <= min}
         onClick={() => change(items.filter((_, i) => i !== index))}
       >
-        Entfernen
+        {t("Entfernen")}
       </button>
     </div>
   );
@@ -289,7 +292,7 @@ export function QuestionSolutionFields({
                   ),
               )}
               {!answerIds &&
-                rowActions(solution.options, index, update, multi ? 3 : 2)}
+                rowActions(solution.options, index, update, multi ? 3 : 2, t)}
             </fieldset>
           ))}
           <button
@@ -431,7 +434,7 @@ export function QuestionSolutionFields({
               {field(`Element ${index + 1}`, item, (value) =>
                 update(changeAt(solution.items, index, value)),
               )}
-              {rowActions(solution.items, index, update, 2)}
+              {rowActions(solution.items, index, update, 2, t)}
             </div>
           ))}
           <button
@@ -655,7 +658,7 @@ export function QuestionSolutionFields({
                     }),
                   "number",
                 )}
-                {rowActions(solution.events, index, update, 2)}
+                {rowActions(solution.events, index, update, 2, t)}
               </fieldset>
             );
           })}

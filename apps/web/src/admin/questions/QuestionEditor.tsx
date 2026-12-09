@@ -102,7 +102,7 @@ export function Editor({
   admin: AuthUser;
   question?: QuestionInfo;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, label: localized } = useI18n();
   const [draft, setDraft] = useState<QuestionDraft>(
     question?.editorial ?? { ...emptyDraft, language: locale },
   );
@@ -187,7 +187,7 @@ export function Editor({
   );
   return (
     <>
-      <Heading title={question ? t("Frage bearbeiten") : "Neue Frage"} />
+      <Heading title={question ? t("Frage bearbeiten") : t("Neue Frage")} />
       <div className="question-editor">
         <form
           className="question-form"
@@ -460,7 +460,7 @@ export function Editor({
           {messages.length > 0 && (
             <ul role="status">
               {messages.map((message, index) => (
-                <li key={index}>{message}</li>
+                <li key={index}>{localized(message)}</li>
               ))}
             </ul>
           )}

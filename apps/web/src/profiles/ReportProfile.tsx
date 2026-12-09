@@ -4,7 +4,7 @@ import { api } from "../api-client";
 import { useAuth } from "../auth/AuthProvider";
 import { Dialog } from "../components/ui";
 export function ReportProfile({ id }: { id: string }) {
-  const { t } = useI18n();
+  const { t, label: localized } = useI18n();
   const { state } = useAuth();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -23,7 +23,7 @@ export function ReportProfile({ id }: { id: string }) {
       >
         {t("Profil melden")}
       </button>
-      {!open && message && <p role="status">{message}</p>}
+      {!open && message && <p role="status">{localized(message)}</p>}
       <Dialog
         open={open}
         close={() => {
@@ -82,7 +82,7 @@ export function ReportProfile({ id }: { id: string }) {
               {t("Beschreibung")}
               <textarea name="detail" required maxLength={400} />
             </label>
-            {message && <p role="alert">{message}</p>}
+            {message && <p role="alert">{localized(message)}</p>}
             <button disabled={busy}>{t("Meldung senden")}</button>
           </form>
         )}

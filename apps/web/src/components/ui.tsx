@@ -396,13 +396,14 @@ export function Skeleton() {
   return <div className="ds-skeleton" aria-hidden="true" />;
 }
 export function Spinner({ decorative = false }: { decorative?: boolean }) {
+  const { t } = useI18n();
   return (
     <LoaderCircle
       className="ds-spinner"
       size={18}
       role={decorative ? undefined : "img"}
       aria-hidden={decorative || undefined}
-      aria-label={decorative ? undefined : "Wird geladen"}
+      aria-label={decorative ? undefined : t("Wird geladen")}
     />
   );
 }

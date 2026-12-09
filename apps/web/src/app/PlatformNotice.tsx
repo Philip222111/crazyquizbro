@@ -44,7 +44,7 @@ export function usePlatform() {
   return value;
 }
 export function PlatformNotice({ platform }: { platform: Platform }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   if (platform.maintenance)
     return (
       <section role="status" className="ds-card">
@@ -54,7 +54,7 @@ export function PlatformNotice({ platform }: { platform: Platform }) {
           <p>
             {t("Angekündigtes Ende")}{" "}
             <time dateTime={platform.until}>
-              {new Date(platform.until).toLocaleString("de-CH")}
+              {new Date(platform.until).toLocaleString(locale)}
             </time>
           </p>
         )}

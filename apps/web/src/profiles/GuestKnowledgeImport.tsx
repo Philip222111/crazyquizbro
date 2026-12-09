@@ -45,14 +45,14 @@ function ImportOptions({
   profile: OwnProfile;
   accountId?: string;
 }) {
-  const { t } = useI18n();
+  const { label: localizedMessage, t, label: localized } = useI18n();
   const store = usePlayer();
   const [snapshot, setSnapshot] = useState(() => readLocalSelection(accountId));
   const [dismissed, setDismissed] = useState(false);
   const [feedback, setFeedback] = useState("");
   const action = useAuthAction();
   if (dismissed || (!snapshot.favorites.length && !snapshot.loadout.length))
-    return feedback ? <p role="status">{feedback}</p> : null;
+    return feedback ? <p role="status">{localized(feedback)}</p> : null;
 
   function save(mode: "replace" | "merge") {
     void action.run(async () => {
@@ -138,7 +138,7 @@ function ImportOptions({
           {t("Lokale Auswahl verwerfen")}
         </button>
       </div>
-      {action.error && <p role="alert">{action.error}</p>}
+      {action.error && <p role="alert">{localizedMessage(action.error)}</p>}
     </section>
   );
 }

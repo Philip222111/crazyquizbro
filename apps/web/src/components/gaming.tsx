@@ -36,11 +36,12 @@ export const ranks = {
 } as const;
 export type Rank = keyof typeof ranks;
 export function RankEmblem({ rank, size = 54 }: { rank: Rank; size?: number }) {
+  const { label } = useI18n();
   const tier = Object.keys(ranks).indexOf(rank);
   return (
     <svg
       role="img"
-      aria-label={rank}
+      aria-label={label(rank)}
       width={size}
       height={size}
       viewBox="0 0 72 72"
@@ -117,10 +118,11 @@ export function RankEmblem({ rank, size = 54 }: { rank: Rank; size?: number }) {
   );
 }
 export function RankBadge({ rank }: { rank: Rank }) {
+  const { label } = useI18n();
   return (
     <span className="ds-badge" style={{ color: ranks[rank] }}>
       <RankEmblem rank={rank} size={21} />
-      <span>{rank}</span>
+      <span>{label(rank)}</span>
     </span>
   );
 }
@@ -164,10 +166,11 @@ export function ScoreDisplay({
   score: number;
   label: string;
 }) {
+  const { locale } = useI18n();
   return (
     <div className="ds-score">
       <span>{label}</span>
-      <strong>{new Intl.NumberFormat("de-CH").format(score)}</strong>
+      <strong>{new Intl.NumberFormat(locale).format(score)}</strong>
     </div>
   );
 }
@@ -235,11 +238,12 @@ export function DifficultyBadge({
 }: {
   level: keyof typeof difficulties;
 }) {
+  const { label: localized } = useI18n();
   const { label, icon: Icon, tone } = difficulties[level];
   return (
     <span className={`ds-badge ds-tone--${tone}`}>
       <Icon size={14} aria-hidden="true" />
-      {label}
+      {localized(label)}
     </span>
   );
 }
@@ -323,12 +327,13 @@ export function MatchStatusIndicator({
 }: {
   status: "waiting" | "live" | "finished";
 }) {
+  const { label: localized } = useI18n();
   const label = { waiting: "Wartet", live: "Live", finished: "Beendet" }[
     status
   ];
   return (
     <StatusBadge tone={status === "live" ? "success" : "info"}>
-      {label}
+      {localized(label)}
     </StatusBadge>
   );
 }
@@ -337,13 +342,14 @@ export function ConnectionIndicator({
 }: {
   status: "online" | "reconnecting" | "offline";
 }) {
+  const { label: localized } = useI18n();
   const states = {
     online: ["success", "Verbunden"],
     reconnecting: ["warning", "Verbindet erneut"],
     offline: ["danger", "Offline"],
   } as const;
   const [tone, label] = states[status];
-  return <StatusBadge tone={tone}>{label}</StatusBadge>;
+  return <StatusBadge tone={tone}>{localized(label)}</StatusBadge>;
 }
 function ResultBanner({
   title,

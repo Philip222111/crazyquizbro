@@ -110,7 +110,7 @@ export default function Page() {
         </MaintenanceState>
       ) : path === "/error" || title === "Seite nicht gefunden" ? (
         <ErrorState
-          title={path === "/error" ? "Ansicht fehlgeschlagen" : "404"}
+          title={path === "/error" ? t("Ansicht fehlgeschlagen") : "404"}
           action={<Link to="/">{t("Zur Startseite")}</Link>}
         >
           {t("Diese Seite ist nicht verfügbar.")}
@@ -118,7 +118,7 @@ export default function Page() {
       ) : (
         <Card>
           <ComingSoonState
-            title={mode ? "Modusinformationen" : "In Planung"}
+            title={mode ? t("Modusinformationen") : t("In Planung")}
             action={
               <Link to={mode ? "/play" : "/"}>
                 {mode ? t("Alle Spielmodi") : t("Zur Startseite")}
@@ -127,11 +127,13 @@ export default function Page() {
           >
             {mode ? (
               <>
-                <FeatureBadge status={mode.availability} /> {mode.description}{" "}
-                {mode.format}.
+                <FeatureBadge status={mode.availability} />{" "}
+                {label(mode.description)} {label(mode.format)}.
               </>
             ) : (
-              title + " wird in einem späteren Arbeitspaket verfügbar."
+              t("{title} wird in einem späteren Arbeitspaket verfügbar.", {
+                title: label(title),
+              })
             )}
           </ComingSoonState>
         </Card>

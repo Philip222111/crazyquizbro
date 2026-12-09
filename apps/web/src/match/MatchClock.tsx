@@ -58,7 +58,7 @@ export function MatchClock({
         </span>
         <p className="match-sr" role="status">
           {seconds
-            ? "Start in " + seconds + " Sekunden"
+            ? t("Start in {count} Sekunden", { count: seconds })
             : t("Warte auf Fragenfreigabe")}
         </p>
       </div>

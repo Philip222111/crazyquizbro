@@ -12,7 +12,7 @@ export function RepeatTraining({
   account: string;
   matchId: string;
 }) {
-  const { t } = useI18n();
+  const { label: localizedMessage, t } = useI18n();
   const navigate = useNavigate();
   const request = useRef<string>(undefined);
   const pending = useRef<AbortController>(undefined);
@@ -49,7 +49,7 @@ export function RepeatTraining({
       <Button disabled={busy} onClick={() => void repeat()}>
         {t("Noch einmal spielen")}
       </Button>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{localizedMessage(error)}</p>}
     </>
   );
 }

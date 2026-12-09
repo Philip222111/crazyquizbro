@@ -33,6 +33,7 @@ function SelectSetting<T extends string>({
   value: T;
   change: (value: T) => void;
 }) {
+  const { label: localized } = useI18n();
   const id = useId();
   return (
     <div className="settings-select">
@@ -47,7 +48,7 @@ function SelectSetting<T extends string>({
       >
         {options.map(([id, title]) => (
           <option key={id} value={id}>
-            {title}
+            {localized(title)}
           </option>
         ))}
       </select>
@@ -121,7 +122,7 @@ type Volume = keyof typeof channels;
 const volumeKeys = Object.keys(channels) as Volume[];
 
 export function AudioOptions() {
-  const { t } = useI18n();
+  const { t, label, locale } = useI18n();
   const [settings, setSettings] = useState(readAudio);
   const [status, setStatus] = useState("");
   function change(patch: Partial<AudioSettings>) {
@@ -169,11 +170,13 @@ export function AudioOptions() {
         {volumeKeys.map((channel) => (
           <div className="settings-volume" key={channel}>
             <Slider
-              label={channels[channel]}
+              label={label(channels[channel])}
               min={0}
               max={100}
               value={settings[channel]}
-              aria-valuetext={settings[channel] + " Prozent"}
+              aria-valuetext={new Intl.NumberFormat(locale, {
+                style: "percent",
+              }).format(settings[channel] / 100)}
               onChange={(event) =>
                 change({ [channel]: event.target.valueAsNumber })
               }
@@ -197,7 +200,7 @@ export function AudioOptions() {
           {t("Spiel-Testton")}
         </Button>
       </div>
-      <p role="status">{status}</p>
+      <p role="status">{label(status)}</p>
     </div>
   );
 }

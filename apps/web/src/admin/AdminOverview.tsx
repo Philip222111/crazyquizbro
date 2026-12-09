@@ -51,8 +51,8 @@ export function Records({
           name="q"
           label={
             path === "audit-log" || path === "security/events"
-              ? "Aktionstyp"
-              : "Suche"
+              ? t("Aktionstyp")
+              : t("Suche")
           }
         />
         {filters}
@@ -87,7 +87,7 @@ export function Records({
   );
 }
 export function Dashboard({ owner }: { owner: string }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   const q = useAdminQuery<{
     accounts: {
       status: string;
@@ -139,7 +139,7 @@ export function Dashboard({ owner }: { owner: string }) {
           ["Veröffentlichte Fragen", q.data.publishedQuestions],
         ].map(([key, value]) => (
           <div className="admin-panel" key={key}>
-            <span>{key}</span>
+            <span>{label(String(key))}</span>
             <strong>{value}</strong>
           </div>
         ))}

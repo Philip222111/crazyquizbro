@@ -1,5 +1,5 @@
 import { useI18n } from "../i18n/LanguageProvider";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Flame, Layers3, Trophy, Zap } from "lucide-react";
 import type { GameSnapshot } from "@mindclash/shared/game";
 import type {
@@ -7,8 +7,10 @@ import type {
   RoundScoreBreakdown,
 } from "@mindclash/shared/scoring";
 
-const formatter = new Intl.NumberFormat("de-CH");
-export const points = (value: number) => formatter.format(value);
+export function usePoints() {
+  const { locale } = useI18n();
+  return useMemo(() => new Intl.NumberFormat(locale).format, [locale]);
+}
 const milestones: Record<ComboMilestone, string> = {
   DOUBLE_STRIKE: "Double Strike",
   TRIPLE_STRIKE: "Triple Strike",
@@ -23,6 +25,7 @@ export function ScoreCounter({
   total: number;
   motion: boolean;
 }) {
+  const points = usePoints();
   const { t } = useI18n();
   const previous = useRef(total);
   const [shown, setShown] = useState(total);
@@ -80,6 +83,7 @@ export function ComboIndicator({ snapshot }: { snapshot: GameSnapshot }) {
 }
 
 export function ScoreBreakdown({ round }: { round: RoundScoreBreakdown }) {
+  const points = usePoints();
   const { t } = useI18n();
   return (
     <section

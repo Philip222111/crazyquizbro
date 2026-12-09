@@ -61,7 +61,7 @@ export function Controls({
         />
       )}
       <Action
-        title={title + " ändern"}
+        title={t("{title} ändern", { title })}
         submit={async (data) => {
           await changeAdmin(
             "settings",
@@ -135,7 +135,9 @@ export function Announcements({ owner }: { owner: string }) {
       <Action
         key={String(entry?.id)}
         title={
-          entry ? "Ausgewählte Ankündigung bearbeiten" : "Ankündigung erstellen"
+          entry
+            ? t("Ausgewählte Ankündigung bearbeiten")
+            : t("Ankündigung erstellen")
         }
         submit={async (data) => {
           await changeAdmin(

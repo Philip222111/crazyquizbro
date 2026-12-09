@@ -4,13 +4,13 @@ import { Link } from "react-router-dom";
 import { Dialog } from "../components/ui";
 
 export function Heading({ title }: { title: string }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   return (
     <header className="admin-heading">
       <nav aria-label={t("Brotkrümel")}>
         <Link to="/admin">{t("Verwaltung")}</Link>
       </nav>
-      <h1>{title}</h1>
+      <h1>{label(title)}</h1>
     </header>
   );
 }
@@ -70,7 +70,7 @@ export function Table({
   link?: string;
   onSelect?: (row: Row) => void;
 }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   if (!rows.length)
     return <p className="admin-panel">{t("Keine Einträge.")}</p>;
   return (
@@ -85,7 +85,7 @@ export function Table({
           <tr>
             {columns.map((key) => (
               <th scope="col" key={key}>
-                {labels[key] ?? key}
+                {label(labels[key] ?? key)}
               </th>
             ))}
             {(link || onSelect) && <th scope="col">{t("Aktion")}</th>}
@@ -130,8 +130,11 @@ export function Table({
   );
 }
 export function Feedback({ error }: { error?: string }) {
+  const { label: localized } = useI18n();
   return (
-    <p role={error ? "alert" : "status"}>{error ?? "Daten werden geladen …"}</p>
+    <p role={error ? "alert" : "status"}>
+      {localized(error ?? "Daten werden geladen …")}
+    </p>
   );
 }
 export function Text({
@@ -149,11 +152,11 @@ export function Text({
   type?: string;
   required?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, label: localized } = useI18n();
   const id = useId();
   return (
     <div className="admin-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{localized(label)}</label>
       {options ? (
         <select
           id={id}
@@ -181,11 +184,12 @@ export function Text({
   );
 }
 export function Fields({ data, keys }: { data: Row; keys: string[] }) {
+  const { label } = useI18n();
   return (
     <dl className="admin-fields">
       {keys.map((key) => (
         <div key={key}>
-          <dt>{labels[key] ?? key}</dt>
+          <dt>{label(labels[key] ?? key)}</dt>
           <dd>{display(data[key])}</dd>
         </div>
       ))}
@@ -201,7 +205,7 @@ export function Action({
   children: ReactNode;
   submit: (data: FormData) => Promise<unknown>;
 }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -231,20 +235,20 @@ export function Action({
           setOpen(true);
         }}
       >
-        {title}
+        {label(title)}
       </button>
-      {!open && status && <p role="status">{status}</p>}
+      {!open && status && <p role="status">{label(status)}</p>}
       <Dialog
         open={open}
         close={() => {
           if (!busy) setOpen(false);
         }}
-        title={title}
+        title={label(title)}
       >
         {open && (
           <form className="admin-form" onSubmit={(event) => void run(event)}>
             {children}
-            {status && <p role="alert">{status}</p>}
+            {status && <p role="alert">{label(status)}</p>}
             <button disabled={busy}>
               {busy ? t("Wird gespeichert …") : t("Bestätigen")}
             </button>

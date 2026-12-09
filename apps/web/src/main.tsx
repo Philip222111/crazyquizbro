@@ -1,3 +1,4 @@
+import { MessageText } from "./i18n/LanguageProvider";
 import { createRoot } from "react-dom/client";
 import { preload } from "react-dom";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
@@ -85,8 +86,12 @@ const router = createBrowserRouter([
     Component: Shell,
     errorElement: (
       <main>
-        <h1>Anwendungsfehler</h1>
-        <a href="/">Zur Startseite</a>
+        <h1>
+          <MessageText id="Anwendungsfehler" />
+        </h1>
+        <a href="/">
+          <MessageText id="Zur Startseite" />
+        </a>
       </main>
     ),
     HydrateFallback: PageLoading,

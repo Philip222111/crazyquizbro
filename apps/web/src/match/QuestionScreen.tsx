@@ -273,7 +273,7 @@ export function QuestionScreen({
           {action?.message && (
             <p role="alert">
               {action.ambiguous ? t("Antwortstatus unklar. ") : ""}
-              {action.message}
+              {label(action.message)}
             </p>
           )}
           {action?.ambiguous && (

@@ -325,7 +325,7 @@ function ApplicationShell() {
                   {t("Abmelden")}
                 </button>
               )}
-              {logout.error && <p role="alert">{logout.error}</p>}
+              {logout.error && <p role="alert">{label(logout.error)}</p>}
             </div>
           </details>
         </header>

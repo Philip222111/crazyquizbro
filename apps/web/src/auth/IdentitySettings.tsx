@@ -9,7 +9,7 @@ import { usePlayer } from "../profiles/PlayerProvider";
 import { formValues, useAuthAction } from "./AuthFields";
 
 export function IdentitySettings({ profile }: { profile: OwnProfile }) {
-  const { t } = useI18n();
+  const { label: localizedMessage, t, label: localized } = useI18n();
   const auth = useAuth();
   const player = usePlayer();
   const [open, setOpen] = useState(false);
@@ -43,7 +43,7 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
       >
         {t("Kontodaten ändern")}
       </button>
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status">{localized(message)}</p>}
       <Dialog
         open={open}
         title={t("Kontodaten ändern")}
@@ -142,7 +142,9 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
                 ? t("Wird verarbeitet …")
                 : t("Kontoänderung bestätigen")}
             </button>
-            {action.error && <p role="alert">{action.error}</p>}
+            {action.error && (
+              <p role="alert">{localizedMessage(action.error)}</p>
+            )}
           </form>
         )}
       </Dialog>

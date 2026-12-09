@@ -290,7 +290,10 @@ export function KnowledgeSelection({
                     )}
                     <IconButton
                       variant="ghost"
-                      label={`${entry?.node.name ?? "Nicht verfügbare Kategorie"} aus Themenauswahl entfernen`}
+                      label={t("{title} aus Themenauswahl entfernen", {
+                        title:
+                          entry?.node.name ?? t("Nicht verfügbare Kategorie"),
+                      })}
                       onClick={() => actions.toggleLoadout(id)}
                     >
                       <X size={16} />
@@ -337,7 +340,9 @@ export function KnowledgeSelection({
                     </Link>
                     <IconButton
                       variant="ghost"
-                      label={entry.node.name + " aus Vergleich entfernen"}
+                      label={t("{title} aus Vergleich entfernen", {
+                        title: entry.node.name,
+                      })}
                       onClick={() => actions.toggleCompare(id)}
                     >
                       <X size={16} />

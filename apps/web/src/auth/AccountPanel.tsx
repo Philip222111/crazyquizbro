@@ -52,7 +52,7 @@ export function AccountPanel() {
 }
 
 function AccountSecurity() {
-  const { t } = useI18n();
+  const { label: localizedMessage, t, locale } = useI18n();
   const { refresh, signedOut } = useAuth();
   const { profile } = usePlayer();
   const navigate = useNavigate();
@@ -149,9 +149,9 @@ function AccountSecurity() {
               </strong>
               <p>
                 {t("Erstellt")}{" "}
-                {new Date(session.createdAt).toLocaleString("de-CH")}{" "}
+                {new Date(session.createdAt).toLocaleString(locale)}{" "}
                 {t("· Zuletzt aktiv")}{" "}
-                {new Date(session.lastSeenAt).toLocaleString("de-CH")}
+                {new Date(session.lastSeenAt).toLocaleString(locale)}
               </p>
               <button
                 type="button"
@@ -189,7 +189,7 @@ function AccountSecurity() {
           {t("Alle Sitzungen beenden")}
         </button>
       </div>
-      {action.error && <p role="alert">{action.error}</p>}
+      {action.error && <p role="alert">{localizedMessage(action.error)}</p>}
     </div>
   );
 }

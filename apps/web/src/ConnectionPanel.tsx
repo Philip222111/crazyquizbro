@@ -26,7 +26,7 @@ function failure(error: unknown) {
 }
 
 export function ConnectionPanel() {
-  const { t, locale } = useI18n();
+  const { t, locale, label: localized } = useI18n();
   const [view, setView] = useState<Dashboard>({ status: "loading" });
   const [attempt, retry] = useState(0);
   useEffect(() => {
@@ -69,9 +69,9 @@ export function ConnectionPanel() {
         </div>
         <div role="status" className={"status " + view.status}>
           <i />
-          {labels[view.status]}
+          {localized(labels[view.status])}
         </div>
-        <p>{descriptions[view.status]}</p>
+        <p>{localized(descriptions[view.status])}</p>
         <div className="panelbottom">
           <div>
             <code>{API.health}</code>
@@ -99,10 +99,10 @@ export function ConnectionPanel() {
         >
           <h2 id="category-list">
             {view.categories
-              ? view.categories.total + " Hauptkategorien"
+              ? t("{count} Hauptkategorien", { count: view.categories.total })
               : t("Hauptkategorien")}
           </h2>
-          {view.categoryError && <p>{view.categoryError}</p>}
+          {view.categoryError && <p>{localized(view.categoryError)}</p>}
           {view.categories &&
             (view.categories.roots.length === 0 ? (
               <p>{t("Keine aktiven Hauptkategorien vorhanden.")}</p>

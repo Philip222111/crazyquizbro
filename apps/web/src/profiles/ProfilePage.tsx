@@ -19,7 +19,7 @@ import "./profiles.css";
 import { ReportProfile } from "./ReportProfile";
 
 function ProfileHero({ player }: { player: PublicPlayer }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <section
       className="profile-hero"
@@ -36,7 +36,7 @@ function ProfileHero({ player }: { player: PublicPlayer }) {
         {player.joinedAt && (
           <p>
             {t("Dabei seit")}{" "}
-            {new Intl.DateTimeFormat("de-CH", {
+            {new Intl.DateTimeFormat(locale, {
               month: "long",
               year: "numeric",
             }).format(new Date(player.joinedAt))}
@@ -83,7 +83,7 @@ function PublicView({
   username,
   owner,
 }: { username: string; owner?: never } | { username?: never; owner: string }) {
-  const { t } = useI18n();
+  const { t, label: localized } = useI18n();
   const [attempt, retry] = useState(0);
   const [result, setResult] = useState<PublicResult>({ kind: "loading" });
   useEffect(() => {
@@ -124,7 +124,7 @@ function PublicView({
   if (result.kind === "error")
     return (
       <Card>
-        <p role="alert">{result.message}</p>
+        <p role="alert">{localized(result.message)}</p>
         <button
           type="button"
           className="ds-button ds-button--outline"

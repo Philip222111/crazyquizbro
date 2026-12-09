@@ -36,7 +36,7 @@ import LocalEditorial from "./LocalEditorial";
 import { TranslationStatus } from "./TranslationStatus";
 
 export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
-  const { t } = useI18n();
+  const { t, label: localized } = useI18n();
   if (!allowed(admin.role, "questions.read"))
     return <Heading title={t("Zugriff verweigert")} />;
   const items = [
@@ -57,7 +57,7 @@ export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
       <nav className="question-nav" aria-label={t("Fragenverwaltung")}>
         {items.map(([path, label]) => (
           <NavLink key={path} end={!path} to={base + (path ? "/" + path : "")}>
-            {label}
+            {localized(label ?? "")}
           </NavLink>
         ))}
       </nav>
@@ -213,10 +213,10 @@ function QuestionList({
       <Heading
         title={
           queue
-            ? "Review Queue"
+            ? t("Review Queue")
             : archived
-              ? "Fragenarchiv"
-              : "Question Management Center"
+              ? t("Fragenarchiv")
+              : t("Question Management Center")
         }
       />
       <form
@@ -350,7 +350,9 @@ function QuestionList({
                       {row.version}
                       {row.publishedVersion &&
                       row.publishedVersion !== row.version
-                        ? " · veröffentlicht " + row.publishedVersion
+                        ? t(" · veröffentlicht {version}", {
+                            version: row.publishedVersion,
+                          })
                         : ""}
                     </td>
                     <td>{row.language}</td>
@@ -361,7 +363,9 @@ function QuestionList({
                         allowed(admin.role, "questions.submit") && (
                           <input
                             type="checkbox"
-                            aria-label={"Entwurf auswählen: " + row.text}
+                            aria-label={t("Entwurf auswählen: {title}", {
+                              title: row.text,
+                            })}
                             checked={selected.some((i) => i.id === row.id)}
                             disabled={
                               selected.length >= 20 &&
@@ -401,7 +405,9 @@ function QuestionList({
           </div>
           {selected.length > 0 && (
             <Action
-              title={`${selected.length} Entwürfe einreichen`}
+              title={t("{count} Entwürfe einreichen", {
+                count: selected.length,
+              })}
               submit={async (data) => {
                 await changeAdmin("questions/bulk/submit", admin.id, {
                   entries: selected,
@@ -516,7 +522,7 @@ function Detail({
         {row.id} {t("· Version")} {row.version} {t("von")} {row.versionCount} ·{" "}
         {row.status}
         {row.publishedVersion
-          ? " · Veröffentlicht: " + row.publishedVersion
+          ? t(" · Veröffentlicht: {version}", { version: row.publishedVersion })
           : ""}
       </p>
       <TranslationStatus row={row} />
@@ -998,7 +1004,7 @@ function Exchange({
   admin: AuthUser;
   download?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, label: localized } = useI18n();
   const [file, setFile] = useState<File>();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1047,7 +1053,9 @@ function Exchange({
   }
   return (
     <>
-      <Heading title={download ? "Fragen exportieren" : "Fragen importieren"} />
+      <Heading
+        title={download ? t("Fragen exportieren") : t("Fragen importieren")}
+      />
       {download ? (
         <section className="admin-panel">
           <Action
@@ -1144,14 +1152,15 @@ function Exchange({
               <Table
                 rows={preview.rows.map((row) => ({
                   Zeile: row.index + 1,
-                  Status: row.valid ? "Entwurf" : "Überspringen",
+                  Status: row.valid ? t("Entwurf") : t("Überspringen"),
                   Hinweise: [
                     ...(row.issues ?? []),
                     ...(row.quality ?? []).map((issue) => issue.message),
                     ...(row.candidates ?? []).map(
-                      (candidate) => "Mögliches Duplikat: " + candidate.text,
+                      (candidate) =>
+                        t("Mögliches Duplikat:") + " " + candidate.text,
                     ),
-                    ...(row.repeated ? ["Wiederholung in der Datei"] : []),
+                    ...(row.repeated ? [t("Wiederholung in der Datei")] : []),
                   ].join(" · "),
                 }))}
                 columns={["Zeile", "Status", "Hinweise"]}
@@ -1175,7 +1184,11 @@ function Exchange({
                         reason: data.get("reason"),
                       },
                     )) as { items: unknown[] };
-                    setMessage(result.items.length + " Entwürfe gespeichert.");
+                    setMessage(
+                      t("{count} Entwürfe gespeichert.", {
+                        count: result.items.length,
+                      }),
+                    );
                     setPreview(undefined);
                   }}
                 >
@@ -1192,7 +1205,7 @@ function Exchange({
               </button>
             </section>
           )}
-          {message && <p role="status">{message}</p>}
+          {message && <p role="status">{localized(message)}</p>}
         </section>
       )}
     </>

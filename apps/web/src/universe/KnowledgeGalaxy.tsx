@@ -56,6 +56,7 @@ export function KnowledgePlanet({
   onSelect: () => void;
   onFocus: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -65,7 +66,7 @@ export function KnowledgePlanet({
       data-category={entry.node.slug}
       aria-pressed={selected}
       disabled={disabled}
-      aria-label={entry.node.name + (favorite ? ", Favorit" : "")}
+      aria-label={entry.node.name + (favorite ? ", " + t("Favorit") : "")}
       onClick={(event) => {
         event.currentTarget.focus();
         onSelect();
@@ -99,7 +100,7 @@ export function KnowledgeGalaxy({
   query: string;
   onSelect: (entry: CatalogEntry) => void;
 }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   const map = useMemo(() => layoutGalaxy(entries), [entries]);
   const viewport = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 1110, height: 566 });
@@ -372,7 +373,7 @@ export function KnowledgeGalaxy({
                 className="ku-sector-label"
                 style={{ left: x + 20, top: y }}
               >
-                {sector.label}
+                {label(sector.label)}
               </span>
               {planets.map(({ entry, ...position }) => (
                 <KnowledgePlanet

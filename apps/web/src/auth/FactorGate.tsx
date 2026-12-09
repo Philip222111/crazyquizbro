@@ -19,7 +19,7 @@ export function FactorGate({
   owner: string;
   children: ReactNode;
 }) {
-  const { t } = useI18n();
+  const { label: localizedMessage, t } = useI18n();
   const [status, setStatus] = useState<Status>();
   const [manage, setManage] = useState(false);
   const [action, setAction] = useState<Action>("verify");
@@ -253,7 +253,7 @@ export function FactorGate({
           )}
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{localizedMessage(error)}</p>}
     </main>
   );
 }
