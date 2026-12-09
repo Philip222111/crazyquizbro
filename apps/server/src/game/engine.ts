@@ -1,0 +1,399 @@
+import { createHash, randomBytes, randomInt } from "node:crypto";
+import { Prisma, type UserRole } from "@prisma/client";
+import {
+  trainingCreateSchema,
+  trainingConfigSchema,
+} from "@mindclash/shared/training";
+import { acceptAnswer } from "./answer.js";
+import { activeMemberships, createMatch, matchLimit } from "./creation.js";
+import { trainingStatistics } from "./training-statistics.js";
+import {
+  gameAnswerSchema,
+  gameCommandSchema,
+  gameCreateSchema,
+  gameLimits,
+  type GameAck,
+  type GameAnswer,
+  type GameCreate,
+} from "@mindclash/shared/game";
+import { lockUser } from "../auth/sessions.js";
+import type { PrismaService } from "../database/prisma.service.js";
+import { ApiException } from "../common/errors.js";
+import { moveMatch, roundIsOpen, stateConflict } from "./domain.js";
+import { abortGame, advanceGame, beginGame } from "./lifecycle.js";
+import { canUsePinnedQuestion, trainingAvailability } from "./questions.js";
+import { eventPage, snapshot, summary } from "./reads.js";
+import {
+  account,
+  databaseClock,
+  loadRound,
+  lockMatch,
+  ownParticipant,
+  plus,
+  readMatch,
+  gameNotFound,
+  storedConfig,
+  record,
+  type EngineMode,
+  type GameActor,
+  type GameClock,
+  type ManagedMatch,
+  type Tx,
+} from "./store.js";
+
+type GameOperation = (tx: Tx, now: Date, role: UserRole) => Promise<GameAck>;
+type MatchCommand = "join" | "ready" | "start" | "cancel";
+const invalid = () => new ApiException("VALIDATION_FAILED", 400);
+
+export class GameEngine {
+  constructor(
+    private readonly db: Pick<PrismaService, "db">,
+    private readonly clock: GameClock = databaseClock,
+    private readonly salt = () => randomBytes(24).toString("hex"),
+    private readonly pickIndex: (max: number) => number = randomInt,
+    private readonly modes: readonly EngineMode[] = ["REFERENCE", "TRAINING"],
+  ) {}
+
+  private ensureMode(mode: string) {
+    if (!this.modes.some((allowed) => allowed === mode)) throw gameNotFound();
+  }
+
+  private async command(
+    actor: GameActor,
+    requestId: string,
+    fingerprint: unknown[],
+    work: GameOperation,
+  ) {
+    const actorId = actor.user.id;
+    const digest = createHash("sha256")
+      .update(JSON.stringify(fingerprint))
+      .digest("hex");
+    return this.db.db.$transaction(
+      async (tx) => {
+        await lockUser(tx, actorId);
+        const now = await this.clock(tx);
+        const role = await account(tx, actor, now);
+        const key = { actorId_requestId: { actorId, requestId } };
+        const previous = await tx.gameCommand.findUnique({ where: key });
+        if (previous) {
+          if (previous.digest !== digest)
+            throw new ApiException("GAME_REQUEST_CONFLICT", 409);
+          return { matchId: previous.matchId, version: previous.version };
+        }
+        const result = await work(tx, now, role);
+        await tx.gameCommand.create({
+          data: { actorId, requestId, digest, ...result },
+        });
+        return result;
+      },
+      { timeout: 8000, maxWait: 1500 },
+    );
+  }
+
+  create(actor: GameActor, input: GameCreate) {
+    this.ensureMode("REFERENCE");
+    const parsed = gameCreateSchema.safeParse(input);
+    if (!parsed.success) throw invalid();
+    const { requestId, config, invitees } = parsed.data;
+    const { scoringStrategy, ...legacyConfig } = config;
+    const fingerprintConfig =
+      scoringStrategy === "STANDARD" ? legacyConfig : config;
+    if (invitees.includes(actor.user.id)) throw invalid();
+    return this.command(
+      actor,
+      requestId,
+      ["create", fingerprintConfig, invitees],
+      (tx, now) =>
+        createMatch(
+          tx,
+          now,
+          actor.user.id,
+          config,
+          invitees,
+          this.salt(),
+          this.pickIndex,
+        ),
+    );
+  }
+
+  createTraining(actor: GameActor, input: unknown) {
+    this.ensureMode("TRAINING");
+    const parsed = trainingCreateSchema.safeParse(input);
+    if (!parsed.success) throw invalid();
+    const { requestId, config } = parsed.data;
+    return this.command(actor, requestId, ["training", config], (tx, now) =>
+      createMatch(
+        tx,
+        now,
+        actor.user.id,
+        config,
+        [],
+        this.salt(),
+        this.pickIndex,
+      ),
+    );
+  }
+
+  repeatTraining(actor: GameActor, previousId: string, requestId: string) {
+    this.ensureMode("TRAINING");
+    return this.command(
+      actor,
+      requestId,
+      ["training-repeat", previousId],
+      async (tx, now) => {
+        const previous = await readMatch(tx, previousId, ["TRAINING"]);
+        if (previous.creatorId !== actor.user.id) throw gameNotFound();
+        if (previous.gamePhase !== "COMPLETED") throw stateConflict();
+        return createMatch(
+          tx,
+          now,
+          actor.user.id,
+          storedConfig(previous),
+          [],
+          this.salt(),
+          this.pickIndex,
+        );
+      },
+    );
+  }
+
+  trainingAvailability(actor: GameActor, input: unknown) {
+    this.ensureMode("TRAINING");
+    const config = trainingConfigSchema.safeParse(input);
+    if (!config.success) throw invalid();
+    return this.read(actor, (tx, now) =>
+      trainingAvailability(tx, config.data, now, actor.user.id),
+    );
+  }
+
+  statistics(actor: GameActor) {
+    this.ensureMode("TRAINING");
+    return this.read(actor, (tx) => trainingStatistics(tx, actor.user.id));
+  }
+
+  change(
+    actor: GameActor,
+    matchId: string,
+    kind: MatchCommand,
+    requestId: string,
+  ) {
+    if (!gameCommandSchema.safeParse({ requestId }).success) throw invalid();
+    return this.command(
+      actor,
+      requestId,
+      [kind, matchId],
+      async (tx, _now, role) => {
+        const match = await lockMatch(tx, matchId);
+        this.ensureMode(match.mode);
+        const now = await this.clock(tx);
+        if (kind === "cancel" && role === "ADMIN") {
+          const ack = await abortGame(
+            tx,
+            match,
+            now,
+            "ADMIN_CANCELLED",
+            "CANCELLED",
+          );
+          await tx.adminAuditEvent.create({
+            data: {
+              actorId: actor.user.id,
+              action: "game-cancel",
+              resource: "game-match",
+              resourceId: matchId,
+              reason: "ADMIN_CANCELLED",
+            },
+          });
+          return ack;
+        }
+        const own = await ownParticipant(tx, matchId, actor.user.id);
+        if (!match.gameDueAt) throw stateConflict();
+        if (kind === "cancel") {
+          if (match.creatorId !== actor.user.id)
+            throw new ApiException("FORBIDDEN", 403);
+          const participants = await tx.matchParticipant.count({
+            where: { matchId },
+          });
+          if (
+            match.mode !== "TRAINING" &&
+            match.gameRound > 0 &&
+            participants > 1
+          )
+            throw new ApiException("FORBIDDEN", 403);
+          return abortGame(tx, match, now, "HOST_CANCELLED", "CANCELLED");
+        }
+
+        if (
+          match.gameDueAt <= now ||
+          !["WAITING_FOR_PLAYERS", "READY"].includes(match.gamePhase)
+        )
+          throw stateConflict();
+        if (kind === "join") {
+          if (
+            match.gamePhase !== "WAITING_FOR_PLAYERS" ||
+            own.gamePhase !== "INVITED"
+          )
+            throw stateConflict();
+          if (
+            (await activeMemberships(tx, actor.user.id)) >=
+            gameLimits.activePerParticipant
+          )
+            throw matchLimit();
+          await tx.matchParticipant.update({
+            where: { id: own.id },
+            data: { gamePhase: "JOINED", joinedAt: now, lastSeenAt: now },
+          });
+          return record(tx, match, now, {}, [{ type: "PARTICIPANT_JOINED" }]);
+        }
+        if (kind === "ready") {
+          if (
+            match.gamePhase !== "WAITING_FOR_PLAYERS" ||
+            own.gamePhase !== "JOINED"
+          )
+            throw stateConflict();
+          await tx.matchParticipant.update({
+            where: { id: own.id },
+            data: { gamePhase: "READY", readyAt: now, lastSeenAt: now },
+          });
+          const outstanding = await tx.matchParticipant.count({
+            where: { matchId, gamePhase: { not: "READY" } },
+          });
+          return outstanding
+            ? record(tx, match, now, {}, [{ type: "PARTICIPANT_READY" }])
+            : record(
+                tx,
+                match,
+                now,
+                { gamePhase: moveMatch(match.gamePhase, "READY") },
+                [{ type: "PARTICIPANT_READY" }, { type: "MATCH_READY" }],
+              );
+        }
+        if (match.creatorId !== actor.user.id)
+          throw new ApiException("FORBIDDEN", 403);
+        const unusable = await tx.matchParticipant.count({
+          where: {
+            matchId,
+            OR: [
+              { gamePhase: { not: "READY" } },
+              { player: { user: { status: { not: "ACTIVE" } } } },
+              { player: { user: { emailVerified: false } } },
+            ],
+          },
+        });
+        if (unusable) throw stateConflict();
+        return beginGame(tx, match, now);
+      },
+    );
+  }
+
+  answer(
+    actor: GameActor,
+    matchId: string,
+    roundId: string,
+    input: GameAnswer,
+  ) {
+    const parsed = gameAnswerSchema.safeParse(input);
+    if (!parsed.success) throw invalid();
+    const { requestId, optionId } = parsed.data;
+    return this.command(
+      actor,
+      requestId,
+      ["answer", matchId, roundId, optionId],
+      async (tx) => {
+        const match = await lockMatch(tx, matchId);
+        this.ensureMode(match.mode);
+        const own = await ownParticipant(tx, matchId, actor.user.id);
+        const observedAt = await this.clock(tx);
+        if (match.gamePhase !== "IN_PROGRESS" || own.gamePhase !== "ACTIVE")
+          throw new ApiException("GAME_WINDOW_CLOSED", 409);
+        const round = await loadRound(tx, matchId, match.gameRound);
+        const question = round?.questions[0];
+        if (
+          !round ||
+          round.id !== roundId ||
+          round.gamePhase !== "QUESTION_ACTIVE" ||
+          !question ||
+          !round.startedAt ||
+          !roundIsOpen(round.startedAt, round.deadlineAt, observedAt)
+        )
+          throw new ApiException("GAME_WINDOW_CLOSED", 409);
+        if (!(await canUsePinnedQuestion(tx, question, observedAt, true)))
+          throw new ApiException("GAME_WINDOW_CLOSED", 409);
+        const now = await this.clock(tx);
+        await acceptAnswer(tx, match, own, round, optionId, now);
+        const config = storedConfig(match);
+        const relaxed =
+          config.mode === "TRAINING" && config.trainingMode === "SOLO_RELAXED";
+        const due = relaxed ? plus(now, 1) : undefined;
+        if (due)
+          await tx.matchRound.update({
+            where: { id: round.id },
+            data: { deadlineAt: due },
+          });
+        return record(tx, match, now, due ? { gameDueAt: due } : {}, [
+          { type: "ANSWER_ACCEPTED", roundId },
+        ]);
+      },
+    );
+  }
+
+  get(actor: GameActor, matchId: string) {
+    return this.read(actor, (tx, now) =>
+      snapshot(tx, matchId, actor.user.id, now, this.modes),
+    );
+  }
+  result(actor: GameActor, matchId: string) {
+    return this.read(actor, (tx) =>
+      summary(tx, matchId, actor.user.id, this.modes),
+    );
+  }
+  events(actor: GameActor, matchId: string, after: number) {
+    return this.read(actor, (tx) =>
+      eventPage(tx, matchId, actor.user.id, after, this.modes),
+    );
+  }
+  private read<T>(actor: GameActor, action: (tx: Tx, now: Date) => Promise<T>) {
+    return this.db.db.$transaction(
+      async (tx) => {
+        const now = await this.clock(tx);
+        await account(tx, actor, now);
+        return action(tx, now);
+      },
+      { isolationLevel: "RepeatableRead" },
+    );
+  }
+
+  async advanceDue(onTransition: (ack: GameAck) => void = () => {}) {
+    if (!this.modes.length) return 0;
+    const ids = await this.db.db.$transaction(async (tx) => {
+      const now = await this.clock(tx);
+      return tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM "Match" WHERE mode IN (${Prisma.join(this.modes)}) AND "gamePhase" IS NOT NULL AND "gameDueAt" <= ${now}
+        ORDER BY "gameDueAt", id LIMIT ${gameLimits.schedulerBatch}`;
+    });
+    let advancedCount = 0;
+    const failures: unknown[] = [];
+    for (const { id } of ids) {
+      try {
+        const advanced = await this.db.db.$transaction(async (tx) => {
+          const now = await this.clock(tx);
+          const [match] = await tx.$queryRaw<ManagedMatch[]>`
+            SELECT * FROM "Match" WHERE id = ${id}::uuid AND "gamePhase" IS NOT NULL
+              AND "gameDueAt" <= ${now} FOR UPDATE SKIP LOCKED`;
+          return match ? advanceGame(tx, match, await this.clock(tx)) : null;
+        });
+        if (advanced) {
+          advancedCount++;
+          onTransition(advanced);
+        }
+      } catch (error) {
+        failures.push(error);
+      }
+    }
+    if (failures.length)
+      throw new AggregateError(
+        failures,
+        "One or more game transitions must be retried",
+      );
+    return advancedCount;
+  }
+}

@@ -52,7 +52,11 @@ function AuthForm({ title, path }: { title: string; path: string }) {
   const next =
     destination === account ||
     destination === "/profile" ||
-    destination === "/admin"
+    destination === "/admin" ||
+    destination === "/dev/match-ui" ||
+    destination === "/training" ||
+    (destination !== null &&
+      /^\/match\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(destination))
       ? destination
       : "/";
   useEffect(() => {

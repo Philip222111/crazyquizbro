@@ -20,6 +20,9 @@ const dashboard = async () => {
 const universe = async () => ({
   Component: (await import("./universe/UniversePage")).default,
 });
+const training = async () => ({
+  Component: (await import("./training/TrainingPage")).default,
+});
 const authentication = async () => ({
   Component: (await import("./auth/AuthPage")).default,
 });
@@ -56,6 +59,24 @@ const dev = import.meta.env.DEV
 const router = createBrowserRouter([
   ...dev,
   {
+    path: "/match/:matchId",
+    HydrateFallback: PageLoading,
+    lazy: async () => ({
+      Component: (await import("./match/MatchPage")).default,
+    }),
+  },
+  ...(import.meta.env.DEV || import.meta.env.MODE === "test"
+    ? [
+        {
+          path: "/dev/match-ui",
+          HydrateFallback: PageLoading,
+          lazy: async () => ({
+            Component: (await import("./match/MatchLab")).default,
+          }),
+        },
+      ]
+    : []),
+  {
     path: "/admin/*",
     HydrateFallback: PageLoading,
     lazy: async () => ({ Component: (await import("./admin/Admin")).default }),
@@ -78,11 +99,13 @@ const router = createBrowserRouter([
             ? dashboard
             : path === "/universe"
               ? universe
-              : authRoutes.has(path)
-                ? authentication
-                : path === "/profile" || path === "/profile/:username"
-                  ? playerProfile
-                  : page,
+              : path === "/training" || path === "/play/bots"
+                ? training
+                : authRoutes.has(path)
+                  ? authentication
+                  : path === "/profile" || path === "/profile/:username"
+                    ? playerProfile
+                    : page,
       })),
       ...(import.meta.env.DEV
         ? [

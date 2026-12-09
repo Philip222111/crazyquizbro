@@ -45,7 +45,13 @@ export function QuickPlayCard({
       )}
       <div className="mode-copy">
         {recent && <span className="mode-recent">Zuletzt gespielt</span>}
-        <FeatureBadge status={availability} />
+        {slug === "bots" ? (
+          <span className="mode-format">
+            Fragenbestand im Trainingszentrum prüfen
+          </span>
+        ) : (
+          <FeatureBadge status={availability} />
+        )}
         <h3>{title}</h3>
         {featured && <p>{description}</p>}
         <span className="mode-format">

@@ -142,16 +142,21 @@ const sourceUrl = z
     const url = new URL(value);
     return !url.username && !url.password;
   });
-export const questionSourceSchema = z.strictObject({
-  title: plain(160),
-  author: plain(100, 0),
-  url: sourceUrl,
-  published: z.iso.date().optional(),
-  accessed: z.iso.date(),
-  description: plain(400, 0),
-  status: z.enum(["TO_CHECK", "CHECKED"]),
-  note: plain(240, 0),
-});
+export const questionSourceSchema = z
+  .strictObject({
+    title: plain(160),
+    author: plain(100, 0),
+    url: sourceUrl,
+    published: z.iso.date().optional(),
+    accessed: z.iso.date().optional(),
+    description: plain(400, 0),
+    status: z.enum(["TO_CHECK", "CHECKED"]),
+    note: plain(240, 0),
+  })
+  .refine(
+    (source) => source.status !== "CHECKED" || Boolean(source.accessed),
+    "Eine geprüfte Quelle benötigt ein Abrufdatum.",
+  );
 const asset = z.strictObject({
   id: z.uuid(),
   description: plain(240),
@@ -333,6 +338,42 @@ export const questionDraftSchema = z.strictObject({
   translationOf: z.uuid().nullable(),
   solution: solutionSchema,
 });
+const contentSlug = z
+  .string()
+  .max(120)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const contentIdentitySchema = z
+  .strictObject({
+    key: z
+      .string()
+      .max(120)
+      .regex(/^de\.[a-z0-9-]+\.[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    revision: z.number().int().min(1).max(2147483647),
+    world: contentSlug,
+    category: contentSlug,
+  })
+  .refine((value) => value.key.startsWith("de." + value.world + "."));
+
+export type ContentIdentity = z.infer<typeof contentIdentitySchema>;
+
+export const questionContentDraftSchema = questionDraftSchema
+  .omit({ categoryId: true })
+  .refine(
+    (draft) =>
+      draft.language === "de-ch" &&
+      draft.explanation.length > 0 &&
+      draft.translationOf === null &&
+      questionFormats[draft.solution.format][1] &&
+      (draft.solution.format !== "MULTIPLE_CHOICE" ||
+        draft.solution.options.length === 4) &&
+      (draft.sources.length > 0 ||
+        (draft.tags.includes("loesungsnachweis") && draft.notes.length > 0)) &&
+      draft.sources.every((source) => source.status === "TO_CHECK") &&
+      (!draft.currency ||
+        Boolean(draft.currency.validUntil && !draft.currency.checked)),
+    "Content benötigt de-CH, eine Erklärung, ein Textformat und ungeprüfte Quellen oder einen Lösungsnachweis.",
+  );
+
 export type QuestionDraft = z.input<typeof questionDraftSchema>;
 export type QuestionSolution = z.infer<typeof solutionSchema>;
 export type QuestionSourceInput = z.infer<typeof questionSourceSchema>;

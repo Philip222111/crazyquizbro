@@ -1,5 +1,45 @@
 # Änderungen
 
+## Task 19.1 · Projektstabilisierung
+
+- Integrationsstand über Tasks 01–19 mit zusammengeführter Dokumentationshistorie.
+- Eigenständiger Web-Build, Vercel-Konfiguration, LF-Shellskripte und isolierte Build- und Deploy-Prüfpfade.
+- Optionale gemeinsame Redis-Drosselung für die HTTP-Anwendung.
+- Eigene benannte Trainingsvorlagen im Browserspeicher und Wiederholung eines gescheiterten Katalogabrufs.
+- Privater Bestand um 106 Single-Choice-Entwürfe erweitert und als geprüftes lokales Git-Bundle gesichert. [Abnahme](docs/PROJECT_STABILIZATION_TASK_19_1.md)
+
+## Task 19 · Trainingszentrum und Quiz-Bots
+
+- Sechs ungewertete Trainingsmodi mit Themenwahl, Vorlagen, Wiederholung und persönlichen Statistiken.
+- Zwölf versionierte Bot-Persönlichkeiten mit fünf Stufen, persistenten Entscheidungen und autoritativer Punktevergabe.
+- Einstieg über Dashboard, Wissensuniversum und Modusübersicht. Training verwendet die bestehende Matchoberfläche. [Trainingsmodi](docs/TRAINING_MODE.md)
+
+## Task 18 · Interaktive Matchoberfläche
+
+- Eigene Matchroute mit Vorbereitung, Countdown, Single Choice, Zeitfenster, visueller Auflösung, bestätigten Punkten und Grundresultat.
+- Authentifizierte Match-Ereignisse, Abgleich nach Reload und Verbindungsunterbrechung, idempotente Antworten.
+- Responsive Ansichten, Tastaturbedienung, Audio, Darstellungsoptionen und interne Referenzmatches. [Matchoberfläche](docs/MATCH_UI_ARCHITECTURE.md)
+
+## Task 17 · Dynamisches Punktesystem
+
+- Versionierte STANDARD- und PURE_ACCURACY-Bewertung mit autoritativer Zeit, Combo und Perfect-Match-Bonus.
+- Unveränderliche Rundenbelege, idempotente Vergabe und gespeicherte Rangfolge mit geteilten Plätzen.
+- Teilnehmerbezogene Score-Projektionen, Diagnose und reproduzierbare Balancing-Simulationen. [Scoring Engine](docs/SCORING_ENGINE.md)
+
+## Task 16 · Serverseitige Game Engine
+
+- Interne Referenzmatches mit validierten Konfigurationen, expliziten Zuständen und fixierten veröffentlichten Fragenrevisionen.
+- Transaktionale Single-Choice-Antwortannahme, serverseitige Deadline, Timeouts, Auswertung, Abschluss und Abbruch.
+- Persistierte Termine, konkurrierende Scheduler, idempotente Kommandos und ein versioniertes Ereignisjournal. [Game Engine](docs/GAME_ENGINE.md)
+
+## Task 15 · Teilumsetzung
+
+- Offline-Paketvalidator mit Manifest, Abdeckung und Duplikatprüfung.
+- Versionierter, wiederholbarer Import über die vorhandenen Redaktionsrouten. Mehrfachauswahl nutzt den vollständigen typisierten Fragenentwurf.
+- Administrationsmatrix mit Zahlen zu veröffentlichten Fragen, Quellen und Wiedervorlagen.
+- 238 eigenständige Entwürfe separat gesichert. [Fragenpool](docs/INITIAL_QUESTION_POOL.md)
+
+
 ## Qualitätsprüfung nach Task 14
 
 Das Admin-Dashboard und das Content Health Center zählen veröffentlichte Fragen unter der Kategorie der veröffentlichten Version. Fragenliste und öffentlicher Kategoriebaum lesen ihre Daten mit je einer SQL-Abfrage. Die Shell pausiert Statusabfragen bei ausgeblendeten Tabs. Die serverseitige Sitzungsprüfung liest die für die Autorisierung benötigten Felder.

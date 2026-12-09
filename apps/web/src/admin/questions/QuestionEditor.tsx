@@ -324,8 +324,8 @@ export function Editor({
                   )}
                   {field(
                     "Abrufdatum",
-                    source.accessed,
-                    (accessed) => update({ accessed }),
+                    source.accessed ?? "",
+                    (accessed) => update({ accessed: accessed || undefined }),
                     "date",
                   )}
                   {field(

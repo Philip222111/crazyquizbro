@@ -1,5 +1,59 @@
 # Bekannte Probleme und Grenzen
 
+## Aktueller Stand nach Task 19.1
+
+- Die historischen Einträge zu den ausstehenden lokalen Migrationen und CRLF bei neuen Checkouts sind durch 14/14 Migrationen und die LF-Regel für Shellskripte abgelöst. Bereits vorhandene Arbeitsbäume behalten ihre lokalen Dateien.
+- Der frühere Typauflösungsfehler aus Vercel ist mit einem eigenständigen lokalen Web-Build geprüft. Projektumstellung, externe SMTP-Zustellung, TLS und eine tatsächliche Hosting-Abnahme stehen aus.
+- Es fehlen 2'056 neue Entwürfe bis zum ursprünglichen Fragenziel. Alle 344 vorhandenen Inhaltsfragen warten auf Freigabe. Die vorhandenen Bundles sichern den privaten Bestand lokal. Für GitHub ist weiterhin ein autorisiertes privates Ziel erforderlich.
+- Ohne veröffentlichten Fragenbestand bleiben alle sechs Trainingsmodi in der regulären Entwicklungsdatenbank unstartbar. Produktions-2FA, Geräteprüfungen und Felddaten stehen aus.
+- HTTP-Anwendungslimits können bei mehreren Prozessen Redis gemeinsam nutzen. Die tatsächliche Proxy-Topologie, Match-Journal-Last und Regeln des Ingress sind gesondert abzunehmen.
+
+[Status je Review-Fund](docs/PROJECT_STABILIZATION_TASK_19_1.md)
+
+## Task 19 · Training und Bots
+
+- Produktionsfreigabe hängt an TRAINING_ENABLED und einem geeigneten redaktionell veröffentlichten Fragenbestand. Task 15 besteht aus 238 Entwürfen und 0 Veröffentlichungen.
+- Statistiken sind eine persönliche Trainingsübersicht. Benannte eigene Vorlagen und eine vollständige Matchhistorie sind spätere Erweiterungen.
+- Der Trainings-Draft baut auf dem offenen PR #16 auf. GitHub Actions werden wie gewünscht ausgelassen. [Abnahme](docs/ACCEPTANCE_TASK_19.md)
+
+## Task 18 · Interaktive Matchoberfläche
+
+- Der Referenzmodus setzt eine verifizierte Sitzung, den internen Feature-Schalter und freigegebene Single-Choice-Fragen voraus. Task 15 enthält weiterhin keine publizierten redaktionellen Fragen.
+- Match-Events verwenden das persistierte Journal und eine pro Socket begrenzte Abfrage. Produktionsskalierung und die vollständige Wiederverbindungsarchitektur folgen in späteren Aufgaben.
+- Die drei Vorgänger-PRs bleiben Merge-Abhängigkeiten. GitHub Actions sind auf Wunsch ausgelassen. [Abnahme](docs/ACCEPTANCE_TASK_18.md)
+
+## Task 17 · Scoring
+
+- Bewertungswerte stammen aus einem reproduzierbaren synthetischen Balancing-Test. Spielerdaten und Netzwerklatenz erfordern später eine eigene Kalibrierung.
+- Der Referenzmodus bleibt intern. Ranked-Wertung, Account-XP und Power-ups folgen in späteren Aufgaben.
+- Der offene Engine-PR #14 und dessen Vorgänger sind die Merge-Abhängigkeiten. GitHub Actions wurden auf Wunsch ausgelassen. [Abnahme](docs/ACCEPTANCE_TASK_17.md)
+
+## Task 16 · Serverseitige Game Engine
+
+- Der interne Referenzmodus verwendet Single Choice. Spielbare Oberfläche, dynamische Punkte, Verbindungsstatus und Socket.IO-Broadcast folgen in späteren Tasks.
+- Der Task-15-Pool enthält 238 Entwürfe. Ohne publizierte, gültige Single-Choice-Fragen in aktiven Unterkategorien meldet die Engine einen zu kleinen Pool.
+- Die Engine ist auf dem offenen Task-15-Branch aufgebaut. GitHub Actions wurden auf Wunsch ausgelassen. Die lokale Lastprüfung erfasst den Teststack mit kleinen Fragenpools. [Abnahme](docs/ACCEPTANCE_TASK_16.md)
+
+## Task 15 · Initialer Fragenpool
+
+- **Bestand und Redaktion:** 2'162 Entwürfe fehlen. Fünf Antworten wurden mit Originalquellen abgeglichen, zwölf formale Lösungsnachweise wurden berechnet. Vollständiger fachlicher Review und redaktionelle Freigabe sind offen.
+- **Externe Abhängigkeit:** Für die Lösungsdateien fehlt die Adresse eines privaten GitHub-Repositorys. Das öffentliche Repository sichert Infrastruktur, Tests und aggregierte Berichte.
+- **Laufzeitgrenzen:** Die Testdatenbank wurde mit 238 Entwürfen geprüft. Ein 2'400-Fragen-Lauf und die spätere Auswertung erweiterter Formate in Matches stehen aus.
+
+## Task 14.2-C/D · Technische Endabnahme
+
+Die technische Endabnahme ist erfolgreich. PR #11 wurde nach `main` gemergt (`b890180`); der GitHub-Acceptance-Lauf `48273423526` bestand alle 28 Schritte, und die lokale Baseline (`test:unit` 12/12, ESLint) war erfolgreich. Die folgenden Grenzen bleiben bewusst bestehen und wurden in diesem Arbeitspaket nicht eigenständig behoben:
+
+- **Inkrementeller TypeScript-Build:** Ein ausschliesslich manuell manipuliertes Dist-Artefakt ohne Quelländerung wird bei aktuellem `.tsbuildinfo` nicht zwingend neu erzeugt. Ein Quell-/Dist-Versatz nach einem Pull wird erkannt.
+- **Lokale Redis-Prüfung unter Windows/OneDrive:** CRLF-Zeilenenden im eingebundenen `infrastructure/redis-start.sh` verhindern den Containerstart lokal. Die Echtzeitprüfungen laufen in GitHub Actions.
+- **Externe SMTP-Zustellung:** Der Entwicklungsstack nutzt Mailpit; echte Zustellung und rechtliche Texte bleiben vor einer öffentlichen Bereitstellung zu prüfen.
+- **Produktionshosting und HTTPS:** Zielhosting, TLS und produktionsbezogene Konfiguration sind nicht Teil des lokalen Stacks.
+- **Verpflichtende 2FA für privilegierte Konten:** Noch nicht umgesetzt.
+- **Individuelle Profilmedien:** Uploads sowie Namens- und E-Mail-Änderungen warten auf ihre vollständigen Speicher- und Sicherheitsabläufe.
+- **Manuelle Barrierefreiheitsprüfung:** Screenreader- und WCAG-2.2-AA-Abnahme stehen aus.
+- **Physische Geräteprüfungen:** iOS, Android und Safari auf macOS liegen ausserhalb der lokalen Windows-Prüfmatrix.
+- **Produktionsbezogene Performance- und Datenschutzabnahme:** Reale INP-Felddaten, Lastprofile und Datenschutzfreigaben stehen aus.
+
 ## Task 14.2-B · Rate-Limit-Test
 
 - **Behoben – veralteter Server-Dist:** `tests/api.test.mjs` · „rate limiting ignores caller-supplied forwarding headers“ schlug mit „erwartet 200, erhalten 429“ fehl, weil `apps/server/dist` noch vom Klonstand `be3608d` stammte. Dieser Stand verwendete einen gemeinsamen Zähler für Status- und Anwendungsanfragen. Nach dem Pull auf `c0cc08b` waren Test und Shared-Vertrag aktuell, der Server-Dist aber nicht. Der Fall wurde mit dem alten kompilierten `http-security.js` deterministisch reproduziert. `pnpm test:unit` baut jetzt vor dem Testlauf `build:base`; der Test meldet bei einem Fehlschlag Index und `RateLimit`-Header und weist auf einen veralteten Build hin.

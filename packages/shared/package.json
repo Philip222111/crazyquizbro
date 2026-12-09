@@ -8,6 +8,18 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./game": {
+      "types": "./dist/game.d.ts",
+      "default": "./dist/game.js"
+    },
+    "./training": {
+      "types": "./dist/training.d.ts",
+      "default": "./dist/training.js"
+    },
+    "./scoring": {
+      "types": "./dist/scoring.d.ts",
+      "default": "./dist/scoring.js"
+    },
     "./questions": {
       "types": "./dist/questions.d.ts",
       "default": "./dist/questions.js"

@@ -169,10 +169,35 @@ export class ProfilesService {
   }
 
   async export(id: string) {
+    const [account, training] = await Promise.all([
+      this.me(id),
+      this.prisma.db.matchParticipant.findMany({
+        where: { playerId: id, match: { mode: "TRAINING", ranked: false } },
+        orderBy: { match: { createdAt: "asc" } },
+        select: {
+          score: true,
+          correctCount: true,
+          wrongCount: true,
+          timeoutCount: true,
+          longestCombo: true,
+          outcome: true,
+          match: {
+            select: {
+              id: true,
+              gameConfig: true,
+              gamePhase: true,
+              createdAt: true,
+              endedAt: true,
+            },
+          },
+        },
+      }),
+    ]);
     return {
       version: 1,
       exportedAt: new Date().toISOString(),
-      account: await this.me(id),
+      account,
+      training,
     };
   }
 
@@ -189,7 +214,10 @@ export class ProfilesService {
       throw new ApiException("INVALID_CREDENTIALS", 401);
     await this.prisma.db.$transaction(async (tx) => {
       await this.validateSession(tx, identity);
-      if ((await tx.user.findUnique({ where: { id }, select: { role: true } }))?.role === "ADMIN")
+      if (
+        (await tx.user.findUnique({ where: { id }, select: { role: true } }))
+          ?.role === "ADMIN"
+      )
         throw new ApiException("FORBIDDEN", 403);
       const alias = "removed_" + randomBytes(11).toString("hex");
       const result = await tx.user.updateMany({

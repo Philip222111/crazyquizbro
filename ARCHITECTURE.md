@@ -1,5 +1,32 @@
 # Technische Architektur
 
+## Konsolidierung nach Task 19
+
+Der Web-Workspace baut den Shared-Vertrag selbständig. Der Root-Build erzeugt Prisma und Shared vor dem Backend. Vercel verwendet nur den Web-Build. Serverseitige HTTP-Limits können bei mehreren Instanzen einen gemeinsamen Redis-Zähler nutzen. Persönliche Trainingsvorlagen speichern nur ihre Konfiguration geräte- und kontogebunden im Browser. Die vorhandene Engine validiert vor jedem Start den aktuellen Spielbestand. [Hosting](docs/DEPLOYMENT_PREPARATION.md) · [Stabilisierung](docs/PROJECT_STABILIZATION_TASK_19_1.md)
+
+## Training und serverseitige Bots
+
+TRAINING erweitert den bestehenden Match-Regelsatz. Der Scheduler übernimmt fixierte Bot-Pläne unter der Matchsperre und schreibt über die gemeinsame Antwortannahme. Scoring und Rangfolge nutzen dieselben Punktregeln wie der Referenzmatch. Trainingsprojektionen geben nur bestätigte Zustände aus. [Bot Engine](docs/BOT_ENGINE.md) · [Scheduler](docs/BOT_SCHEDULER.md)
+
+## Interaktive Matchoberfläche
+
+Der Match-Fokusmodus verwendet versionierte REST-Snapshots und den authentifizierten Socket.IO-Kanal. Der Client interpoliert nur die Uhr und die sichtbare Punkteanimation. Die Engine entscheidet über Zustandsübergänge, Gültigkeit von Antworten, Rundenschluss und Punkte. [Architektur](docs/MATCH_UI_ARCHITECTURE.md) · [Echtzeitkanal](docs/MATCH_UI_REALTIME.md)
+
+## Autoritative Bewertung
+
+Die Punkteberechnung verwendet fixierte Fragenrevisionen, die Datenbankzeit des Matches und eine gespeicherte Strategieversion. Rundenbelege, Punkte und Ereignisse gehören zur bestehenden Auswertungstransaktion. Die Endabrechnung rekonstruiert die Matchpunkte und schreibt unveränderliche Resultate. [Scoring-Persistenz](docs/SCORING_PERSISTENCE.md)
+
+## Autoritative Match-Engine
+
+Die Engine erweitert die bestehenden Match- und Rundenmodelle. PostgreSQL hält den autoritativen Zustand, Termine, idempotente Kommandos und das Ereignisjournal. Die API projiziert pro Teilnehmer die freigegebenen Daten. Der Scheduler verarbeitet fällige Übergänge transaktional. [Game Engine](docs/GAME_ENGINE.md) · [Persistenz](docs/GAME_ENGINE_PERSISTENCE.md)
+
+## Versionierte Content-Pakete
+
+Der Offline-Validator nutzt die bestehenden Frageverträge und den Seed-Katalog. Der CLI-Import löst Kategorie-Slugs über den aktiven Kategoriebaum auf und verwendet den administrativen Fragenimport. Die Datenbank bindet die Content-Kennung an die vorhandene Frage und speichert Content-Revision, importierte Arbeitsversion und Inhalts-Hash. Die Transaktions- und Audit-Grenze der Administration gilt pro Batch.
+
+Für Mehrfachauswahl bleibt der typisierte Entwurf die Datenquelle. Die Legacy-Optionstabelle bleibt auf Formate mit einer richtigen Antwort beschränkt. [Import und Konflikte](docs/CONTENT_IMPORT_WORKFLOW.md)
+
+
 ## Fragenredaktion
 
 Vorhandene Fragen, Optionen, Quellen, Reviews und unveränderliche Revisionen bleiben die Grundlage. Das versionierte Lösungsschema, die Veröffentlichungsreferenz und redaktionelle Zielmengen sind additive Erweiterungen. [Versionsmodell](docs/QUESTION_VERSIONING.md)

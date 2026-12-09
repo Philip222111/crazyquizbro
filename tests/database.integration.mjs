@@ -1,6 +1,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { readdir } from "node:fs/promises";
 import { API, CATEGORY_PATH } from "../packages/shared/dist/index.js";
 import { startApi } from "./system-fixture.mjs";
 import { scratchDatabase } from "./database-fixture.mjs";
@@ -62,16 +63,30 @@ test("PostgreSQL connection, migration ledger, UTC timestamps and all models", a
     await db.$queryRaw`SELECT current_schema() AS schema, version() AS engine`;
   assert.equal(record.schema, schema);
   assert.match(record.engine, /^PostgreSQL 17\./);
-  const [ledger] =
-    await db.$queryRaw`SELECT count(*)::int AS applied FROM "_prisma_migrations" WHERE finished_at IS NOT NULL`;
-  assert.equal(ledger.applied, 10);
+  const ledger = await db.$queryRaw`
+    SELECT migration_name FROM "_prisma_migrations"
+    WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL`;
+  const migrations = await readdir(
+    new URL("../apps/server/prisma/migrations/", import.meta.url),
+    {
+      withFileTypes: true,
+    },
+  );
+  assert.deepEqual(
+    ledger.map((row) => row.migration_name).sort(),
+    migrations
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort(),
+  );
   const tables =
     await db.$queryRaw`SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()`;
   assert.equal(
     tables.filter((r) => r.table_name !== "_prisma_migrations").length,
-    25,
+    28,
   );
   for (const table of [
+    "BotTurn",
     "AuthenticationSession",
     "AuthenticationToken",
     "SecurityEvent",
@@ -491,7 +506,9 @@ test("real category endpoints: root list, detail, children, tree, search, filter
     where: { slug: "geografie-staedte" },
   });
   const [grandchild, hidden] = await Promise.all([
-    db.category.create({ data: categoryInput("fixture-grandchild", cities.id) }),
+    db.category.create({
+      data: categoryInput("fixture-grandchild", cities.id),
+    }),
     db.category.create({ data: categoryInput("fixture-hidden", inactive.id) }),
   ]);
   const host = await startApi(t, databaseUrl);
@@ -559,7 +576,9 @@ test("real category endpoints: root list, detail, children, tree, search, filter
     (row) => row.id === geography.id,
   );
   assert.deepEqual(
-    geoSubtree.children.find((row) => row.id === cities.id).children.map(({ id }) => id),
+    geoSubtree.children
+      .find((row) => row.id === cities.id)
+      .children.map(({ id }) => id),
     [grandchild.id],
   );
   assert.doesNotMatch(JSON.stringify(geoSubtree), new RegExp(hidden.id));

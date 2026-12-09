@@ -727,6 +727,8 @@ function Coverage({ admin }: { admin: AuthUser }) {
       difficulty: string | null;
       status: string | null;
       count: number;
+      unchecked: number;
+      overdue: number;
     }[]
   >("questions/coverage?" + query, admin.id);
   const targets = useAdminQuery<
@@ -739,10 +741,25 @@ function Coverage({ admin }: { admin: AuthUser }) {
   >("questions/targets?" + query, admin.id);
   const groups = new Map<
     string,
-    { name: string; count: Record<string, number> }
+    {
+      name: string;
+      count: Record<string, number>;
+      published: number;
+      unchecked: number;
+      overdue: number;
+    }
   >();
   for (const row of result.data ?? []) {
-    const group = groups.get(row.id) ?? { name: row.name, count: {} };
+    const group = groups.get(row.id) ?? {
+      name: row.name,
+      count: {},
+      published: 0,
+      unchecked: 0,
+      overdue: 0,
+    };
+    group.published += row.status === "PUBLISHED" ? row.count : 0;
+    group.unchecked += row.unchecked;
+    group.overdue += row.overdue;
     if (row.difficulty)
       group.count[row.difficulty] =
         (group.count[row.difficulty] ?? 0) + row.count;
@@ -829,6 +846,9 @@ function Coverage({ admin }: { admin: AuthUser }) {
                     {difficulty}
                   </th>
                 ))}
+                <th scope="col">Veröffentlicht</th>
+                <th scope="col">Ohne geprüfte Quelle</th>
+                <th scope="col">Wiedervorlage fällig</th>
               </tr>
             </thead>
             <tbody>
@@ -856,6 +876,9 @@ function Coverage({ admin }: { admin: AuthUser }) {
                       </td>
                     );
                   })}
+                  <td>{group.published}</td>
+                  <td>{group.unchecked}</td>
+                  <td>{group.overdue}</td>
                 </tr>
               ))}
             </tbody>

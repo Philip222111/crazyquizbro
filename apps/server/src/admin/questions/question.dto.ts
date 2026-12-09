@@ -1,5 +1,7 @@
 import { z } from "zod";
 import {
+  contentIdentitySchema,
+  type ContentIdentity,
   editorialStatuses,
   formatSchema,
   questionDifficulties,
@@ -86,22 +88,46 @@ export class Decision {
   declare sourceVersion?: number;
 }
 export const maxImportRows = 20;
+const content = z
+  .array(contentIdentitySchema)
+  .min(1)
+  .max(maxImportRows)
+  .optional();
+function validContentRows(input: {
+  questions: unknown[];
+  content?: ContentIdentity[];
+}) {
+  return (
+    !input.content ||
+    (input.content.length === input.questions.length &&
+      new Set(input.content.map((row) => row.key)).size ===
+        input.content.length)
+  );
+}
 export class ImportPreview {
-  static schema = z.strictObject({
-    schemaVersion: z.literal(1),
-    questions: z.array(z.unknown()).min(1).max(maxImportRows),
-  });
+  static schema = z
+    .strictObject({
+      schemaVersion: z.literal(1),
+      questions: z.array(z.unknown()).min(1).max(maxImportRows),
+      content,
+    })
+    .refine(validContentRows);
   declare questions: unknown[];
+  declare content?: ContentIdentity[];
 }
 export class ImportConfirm {
-  static schema = z.strictObject({
-    schemaVersion: z.literal(1),
-    questions: z.array(questionDraftSchema).min(1).max(maxImportRows),
-    batchId: uuid,
-    reason,
-  });
+  static schema = z
+    .strictObject({
+      schemaVersion: z.literal(1),
+      questions: z.array(questionDraftSchema).min(1).max(maxImportRows),
+      content,
+      batchId: uuid,
+      reason,
+    })
+    .refine(validContentRows);
   declare questions: QuestionDraft[];
   declare batchId: string;
+  declare content?: ContentIdentity[];
   declare reason: string;
 }
 export class QuestionExport {

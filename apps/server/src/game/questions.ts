@@ -1,0 +1,200 @@
+import { Prisma } from "@prisma/client";
+import { gameLimits } from "@mindclash/shared/game";
+import type { EngineConfig } from "./store.js";
+import { ApiException } from "../common/errors.js";
+import { publishedRevisionJoin } from "../modules/questions/question-read-model.js";
+import {
+  eligibilityDay,
+  questionHandlers,
+  shuffle,
+  withinCurrency,
+} from "./domain.js";
+
+const categories = Prisma.sql`
+ WITH RECURSIVE active_categories AS (
+   SELECT id, id AS root, 1 AS depth FROM "Category"
+     WHERE active AND "archivedAt" IS NULL AND "parentId" IS NULL
+   UNION ALL
+   SELECT c.id, a.root, a.depth + 1 FROM "Category" c
+     JOIN active_categories a ON a.id = c."parentId"
+     WHERE c.active AND c."archivedAt" IS NULL
+ )`;
+const uuidList = (ids: string[]) =>
+  Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`));
+const inList = (ids: string[], column: Prisma.Sql) =>
+  ids.length ? Prisma.sql`AND ${column} IN (${uuidList(ids)})` : Prisma.empty;
+
+async function questionFilters(
+  tx: Prisma.TransactionClient,
+  config: EngineConfig,
+  date: Date,
+  playerId: string,
+) {
+  if (config.rootIds.length || config.categoryIds.length) {
+    const ids = [...config.rootIds, ...config.categoryIds];
+    const active = await tx.$queryRaw<{ id: string; depth: number }[]>`
+      ${categories} SELECT id,depth FROM active_categories WHERE id IN (${uuidList(ids)})`;
+    const depth = new Map(
+      active.map((category) => [category.id, category.depth]),
+    );
+    if (
+      config.rootIds.some((id) => depth.get(id) !== 1) ||
+      config.categoryIds.some((id) => (depth.get(id) ?? 0) < 2)
+    )
+      throw new ApiException("GAME_CATEGORY_INVALID", 400);
+  }
+  const day = eligibilityDay(date);
+  const topics =
+    config.mode === "TRAINING" &&
+    config.rootIds.length &&
+    config.categoryIds.length
+      ? Prisma.sql`AND (a.root IN (${uuidList(config.rootIds)}) OR a.id IN (${uuidList(config.categoryIds)}))`
+      : Prisma.sql`${inList(config.rootIds, Prisma.sql`a.root`)} ${inList(config.categoryIds, Prisma.sql`a.id`)}`;
+  const mistakes =
+    config.mode === "TRAINING" && config.reviewMistakes
+      ? Prisma.sql`AND EXISTS (
+        SELECT 1 FROM "MatchParticipant" p JOIN "Match" m ON m.id = p."matchId"
+        JOIN "PlayerAnswer" pa ON pa."participantId" = p.id
+        JOIN "MatchQuestion" mq ON mq.id = pa."matchQuestionId"
+        WHERE p."playerId" = ${playerId}::uuid AND m.mode = 'TRAINING' AND NOT m.ranked
+          AND m."gamePhase" = 'COMPLETED' AND mq."questionId" = q.id AND pa."gameOutcome" = 'INCORRECT'
+      )`
+      : Prisma.empty;
+  return Prisma.sql`
+    FROM "Question" q
+    ${publishedRevisionJoin}
+    JOIN active_categories a ON a.id = (release.content->>'categoryId')::uuid AND a.depth > 1
+    CROSS JOIN LATERAL (
+      SELECT CASE WHEN q.version = q."publishedVersion" THEN
+        (SELECT jsonb_agg(jsonb_build_object('id', o.id, 'text', o.text, 'isCorrect', o."isCorrect") ORDER BY o.position)
+         FROM "QuestionOption" o WHERE o."questionId" = q.id)
+        ELSE release.content->'options' END AS options
+    ) qopts
+    WHERE q."publishedVersion" IS NOT NULL
+      AND q."developmentKey" IS NULL AND q.status NOT IN ('ARCHIVED','REJECTED')
+      AND release.content->>'type' = ${config.format} AND btrim(release.content->>'explanation') <> ''
+      AND release.content->>'difficulty' IN (${Prisma.join(config.difficulties)})
+      AND release.content->'editorial'->'sources' @> '[{"status":"CHECKED"}]'::jsonb
+      AND coalesce(release.content->'editorial'->'currency'->>'validUntil', '9999-12-31') >= ${day}
+      AND coalesce(release.content->'editorial'->'currency'->>'nextReview', '9999-12-31') >= ${day}
+      AND jsonb_array_length(qopts.options) BETWEEN 2 AND 6
+      AND (SELECT count(*) FROM jsonb_array_elements(qopts.options) o WHERE o->'isCorrect' = 'true') = 1
+      ${topics} ${mistakes}`;
+}
+
+export async function trainingAvailability(
+  tx: Prisma.TransactionClient,
+  config: EngineConfig,
+  now: Date,
+  playerId: string,
+) {
+  const filters = await questionFilters(tx, config, now, playerId);
+  const [row] = await tx.$queryRaw<{ count: number }[]>`
+    ${categories} SELECT count(*)::int AS count ${filters}`;
+  const available = row?.count ?? 0;
+  return {
+    available,
+    maximum: Math.min(available, gameLimits.questions),
+    canStart: available >= config.questionCount,
+  };
+}
+
+export async function selectGameQuestions(
+  tx: Prisma.TransactionClient,
+  config: EngineConfig,
+  date: Date,
+  salt: string,
+  pickIndex: (max: number) => number,
+  playerId = "",
+) {
+  const filters = await questionFilters(tx, config, date, playerId);
+  const recent =
+    config.mode === "TRAINING"
+      ? await tx.match.findMany({
+          where: {
+            creatorId: playerId,
+            mode: "TRAINING",
+            gamePhase: "COMPLETED",
+          },
+          orderBy: { endedAt: "desc" },
+          take: 3,
+          select: {
+            rounds: { select: { questions: { select: { questionId: true } } } },
+          },
+        })
+      : [];
+  const ids = [
+    ...new Set(
+      recent.flatMap((match) =>
+        match.rounds.flatMap((round) =>
+          round.questions.map((q) => q.questionId),
+        ),
+      ),
+    ),
+  ];
+  const preference = ids.length
+    ? Prisma.sql`(q.id IN (${uuidList(ids)})),`
+    : Prisma.empty;
+  const rows = await tx.$queryRaw<
+    {
+      id: string;
+      version: number;
+      categoryId: string;
+      difficulty: (typeof config.difficulties)[number];
+      snapshot: unknown;
+    }[]
+  >`
+    ${categories}
+    SELECT q.id, q."publishedVersion" AS version, a.id AS "categoryId",
+           release.content->>'difficulty' AS difficulty,
+           release.content || jsonb_build_object('options', qopts.options) AS snapshot
+    ${filters}
+    ORDER BY ${preference} md5(${salt} || q.id::text), q.id
+    LIMIT ${config.questionCount}
+    FOR SHARE OF q`;
+  if (config.mode === "TRAINING" && config.ascending) {
+    const levels = ["EASY", "MEDIUM", "HARD", "EXPERT"];
+    rows.sort(
+      (a, b) => levels.indexOf(a.difficulty) - levels.indexOf(b.difficulty),
+    );
+  }
+  if (rows.length !== config.questionCount)
+    throw new ApiException("GAME_POOL_INSUFFICIENT", 409);
+
+  return rows.map(({ id, version, categoryId, difficulty, snapshot }) => {
+    const parsed = questionHandlers.MULTIPLE_CHOICE.parse.safeParse(snapshot);
+    if (!parsed.success) throw new ApiException("GAME_POOL_INSUFFICIENT", 409);
+    return {
+      id,
+      version,
+      categoryId,
+      difficulty,
+      optionOrder: shuffle(
+        parsed.data.options.map(({ id }) => id),
+        pickIndex,
+      ),
+    };
+  });
+}
+
+export async function canUsePinnedQuestion(
+  tx: Prisma.TransactionClient,
+  question: { questionId: string; snapshot: unknown },
+  now: Date,
+  lock = false,
+) {
+  const parsed = questionHandlers.MULTIPLE_CHOICE.parse.safeParse(
+    question.snapshot,
+  );
+  if (!parsed.success || !withinCurrency(parsed.data, eligibilityDay(now)))
+    return false;
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    ${categories}
+    SELECT q.id FROM "Question" q
+    JOIN active_categories a ON a.id = ${parsed.data.categoryId}::uuid AND a.depth > 1
+    WHERE q.id = ${question.questionId}::uuid
+      AND q."publishedVersion" IS NOT NULL
+      AND q.status NOT IN ('ARCHIVED','REJECTED')
+    ${lock ? Prisma.sql`FOR SHARE OF q` : Prisma.empty}`;
+  return rows.length === 1;
+}

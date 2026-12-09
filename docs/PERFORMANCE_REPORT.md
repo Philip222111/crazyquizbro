@@ -1,5 +1,7 @@
 # Performance der Gaming-Oberfläche
 
+Task 19.1 vergleicht die Bundles und dokumentiert sechs neue mobile LCP-Labormessungen. Die Werte streuen auch nach der Stabilisierung stark. Produktions-INP und Mehrinstanzlast bleiben offen. [Messvergleich](PROJECT_STABILIZATION_TASK_19_1.md)
+
 ## Qualitätsprüfung nach Task 14
 
 - Eine Seite der administrativen Fragenliste lädt 25 Einträge und einen Folgeseitenindikator in einer SQL-Abfrage. Zuvor benötigte die aktuelle Liste mindestens zwei Abfragen in einer Transaktion.
