@@ -51,7 +51,7 @@ test("external editorial translations reject a wrong keyed answer or missing sou
     s = {
       rows: [
         {
-          record: { id: "fixture", answer: "different" },
+          record: { id: "fixture", answer: "different", difficulty: 2 },
           category: "nature",
           language: "en",
           generatedPath: "marked",
@@ -59,6 +59,51 @@ test("external editorial translations reject a wrong keyed answer or missing sou
       ],
     };
   assert.throws(() => curated(s, { facts: [fact] }), /Unverified/);
+  s.rows[0].record.answer = "one";
   delete s.rows[0].generatedPath;
   assert.throws(() => curated(s, { facts: [fact] }), /Unverified/);
+});
+test("a curated food record preserves its upstream difficulty and has four aligned choices in every language", () => {
+  const names = ["Alpha", "Beta", "Gamma", "Delta"];
+  const source = {
+    rows: [
+      {
+        generatedPath: "marked fixture",
+        category: "food",
+        language: "en",
+        path: "synthetic",
+        record: { id: "synth", answer: names[0], difficulty: 2 },
+      },
+    ],
+  };
+  const entry = {
+    id: "synth",
+    options: names,
+    category: "zutaten",
+    questions: labels("Fixture question"),
+    explanations: labels("Fixture explanation"),
+    reviewUrl: "https://example.invalid/test",
+  };
+  const pack = {
+    accessed: "2026-12-09",
+    facts: [entry],
+    options: Object.fromEntries(names.map((name) => [name, labels(name)])),
+  };
+  const rows = curated(source, pack);
+  assert.equal(rows.length, 6);
+  for (const { identity, draft } of rows) {
+    assert.equal(identity.world, "essen-trinken");
+    assert.equal(identity.category, "essen-trinken-zutaten");
+    assert.equal(draft.difficulty, "EASY");
+    assert.deepEqual(
+      draft.international.answerIds,
+      rows[0].draft.international.answerIds,
+    );
+    assert.equal(
+      draft.solution.options.find((option) => option.correct).text,
+      "Alpha " + draft.language,
+    );
+  }
+  delete entry.category;
+  assert.throws(() => curated(source, pack), /Unverified/);
 });

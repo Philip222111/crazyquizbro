@@ -16,7 +16,10 @@ export function curated(snapshot, recordset) {
     if (
       !s?.generatedPath ||
       s.language !== "en" ||
-      !["nature", "sports"].includes(s.category) ||
+      !["nature", "sports", "food", "music", "history"].includes(s.category) ||
+      !difficultyMap[s.record.difficulty - 1] ||
+      (!(s.category === "nature" || s.category === "sports") &&
+        !entry.category) ||
       !entry.options ||
       entry.options.length !== 4 ||
       new Set(entry.options).size !== 4 ||
@@ -30,8 +33,15 @@ export function curated(snapshot, recordset) {
         entry.options.some((k) => !recordset.options[k]?.[l]?.trim())
       )
         throw Error("Missing localized content.");
-    const world = s.category === "sports" ? "sport" : "kuriositaeten",
-      cat = s.category === "sports" ? "tennis" : "tierrekorde",
+    const world = {
+        sports: "sport",
+        nature: "kuriositaeten",
+        food: "essen-trinken",
+        music: "musik",
+        history: "geschichte",
+      }[s.category],
+      cat =
+        entry.category ?? (s.category === "sports" ? "tennis" : "tierrekorde"),
       canonicalId = uuid("oqb-curated-" + entry.id),
       correct = entry.options[0];
     const order = [...entry.options].sort((a, b) =>
@@ -99,14 +109,16 @@ export function curated(snapshot, recordset) {
   }
   return out;
 }
-export async function build(root, clone) {
+export async function build(root, clone, edition = "records") {
+  if (!["records", "food-and-culture"].includes(edition))
+    throw Error("Unknown intake edition");
   const privatePath = join(root, "sources/open-quiz-bank"),
-    data = await readFile(join(privatePath, "records-six.json"));
+    data = await readFile(join(privatePath, edition + "-six.json"));
   const snapshot = loadSnapshot(clone),
     recordset = JSON.parse(data),
     rows = curated(snapshot, recordset);
   const report = await writePackages(
-    join(root, "international/open-quiz-bank-records"),
+    join(root, "international/open-quiz-bank-" + edition),
     rows,
     "OPEN_QUIZ_BANK",
   );
@@ -124,7 +136,7 @@ export async function build(root, clone) {
       independentVerification: f.reviewUrl,
     })),
   });
-  const target = join(privatePath, "records-manifest.json");
+  const target = join(privatePath, edition + "-manifest.json");
   try {
     await writeFile(target, body, { flag: "wx" });
   } catch (e) {
@@ -137,4 +149,4 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 )
-  console.log(await build(process.argv[2], process.argv[3]));
+  console.log(await build(process.argv[2], process.argv[3], process.argv[4]));
