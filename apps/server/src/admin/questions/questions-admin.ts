@@ -1,4 +1,4 @@
-import { allowed, type AdminRight } from "@mindclash/shared";
+import type { AdminRight } from "@mindclash/shared";
 import {
   Body,
   Controller,
