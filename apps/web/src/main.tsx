@@ -56,6 +56,24 @@ const dev = import.meta.env.DEV
 const router = createBrowserRouter([
   ...dev,
   {
+    path: "/match/:matchId",
+    HydrateFallback: PageLoading,
+    lazy: async () => ({
+      Component: (await import("./match/MatchPage")).default,
+    }),
+  },
+  ...(import.meta.env.DEV || import.meta.env.MODE === "test"
+    ? [
+        {
+          path: "/dev/match-ui",
+          HydrateFallback: PageLoading,
+          lazy: async () => ({
+            Component: (await import("./match/MatchLab")).default,
+          }),
+        },
+      ]
+    : []),
+  {
     path: "/admin/*",
     HydrateFallback: PageLoading,
     lazy: async () => ({ Component: (await import("./admin/Admin")).default }),

@@ -7,7 +7,8 @@ import {
   type GameSnapshot,
 } from "@mindclash/shared/game";
 import { roundScoreSchema } from "@mindclash/shared/scoring";
-import { scoringRules } from "./scoring/rules.js";
+import { BASIS_POINTS, comboRate, scoringRules } from "./scoring/rules.js";
+import { matchCategory, matchPresentation } from "./presentation.js";
 import { storedScoreResult } from "./scoring/persistence.js";
 import { questionHandlers, stateConflict } from "./domain.js";
 import { canUsePinnedQuestion } from "./questions.js";
@@ -28,12 +29,18 @@ export async function snapshot(
 ): Promise<GameSnapshot> {
   const match = await readMatch(tx, matchId);
   const participant = await ownParticipant(tx, matchId, userId);
-  const participantCount = await tx.matchParticipant.count({
-    where: { matchId },
-  });
+  const config = storedConfig(match);
   const policy = match.scoringVersion
     ? scoringRules(match.scoringVersion)
     : null;
+  const presentation = await matchPresentation(
+    tx,
+    match,
+    config,
+    participant,
+    userId,
+    BASIS_POINTS + (policy ? comboRate(policy, participant.combo) : 0),
+  );
   const result: GameSnapshot = {
     matchId,
     phase: match.gamePhase,
@@ -41,8 +48,9 @@ export async function snapshot(
     ruleVersion: match.ruleVersion,
     serverTime: now.toISOString(),
     ownPhase: participant.gamePhase!,
-    participantCount,
-    totalRounds: storedConfig(match).questionCount,
+    presentation,
+    participantCount: presentation.participants.length,
+    totalRounds: config.questionCount,
     startedAt: match.startedAt?.toISOString() ?? null,
     endedAt: match.endedAt?.toISOString() ?? null,
     endReason: match.gameEndReason,
@@ -67,11 +75,13 @@ export async function snapshot(
     id: round.id,
     number: round.number,
     phase: round.gamePhase,
+    category: null,
     question: null,
     opensAt: round.opensAt?.toISOString() ?? null,
     deadlineAt: round.deadlineAt?.toISOString() ?? null,
     revealUntil: round.revealUntil?.toISOString() ?? null,
     submitted: false,
+    myOptionId: null,
     resolution: null,
   } as NonNullable<GameSnapshot["round"]>);
   if (!["IN_PROGRESS", "FINISHING", "COMPLETED"].includes(match.gamePhase))
@@ -84,6 +94,7 @@ export async function snapshot(
   const rules = questionHandlers.MULTIPLE_CHOICE;
   const pinned = rules.parse.parse(question.snapshot);
   view.question = rules.project(pinned);
+  view.category = (await matchCategory(tx, [round.categoryId]))[0] ?? null;
   const answer = await tx.playerAnswer.findUnique({
     where: {
       matchId_participantId_matchQuestionId_attempt: {
@@ -95,15 +106,16 @@ export async function snapshot(
     },
   });
   view.submitted = answer !== null && answer.gameOutcome !== "TIMEOUT";
+  const selection = optionAnswer.safeParse(answer?.answer);
+  view.myOptionId = selection.success ? selection.data.optionId : null;
   if (released && answer?.gameOutcome && answer.gameOutcome !== "PENDING") {
     if (result.scoring && answer.scoreBreakdown)
       result.scoring.round = roundScoreSchema.parse(answer.scoreBreakdown);
-    const selection = optionAnswer.safeParse(answer.answer);
     view.resolution = {
       correctOptionId: rules.correctOption(pinned),
       explanation: pinned.explanation,
       outcome: answer.gameOutcome,
-      selectedOptionId: selection.success ? selection.data.optionId : null,
+      selectedOptionId: view.myOptionId,
       responseTimeMs: view.submitted ? answer.responseTimeMs : null,
     };
   }

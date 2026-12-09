@@ -17,6 +17,7 @@ import { Connections } from "./realtime/connections.js";
 import { RealtimeGateway } from "./realtime/realtime.gateway.js";
 import { Sessions } from "./auth/sessions.js";
 import { AuthSecurity } from "./auth/security.js";
+import { GameEngine } from "./game/engine.js";
 
 export async function startApplication(
   config: RuntimeConfig,
@@ -52,6 +53,7 @@ export async function startApplication(
         app.get(Connections),
         app.get(AuthSecurity),
         app.get(Sessions),
+        config.gameEngine ? app.get(GameEngine) : undefined,
       ),
     );
   const state = app.get(HealthState);

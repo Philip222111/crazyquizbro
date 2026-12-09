@@ -100,6 +100,13 @@ export const cues = {
     ],
   },
   answerSelected: { channel: "effects", tones: [[466, 0, 0.065]] },
+  answerLocked: {
+    channel: "effects",
+    tones: [
+      [440, 0, 0.075],
+      [549, 0.07, 0.1],
+    ],
+  },
   correct: {
     channel: "effects",
     tones: [

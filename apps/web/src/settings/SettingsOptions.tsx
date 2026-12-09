@@ -57,17 +57,21 @@ function SelectSetting<T extends string>({
 export function DisplayOptions({
   value,
   change,
+  showSidebar = true,
 }: {
   value: DisplaySettings;
   change: (patch: Partial<DisplaySettings>) => void;
+  showSidebar?: boolean;
 }) {
   return (
     <div className="settings-options">
-      <Switch
-        label="Sidebar einklappen"
-        checked={value.collapsed}
-        onChange={(event) => change({ collapsed: event.target.checked })}
-      />
+      {showSidebar && (
+        <Switch
+          label="Sidebar einklappen"
+          checked={value.collapsed}
+          onChange={(event) => change({ collapsed: event.target.checked })}
+        />
+      )}
       <SelectSetting
         label="Animationen"
         value={value.motion}

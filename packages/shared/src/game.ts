@@ -10,6 +10,11 @@ import {
 } from "./scoring.js";
 
 export const GAME_PATH = API_V1 + "/matches";
+export const MATCH_STREAM = {
+  subscribe: "match:subscribe",
+  events: "match:events",
+  unavailable: "match:unavailable",
+} as const;
 export const gameLimits = {
   questions: 30,
   participants: 4,
@@ -107,6 +112,20 @@ export const gameCreateSchema = z.strictObject({
 });
 export const gameCommandSchema = z.strictObject({ requestId: id });
 export const gameAnswerSchema = gameCommandSchema.extend({ optionId: id });
+export const matchSubscriptionSchema = z.strictObject({
+  matchId: id,
+  after: z.number().int().min(0).max(2147483647),
+});
+export const gameEventSchema = z.object({
+  id,
+  type: z.enum(gameEventTypes),
+  matchId: id,
+  participantId: id.nullable(),
+  roundId: id.nullable(),
+  version: z.number().int().positive(),
+  at: z.iso.datetime(),
+  schemaVersion: z.literal(1),
+});
 
 export type GameConfig = z.output<typeof gameConfigSchema>;
 export type GameCreate = z.output<typeof gameCreateSchema>;
@@ -139,11 +158,34 @@ export interface GameEvaluation {
   responseTimeMs: number | null;
   selectedOptionId: string | null;
 }
+export type MatchParticipantView = {
+  id: string;
+  name: string;
+  avatar: string;
+  banner: string;
+  accent: string;
+  phase: ParticipantPhase;
+  total: number;
+};
+export type MatchCategoryView = { id: string; name: string; rootSlug: string };
+export type MatchPresentation = {
+  mode: "REFERENCE";
+  ownParticipantId: string;
+  canStart: boolean;
+  canCancel: boolean;
+  participants: MatchParticipantView[];
+  categories: MatchCategoryView[];
+  difficulties: GameConfig["difficulties"];
+  answerMs: number;
+  comboMultiplierBps: number;
+  history: { number: number; outcome: AnswerOutcome }[];
+};
 export interface GameSnapshot {
   matchId: string;
   phase: MatchPhase;
   version: number;
   ruleVersion: string;
+  presentation: MatchPresentation;
   serverTime: string;
   ownPhase: ParticipantPhase;
   participantCount: number;
@@ -159,8 +201,10 @@ export interface GameSnapshot {
     opensAt: string | null;
     deadlineAt: string | null;
     revealUntil: string | null;
+    category: MatchCategoryView | null;
     question: GameQuestion | null;
     submitted: boolean;
+    myOptionId: string | null;
     resolution:
       | null
       | (GameEvaluation & { correctOptionId: string; explanation: string });

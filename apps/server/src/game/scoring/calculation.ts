@@ -3,7 +3,7 @@ import type {
   ParticipantScoreSummary,
   RoundScoreBreakdown,
 } from "@mindclash/shared/scoring";
-import { BASIS_POINTS, milestones, scoringRules } from "./rules.js";
+import { BASIS_POINTS, comboRate, milestones, scoringRules } from "./rules.js";
 
 type RoundInput = Pick<
   RoundScoreBreakdown,
@@ -49,11 +49,7 @@ export function calculateRoundScore(
   const correct = outcome === "CORRECT";
   const base = correct ? rule.base[difficulty] : 0;
   const comboAfter = correct ? comboBefore + 1 : 0;
-  const comboIndex = Math.min(
-    Math.max(0, comboAfter - 1),
-    rule.comboBonusBps.length - 1,
-  );
-  const comboBps = rule.comboBonusBps[comboIndex] ?? 0;
+  const comboBps = comboRate(rule, comboAfter);
   const remainingMs =
     responseTimeMs === null ? 0 : answerTimeLimitMs - responseTimeMs;
   const speedBonus = Math.floor(
