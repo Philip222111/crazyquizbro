@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -19,7 +18,7 @@ import {
 } from "../packages/shared/dist/training.js";
 import { supportedLocales } from "../packages/shared/dist/index.js";
 import { launchBrowser } from "./browser-fixture.mjs";
-import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
+import { editorialFixture, publishPackageSample } from "./question-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 
 async function verifyAccountPreference(page, browser, origin, player) {
@@ -95,60 +94,7 @@ for (const language of locales) {
       const { db } = env.database;
       await seedDevelopmentData(db);
       const { editor, admin } = await editorialFixture(env, origin);
-      const reason =
-        "Automated technical review simulation in the disposable test schema";
-      for (const { draft, identity } of sample) {
-        const category = await db.category.findUniqueOrThrow({
-          where: { slug: identity.category },
-        });
-        const entry = { ...draft, categoryId: category.id };
-        const send = (who, path, body, method) =>
-          editorialRequest(env.server, path, {
-            cookie: who.cookie,
-            body,
-            method,
-            origin,
-          });
-        const imported = await send(editor, "import/confirm", {
-          schemaVersion: 1,
-          questions: [entry],
-          content: [identity],
-          batchId: randomUUID(),
-          reason,
-        });
-        assert.equal(imported.status, 201);
-        const id = imported.data.items[0].id;
-        const revised = await send(
-          editor,
-          id,
-          {
-            version: 1,
-            reason,
-            draft: {
-              ...entry,
-              sources: entry.sources.map((s) => ({ ...s, status: "CHECKED" })),
-            },
-          },
-          "PATCH",
-        );
-        assert.equal(revised.status, 200);
-        for (const [who, action] of [
-          [editor, "submit"],
-          [admin, "approve"],
-          [admin, "publish"],
-        ]) {
-          assert.equal(
-            (
-              await send(who, id + "/decision", {
-                action,
-                version: revised.data.version,
-                reason,
-              })
-            ).status,
-            201,
-          );
-        }
-      }
+      await publishPackageSample(env, { editor, admin }, origin, sample);
       const api = await env.node({ TRAINING_ENABLED: "true" });
       const root = new URL("../apps/web/", import.meta.url);
       const require = createRequire(new URL("package.json", root));
@@ -236,7 +182,10 @@ for (const language of locales) {
           await page.getByLabel(labels.Mittel, { exact: true }).uncheck();
         if (mode === "CATEGORY_TRAINING") {
           await page
-            .getByRole("button", { name: new RegExp(labels.Wissenswelten) })
+            .getByRole("button", {
+              name: new RegExp(labels.Wissenswelten),
+              expanded: false,
+            })
             .click();
           await page
             .getByLabel(categoryName("geografie-staedte", language), {

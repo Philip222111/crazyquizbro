@@ -7,7 +7,8 @@ import { test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
 import { authEnvironment, credentials, mailLink } from "./auth-fixture.mjs";
 import { launchBrowser, germanContext } from "./browser-fixture.mjs";
-import { editorialFixture } from "./question-fixture.mjs";
+import { inspectContent } from "../scripts/question-content.mjs";
+import { editorialFixture, publishPackageSample } from "./question-fixture.mjs";
 import {
   getPinned,
   publishFixture,
@@ -21,7 +22,10 @@ const require = createRequire(new URL("package.json", root));
 const { createServer } = await import(
   pathToFileURL(require.resolve("vite")).href
 );
-const screenshots = process.env.TRAINING_SCREENSHOT_DIR;
+const privateContentRoot = process.env.CONTENT_TEST_ROOT;
+const screenshots = privateContentRoot
+  ? undefined
+  : process.env.TRAINING_SCREENSHOT_DIR;
 const team = { width: 1440, height: 900 };
 const phone = { width: 390, height: 844 };
 const take = async (page, name, section) => {
@@ -51,9 +55,13 @@ test(
       data: { slug: "wissenschaft", name: "Wissenschaft" },
     });
     const child = await subcategory(env.database.db, user.category.id);
+    const childName = privateContentRoot ? "Chemie" : "Physik";
     await env.database.db.category.update({
       where: { id: child.id },
-      data: { name: "Physik" },
+      data: {
+        name: childName,
+        ...(privateContentRoot ? { slug: "wissenschaft-chemie" } : {}),
+      },
     });
     const server = await env.node({ TRAINING_ENABLED: "true" });
     const previous = process.env.VITE_API_URL;
@@ -105,6 +113,24 @@ test(
       .getByRole("heading", { name: new RegExp(player.username), level: 1 })
       .waitFor();
 
+    const languageSelector = page
+      .locator("header .locale-select select:visible")
+      .first();
+    for (const language of ["en", "de"]) {
+      await Promise.all([
+        page.waitForResponse(
+          (response) =>
+            response.request().method() === "PATCH" &&
+            new URL(response.url()).pathname.endsWith("/me") &&
+            response.ok(),
+        ),
+        languageSelector.selectOption(language),
+      ]);
+      await page.waitForFunction(
+        (expected) => document.documentElement.lang === expected,
+        language,
+      );
+    }
     await page.goto(origin + "/profile");
     await page
       .getByRole("button", { name: "Profil bearbeiten", exact: true })
@@ -112,8 +138,20 @@ test(
     await page
       .getByLabel("Anzeigename", { exact: true })
       .fill("Training Abnahme");
+    await page.getByRole("button", { name: "Geometerin", exact: true }).click();
+    await page.getByRole("button", { name: "Banner", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Frequenzfeld", exact: true })
+      .click();
     await page.getByRole("button", { name: "Profil speichern" }).click();
     await page.getByText("Dein Profil wurde gespeichert.").waitFor();
+    await page.goto(origin + "/settings?bereich=Datenschutz");
+    await page
+      .getByRole("checkbox", { name: "Öffentliches Spielerprofil" })
+      .check();
+    await page.getByRole("button", { name: "Einstellungen speichern" }).click();
+    await page.getByText("Deine Einstellungen wurden gespeichert.").waitFor();
+
     await page.route(server.base + "/api/v1/training/catalog", (route) =>
       route.abort(),
     );
@@ -142,33 +180,60 @@ test(
       "02-schnelltraining",
       ".training-panel:has(#training-config)",
     );
-    const entries = [
-      ["Welche Einheit misst Spannung?", "Volt"],
-      ["Was misst ein Thermometer?", "Temperatur"],
-      ["Welche Energiequelle nutzt Photovoltaik?", "Sonnenlicht"],
-      ["Welches Teilchen ist negativ geladen?", "Elektron"],
-      ["In welcher Einheit wird Kraft angegeben?", "Newton"],
-      ["Welche Einheit misst Frequenz?", "Hertz"],
-      [
-        "Welcher Zustand besitzt ein festes Volumen ohne feste Form?",
-        "Flüssig",
-      ],
-      ["Was misst das Barometer?", "Luftdruck"],
-      ["Welches Element hat das Symbol O?", "Sauerstoff"],
-      ["Was beschreibt die Lichtgeschwindigkeit?", "Ausbreitung von Licht"],
-    ];
-    for (const [text, solution] of entries)
-      await publishFixture(env.database.db, user.editor, user.admin, child.id, {
-        text,
-        explanation: "Isoliertes Physik-Prüfbeispiel.",
-        solution: {
-          format: "MULTIPLE_CHOICE",
-          options: [
-            { text: solution, correct: true },
-            { text: "Keine der Möglichkeiten", correct: false },
-          ],
-        },
-      });
+    const originalIds = new Set();
+    if (privateContentRoot) {
+      const { rows, issues } = await inspectContent(
+        join(privateContentRoot, "international/open-quiz-bank"),
+      );
+      assert.equal(issues.filter(({ level }) => level === "error").length, 0);
+      const sample = rows
+        .filter(
+          ({ draft, identity }) =>
+            draft.language === "de" &&
+            draft.difficulty === "EASY" &&
+            draft.solution.format === "MULTIPLE_CHOICE" &&
+            identity.category === "wissenschaft-chemie",
+        )
+        .slice(0, 10);
+      for (const { draft } of sample)
+        originalIds.add(draft.international.canonicalId);
+      assert.equal(originalIds.size, 10);
+      await publishPackageSample(env, user, origin, sample);
+    } else {
+      const entries = [
+        ["Welche Einheit misst Spannung?", "Volt"],
+        ["Was misst ein Thermometer?", "Temperatur"],
+        ["Welche Energiequelle nutzt Photovoltaik?", "Sonnenlicht"],
+        ["Welches Teilchen ist negativ geladen?", "Elektron"],
+        ["In welcher Einheit wird Kraft angegeben?", "Newton"],
+        ["Welche Einheit misst Frequenz?", "Hertz"],
+        [
+          "Welcher Zustand besitzt ein festes Volumen ohne feste Form?",
+          "Flüssig",
+        ],
+        ["Was misst das Barometer?", "Luftdruck"],
+        ["Welches Element hat das Symbol O?", "Sauerstoff"],
+        ["Was beschreibt die Lichtgeschwindigkeit?", "Ausbreitung von Licht"],
+      ];
+      for (const [text, solution] of entries)
+        await publishFixture(
+          env.database.db,
+          user.editor,
+          user.admin,
+          child.id,
+          {
+            text,
+            explanation: "Isoliertes Physik-Prüfbeispiel.",
+            solution: {
+              format: "MULTIPLE_CHOICE",
+              options: [
+                { text: solution, correct: true },
+                { text: "Keine der Möglichkeiten", correct: false },
+              ],
+            },
+          },
+        );
+    }
     await page.getByRole("button", { name: "Schnelltraining starten" }).click();
     await page.getByRole("heading", { name: "Matchvorbereitung" }).waitFor();
     assert.equal(
@@ -183,12 +248,34 @@ test(
     await page.getByRole("link", { name: "Zum Trainingszentrum" }).click();
 
     await page.goto(origin + "/universe/wissenschaft");
+    for (const name of ["Als Favorit merken", "Zur Themenauswahl"]) {
+      await Promise.all([
+        page.waitForResponse(
+          (response) =>
+            response.request().method() === "PATCH" &&
+            new URL(response.url()).pathname.endsWith("/me") &&
+            response.ok(),
+        ),
+        page.getByRole("button", { name, exact: true }).click(),
+      ]);
+    }
+    await page.reload();
+    await page
+      .getByRole("button", { name: "Favorit entfernen", exact: true })
+      .waitFor();
+    await page
+      .getByRole("button", { name: "Aus Themenauswahl entfernen", exact: true })
+      .waitFor();
     await page.locator('a[href^="/training?welt="]').click();
-    await page.getByRole("checkbox", { name: "Physik", exact: true }).waitFor();
-    await page.getByRole("checkbox", { name: "Physik", exact: true }).check();
+    await page
+      .getByRole("checkbox", { name: childName, exact: true })
+      .waitFor();
+    await page.getByRole("checkbox", { name: childName, exact: true }).check();
     await until(
       () =>
-        page.getByRole("checkbox", { name: "Physik", exact: true }).isChecked(),
+        page
+          .getByRole("checkbox", { name: childName, exact: true })
+          .isChecked(),
       6000,
     );
     await take(page, "04-wissenswelten", ".training-topics");
@@ -314,6 +401,14 @@ test(
     await page.getByRole("button", { name: "Bereit melden" }).click();
     await page.getByRole("button", { name: "Match starten" }).click();
     const questions = await getPinned(env.database.db, matchId);
+    if (privateContentRoot) {
+      assert.equal(questions.length, 5);
+      assert.ok(
+        questions.every(({ snapshot }) =>
+          originalIds.has(snapshot.canonicalId),
+        ),
+      );
+    }
     for (const [index, question] of questions.entries()) {
       await page
         .locator(".match-progress strong")
@@ -338,18 +433,20 @@ test(
         await take(page, "16-smartphone-match");
         await page.setViewportSize(team);
       }
-      const answer = question.snapshot.options.find(
-        (option) => option.isCorrect === (index !== 3),
-      );
-      await options
-        .filter({ has: page.getByText(answer.text, { exact: true }) })
-        .click();
-      await page
-        .getByText("Antwort gespeichert. Warte auf die Auflösung.", {
-          exact: true,
-        })
-        .waitFor();
-      assert.equal(await page.locator(".match-resolution").count(), 0);
+      if (index < questions.length - 1) {
+        const answer = question.snapshot.options.find(
+          (option) => option.isCorrect === (index !== 3),
+        );
+        await options
+          .filter({ has: page.getByText(answer.text, { exact: true }) })
+          .click();
+        await page
+          .getByText("Antwort gespeichert. Warte auf die Auflösung.", {
+            exact: true,
+          })
+          .waitFor();
+        assert.equal(await page.locator(".match-resolution").count(), 0);
+      }
       await page
         .getByRole("region", { name: "Punkteaufschlüsselung" })
         .waitFor();
@@ -359,7 +456,30 @@ test(
       }
     }
     await page.getByRole("heading", { name: "Match abgeschlossen" }).waitFor();
-    await page.getByText(/Genauigkeit 80/).waitFor();
+    await page.getByText(/Genauigkeit 60/).waitFor();
+    const { score, ...human } =
+      await env.database.db.matchParticipant.findFirstOrThrow({
+        where: { matchId, kind: "HUMAN" },
+        select: {
+          score: true,
+          correctCount: true,
+          wrongCount: true,
+          timeoutCount: true,
+          longestCombo: true,
+        },
+      });
+    assert.deepEqual(human, {
+      correctCount: 3,
+      wrongCount: 1,
+      timeoutCount: 1,
+      longestCombo: 3,
+    });
+    assert.ok(score > 0);
+    assert.equal(
+      (await page.locator(".match-final-total").innerText()).trim(),
+      new Intl.NumberFormat("de").format(score) + " Punkte",
+    );
+    await page.getByText(/Längste Combo 3/).waitFor();
     await take(page, "12-trainingsabschluss");
     assert.equal(
       await env.database.db.matchResult.count({ where: { matchId } }),
@@ -399,6 +519,20 @@ test(
     }
     await page.goto(origin + "/");
     await page.getByText("Training Abnahme", { exact: true }).first().waitFor();
+    await page
+      .getByRole("heading", { name: "Deine Trainingsstatistik" })
+      .waitFor();
+    const latest = page.getByRole("link", { name: /Letztes Ergebnis/ });
+    await latest.waitFor();
+    assert.equal(await latest.getAttribute("href"), "/match/" + matchId);
+    await latest.click();
+    await page.getByRole("heading", { name: "Match abgeschlossen" }).waitFor();
+    await page.getByText(/Längste Combo 3/).waitFor();
+    await page.goto(origin + "/");
+    await page.getByRole("button", { name: "Noch einmal spielen" }).click();
+    await page.getByRole("heading", { name: "Matchvorbereitung" }).waitFor();
+    assert.notEqual(page.url().split("/").at(-1), matchId);
+    await page.goto(origin + "/");
     await page.locator("details.guest > summary").click();
     await page.getByRole("button", { name: "Abmelden", exact: true }).click();
     await page.goto(origin + "/training");
@@ -407,6 +541,7 @@ test(
     console.log(
       JSON.stringify({
         browser: process.env.TEST_BROWSER ?? "chromium",
+        source: privateContentRoot ? "private-package" : "synthetic-fixture",
         completedDuels: 1,
         totalRounds: 5,
         participants: 2,
