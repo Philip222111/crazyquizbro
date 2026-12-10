@@ -2,7 +2,7 @@
 
 ## Einzelentscheidung vom 10. Dezember 2026
 
-**Lokale Funktionsabnahme PASS.** Deterministische Berechnung, Boni und Rangfolge sind durch sieben Unit-Fälle abgedeckt. Die drei Integrationsfälle bestätigen persistierte Ergebnisse, Wiederholung, Neustart und genau einmalige Punktevergabe mit PostgreSQL. Die GitHub-Sicherung des finalen Stands wird gesondert geführt. [Prüfbezug](../../tests/scoring.integration.mjs)
+**Lokale Funktionsabnahme PASS.** Deterministische Berechnung, Boni und Rangfolge sind durch sieben Unit-Fälle abgedeckt. Die drei Integrationsfälle bestätigen persistierte Ergebnisse, Wiederholung, Neustart und genau einmalige Punktevergabe mit PostgreSQL. Der Remote-Abgleich bestätigte den Scoring-Code. [Prüfbezug](../../tests/scoring.integration.mjs)
 
 Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung führt direkt zu Implementierung, Prüfsuite und historischem Beleg. Die übergreifenden Anforderungen aus 19.2-F sind im [Gesamtbericht](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) zugeordnet.
 
@@ -37,7 +37,7 @@ Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung f�
 | [T17-061.027](../requirements/REQUIREMENTS_MATRIX.md#matrix-t17-061-027) | Relevante Regressionstests erfolgreich sind. | PASS | Sieben Scoring-Unit-Fälle, drei Scoring-Integrationen und vier Engine-Integrationen bestanden. |
 | [T17-061.028](../requirements/REQUIREMENTS_MATRIX.md#matrix-t17-061-028) | Externe Blockaden dokumentiert sind. | PASS | Die Grenzen für reale Last und Kalibrierung sowie die ausstehende öffentliche Freigabe sind im Gesamtbericht und im Scoring-Bericht dokumentiert. |
 | [T17-061.029](../requirements/REQUIREMENTS_MATRIX.md#matrix-t17-061-029) | Die Bewertungsarchitektur dokumentiert ist. | PASS | SCORING_ENGINE.md dokumentiert das versionierte Bewertungsmodell. |
-| [T17-061.030](../requirements/REQUIREMENTS_MATRIX.md#matrix-t17-061-030) | Sämtliche tatsächlich erstellten Änderungen auf GitHub gesichert wurden. | NOT_VERIFIED | Die technische Scoring-Abnahme ist abgeschlossen. Der Gesamtauftrag verlangt zusätzlich den GitHub-Abgleich des abschliessenden Produktcommits. |
+| [T17-061.030](../requirements/REQUIREMENTS_MATRIX.md#matrix-t17-061-030) | Sämtliche tatsächlich erstellten Änderungen auf GitHub gesichert wurden. | PASS | GitHub bestätigte feat/final-green-19-2-f bei deac5169e330e655bae1677ed44b365b0b3c7add. Der Abgleich von Scoring und den zugehörigen Tests ergab keine lokalen Quelländerungen gegenüber diesem Commit. [Gesicherter Produktstand](https://github.com/Philip222111/crazyquizbro/commit/deac5169e330e655bae1677ed44b365b0b3c7add) |
 
 ## Historischer Abnahmestand vor 19.2-F
 

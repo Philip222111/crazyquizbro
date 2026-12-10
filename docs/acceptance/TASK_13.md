@@ -2,7 +2,7 @@
 
 ## Einzelentscheidung vom 10. Dezember 2026
 
-**Lokale Funktionsabnahme PASS.** Faktor-Suite (3/3) und Faktor-Upgrade (2/2) bestätigten isolierten Bootstrap, privilegierte Sitzungen, Recovery und Wiederverwendungsschutz. Beide Admin-Integrationsfälle sowie die Chromium-Administrationsreise bestanden. Rollenmatrix, letzter Administrator, transaktionales Audit, Kategorien, Moderation und Plattformsteuerung sind damit lokal geprüft. T13-009 betrifft den produktiven Erstzugang und Betrieb. [Prüfbezug](../../tests/factor.integration.mjs)
+**Lokale Funktionsabnahme PASS.** Faktor-Suite (3/3) und Faktor-Upgrade (2/2) bestätigten isolierten Bootstrap, privilegierte Sitzungen, Recovery und Wiederverwendungsschutz. Beide Admin-Integrationsfälle sowie die Chromium-Administrationsreise bestanden. Rollenmatrix, letzter Administrator, transaktionales Audit, Kategorien, Moderation und Plattformsteuerung sind damit lokal geprüft. T13-009 betrifft den produktiven Erstzugang und Betrieb. Eine zusammenhängende Administrationsreise prüfte alle 16 Punkte aus Abschnitt 53 in derselben Sitzung. Der Administrator verwaltete das Testkonto und die Kategorie, veröffentlichte die geprüfte Solo-Revision und erteilte die unabhängige Freigabe für den Entwurf eines separaten Editors. Content Health meldete beide Veröffentlichungen. [Administrationsreise](../../tests/solo-editorial.integration.mjs) [Prüfbezug](../../tests/factor.integration.mjs)
 
 Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung führt direkt zu Implementierung, Prüfsuite und historischem Beleg. Die übergreifenden Anforderungen aus 19.2-F sind im [Gesamtbericht](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) zugeordnet.
 

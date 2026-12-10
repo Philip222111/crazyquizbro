@@ -27,11 +27,11 @@ PASS setzt einen zum Wortlaut passenden Nachweis voraus. NOT_VERIFIED umfasst au
 | [13](acceptance/TASK_13.md) | 9 | 8 | 0 | 0 | 0 | 1 | PASS |
 | [14](acceptance/TASK_14.md) | 9 | 8 | 0 | 0 | 0 | 1 | PASS |
 | [15](acceptance/TASK_15.md) | 27 | 24 | 0 | 1 | 2 | 0 | offen |
-| [16](acceptance/TASK_16.md) | 32 | 31 | 0 | 0 | 1 | 0 | PASS |
-| [17](acceptance/TASK_17.md) | 30 | 29 | 0 | 0 | 1 | 0 | PASS |
-| [18](acceptance/TASK_18.md) | 38 | 37 | 0 | 0 | 1 | 0 | offen |
+| [16](acceptance/TASK_16.md) | 32 | 32 | 0 | 0 | 0 | 0 | PASS |
+| [17](acceptance/TASK_17.md) | 30 | 30 | 0 | 0 | 0 | 0 | PASS |
+| [18](acceptance/TASK_18.md) | 38 | 38 | 0 | 0 | 0 | 0 | offen |
 | [19](acceptance/TASK_19.md) | 38 | 37 | 0 | 0 | 1 | 0 | PASS |
-| **Gesamt** | 266 | 253 | 0 | 3 | 6 | 4 | **15/19 vollständig abgenommen** |
+| **Gesamt** | 266 | 256 | 0 | 3 | 3 | 4 | **15/19 vollständig abgenommen** |
 
 ## Geltungsbereich der Einzelentscheidungen
 
@@ -40,7 +40,7 @@ Die 266 Kriterien erfassen die nummerierten ursprünglichen Abnahmen. Hinzu komm
 | Abschnitte des Originalauftrags | Zusätzlicher Nachweis für die Gesamtabnahme |
 | --- | --- |
 | §§11–17, 47–49 | Art Direction, alle relevanten Routen und Interaktionszustände, lange Texte in sechs Sprachen, geringe Bildschirmhöhen, Leistungsziele und manuelle Zugänglichkeit. Labor, echte Geräte und Assistenzsoftware werden unterschieden. |
-| §§18–25, 50, 52–53 | Zusammenhängende Spieler- und Administrationsreise mit echten Sitzungen, Mailpit, kontogebundenen Vorlagen, persönlichen Daten und separaten redaktionellen Rollen. Produktionsfreigabe und Benutzerkonten des Inhabers sind gesondert zu bewerten. |
+| §§18–25, 50, 52–53 | 27 Schritte der Spielerreise und alle 16 Punkte der Administrationsreise bestanden. Die verbundenen Prüfungen verwendeten echte Sitzungen, Mailpit, kontogebundene Vorlagen, persönliche Daten der isolierten Testkonten und getrennte redaktionelle Rollen. [Administrationsreise](../tests/solo-editorial.integration.mjs) Produktionsfreigabe und Benutzerkonten des Inhabers sind gesondert zu bewerten. |
 | §§26–37 | Quellen und Lizenzen, fachliche Gleichwertigkeit und redaktionelle Entscheidungen je Sprachrevision, unabhängige Fragenzählung, tatsächliche Veröffentlichung sowie spielbare Fälle je Sprache. Struktur-, Mengen- und Freigabenachweise haben verschiedene Aussagekraft. |
 | §§38–46, 51 | Native Match- und Scoringregression, Bot-Entscheidungen, alle angebotenen Konfigurationen, validierte Ergebnisse und Statistik. Die 36 Modus-/Sprachkombinationen und die Browsermatrix sind gesonderte Integrationsnachweise. |
 | §§55–69 | GitHub-Sicherung in beiden Repositories, Pull Requests, Wiederaufnahme, Veröffentlichung und externe Betriebsfreigaben. Die Benutzervorgabe setzt GitHub Actions aus. |

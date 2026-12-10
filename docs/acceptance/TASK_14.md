@@ -2,7 +2,7 @@
 
 ## Einzelentscheidung vom 10. Dezember 2026
 
-**Lokale Funktionsabnahme PASS.** 14 Formatverträge und Redaktionsvalidatoren sind geprüft. Die unabhängige Redaktionsreise bestand in Chromium. Die beiden Solo-Integrationsfälle bestätigten versionsgebundene Entscheidungen und getrennte Veröffentlichung. Die vollständige sprachübergreifende Abnahme des gesamten Katalogs gehört zu Task 15. Die Matchauswertung zusätzlicher Formate bleibt den Tasks 36/37 zugeordnet. [Prüfbezug](../../tests/questions.integration.mjs)
+**Lokale Funktionsabnahme PASS.** 14 Formatverträge und Redaktionsvalidatoren sind geprüft. Die unabhängige Redaktionsreise bestand in Chromium. Die beiden Solo-Integrationsfälle bestätigten versionsgebundene Entscheidungen und getrennte Veröffentlichung. Die vollständige sprachübergreifende Abnahme des gesamten Katalogs gehört zu Task 15. Die Matchauswertung zusätzlicher Formate bleibt den Tasks 36/37 zugeordnet. Eine zusammenhängende Administrationsreise prüfte alle 16 Punkte aus Abschnitt 53 in derselben Sitzung. Der Administrator verwaltete das Testkonto und die Kategorie, veröffentlichte die geprüfte Solo-Revision und erteilte die unabhängige Freigabe für den Entwurf eines separaten Editors. Content Health meldete beide Veröffentlichungen. [Administrationsreise](../../tests/solo-editorial.integration.mjs) [Prüfbezug](../../tests/questions.integration.mjs)
 
 Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung führt direkt zu Implementierung, Prüfsuite und historischem Beleg. Die übergreifenden Anforderungen aus 19.2-F sind im [Gesamtbericht](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) zugeordnet.
 

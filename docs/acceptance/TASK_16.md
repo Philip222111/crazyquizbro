@@ -2,7 +2,7 @@
 
 ## Einzelentscheidung vom 10. Dezember 2026
 
-**Lokale Funktionsabnahme PASS.** Alle lokalen Engine-Kriterien sind durch Domain- und Integrationsfälle, Upgrades und Testlast belegt. Die GitHub-Sicherung des abschliessenden Produktstands ist eine gesonderte Entscheidung. [Prüfbezug](../../tests/game-engine.integration.mjs)
+**Lokale Funktionsabnahme PASS.** Alle lokalen Engine-Kriterien sind durch Domain- und Integrationsfälle, Upgrades und Testlast belegt. Der Remote-Abgleich bestätigte den Engine-Code. [Prüfbezug](../../tests/game-engine.integration.mjs)
 
 Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung führt direkt zu Implementierung, Prüfsuite und historischem Beleg. Die übergreifenden Anforderungen aus 19.2-F sind im [Gesamtbericht](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) zugeordnet.
 
@@ -39,7 +39,7 @@ Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung f�
 | [T16-066.029](../requirements/REQUIREMENTS_MATRIX.md#matrix-t16-066-029) | Bestehende Funktionen nicht beschädigt wurden. | PASS | Die drei Upgrades von älteren Ständen, die vollständige Matchreise und die 59 Unit-/HTTP-Fälle bestanden. |
 | [T16-066.030](../requirements/REQUIREMENTS_MATRIX.md#matrix-t16-066-030) | Extern blockierte Prüfungen dokumentiert wurden. | PASS | Die vier Engine-Integrationsfälle, sechs Domain-Tests, Vorgänger-Upgrades und der Lasttest mit 1/10/50 Matches bestanden. Echte PostgreSQL-Transaktionen prüften Zeitfenster, Versionsbindung, Rollback, Neustart, Befugnisse und Rollenprojektion. |
 | [T16-066.031](../requirements/REQUIREMENTS_MATRIX.md#matrix-t16-066-031) | Die Architektur dokumentiert wurde. | PASS | Architektur, Übergänge und Persistenzschnittstellen sind in GAME_ENGINE.md dokumentiert. |
-| [T16-066.032](../requirements/REQUIREMENTS_MATRIX.md#matrix-t16-066-032) | Der vollständige Quellcode auf GitHub gesichert wurde. | NOT_VERIFIED | Einzelprüfung auf dem gemeinsamen Stand offen. |
+| [T16-066.032](../requirements/REQUIREMENTS_MATRIX.md#matrix-t16-066-032) | Der vollständige Quellcode auf GitHub gesichert wurde. | PASS | GitHub bestätigte feat/final-green-19-2-f bei deac5169e330e655bae1677ed44b365b0b3c7add. Der Abgleich von Game Engine und den zugehörigen Tests ergab keine lokalen Quelländerungen gegenüber diesem Commit. [Gesicherter Produktstand](https://github.com/Philip222111/crazyquizbro/commit/deac5169e330e655bae1677ed44b365b0b3c7add) |
 
 ## Historischer Abnahmestand vor 19.2-F
 

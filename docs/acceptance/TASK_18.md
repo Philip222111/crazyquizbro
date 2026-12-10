@@ -45,7 +45,7 @@ Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung f�
 | [T18-092.035](../requirements/REQUIREMENTS_MATRIX.md#matrix-t18-092-035) | Relevante Regressionstests erfolgreich sind. | PASS | Die final wiederholte Matchreise bestand mit echten Ergebnissen und 16 aufgenommenen Zuständen auf Desktop, Tablet und Smartphone. Engine-, Scoring- und Match-UI-Regressionen bestanden. |
 | [T18-092.036](../requirements/REQUIREMENTS_MATRIX.md#matrix-t18-092-036) | Blockierte Prüfungen dokumentiert sind. | PASS | Die realen Engine-/Scoring-Suites, der Vorgänger-Upgrade und die Chromium-Matchreise prüfen die gemeinsame Grundlage. Externe Browser-, Geräte- und Produktionsgrenzen sind im Regressionsbericht ausgewiesen. |
 | [T18-092.037](../requirements/REQUIREMENTS_MATRIX.md#matrix-t18-092-037) | Die Architektur dokumentiert wurde. | PASS | MATCH_UI_ARCHITECTURE.md dokumentiert Datenfluss, Zustandswechsel und Wiederaufnahme. |
-| [T18-092.038](../requirements/REQUIREMENTS_MATRIX.md#matrix-t18-092-038) | Der tatsächliche Quellcode auf GitHub gesichert wurde. | NOT_VERIFIED | Einzelprüfung auf dem gemeinsamen Stand offen. |
+| [T18-092.038](../requirements/REQUIREMENTS_MATRIX.md#matrix-t18-092-038) | Der tatsächliche Quellcode auf GitHub gesichert wurde. | PASS | GitHub bestätigte feat/final-green-19-2-f bei deac5169e330e655bae1677ed44b365b0b3c7add. Der Abgleich von Matchoberfläche, Match-Regression und den visuellen Nachweisen ergab keine lokalen Quelländerungen gegenüber diesem Commit. [Gesicherter Produktstand](https://github.com/Philip222111/crazyquizbro/commit/deac5169e330e655bae1677ed44b365b0b3c7add) |
 
 ## Historischer Abnahmestand vor 19.2-F
 

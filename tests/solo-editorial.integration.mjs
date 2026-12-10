@@ -22,7 +22,9 @@ import { proxy, until } from "./realtime-fixture.mjs";
 
 test("solo configuration defaults off and refuses production, nonlocal origins, binds and database targets", () => {
   assert.throws(() => privateCatalogDirectory("relative"));
-  assert.throws(() => privateCatalogDirectory(fileURLToPath(new URL("../", import.meta.url))));
+  assert.throws(() =>
+    privateCatalogDirectory(fileURLToPath(new URL("../", import.meta.url))),
+  );
   const env = {
     NODE_ENV: "development",
     LOCAL_SOLO_EDITORIAL: "true",
@@ -53,13 +55,52 @@ test("solo configuration defaults off and refuses production, nonlocal origins, 
 });
 
 test(
-  "browser imports and replays, confirms a pinned solo review, publishes independently selected versions and preserves audit",
+  "administration journey spans MFA, user and category management, two editorial workflows, content health and audit",
   { timeout: 150000 },
   async (t) => {
     const port = await freePort(),
       origin = "http://127.0.0.1:" + port;
     const env = await authEnvironment(t, origin);
-    const { admin, editor, player, category } = await editorialFixture(env, origin, "de");
+    const { admin, editor, player, category } = await editorialFixture(
+      env,
+      origin,
+      "de",
+    );
+    // editorialFixture signs in three separate accounts and confirms TOTP for both privileged roles.
+    const api = (target, who, path, body, method) =>
+      editorialRequest(target, path, {
+        origin,
+        cookie: who?.cookie,
+        body,
+        method,
+      });
+    const apiRoot = "/api/v1/admin";
+    const reason = "Zusammenhängende isolierte Administrationsabnahme";
+    const userPath = apiRoot + "/users/" + player.id;
+    const passwordOnly = {
+      cookie: await loginCookie(env.server, admin, origin),
+    };
+    assert.equal(
+      (await api(env.server, passwordOnly, userPath)).status,
+      403,
+    );
+    assert.equal((await api(env.server, editor, userPath)).status, 403);
+    const note = await api(env.server, admin, userPath + "/actions", {
+      action: "note",
+      reason,
+    });
+    assert.equal(note.status, 201, note.code);
+    const detail = await api(env.server, admin, userPath);
+    assert.equal(detail.status, 200);
+    assert.equal(detail.data.user.id, player.id);
+    assert.ok(
+      detail.data.history.some(
+        (event) =>
+          event.actorId === admin.id &&
+          event.action === "note" &&
+          event.reason === reason,
+      ),
+    );
     const db = env.database.db;
     const databaseUrl = new URL(env.database.databaseUrl);
     const connection = await proxy(
@@ -79,16 +120,24 @@ test(
     connection.resume();
     await until(async () => (await recovering.status()) === "available");
     assert.equal(await recovering.db.question.count(), 0);
-    const child = await db.category.create({
-      data: {
+    const createdCategory = await api(
+      env.server,
+      admin,
+      apiRoot + "/categories",
+      {
         name: "Unterwelt",
         slug: "editorial-test-child",
         description: "Isolierter Test",
         iconRef: "book",
         themeColor: "#aabbcc",
         parentId: category.id,
+        sortOrder: 0,
+        active: true,
+        reason,
       },
-    });
+    );
+    assert.equal(createdCategory.status, 201, createdCategory.code);
+    const child = createdCategory.data;
     const identity = (key, revision) => ({
       key: "de.editorial-test." + key,
       world: "editorial-test",
@@ -149,9 +198,6 @@ test(
       NODE_ENV: "development",
     });
     const url = "/api/v1/admin/local-editorial";
-    const api = (target, who, path, body) =>
-      editorialRequest(target, path, { origin, cookie: who?.cookie, body });
-    const bare = { cookie: await loginCookie(server, admin, origin) };
     const decision = (entries, action = "approve") => ({
       entries,
       action,
@@ -166,7 +212,7 @@ test(
       (await api(env.server, admin, url + "/decision", probe)).status,
       403,
     );
-    for (const who of [bare, player, editor]) {
+    for (const who of [passwordOnly, player, editor]) {
       assert.equal((await api(server, who, url)).status, 403);
       assert.equal(
         (await api(server, who, url + "/decision", probe)).status,
@@ -241,9 +287,9 @@ test(
       { id: one.id, version: one.version - 1 },
     ]);
     assert.deepEqual(
-      (await api(server, admin, url + "/decision", invalid)).data.results.map(
-        (r) => r.status,
-      ),
+      (
+        await api(server, admin, url + "/decision", invalid)
+      ).data.results.map((r) => r.status),
       ["excluded", "excluded"],
     );
     await select.click();
@@ -353,6 +399,91 @@ test(
       .getByText(/Beide Wiederholungen ohne weitere Schreibvorgänge/)
       .waitFor();
     assert.equal(await db.questionImportBatch.count(), 2);
+    // The second account authors the standard question. The admin who used the
+    // local workflow above inspects the source, reviews and publishes this revision.
+    const standard = draftFor(
+      child.id,
+      "Welches Ergebnis ergibt die Addition von zwei und drei?",
+    );
+    standard.solution.options = [
+      { text: "Fünf", correct: true },
+      { text: "Sechs", correct: false },
+    ];
+    standard.explanation = "Zwei und drei zusammen ergeben fünf.";
+    const authored = await api(server, editor, "", {
+      draft: standard,
+      reason,
+    });
+    assert.equal(authored.status, 201, authored.code);
+    const standardId = authored.data.id;
+    const revisedSource = {
+      ...standard.sources[0],
+      description: "Eigener Nachweis durch Addition zweier Summanden.",
+    };
+    const edited = await api(
+      server,
+      editor,
+      standardId,
+      {
+        version: authored.data.version,
+        draft: { ...standard, sources: [revisedSource] },
+        reason,
+      },
+      "PATCH",
+    );
+    assert.equal(edited.status, 200, edited.code);
+    const version = edited.data.version;
+    assert.equal(version, authored.data.version + 1);
+    const inspected = await api(server, admin, standardId);
+    assert.equal(inspected.status, 200, inspected.code);
+    assert.deepEqual(inspected.data.editorial.sources, [revisedSource]);
+    const decide = (who, action) =>
+      api(server, who, standardId + "/decision", {
+        action,
+        version,
+        reason,
+      });
+    assert.equal((await decide(editor, "submit")).data.status, "IN_REVIEW");
+    assert.equal((await decide(editor, "approve")).status, 403);
+    assert.equal((await decide(admin, "approve")).data.status, "APPROVED");
+    assert.equal((await decide(admin, "publish")).data.status, "PUBLISHED");
+
+    const health = await api(server, admin, apiRoot + "/content-health");
+    assert.equal(health.status, 200, health.code);
+    assert.equal(
+      health.data.categories.find((row) => row.id === child.id)?.published,
+      2,
+    );
+    const published = await api(server, admin, standardId);
+    assert.equal(published.data.publishedVersion, version);
+    for (const [action, resourceId] of [
+      ["note", player.id],
+      ["create", child.id],
+      ["local-solo-publish", one.id + ":" + release.version],
+      ["question-approve", standardId],
+      ["question-publish", standardId],
+    ]) {
+      const audit = await api(
+        server,
+        admin,
+        apiRoot + "/audit-log?actorId=" + admin.id + "&action=" + action,
+      );
+      assert.equal(audit.status, 200, audit.code);
+      assert.ok(
+        audit.data.items.some(
+          (event) =>
+            event.actorId === admin.id &&
+            event.resourceId === resourceId &&
+            event.action === action,
+        ),
+        action,
+      );
+    }
+    assert.equal(
+      (await api(server, player, apiRoot + "/audit-log")).status,
+      403,
+    );
+
     await editorialRequest(server, one.id + "/decision", {
       origin,
       cookie: admin.cookie,
