@@ -71,6 +71,17 @@ async function publish(t, env, browser, port) {
   });
   const vite = await web(port, api.base);
   const page = await germanPage(browser);
+  page.on("response", async (response) => {
+    const path = new URL(response.url()).pathname;
+    if (path !== "/api/v1/admin/local-editorial/decision") return;
+    const envelope = await response.json().catch(() => ({}));
+    const items = envelope.data?.results ?? [];
+    report({
+      soloDecisionStatus: response.status(),
+      processed: items.length,
+      excluded: items.filter((item) => item.status === "excluded").length,
+    });
+  });
   try {
     const [name, value] = verified.cookie.split("=");
     await page
