@@ -206,11 +206,12 @@ function TrainingCenter({
         if (!scope.signal.aborted) setNotice(errorLabel(error));
       },
     );
-    return () => {
-      scope.abort();
-      controller.current?.abort();
-    };
+    return () => scope.abort();
   }, [account, topicId, catalogAttempt, locale]);
+
+  // The account and route key remount this center. A locale refresh only
+  // replaces the catalog request and must preserve an accepted match intent.
+  useEffect(() => () => controller.current?.abort(), []);
 
   function choose(next: TrainingConfig) {
     if (retry) return;
@@ -362,9 +363,6 @@ function TrainingCenter({
               {t("Schnelltraining konfigurieren")}
             </Button>
           </div>
-        </div>
-        <div className="training-hero-sigil" aria-hidden="true">
-          <Orbit strokeWidth={0.9} />
         </div>
       </section>
       <section aria-labelledby="training-modes" className="training-panel">

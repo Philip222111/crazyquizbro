@@ -11,6 +11,10 @@ import {
   credentials,
   registerVerified,
 } from "./auth-fixture.mjs";
+import {
+  trainingModes,
+  trainingModeCatalog,
+} from "../packages/shared/dist/training.js";
 import { supportedLocales } from "../packages/shared/dist/index.js";
 import { launchBrowser } from "./browser-fixture.mjs";
 import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
@@ -59,15 +63,15 @@ async function verifyAccountPreference(page, browser, origin, player) {
 }
 
 // All decisions below belong to a generated test database and two MFA-enrolled test accounts.
-const locales = process.env.CONTENT_GAME_LOCALES?.split(",") ?? ["en"];
+const locales =
+  process.env.CONTENT_GAME_LOCALES?.split(",") ?? supportedLocales;
 for (const language of locales) {
   assert.ok(supportedLocales.includes(language));
   test(
-    language +
-      " Open Quiz Bank releases complete solo training and a bot duel in Chromium",
+    language + " Open Quiz Bank releases complete all six training modes",
     {
       skip: !process.env.CONTENT_TEST_ROOT,
-      timeout: 420000,
+      timeout: 900000,
     },
     async (t) => {
       const { rows, issues } = await inspectContent(
@@ -77,7 +81,9 @@ for (const language of locales) {
       const sample = rows
         .filter(
           (row) =>
-            row.draft.language === language && row.draft.difficulty === "EASY",
+            row.draft.language === language &&
+            row.draft.difficulty === "EASY" &&
+            row.identity.category === "geografie-staedte",
         )
         .slice(0, 5);
       assert.equal(sample.length, 5);
@@ -188,19 +194,34 @@ for (const language of locales) {
         .waitFor();
       if (language === "fr")
         await verifyAccountPreference(page, browser, origin, player);
-      for (const [mode, title] of [
-        ["SOLO_STANDARD", labels["Solo-Training"]],
-        ["BOT_DUEL", labels["Bot-Duell"]],
-      ]) {
+      const { categoryName } = await vite.ssrLoadModule(
+        "/src/i18n/categories/index.ts",
+      );
+      let completed = 0;
+      for (const mode of trainingModes) {
+        const title = labels[trainingModeCatalog[mode].name];
         await page.goto(origin + "/training");
         await page
           .locator(".training-mode")
           .filter({ has: page.getByText(title, { exact: true }) })
           .click();
         await page.getByLabel(labels.Fragenanzahl).selectOption("5");
-        await page
-          .getByRole("combobox", { name: new RegExp(labels.Antwortzeit) })
-          .selectOption("5000");
+        if (mode !== "SOLO_RELAXED")
+          await page
+            .getByRole("combobox", { name: new RegExp(labels.Antwortzeit) })
+            .selectOption("5000");
+        if (mode === "DIFFICULTY_TRAINING")
+          await page.getByLabel(labels.Mittel, { exact: true }).uncheck();
+        if (mode === "CATEGORY_TRAINING") {
+          await page
+            .getByRole("button", { name: new RegExp(labels.Wissenswelten) })
+            .click();
+          await page
+            .getByLabel(categoryName("geografie-staedte", language), {
+              exact: true,
+            })
+            .check();
+        }
         await page
           .getByRole("button", {
             name: labels["Training starten"],
@@ -238,6 +259,15 @@ for (const language of locales) {
           orderBy: { round: { number: "asc" } },
         });
         assert.equal(questions.length, 5);
+        if (mode === "CATEGORY_TRAINING")
+          assert.equal(match.gameConfig.categoryIds.length, 1);
+        if (mode === "DIFFICULTY_TRAINING")
+          assert.deepEqual(match.gameConfig.difficulties, ["EASY"]);
+        const bots = trainingModeCatalog[mode].minBots;
+        assert.equal(
+          await db.matchParticipant.count({ where: { matchId, kind: "BOT" } }),
+          bots,
+        );
         await page
           .getByRole("button", { name: labels["Bereit melden"] })
           .click();
@@ -285,8 +315,20 @@ for (const language of locales) {
         assert.ok(human.score > 0);
         assert.equal(
           await db.matchResult.count({ where: { matchId } }),
-          mode === "BOT_DUEL" ? 2 : 1,
+          bots + 1,
         );
+        completed++;
+        await page
+          .getByRole("link", { name: labels["Zum Trainingszentrum"] })
+          .click();
+        const matches = page
+          .locator(".training-stats div")
+          .filter({
+            has: page.getByText(labels.Matches, { exact: true }),
+          })
+          .locator("dd");
+        await matches.waitFor();
+        assert.equal(await matches.innerText(), String(completed));
         console.log(
           JSON.stringify({
             language,
