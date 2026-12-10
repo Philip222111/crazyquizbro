@@ -116,7 +116,7 @@
   transition-duration: var(--motion-card);
 }
 .app-frame .ds-button--action {
-  color: #09151c;
+  color: var(--on-action);
 }
 .app-frame .ds-button :is(svg, img),
 .settings-options .ds-choice > span {

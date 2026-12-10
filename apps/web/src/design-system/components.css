@@ -46,7 +46,7 @@
   margin-top: var(--space-4);
 }
 .ds-card--gaming {
-  background: linear-gradient(150deg, #17172e, var(--surface) 65%);
+  background: var(--surface);
   border-top-color: var(--primary);
 }
 .ds-background {
@@ -58,23 +58,9 @@
   display: grid;
   place-items: center;
 }
-.ds-background--grid,
-.ds-background--arena {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-.ds-background--arena {
-  background-color: #20163a;
-}
-.ds-background--world {
-  background: radial-gradient(
-    ellipse at 100% 0%,
-    color-mix(in srgb, var(--world-primary) 34%, var(--surface)),
-    var(--surface)
-  );
-}
+.ds-background--grid { background: var(--raised); }
+.ds-background--arena { background: var(--inverse); color: var(--inverse-text); }
+.ds-background--world { border-inline-start: 3px solid var(--world-primary); }
 
 .ds-button,
 .ds-dropdown > summary {
@@ -82,7 +68,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 42px;
+  min-height: var(--touch-target);
   padding: 0.52rem 0.9rem;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -93,7 +79,7 @@
     transform var(--duration-fast) var(--ease);
 }
 .ds-button--primary {
-  color: #fff;
+  color: var(--on-action);
   background: var(--primary-solid);
   border-color: var(--primary);
 }
@@ -104,35 +90,33 @@
 }
 .ds-button--outline,
 .ds-dropdown > summary {
+  background: transparent;
   border-color: var(--control-border);
   color: var(--text);
 }
 .ds-button--danger {
-  color: #fff;
-  background: #9f2037;
-  border-color: #f16b80;
+  color: var(--on-action);
+  background: #9c3043;
+  border-color: var(--danger);
 }
 .ds-button--action {
-  color: #09151c;
-  background: var(--secondary);
-  border-color: var(--secondary);
+  color: var(--on-action);
+  background: var(--primary-solid);
+  border-color: var(--primary);
 }
 .ds-button--ghost {
   background: transparent;
   color: var(--primary-light);
 }
-.ds-button:hover:not(:disabled) {
-  background: color-mix(in srgb, currentColor 12%, transparent);
+.ds-button:is(.ds-button--primary, .ds-button--action):hover:not(:disabled) {
+  color: var(--on-action);
+  background: var(--action-hover);
 }
-.showcase :is(.ds-button--primary, .ds-button--danger):hover:not(:disabled) {
-  background: color-mix(in srgb, var(--primary-solid) 80%, white);
+.ds-button:is(.ds-button--secondary, .ds-button--outline, .ds-button--ghost):hover:not(:disabled) {
+  background: var(--raised);
+  border-color: var(--primary);
 }
-.ds-button--danger:hover:not(:disabled) {
-  background: #b52c45;
-}
-.ds-button--action:hover:not(:disabled) {
-  background: #8ef1ff;
-}
+.ds-button--danger:hover:not(:disabled) { background: #842135; }
 .ds-button:active:not(:disabled) {
   transform: translateY(1px);
 }
@@ -140,7 +124,7 @@
   opacity: 0.54;
 }
 .ds-icon-button {
-  width: 42px;
+  width: var(--touch-target);
   padding-inline: 0;
 }
 .ds-field {
@@ -161,7 +145,7 @@ fieldset.ds-stack legend {
   color: var(--player-two);
 }
 .ds-input {
-  min-height: 42px;
+  min-height: var(--touch-target);
   width: 100%;
   padding: var(--space-2) var(--space-3);
   background: var(--background);
@@ -180,7 +164,7 @@ fieldset.ds-stack legend {
   display: inline-flex;
   gap: var(--space-2);
   align-items: center;
-  min-height: 42px;
+  min-height: var(--touch-target);
   padding-inline: var(--space-1);
 }
 :is(.ds-choice input, .ds-field input[type="range"], .ds-answer input) {
@@ -239,22 +223,22 @@ fieldset.ds-stack legend {
   --tone: var(--primary-light);
 }
 .ds-tone--success {
-  --tone: #68e8a0;
+  --tone: var(--success);
 }
 .ds-tone--danger {
   --tone: var(--player-two);
 }
 .ds-tone--warning {
-  --tone: #ffc66f;
+  --tone: var(--warning);
 }
 .ds-tone--info {
-  --tone: #82d7ff;
+  --tone: var(--info);
 }
 .ds-tone--neutral {
   --tone: var(--neutral);
 }
 .ds-world-badge {
-  color: var(--world-accent);
+  color: var(--text);
 }
 .ds-progress {
   display: grid;
@@ -274,7 +258,7 @@ fieldset.ds-stack legend {
 .ds-progress i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  background: var(--primary);
   transition: width var(--duration) var(--ease);
 }
 .ds-ring {
@@ -440,7 +424,7 @@ fieldset.ds-stack legend {
   border-bottom: 1px solid var(--border);
 }
 .ds-tabs [role="tab"] {
-  min-height: 42px;
+  min-height: var(--touch-target);
   padding: var(--space-2) var(--space-3);
   border-bottom: 2px solid transparent;
   color: var(--muted);
@@ -460,7 +444,7 @@ fieldset.ds-stack legend {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 42px;
+  min-height: var(--touch-target);
   padding-inline: var(--space-3);
 }
 .ds-accordion > div {
@@ -520,11 +504,7 @@ fieldset.ds-stack legend {
   align-items: center;
   gap: var(--space-3);
   border-color: color-mix(in srgb, var(--world-primary) 45%, var(--border));
-  background: linear-gradient(
-    140deg,
-    color-mix(in srgb, var(--world-primary) 13%, var(--surface)),
-    var(--surface)
-  );
+  background: var(--surface);
   transition:
     border-color var(--duration-fast),
     background var(--duration-fast);
@@ -547,7 +527,7 @@ fieldset.ds-stack legend {
   flex: none;
   background: color-mix(in srgb, var(--world-primary) 19%, var(--surface));
   border-radius: var(--radius);
-  color: var(--world-accent);
+  color: var(--text);
 }
 .showcase-versus {
   display: grid;
@@ -604,7 +584,7 @@ fieldset.ds-stack legend {
 }
 .ds-answer:has(:checked) {
   border-color: var(--primary-light);
-  background: #221939;
+  background: var(--raised);
 }
 .ds-answer:has(:disabled) {
   cursor: default;

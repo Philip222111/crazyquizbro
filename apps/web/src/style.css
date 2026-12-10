@@ -49,15 +49,11 @@
   font-family: var(--font-body);
   color: var(--text);
   background: var(--background);
-  color-scheme: dark;
+  font-variant-numeric: tabular-nums;
 }
 body {
   margin: 0;
-  background: radial-gradient(
-    ellipse at 80% 35%,
-    color-mix(in srgb, var(--primary) 12%, transparent) 0,
-    transparent 50%
-  );
+  background: var(--background);
 }
 .shell {
   width: min(100% - 2.5rem, 64rem);
@@ -115,10 +111,10 @@ footer {
   letter-spacing: 0.16em;
 }
 h1 {
-  font-size: clamp(3.3rem, 8vw, 7rem);
+  font-size: var(--text-page);
   line-height: 1.1;
   font-weight: 700;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.025em;
 }
 h1 span {
   color: var(--primary-light);
@@ -177,13 +173,13 @@ h2 {
 button {
   border-radius: var(--radius-sm);
   background: var(--primary-solid);
-  color: var(--text);
+  color: var(--on-action);
   padding: 0.65rem 0.95rem;
   font-weight: 650;
   cursor: pointer;
 }
 button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--primary-solid) 85%, white);
+  background: color-mix(in srgb, var(--primary-solid) 85%, black);
 }
 button:disabled {
   opacity: 0.55;
