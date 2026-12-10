@@ -1,3 +1,4 @@
+import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { Check, CircleHelp, Clock3, LockKeyhole, Send, X } from "lucide-react";
@@ -137,7 +138,7 @@ export function QuestionScreen({
   shortcuts: boolean;
   sound: boolean;
 }) {
-  const { t, label } = useI18n();
+  const { t, label, locale } = useI18n();
   const [expiryTick, setExpiryTick] = useState(0);
   const title = useRef<HTMLHeadingElement>(null);
   const focused = useRef(false);
@@ -233,7 +234,12 @@ export function QuestionScreen({
         <div className="match-question-meta">
           {round.category && (
             <span className="match-world-chip">
-              <Icon size={16} aria-hidden="true" /> {round.category.name}
+              <Icon size={16} aria-hidden="true" />{" "}
+              {categoryName(
+                round.category.slug ?? "",
+                locale,
+                round.category.name,
+              )}
             </span>
           )}
           <span>{label(difficultyLabels[question.difficulty])}</span>

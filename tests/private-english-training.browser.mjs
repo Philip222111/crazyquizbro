@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { seedDevelopmentData } from "../apps/server/dist/database/seed.js";
@@ -153,13 +155,26 @@ for (const language of locales) {
       const { createServer } = await import(
         pathToFileURL(require.resolve("vite")).href
       );
+      const cacheDir = await mkdtemp(join(tmpdir(), "mindclash-match-vite-"));
       const vite = await createServer({
+        cacheDir,
+        optimizeDeps: {
+          include: [
+            "react-dom/client",
+            "react-router-dom",
+            "lucide-react",
+            "socket.io-client",
+          ],
+        },
         root: fileURLToPath(root),
         define: { "import.meta.env.VITE_API_URL": JSON.stringify(api.base) },
         server: { host: "127.0.0.1", port, strictPort: true, hmr: false },
       });
       await vite.listen();
-      t.after(() => vite.close());
+      t.after(async () => {
+        await vite.close();
+        await rm(cacheDir, { recursive: true, force: true });
+      });
       const browser = await launchBrowser();
       t.after(() => browser.close());
       const player = { ...credentials(), language };
@@ -169,6 +184,13 @@ for (const language of locales) {
       await registerVerified(api, player, origin);
       const page = await browser.newPage({ reducedMotion: "reduce" });
       const failedRequests = [];
+      const pageErrors = [];
+      page.on("pageerror", (error) => pageErrors.push(error.name));
+      page.on("requestfailed", (request) => {
+        const path = new URL(request.url()).pathname;
+        if (path.startsWith("/api/"))
+          failedRequests.push(path + " " + request.failure()?.errorText);
+      });
       page.on("response", (r) => {
         const path = new URL(r.url()).pathname;
         if (path.startsWith("/api/") && r.status() >= 400)
@@ -241,11 +263,22 @@ for (const language of locales) {
                 new URL(page.url()).pathname +
                 "; API " +
                 JSON.stringify(failedRequests.slice(-5)) +
-                "; alerts " +
-                JSON.stringify(await page.getByRole("alert").allTextContents()),
+                "; locale " +
+                (await page.locator("html").getAttribute("lang")) +
+                "; heading " +
+                JSON.stringify(await page.locator("h1").allTextContents()) +
+                "; browser errors " +
+                JSON.stringify(pageErrors),
               { cause: error },
             );
           });
+        if (mode === "CATEGORY_TRAINING")
+          await page
+            .locator(".match-worlds")
+            .getByText(categoryName("geografie-staedte", language), {
+              exact: true,
+            })
+            .waitFor();
         const matchId = page.url().split("/").at(-1);
         const match = await db.match.findUniqueOrThrow({
           where: { id: matchId },

@@ -183,7 +183,12 @@ export type MatchParticipantView = {
     answered: boolean;
   };
 };
-export type MatchCategoryView = { id: string; name: string; rootSlug: string };
+export type MatchCategoryView = {
+  id: string;
+  name: string;
+  slug?: string;
+  rootSlug: string;
+};
 export type MatchPresentation = {
   mode: "REFERENCE" | "TRAINING";
   trainingMode?: TrainingMode;

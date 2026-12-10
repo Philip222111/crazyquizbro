@@ -1,3 +1,4 @@
+import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
 import {
   Check,
@@ -204,7 +205,7 @@ export function Preparation({
   snapshot: GameSnapshot;
   session: MatchSession;
 }) {
-  const { t, label } = useI18n();
+  const { t, label, locale } = useI18n();
   const { presentation } = snapshot;
   const canJoin = snapshot.ownPhase === "INVITED";
   const canReady = snapshot.ownPhase === "JOINED";
@@ -252,7 +253,8 @@ export function Preparation({
             const Icon = worldTheme(item.rootSlug).icon;
             return (
               <span key={item.id} style={worldStyle(item.rootSlug)}>
-                <Icon size={16} aria-hidden="true" /> {item.name}
+                <Icon size={16} aria-hidden="true" />{" "}
+                {categoryName(item.slug ?? "", locale, item.name)}
               </span>
             );
           })

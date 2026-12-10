@@ -11,13 +11,13 @@ export function matchCategory(tx: Tx, ids: string[]) {
   if (!ids.length) return Promise.resolve([]);
   return tx.$queryRaw<MatchCategoryView[]>`
     WITH RECURSIVE trail AS (
-      SELECT id AS subject, name, slug, "parentId" AS parent, 1 AS depth
+      SELECT id AS subject, name, slug, slug AS ancestor_slug, "parentId" AS parent, 1 AS depth
       FROM "Category" WHERE id IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))})
       UNION ALL
-      SELECT trail.subject, trail.name, c.slug, c."parentId", trail.depth + 1
+      SELECT trail.subject, trail.name, trail.slug, c.slug, c."parentId", trail.depth + 1
       FROM trail JOIN "Category" c ON c.id = trail.parent WHERE trail.depth < 8
     )
-    SELECT DISTINCT ON (subject) subject AS id, name, slug AS "rootSlug"
+    SELECT DISTINCT ON (subject) subject AS id, name, slug, ancestor_slug AS "rootSlug"
     FROM trail ORDER BY subject, depth DESC`;
 }
 
