@@ -1371,4 +1371,117 @@ export default {
   "{edited} Versionen bearbeitet, {excluded} ausgeschlossen.":
     "{edited} versões processadas, {excluded} excluídas.",
   "{count} Entwürfe gespeichert.": "{count} rascunhos guardados.",
+  "Eine richtige Antwort": "Escolha única",
+  "Mehrere richtige Antworten": "Respostas múltiplas",
+  "Wahr oder falsch": "Verdadeiro ou falso",
+  Freitext: "Texto livre",
+  Zahl: "Número",
+  Schätzung: "Estimativa",
+  Zuordnung: "Correspondência",
+  Lückentext: "Texto com lacunas",
+  Zeitstrahl: "Linha do tempo",
+  Bilderkennung: "Identificação de imagens",
+  Audioerkennung: "Identificação de áudio",
+  Kartenfrage: "Pergunta sobre mapas",
+  "Bild-Hotspot": "Ponto numa imagem",
+  "Antworttext {n}": "Texto da resposta {n}",
+  "Element {n}": "Elemento {n}",
+  "Eine Erklärung ist für die Freigabe erforderlich.":
+    "É necessária uma explicação para aprovar a pergunta.",
+  "Mindestens eine redaktionell geprüfte Quelle ist erforderlich.":
+    "A equipa editorial deve verificar pelo menos uma fonte.",
+  "Die Gültigkeit ist abgelaufen.": "O período de validade terminou.",
+  "Die Aktualitätsprüfung ist fällig.":
+    "Está na altura de verificar se a pergunta continua atual.",
+  "Dieses Format ist für die redaktionelle Veröffentlichung vorbereitet.":
+    "A publicação deste formato está em preparação.",
+  "Aussage auf Mehrdeutigkeit und fehlenden Kontext prüfen.":
+    "Verifique se a afirmação é clara e tem contexto suficiente.",
+  "Tags erleichtern die redaktionelle Suche.":
+    "As etiquetas ajudam a encontrar perguntas.",
+  "Kategorie fehlt, ist inaktiv oder der Übersetzungsbezug ist ungültig.":
+    "A categoria está em falta ou inativa, ou a referência da tradução é inválida.",
+  "Wiederholte Antworten.": "Respostas duplicadas.",
+  "Antworten müssen eindeutig sein.": "As respostas devem ser distintas.",
+  "Mindestens zwei richtige und eine falsche Antwort sind erforderlich.":
+    "Introduza pelo menos duas respostas corretas e uma incorreta.",
+  "Genau eine richtige Antwort ist erforderlich.":
+    "Assinale exatamente uma resposta correta.",
+  "Eine geprüfte Quelle benötigt ein Abrufdatum.":
+    "Uma fonte verificada precisa de uma data de consulta.",
+  "Alternativen sind nach Normalisierung gleich.":
+    "As alternativas coincidem após a normalização.",
+  "Einheit oder Wertebereich prüfen.":
+    "Verifique a unidade e o intervalo de valores.",
+  "Zuordnungen müssen vollständig und eindeutig sein.":
+    "Cada elemento deve ter uma correspondência única.",
+  "Jede Lücke benötigt genau eine passende Definition.":
+    "Cada lacuna precisa de uma única definição correspondente.",
+  "Zeitangaben oder Ereignisse sind widersprüchlich.":
+    "As datas ou os eventos são incoerentes.",
+  DRAFT: "Rascunho",
+  IN_REVIEW: "Em revisão",
+  CHANGES_REQUESTED: "Alterações solicitadas",
+  APPROVED: "Aprovada",
+  PUBLISHED: "Publicada",
+  REJECTED: "Rejeitada",
+  ARCHIVED: "Arquivada",
+  EASY: "Fácil",
+  MEDIUM: "Média",
+  HARD: "Difícil",
+  EXPERT: "Especialista",
+  BLOCK: "Motivo de bloqueio",
+  WARN: "Aviso",
+  TIP: "Sugestão",
+  CHECKED: "Verificada",
+  TO_CHECK: "Por verificar",
+  "Invalid canonical question or answer identity.":
+    "O identificador canónico da pergunta ou da resposta é inválido.",
+  Zeitlimit: "Limite de tempo",
+  Quellen: "Fontes",
+  Aktualität: "Data de revisão",
+  Duplikatgruppen: "Grupos de duplicados",
+  updated: "Alteradas recentemente",
+  newest: "Mais recentes primeiro",
+  oldest: "Mais antigas primeiro",
+  "Nicht unterstützte Fragensprache.": "Idioma da pergunta não suportado.",
+  "Kein freigabefähiger Einzelnachweis im ausgewählten Paket.":
+    "O pacote selecionado não contém documentação para aprovar esta pergunta.",
+  "Zuerst Basis- und Folgerevision importieren.":
+    "Importe primeiro a revisão inicial e a seguinte.",
+  "Importierte Revision und geprüfter Paketinhalt stimmen nicht überein.":
+    "A revisão importada não corresponde ao pacote verificado.",
+  "Die benötigte Kategoriehierarchie ist inaktiv oder ungültig.":
+    "A hierarquia de categorias necessária está inativa ou é inválida.",
+  "Aktualitätsprüfung ist fällig.":
+    "Está na altura de verificar se a pergunta continua atual.",
+  "Fachnachweis vorhanden. Persönliche Quellenbestätigung offen.":
+    "A documentação está disponível. Confirme as fontes para continuar.",
+  "Lokal und versionsgebunden freigegeben.":
+    "Aprovada localmente para esta revisão.",
+  "Lokal veröffentlicht.": "Publicada localmente.",
+  "Arbeitsversion geändert oder nicht vorhanden.":
+    "A versão de trabalho foi alterada ou está em falta.",
+  "Redaktionsstatus {status} oder geänderte Arbeitsversion verhindert die Aktion.":
+    "O estado editorial ({status}) ou uma alteração à versão de trabalho impede esta ação.",
+  Wiederholung: "Repetição",
+  excluded: "Excluída",
+  create: "Criar",
+  skip: "Ignorar",
+  revise: "Rever",
+  Entscheidung: "Decisão",
+  PLAYER: "Jogador",
+  EDITOR: "Redação",
+  MODERATOR: "Moderação",
+  ADMIN: "Administração",
+  ACTIVE: "Ativo",
+  SUSPENDED: "Suspenso",
+  ANONYMIZED: "Anonimizado",
+  PENDING_VERIFICATION: "A aguardar verificação",
+  DISABLED: "Desativado",
+  OPEN: "Aberto",
+  ASSIGNED: "Atribuído",
+  RESOLVED: "Resolvido",
+  "{count} Entwurf gespeichert.": "{count} rascunho guardado.",
+  "{count} Entwurf einreichen": "Enviar {count} rascunho",
 } as const;

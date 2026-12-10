@@ -12,10 +12,14 @@ Die Webtexte liegen unter `apps/web/src/i18n/locales`, Bottexte unter `bots`. Di
 
 Die sieben Arten von Authentifizierungs- und Sicherheits-E-Mails verwenden eigene Serverkataloge unter `apps/server/src/auth/mail`. Empfänger, Linkziel, Token-Gültigkeit und Zustellweg stammen aus den vorhandenen Kontovorgängen. Die Sprache richtet sich nach der gespeicherten Kontoeinstellung oder der Auswahl bei der Registrierung.
 
+Die lokale Redaktion trennt Eingabewerte und Anzeigetexte. Ein Sprachwechsel aktualisiert Formatnamen, Schwierigkeitsstufen, Versionsstatus, Quellenstatus und Prüfbefunde, während das Formular die Werte für die API und den Wortlaut des Entwurfs erhält. Benutzerdefinierte Kategorienamen bleiben über ihren Slug vom übersetzten Standardnamen unterscheidbar. Strukturfehler entstehen pro Prüfvorgang mit der Zod-Fehlerkarte der aktiven Sprache. Die Einstellung eines Redakteurs beeinflusst dadurch keine parallele Prüfung in einer anderen Sprache.
+
+Die Suche im Wissensuniversum normalisiert Akzente in Suchbegriffen, Kategorienamen und Hervorhebungen auf dieselbe Weise. Die deutsche Suche unterstützt Schreibweisen wie `kueche` für `Küche`. Die spanische Suche findet `pingüino` auch mit `pinguino`. Die alphabetische Ansicht verwendet die Sortierung der aktiven Sprache.
+
 ## Fragen während eines Matches
 
 Die Pakete enthalten die fertigen Texte, Optionen und Erklärungen. Der Import prüft die sechs Sprachfassungen und die Zuordnung ihrer Antworten. Für ein internationales Multiple-Choice-Match speichert die Datenbank die ausgewählte Revision und ihre kanonischen Antwortidentitäten. Ein Spieler kann seine Oberflächensprache ändern, seine bereits gezogene Frage und deren Antwortschlüssel bleiben an den Snapshot gebunden. [Redaktions- und Veröffentlichungsregeln](QUESTION_TRANSLATION_WORKFLOW.md)
 
 ## Abnahme
 
-Die technische Vollständigkeit eines Katalogs bezieht sich auf seine registrierten Schlüssel. Fachliche Gleichwertigkeit, Vollständigkeit einer Ansicht und Freigabe einer konkreten Sprachrevision erfordern eigene Nachweise. Der Abnahmebericht nennt je Prüfung den beobachteten Stand. [Abnahme](acceptance/TASK_19_2_D.md)
+Die technische Vollständigkeit eines Katalogs bezieht sich auf seine registrierten Schlüssel. Fachliche Gleichwertigkeit, Vollständigkeit einer Ansicht und Freigabe einer konkreten Sprachrevision erfordern eigene Nachweise. Der Abnahmebericht nennt je Prüfung den beobachteten Stand. [Abnahme](acceptance/TASK_19_2_D_UI.md)

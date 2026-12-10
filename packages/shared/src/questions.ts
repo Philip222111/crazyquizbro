@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { asLocale, supportedLocales, type Locale } from "./locales.js";
+import {
+  asLocale,
+  isLocale,
+  supportedLocales,
+  type Locale,
+} from "./locales.js";
 
 const booleanAnswers: Record<Locale, [string, string]> = {
   en: ["True", "False"],
@@ -337,7 +342,11 @@ const draftFields = z.strictObject({
   language: z
     .string()
     .regex(/^[a-z]{2,8}(?:-[a-z0-9]{1,8}){0,3}$/i)
-    .transform((value) => value.toLowerCase()),
+    .transform((value) => value.toLowerCase())
+    .refine(
+      (value) => isLocale(value.split("-")[0]),
+      "Nicht unterstützte Fragensprache.",
+    ),
   difficulty: z.enum(questionDifficulties),
   explanation: plain(3000, 0),
   timeLimit: z.number().int().min(5).max(180),

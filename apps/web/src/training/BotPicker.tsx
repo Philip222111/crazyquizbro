@@ -85,7 +85,7 @@ export function BotPicker({
             >
               {t("Bot")} {i + 1} ·{" "}
               {bots.find((bot) => bot.id === item.personality)?.name ??
-                "Zufall"}
+                t("Zufall")}
             </button>
           ))}
         </nav>

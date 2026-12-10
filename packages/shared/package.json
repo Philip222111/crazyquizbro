@@ -27,6 +27,10 @@
     "./question-exchange": {
       "types": "./dist/question-exchange.d.ts",
       "default": "./dist/question-exchange.js"
+    },
+    "./question-validation": {
+      "types": "./dist/question-validation.d.ts",
+      "default": "./dist/question-validation.js"
     }
   },
   "scripts": {

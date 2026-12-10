@@ -177,6 +177,9 @@ export class SoloAdmin {
             results.push({
               ...entry,
               status: "excluded",
+              ...(row?.version === entry.version && "blockedStatus" in state
+                ? { blockedStatus: state.blockedStatus }
+                : {}),
               reason:
                 row?.version !== entry.version
                   ? "Arbeitsversion geändert oder nicht vorhanden."

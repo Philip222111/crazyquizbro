@@ -1370,4 +1370,118 @@ export default {
   "{edited} Versionen bearbeitet, {excluded} ausgeschlossen.":
     "{edited} versions traitées, {excluded} exclues.",
   "{count} Entwürfe gespeichert.": "{count} brouillons enregistrés.",
+  "Eine richtige Antwort": "Choix unique",
+  "Mehrere richtige Antworten": "Réponses multiples",
+  "Wahr oder falsch": "Vrai ou faux",
+  Freitext: "Texte libre",
+  Zahl: "Nombre",
+  Schätzung: "Estimation",
+  Zuordnung: "Association",
+  Lückentext: "Texte à trous",
+  Zeitstrahl: "Frise chronologique",
+  Bilderkennung: "Identification d’image",
+  Audioerkennung: "Identification sonore",
+  Kartenfrage: "Question sur carte",
+  "Bild-Hotspot": "Zone à repérer sur une image",
+  "Antworttext {n}": "Texte de la réponse {n}",
+  "Element {n}": "Élément {n}",
+  "Eine Erklärung ist für die Freigabe erforderlich.":
+    "Une explication est nécessaire pour approuver la question.",
+  "Mindestens eine redaktionell geprüfte Quelle ist erforderlich.":
+    "La rédaction doit vérifier au moins une source.",
+  "Die Gültigkeit ist abgelaufen.": "La période de validité a expiré.",
+  "Die Aktualitätsprüfung ist fällig.":
+    "Il est temps de vérifier si la question est à jour.",
+  "Dieses Format ist für die redaktionelle Veröffentlichung vorbereitet.":
+    "La publication de ce format est en préparation.",
+  "Aussage auf Mehrdeutigkeit und fehlenden Kontext prüfen.":
+    "Vérifiez que l’affirmation est claire et suffisamment contextualisée.",
+  "Tags erleichtern die redaktionelle Suche.":
+    "Les mots-clés aident la rédaction à retrouver les questions.",
+  "Kategorie fehlt, ist inaktiv oder der Übersetzungsbezug ist ungültig.":
+    "La catégorie est absente ou inactive, ou la référence de traduction est invalide.",
+  "Wiederholte Antworten.": "Réponses en double.",
+  "Antworten müssen eindeutig sein.": "Les réponses doivent être distinctes.",
+  "Mindestens zwei richtige und eine falsche Antwort sind erforderlich.":
+    "Ajoutez au moins deux réponses justes et une réponse fausse.",
+  "Genau eine richtige Antwort ist erforderlich.":
+    "Indiquez une seule bonne réponse.",
+  "Eine geprüfte Quelle benötigt ein Abrufdatum.":
+    "Une source vérifiée doit comporter une date de consultation.",
+  "Alternativen sind nach Normalisierung gleich.":
+    "Les variantes sont identiques après normalisation.",
+  "Einheit oder Wertebereich prüfen.":
+    "Vérifiez l’unité et la plage de valeurs.",
+  "Zuordnungen müssen vollständig und eindeutig sein.":
+    "Chaque élément doit avoir une correspondance unique.",
+  "Jede Lücke benötigt genau eine passende Definition.":
+    "Chaque lacune doit avoir une seule définition correspondante.",
+  "Zeitangaben oder Ereignisse sind widersprüchlich.":
+    "Les dates ou les événements sont incohérents.",
+  DRAFT: "Brouillon",
+  IN_REVIEW: "En cours de révision",
+  CHANGES_REQUESTED: "Modifications demandées",
+  APPROVED: "Approuvée",
+  PUBLISHED: "Publiée",
+  REJECTED: "Refusée",
+  ARCHIVED: "Archivée",
+  EASY: "Facile",
+  MEDIUM: "Moyenne",
+  HARD: "Difficile",
+  EXPERT: "Experte",
+  BLOCK: "Motif de blocage",
+  WARN: "Avertissement",
+  TIP: "Conseil",
+  CHECKED: "Vérifiée",
+  TO_CHECK: "À vérifier",
+  "Invalid canonical question or answer identity.":
+    "L’identifiant canonique de la question ou de la réponse est invalide.",
+  Zeitlimit: "Temps imparti",
+  Quellen: "Sources",
+  Aktualität: "Date de révision",
+  Duplikatgruppen: "Groupes de doublons",
+  updated: "Modifiées récemment",
+  newest: "Plus récentes d’abord",
+  oldest: "Plus anciennes d’abord",
+  "Nicht unterstützte Fragensprache.":
+    "Langue de question non prise en charge.",
+  "Kein freigabefähiger Einzelnachweis im ausgewählten Paket.":
+    "Le paquet sélectionné ne contient aucun justificatif permettant d’approuver cette question.",
+  "Zuerst Basis- und Folgerevision importieren.":
+    "Importez d’abord la révision initiale et la révision suivante.",
+  "Importierte Revision und geprüfter Paketinhalt stimmen nicht überein.":
+    "La révision importée ne correspond pas au paquet vérifié.",
+  "Die benötigte Kategoriehierarchie ist inaktiv oder ungültig.":
+    "La hiérarchie de catégories requise est inactive ou invalide.",
+  "Aktualitätsprüfung ist fällig.":
+    "Il est temps de vérifier si la question est à jour.",
+  "Fachnachweis vorhanden. Persönliche Quellenbestätigung offen.":
+    "Les justificatifs sont disponibles. Confirmez les sources pour continuer.",
+  "Lokal und versionsgebunden freigegeben.":
+    "Approbation locale pour cette révision.",
+  "Lokal veröffentlicht.": "Publication locale effectuée.",
+  "Arbeitsversion geändert oder nicht vorhanden.":
+    "La révision de travail a changé ou est absente.",
+  "Redaktionsstatus {status} oder geänderte Arbeitsversion verhindert die Aktion.":
+    "Le statut éditorial ({status}) ou une modification de la révision de travail empêche cette action.",
+  Wiederholung: "Répétition",
+  excluded: "Exclue",
+  create: "Créer",
+  skip: "Ignorer",
+  revise: "Réviser",
+  Entscheidung: "Décision",
+  PLAYER: "Joueur",
+  EDITOR: "Rédaction",
+  MODERATOR: "Modération",
+  ADMIN: "Administration",
+  ACTIVE: "Actif",
+  SUSPENDED: "Suspendu",
+  ANONYMIZED: "Anonymisé",
+  PENDING_VERIFICATION: "En attente de vérification",
+  DISABLED: "Désactivé",
+  OPEN: "Ouvert",
+  ASSIGNED: "Attribué",
+  RESOLVED: "Résolu",
+  "{count} Entwurf gespeichert.": "{count} brouillon enregistré.",
+  "{count} Entwurf einreichen": "Soumettre {count} brouillon",
 } as const;

@@ -25,6 +25,7 @@ const labels: Record<string, string> = {
   text: "Frage",
   category: "Kategorie",
   difficulty: "Schwierigkeit",
+  language: "Sprache",
   target: "Profil",
   reason: "Begründung",
   priority: "Priorität",
@@ -59,6 +60,24 @@ export function display(value: unknown): string {
     return String(value.username);
   return "–";
 }
+function useDisplayField() {
+  const { label, locale, t } = useI18n();
+  return (key: string, value: unknown) => {
+    if (typeof value === "boolean") return value ? t("Ja") : t("Nein");
+    if (typeof value === "number")
+      return new Intl.NumberFormat(locale).format(value);
+    if (typeof value === "string") {
+      if (["role", "status", "difficulty"].includes(key)) return label(value);
+      if (
+        ["createdAt", "updatedAt", "suspendedUntil"].includes(key) &&
+        Number.isFinite(Date.parse(value))
+      )
+        return new Date(value).toLocaleString(locale);
+    }
+    return display(value);
+  };
+}
+
 export function Table({
   rows,
   columns,
@@ -71,6 +90,7 @@ export function Table({
   onSelect?: (row: Row) => void;
 }) {
   const { t, label } = useI18n();
+  const displayField = useDisplayField();
   if (!rows.length)
     return <p className="admin-panel">{t("Keine Einträge.")}</p>;
   return (
@@ -104,7 +124,7 @@ export function Table({
                       <code>{JSON.stringify(row[key])}</code>
                     </details>
                   ) : (
-                    display(row[key])
+                    displayField(key, row[key])
                   )}
                 </td>
               ))}
@@ -141,6 +161,7 @@ export function Text({
   name,
   label,
   options,
+  optionLabel,
   initial,
   type = "text",
   required = false,
@@ -148,6 +169,7 @@ export function Text({
   name: string;
   label: string;
   options?: readonly string[];
+  optionLabel?: (value: string) => string;
   initial?: string | number;
   type?: string;
   required?: boolean;
@@ -167,7 +189,7 @@ export function Text({
           {!required && <option value="">{t("Alle")}</option>}
           {options.map((v) => (
             <option key={v} value={v}>
-              {v}
+              {optionLabel ? optionLabel(v) : localized(v)}
             </option>
           ))}
         </select>
@@ -185,12 +207,13 @@ export function Text({
 }
 export function Fields({ data, keys }: { data: Row; keys: string[] }) {
   const { label } = useI18n();
+  const displayField = useDisplayField();
   return (
     <dl className="admin-fields">
       {keys.map((key) => (
         <div key={key}>
           <dt>{label(labels[key] ?? key)}</dt>
-          <dd>{display(data[key])}</dd>
+          <dd>{displayField(key, data[key])}</dd>
         </div>
       ))}
     </dl>

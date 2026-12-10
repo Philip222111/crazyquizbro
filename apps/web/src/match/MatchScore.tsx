@@ -68,13 +68,16 @@ export function ScoreCounter({
 }
 
 export function ComboIndicator({ snapshot }: { snapshot: GameSnapshot }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const score = snapshot.scoring;
   if (!score || score.strategy !== "STANDARD" || score.combo < 2) return null;
   return (
     <p className="match-combo">
       <Flame size={15} aria-hidden="true" /> {t("Combo ×")}
-      {(snapshot.presentation.comboMultiplierBps / 10_000).toFixed(2)}
+      {(snapshot.presentation.comboMultiplierBps / 10_000).toLocaleString(
+        locale,
+        { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+      )}
       <span>
         {score.combo} {t("in Folge")}
       </span>

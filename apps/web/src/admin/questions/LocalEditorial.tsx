@@ -22,6 +22,7 @@ type Row = {
   text: string;
   action: "approve" | "publish" | "blocked" | "done";
   reason: string;
+  blockedStatus?: string;
   proof?: string;
   sources: QuestionSourceInput[];
   options: { text: string; correct: boolean }[];
@@ -44,7 +45,13 @@ type Preview = {
   action: string;
   issues: unknown[];
 };
-type Item = { id: string; version: number; status: string; reason: string };
+type Item = {
+  id: string;
+  version: number;
+  status: string;
+  reason: string;
+  blockedStatus?: string;
+};
 type Plan = { batch: Batch; rows: Preview[] };
 
 export default function LocalEditorial({ owner }: { owner: string }) {
@@ -61,7 +68,12 @@ export default function LocalEditorial({ owner }: { owner: string }) {
   const [reason, setReason] = useState("");
   const [outcomes, setOutcomes] = useState<Item[]>([]);
   const [showBlocked, setShowBlocked] = useState(false);
-  const [progress, setProgress] = useState("");
+  const [progress, setProgress] = useState<{
+    label: string;
+    current: number | string;
+    total: number;
+    repeat: boolean;
+  }>();
   const data = q.data;
   if (!data) return <Feedback error={q.error} />;
   if (!data.enabled)
@@ -98,13 +110,13 @@ export default function LocalEditorial({ owner }: { owner: string }) {
     } finally {
       running.current = false;
       setBusy(false);
-      setProgress("");
+      setProgress(undefined);
     }
   }
-  async function preview(batches: Batch[], label: string) {
+  async function preview(batches: Batch[], label: string, repeat = false) {
     const out: Plan[] = [];
     for (const [n, batch] of batches.entries()) {
-      setProgress(label + " · " + (n + 1) + " / " + batches.length);
+      setProgress({ label, current: n + 1, total: batches.length, repeat });
       const reply = (await changeAdmin(
         "questions/import/preview",
         owner,
@@ -137,7 +149,7 @@ export default function LocalEditorial({ owner }: { owner: string }) {
   async function apply(plan: Plan[], label: string) {
     for (const [n, { batch, rows: actions }] of plan.entries()) {
       if (actions.every((r) => r.action === "skip")) continue;
-      setProgress(label + " · " + (n + 1) + " / " + plan.length);
+      setProgress({ label, current: n + 1, total: plan.length, repeat: false });
       const reply = (await changeAdmin("questions/import/confirm", owner, {
         ...batch,
         batchId: crypto.randomUUID(),
@@ -148,10 +160,19 @@ export default function LocalEditorial({ owner }: { owner: string }) {
     }
     const replay = await preview(
       plan.map((p) => p.batch),
-      label + " · Wiederholung",
+      label,
+      true,
     );
     if (replay.some((p) => p.rows.some((r) => r.action !== "skip")))
       throw new Error("Wiederholungsimport enthält unerwartete Änderungen.");
+  }
+  function decisionReason(item: { reason: string; blockedStatus?: string }) {
+    return item.blockedStatus
+      ? t(
+          "Redaktionsstatus {status} oder geänderte Arbeitsversion verhindert die Aktion.",
+          { status: localizedMessage(item.blockedStatus) },
+        )
+      : localizedMessage(item.reason);
   }
   function selectStage(s: "approve" | "publish") {
     setStage(s);
@@ -198,7 +219,7 @@ export default function LocalEditorial({ owner }: { owner: string }) {
                 .flatMap((p) => p.rows)
                 .map((r) => (
                   <li key={r.key}>
-                    {r.key} · {r.action}
+                    {r.key} · {localizedMessage(r.action)}
                   </li>
                 ))}
             </ul>
@@ -318,7 +339,7 @@ export default function LocalEditorial({ owner }: { owner: string }) {
                     {r.version
                       ? t("Arbeitsversion {version}", { version: r.version })
                       : t("ausstehender Import")}{" "}
-                    · {r.reason}
+                    · {decisionReason(r)}
                   </summary>
                   {r.proof && (
                     <>
@@ -398,14 +419,12 @@ export default function LocalEditorial({ owner }: { owner: string }) {
                     const entries = chosen
                       .slice(i, i + soloDecisionLimit)
                       .map((r) => ({ id: r.id, version: r.version }));
-                    setProgress(
-                      "Entscheidung " +
-                        (i + 1) +
-                        "–" +
-                        (i + entries.length) +
-                        " von " +
-                        chosen.length,
-                    );
+                    setProgress({
+                      label: "Entscheidung",
+                      current: i + 1 + "–" + (i + entries.length),
+                      total: chosen.length,
+                      repeat: false,
+                    });
                     const response = (await changeAdmin(
                       "local-editorial/decision",
                       owner,
@@ -445,7 +464,13 @@ export default function LocalEditorial({ owner }: { owner: string }) {
           </>
         )}
       </fieldset>
-      {progress && <p role="status">{progress}</p>}
+      {progress && (
+        <p role="status">
+          {localizedMessage(progress.label)}
+          {progress.repeat && " · " + t("Wiederholung")} · {progress.current} /{" "}
+          {progress.total}
+        </p>
+      )}
       {notice && <p role="status">{localizedMessage(notice)}</p>}
       {error && <p role="alert">{localizedMessage(error)}</p>}
       {outcomes.length > 0 && (
@@ -455,7 +480,8 @@ export default function LocalEditorial({ owner }: { owner: string }) {
             {outcomes.map((r) => (
               <li key={r.id}>
                 {rows.find((q) => q.id === r.id)?.text ?? r.id} {t("· Version")}{" "}
-                {r.version} · {r.status} · {r.reason}
+                {r.version} · {localizedMessage(r.status)} ·{" "}
+                {r.status === "excluded" ? decisionReason(r) : r.reason}
               </li>
             ))}
           </ul>

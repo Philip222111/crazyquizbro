@@ -1343,4 +1343,115 @@ export default {
   "{edited} Versionen bearbeitet, {excluded} ausgeschlossen.":
     "{edited} versions processed, {excluded} excluded.",
   "{count} Entwürfe gespeichert.": "{count} drafts saved.",
+  "Eine richtige Antwort": "Single choice",
+  "Mehrere richtige Antworten": "Multiple answers",
+  "Wahr oder falsch": "True or false",
+  Freitext: "Free text",
+  Zahl: "Number",
+  Schätzung: "Estimate",
+  Zuordnung: "Matching",
+  Lückentext: "Fill in the blanks",
+  Zeitstrahl: "Timeline",
+  Bilderkennung: "Image identification",
+  Audioerkennung: "Audio identification",
+  Kartenfrage: "Map question",
+  "Bild-Hotspot": "Image hotspot",
+  "Antworttext {n}": "Answer text {n}",
+  "Element {n}": "Item {n}",
+  "Eine Erklärung ist für die Freigabe erforderlich.":
+    "An explanation is required for approval.",
+  "Mindestens eine redaktionell geprüfte Quelle ist erforderlich.":
+    "At least one source must be checked by an editor.",
+  "Die Gültigkeit ist abgelaufen.": "The validity period has expired.",
+  "Die Aktualitätsprüfung ist fällig.": "This question is due for a review.",
+  "Dieses Format ist für die redaktionelle Veröffentlichung vorbereitet.":
+    "This format is awaiting publication support.",
+  "Aussage auf Mehrdeutigkeit und fehlenden Kontext prüfen.":
+    "Check the statement for ambiguity and missing context.",
+  "Tags erleichtern die redaktionelle Suche.":
+    "Tags help editors find questions.",
+  "Kategorie fehlt, ist inaktiv oder der Übersetzungsbezug ist ungültig.":
+    "The category is missing or inactive, or the translation reference is invalid.",
+  "Wiederholte Antworten.": "Duplicate answers.",
+  "Antworten müssen eindeutig sein.": "Answers must be distinct.",
+  "Mindestens zwei richtige und eine falsche Antwort sind erforderlich.":
+    "Enter at least two correct answers and one incorrect answer.",
+  "Genau eine richtige Antwort ist erforderlich.":
+    "Mark exactly one answer as correct.",
+  "Eine geprüfte Quelle benötigt ein Abrufdatum.":
+    "A checked source needs an access date.",
+  "Alternativen sind nach Normalisierung gleich.":
+    "The alternatives are identical after normalization.",
+  "Einheit oder Wertebereich prüfen.":
+    "Check the unit and the range of values.",
+  "Zuordnungen müssen vollständig und eindeutig sein.":
+    "Each item needs a distinct match.",
+  "Jede Lücke benötigt genau eine passende Definition.":
+    "Each blank needs exactly one matching definition.",
+  "Zeitangaben oder Ereignisse sind widersprüchlich.":
+    "The dates or events are inconsistent.",
+  DRAFT: "Draft",
+  IN_REVIEW: "In review",
+  CHANGES_REQUESTED: "Changes requested",
+  APPROVED: "Approved",
+  PUBLISHED: "Published",
+  REJECTED: "Rejected",
+  ARCHIVED: "Archived",
+  EASY: "Easy",
+  MEDIUM: "Medium",
+  HARD: "Hard",
+  EXPERT: "Expert",
+  BLOCK: "Blocker",
+  WARN: "Warning",
+  TIP: "Tip",
+  CHECKED: "Checked",
+  TO_CHECK: "Awaiting review",
+  "Invalid canonical question or answer identity.":
+    "Invalid canonical question or answer identity.",
+  Zeitlimit: "Time limit",
+  Quellen: "Sources",
+  Aktualität: "Review date",
+  Duplikatgruppen: "Duplicate groups",
+  updated: "Recently updated",
+  newest: "Newest first",
+  oldest: "Oldest first",
+  "Nicht unterstützte Fragensprache.": "Unsupported question language.",
+  "Kein freigabefähiger Einzelnachweis im ausgewählten Paket.":
+    "The selected package has no evidence for approving this question.",
+  "Zuerst Basis- und Folgerevision importieren.":
+    "Import the base and follow-up revisions first.",
+  "Importierte Revision und geprüfter Paketinhalt stimmen nicht überein.":
+    "The imported revision does not match the reviewed package.",
+  "Die benötigte Kategoriehierarchie ist inaktiv oder ungültig.":
+    "The required category hierarchy is inactive or invalid.",
+  "Aktualitätsprüfung ist fällig.": "This question is due for review.",
+  "Fachnachweis vorhanden. Persönliche Quellenbestätigung offen.":
+    "Evidence is available. Confirm the sources to proceed.",
+  "Lokal und versionsgebunden freigegeben.":
+    "Approved locally for this revision.",
+  "Lokal veröffentlicht.": "Published locally.",
+  "Arbeitsversion geändert oder nicht vorhanden.":
+    "The working revision has changed or is missing.",
+  "Redaktionsstatus {status} oder geänderte Arbeitsversion verhindert die Aktion.":
+    "The editorial status ({status}) or a changed working revision prevents this action.",
+  Wiederholung: "Repeat",
+  excluded: "Excluded",
+  create: "Create",
+  skip: "Skip",
+  revise: "Revise",
+  Entscheidung: "Decision",
+  PLAYER: "Player",
+  EDITOR: "Editor",
+  MODERATOR: "Moderator",
+  ADMIN: "Administrator",
+  ACTIVE: "Active",
+  SUSPENDED: "Suspended",
+  ANONYMIZED: "Anonymized",
+  PENDING_VERIFICATION: "Awaiting verification",
+  DISABLED: "Disabled",
+  OPEN: "Open",
+  ASSIGNED: "Assigned",
+  RESOLVED: "Resolved",
+  "{count} Entwurf gespeichert.": "{count} draft saved.",
+  "{count} Entwurf einreichen": "Submit {count} draft",
 } as const;

@@ -1364,4 +1364,117 @@ export default {
   "{edited} Versionen bearbeitet, {excluded} ausgeschlossen.":
     "{edited} versioni elaborate, {excluded} escluse.",
   "{count} Entwürfe gespeichert.": "{count} bozze salvate.",
+  "Eine richtige Antwort": "Scelta singola",
+  "Mehrere richtige Antworten": "Risposte multiple",
+  "Wahr oder falsch": "Vero o falso",
+  Freitext: "Testo libero",
+  Zahl: "Numero",
+  Schätzung: "Stima",
+  Zuordnung: "Abbinamento",
+  Lückentext: "Testo da completare",
+  Zeitstrahl: "Linea del tempo",
+  Bilderkennung: "Riconoscimento di immagini",
+  Audioerkennung: "Riconoscimento audio",
+  Kartenfrage: "Domanda su mappa",
+  "Bild-Hotspot": "Punto da individuare su un’immagine",
+  "Antworttext {n}": "Testo della risposta {n}",
+  "Element {n}": "Elemento {n}",
+  "Eine Erklärung ist für die Freigabe erforderlich.":
+    "Per approvare la domanda serve una spiegazione.",
+  "Mindestens eine redaktionell geprüfte Quelle ist erforderlich.":
+    "La redazione deve verificare almeno una fonte.",
+  "Die Gültigkeit ist abgelaufen.": "Il periodo di validità è scaduto.",
+  "Die Aktualitätsprüfung ist fällig.":
+    "È il momento di verificare se la domanda è aggiornata.",
+  "Dieses Format ist für die redaktionelle Veröffentlichung vorbereitet.":
+    "Il supporto per la pubblicazione di questo formato è in preparazione.",
+  "Aussage auf Mehrdeutigkeit und fehlenden Kontext prüfen.":
+    "Verifica che l’affermazione sia chiara e abbia un contesto sufficiente.",
+  "Tags erleichtern die redaktionelle Suche.":
+    "I tag aiutano la redazione a ritrovare le domande.",
+  "Kategorie fehlt, ist inaktiv oder der Übersetzungsbezug ist ungültig.":
+    "La categoria manca o è inattiva, oppure il riferimento alla traduzione non è valido.",
+  "Wiederholte Antworten.": "Risposte duplicate.",
+  "Antworten müssen eindeutig sein.": "Le risposte devono essere distinte.",
+  "Mindestens zwei richtige und eine falsche Antwort sind erforderlich.":
+    "Inserisci almeno due risposte corrette e una errata.",
+  "Genau eine richtige Antwort ist erforderlich.":
+    "Indica una sola risposta corretta.",
+  "Eine geprüfte Quelle benötigt ein Abrufdatum.":
+    "Una fonte verificata richiede una data di consultazione.",
+  "Alternativen sind nach Normalisierung gleich.":
+    "Le alternative coincidono dopo la normalizzazione.",
+  "Einheit oder Wertebereich prüfen.":
+    "Controlla l’unità e l’intervallo di valori.",
+  "Zuordnungen müssen vollständig und eindeutig sein.":
+    "Ogni elemento deve avere un abbinamento univoco.",
+  "Jede Lücke benötigt genau eine passende Definition.":
+    "Ogni spazio richiede esattamente una definizione corrispondente.",
+  "Zeitangaben oder Ereignisse sind widersprüchlich.":
+    "Le date o gli eventi sono incoerenti.",
+  DRAFT: "Bozza",
+  IN_REVIEW: "In revisione",
+  CHANGES_REQUESTED: "Modifiche richieste",
+  APPROVED: "Approvata",
+  PUBLISHED: "Pubblicata",
+  REJECTED: "Respinta",
+  ARCHIVED: "Archiviata",
+  EASY: "Facile",
+  MEDIUM: "Media",
+  HARD: "Difficile",
+  EXPERT: "Esperto",
+  BLOCK: "Motivo di blocco",
+  WARN: "Avviso",
+  TIP: "Suggerimento",
+  CHECKED: "Verificata",
+  TO_CHECK: "Da verificare",
+  "Invalid canonical question or answer identity.":
+    "L’identificativo canonico della domanda o della risposta non è valido.",
+  Zeitlimit: "Tempo limite",
+  Quellen: "Fonti",
+  Aktualität: "Data di revisione",
+  Duplikatgruppen: "Gruppi di duplicati",
+  updated: "Modificate di recente",
+  newest: "Più recenti prima",
+  oldest: "Meno recenti prima",
+  "Nicht unterstützte Fragensprache.": "Lingua della domanda non supportata.",
+  "Kein freigabefähiger Einzelnachweis im ausgewählten Paket.":
+    "Il pacchetto selezionato non contiene prove per approvare questa domanda.",
+  "Zuerst Basis- und Folgerevision importieren.":
+    "Importa prima la revisione iniziale e quella successiva.",
+  "Importierte Revision und geprüfter Paketinhalt stimmen nicht überein.":
+    "La revisione importata non corrisponde al pacchetto verificato.",
+  "Die benötigte Kategoriehierarchie ist inaktiv oder ungültig.":
+    "La gerarchia di categorie richiesta è inattiva o non valida.",
+  "Aktualitätsprüfung ist fällig.":
+    "È il momento di verificare se la domanda è aggiornata.",
+  "Fachnachweis vorhanden. Persönliche Quellenbestätigung offen.":
+    "Le prove sono disponibili. Conferma le fonti per continuare.",
+  "Lokal und versionsgebunden freigegeben.":
+    "Approvata localmente per questa revisione.",
+  "Lokal veröffentlicht.": "Pubblicazione locale completata.",
+  "Arbeitsversion geändert oder nicht vorhanden.":
+    "La revisione di lavoro è cambiata o è assente.",
+  "Redaktionsstatus {status} oder geänderte Arbeitsversion verhindert die Aktion.":
+    "Lo stato editoriale ({status}) o una modifica alla revisione di lavoro impedisce questa azione.",
+  Wiederholung: "Ripetizione",
+  excluded: "Esclusa",
+  create: "Crea",
+  skip: "Salta",
+  revise: "Revisiona",
+  Entscheidung: "Decisione",
+  PLAYER: "Giocatore",
+  EDITOR: "Redazione",
+  MODERATOR: "Moderazione",
+  ADMIN: "Amministrazione",
+  ACTIVE: "Attivo",
+  SUSPENDED: "Sospeso",
+  ANONYMIZED: "Anonimizzato",
+  PENDING_VERIFICATION: "In attesa di verifica",
+  DISABLED: "Disattivato",
+  OPEN: "Aperto",
+  ASSIGNED: "Assegnato",
+  RESOLVED: "Risolto",
+  "{count} Entwurf gespeichert.": "{count} bozza salvata.",
+  "{count} Entwurf einreichen": "Invia {count} bozza",
 } as const;

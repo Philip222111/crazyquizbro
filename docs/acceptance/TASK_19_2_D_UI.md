@@ -39,3 +39,17 @@ node scripts/report-ui-locales.mjs --json
 Das Inventar weist statische JSX-Texte, sichtbare Attributwerte, zusammengesetzte Texte, dynamische Ausgaben und mögliche weitere Quelltexte mit Datei und Zeile aus. Einen Lauf ohne `--summary` oder mit `--json` verwenden, um die einzelnen Fundstellen einzusehen. Getrennte Fachkataloge für Kategorien, Bot-Persönlichkeiten und Fragen gehören zur jeweiligen Inhaltsprüfung. Namen von Spielern, private Notizen, Frageninhalte und Auditwerte werden durch einen Sprachwechsel nicht umgeschrieben.
 
 Browsertests bestätigen die genannten Wege. Bei dynamischen Ausgaben kann die statische Prüfung weder den künftigen Serverinhalt noch die sprachliche Gleichwertigkeit jeder fachlichen Meldung bewerten. Beispiele sind Qualitätsbefunde aus dem Fragenprüfer, Vorschauen externer Importdateien und zeitabhängige Moderationsergebnisse. Der Bericht führt dafür keine vollumfängliche Sprachfreigabe. Die persönliche redaktionelle Prüfung der Fragen bleibt eine eigenständige Entscheidung.
+
+
+## Task 19.2-F · Sprachprüfung vom 10. Dezember 2026
+
+F-04 betrifft die Sprachwahl, die Fragenredaktion und die Suchbedienung des Wissensuniversums. Der Frageneditor zeigte im englischen Formular deutsche Formatnamen und technische Statuscodes. Bei einem vom Server gemeldeten Qualitätsbefund blieb die gesamte zusammengesetzte Zeile auf Deutsch. Die Entwicklungsfassung lokalisiert die 14 Formatnamen, die vier Schwierigkeitsstufen, Quellen- und Freigabestatus, Standardkategorien sowie die getrennten Bestandteile der Meldung. Der Import übernimmt die gewählte Sprache bei Strukturfehlern. Revisionskennungen und Texte der bearbeiteten Fragen behalten ihre Identität. Die Fragevalidierung akzeptiert die sechs unterstützten Hauptsprachen und vorhandene regionale Fassungen.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `node --experimental-strip-types --test tests/ui-locales.test.mjs` | 3/3 bestanden. Geprüft wurden Katalogschlüssel und Platzhalter, die spanische Sortierung und akzentunabhängige Suche, deutsche Umlautumschrift, sechs unterschiedliche Varianten eines Strukturfehlers sowie Annahme und Ablehnung von Sprachcodes. |
+| `tests/question-editor-locales.browser.mjs` | 1/1 in Chromium bestanden. Ein Testkonto mit simulierten API-Antworten wechselte im geöffneten Entwurf durch alle sechs Sprachen. Formatbezeichnung, Schwierigkeit, Entwurfsanzeige und der angezeigte Sperrgrund wechselten. Formulartext und technische Auswahlwerte blieben erhalten. |
+| `tests/i18n.browser.mjs` | Der Sprachwechsel im mobilen Anmeldeformular, Gastpersistenz, zwei simulierte Kontositzungen und der Schreibkonflikt bestanden in Chromium. |
+| `tests/questions.browser.mjs` | 1/1 in Chromium mit isolierter Testdatenbank und 20 Migrationen bestanden (39,9 s). Der Autor bearbeitete die Frage nach der Änderungsanforderung. Die getrennte Prüferrolle veröffentlichte Revision 2. Der Lauf prüfte auch die deutsche Bestätigung für genau einen gespeicherten Entwurf, Rollen, Versionsvergleich, Import, Archivierung und axe auf der mobilen Abdeckungsansicht. |
+
+Für die beiden Browsertests mit simulierten Antworten zuerst `corepack pnpm --filter @mindclash/web build` ausführen. Die technische Katalogprüfung und diese Browserabläufe belegen keine lückenlose muttersprachliche Prüfung sämtlicher dynamischer Texte oder die fachliche Freigabe privater Fragen. Die Belege für isolierte Datenbankprüfungen und komplette Trainingsspiele gehören zum zentralen Regressionsbericht.

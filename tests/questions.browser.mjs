@@ -169,7 +169,7 @@ test(
       .click();
     await act(reviewer, "Änderungen anfordern");
     await reviewer
-      .getByText(/CHANGES_REQUESTED/)
+      .getByText(/Änderungen angefordert/)
       .first()
       .waitFor();
     async function revise(text) {
@@ -183,7 +183,7 @@ test(
         .waitFor();
     }
     await revise("Welche überarbeitete Redaktionsantwort ist richtig?");
-    await author.getByText(/Version 2 von 2 · DRAFT/).waitFor();
+    await author.getByText(/Version 2 von 2 · Entwurf/).waitFor();
     await act(author, "Zur Prüfung einreichen");
     await author.getByRole("link", { name: "Zur Review Queue" }).waitFor();
     await reviewer.goto(detail);
@@ -217,7 +217,7 @@ test(
     const importDialog = author.getByRole("dialog");
     await importDialog.getByLabel("Importgrund").fill(editorialReason);
     await importDialog.getByRole("button", { name: "Bestätigen" }).click();
-    await author.getByText("1 Entwürfe gespeichert.").waitFor();
+    await author.getByText("1 Entwurf gespeichert.").waitFor();
     await author.goto(workspace + "/coverage");
     await author.getByRole("table").waitFor();
     for (const name of [

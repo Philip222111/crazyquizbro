@@ -209,9 +209,12 @@ export function assess(
     row.publishedVersion === row.version
   )
     return { action: "done" as const, reason: "Lokal veröffentlicht." };
-  return blocked(
-    "Redaktionsstatus " +
-      row.status +
-      " oder geänderte Arbeitsversion verhindert die Aktion.",
-  );
+  return {
+    ...blocked(
+      "Redaktionsstatus " +
+        row.status +
+        " oder geänderte Arbeitsversion verhindert die Aktion.",
+    ),
+    blockedStatus: row.status,
+  };
 }

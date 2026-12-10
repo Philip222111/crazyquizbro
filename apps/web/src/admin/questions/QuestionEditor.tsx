@@ -1,9 +1,12 @@
 import { useI18n } from "../../i18n/LanguageProvider";
 import {
+  isLocale,
   supportedLocales,
   type AuthUser,
   type Locale,
 } from "@mindclash/shared";
+import { validateQuestionDraft } from "@mindclash/shared/question-validation";
+import { categoryName } from "../../i18n/categories";
 import { nativeNames } from "../../i18n/messages";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -107,7 +110,10 @@ export function Editor({
     question?.editorial ?? { ...emptyDraft, language: locale },
   );
   const [reason, setReason] = useState("");
-  const [messages, setMessages] = useState<string[]>([]);
+  const [messages, setMessages] = useState<
+    { level?: string; message: string }[]
+  >([]);
+  const [invalidDraft, setInvalidDraft] = useState<QuestionDraft>();
   const [candidates, setCandidates] = useState<
     { id: string; text: string; exact: boolean }[]
   >([]);
@@ -131,12 +137,9 @@ export function Editor({
   );
   async function run(action: "check" | "save") {
     const parsed = questionDraftSchema.safeParse(draft);
+    setInvalidDraft(parsed.success ? undefined : draft);
     if (!parsed.success) {
-      setMessages(
-        parsed.error.issues.map(
-          (error) => error.path.join(".") + ": " + error.message,
-        ),
-      );
+      setMessages([]);
       return;
     }
     setBusy(true);
@@ -152,10 +155,8 @@ export function Editor({
         };
         setMessages(
           checked.quality.length
-            ? checked.quality.map(
-                (issue) => issue.level + " · " + issue.message,
-              )
-            : ["Strukturelle Prüfungen bestanden."],
+            ? checked.quality
+            : [{ message: "Strukturelle Prüfungen bestanden." }],
         );
         setCandidates(checked.candidates.filter((c) => c.id !== question?.id));
       } else {
@@ -173,9 +174,12 @@ export function Editor({
       }
     } catch (error) {
       setMessages([
-        error instanceof Error
-          ? error.message
-          : "Die Frage konnte nicht gespeichert werden.",
+        {
+          message:
+            error instanceof Error
+              ? error.message
+              : "Die Frage konnte nicht gespeichert werden.",
+        },
       ]);
     } finally {
       setBusy(false);
@@ -185,6 +189,8 @@ export function Editor({
   const roots = new Map(
     categories.data.items.map((category) => [category.id, category]),
   );
+  const categoryTitle = (category?: { slug: string; name: string }) =>
+    category ? categoryName(category.slug, locale, category.name) : "";
   return (
     <>
       <Heading title={question ? t("Frage bearbeiten") : t("Neue Frage")} />
@@ -226,9 +232,9 @@ export function Editor({
                         disabled={!category.active}
                       >
                         {category.parentId
-                          ? (roots.get(category.parentId)?.name ?? "") + " / "
+                          ? categoryTitle(roots.get(category.parentId)) + " / "
                           : ""}
-                        {category.name}
+                        {categoryTitle(category)}
                       </option>
                     ))}
                 </select>
@@ -245,7 +251,9 @@ export function Editor({
                   }
                 >
                   {questionDifficulties.map((difficulty) => (
-                    <option key={difficulty}>{difficulty}</option>
+                    <option key={difficulty} value={difficulty}>
+                      {t(difficulty)}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -457,10 +465,14 @@ export function Editor({
               {t("Qualität prüfen")}
             </button>
           </div>
-          {messages.length > 0 && (
+          {(messages.length > 0 || invalidDraft) && (
             <ul role="status">
-              {messages.map((message, index) => (
-                <li key={index}>{localized(message)}</li>
+              {invalidDraft && <DraftIssues input={invalidDraft} />}
+              {messages.map(({ level, message }, index) => (
+                <li key={index}>
+                  {level && localized(level) + " · "}
+                  {localized(message)}
+                </li>
               ))}
             </ul>
           )}
@@ -488,7 +500,7 @@ export function Editor({
           />
           <QuestionDNA
             draft={draft}
-            category={selected?.name}
+            category={categoryTitle(selected)}
             version={question?.version}
             status={question?.status}
           />
@@ -497,6 +509,22 @@ export function Editor({
     </>
   );
 }
+function DraftIssues({ input, limit }: { input: unknown; limit?: number }) {
+  const { locale, label } = useI18n();
+  const result = validateQuestionDraft(input, locale);
+  return result.error?.issues.slice(0, limit).map((issue, index) => (
+    <li key={index}>
+      {issue.path.length > 0 && (
+        <>
+          <code>{issue.path.join(".")}</code>
+          {" · "}
+        </>
+      )}
+      {label(issue.message)}
+    </li>
+  ));
+}
+
 export function QuestionDNA({
   draft,
   category,
@@ -508,14 +536,15 @@ export function QuestionDNA({
   version?: number;
   status?: string;
 }) {
-  const { t } = useI18n();
-  const quality = qualityIssues(draft);
+  const { t, label, locale } = useI18n();
+  const valid = questionDraftSchema.safeParse(draft).success;
+  const quality = valid ? qualityIssues(draft) : [];
   const features = [
     Boolean(draft.text),
     Boolean(draft.categoryId),
     Boolean(draft.explanation),
     draft.sources.some((s) => s.status === "CHECKED"),
-    questionDraftSchema.safeParse(draft).success,
+    valid,
     !draft.currency || Boolean(draft.currency.nextReview),
   ];
   return (
@@ -524,17 +553,23 @@ export function QuestionDNA({
       <dl className="admin-fields">
         {Object.entries({
           Kategorie: category ?? "–",
-          Format: questionFormats[draft.solution.format][0],
-          Schwierigkeit: draft.difficulty,
-          Sprache: draft.language,
+          Format: t(questionFormats[draft.solution.format][0]),
+          Schwierigkeit: t(draft.difficulty),
+          Sprache: isLocale(draft.language)
+            ? nativeNames[draft.language]
+            : draft.language,
           Zeitlimit: draft.timeLimit + " s",
           Quellen: draft.sources.length,
-          Version: version ?? "Entwurf",
-          Status: status ?? "DRAFT",
-          Aktualität: draft.currency?.nextReview || "Zeitunabhängig",
+          Version: version ?? t("Entwurf"),
+          Status: label(status ?? "DRAFT"),
+          Aktualität: draft.currency?.nextReview
+            ? new Intl.DateTimeFormat(locale, { timeZone: "UTC" }).format(
+                new Date(draft.currency.nextReview + "T00:00:00Z"),
+              )
+            : t("Zeitunabhängig"),
         }).map(([name, value]) => (
           <div key={name}>
-            <dt>{name}</dt>
+            <dt>{label(name)}</dt>
             <dd>{value}</dd>
           </div>
         ))}
@@ -545,11 +580,12 @@ export function QuestionDNA({
           {features.filter(Boolean).length} / {features.length}
         </strong>
       </p>
-      {quality.length > 0 && (
+      {(!valid || quality.length > 0) && (
         <ul>
+          {!valid && <DraftIssues input={draft} limit={8} />}
           {quality.slice(0, 8).map((issue, index) => (
             <li key={index}>
-              {issue.level} · {issue.message}
+              {label(issue.level)} · {label(issue.message)}
             </li>
           ))}
         </ul>
@@ -564,7 +600,7 @@ export function Preview({
   draft: QuestionDraft;
   category?: { slug: string; name: string };
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [answer, write] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const sol = draft.solution;
@@ -651,12 +687,17 @@ export function Preview({
   return (
     <section className="admin-panel question-preview">
       <h2>{t("Redaktionelle Vorschau")}</h2>
-      {category && <CategoryCard slug={category.slug} title={category.name} />}
+      {category && (
+        <CategoryCard
+          slug={category.slug}
+          title={categoryName(category.slug, locale, category.name)}
+        />
+      )}
       <p>
         <DifficultyBadge level={draft.difficulty} /> · {draft.timeLimit}{" "}
         {t("Sekunden")}
       </p>
-      <h3>{draft.text || "Fragetext"}</h3>
+      <h3>{draft.text || t("Fragetext")}</h3>
       {choices.length > 0 ? (
         choices.map((choice, index) => (
           <label key={index} className="question-check">
@@ -674,7 +715,7 @@ export function Preview({
                 )
               }
             />
-            {choice || `Antwort ${index + 1}`}
+            {choice || t("Antwort") + " " + (index + 1)}
           </label>
         ))
       ) : order ? (
@@ -714,7 +755,7 @@ export function Preview({
           <p>{sol.template}</p>
           {sol.gaps.map((gap, i) => (
             <div key={gap.id}>
-              {field("Lücke " + gap.id, answer[i] ?? "", (value) =>
+              {field(t("Lücke") + " " + gap.id, answer[i] ?? "", (value) =>
                 select(i, value),
               )}
             </div>

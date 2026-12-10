@@ -141,7 +141,7 @@ export default function UniversePage() {
 }
 
 function UniverseContent({ accountId }: { accountId?: string }) {
-  const { label: localizedMessage, t } = useI18n();
+  const { label: localizedMessage, t, locale } = useI18n();
   const { profile } = usePlayer();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -154,16 +154,16 @@ function UniverseContent({ accountId }: { accountId?: string }) {
   const panel = useRef<HTMLDivElement>(null);
   const overviewFocus = useRef<HTMLHeadingElement>(null);
   const catalog = useMemo(
-    () => indexCatalog(state.phase === "ready" ? state.roots : []),
-    [state],
+    () => indexCatalog(state.phase === "ready" ? state.roots : [], locale),
+    [state, locale],
   );
   const favorites = useMemo(
     () => new Set(prefs.favoriteIds),
     [prefs.favoriteIds],
   );
   const results = useMemo(
-    () => filterCatalog(catalog.entries, filters, favorites),
-    [catalog, filters, favorites],
+    () => filterCatalog(catalog.entries, filters, favorites, locale),
+    [catalog, filters, favorites, locale],
   );
   const chosen = selected ? catalog.byId.get(selected) : undefined;
   const path = resolvePath(pathname);

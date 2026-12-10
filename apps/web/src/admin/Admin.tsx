@@ -111,7 +111,7 @@ function AdminLayout() {
             <LanguageSelect />
             <Link to="/">{t("Zur Plattform")}</Link>
             <span>
-              {admin.displayName} · {admin.role}
+              {admin.displayName} · {localized(admin.role)}
             </span>
           </header>
           <main className="admin-content">

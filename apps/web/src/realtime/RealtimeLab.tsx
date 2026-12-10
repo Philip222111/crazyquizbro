@@ -62,7 +62,7 @@ const describe = (status: string) =>
       : "Nicht konfiguriert";
 
 export default function RealtimeLab() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [state, setState] = useState(initialLab);
   const [health, setHealth] = useState<RealtimeHealth>();
   const [healthError, setHealthError] = useState<string>();
@@ -175,7 +175,7 @@ export default function RealtimeLab() {
           <dt>Letzter Ping</dt>
           <dd>
             {state.lastPingAt
-              ? new Date(state.lastPingAt).toLocaleTimeString()
+              ? new Date(state.lastPingAt).toLocaleTimeString(locale)
               : "—"}
           </dd>
         </div>

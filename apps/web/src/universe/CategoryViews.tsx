@@ -15,8 +15,9 @@ import { comparisonLimit, selectionLimit } from "./preferences";
 import { WorldArt } from "./WorldArt";
 
 export function Highlight({ value, query }: { value: string; query: string }) {
+  const { locale } = useI18n();
   return query.trim()
-    ? highlight(value, query).map(({ text, marked }, index) =>
+    ? highlight(value, query, locale).map(({ text, marked }, index) =>
         marked ? <mark key={index}>{text}</mark> : text,
       )
     : value;

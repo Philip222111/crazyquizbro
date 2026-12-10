@@ -1369,4 +1369,114 @@ export default {
   "{edited} Versionen bearbeitet, {excluded} ausgeschlossen.":
     "{edited} Versionen bearbeitet, {excluded} ausgeschlossen.",
   "{count} Entwürfe gespeichert.": "{count} Entwürfe gespeichert.",
+  "Eine richtige Antwort": "Eine richtige Antwort",
+  "Mehrere richtige Antworten": "Mehrere richtige Antworten",
+  "Wahr oder falsch": "Wahr oder falsch",
+  Freitext: "Freitext",
+  Zahl: "Zahl",
+  Schätzung: "Schätzung",
+  Zuordnung: "Zuordnung",
+  Lückentext: "Lückentext",
+  Zeitstrahl: "Zeitstrahl",
+  Bilderkennung: "Bilderkennung",
+  Audioerkennung: "Audioerkennung",
+  Kartenfrage: "Kartenfrage",
+  "Bild-Hotspot": "Bild-Hotspot",
+  "Antworttext {n}": "Antworttext {n}",
+  "Element {n}": "Element {n}",
+  "Eine Erklärung ist für die Freigabe erforderlich.":
+    "Eine Erklärung ist für die Freigabe erforderlich.",
+  "Mindestens eine redaktionell geprüfte Quelle ist erforderlich.":
+    "Mindestens eine redaktionell geprüfte Quelle ist erforderlich.",
+  "Die Gültigkeit ist abgelaufen.": "Die Gültigkeit ist abgelaufen.",
+  "Die Aktualitätsprüfung ist fällig.": "Die Aktualitätsprüfung ist fällig.",
+  "Dieses Format ist für die redaktionelle Veröffentlichung vorbereitet.":
+    "Dieses Format ist für die redaktionelle Veröffentlichung vorbereitet.",
+  "Aussage auf Mehrdeutigkeit und fehlenden Kontext prüfen.":
+    "Aussage auf Mehrdeutigkeit und fehlenden Kontext prüfen.",
+  "Tags erleichtern die redaktionelle Suche.":
+    "Tags erleichtern die redaktionelle Suche.",
+  "Kategorie fehlt, ist inaktiv oder der Übersetzungsbezug ist ungültig.":
+    "Kategorie fehlt, ist inaktiv oder der Übersetzungsbezug ist ungültig.",
+  "Wiederholte Antworten.": "Wiederholte Antworten.",
+  "Antworten müssen eindeutig sein.": "Antworten müssen eindeutig sein.",
+  "Mindestens zwei richtige und eine falsche Antwort sind erforderlich.":
+    "Mindestens zwei richtige und eine falsche Antwort sind erforderlich.",
+  "Genau eine richtige Antwort ist erforderlich.":
+    "Genau eine richtige Antwort ist erforderlich.",
+  "Eine geprüfte Quelle benötigt ein Abrufdatum.":
+    "Eine geprüfte Quelle benötigt ein Abrufdatum.",
+  "Alternativen sind nach Normalisierung gleich.":
+    "Alternativen sind nach Normalisierung gleich.",
+  "Einheit oder Wertebereich prüfen.": "Einheit oder Wertebereich prüfen.",
+  "Zuordnungen müssen vollständig und eindeutig sein.":
+    "Zuordnungen müssen vollständig und eindeutig sein.",
+  "Jede Lücke benötigt genau eine passende Definition.":
+    "Jede Lücke benötigt genau eine passende Definition.",
+  "Zeitangaben oder Ereignisse sind widersprüchlich.":
+    "Zeitangaben oder Ereignisse sind widersprüchlich.",
+  DRAFT: "Entwurf",
+  IN_REVIEW: "In Prüfung",
+  CHANGES_REQUESTED: "Änderungen angefordert",
+  APPROVED: "Freigegeben",
+  PUBLISHED: "Veröffentlicht",
+  REJECTED: "Abgelehnt",
+  ARCHIVED: "Archiviert",
+  EASY: "Leicht",
+  MEDIUM: "Mittel",
+  HARD: "Schwer",
+  EXPERT: "Experte",
+  BLOCK: "Sperrgrund",
+  WARN: "Warnung",
+  TIP: "Hinweis",
+  CHECKED: "Geprüft",
+  TO_CHECK: "Prüfung ausstehend",
+  "Invalid canonical question or answer identity.":
+    "Ungültige kanonische Frage- oder Antwortkennung.",
+  Zeitlimit: "Zeitlimit",
+  Quellen: "Quellen",
+  Aktualität: "Aktualität",
+  Duplikatgruppen: "Duplikatgruppen",
+  updated: "Zuletzt geändert",
+  newest: "Neueste zuerst",
+  oldest: "Älteste zuerst",
+  "Nicht unterstützte Fragensprache.": "Nicht unterstützte Fragensprache.",
+  "Kein freigabefähiger Einzelnachweis im ausgewählten Paket.":
+    "Kein freigabefähiger Einzelnachweis im ausgewählten Paket.",
+  "Zuerst Basis- und Folgerevision importieren.":
+    "Zuerst Basis- und Folgerevision importieren.",
+  "Importierte Revision und geprüfter Paketinhalt stimmen nicht überein.":
+    "Importierte Revision und geprüfter Paketinhalt stimmen nicht überein.",
+  "Die benötigte Kategoriehierarchie ist inaktiv oder ungültig.":
+    "Die benötigte Kategoriehierarchie ist inaktiv oder ungültig.",
+  "Aktualitätsprüfung ist fällig.": "Aktualitätsprüfung ist fällig.",
+  "Fachnachweis vorhanden. Persönliche Quellenbestätigung offen.":
+    "Fachnachweis vorhanden. Persönliche Quellenbestätigung offen.",
+  "Lokal und versionsgebunden freigegeben.":
+    "Lokal und versionsgebunden freigegeben.",
+  "Lokal veröffentlicht.": "Lokal veröffentlicht.",
+  "Arbeitsversion geändert oder nicht vorhanden.":
+    "Arbeitsversion geändert oder nicht vorhanden.",
+  "Redaktionsstatus {status} oder geänderte Arbeitsversion verhindert die Aktion.":
+    "Redaktionsstatus {status} oder geänderte Arbeitsversion verhindert die Aktion.",
+  Wiederholung: "Wiederholung",
+  excluded: "Ausgeschlossen",
+  create: "Erstellen",
+  skip: "Überspringen",
+  revise: "Überarbeiten",
+  Entscheidung: "Entscheidung",
+  PLAYER: "Spieler",
+  EDITOR: "Redaktion",
+  MODERATOR: "Moderation",
+  ADMIN: "Administration",
+  ACTIVE: "Aktiv",
+  SUSPENDED: "Gesperrt",
+  ANONYMIZED: "Anonymisiert",
+  PENDING_VERIFICATION: "Bestätigung ausstehend",
+  DISABLED: "Deaktiviert",
+  OPEN: "Offen",
+  ASSIGNED: "Zugewiesen",
+  RESOLVED: "Erledigt",
+  "{count} Entwurf gespeichert.": "{count} Entwurf gespeichert.",
+  "{count} Entwurf einreichen": "{count} Entwurf einreichen",
 } as const;
