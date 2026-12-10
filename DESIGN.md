@@ -28,3 +28,9 @@ Die lokale UI-Schrift und ihre System-Fallbacks halten Fragezeichen, Akzente und
 Pro Arbeitsbereich erhält eine primäre Aktion Gewicht. Links navigieren, Buttons führen Aktionen aus. Jede Icon-Aktion benötigt einen zugänglichen Namen. Formulare behalten sichtbare Labels, Feldfehler und notwendigen Schutz für Kontolöschung, Faktoren und Redaktion. Prüfe Normaltext auf 4,5:1 und grosse Schrift sowie relevante Bedienelemente auf 3:1. Die wichtigsten Touchziele sind mindestens 44 CSS-Pixel hoch. Tabellen dürfen innerhalb eines beschrifteten Bereichs scrollen. Die Dokumentbreite muss der Gerätebreite folgen.
 
 Für gestalterische Änderungen gelten die aktuelle [Art Direction](docs/design/ART_DIRECTION.md) und der [Originalauftrag](docs/requirements/sources/GLOBAL_ANTI_SLOP_REDESIGN_WORK_ORDER.md). Fachliche Kriterien und Sicherheitsverträge der früheren Tasks bleiben verbindlich. Weiterentwicklungen mit neuer Markenentscheidung benötigen Datum, autorisierende Quelle, betroffene Regeln und visuelle Nachweise.
+
+## Geprüfte Bedienmuster für den Trainingsweg
+
+Im Trainingszentrum führt die Moduswahl den Fokus in die dazugehörige Konfiguration. Der Schnellstart zeigt fehlende Fragen direkt an seiner Schaltfläche. Das Profil und das Dashboard beziehen Statistiken und Wiederholungen aus dem gespeicherten Spielergebnis. Während einer Runde gibt der Server die Auflösung frei. Diese drei Zustände sind auch bei reduzierter Bewegung und auf schmalen Geräten lesbar zu halten.
+
+Bei Änderungen an Shell, Formularen und Redaktion die Ansichten mit langen Übersetzungen erneut prüfen. Insbesondere müssen Modusnamen umbrechen und native Auswahlfelder in ihrer Spalte bleiben. Referenzbilder für Gast-, Konto-, Redaktions- und Matchzustände sowie reproduzierbare Messbedingungen stehen im [visuellen Abnahmebericht](docs/acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md). Die [gewichtete Designprüfung](docs/design/ANTI_SLOP_AUDIT.md) dokumentiert den nachgewiesenen Gesamtstand.
