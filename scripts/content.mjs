@@ -47,6 +47,13 @@ export async function runImport(
           : {},
         ...(body ? { body: JSON.stringify(body) } : {}),
       });
+      // A confirm body carries its original batchId through every retry. The
+      // server reconciles a previously committed batch before writing again.
+      if (response.status === 503 && attempt < 3) {
+        await response.arrayBuffer();
+        await delay(500 * 2 ** attempt);
+        continue;
+      }
       if (response.status === 429 && attempt < 3) {
         const header = response.headers.get("retry-after");
         const seconds = header && /^\d+$/.test(header) ? Number(header) : 900;

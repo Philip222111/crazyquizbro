@@ -2,22 +2,22 @@
 
 ## Erneute lokale Messung für 19.2-F
 
-Der private GitHub-Checkout `Philip222111/mindclash-content` enthielt in `international/` 13 Basissammlungen. Die Paketvalidierung und die Prüfung über alle Sammlungen lieferten **2 588 kanonische IDs mit jeweils sechs Sprachfassungen**. EN, DE, FR, IT, ES und PT haben jeweils 2 588 Fassungen. Alle 15 528 Fassungen besitzen zugeordnete Antwort-IDs und konsistente Lösungen innerhalb ihrer Gruppe. Die 120 Entwicklungsfragen zählen separat.
+Der private GitHub-Checkout `Philip222111/mindclash-content` enthielt in `international/` 14 Basissammlungen. Die Paketvalidierung und die Prüfung über alle Sammlungen lieferten **2 596 kanonische IDs mit jeweils sechs Sprachfassungen**. EN, DE, FR, IT, ES und PT haben jeweils 2 596 Fassungen. Alle 15 576 Fassungen besitzen zugeordnete Antwort-IDs und konsistente Lösungen innerhalb ihrer Gruppe. Die 120 Entwicklungsfragen zählen separat.
 
-Die 352 historischen deutschsprachigen Entwürfe, ihre 105 Folgerevisionen und sieben registrierte inhaltliche Überschneidungen ergeben zusammen mit dem internationalen Bestand 2 933 verschiedene registrierte Fragen. Davon haben 2 588 alle sechs Sprachen. Inhaltliche Ähnlichkeit und fachliche Gleichwertigkeit sind getrennte Prüfungen. Eine weitere historische Aufgabe verwendet dieselbe mathematische Aufgabenform mit anderen Zahlen. Wer auch diese Variante zusammenfasst, erhält 2 932.
+Die 352 historischen deutschsprachigen Entwürfe, ihre 105 Folgerevisionen und sieben registrierte inhaltliche Überschneidungen ergeben zusammen mit dem internationalen Bestand 2 941 verschiedene registrierte Fragen. Davon haben 2 596 alle sechs Sprachen. Inhaltliche Ähnlichkeit und fachliche Gleichwertigkeit sind getrennte Prüfungen. Eine weitere historische Aufgabe verwendet dieselbe mathematische Aufgabenform mit anderen Zahlen. Wer auch diese Variante zusammenfasst, erhält 2 940.
 
-Alle 24 Wissenswelten und 72 vorhandenen Unterkategorien sind vertreten. Die Verteilung reicht von 20 bis 313 pro Welt. Alle internationalen Fassungen verwenden Single Choice. Die Stufen EASY / MEDIUM / HARD / EXPERT kommen insgesamt 107 / 1 312 / 1 167 / 2 Mal vor. Bei eingeschränkter Kategorie- und Schwierigkeitswahl kann die erforderliche Rundenanzahl unerreichbar sein.
+Alle 24 Wissenswelten und 72 vorhandenen Unterkategorien sind vertreten. Die Verteilung reicht von 20 bis 313 pro Welt. Alle internationalen Fassungen verwenden Single Choice. Die Stufen EASY / MEDIUM / HARD / EXPERT kommen insgesamt 107 / 1 312 / 1 167 / 10 Mal vor. Bei eingeschränkter Kategorie- und Schwierigkeitswahl kann die erforderliche Rundenanzahl unerreichbar sein.
 
 | Welt | Kanonische Fragen | EASY / MEDIUM / HARD / EXPERT |
 | --- | ---: | --- |
 | geografie | 81 | 26 / 30 / 25 / 0 |
 | geschichte | 159 | 0 / 1 / 158 / 0 |
 | wissenschaft | 146 | 18 / 121 / 6 / 1 |
-| mathematik | 66 | 14 / 36 / 16 / 0 |
+| mathematik | 70 | 14 / 36 / 16 / 4 |
 | sport | 109 | 2 / 0 / 107 / 0 |
 | film-serien | 87 | 1 / 86 / 0 / 0 |
 | musik | 75 | 0 / 75 / 0 / 0 |
-| technologie | 247 | 19 / 206 / 22 / 0 |
+| technologie | 249 | 19 / 206 / 22 / 2 |
 | weltraum | 87 | 4 / 75 / 8 / 0 |
 | natur-tiere | 313 | 0 / 1 / 312 / 0 |
 | literatur | 135 | 0 / 135 / 0 / 0 |
@@ -29,7 +29,7 @@ Alle 24 Wissenswelten und 72 vorhandenen Unterkategorien sind vertreten. Die Ver
 | essen-trinken | 68 | 8 / 60 / 0 / 0 |
 | kunst-kultur | 165 | 1 / 60 / 104 / 0 |
 | medizin | 102 | 0 / 2 / 100 / 0 |
-| logik-raetsel | 22 | 3 / 13 / 5 / 1 |
+| logik-raetsel | 24 | 3 / 13 / 5 / 3 |
 | aktualitaet | 80 | 0 / 60 / 20 / 0 |
 | handwerk | 23 | 5 / 15 / 3 / 0 |
 | kuriositaeten | 28 | 4 / 7 / 17 / 0 |
@@ -37,9 +37,10 @@ Alle 24 Wissenswelten und 72 vorhandenen Unterkategorien sind vertreten. Die Ver
 
 ### Quellen, Qualität und Revisionen
 
-- Herkunft und Lizenzfeld sind für alle internationalen Fragen vorhanden. Die 2 280 Wikidata- und 168 Open-Quiz-Bank-Fragen verweisen auf CC0-Quelldaten. 140 Fragen sind MINDCLASH-Eigenmaterial. Die CC0-Lizenzdatei des Datenordners am gepinnten Open-Quiz-Bank-Commit hat den registrierten SHA-256-Wert. Alle 13 Pakete liessen sich aus ihren versionierten Eingangsdaten mit identischen Manifesten erneut erzeugen. [Quellenregister](content/CONTENT_SOURCES.md) · [Lizenzgrundlage und Grenzen](content/CONTENT_LICENSE_POLICY.md)
+- Herkunft und Lizenzfeld sind für alle internationalen Fragen vorhanden. Die 2 280 Wikidata- und 168 Open-Quiz-Bank-Fragen verweisen auf CC0-Quelldaten. 148 Fragen sind MINDCLASH-Eigenmaterial. Die CC0-Lizenzdatei des Datenordners am gepinnten Open-Quiz-Bank-Commit hat den registrierten SHA-256-Wert. Alle 14 Pakete liessen sich aus ihren versionierten Eingangsdaten mit identischen Manifesten erneut erzeugen. [Quellenregister](content/CONTENT_SOURCES.md) · [Lizenzgrundlage und Grenzen](content/CONTENT_LICENSE_POLICY.md)
 - Die Revision, die Frage und die markierte Antwort stimmen für 1 179 verschiedene Wikidata-Subjekt-Eigenschaft-Paare in 7 074 Sprachfassungen mit den archivierten Belegen überein. Für 119 eigenständig erarbeitete Aufgaben wurden die formalen Lösungsverfahren ausgeführt und die 714 Fassungen mit den vorhandenen Paketmanifesten abgeglichen.
 - Die technische Prüfung ergab 0 Validierungsfehler, 6 838 Hinweise auf ähnliche Formulierungen und 534 auf gleiche Antwortoptionen. Der separate Vergleich über Paketgrenzen reproduzierte den privaten Bericht mit 0 gleichen Kennungen, Quellreferenzen oder normalisierten Fragetexten. Von 213 sprachbezogenen Ähnlichkeitskandidaten betrafen 209 verschiedene belegte Subjekte oder Eigenschaften, drei waren bereits registrierte historische Aliase und einer die oben genannte Aufgabe mit anderen Zahlen. Die 6 838 paketinternen Hinweise benötigen eine eigene Einzelfallbewertung.
+- Acht neue EXPERT-Originalfragen entstanden in jeweils sechs Sprachen. Ein von den Antworterklärungen getrennter Prüfer berechnet die Lösungen durch vollständige Enumeration, exakte Arithmetik und Zustandsrekursionen. Die neu hinzugekommenen 48 Fassungen erzeugten 0 Validierungswarnungen. Rechnerisch reichen zehn EXPERT-Entwürfe für zehn Runden ohne Kategorieeinschränkung, sobald die entsprechenden Sprachrevisionen die Redaktion freigegeben und veröffentlicht hat.
 - Drei Hauptstadtfragen enthielten in mindestens einer Sprache die richtige Antwort bereits in der Frage. Für alle 18 Fassungen liegen nachvollziehbare zweite Revisionen mit belegtem Ländercode vor. Die wiederholte Erzeugung reproduzierte das Manifest. Vier weitere Fragen zu Eigennamen erfordern Prüfung auf vorweggenommene Lösungen.
 - Die Quelldateien kennzeichnen die redaktionelle Prüfung weiter als `TO_CHECK`. Eine veröffentlichte oder je Sprache spielbare Menge lässt sich aus privaten Git-Paketen allein nicht ableiten. Unabhängige Freigabe und tatsächliche Veröffentlichung sind in der jeweiligen Anwendungsdatenbank zu prüfen.
 
@@ -54,7 +55,7 @@ python3 ../mindclash-content/reviews/verify-wikidata-facts.py
 node --test tests/content-*.test.mjs tests/question-content.test.mjs tests/question-editorial.test.mjs
 ```
 
-Der gemeinsame Offline-Testlauf mit Importer-, Format- und Redaktionsprüfungen bestand mit 21/21 Tests. Für die technische Vollabnahme sind zusätzlich isolierte Datenbankimporte, der Wiederholungsimport und Freigaben je Sprache getrennt zu belegen.
+Der gemeinsame Offline-Testlauf mit Importer-, Format- und Redaktionsprüfungen bestand mit 22/22 Tests. Für die technische Vollabnahme sind zusätzlich isolierte Datenbankimporte, der Wiederholungsimport und Freigaben je Sprache getrennt zu belegen.
 
 ## Historischer Task-15-Stand
 

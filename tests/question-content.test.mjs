@@ -197,3 +197,45 @@ test("import refuses incomplete previews before confirming any batch", async (t)
   assert.equal(calls.length, 2);
   assert.ok(calls.at(-1).endsWith("/preview"));
 });
+
+test("transient import confirmation retries reuse the same batch identity", async (t) => {
+  const [row] = sample().questions;
+  const confirmations = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (url.endsWith("depth=2"))
+      return Response.json({
+        data: [{ children: [{ slug: row.identity.category, id: "test" }] }],
+      });
+    if (url.endsWith("/preview"))
+      return Response.json({
+        data: {
+          rows: [
+            {
+              index: 0,
+              key: row.identity.key,
+              valid: true,
+              action: "create",
+              issues: [],
+            },
+          ],
+        },
+      });
+    assert.ok(url.endsWith("/confirm"));
+    confirmations.push(JSON.parse(options.body));
+    return confirmations.length === 1
+      ? new Response(null, { status: 503 })
+      : Response.json({
+          data: { items: [{ action: "create" }], replayed: true },
+        });
+  });
+  const result = await runImport([row], {
+    api: "http://localhost:3000",
+    origin: "http://localhost:5173",
+    cookie: "fixture",
+    confirm: true,
+  });
+  assert.equal(result.itemCount, 1);
+  assert.equal(confirmations.length, 2);
+  assert.match(confirmations[0].batchId, /^[0-9a-f-]{36}$/);
+  assert.deepEqual(confirmations[0], confirmations[1]);
+});
