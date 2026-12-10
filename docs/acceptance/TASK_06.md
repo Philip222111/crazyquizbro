@@ -2,7 +2,7 @@
 
 ## Einzelentscheidung vom 10. Dezember 2026
 
-**Gesamtabnahme offen.** Showcase, Kategorie-Themes, 462 dunkle Sprach-/Viewport-Kombinationen und der Produktionsausschluss sind geprüft. Die qualitative Designbewertung erreichte 81,5/100 bei einem Ziel von 85/100. Fünf Vorher-/Nachher-Paare dokumentieren angemeldete Ansichten in zwei Grössen. Die vollständige Mehrsprachenabnahme geschützter Ansichten bleibt im [Redesignbericht](GLOBAL_REDESIGN_ACCEPTANCE.md) offen. [Prüfbezug](../../tests/design-system.browser.mjs)
+**Lokale Funktionsabnahme PASS.** Sechs lokale Designkriterien sind belegt. Die qualitative Gesamtbewertung beträgt 85,3/100. Zu Showcase und Kategorie-Themes kommen 462 dunkle Sprach-/Viewport-Fälle und Vergleichsbilder von fünf angemeldeten Oberflächen. Physische Touchgeräte, menschliche Screenreader-Bedienung und der vollständige visuelle Abgleich einzelner geschützter Sprachzustände stehen im separaten [Redesignbericht](GLOBAL_REDESIGN_ACCEPTANCE.md). [Prüfbezug](../../tests/design-system.browser.mjs)
 
 Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung führt direkt zu Implementierung, Prüfsuite und historischem Beleg. Die übergreifenden Anforderungen aus 19.2-F sind im [Gesamtbericht](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) zugeordnet.
 

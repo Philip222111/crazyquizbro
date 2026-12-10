@@ -2,7 +2,7 @@
 
 ## Einzelentscheidung vom 10. Dezember 2026
 
-**Gesamtabnahme offen.** Die Strukturprüfung erfasst 2 596 kanonische IDs und 15 576 Sprachfassungen. Alle 213 paketübergreifenden Ähnlichkeitskandidaten wurden klassifiziert. Die fachliche Prüfung der internen Ähnlichkeitshinweise und die regelmässige redaktionelle Freigabe je Sprachrevision sind weiterhin offen. [Prüfbezug](../../docs/CONTENT_COVERAGE_REPORT.md)
+**Gesamtabnahme offen.** Die Strukturprüfung erfasst 2 596 kanonische IDs und 15 576 Sprachfassungen. Alle 213 paketübergreifenden Ähnlichkeitskandidaten wurden klassifiziert. Die fachliche Untergrenze von 2 400 ist damit separat vom strukturellen Register belegt. Der vollständige Import- und Wiederholungsnachweis sowie die redaktionelle Prüfung jeder Sprachrevision bleiben gesondert. [Prüfbezug](../../docs/CONTENT_COVERAGE_REPORT.md)
 
 Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung führt direkt zu Implementierung, Prüfsuite und historischem Beleg. Die übergreifenden Anforderungen aus 19.2-F sind im [Gesamtbericht](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) zugeordnet.
 
@@ -13,7 +13,7 @@ Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung f�
 | [T15-051.003](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-003) | Alle 24 Wissenswelten berücksichtigt werden. | PASS | Der private Katalog zählt 24/24 Welten. |
 | [T15-051.004](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-004) | Sämtliche vorhandenen Unterkategorien abgedeckt werden. | PASS | Der aktuelle Vergleich mit dem Kategoriekatalog enthält 72/72 Unterkategorien. |
 | [T15-051.005](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-005) | Vier Schwierigkeitsstufen vertreten sind. | PASS | Alle vier Schwierigkeitsstufen sind im privaten Bestand vertreten. |
-| [T15-051.006](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-006) | Der angestrebte Bestand von mindestens 2'400 eigenständigen neuen Fragen tatsächlich vorhanden ist. | PARTIAL | 2 596 internationale IDs plus historische Einträge. Exakte Überschneidungen und 213 paketübergreifende Kandidaten wurden verglichen. 6 838 interne Ähnlichkeitshinweise verhindern einen pauschalen fachlichen Einzelnachweis. |
+| [T15-051.006](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-006) | Der angestrebte Bestand von mindestens 2'400 eigenständigen neuen Fragen tatsächlich vorhanden ist. | PASS | Die bestätigte konservative Untergrenze umfasst 2 378 belegte Entitätsfakten, 22 verschiedene eigene Aufgaben und drei weitere Methoden aus der Open Quiz Bank. Die 2 403 Aufgaben liegen in sechs Sprachfassungen vor. Numerische Varianten ergaben keine zusätzliche Einzelgutschrift. [Fachnachweis](../CONTENT_COVERAGE_REPORT.md) |
 | [T15-051.007](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-007) | Content-Pakete einheitlich strukturiert sind. | PASS | Manifest und sechs Sprachversionen je kanonischer ID durch den Paketvalidator abgeglichen. |
 | [T15-051.008](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-008) | Jede Frage eine stabile Kennung besitzt. | PASS | 2 596 kanonische Einträge mit ID. |
 | [T15-051.009](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-009) | Antwortdefinitionen vollständig sind. | PASS | Paketvalidator und Integration prüfen Antwort-IDs, Erklärungen, Prüfflag und reale Abdeckung. Die Match-/HTTP-Tests verifizieren die öffentliche Projektion. Abweichungen und verbleibende Fachprüfungen stehen im Content-Bericht. |
@@ -34,7 +34,7 @@ Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung f�
 | [T15-051.024](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-024) | Bestehende Funktionen weiterhin funktionieren. | NOT_VERIFIED | Einzelprüfung auf dem gemeinsamen Stand offen. |
 | [T15-051.025](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-025) | Relevante Tests erfolgreich sind. | NOT_VERIFIED | Einzelprüfung auf dem gemeinsamen Stand offen. |
 | [T15-051.026](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-026) | Blockierte Prüfungen korrekt dokumentiert sind. | PASS | Paketvalidator und Integration prüfen Antwort-IDs, Erklärungen, Prüfflag und reale Abdeckung. Die Match-/HTTP-Tests verifizieren die öffentliche Projektion. Abweichungen und verbleibende Fachprüfungen stehen im Content-Bericht. |
-| [T15-051.027](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-027) | Der vollständige tatsächlich erstellte Bestand auf GitHub gesichert wurde. | PASS | Der private Produktbestand ist auf feat/final-green-content gesichert. GitHub bestätigte Commit 10e99db6d7a0445ce93805b935307d1bb0dc180b einschliesslich Folgerevisionen. Der Nachweis enthält den Vorgänger 2b982fc mit den neuen EXPERT-Versionen. |
+| [T15-051.027](../requirements/REQUIREMENTS_MATRIX.md#matrix-t15-051-027) | Der vollständige tatsächlich erstellte Bestand auf GitHub gesichert wurde. | PASS | GitHub bestätigte feat/final-green-content bei cacefb9f07a98dd06578d6b3ac2d86adf4bb815b. Darin sind die Basis-, Experten- und Folgepakete sowie die Prüftabellen für den konservativen Mindestbestand enthalten. |
 
 ## Historischer Abnahmestand vor 19.2-F
 

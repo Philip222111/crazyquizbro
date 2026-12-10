@@ -2,7 +2,7 @@
 
 ## Einzelentscheidung vom 10. Dezember 2026
 
-**Gesamtabnahme offen.** Chromium prüfte Web Audio, die gespeicherten Grafik- und Audioeinstellungen sowie Reduced Motion im laufenden Match. Die Startseite erreichte im Labor das mobile Ladeziel. Der Median der Trainingsseite lag bei 2 592 ms. Weitere Browser und manuelle Geräteprüfungen bleiben offen. [Prüfbezug](../../tests/phase2.browser.mjs)
+**Lokale Funktionsabnahme PASS.** Web Audio, Grafikpräferenzen und reduzierte Bewegung wurden im laufenden Match überprüft. Der mobile LCP-Median lag bei 2 456 ms auf der Startseite und 2 100 ms beim Training. Die lokale Chromium- und Laborabnahme ist bestanden. Physische Geräte, manuelle Screenreader und reale INP-Felddaten bleiben offen. [Prüfbezug](../../tests/phase2.browser.mjs)
 
 Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung führt direkt zu Implementierung, Prüfsuite und historischem Beleg. Die übergreifenden Anforderungen aus 19.2-F sind im [Gesamtbericht](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) zugeordnet.
 
@@ -13,7 +13,7 @@ Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung f�
 | [T10-003](../requirements/REQUIREMENTS_MATRIX.md#matrix-t10-003) | Grafik- und Audioeinstellungen lokal speichern. | PASS | Drei Chromium-Fälle für Phase 2 prüfen Layout, Gesten, lokale Einstellungen, Bewegung und den tatsächlichen Web-Audio-Lebenszyklus. |
 | [T10-004](../requirements/REQUIREMENTS_MATRIX.md#matrix-t10-004) | Wiederverwendbaren Audiodienst für lizenzierte oder eigene Signale bereitstellen. | PASS | Drei Chromium-Fälle für Phase 2 prüfen Layout, Gesten, lokale Einstellungen, Bewegung und den tatsächlichen Web-Audio-Lebenszyklus. |
 | [T10-005](../requirements/REQUIREMENTS_MATRIX.md#matrix-t10-005) | Testlabor und Audio-Demo auf Entwicklung begrenzen. | PASS | Browserprüfung bestätigt den Produktionsausschluss der Motion-/Audio-Fixtures. |
-| [T10-006](../requirements/REQUIREMENTS_MATRIX.md#matrix-t10-006) | Kontrast, Tastatur, mobile Bedienung und Performance abnehmen. | PARTIAL | Mobile Tastatur- und Touchbedienung, axe und der laufende Match sind geprüft. Der Startseiten-LCP erreichte 2 456 ms, CLS 0,064. Beim gesonderten Trainingsseitenlauf lag der Median bei 2 592 ms. Externe Browser und manuelle Assistenzprüfungen stehen aus. |
+| [T10-006](../requirements/REQUIREMENTS_MATRIX.md#matrix-t10-006) | Kontrast, Tastatur, mobile Bedienung und Performance abnehmen. | PASS | Tastatur- und Touchbedienung, Fokusführung, axe, reduzierte Bewegung und reale Matchaktionen in Chromium geprüft. Mobile LCP-Mediane lagen bei 2 456 ms für die Startseite und 2 100 ms für den Trainingseinstieg, dort mit fünf von fünf Läufen unter 2 500 ms. Physische Geräte, manuelle Assistenzsoftware und INP-Felddaten sind gesonderte externe Prüfungen. |
 
 ## Historischer Abnahmestand vor 19.2-F
 

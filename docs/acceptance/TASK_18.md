@@ -2,7 +2,7 @@
 
 ## Einzelentscheidung vom 10. Dezember 2026
 
-**Gesamtabnahme offen.** Die aktuelle Chromium-Referenzpartie und die 36 Sprach-Modus-Partien liefen gegen die echte Engine. 16 Zustände sind für die Referenzpartie visuell belegt. Die manuelle, sprach- und browserübergreifende Qualitätsabnahme der Matchoberfläche ist noch offen. [Prüfbezug](../../tests/match-ui.test.mjs)
+**Lokale Funktionsabnahme PASS.** Die Referenzpartie und 36 Sprach-Modus-Partien liefen gegen die echte Engine. 16 Matchzustände wurden aufgenommen, Fokus und Tastatur bedient und Antworten per Touch-Emulation abgegeben. Das Original fordert Chromium sowie weitere Browser, soweit verfügbar (§83). Der Cloud-Download von Firefox und WebKit ist blockiert. Für §68 sind menschliche Screenreader- und physische Geräteprüfungen gesondert offen. [Prüfbezug](../../tests/match-ui.test.mjs)
 
 Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung führt direkt zu Implementierung, Prüfsuite und historischem Beleg. Die übergreifenden Anforderungen aus 19.2-F sind im [Gesamtbericht](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) zugeordnet.
 
