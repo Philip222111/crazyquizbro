@@ -3,13 +3,13 @@
 Benötigt werden Git, Node ab 22.14, Corepack, Docker mit Compose und ein GitHub-Konto mit Leserechten auf den privaten Bestand. Zum Sichern sind Schreibrechte für das jeweilige Ziel erforderlich.
 
 ```sh
-git clone --branch docs/requirements-01-19 https://github.com/Philip222111/crazyquizbro.git
-git clone --branch main https://github.com/Philip222111/mindclash-content.git
+git clone --branch feat/final-green-19-2-f https://github.com/Philip222111/crazyquizbro.git
+git clone --branch feat/final-green-content https://github.com/Philip222111/mindclash-content.git
 git -C crazyquizbro pull --ff-only
 git -C mindclash-content pull --ff-only
 cd crazyquizbro
 corepack pnpm install --frozen-lockfile
-corepack pnpm env:init
+test -f .env || corepack pnpm env:init
 corepack pnpm infra:up
 corepack pnpm db:migrate
 corepack pnpm db:seed
@@ -39,4 +39,18 @@ corepack pnpm test:training
 corepack pnpm test:training:browser
 ```
 
-Vor Änderungen AGENTS.md, den Arbeitsplan und die individuelle Anforderungsdatei lesen. Vor dem Push in jedem Checkout Zielbranch, Sichtbarkeit, `git status -sb` und `git diff --cached` prüfen. Änderungen gezielt stagen, auf beiden Zielbranches mit `[skip ci]` committen und den Stand mit `git push origin HEAD` sichern. Für den Vergleich `git rev-parse HEAD` und `git ls-remote origin refs/heads/BRANCHNAME` verwenden. [Lokale Dienste und Browser](LOCAL_DEVELOPMENT.md) · [Aktueller Arbeitsstand](acceptance/TASK_19_2_RESUME.md)
+Vor Änderungen AGENTS.md, den Arbeitsplan und die individuelle Anforderungsdatei lesen. Vor dem Push in jedem Checkout Zielbranch, Sichtbarkeit, `git status -sb` und `git diff --cached` prüfen. Änderungen gezielt stagen, auf beiden Zielbranches mit `[skip ci]` committen und den Stand mit `git push origin HEAD` sichern. Für den Vergleich `git rev-parse HEAD` und `git ls-remote origin refs/heads/BRANCHNAME` verwenden. [Lokale Dienste und Browser](LOCAL_DEVELOPMENT.md) · [Aktueller Arbeitsstand](acceptance/FINAL_GREEN_RESUME.md)
+
+
+## Übergabe für 19.2-F
+
+Produktbasis `d0ead9b`, erster gesicherter F-Zwischenstand `902d0e3`, main beim Abgleich `b890180`. Der aktuelle prüfbare Branchstand steht in [PR #20](https://github.com/Philip222111/crazyquizbro/pull/20). Privater Arbeitsstand `f1951ac9a0999d1aa9673dc25a547d6f6ad12313` auf `feat/final-green-content`, private Ausgangsbasis `e86a4b9`. Prüfe nach dem Pull die vollständigen Objektnamen:
+
+```sh
+git rev-parse HEAD
+git ls-remote origin refs/heads/feat/final-green-19-2-f
+git -C ../mindclash-content rev-parse HEAD
+git -C ../mindclash-content ls-remote origin refs/heads/feat/final-green-content
+```
+
+Für die Mengenprüfung aller internationalen Pakete verwende `node scripts/international-coverage.mjs ../mindclash-content/international/*`. Ein isolierter Vollimport nutzt `CONTENT_TEST_COLLECTION=../mindclash-content/international node --env-file=.env --test tests/international-import.integration.mjs` im Produktstamm nach Build und Start der Testdienste. Die ausführliche Browsermatrix verlangt `CONTENT_TEST_ROOT=../mindclash-content` und einen installierten Playwright-Browser. Der lokale Solo-Import und die Veröffentlichung verwenden die gesonderten, revisionsgebundenen Entscheidungen der Redaktion. Vorhandene Gerätebestände mit ihren zugehörigen Schlüsseln und Volumes weiterverwenden. Für den regulären Spielbetrieb müssen Trainingsmodus und genügend geeignete Sprachrevisionen im selben Datenbestand verfügbar sein.
