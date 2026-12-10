@@ -6,7 +6,7 @@ Der private GitHub-Checkout `Philip222111/mindclash-content` enthielt in `intern
 
 Die 352 historischen deutschsprachigen Entwürfe, ihre 105 Folgerevisionen und sieben registrierte inhaltliche Überschneidungen ergeben zusammen mit dem internationalen Bestand 2 941 verschiedene registrierte Fragen. Davon haben 2 596 alle sechs Sprachen. Inhaltliche Ähnlichkeit und fachliche Gleichwertigkeit sind getrennte Prüfungen. Eine weitere historische Aufgabe verwendet dieselbe mathematische Aufgabenform mit anderen Zahlen. Wer auch diese Variante zusammenfasst, erhält 2 940.
 
-Alle 24 Wissenswelten und 72 vorhandenen Unterkategorien sind vertreten. Die Verteilung reicht von 20 bis 313 pro Welt. Alle internationalen Fassungen verwenden Single Choice. Die Stufen EASY / MEDIUM / HARD / EXPERT kommen insgesamt 107 / 1 312 / 1 167 / 10 Mal vor. Bei eingeschränkter Kategorie- und Schwierigkeitswahl kann die erforderliche Rundenanzahl unerreichbar sein.
+Alle 24 Wissenswelten und 72 vorhandenen Unterkategorien sind vertreten. Die Verteilung reicht von 20 bis 313 pro Welt. 13 Welten liegen unter dem Richtwert von 100. Die Unterkategorien enthalten 1 bis 222 internationale Fragen, der Median liegt bei 8. 17 Unterkategorien besitzen eine einzige Frage, 26 weniger als fünf. 20 Welten haben keine internationale EXPERT-Frage. Alle internationalen Fassungen verwenden Single Choice. Die Stufen EASY / MEDIUM / HARD / EXPERT kommen insgesamt 107 / 1 312 / 1 167 / 10 Mal vor. Bei eingeschränkter Kategorie- und Schwierigkeitswahl kann die erforderliche Rundenanzahl unerreichbar sein.
 
 | Welt | Kanonische Fragen | EASY / MEDIUM / HARD / EXPERT |
 | --- | ---: | --- |
@@ -75,10 +75,38 @@ node --test tests/content-*.test.mjs tests/question-content.test.mjs tests/quest
 
 Der gemeinsame Offline-Testlauf mit Importer-, Format- und Redaktionsprüfungen bestand mit 23/23 Tests. Der HTTP-Integrationstest für den Schutz manueller und veröffentlichter Fragen und ihrer Versionsgeschichte bestand auf einer mit 20 Migrationen aufgebauten eigenen Datenbank in 8,2 Sekunden. Für das neue EXPERT-Paket bestätigte der reguläre HTTP-Import alle 48 Fassungen in drei Batches. Der Wiederholungsimport meldete null Änderungen und die 120 Entwicklungsfragen blieben erhalten. Der gesamte Test dauerte 26,5 Sekunden.
 
-Der Volumentest verwendet denselben Vorschau- und Importdienst wie die Admin-HTTP-Routen. Jede Zwanzigergruppe läuft in einer Datenbanktransaktion mit einer gültigen isolierten Testsitzung und geprüfter Importberechtigung. Zum Wiederholen bei gestarteter Testinfrastruktur und gebautem Server:
+Der Volumentest verwendet denselben Vorschau- und Importdienst wie die Admin-HTTP-Routen. Jede Zwanzigergruppe läuft in einer Datenbanktransaktion mit einer gültigen isolierten Testsitzung und geprüfter Importberechtigung. Bei gestarteter Testinfrastruktur und gebautem Server startet dieser Befehl einen neuen Lauf.
 
 ```sh
 CONTENT_TEST_ROOT=../mindclash-content node --env-file=.env --test tests/private-content-service.integration.mjs
+```
+
+
+### Vollimport und Wiederholung
+
+Der Datenbanktest begann mit 120 Entwicklungsfragen. Er erfasste sämtliche 15 576 internationalen Fassungen, 352 historische deutsche Entwürfe und die 123 am Start des Laufs vorhandenen Folgerevisionen. Die spätere HTTP-Prüfung umfasst die hinzugekommenen 30 Folgefassungen.
+
+| Dienstoperation im isolierten Schema | Fassungen | Ergebnis | Gemessene Laufzeit |
+| --- | ---: | --- | ---: |
+| Gesamte Erstvorschau | 15 928 | 15 928 Neuanlagen geplant, 0 geschrieben | 417,804 s |
+| Gesamter Erstimport | 15 928 | 15 928 Entwürfe angelegt | 732,245 s |
+| Revisionsvorschau und Anwendung | 123 | 123 Aktualisierungen derselben Kennungen | 2,724 s + 9,974 s |
+| Gesamter Wiederholungsimport der neuesten Fassungen | 15 928 | 15 928 übersprungen, 0 Änderungen | 349,065 s |
+
+Der Test dauerte insgesamt 25 Minuten und 33,5 Sekunden. Anzahl, Kennungen, Revisionen, Inhaltsprüfsummen und Änderungszeitpunkte des privaten Bestands blieben beim Wiederholen identisch. Für alle 120 Entwicklungsfragen blieben Kennungen, Entwicklungsschlüssel, Versionen und Änderungszeitpunkte erhalten. Sämtliche 15 928 privaten Datenbankeinträge behielten den Entwurfsstatus ohne veröffentlichte Version. Ein separater HTTP-Lauf über den ganzen internationalen Bestand wurde nach 598 angelegten Entwürfen und Erreichen der regulären Ratenbegrenzung angehalten. Eine vollständige HTTP-Messung über alle 14 internationalen Pakete liegt damit nicht vor.
+
+
+Der anschliessende HTTP-Test erzeugte eine weitere isolierte Datenbank. Er prüfte alle 153 Folgefassungen des finalen privaten Branchs gegen ihre Originale, darunter 105 historische und 48 neue Fassungen. Die Vorschau der 153 Originale dauerte 4,029 Sekunden, der Erstimport in acht Batches 7,011 Sekunden und die erste Wiederholung 1,306 Sekunden. Der Test bestätigte anschliessend alle 153 Folgefassungen in neun Batches. Ihre Wiederholung schrieb null Fragen. Die 120 Entwicklungsfragen blieben erhalten. Der vollständige Test dauerte 47,572 Sekunden.
+
+Der folgende Aufruf prüft die vier Revisionspakete dieses Stands erneut.
+
+```sh
+export CONTENT_TEST_ROOT=../mindclash-content
+export CONTENT_TEST_REVISIONS_ONLY=1
+export CONTENT_TEST_EXTRA_ROOTS="$CONTENT_TEST_ROOT/international/wikidata|$CONTENT_TEST_ROOT/international/wikidata-selected|$CONTENT_TEST_ROOT/international/open-quiz-bank"
+export CONTENT_TEST_REVISION_ROOT="$CONTENT_TEST_ROOT/revisions/19.2-c"
+export CONTENT_TEST_EXTRA_REVISION_ROOTS="$CONTENT_TEST_ROOT/revisions/final-green-capitals|$CONTENT_TEST_ROOT/revisions/final-green-titles|$CONTENT_TEST_ROOT/revisions/final-green-training-capital"
+node --env-file=.env --test tests/question-content.integration.mjs
 ```
 
 ## Historischer Task-15-Stand
