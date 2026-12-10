@@ -6,6 +6,7 @@ import type {
   QuestionDraft,
   QuestionSourceInput,
 } from "@mindclash/shared/questions";
+import { ApiClientError } from "../../api-client";
 import { changeAdmin, useAdminQuery } from "../admin-api";
 import { Feedback, Heading } from "../AdminComponents";
 
@@ -53,6 +54,21 @@ type Item = {
   blockedStatus?: string;
 };
 type Plan = { batch: Batch; rows: Preview[] };
+
+async function confirmBatch(
+  path: "questions/import/confirm" | "local-editorial/decision",
+  owner: string,
+  input: Record<string, unknown>,
+) {
+  const body = { ...input, batchId: crypto.randomUUID() };
+  try {
+    return await changeAdmin(path, owner, body);
+  } catch (error) {
+    if (!(error instanceof ApiClientError) || !error.isTransient) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return changeAdmin(path, owner, body);
+  }
+}
 
 export default function LocalEditorial({ owner }: { owner: string }) {
   const { label: localizedMessage, t } = useI18n();
@@ -150,9 +166,8 @@ export default function LocalEditorial({ owner }: { owner: string }) {
     for (const [n, { batch, rows: actions }] of plan.entries()) {
       if (actions.every((r) => r.action === "skip")) continue;
       setProgress({ label, current: n + 1, total: plan.length, repeat: false });
-      const reply = (await changeAdmin("questions/import/confirm", owner, {
+      const reply = (await confirmBatch("questions/import/confirm", owner, {
         ...batch,
-        batchId: crypto.randomUUID(),
         reason: "Bestätigter lokaler Paketimport",
       })) as { items: { id: string }[] };
       if (reply.items?.length !== batch.content.length)
@@ -425,14 +440,13 @@ export default function LocalEditorial({ owner }: { owner: string }) {
                       total: chosen.length,
                       repeat: false,
                     });
-                    const response = (await changeAdmin(
+                    const response = (await confirmBatch(
                       "local-editorial/decision",
                       owner,
                       {
                         entries,
                         action: stage,
                         catalog: data.pin,
-                        batchId: crypto.randomUUID(),
                         confirmed: true,
                         reason: reason.trim(),
                       },
