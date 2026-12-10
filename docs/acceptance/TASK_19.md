@@ -45,7 +45,7 @@ Die Tabelle gilt für die dokumentierten Einzelabnahmekriterien. Jede Kennung f�
 | [T19-096.035](../requirements/REQUIREMENTS_MATRIX.md#matrix-t19-096-035) | Sicherheitsanforderungen erfüllt sind. | PASS | Fremdes Konto und Gast konnten die Runde nicht einsehen. Die API-Prüfung deckt Zugriffsschutz und Veröffentlichungsvoraussetzungen ab. Der Browser prüft die fehlende Lösung vor Auflösung. |
 | [T19-096.036](../requirements/REQUIREMENTS_MATRIX.md#matrix-t19-096-036) | Die Dokumentation aktualisiert wurde. | PASS | Konfiguration, Vorlagen, Statistik, Sicherheit und Prüfverfahren sind dokumentiert. [Trainingsdokumentation](../TRAINING_MODE.md) |
 | [T19-096.037](../requirements/REQUIREMENTS_MATRIX.md#matrix-t19-096-037) | Extern blockierte Prüfungen dokumentiert wurden. | PASS | Externe Geräte- und Betriebsprüfungen sind separat ausgewiesen. Der optionale Ausbau auf fünf Bots ist im folgenden Abschnitt begründet. |
-| [T19-096.038](../requirements/REQUIREMENTS_MATRIX.md#matrix-t19-096-038) | Sämtliche tatsächlichen Änderungen auf GitHub gesichert wurden. | NOT_VERIFIED | Einzelprüfung auf dem gemeinsamen Stand offen. |
+| [T19-096.038](../requirements/REQUIREMENTS_MATRIX.md#matrix-t19-096-038) | Sämtliche tatsächlichen Änderungen auf GitHub gesichert wurden. | PASS | GitHub bestätigte den Quellen-, Trainings- und Browserprüfstand auf feat/final-green-19-2-f bei ae56e425cfe27404bea72585404ff20506406ff2. Der lokale Abgleich der relevanten Produkt- und Testdateien gegen diesen Remote-Commit war identisch. [Gesicherter Produktstand](https://github.com/Philip222111/crazyquizbro/commit/ae56e425cfe27404bea72585404ff20506406ff2) |
 
 ## Kapazität der Bot-Arena (19.2-F §45)
 

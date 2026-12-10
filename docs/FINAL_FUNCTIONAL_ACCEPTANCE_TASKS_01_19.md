@@ -1,16 +1,16 @@
 # Funktionsabnahme der Tasks 01–19 · Final Green Update 2.0
 
-**NOCH NICHT GRÜN – FOLGENDE VERBINDLICHE ANFORDERUNGEN FEHLEN.** Der Arbeitsstand baut auf `d0ead9b` auf. Die [verbindliche Aufgabenstellung](requirements/sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt) fordert zusätzlich zur technischen Implementierung aktuelle Laufzeitnachweise, einen freigegebenen Fragenbestand und eine zusammenhängende Spieler- und Administrationsreise.
+**NOCH NICHT GRÜN – FOLGENDE VERBINDLICHE ANFORDERUNGEN FEHLEN.** Alle 19 historischen Haupttasks bestehen ihre technisch lokale Funktionsabnahme. Von 266 Einzelkriterien bestehen 261, vier sind extern blockiert und eines ist teilweise erfüllt. Die reguläre Cloud-Datenbank enthält keine veröffentlichten Sprachfassungen. Für das persönliche Gerät, weitere Browser, physische Geräte und menschliche Screenreader-Bedienung fehlen die im aktuellen Auftrag verlangten Nachweise. [Verbindliche Aufgabenstellung](requirements/sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt)
 
 Der [Abschlussbericht 19.2-F](acceptance/FINAL_GREEN_UPDATE_2.md) beantwortet die 17 Fragen aus Abschnitt 68 und erfasst alle 36 durchgespielten Modus-/Sprachkombinationen. Das [Regressionsprotokoll](acceptance/FINAL_GREEN_REGRESSION.md) nennt die Suiten und ihre tatsächliche Reichweite.
 
 ## A. Individuelle Abnahmen
 
-Gezählt sind die rekonstruierten Einzelkennungen der Tasks 01–14 und die ausdrücklich als verbindliche Abnahmekriterien nummerierten Originalabschnitte 51, 66, 61, 92 und 96 der Tasks 15–19. Fachabschnitte, Beispiele und ihre Unterpunkte bleiben über die [zentrale Matrix](requirements/REQUIREMENTS_MATRIX.md) auffindbar. Der Nenner dieser Tabelle zählt Abnahmeentscheidungen. Spätere Ergänzungen und betriebliche Freigaben stehen gesondert. Jede verlinkte Task-Seite enthält die Einzelentscheidungen mit Fundstelle.
+Gezählt sind die rekonstruierten Einzelkennungen der Tasks 01–14 und die ausdrücklich als verbindliche Abnahmekriterien nummerierten Originalabschnitte 51, 66, 61, 92 und 96 der Tasks 15–19. Fachabschnitte, Beispiele und ihre Unterpunkte bleiben über die [zentrale Matrix](requirements/REQUIREMENTS_MATRIX.md) auffindbar. Der Nenner dieser Tabelle zählt Abnahmeentscheidungen. Spätere Ergänzungen und betriebliche Freigaben stehen gesondert. Jede verlinkte Task-Seite enthält die Einzelentscheidungen mit Fundstelle. Die letzte Spalte zählt die 19 historischen Haupttasks mit ihren technisch lokal ausführbaren Funktionen. Die fünf Statusspalten zählen alle 266 Einzelentscheidungen, einschliesslich externer oder gemischter Kriterien. Der umfassendere Entscheid zu 19.2-F berücksichtigt zusätzlich den regulären Datenbestand, die konkreten Nutzergeräte und die übergreifenden Prüfungen der folgenden Tabelle.
 
 PASS setzt einen zum Wortlaut passenden Nachweis voraus. NOT_VERIFIED umfasst auch implementierte Funktionen mit offenen Laufzeitprüfungen. BLOCKED_EXTERNAL umfasst explizite betriebliche, Geräte- oder Quellenanforderungen. Historische Durchläufe und die persönlichen Ergebnisse des Inhabers behalten ihren Geltungsstand. Für alle 19 Tasks ist die öffentliche Betriebsfreigabe offen.
 
-| Task | Kriterien | PASS | FAIL | PARTIAL | NOT_VERIFIED | BLOCKED_EXTERNAL | Lokale Gesamtentscheidung |
+| Task | Kriterien | PASS | FAIL | PARTIAL | NOT_VERIFIED | BLOCKED_EXTERNAL | Technische lokale Task-Abnahme |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | [01](acceptance/TASK_01.md) | 7 | 7 | 0 | 0 | 0 | 0 | PASS |
 | [02](acceptance/TASK_02.md) | 6 | 6 | 0 | 0 | 0 | 0 | PASS |
@@ -26,12 +26,12 @@ PASS setzt einen zum Wortlaut passenden Nachweis voraus. NOT_VERIFIED umfasst au
 | [12](acceptance/TASK_12.md) | 12 | 11 | 0 | 1 | 0 | 0 | PASS |
 | [13](acceptance/TASK_13.md) | 9 | 8 | 0 | 0 | 0 | 1 | PASS |
 | [14](acceptance/TASK_14.md) | 9 | 8 | 0 | 0 | 0 | 1 | PASS |
-| [15](acceptance/TASK_15.md) | 27 | 25 | 0 | 0 | 2 | 0 | offen |
+| [15](acceptance/TASK_15.md) | 27 | 27 | 0 | 0 | 0 | 0 | PASS |
 | [16](acceptance/TASK_16.md) | 32 | 32 | 0 | 0 | 0 | 0 | PASS |
 | [17](acceptance/TASK_17.md) | 30 | 30 | 0 | 0 | 0 | 0 | PASS |
 | [18](acceptance/TASK_18.md) | 38 | 38 | 0 | 0 | 0 | 0 | PASS |
-| [19](acceptance/TASK_19.md) | 38 | 37 | 0 | 0 | 1 | 0 | PASS |
-| **Gesamt** | 266 | 258 | 0 | 1 | 3 | 4 | **18/19 vollständig abgenommen** |
+| [19](acceptance/TASK_19.md) | 38 | 38 | 0 | 0 | 0 | 0 | PASS |
+| **Gesamt** | 266 | 261 | 0 | 1 | 0 | 4 | **19/19 technisch lokal abgenommen** |
 
 ## Geltungsbereich der Einzelentscheidungen
 
@@ -45,7 +45,7 @@ Die 266 Kriterien erfassen die nummerierten ursprünglichen Abnahmen. Hinzu komm
 | §§38–46, 51 | Native Match- und Scoringregression, Bot-Entscheidungen, alle angebotenen Konfigurationen, validierte Ergebnisse und Statistik. Die 36 Modus-/Sprachkombinationen und die Browsermatrix sind gesonderte Integrationsnachweise. |
 | §§55–69 | GitHub-Sicherung in beiden Repositories, Pull Requests, Wiederaufnahme, Veröffentlichung und externe Betriebsfreigaben. Die Benutzervorgabe setzt GitHub Actions aus. |
 
-Die historischen Einzelentscheidungen lassen einzelne fachliche Grenzen offen. Für Routen mit langen Übersetzungen und geschützten Zuständen fehlt noch ein vollständiger Vergleich über Browser und Geräte. Der mobile Dashboard-LCP erreichte im gemeinsamen Laborvergleich 2 456 ms. Die Trainingsseite erreichte nach der letzten Optimierung im Median 2 100 ms. Die qualitative Designbewertung liegt bei 85,3/100. Für 2 596 registrierte Fragen liegen sechs strukturell zugeordnete Sprachfassungen je ID vor. Mindestens 2 400 eigenständige Fragen sind fachlich belegt. Darüber hinaus sind die übrigen Varianten, jede Lizenzkette und die redaktionelle Freigabe der benötigten Sprachrevisionen im regulären lokalen System sind gesondert zu belegen. Die 36 bestandenen Sprach-Modus-Kombinationen nutzten dafür gezielt veröffentlichte Originale im isolierten Testschema. Firefox und WebKit konnten in dieser Cloud bisher nicht bezogen werden. Für die manuelle Abnahme auf physischen Geräten und mit Assistenzsoftware fehlen eigene Nutzungsnachweise. Produktives HTTPS, externe E-Mail, Backup-Löschung und ein produktiver Rollenbetrieb erfordern den jeweiligen Betriebszugang. Diese offenen Punkte verhindern unterschiedliche Freigaben. Ihre Prioritäten und Auswirkungen auf die lokale und öffentliche Abnahme stehen im [Wiederaufnahmestand](acceptance/FINAL_GREEN_RESUME.md).
+Die historischen Einzelentscheidungen lassen einzelne fachliche Grenzen offen. Für Routen mit langen Übersetzungen und geschützten Zuständen fehlt noch ein vollständiger Vergleich über Browser und Geräte. Der mobile Dashboard-LCP erreichte im gemeinsamen Laborvergleich 2 456 ms. Die Trainingsseite erreichte nach der letzten Optimierung im Median 2 100 ms. Die qualitative Designbewertung liegt bei 85,3/100. Für 2 596 registrierte Fragen liegen sechs strukturell zugeordnete Sprachfassungen je ID vor. Mindestens 2 403 eigenständige Fragen sind fachlich belegt. Im historischen Zusatzbestand sind 352 Autorenfassungen rückverfolgbar. Ihre formalen Weitergaberechte für eine öffentliche Veröffentlichung sind offen. Die redaktionelle Freigabe der benötigten Sprachrevisionen in der regulären Cloud-Datenbank steht ebenfalls aus. Die 36 bestandenen Sprach-Modus-Kombinationen nutzten dafür gezielt veröffentlichte Originale im isolierten Testschema. Firefox und WebKit konnten in dieser Cloud bisher nicht bezogen werden. Für die manuelle Abnahme auf physischen Geräten und mit Assistenzsoftware fehlen eigene Nutzungsnachweise. Produktives HTTPS, externe E-Mail, Backup-Löschung und ein produktiver Rollenbetrieb erfordern den jeweiligen Betriebszugang. Diese offenen Punkte verhindern unterschiedliche Freigaben. Ihre Prioritäten und Auswirkungen auf die lokale und öffentliche Abnahme stehen im [Wiederaufnahmestand](acceptance/FINAL_GREEN_RESUME.md).
 
 Für den Nachweisstand jedes Pakets siehe [Ausführungsplan](acceptance/FINAL_GREEN_EXECUTION_PLAN.md), [Regression](acceptance/FINAL_GREEN_REGRESSION.md), [Content-Zählung](CONTENT_COVERAGE_REPORT.md), [Redesign](acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md) und [Wiederaufnahme](acceptance/FINAL_GREEN_RESUME.md).
 
