@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { authEnvironment } from "./auth-fixture.mjs";
+import { profileRequest } from "./profile-fixture.mjs";
 import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
 import {
   actorFor,
@@ -218,8 +219,14 @@ test(
     const { ProfilesService } =
       await import("../apps/server/dist/profiles/profiles.service.js");
     const profiles = new ProfilesService(env.database);
-    const ownExport = await profiles.export(actor.user.id);
-    assert.deepEqual((await profiles.export(outsider.user.id)).matches, []);
+    const exportAccount = (cookie) => profileRequest(env.server, "me/export", { cookie });
+    const ownResponse = await exportAccount(users.editor.cookie);
+    assert.equal(ownResponse.status, 200);
+    assert.equal(ownResponse.headers.get("cache-control"), "no-store");
+    const ownExport = ownResponse.data;
+    const outsiderExport = await exportAccount(users.player.cookie);
+    assert.equal(outsiderExport.status, 200);
+    assert.deepEqual(outsiderExport.data.matches, []);
     const exportedSolo = ownExport.matches.find(
       ({ match }) => match.id === solo,
     );
@@ -274,6 +281,34 @@ test(
       ),
       { available: 4, maximum: 4, canStart: true },
     );
+
+    const historicalParticipation = () => db.matchParticipant.findFirstOrThrow({
+      where: { matchId: solo, playerId: actor.user.id },
+      select: {
+        playerId: true,
+        score: true,
+        results: true,
+        answers: { orderBy: { id: "asc" } },
+      },
+    });
+    const history = await historicalParticipation();
+    assert.equal(history.results.length, 1);
+    assert.equal(history.answers.length, 2);
+    const removal = await profileRequest(env.server, "me/delete-account", {
+      method: "POST",
+      cookie: users.editor.cookie,
+      body: { password: users.editor.password, confirmation: "KONTO LÖSCHEN" },
+    });
+    assert.equal(removal.status, 200);
+    assert.equal((await exportAccount(users.editor.cookie)).status, 401);
+    assert.equal(
+      (await db.user.findUniqueOrThrow({
+        where: { id: actor.user.id },
+        select: { status: true },
+      })).status,
+      "ANONYMIZED",
+    );
+    assert.deepEqual(await historicalParticipation(), history);
   },
 );
 test(
