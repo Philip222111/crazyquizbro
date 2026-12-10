@@ -96,6 +96,15 @@ test(
     await capture(author, "01-uebersicht");
     await author.getByRole("link", { name: "Neue Frage", exact: true }).click();
     await author.getByRole("heading", { name: "Neue Frage" }).waitFor();
+    await author.setViewportSize({ width: 320, height: 568 });
+    const language = author.locator(".locale-select select:visible");
+    await language.selectOption("it");
+    await author.waitForFunction(() => document.documentElement.lang === "it");
+    await author.locator(".question-form select").first().waitFor();
+    await capture(author, "14-editor-italiano-320");
+    await language.selectOption("de");
+    await author.waitForFunction(() => document.documentElement.lang === "de");
+    await author.setViewportSize({ width: 1440, height: 1000 });
     const questionType = author.getByLabel("Fragetyp");
     for (const [format, name] of [
       ["FREE_TEXT", "03-freitext"],
@@ -187,6 +196,7 @@ test(
     await act(author, "Zur Prüfung einreichen");
     await author.getByRole("link", { name: "Zur Review Queue" }).waitFor();
     await reviewer.goto(detail);
+    await reviewer.getByRole("heading", { name: "Redaktionelle Prüfung" }).waitFor();
     await capture(reviewer, "09-redaktionelle-pruefung");
     await act(reviewer, "Frage freigeben");
     await act(reviewer, "Version veröffentlichen");

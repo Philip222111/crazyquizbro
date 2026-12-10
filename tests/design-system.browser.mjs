@@ -93,7 +93,7 @@ test(
     });
     await page.goto(`http://127.0.0.1:${port}/dev/design-system`);
     await page
-      .getByRole("heading", { name: "Wissen trifft Strategie." })
+      .getByRole("heading", { name: "MINDCLASH Designsystem" })
       .waitFor();
     assert.equal(await page.locator("#welten .ds-world").count(), 25);
     const emblems = page.locator("#raenge .ds-card > svg");
@@ -206,7 +206,7 @@ test(
       await page.setViewportSize({ width, height });
       await page.reload();
       await page
-        .getByRole("heading", { name: "Wissen trifft Strategie." })
+        .getByRole("heading", { name: "MINDCLASH Designsystem" })
         .waitFor();
       assert.equal(
         await page.evaluate(

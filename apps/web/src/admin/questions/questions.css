@@ -17,14 +17,14 @@
   background: var(--admin-panel);
   padding: 0.5rem;
   border: 1px solid var(--admin-line);
-  border-radius: 0.7rem;
+  border-radius: var(--radius);
 }
 .question-nav a {
   padding: 0.45rem 0.75rem;
   border-radius: 0.4rem;
 }
 .question-nav a[aria-current] {
-  background: #393052;
+  background: var(--raised);
 }
 .question-editor {
   display: grid;
@@ -34,7 +34,7 @@
 .question-panel {
   border: 1px solid var(--admin-line);
   background: var(--admin-panel);
-  border-radius: 0.7rem;
+  border-radius: var(--radius);
   min-width: 0;
   padding: 1rem;
   display: grid;
@@ -49,6 +49,13 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: 0.8rem;
   align-items: start;
+}
+.question-form label:has(> select) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.question-form select {
+  min-width: 0;
+  width: 100%;
 }
 .question-option {
   min-width: 0;
@@ -70,9 +77,9 @@
   min-height: 5rem;
   resize: vertical;
   padding: 0.65rem;
-  background: #151927;
-  color: #f2f2ff;
-  border: 1px solid #59627d;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--control-border);
   border-radius: 0.45rem;
   font: inherit;
 }
@@ -85,7 +92,7 @@
 }
 .questions-workspace small {
   display: block;
-  color: #bed0eb;
+  color: var(--muted);
 }
 .question-diff article > div {
   display: grid;
@@ -98,10 +105,10 @@
   border-radius: 0.5rem;
 }
 .question-diff article section:first-child {
-  border-left: 3px solid #e9a493;
+  border-left: 3px solid var(--danger);
 }
 .question-diff article section:last-child {
-  border-left: 3px solid #76ead4;
+  border-left: 3px solid var(--primary-light);
 }
 .questions-workspace pre {
   white-space: pre-wrap;

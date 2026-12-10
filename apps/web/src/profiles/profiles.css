@@ -51,7 +51,7 @@
   overflow-wrap: anywhere;
 }
 .player-identity strong {
-  color: var(--profile-accent, #ddd5ff);
+  color: light-dark(color-mix(in srgb, var(--profile-accent, var(--primary)) 45%, #10231b), var(--profile-accent, var(--text)));
   font-size: 1.15rem;
 }
 .player-identity span,
@@ -72,17 +72,17 @@
   appearance: none;
   border: 0;
   border-radius: 999px;
-  background: #29364c;
+  background: var(--border);
   overflow: hidden;
 }
 .profile-completeness progress::-webkit-progress-bar {
-  background: #29364c;
+  background: var(--border);
 }
 .profile-completeness progress::-webkit-progress-value {
-  background: #ad98ff;
+  background: var(--primary);
 }
 .profile-completeness progress::-moz-progress-bar {
-  background: #ad98ff;
+  background: var(--primary);
 }
 .profile-fieldset {
   min-width: 0;
@@ -118,7 +118,7 @@
   min-height: 2.75rem;
 }
 .profile-form [role="alert"] {
-  color: #ffc4d0;
+  color: var(--danger);
 }
 .profile-editor-preview {
   display: grid;
@@ -149,8 +149,8 @@
   border-radius: 0.45rem;
 }
 .cosmetic-grid button[aria-pressed="true"] {
-  border-color: #bba5ff;
-  outline: 1px solid #bba5ff;
+  border-color: var(--primary-light);
+  outline: 1px solid var(--primary-light);
 }
 .cosmetic-banners .profile-banner {
   min-height: 60px;

@@ -56,22 +56,20 @@ function Widget<T extends { id: string }>({
   title,
   icon,
   data,
-  unavailable,
   empty,
   render,
 }: {
   title: string;
   icon: LucideIcon;
   data: WidgetData<T>;
-  unavailable: string;
   empty: string;
   render: (item: T) => ReactNode;
 }) {
   const { t } = useI18n();
+  if (data.state === "unavailable") return null;
   return (
     <Card className="dash-widget">
       <WidgetHeading icon={icon}>{title}</WidgetHeading>
-      {data.state === "unavailable" && <p>{unavailable}</p>}
       {data.state === "loading" && <p role="status">{t("Wird geladen …")}</p>}
       {data.state === "error" && (
         <div role="alert">
@@ -119,7 +117,7 @@ export function PlayerProgress({
             <strong>{t("Gastprofil")}</strong>
             <p>
               {t(
-                "Dein Spielfortschritt erscheint hier, sobald Matches verfügbar sind.",
+                "Melde dich an, um Trainingsmatches und persönliche Ergebnisse zu nutzen.",
               )}
             </p>
             <div className="ds-actions">
@@ -196,7 +194,6 @@ export function DailyChallenges({
       title={t("Tägliche Herausforderungen")}
       icon={Target}
       data={data}
-      unavailable={t("Tägliche Missionen sind geplant.")}
       empty={t("Heute sind keine Herausforderungen verfügbar.")}
       render={(item) => (
         <>
@@ -239,7 +236,6 @@ export function MatchHistoryPreview({
       title={t("Letzte Matches")}
       icon={History}
       data={data}
-      unavailable={t("Matchhistorie folgt mit gespeicherten Spielergebnissen.")}
       empty={t("Deine Wissensgeschichte beginnt mit deinem ersten Match.")}
       render={(item) => (
         <>
@@ -272,9 +268,6 @@ export function SocialPreview({ data }: { data: DashboardData["friends"] }) {
       title={t("Freunde")}
       icon={UsersRound}
       data={data}
-      unavailable={t(
-        "Freundeslisten, Einladungen und gemeinsame Spiele sind geplant.",
-      )}
       empty={t("Deine Freundesliste ist leer.")}
       render={(item) => (
         <>
@@ -318,9 +311,6 @@ export function KnowledgeDnaPreview({
       title={t("Wissens-DNA")}
       icon={Activity}
       data={ranked}
-      unavailable={t(
-        "Dein Wissensprofil entsteht später aus deinen Spielergebnissen.",
-      )}
       empty={t("Es liegen noch keine Kategorieergebnisse vor.")}
       render={(item) => (
         <>
@@ -344,9 +334,6 @@ export function EventPreview({ data }: { data: DashboardData["events"] }) {
       title={t("Events")}
       icon={CalendarDays}
       data={data}
-      unavailable={t(
-        "Themenwochen und zeitlich begrenzte Events sind geplant.",
-      )}
       empty={t("Aktuell sind keine Events angekündigt.")}
       render={(item) => (
         <>
@@ -375,9 +362,6 @@ export function TrainingPreview({ data }: { data: DashboardData["training"] }) {
       title={t("Trainingsempfehlungen")}
       icon={Crosshair}
       data={data}
-      unavailable={t(
-        "Persönliche Empfehlungen folgen mit dem Trainingszentrum.",
-      )}
       empty={t("Aktuell gibt es keine Trainingsempfehlungen.")}
       render={(item) => (
         <>

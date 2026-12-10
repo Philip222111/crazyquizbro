@@ -120,7 +120,7 @@ export function RankEmblem({ rank, size = 54 }: { rank: Rank; size?: number }) {
 export function RankBadge({ rank }: { rank: Rank }) {
   const { label } = useI18n();
   return (
-    <span className="ds-badge" style={{ color: ranks[rank] }}>
+    <span className="ds-badge">
       <RankEmblem rank={rank} size={21} />
       <span>{label(rank)}</span>
     </span>

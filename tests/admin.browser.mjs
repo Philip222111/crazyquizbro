@@ -108,6 +108,7 @@ test(
       await signIn(recovered,operator);
       await recovered.getByLabel("Authenticator- oder Wiederherstellungscode").fill(replacement);
       await recovered.getByRole("button",{name:"Bestätigen",exact:true}).press("Enter");
+      await recovered.getByRole("button", { name: "Verwaltung", exact: true }).click();
       await recovered.getByRole("navigation",{name:"Verwaltung"}).waitFor();
     }finally{await recovered.close();}
     await admin
@@ -205,6 +206,13 @@ test(
     await capture(admin, "wartung-tablet");
     await admin.setViewportSize({ width: 390, height: 844 });
     await capture(admin, "wartung-mobil");
+    const mobileMenu = admin.getByRole("button", { name: "Verwaltung", exact: true });
+    assert.equal(await mobileMenu.getAttribute("aria-expanded"), "false");
+    await mobileMenu.focus();
+    await admin.keyboard.press("Enter");
+    await nav.getByRole("link", { name: "Wartungsmodus", exact: true }).click();
+    await nav.waitFor({ state: "hidden" });
+    await admin.locator("main:focus").waitFor();
     await maintenance(false);
     await publicPage.reload();
     await publicPage

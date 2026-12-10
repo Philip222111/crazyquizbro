@@ -10,4 +10,4 @@ Die drei Entwurfsrichtungen wurden anhand derselben drei Tätigkeiten verglichen
 
 Gewählt ist das Wettkampfprotokoll. Das Themenregister macht Entdeckung wiedererkennbar, die dunkle Arena schützt die Konzentration beim Antworten. Dies sind unterschiedliche Nutzungsphasen derselben visuellen Sprache. Der kompakte Spielstart verdient seinen Platz durch eine verfügbare Handlung. Persönliche Statistik erhält nur Raum, wenn die Datenquelle sie trägt.
 
-Die verbindliche Anwendung für zukünftige Tasks steht in [DESIGN.md](../../DESIGN.md). Die [Vorher-Aufnahmen](evidence/before) zeigen den Ausgangspunkt auf Commit 07df4f4.
+Die verbindliche Anwendung für zukünftige Tasks steht in [DESIGN.md](../../DESIGN.md). Die [Vorher-Aufnahmen](evidence/before) zeigen den Ausgangspunkt der Umsetzung in 19.2-F auf d0ead9b.

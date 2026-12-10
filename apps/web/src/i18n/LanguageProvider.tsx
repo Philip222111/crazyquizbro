@@ -6,12 +6,20 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { asLocale, defaultLocale, type Locale } from "@mindclash/shared";
 import { useAuth } from "../auth/AuthProvider";
 import { usePlayer } from "../profiles/PlayerProvider";
-import { translate, translateLabel, type Message } from "./messages";
+import {
+  hasCatalog,
+  loadCatalog,
+  onCatalogLoaded,
+  translate,
+  translateLabel,
+  type Message,
+} from "./messages";
 
 export const guestLocaleKey = "mindclash.locale";
 function guestPreference(): Locale {
@@ -30,6 +38,7 @@ interface LanguageContext {
   error: boolean;
 }
 const initialGuest = guestPreference();
+export const initialLanguageReady = loadCatalog(initialGuest).catch(() => {});
 const Context = createContext<LanguageContext>({
   locale: initialGuest,
   t: (id, values) => translate(initialGuest, id, values),
@@ -41,6 +50,8 @@ const Context = createContext<LanguageContext>({
 
 function useGuestLanguage() {
   const [guest, setGuest] = useState(guestPreference);
+  const [failed, setFailed] = useState(false);
+  const choice = useRef(0);
   useEffect(() => {
     const sync = (event: StorageEvent) => {
       if (event.key === guestLocaleKey || event.key === null)
@@ -49,7 +60,16 @@ function useGuestLanguage() {
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
-  const changeGuest = (next: Locale) => {
+  const changeGuest = async (next: Locale) => {
+    const version = ++choice.current;
+    try {
+      await loadCatalog(next);
+    } catch {
+      if (version === choice.current) setFailed(true);
+      return;
+    }
+    if (version !== choice.current) return;
+    setFailed(false);
     setGuest(next);
     try {
       localStorage.setItem(guestLocaleKey, next);
@@ -57,10 +77,25 @@ function useGuestLanguage() {
       /* retain the session preference */
     }
   };
-  return [guest, changeGuest] as const;
+  return [guest, changeGuest, failed] as const;
 }
 
-function useTranslations(locale: Locale) {
+function useTranslations(requested: Locale) {
+  const available = useSyncExternalStore(onCatalogLoaded, () =>
+    hasCatalog(requested),
+  );
+  const [failure, setFailure] = useState<Locale>();
+  useEffect(() => {
+    if (available) return;
+    let active = true;
+    void loadCatalog(requested).catch(() => {
+      if (active) setFailure(requested);
+    });
+    return () => {
+      active = false;
+    };
+  }, [requested, available]);
+  const locale = available ? requested : defaultLocale;
   useLayoutEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
@@ -72,19 +107,24 @@ function useTranslations(locale: Locale) {
     (source: string) => translateLabel(locale, source),
     [locale],
   );
-  return { locale, t, label };
+  return {
+    locale,
+    t,
+    label,
+    error: failure === requested && !hasCatalog(requested),
+  };
 }
 
 export function GuestLanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, changeGuest] = useGuestLanguage();
+  const [locale, changeGuest, failed] = useGuestLanguage();
   const translations = useTranslations(locale);
   return (
     <Context.Provider
       value={{
         ...translations,
         busy: false,
-        error: false,
-        changeLanguage: async (next) => changeGuest(next),
+        error: failed || translations.error,
+        changeLanguage: changeGuest,
       }}
     >
       {children}
@@ -95,7 +135,7 @@ export function GuestLanguageProvider({ children }: { children: ReactNode }) {
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const { state } = useAuth();
   const { profile, save, busy } = usePlayer();
-  const [guest, changeGuest] = useGuestLanguage();
+  const [guest, changeGuest, guestFailed] = useGuestLanguage();
   const [pending, setPending] = useState<{ owner: string; locale: Locale }>();
   const [failedOwner, setFailedOwner] = useState<string>();
   const writing = useRef(false);
@@ -107,14 +147,17 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     : guest;
 
   async function changeLanguage(next: Locale) {
-    if (next === locale || writing.current) return;
+    if (writing.current) return;
     if (state.status === "guest" || state.status === "error") {
-      changeGuest(next);
+      await changeGuest(next);
     } else if (owner && profile && !busy) {
+      if (next === locale && hasCatalog(next)) return;
       writing.current = true;
       setFailedOwner(undefined);
-      setPending({ owner, locale: next });
+      setPending({ owner, locale });
       try {
+        await loadCatalog(next);
+        setPending({ owner, locale: next });
         await save({
           revision: profile.revision,
           settings: { ...profile.settings, language: next },
@@ -133,7 +176,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       value={{
         ...translations,
         changeLanguage,
-        error: !!owner && failedOwner === owner,
+        error:
+          translations.error || (owner ? failedOwner === owner : guestFailed),
         busy:
           state.status === "initializing" ||
           (!!owner && (!profile || busy || !!pending)),

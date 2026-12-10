@@ -111,7 +111,7 @@ test(
     });
     await page.goto(origin);
     await page
-      .getByRole("heading", { level: 1, name: /Dein Wissen/ })
+      .getByRole("heading", { level: 1, name: "Dashboard", exact: true })
       .waitFor();
     await page
       .getByRole("status")

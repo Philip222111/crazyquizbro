@@ -10,7 +10,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .mode-card {
-  --mode-accent: #c2aaff;
+  --mode-accent: var(--primary-light);
   position: relative;
   isolation: isolate;
   display: flex;
@@ -18,37 +18,13 @@
   align-items: flex-start;
   min-width: 0;
   height: 100%;
-  padding: 0.8rem;
+  padding: 0.8rem 1.8rem 0.8rem 0.8rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   transition:
     border-color var(--duration-fast) var(--ease),
     background-color var(--duration-fast) var(--ease);
-}
-.mode-card[data-mode="casual"] {
-  --mode-accent: #b4bfef;
-}
-.mode-card[data-mode="conquest"] {
-  --mode-accent: #77ead4;
-}
-.mode-card[data-mode="royale"] {
-  --mode-accent: #ffc16d;
-}
-.mode-card[data-mode="team"] {
-  --mode-accent: #71d7ff;
-}
-.mode-card[data-mode="speedrun"] {
-  --mode-accent: #fce481;
-}
-.mode-card[data-mode="boss-raid"] {
-  --mode-accent: #ff9bc0;
-}
-.mode-card[data-mode="private"] {
-  --mode-accent: #84e7ad;
-}
-.mode-card[data-mode="bots"] {
-  --mode-accent: #a4caff;
 }
 .mode-card:hover {
   border-color: var(--mode-accent);
@@ -104,62 +80,14 @@
   top: 0.8rem;
   color: var(--mode-accent);
 }
-.mode-card--art {
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1.4rem;
-  padding: 1rem;
-  min-height: 11.8rem;
-  background-image: radial-gradient(
-    ellipse at top right,
-    color-mix(in srgb, var(--mode-accent) 19%, transparent),
-    transparent 76%
-  );
-  overflow: hidden;
+.mode-card--detail {
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  border-radius: 0;
+  padding-block: 1rem;
+  background: transparent;
 }
-.mode-card--art h3 {
-  font-size: 1.15rem;
-}
-.mode-art {
-  position: absolute;
-  z-index: -1;
-  inset: -0.7rem -0.35rem auto auto;
-  display: grid;
-  place-items: center;
-  width: 10rem;
-  height: 10rem;
-  border: 1px dashed currentColor;
-  border-radius: 50%;
-  color: var(--mode-accent);
-  opacity: 0.24;
-  transform: rotate(-14deg);
-}
-.mode-art svg {
-  width: 62%;
-  height: 62%;
-}
-.mode-card[data-mode="duel"] .mode-art svg + svg {
-  position: absolute;
-  opacity: 0.45;
-  transform: scaleX(-1) translateX(22%);
-}
-.mode-card[data-mode="conquest"] .mode-art {
-  border-radius: var(--radius);
-  transform: rotate(-22deg);
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 14px,
-    currentColor 15px,
-    transparent 16px
-  );
-}
-[data-effects="true"] .mode-card--art {
-  background-image: none;
-}
-[data-effects="true"] .mode-art {
-  visibility: hidden;
-}
+.mode-card--detail h3 { font-size: var(--text-card); }
 @media (prefers-reduced-motion: reduce) {
   .mode-card {
     transition: none;

@@ -1,6 +1,6 @@
 import { MessageText, useI18n } from "../i18n/LanguageProvider";
-import { Component, useState, type ReactNode } from "react";
-import { ArrowUpRight, Newspaper, RadioTower } from "lucide-react";
+import { Component, lazy, Suspense, useState, type ReactNode } from "react";
+import { ArrowUpRight, RadioTower } from "lucide-react";
 import { Link, useLocation, useOutletContext } from "react-router-dom";
 import type { OwnProfile } from "@mindclash/shared";
 import { networkLabels, type ShellContext } from "../app/Shell";
@@ -24,6 +24,8 @@ import { usePlayer } from "../profiles/PlayerProvider";
 import "../profiles/profiles.css";
 import "./dashboard.css";
 
+const TrainingSummary = lazy(() => import("./TrainingSummary"));
+
 const unavailable = { state: "unavailable" } as const;
 const guestData: DashboardData = {
   visitor: { kind: "guest" },
@@ -34,40 +36,6 @@ const guestData: DashboardData = {
   events: unavailable,
   training: unavailable,
 };
-
-const publicUpdates = [
-  {
-    title: "MINDCLASH lässt sich erkunden",
-    description:
-      "Die Navigation verbindet Spielmodi, Wissensuniversum und weitere Bereiche. Im Systemstatus siehst du, ob das Backend bereit ist.",
-    path: "/system",
-    action: "Systemstatus öffnen",
-  },
-];
-
-function UpdateFeed() {
-  const { t, label } = useI18n();
-  return (
-    <Card className="dash-widget">
-      <h2 className="widget-title">
-        <Newspaper size={18} aria-hidden="true" />
-        {t("Spielupdates")}
-      </h2>
-      <ul className="widget-feed">
-        {publicUpdates.map((update) => (
-          <li key={update.title}>
-            <strong>{label(update.title)}</strong>
-            <p>{label(update.description)}</p>
-            <Link to={update.path}>
-              {label(update.action)}{" "}
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}
 
 class WidgetBoundary extends Component<
   { children: ReactNode },
@@ -129,7 +97,7 @@ export function Dashboard({
     }
   }
   return (
-    <article className="dashboard">
+    <article className="dashboard" data-compact-view={compact}>
       <ResponsiveStack>
         {preview && (
           <p className="dash-preview-notice">
@@ -140,13 +108,6 @@ export function Dashboard({
           </p>
         )}
         <DashboardHero visitor={data.visitor} />
-        <QuickPlaySection
-          recentMode={
-            data.visitor.kind === "guest" || data.visitor.kind === "account"
-              ? undefined
-              : data.visitor.player.recentMode
-          }
-        />
         <div className="dash-columns">
           <WidgetBoundary>
             <KnowledgeDiscovery
@@ -164,11 +125,27 @@ export function Dashboard({
             <WidgetBoundary>
               <PlayerProgress visitor={data.visitor} profile={profile} />
             </WidgetBoundary>
-            <WidgetBoundary>
-              <DailyChallenges data={data.challenges} />
-            </WidgetBoundary>
+            {accountId && (
+              <WidgetBoundary key={accountId}>
+                <Suspense fallback={<p role="status">{t("Wird geladen …")}</p>}>
+                  <TrainingSummary account={accountId} />
+                </Suspense>
+              </WidgetBoundary>
+            )}
+            {data.challenges.state !== "unavailable" && (
+              <WidgetBoundary>
+                <DailyChallenges data={data.challenges} />
+              </WidgetBoundary>
+            )}
           </div>
         </div>
+        <QuickPlaySection
+          recentMode={
+            data.visitor.kind === "guest" || data.visitor.kind === "account"
+              ? undefined
+              : data.visitor.player.recentMode
+          }
+        />
         <GameModeShowcase />
         <section className="dash-section" aria-labelledby="extras-title">
           <div className="dash-section-head">
@@ -199,9 +176,6 @@ export function Dashboard({
                 </WidgetBoundary>
               </>
             )}
-            <WidgetBoundary>
-              <UpdateFeed />
-            </WidgetBoundary>
             <Card className="dash-widget">
               <h2 className="widget-title">
                 <RadioTower size={18} aria-hidden="true" />

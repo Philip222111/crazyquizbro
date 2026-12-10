@@ -33,19 +33,13 @@ export function QuickPlayCard({
   } = mode;
   return (
     <Link
-      className={featured ? "mode-card mode-card--art" : "mode-card"}
+      className={featured ? "mode-card mode-card--detail" : "mode-card"}
       data-mode={slug}
       to={"/play/" + slug}
     >
       <span className="mode-icon">
         <Icon size={21} aria-hidden="true" />
       </span>
-      {featured && (
-        <span className="mode-art" aria-hidden="true">
-          <Icon strokeWidth={0.85} />
-          {slug === "duel" && <Icon strokeWidth={0.85} />}
-        </span>
-      )}
       <div className="mode-copy">
         {recent && <span className="mode-recent">{t("Zuletzt gespielt")}</span>}
         {slug === "bots" ? (

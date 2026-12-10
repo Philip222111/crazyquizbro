@@ -3,7 +3,7 @@ import { LanguageSelect } from "../i18n/LanguageSelect";
 import { PlayerProvider } from "../profiles/PlayerProvider";
 import { LanguageProvider } from "../i18n/LanguageProvider";
 import { FactorGate } from "../auth/FactorGate";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { type ReactNode } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
 import {
@@ -14,6 +14,7 @@ import {
   History,
   LayoutDashboard,
   Megaphone,
+  Menu,
   Settings,
   Shield,
   Users,
@@ -64,6 +65,8 @@ export default function Admin() {
 function AdminLayout() {
   const { t, label: localized } = useI18n();
   const { state } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const main = useRef<HTMLElement>(null);
   if (state.status === "initializing")
     return (
       <main className="admin-content" role="status">
@@ -88,10 +91,21 @@ function AdminLayout() {
     <FactorGate key={admin.id} owner={admin.id}>
       <div className="admin-app">
         <aside className="admin-sidebar">
-          <Link to="/admin" className="admin-brand">
-            <img src="/favicon.svg" alt="" /> MINDCLASH
-          </Link>
-          <nav aria-label={t("Verwaltung")}>
+          <div className="admin-sidebar-header">
+            <Link to="/admin" className="admin-brand">
+              <img src="/favicon.svg" alt="" /> MINDCLASH
+            </Link>
+            <button
+              type="button"
+              className="admin-nav-toggle"
+              aria-expanded={menuOpen}
+              aria-controls="admin-navigation"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <Menu size={18} aria-hidden="true" /> {t("Verwaltung")}
+            </button>
+          </div>
+          <nav id="admin-navigation" aria-label={t("Verwaltung")} data-open={menuOpen}>
             {pages
               .filter(([, , , right]) => allowed(admin.role, right))
               .map(([path, label, Icon]) => (
@@ -99,6 +113,11 @@ function AdminLayout() {
                   key={path}
                   end={!path}
                   to={"/admin" + (path ? "/" + path : "")}
+                  onClick={(event) => {
+                    if (!menuOpen || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    setMenuOpen(false);
+                    requestAnimationFrame(() => main.current?.focus());
+                  }}
                 >
                   <Icon size={17} aria-hidden="true" />
                   {localized(label)}
@@ -114,7 +133,7 @@ function AdminLayout() {
               {admin.displayName} · {localized(admin.role)}
             </span>
           </header>
-          <main className="admin-content">
+          <main className="admin-content" ref={main} tabIndex={-1}>
             <Routes>
               {pages.map(([path, title, , right]) => (
                 <Route

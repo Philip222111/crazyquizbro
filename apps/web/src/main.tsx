@@ -1,23 +1,17 @@
-import { GuestLanguageProvider, MessageText } from "./i18n/LanguageProvider";
+import {
+  GuestLanguageProvider,
+  initialLanguageReady,
+  MessageText,
+} from "./i18n/LanguageProvider";
 import { createRoot } from "react-dom/client";
-import { preload } from "react-dom";
 import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 import Shell from "./app/Shell";
 import { entries } from "./app/catalog";
-import "./style.css";
-import "./design-system/tokens.css";
-import "./design-system/components.css";
-import "./app/navigation.css";
-import "./design-system/motion.css";
 import { PageLoading } from "./design-system/PageLoading";
 const page = async () => ({ Component: (await import("./app/Page")).default });
-const dashboard = async () => {
-  preload("/branding/dashboard-arena.svg", {
-    as: "image",
-    fetchPriority: "high",
-  });
-  return { Component: (await import("./dashboard/DashboardPage")).default };
-};
+const dashboard = async () => ({
+  Component: (await import("./dashboard/DashboardPage")).default,
+});
 const universe = async () => ({
   Component: (await import("./universe/UniversePage")).default,
 });
@@ -145,6 +139,8 @@ const router = createBrowserRouter([
     ],
   },
 ]);
-createRoot(document.getElementById("root")!).render(
-  <RouterProvider router={router} />,
-);
+void initialLanguageReady.then(() => {
+  createRoot(document.getElementById("root")!).render(
+    <RouterProvider router={router} />,
+  );
+});

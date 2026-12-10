@@ -125,7 +125,7 @@ test(
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const routes = [
-      ["/", "dashboard", /Dein Wissen/],
+      ["/", "dashboard", "Dashboard"],
       ["/play", "spielmodi", "Spielen"],
       ["/universe", "galaxie", "Wissensuniversum"],
       ["/universe/geografie", "kategorie", "Geografie"],
@@ -157,7 +157,7 @@ test(
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(origin);
     const more = page.getByRole("button", { name: "Mehr", exact: true });
-    await page.getByRole("heading", { name: /Dein Wissen/ }).waitFor();
+    await page.getByRole("heading", { name: "Dashboard", exact: true }).waitFor();
     await more.focus();
     await page.keyboard.press("Enter");
     await page.getByRole("dialog", { name: "Mehr" }).waitFor();
@@ -485,7 +485,7 @@ test(
       .getByRole("navigation", { name: "Hauptnavigation" })
       .getByRole("link", { name: "Dashboard", exact: true })
       .click();
-    await page.getByRole("heading", { name: /Dein Wissen/ }).waitFor();
+    await page.getByRole("heading", { name: "Dashboard", exact: true }).waitFor();
     await page.waitForFunction(() => window.motionTrace.length > 0);
     const motions = await page.evaluate(() => window.motionTrace.length);
     await page.emulateMedia({ reducedMotion: "reduce" });
