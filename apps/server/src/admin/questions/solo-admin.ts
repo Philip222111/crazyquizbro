@@ -44,7 +44,7 @@ export class SoloAdmin {
   @Requires("questions.review")
   async workspace() {
     if (!this.catalog) return { enabled: false };
-    const { data, candidates } = this.catalog;
+    const { data, candidates, revisions } = this.catalog;
     const stored = await this.prisma.db.question.findMany({
       where: {
         contentKey: {
@@ -97,7 +97,7 @@ export class SoloAdmin {
         .map((i, n) => ({ i, n }))
         .filter(({ i }) => {
           const row = records.get(i.key),
-            expected = candidates.get(i.key);
+            expected = revisions.get(i.key) ?? candidates.get(i.key);
           return !(
             expected &&
             row?.contentDigest === expected.digest &&

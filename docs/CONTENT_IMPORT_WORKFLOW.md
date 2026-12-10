@@ -37,3 +37,11 @@ Für einen neuen lokalen Checkout die Entwicklungsdienste mit den vorgesehenen M
 Pro Quellenaufnahme liegt ein eigener Paketordner im privaten Content-Repository. Unterhalb dieses Ordners befinden sich das Manifest sowie en, de, fr, it, es und pt. Die bisherigen de-ch-Pakete und Folgerevisionen behalten ihre Schlüssel. Der Adapter legt die neue Sprachfassung als Entwurf an. Ein identischer Wiederholungsimport prüft den vorhandenen Digest. Der lokale CLI-Importer wartet bei HTTP 429 auf das nächste zulässige Zeitfenster. Bei einem späteren Abbruch prüft ein neuer Lauf bereits bestätigte Batches anhand ihrer Identitäten.
 
 `node scripts/content.mjs validate <Paketordner>` prüft das Manifest. `dry-run` und `import` verwenden dieselben Eingabedateien sowie die vorhandene autorisierte lokale Redaktionssitzung. Für den isolierten Gesamttest bezeichnet `CONTENT_TEST_ROOT` den ersten Paketordner. Weitere Paketpfade stehen durch `|` getrennt in `CONTENT_TEST_EXTRA_ROOTS`. `node --env-file=.env --test --test-name-pattern="local editorial packages" tests/question-content.integration.mjs` prüft Vorschau, Import, sauberen Wiederholungslauf, Sprachabdeckung und den Erhalt der Entwicklungsfixtures. [Quellenregister](content/CONTENT_SOURCES.md) · [Sprachrevisionen](QUESTION_TRANSLATION_WORKFLOW.md)
+
+### Sprachgebundener Solo-Katalog mit Folgefassungen
+
+Für ein internationales Basispaket kann die lokale Redaktion zusätzlich einen zugehörigen, versionierten Revisionsordner angeben. Beide Pfade sind relativ zum privaten Checkout. Der erste Ordner liefert die Basis, der optionale zweite die unmittelbar folgenden Versionen. Die Vorbereitung prüft die Manifeste und die revisionsgebundenen Einzelbelege beider Ordner. Bei korrigierten Fragen ist der Beleg für die neue Sprachfassung massgeblich. Eine Folgefassung ohne eigenen Beleg bleibt als Entwurf importierbar. Die persönliche Quellenbestätigung und die getrennte Publikationsentscheidung finden in der lokalen Solo-Redaktion statt.
+
+```sh
+node scripts/prepare-solo-editorial.mjs ../mindclash-content http://localhost:3000 --international international/open-quiz-bank revisions/final-green-training-capital
+```

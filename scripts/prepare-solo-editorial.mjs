@@ -4,13 +4,18 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { inspectContent, makeBatches } from "./question-content.mjs";
-import { parseSoloCatalog, privateCatalogDirectory } from "../apps/server/dist/admin/questions/solo-catalog.js";
+import {
+  parseSoloCatalog,
+  privateCatalogDirectory,
+} from "../apps/server/dist/admin/questions/solo-catalog.js";
 import {
   questionExchangeBytes,
   questionExchangeLimit,
 } from "../packages/shared/dist/question-exchange.js";
 
-const [rootArg, apiArg, mode, packageArg] = process.argv.slice(2);
+const [rootArg, apiArg, mode, packageArg, revisionArg, ...extra] =
+  process.argv.slice(2);
+if (extra.length) throw new Error("Unerwarteter Paketpfad.");
 if (!rootArg || !apiArg)
   throw new Error("Paketpfad und lokale API-Origin angeben.");
 const root = resolve(rootArg);
@@ -108,7 +113,7 @@ async function legacyPackage() {
   return { base: base.rows, revisions: revisions.rows, evidence };
 }
 
-async function internationalPackage(path) {
+async function internationalFiles(path) {
   if (!path || isAbsolute(path))
     throw new Error("Relativer privater Paketpfad fehlt.");
   const folder = resolve(root, path);
@@ -133,13 +138,32 @@ async function internationalPackage(path) {
   const translationEvidence = git("ls-files", "--", evidencePath)
     ? JSON.parse(await readFile(join(root, evidencePath), "utf8"))
     : [];
-  return { base: rows, revisions: [], evidence: {}, translationEvidence };
+  return { rows, translationEvidence };
+}
+
+async function internationalPackage(path, revisionPath) {
+  const base = await internationalFiles(path);
+  const revisions = revisionPath
+    ? await internationalFiles(revisionPath)
+    : { rows: [], translationEvidence: [] };
+  const revisedKeys = new Set(revisions.rows.map((row) => row.identity.key));
+  return {
+    base: base.rows,
+    revisions: revisions.rows,
+    evidence: {},
+    translationEvidence: [
+      ...base.translationEvidence.filter(
+        (proof) => !revisedKeys.has(proof.key),
+      ),
+      ...revisions.translationEvidence,
+    ],
+  };
 }
 if (mode && mode !== "--international")
   throw new Error("Unbekannter Katalogmodus.");
 const commit = git("rev-parse", "HEAD");
 const selected = mode
-  ? await internationalPackage(packageArg)
+  ? await internationalPackage(packageArg, revisionArg)
   : await legacyPackage();
 const tree = await fetch(new URL("/api/v1/categories/tree?depth=2", api), {
   redirect: "error",

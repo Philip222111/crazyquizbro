@@ -9,6 +9,7 @@ import {
   questionContentDraftSchema,
   questionDraftSchema,
   qualityIssues,
+  type ContentIdentity,
   type QuestionDraft,
 } from "@mindclash/shared/questions";
 import { hash } from "./question-store.js";
@@ -80,12 +81,51 @@ export function loadSoloCatalog(pin: string) {
     throw new Error("Prüfsumme des privaten Fragenpakets stimmt nicht.");
   return parseSoloCatalog(bytes);
 }
+function stableAnswerKey(draft: QuestionDraft) {
+  const meta = draft.international;
+  if (!meta || draft.solution.format !== "MULTIPLE_CHOICE") return undefined;
+  const correct = draft.solution.options.findIndex((option) => option.correct);
+  return JSON.stringify([
+    meta.canonicalId,
+    meta.languageSpecific,
+    meta.answerIds[correct],
+    [...meta.answerIds].sort(),
+  ]);
+}
+
 export function parseSoloCatalog(bytes: string) {
   const data = catalogSchema.parse(JSON.parse(bytes));
   const candidates = new Map<string, Candidate>();
+  const latest = new Map<
+    string,
+    { identity: ContentIdentity; draft: QuestionDraft }
+  >();
+  const revisions = new Map<string, { revision: number; digest: string }>();
+  for (const batch of data.base) {
+    for (const [index, identity] of batch.content.entries()) {
+      if (latest.has(identity.key))
+        throw new Error("Doppelte Basisfrage im Katalog.");
+      latest.set(identity.key, { identity, draft: batch.questions[index]! });
+    }
+  }
   for (const batch of data.revisions) {
     for (const [index, identity] of batch.content.entries()) {
       const draft = batch.questions[index]!;
+      const base = latest.get(identity.key);
+      if (
+        !base ||
+        revisions.has(identity.key) ||
+        identity.revision !== base.identity.revision + 1 ||
+        draft.language !== base.draft.language ||
+        stableAnswerKey(draft) !== stableAnswerKey(base.draft)
+      )
+        throw new Error("Folgerevision und Basisfrage müssen zusammengehören.");
+      latest.set(identity.key, { identity, draft });
+      revisions.set(identity.key, {
+        revision: identity.revision,
+        digest: importDigest(draft, identity),
+      });
+      if (draft.international) continue;
       const proof = data.evidence[identity.key];
       if (
         !proof ||
@@ -112,44 +152,40 @@ export function parseSoloCatalog(bytes: string) {
   );
   if (proofs.size !== (data.translationEvidence?.length ?? 0))
     throw new Error("Doppelter Übersetzungsnachweis.");
-  for (const batch of data.base) {
-    for (const [index, identity] of batch.content.entries()) {
-      const proof = proofs.get(identity.key);
-      if (!proof) continue;
-      const draft = batch.questions[index]!;
-      const input:Partial<QuestionDraft> = {...draft};
-      delete input.categoryId;
-      const portable = questionContentDraftSchema.parse(input);
-      const meta = portable.international;
-      if (
-        candidates.has(identity.key) ||
-        proof.revision !== identity.revision ||
-        !meta ||
-        portable.solution.format !== "MULTIPLE_CHOICE" ||
-        meta.answerIds[
-          portable.solution.options.findIndex((o) => o.correct)
-        ] !== proof.answerId ||
-        hash(JSON.stringify({ identity, draft: portable })) !== proof.digest ||
-        proof.checked > new Date().toISOString().slice(0, 10) ||
-        proof.references.length !== portable.sources.length ||
-        !portable.sources.every((s) => proof.references.includes(s.url))
-      ) {
-        throw new Error(
-          "Übersetzungsnachweis, Quellen und ausgewählte Fragenrevision stimmen nicht überein.",
-        );
-      }
-      candidates.set(identity.key, {
-        draft,
-        revision: identity.revision,
-        digest: importDigest(draft, identity),
-        proof: proof.note,
-      });
-      proofs.delete(identity.key);
+  for (const { identity, draft } of latest.values()) {
+    const proof = proofs.get(identity.key);
+    if (!proof) continue;
+    const input: Partial<QuestionDraft> = { ...draft };
+    delete input.categoryId;
+    const portable = questionContentDraftSchema.parse(input);
+    const meta = portable.international;
+    if (
+      candidates.has(identity.key) ||
+      proof.revision !== identity.revision ||
+      !meta ||
+      portable.solution.format !== "MULTIPLE_CHOICE" ||
+      meta.answerIds[portable.solution.options.findIndex((o) => o.correct)] !==
+        proof.answerId ||
+      hash(JSON.stringify({ identity, draft: portable })) !== proof.digest ||
+      proof.checked > new Date().toISOString().slice(0, 10) ||
+      proof.references.length !== portable.sources.length ||
+      !portable.sources.every((s) => proof.references.includes(s.url))
+    ) {
+      throw new Error(
+        "Übersetzungsnachweis, Quellen und ausgewählte Fragenrevision stimmen nicht überein.",
+      );
     }
+    candidates.set(identity.key, {
+      draft,
+      revision: identity.revision,
+      digest: importDigest(draft, identity),
+      proof: proof.note,
+    });
+    proofs.delete(identity.key);
   }
   if (proofs.size)
     throw new Error("Übersetzungsnachweis ohne zugehörige Sprachversion.");
-  return { data, candidates };
+  return { data, candidates, revisions };
 }
 export function attest(draft: QuestionDraft, today: string): QuestionDraft {
   return {
