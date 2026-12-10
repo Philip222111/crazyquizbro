@@ -36,3 +36,7 @@ Vor der Wiederaufnahme Branch und Commit auf GitHub verifizieren. Zusammenhänge
 ## Sprach- und Inhaltsregeln ab Task 19.2-D
 
 Neue Konten und Gäste starten in Englisch. Produkttexte, Fehler und Transaktions-E-Mails werden für en, de, fr, it, es und pt gepflegt. Eine Sprache gilt nach vollständiger Prüfung der erforderlichen Texte als unterstützt. Fragenpakete enthalten gebundene Fassungen, Erläuterungen und stabile Antwort-IDs. Jede Sprachrevision durchläuft ihre eigene Freigabe. Privater Originalcontent und Lösungspakete gehören ins private Repository. [Verbindliche Sprachentscheidung](docs/requirements/sources/TASK_19_2_D_SIX_LANGUAGES.md)
+
+## Verbindliche Gestaltung bei jeder UI-Änderung
+
+Vor dem Entwurf [DESIGN.md](DESIGN.md) lesen. Jede zukünftige Task übernimmt die dort festgelegte Art Direction, semantische Tokens und vorhandene Komponenten. Den tatsächlichen Spieler- oder Redaktionsablauf, sechs Sprachfassungen, relevante Zustände, Fokus, Kontraste, reduzierte Bewegung und responsive Bedienung im echten Browser prüfen. Ergebnisse und Grenzen in der jeweiligen Abnahme dokumentieren. Die gestalterische Revision MC-009-R1 gilt projektweit.
