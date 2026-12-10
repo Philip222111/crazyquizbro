@@ -11,6 +11,7 @@ import { internationalCoverage } from "../scripts/international-coverage.mjs";
 import { runImport } from "../scripts/content.mjs";
 
 const collection = process.env.CONTENT_TEST_COLLECTION;
+const selectedPackage = process.env.CONTENT_TEST_PACKAGE;
 
 async function manifests() {
   const entries = await readdir(collection, { withFileTypes: true });
@@ -19,6 +20,7 @@ async function manifests() {
     a.name.localeCompare(b.name, "en"),
   )) {
     if (entry.name.startsWith(".") || !entry.isDirectory()) continue;
+    if (selectedPackage && entry.name !== selectedPackage) continue;
     const root = join(collection, entry.name);
     const bytes = await readFile(join(root, "manifest.json"));
     snapshots.push({
@@ -27,12 +29,12 @@ async function manifests() {
       digest: createHash("sha256").update(bytes).digest("hex"),
     });
   }
-  assert.ok(snapshots.length > 0);
+  assert.ok(snapshots.length > 0, "No matching private package was found");
   return snapshots;
 }
 
 test(
-  "every international package imports through the audited HTTP workflow and replays without changes",
+  "selected international packages import through the audited HTTP workflow and replay without changes",
   {
     skip: !collection,
     timeout: 24 * 60 * 60_000,

@@ -44,7 +44,7 @@ Vor Änderungen AGENTS.md, den Arbeitsplan und die individuelle Anforderungsdate
 
 ## Übergabe für 19.2-F
 
-Produktbasis `d0ead9b`, erster gesicherter F-Zwischenstand `902d0e3`, main beim Abgleich `b890180`. Der aktuelle prüfbare Branchstand steht in [PR #20](https://github.com/Philip222111/crazyquizbro/pull/20). Privater Arbeitsstand `f1951ac9a0999d1aa9673dc25a547d6f6ad12313` auf `feat/final-green-content`, private Ausgangsbasis `e86a4b9`. Prüfe nach dem Pull die vollständigen Objektnamen:
+Produktbasis `d0ead9b`, erster gesicherter F-Zwischenstand `902d0e3`, main beim Abgleich `b890180`. Der aktuelle prüfbare Branchstand steht in [PR #20](https://github.com/Philip222111/crazyquizbro/pull/20). Privater Arbeitsstand `2b982fc3beef02443a653714bcb0c5d1ce7bd903` auf `feat/final-green-content`, private Ausgangsbasis `e86a4b9`. Prüfe nach dem Pull die vollständigen Objektnamen:
 
 ```sh
 git rev-parse HEAD

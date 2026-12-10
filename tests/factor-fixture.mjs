@@ -13,7 +13,7 @@ export async function enroll(server, user, cookie, origin = ORIGIN) {
   assert.equal(setup.status, 201);
   const result = await post({
     action: "confirm",
-    code: token(setup.data.secret, -1),
+    code: token(setup.data.secret),
   });
   assert.equal(result.status, 201);
   return { cookie: result.cookie, recoveryCodes: result.data.recoveryCodes };
