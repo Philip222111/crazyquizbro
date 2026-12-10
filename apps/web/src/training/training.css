@@ -51,6 +51,7 @@
   justify-content: space-between;
   margin-bottom: 0.75rem;
 }
+#training-config { scroll-margin-block-start: 1rem; }
 .training-actions > p {
   flex-basis: 100%;
 }
@@ -72,6 +73,7 @@
   align-content: start;
   text-align: left;
   min-width: 0;
+  overflow-wrap: anywhere;
   gap: 0.38rem;
   padding: 0.88rem;
   min-height: 88px;
@@ -255,4 +257,41 @@
   .training-choices {
     gap: 0.3rem 0.65rem;
   }
+}
+@media (max-width: 520px) {
+  .training-modes,
+  .training-bots {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--border);
+  }
+  .training-mode,
+  .training-bot {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.2rem 0.75rem;
+    min-height: var(--touch-target);
+    padding: 0.7rem;
+    border-width: 0 0 1px 3px;
+    border-color: transparent transparent var(--border) transparent;
+    border-radius: 0;
+    background: transparent;
+  }
+  .training-mode[aria-pressed="true"],
+  .training-bot[aria-pressed="true"] {
+    border-color: transparent transparent var(--border) var(--primary-light);
+  }
+  .training-bot {
+    grid-template-columns: 2.65rem minmax(0, 1fr);
+  }
+  .training-mode svg {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .training-bot > :first-child {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+  .training-mode > :not(:first-child),
+  .training-bot > :not(:first-child) { grid-column: 2; }
 }

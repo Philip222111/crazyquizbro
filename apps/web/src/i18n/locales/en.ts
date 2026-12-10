@@ -151,8 +151,8 @@ export default {
     "Sign in to play training matches and see your results.",
   "Erneut laden": "Reload",
   "Dein nächstes Training": "Your next training session",
-  "Wissenswelten gezielt wiederholen oder echte Duelle gegen computergesteuerte Gegner spielen.":
-    "Practise selected topics or play duels against computer opponents.",
+  "{count} Fragen · {seconds} Sekunden pro Frage · ungewertet":
+    "{count} questions · {seconds} seconds per question · unranked",
   "Schnelltraining starten": "Start quick training",
   "Schnelltraining konfigurieren": "Configure quick training",
   Trainingsmodus: "Training mode",

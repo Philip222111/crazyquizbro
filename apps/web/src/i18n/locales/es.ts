@@ -152,8 +152,8 @@ export default {
     "Inicia sesión para jugar partidas de entrenamiento y ver tus resultados.",
   "Erneut laden": "Recargar",
   "Dein nächstes Training": "Tu próximo entrenamiento",
-  "Wissenswelten gezielt wiederholen oder echte Duelle gegen computergesteuerte Gegner spielen.":
-    "Repasa temas concretos o juega duelos contra rivales controlados por el ordenador.",
+  "{count} Fragen · {seconds} Sekunden pro Frage · ungewertet":
+    "{count} preguntas · {seconds} segundos por pregunta · sin clasificación",
   "Schnelltraining starten": "Iniciar entrenamiento rápido",
   "Schnelltraining konfigurieren": "Configurar entrenamiento rápido",
   Trainingsmodus: "Modo de entrenamiento",

@@ -1,11 +1,13 @@
 .profile-hero {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   isolation: isolate;
   overflow: hidden;
 }
 .profile-banner {
+  --banner-paper: color-mix(in srgb, var(--banner-tone) 12%, var(--card));
+  --banner-ink: color-mix(in srgb, var(--banner-tone) 48%, var(--text));
   display: block;
   width: 100%;
   height: auto;
@@ -13,7 +15,7 @@
   object-fit: cover;
 }
 .profile-hero > .profile-banner {
-  min-height: 144px;
+  height: clamp(6.5rem, 12vw, 9.5rem);
 }
 .profile-hero-body {
   position: relative;

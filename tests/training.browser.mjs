@@ -164,14 +164,29 @@ test(
     await page
       .getByRole("heading", { name: "Dein nächstes Training" })
       .waitFor();
+    const initialViewport = page.viewportSize();
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.equal(
+        await page.locator(".training-mode").evaluateAll((buttons) =>
+          buttons.every((button) => button.scrollWidth <= button.clientWidth),
+        ),
+        true,
+        "Mode names and descriptions fit the button at " + width + " px",
+      );
+    }
+    await page.setViewportSize(initialViewport);
     await page.getByRole("button", { name: "Schnelltraining starten" }).click();
     await page
-      .getByText("Zu wenige freigegebene Fragen.", { exact: false })
+      .locator(".training-hero")
+      .getByRole("status")
+      .filter({ hasText: "Zu wenige freigegebene Fragen." })
       .waitFor();
     await take(page, "01-desktop-trainingszentrum");
     await page
       .getByRole("button", { name: "Schnelltraining konfigurieren" })
       .click();
+    await page.locator("#training-config:focus").waitFor();
     await page
       .getByRole("button", { name: "Fragenbestand prüfen" })
       .isEnabled();

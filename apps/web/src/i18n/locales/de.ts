@@ -152,8 +152,8 @@ export default {
     "Melde dich an, um Trainingsmatches und persönliche Ergebnisse zu nutzen.",
   "Erneut laden": "Erneut laden",
   "Dein nächstes Training": "Dein nächstes Training",
-  "Wissenswelten gezielt wiederholen oder echte Duelle gegen computergesteuerte Gegner spielen.":
-    "Wissenswelten gezielt wiederholen oder echte Duelle gegen computergesteuerte Gegner spielen.",
+  "{count} Fragen · {seconds} Sekunden pro Frage · ungewertet":
+    "{count} Fragen · {seconds} Sekunden pro Frage · ungewertet",
   "Schnelltraining starten": "Schnelltraining starten",
   "Schnelltraining konfigurieren": "Schnelltraining konfigurieren",
   Trainingsmodus: "Trainingsmodus",

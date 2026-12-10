@@ -2,7 +2,7 @@
 
 Task 19.1 vergleicht die Bundles und dokumentiert sechs neue mobile LCP-Labormessungen. Die Werte streuen auch nach der Stabilisierung stark. Produktions-INP und Mehrinstanzlast bleiben offen. [Messvergleich](PROJECT_STABILIZATION_TASK_19_1.md)
 
-Der [aktuelle Vergleich in 19.2-F](acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md#dashboard-performance) dokumentiert mobile Kaltstarts desselben Cloud-Rechners vor und nach der Katalogaufteilung.
+Der [aktuelle Vergleich in 19.2-F](acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md#dashboard-performance) dokumentiert mobile Kaltstarts desselben Cloud-Rechners vor und nach der Katalogaufteilung sowie das Laden der geschützten Trainingskonfiguration nach der Kontoprüfung.
 
 ## Qualitätsprüfung nach Task 14
 
