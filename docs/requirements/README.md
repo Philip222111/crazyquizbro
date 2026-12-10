@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+Der [Final-Green-Auftrag 19.2-F](sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt) vom 10. Dezember 2026 konsolidiert den aktuellen Pflichtumfang bis Task 19. Seine Abschnittsnummern bezeichnen die ergänzenden Anforderungen. [Einzelentscheidungen](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md)
+
 Dieser Katalog führt die Anforderungen der Haupttasks 01–19 mit stabilen Kennungen. Er enthält **fünf vollständige Originalaufträge** und **14 rekonstruierte Task-Dateien**. Die Rekonstruktionen bleiben bis zur Bestätigung durch den Projektinhaber als solche gekennzeichnet. Der technische Fortschritt wird in der Abnahmematrix und den bisherigen Berichten geführt.
 
 [Master-Anforderungen](MASTER_REQUIREMENTS.md) · [Zentrale Anforderungs- und Abnahmematrix](REQUIREMENTS_MATRIX.md) · [Roadmap](../../ROADMAP.md) · [Entwicklungsregeln](../../AGENTS.md)
@@ -33,7 +35,7 @@ Dieser Katalog führt die Anforderungen der Haupttasks 01–19 mit stabilen Kenn
 - **Primärquellen für Tasks 15–19:** Die fünf vollständigen Textanlagen aus den ursprünglichen Entwicklungsaufträgen sind im Repository erhalten. Aufgabenabschnitt, Zeile und gegebenenfalls Aufzählungseintrag sind direkt verlinkt. [Quellenarchiv](sources/README.md)
 - **Sekundärquellen für Tasks 01–14:** Roadmap, Fortschritts- und Prüfberichte, Abnahme 07.1, Phase-2-Abnahme, technische Endabnahme 14.2, Fachseiten, versionierter Quellcode, Tests und PR-Beschreibungen. Die Git-Historie, verfügbaren MINDCLASH-Anlagen und lokal zugänglichen User-Nachrichten enthielten für diese 14 Haupttasks keinen vollständigen Originaltext. Besonders Task 05 ist ausdrücklich nur über den dokumentierten Ergänzungsumfang von 07.1 belegbar. [Roadmap](../../ROADMAP.md) · [Task 07.1](../ACCEPTANCE_07_1.md) · [Phase 2](../PHASE_02_ACCEPTANCE.md) · [Endabnahme](../FINAL_ACCEPTANCE_CHECKLIST.md) · [Historische PRs](https://github.com/Philip222111/crazyquizbro/pulls?q=is%3Apr+is%3Aclosed)
 - **Nachträgliche Aufträge:** Der Gesamtprojekt-Review nach Task 19 und der Auftrag 19.1 liegen als Originale vor. Sie beschreiben eine spätere Bestandsaufnahme bzw. Stabilisierung. Sie werden als Folgeentscheid betrachtet, wenn ein später nachgewiesenes Verhalten von einem Haupttask-Auftrag abweicht. [Review-Auftrag](sources/PROJECT_REVIEW_TASK_19_WORK_ORDER.md) · [Task 19.1](sources/TASK_19_1_WORK_ORDER.md)
-- **Abnahmestand:** Code und Nachweise beziehen sich auf den konsolidierten Produktstand `405ffe5`. Der Hauptbranch lag bei Erstellung bei `b890180`. Das ist eine nachvollziehbare Momentaufnahme. Die Statusangaben basieren auf vorhandenen Prüfnachweisen. [Integrationsentwurf #18](https://github.com/Philip222111/crazyquizbro/pull/18) · [Stabilisierungsbericht](../PROJECT_STABILIZATION_TASK_19_1.md)
+- **Historische Prüfbasis der Zuordnung.** Die ältere Quellmatrix und ihre damaligen Nachweise beziehen sich auf den konsolidierten Produktstand `405ffe5`. Der Hauptbranch lag bei Erstellung bei `b890180`. Das ist eine nachvollziehbare Momentaufnahme. Die Statusangaben basieren auf vorhandenen Prüfnachweisen. [Integrationsentwurf #18](https://github.com/Philip222111/crazyquizbro/pull/18) · [Stabilisierungsbericht](../PROJECT_STABILIZATION_TASK_19_1.md)
 
 ## Anforderungskennungen
 

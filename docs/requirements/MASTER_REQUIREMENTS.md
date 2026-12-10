@@ -6,6 +6,8 @@ MINDCLASH ist als professionelles, kompetitives Online-Multiplayer-Wissensquiz a
 
 Die Roadmap umfasst 60 Haupttasks in zwölf Phasen. Aktuell erfasst dieser Anforderungskatalog 01–19 und die projektweiten Vorgaben. Ergänzende Arbeitspakete 07.1, 12.1, 14.2 und 19.1 liefern Folgestände und Nachweise für ihre belegten Bereiche. Sie ersetzen fehlende Originalaufträge nicht. Funktions- und Integrationsarbeit an späteren Tasks beginnt erst mit einem eigenen Auftrag. [Quelleninventar](README.md#quellenbestand)
 
+Der Final-Green-Auftrag 19.2-F setzt für diese Abnahme sechs Sprachen (EN, DE, FR, IT, ES, PT), die neuere Anti-AI-Slop-Designrichtlinie und einen Zielbestand von mindestens 2 400 eigenständigen kanonischen Fragen. Isolierte Nachweise, persönliche Redaktionsentscheidungen und die spätere öffentliche Betriebsfreigabe werden separat ausgewiesen. Die nummerierten Ergänzungen und die Entscheidungsregeln stehen im [Originalauftrag](sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt). Die [Abnahme der Tasks 01–19](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) verknüpft die Einzelentscheidungen mit aktuellen Nachweisen.
+
 ## Verbindliche projektweite Anforderungen
 
 | Kennung | Bereich | Anforderung | Herkunft |

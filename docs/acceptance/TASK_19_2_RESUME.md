@@ -1,5 +1,7 @@
 # Task 19.2 · Wiederaufnahme nach dem ersten Umsetzungspaket
 
+Für Task 19.2-F gelten der [aktuelle Wiederaufnahmestand](FINAL_GREEN_RESUME.md) und der [Gesamtbericht](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md). Die folgenden Bestands- und Laufzeitwerte stammen aus früheren Arbeitspaketen.
+
 Entwicklungsbranch `docs/requirements-01-19`, Basis `af1bb48`. Privater Stand `f1401e9`. Für den neuesten gesicherten Produktcommit `git ls-remote origin refs/heads/docs/requirements-01-19` verwenden. Der [Originalauftrag](../requirements/sources/TASK_19_2_WORK_ORDER.md) und die [Matrix](../requirements/REQUIREMENTS_MATRIX.md) sind verbindlich. Die alten Taskberichte dokumentieren ihren jeweiligen Zeitpunkt.
 
 ## Aktueller Einstieg · Task 19.2-C.1

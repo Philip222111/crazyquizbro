@@ -1,5 +1,7 @@
 # Archiv der verfügbaren Aufträge
 
+[Final Green Update 2.0, Task 19.2-F](FINAL_GREEN_UPDATE_2_WORK_ORDER.txt) enthält den vollständig eingereichten Auftrag vom 10. Dezember 2026 im Originalwortlaut.
+
 Hier liegen die aus den Chat-Anlagen übernommenen vollständigen Aufträge für die Haupttasks 15–19 sowie ergänzende Aufträge. Die fünf Task-Originale entsprechen den Anlagen nach Normalisierung der Zeilenenden auf LF. Die Absatzabstände des aktuellen Dokumentationsauftrags wurden für die Textübernahme vereinheitlicht. Änderungen an Vorgaben gehören in eine nachvollziehbare Ergänzung und in die Matrix. Das Archiv bewahrt die Quellfassung.
 
 | Quelle | Herkunft und Umfang | SHA-256 mit LF |

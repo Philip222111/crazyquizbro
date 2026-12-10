@@ -1,5 +1,7 @@
 # Entwicklungsroadmap
 
+Am 10. Dezember 2026 läuft die lokale Gesamtabnahme für Tasks 01–19. Das Erreichen von 19/19 setzt die Einzelabnahmen einschliesslich der sechs Sprachen, des Fragenbestands und der überarbeiteten Oberfläche voraus. Task 20 wartet auf ausdrückliche Freigabe. [Prüfstand](docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md)
+
 Stand: 9. Dezember 2026 · Arbeitspakete 14.2-A bis 14.2-D (technische Endabnahme) · Basis `main` @ `b890180`
 
 Die vollständige Roadmap umfasst 60 Haupttasks in zwölf Phasen. Sie wurde mit dem Arbeitspaket 14.2-A übermittelt und ersetzt den früheren Hinweis, der Gesamtplan sei nicht mitgeliefert worden. Das ergänzende Arbeitspaket 07.1 prüfte die technischen Grundlagen von Task 01–07. Task 14.2 ist eine technische Zwischenaufgabe und zählt nicht als zusätzliche Haupttask. Professionelle E-Sport-Funktionen sind vorerst ausgeschlossen.

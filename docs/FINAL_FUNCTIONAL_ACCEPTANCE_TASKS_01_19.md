@@ -1,4 +1,67 @@
-# Funktionsabnahme Tasks 01–19 · Zwischenstand Task 19.2
+# Funktionsabnahme der Tasks 01–19 · Final Green Update 2.0
+
+**NOCH NICHT GRÜN – FOLGENDE VERBINDLICHE ANFORDERUNGEN FEHLEN.** Der Arbeitsstand baut auf `d0ead9b` auf. Die [verbindliche Aufgabenstellung](requirements/sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt) fordert zusätzlich zur technischen Implementierung aktuelle Laufzeitnachweise, einen freigegebenen Fragenbestand und eine zusammenhängende Spieler- und Administrationsreise.
+
+Der [Abschlussbericht 19.2-F](acceptance/FINAL_GREEN_UPDATE_2.md) beantwortet die 17 Fragen aus Abschnitt 68 und erfasst alle 36 durchgespielten Modus-/Sprachkombinationen. Das [Regressionsprotokoll](acceptance/FINAL_GREEN_REGRESSION.md) nennt die Suiten und ihre tatsächliche Reichweite.
+
+## A. Individuelle Abnahmen
+
+Gezählt sind die rekonstruierten Einzelkennungen der Tasks 01–14 und die ausdrücklich als verbindliche Abnahmekriterien nummerierten Originalabschnitte 51, 66, 61, 92 und 96 der Tasks 15–19. Fachabschnitte, Beispiele und ihre Unterpunkte bleiben über die [zentrale Matrix](requirements/REQUIREMENTS_MATRIX.md) auffindbar. Der Nenner dieser Tabelle zählt Abnahmeentscheidungen. Spätere Ergänzungen und betriebliche Freigaben stehen gesondert. Jede verlinkte Task-Seite enthält die Einzelentscheidungen mit Fundstelle.
+
+PASS setzt einen zum Wortlaut passenden Nachweis voraus. NOT_VERIFIED umfasst auch implementierte Funktionen mit offenen Laufzeitprüfungen. BLOCKED_EXTERNAL umfasst explizite betriebliche, Geräte- oder Quellenanforderungen. Historische Durchläufe und die persönlichen Ergebnisse des Inhabers behalten ihren Geltungsstand. Für alle 19 Tasks ist die öffentliche Betriebsfreigabe offen.
+
+| Task | Kriterien | PASS | FAIL | PARTIAL | NOT_VERIFIED | BLOCKED_EXTERNAL | Lokale Gesamtentscheidung |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [01](acceptance/TASK_01.md) | 7 | 7 | 0 | 0 | 0 | 0 | PASS |
+| [02](acceptance/TASK_02.md) | 6 | 6 | 0 | 0 | 0 | 0 | PASS |
+| [03](acceptance/TASK_03.md) | 8 | 8 | 0 | 0 | 0 | 0 | PASS |
+| [04](acceptance/TASK_04.md) | 7 | 7 | 0 | 0 | 0 | 0 | PASS |
+| [05](acceptance/TASK_05.md) | 6 | 5 | 0 | 0 | 0 | 1 | PASS |
+| [06](acceptance/TASK_06.md) | 6 | 6 | 0 | 0 | 0 | 0 | offen |
+| [07](acceptance/TASK_07.md) | 6 | 6 | 0 | 0 | 0 | 0 | PASS |
+| [08](acceptance/TASK_08.md) | 6 | 6 | 0 | 0 | 0 | 0 | PASS |
+| [09](acceptance/TASK_09.md) | 6 | 6 | 0 | 0 | 0 | 0 | PASS |
+| [10](acceptance/TASK_10.md) | 6 | 5 | 0 | 1 | 0 | 0 | offen |
+| [11](acceptance/TASK_11.md) | 7 | 6 | 0 | 0 | 0 | 1 | PASS |
+| [12](acceptance/TASK_12.md) | 12 | 11 | 0 | 1 | 0 | 0 | PASS |
+| [13](acceptance/TASK_13.md) | 9 | 8 | 0 | 0 | 0 | 1 | PASS |
+| [14](acceptance/TASK_14.md) | 9 | 8 | 0 | 0 | 0 | 1 | PASS |
+| [15](acceptance/TASK_15.md) | 27 | 24 | 0 | 1 | 2 | 0 | offen |
+| [16](acceptance/TASK_16.md) | 32 | 31 | 0 | 0 | 1 | 0 | PASS |
+| [17](acceptance/TASK_17.md) | 30 | 29 | 0 | 0 | 1 | 0 | PASS |
+| [18](acceptance/TASK_18.md) | 38 | 37 | 0 | 0 | 1 | 0 | offen |
+| [19](acceptance/TASK_19.md) | 38 | 37 | 0 | 0 | 1 | 0 | PASS |
+| **Gesamt** | 266 | 253 | 0 | 3 | 6 | 4 | **15/19 vollständig abgenommen** |
+
+## Geltungsbereich der Einzelentscheidungen
+
+Die 266 Kriterien erfassen die nummerierten ursprünglichen Abnahmen. Hinzu kommen die übergreifenden Pflichtbereiche des aktuellen Auftrags. Eine bestandene Modulprüfung ersetzt deren Abschluss nicht.
+
+| Abschnitte des Originalauftrags | Zusätzlicher Nachweis für die Gesamtabnahme |
+| --- | --- |
+| §§11–17, 47–49 | Art Direction, alle relevanten Routen und Interaktionszustände, lange Texte in sechs Sprachen, geringe Bildschirmhöhen, Leistungsziele und manuelle Zugänglichkeit. Labor, echte Geräte und Assistenzsoftware werden unterschieden. |
+| §§18–25, 50, 52–53 | Zusammenhängende Spieler- und Administrationsreise mit echten Sitzungen, Mailpit, kontogebundenen Vorlagen, persönlichen Daten und separaten redaktionellen Rollen. Produktionsfreigabe und Benutzerkonten des Inhabers sind gesondert zu bewerten. |
+| §§26–37 | Quellen und Lizenzen, fachliche Gleichwertigkeit und redaktionelle Entscheidungen je Sprachrevision, unabhängige Fragenzählung, tatsächliche Veröffentlichung sowie spielbare Fälle je Sprache. Struktur-, Mengen- und Freigabenachweise haben verschiedene Aussagekraft. |
+| §§38–46, 51 | Native Match- und Scoringregression, Bot-Entscheidungen, alle angebotenen Konfigurationen, validierte Ergebnisse und Statistik. Die 36 Modus-/Sprachkombinationen und die Browsermatrix sind gesonderte Integrationsnachweise. |
+| §§55–69 | GitHub-Sicherung in beiden Repositories, Pull Requests, Wiederaufnahme, Veröffentlichung und externe Betriebsfreigaben. Die Benutzervorgabe setzt GitHub Actions aus. |
+
+Die historischen Einzelentscheidungen lassen einzelne fachliche Grenzen offen. Für Routen mit langen Übersetzungen und geschützten Zuständen fehlt noch ein vollständiger Vergleich über Browser und Geräte. Der mobile Dashboard-LCP erreichte im gemeinsamen Laborvergleich 2 456 ms. Die Trainingsseite lag mit 2 592 ms über dem Zwischenwert von 2 500 ms. Für 2 596 registrierte Fragen liegen sechs strukturell zugeordnete Sprachfassungen je ID vor. Die fachliche Unabhängigkeit sämtlicher Inhalte, jede Lizenzkette und die redaktionelle Freigabe der benötigten Sprachrevisionen im regulären lokalen System sind gesondert zu belegen. Die 36 bestandenen Sprach-Modus-Kombinationen nutzten dafür gezielt veröffentlichte Originale im isolierten Testschema. Firefox und WebKit konnten in dieser Cloud bisher nicht bezogen werden. Für die manuelle Abnahme auf physischen Geräten und mit Assistenzsoftware fehlen eigene Nutzungsnachweise. Produktives HTTPS, externe E-Mail, Backup-Löschung und ein produktiver Rollenbetrieb erfordern den jeweiligen Betriebszugang. Diese offenen Punkte verhindern unterschiedliche Freigaben. Ihre Prioritäten und Auswirkungen auf die lokale und öffentliche Abnahme stehen im [Wiederaufnahmestand](acceptance/FINAL_GREEN_RESUME.md).
+
+Für den Nachweisstand jedes Pakets siehe [Ausführungsplan](acceptance/FINAL_GREEN_EXECUTION_PLAN.md), [Regression](acceptance/FINAL_GREEN_REGRESSION.md), [Content-Zählung](CONTENT_COVERAGE_REPORT.md), [Redesign](acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md) und [Wiederaufnahme](acceptance/FINAL_GREEN_RESUME.md).
+
+## Konsolidierter Produktstand
+
+Die 23 Branchspitzen auf GitHub wurden mit dem lokalen Checkout abgeglichen. `feat/mindclash-global-anti-slop-redesign` bei `d0ead9b` enthält die Anforderungen von `07df4f4`, die Integrationskette von Task 19.1 und den Stand von `main` bei `b890180`. Für den einzigen ausserhalb dieser Abstammung liegenden Commit aus PR 12 bestätigt `git cherry` Patchgleichheit. Der berechnete Merge-Baum entspricht exakt dem Baum von `d0ead9b`. PRs 12–19 waren beim Abgleich offen. PR 19 zielt als Entwurf auf den Anforderungsbranch. [Redesign-PR](https://github.com/Philip222111/crazyquizbro/pull/19)
+
+Der Acceptance-Workflow wurde von GitHub als `active` gemeldet. Der letzte beim Abgleich gelistete abgeschlossene Lauf betraf `b07b594`, nicht den Final-Green-Stand. Für diesen Auftrag gilt die Vorgabe, GitHub Actions auszulassen.
+
+## Frühere Abnahmen
+
+Die folgenden Angaben zu Commits, Inhaltsmengen und Spielbarkeit dokumentieren die frühere Prüfumgebung. Für Entscheidungen zur aktuellen Version gelten die obigen Einzelberichte und der aktuelle [Wiederaufnahmestand](acceptance/FINAL_GREEN_RESUME.md).
+
+<details>
+<summary>Archivierter Bericht aus Task 19.2 und 19.2-C</summary>
+
 
 Für den aktuellen Stand des lokalen Fragenbestands, die persönliche Solo-Freigabe und die offene reguläre Spielabnahme gilt der [Prüfbericht 19.2-C.1](acceptance/TASK_19_2_C_1.md).
 
@@ -46,3 +109,32 @@ Für den aktuellen Stand des lokalen Fragenbestands, die persönliche Solo-Freig
 ## Reguläre Trainingsabnahme 19.2-C
 
 0/6 Modi mit regulärem Matchabschluss. In mindclash_dev sind alle 24 Wissenswelten ohne veröffentlichte Fragen. Die 105 vorbereiteten Folgerevisionen haben den isolierten Import bestanden. Eine echte redaktionelle Sitzung und eine unabhängige Freigabe fehlen. [Abnahme](acceptance/TASK_19_2_C.md) · [Matrix](acceptance/REGULAR_TRAINING_AVAILABILITY.md)
+
+</details>
+
+## Lokaler Prüfstand und öffentliche Freigabe
+
+| Bereich | Entscheidungsgrundlage |
+| --- | --- |
+| Implementierung | Das auf GitHub verifizierte Redesign- und Anforderungspaket bildet die Produktbasis. Die Änderungen dieses Zweigs korrigieren unter anderem den Trainingsstart nach Sprachwechsel, die Kategorienanzeige im Match, redaktionelle Übersetzungen und SMTP im lokalen Stack. |
+| Vollständige lokale Funktion | Die reguläre Cloud-Datenbank startete leer. Der funktionierende Seed erzeugt 24 Hauptkategorien, 72 Unterkategorien und 120 technische Entwürfe. Der Readiness-Endpunkt meldet PostgreSQL und Redis verfügbar. In dieser Datenbank gibt es keine publizierten Fragen oder persönlichen Matchresultate. |
+| Automatisierte Technik | [Einzellaufergebnisse](acceptance/FINAL_GREEN_REGRESSION.md). Erfolgreiche Migrationen und der echte Quellbuild der nativen Engines ermöglichen reguläre Datenbankprüfungen. Ein einzelner Testaccount, eine bestandene Teilreise oder ein Mengennachweis schliesst die gesamte Task nicht ab. |
+| Inhalte | [Zählung und Provenienz](CONTENT_COVERAGE_REPORT.md) geben die kanonischen Identitäten und Sprachversionen an. Technische Entwürfe, Revisionen, Übersetzungen und bereits bekannte historische Überschneidungen werden getrennt behandelt. |
+| Redaktion | Persönliche Freigaben und Prüfentscheidungen sind an Akteur, Revision und Sprache gebunden. Im regulären Cloud-Datenbestand sind für en, de, fr, it, es und pt jeweils null veröffentlichte und spielbare Versionen nachgewiesen. Testfreigaben betreffen nur das jeweilige Wegwerfschema. |
+| GitHub und main | Neuer Zwischenstand auf dem Featurebranch. Zusammenführung ist an die vollständige Abnahme gebunden. [Produkt-PR #20](https://github.com/Philip222111/crazyquizbro/pull/20) |
+| GitHub-CI | Der Workflow existiert. Für diesen Auftrag war die Ausführung untersagt. |
+| Produktion | Öffentliches Hosting, Produktions-HTTPS, SMTP-Zustellung, Betriebsdatenbanken, Backup und rechtliche Freigaben sind eigenständige Betriebsnachweise. |
+| Geräte und Accessibility | Headless-Browser, definierte Viewports und axe liefern Labornachweise. Physische Geräte, manuelle Screenreader-Abnahme und reale Felddaten brauchen Zugriff auf die jeweilige Umgebung. |
+
+### Externe Voraussetzungen
+
+| Voraussetzung | Konkrete Vorbereitung und verbleibende Handlung | Auswirkung |
+| --- | --- | --- |
+| Firefox und WebKit | Browserläufe sind im Repository verfügbar. Die Playwright-Downloads lieferten HTTP 403. Die Freigaben für `cdn.playwright.dev` und `playwright.download.prss.microsoft.com` stehen im Cloud-Entwurf. Umgebungseigentümer kann diese Einstellungen übernehmen. | Lokale browserübergreifende Abnahme offen. |
+| Persönliche Entwicklungsdaten | Die Cloud-Datenbank und der private Git-Katalog sind getrennt. Das persönliche Konto, die geschützten Faktoren, lokale redaktionelle Entscheidungen und Statistiken befinden sich auf dem ursprünglichen Gerät. Dort mit der vorhandenen Konfiguration prüfen. | Betrifft die Abnahme dieses konkreten Bestands. Isolierte Funktionstests sind möglich. |
+| Redaktionelle Freigabe | Private Entwürfe sind validierbar. Eine berechtigte Redaktion muss fachliche Gleichwertigkeit und Quellen je vorgelegter Version bestätigen und die Veröffentlichung separat entscheiden. | Betrifft reguläre Spielbarkeit im jeweiligen Datenbestand und öffentliche Auslieferung. |
+| Realgeräte und assistive Technik | Routen und Prüffälle sind lokal reproduzierbar. Bedienung mit Zielgerät bzw. Screenreader praktisch durchführen. | Betrifft die Geräte- und manuelle Accessibility-Abnahme. |
+| Hosting, produktive Datenbank, Redis, TLS und SMTP | Lokale Schnittstellen stehen zur Prüfung bereit. Zugang zu den jeweiligen Betriebsdiensten und Zustelltest mit externem Empfänger erforderlich. | Produktionsfreigabe. |
+| Reale Last und Felddaten | Lokale Scheduler-, Simulations- und Browserläufe sind verfügbar. Messwerte über eine autorisierte reale Installation und tatsächliche Nutzer erheben. | Feldperformance und Betriebsabnahme. |
+| Recht, Backup, Aufbewahrung | Kontobezogene Daten und Secrets liegen ausserhalb des Produkt-Repositories. Betreiber legt Rechtsgrundlage, Aufbewahrung und Wiederherstellungsprüfung für den produktiven Bestand fest. | Produktionsfreigabe. |
+| Merge | Der Entwicklungsstand ist als Entwurf zur Prüfung verfügbar. Offene Pflichtabnahmen zuerst schliessen und den tatsächlichen Genehmigungsstatus anschliessend neu prüfen. | Integration in main. |

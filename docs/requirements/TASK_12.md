@@ -77,7 +77,7 @@ Task 11, vorhandene User-/Profilmodelle, Kategoriebaum und Designsystem. Task 12
 
 ## Abgrenzung zu späteren Aufgaben
 
-Eigenständige Profiluploads, Loginname- und E-Mail-Änderung bleiben im aktuellen Stand offen. Wissensprogression und Belohnungen gehören zu späteren Tasks.
+Individuelle Profiluploads sind optional zurückgestellt. Die lokale technische Abnahme für Loginname- und E-Mail-Änderungen ist im [Bericht zu Task 19.2-B](../acceptance/TASK_19_2_B.md) dokumentiert. Wissensprogression und Belohnungen gehören zu späteren Tasks.
 
 ## Fortschreibung
 

@@ -1,6 +1,6 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
-Aktuelle Nachweise für [Task 19.2](../acceptance/TASK_19_2_RESUME.md) ergänzen die historischen Einzelbefunde.
+Die endgültige lokale Einzelentscheidung zu jeder rekonstruierten Kennung und jedem ausdrücklich nummerierten Original-Abnahmekriterium steht im entsprechenden Taskbericht. Der [aktuelle Prüfstand 19.2-F](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) verlinkt alle 19 Einzelberichte. Die folgenden Zuordnungen dokumentieren ihre jeweilige historische Prüfbasis.
 
 **Prüfbasis:** konsolidierter Produktstand `405ffe5` im [Integrationsentwurf #18](https://github.com/Philip222111/crazyquizbro/pull/18), `main` bei `b890180`. Koordinaten beziehen sich auf versionierte Quelltexte und die vorhandenen Abnahme-/Testberichte. Dieser Dokumentationsauftrag führte keine Spiel- oder Produktprüfungen neu aus.
 
@@ -929,7 +929,7 @@ Die IDs beziehen sich auf die Abschnitte des [Auftrags 19.2](sources/TASK_19_2_W
 | --- | --- |
 | Englischer Standard, sechs auswählbare Sprachen, Gerätewechsel, Gäste, Transaktions-E-Mails | [Spracharchitektur](../LOCALIZATION_ARCHITECTURE.md) |
 | Kanonische Frage und Antworten, Spielbarkeit je veröffentlichter Sprachrevision | [Redaktionsworkflow](../QUESTION_TRANSLATION_WORKFLOW.md) |
-| CC0-Herkunft, 24 Welten, 2’400 kanonische Fragen, je sechs geprüfte Fassungen, private Speicherung | [Abnahme und Ist-Bestand](../acceptance/TASK_19_2_D.md) |
+| CC0-Herkunft, 24 Welten, 2’400 kanonische Fragen, je sechs geprüfte Fassungen, private Speicherung | [Aktueller Content-Prüfstand](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) und [UI-Prüfbericht](../acceptance/TASK_19_2_D_UI.md) |
 
 Die spätere Task 54 übernimmt diese Architektur und dieselben sechs Sprachen. Die abschliessende internationale Abnahme und das Quiz Laboratory bleiben auf der Roadmap. [Entscheidung](sources/TASK_19_2_D_SIX_LANGUAGES.md)
 

@@ -1,5 +1,7 @@
 # MINDCLASH
 
+Die lokale Gesamtabnahme der Tasks 01–19 läuft auf einem gemeinsamen Entwicklungsbranch. Der Prüfbericht weist Funktionsnachweise und offene Kriterien je Haupttask aus. [Gesamtabnahme](docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md)
+
 [Lokale Einrichtung](docs/LOCAL_DEVELOPMENT.md) · [Hosting vorbereiten](docs/DEPLOYMENT_PREPARATION.md) · [Projektstabilisierung nach Task 19](docs/PROJECT_STABILIZATION_TASK_19_1.md)
 
 ## Trainingszentrum und Quiz-Bots

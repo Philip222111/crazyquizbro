@@ -1,5 +1,7 @@
 # MINDCLASH – verbindliche Entwicklungsregeln
 
+Der Auftrag 19.2-F beschränkt die Arbeit auf die Fertigstellung der ersten 19 Haupttasks. GitHub Actions bleiben für diesen Auftrag ausgesetzt. Verwende isolierte Testkonten und lasse persönliche Konten, Faktoren und Ergebnisse intakt. Für die Fortsetzung gelten der [Originalauftrag](docs/requirements/sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt) und der [Wiederaufnahmestand](docs/acceptance/FINAL_GREEN_RESUME.md).
+
 ## Interne Verwaltung
 
 Administrative Änderungen erfordern einen serverseitig abgesicherten Endpunkt, transaktionales Audit und isolierte Testdaten. Produktive Erstzugänge werden gesondert autorisiert.
