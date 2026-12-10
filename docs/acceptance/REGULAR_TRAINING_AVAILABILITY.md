@@ -1,4 +1,12 @@
-# Reguläre Trainingsverfügbarkeit · 9. Dezember 2026
+# Reguläre Trainingsverfügbarkeit
+
+## Cloud-Prüfung vom 10. Dezember 2026
+
+Der reguläre Cloud-Datenbestand enthält 120 technische Entwürfe und keine veröffentlichten Spielrevisionen. Alle sechs Sprachen haben hier null regulär verfügbare Fragen. Der internationale Solo-Katalog stellt 60 einzeln vorgeprüfte Fassungen bereit, zehn je Sprache. Die sechs korrigierten Folgefassungen werden erst nach genau passendem Import zum persönlichen Entscheid angeboten. Vorhergehende Fassungen bleiben für diesen Entscheid gesperrt. Im separaten Testszenario erreichte der Pool nach bestätigter Solo-Freigabe und eigenständigem Veröffentlichungsschritt genau zehn tatsächlich verfügbare Fragen je Sprache.
+
+Das isolierte Sprach-Modus-Raster belegt vollständige Spiele mit jeweils fünf privaten Originalfragen. Punkte, Konfiguration und Zugriffsbedingungen sind im [aktuellen Spielbericht](FINAL_GREEN_UPDATE_2.md#internationale-spielprüfung) dokumentiert. Für einen neuen Cloud-Start siehe [lokale Redaktion](FINAL_GREEN_RESUME.md#vorbereitete-solo-redaktion-in-dieser-cloud).
+
+## Historische Messung vom 9. Dezember 2026
 
 Die erneute Abfrage in 19.2-C.1 ergab in der regulären Datenbank weiterhin null verfügbare Fragen. Im isolierten Teststack fand die Engine nach Veröffentlichung des privaten Pakets 105 Fragen. Alle sechs Modi wurden dort in Chromium vollständig durchgespielt. In der persönlichen Umgebung stehen Import und Inhaltsentscheidung aus. [Ergebnisse und Unterschiede der beiden Datenbestände](TASK_19_2_C_1.md)
 

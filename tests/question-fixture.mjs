@@ -102,13 +102,13 @@ export async function publishPackageSample(env, { editor, admin }, origin, sampl
   assert.equal(imported.status, 201);
   assert.equal(imported.data.items.length, sample.length);
   const versions = [];
-  for (const [index, { id }] of imported.data.items.entries()) {
+  for (const [index, { id, version }] of imported.data.items.entries()) {
     const entry = entries[index];
     const revised = await send(
       editor,
       id,
       {
-        version: 1,
+        version,
         reason,
         draft: {
           ...entry,

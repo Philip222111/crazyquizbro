@@ -37,7 +37,7 @@ Massgeblich für den letzten Lauf sind die Ergebnistabelle und Restarbeiten im [
 Der nach Inhalt und Prüfsumme validierte private Katalog liegt ausserhalb beider Checkouts in einem Verzeichnis mit Zugriffsmodus 700. Die Katalogdatei ist nur für den lokalen Benutzer lesbar. Für den Neustart der Entwicklungs-API in dieser Instanz aus dem Produktstamm:
 
 ```sh
-node --env-file=.env --env-file=/workspace/.mindclash-private-catalogs/cloud-solo.env apps/server/dist/main.js
+node --env-file=.env --env-file=/workspace/.mindclash-private-catalogs/cloud-solo-international.env apps/server/dist/main.js
 ```
 
-Die reguläre Oberfläche des laufenden lokalen Vite-Servers stellt `/admin/questions/local` bereit. Nach dem Gerätewechsel den Katalog gegen die Kategorie-IDs der dortigen Datenbank neu vorbereiten. [Import- und Redaktionsablauf](../CONTENT_IMPORT_WORKFLOW.md) · [Sicherheitsprüfung](FINAL_GREEN_SECURITY_PRIVACY.md) · [17 abschliessende Entscheidungen](FINAL_GREEN_UPDATE_2.md)
+Das internationale Profil enthält 918 Basiseinträge, sechs aktualisierte Sprachfassungen und 60 konkrete Kandidaten. Für den vorbereiteten historischen Bestand mit 352 Basisfragen und 105 Kandidaten stattdessen die benachbarte Datei `cloud-solo.env` verwenden. Die reguläre Oberfläche des laufenden lokalen Vite-Servers stellt `/admin/questions/local` bereit. Nach dem Gerätewechsel den Katalog gegen die Kategorie-IDs der dortigen Datenbank neu vorbereiten. [Import- und Redaktionsablauf](../CONTENT_IMPORT_WORKFLOW.md) · [Sicherheitsprüfung](FINAL_GREEN_SECURITY_PRIVACY.md) · [17 abschliessende Entscheidungen](FINAL_GREEN_UPDATE_2.md)

@@ -45,11 +45,11 @@ test(
     await seedDevelopmentData(env.database.db);
     const { admin, player } = await editorialFixture(env);
     const dir = await testCatalogDirectory(t);
-    const { stdout } = await promisify(execFile)(process.execPath, [
-      "scripts/prepare-solo-editorial.mjs",
-      root,
-      env.server.base,
-    ], { env: { ...process.env, MINDCLASH_PRIVATE_CATALOG_DIR: dir } });
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      ["scripts/prepare-solo-editorial.mjs", root, env.server.base],
+      { env: { ...process.env, MINDCLASH_PRIVATE_CATALOG_DIR: dir } },
+    );
     const { digest: pin, candidates, questions } = JSON.parse(stdout);
     assert.notEqual(pin, process.env.LOCAL_SOLO_CATALOG);
 
@@ -177,6 +177,160 @@ test(
         candidates,
         available: availability.data.available,
       }),
+    );
+  },
+);
+
+test(
+  "reviewed private translations become playable only after a decision for their own revision",
+  { skip: !process.env.CONTENT_SOLO_TRANSLATIONS, timeout: 180000 },
+  async (t) => {
+    const root = process.env.CONTENT_TEST_ROOT;
+    assert.ok(root);
+    const basePath = "international/open-quiz-bank";
+    const revisionPath = "revisions/final-green-training-capital";
+    const env = await authEnvironment(t);
+    await seedDevelopmentData(env.database.db);
+    const { admin, player } = await editorialFixture(env);
+    const dir = await testCatalogDirectory(t);
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      [
+        "scripts/prepare-solo-editorial.mjs",
+        root,
+        env.server.base,
+        "--international",
+        basePath,
+        revisionPath,
+      ],
+      { env: { ...process.env, MINDCLASH_PRIVATE_CATALOG_DIR: dir } },
+    );
+    const { digest, candidates } = JSON.parse(stdout);
+    assert.equal(candidates, 60);
+    const server = await env.node({
+      NODE_ENV: "development",
+      MINDCLASH_PRIVATE_CATALOG_DIR: dir,
+      LOCAL_SOLO_EDITORIAL: "true",
+      LOCAL_SOLO_CATALOG: digest,
+      TRAINING_ENABLED: "true",
+    });
+    const endpoint = "/api/v1/admin/local-editorial";
+    const workspace = async () => {
+      const response = await editorialRequest(server, endpoint, {
+        cookie: admin.cookie,
+      });
+      assert.equal(response.status, 200);
+      return response.data;
+    };
+    const initial = await workspace();
+    const selected = new Set(
+      initial.rows.filter((row) => row.proof).map((row) => row.key),
+    );
+    assert.equal(selected.size, candidates);
+    const config = {
+      api: server.base,
+      origin: env.origin,
+      cookie: admin.cookie,
+      confirm: true,
+    };
+    const originals = await inspectContent(join(root, basePath));
+    const revisions = await inspectContent(join(root, revisionPath));
+    const chosen = originals.rows.filter((row) =>
+      selected.has(row.identity.key),
+    );
+    const revisedKeys = new Set(revisions.rows.map((row) => row.identity.key));
+    assert.equal(revisedKeys.size, 6);
+    assert.equal((await runImport(chosen, config)).itemCount, 60);
+    const afterBase = await workspace();
+    assert.ok(
+      afterBase.rows
+        .filter((row) => revisedKeys.has(row.key))
+        .every((row) => row.action === "blocked"),
+    );
+    assert.equal(
+      afterBase.rows.filter((row) => row.action === "approve").length,
+      54,
+    );
+    assert.equal((await runImport(revisions.rows, config)).itemCount, 6);
+    assert.equal((await runImport(revisions.rows, config)).itemCount, 0);
+    const corrected = await workspace();
+    assert.equal(
+      corrected.rows.filter((row) => row.action === "approve").length,
+      60,
+    );
+    assert.ok(
+      corrected.base
+        .flatMap((batch) => batch.content)
+        .every((row) => !revisedKeys.has(row.key)),
+    );
+
+    for (const action of ["approve", "publish"]) {
+      const entries = (await workspace()).rows
+        .filter((row) => row.action === action)
+        .map(({ id, version }) => ({ id, version }));
+      assert.equal(entries.length, candidates);
+      for (
+        let offset = 0;
+        offset < entries.length;
+        offset += soloDecisionLimit
+      ) {
+        const started = performance.now();
+        const response = await editorialRequest(
+          server,
+          endpoint + "/decision",
+          {
+            cookie: admin.cookie,
+            body: {
+              action,
+              entries: entries.slice(offset, offset + soloDecisionLimit),
+              catalog: digest,
+              confirmed: true,
+              batchId: randomUUID(),
+              reason:
+                "Isolierte sprach- und revisionsgebundene technische Prüfung",
+            },
+          },
+        );
+        assert.equal(
+          response.status,
+          201,
+          JSON.stringify({
+            action,
+            offset,
+            code: response.code,
+            ms: Math.round(performance.now() - started),
+          }),
+        );
+        assert.ok(
+          response.data.results.every(
+            (row) =>
+              row.status === (action === "approve" ? "APPROVED" : "PUBLISHED"),
+          ),
+        );
+      }
+      if (action === "approve")
+        assert.equal(
+          await env.database.db.question.count({
+            where: { status: "PUBLISHED" },
+          }),
+          0,
+        );
+    }
+    for (const language of ["en", "de", "fr", "it", "es", "pt"]) {
+      const result = await editorialRequest(
+        server,
+        "/api/v1/training/availability",
+        {
+          cookie: player.cookie,
+          body: { trainingMode: "SOLO_STANDARD", language },
+        },
+      );
+      assert.equal(result.status, 201);
+      assert.equal(result.data.available, 10, language);
+    }
+    assert.equal(
+      await env.database.db.question.count({ where: { status: "PUBLISHED" } }),
+      candidates,
     );
   },
 );

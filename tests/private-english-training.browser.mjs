@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { mkdtemp, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { seedDevelopmentData } from "../apps/server/dist/database/seed.js";
 import { inspectContent } from "../scripts/question-content.mjs";
+import { runImport } from "../scripts/content.mjs";
 import {
   authEnvironment,
   credentials,
@@ -79,7 +81,7 @@ for (const language of locales) {
         join(process.env.CONTENT_TEST_ROOT, "international/open-quiz-bank"),
       );
       assert.equal(issues.filter((i) => i.level === "error").length, 0);
-      const sample = rows
+      const originals = rows
         .filter(
           (row) =>
             row.draft.language === language &&
@@ -87,13 +89,42 @@ for (const language of locales) {
             row.identity.category === "geografie-staedte",
         )
         .slice(0, 5);
-      assert.equal(sample.length, 5);
+      assert.equal(originals.length, 5);
+      const correctionRoot = join(
+        process.env.CONTENT_TEST_ROOT,
+        "revisions/final-green-training-capital",
+      );
+      const current = new Map();
+      if (existsSync(correctionRoot)) {
+        const revisions = await inspectContent(correctionRoot);
+        assert.equal(
+          revisions.issues.filter((issue) => issue.level === "error").length,
+          0,
+        );
+        for (const row of revisions.rows) current.set(row.identity.key, row);
+      }
+      const predecessors = originals.filter((row) =>
+        current.has(row.identity.key),
+      );
+      const sample = originals.map(
+        (row) => current.get(row.identity.key) ?? row,
+      );
+      if (current.size) assert.equal(predecessors.length, 1);
       const port = await freePort(),
         origin = "http://127.0.0.1:" + port;
       const env = await authEnvironment(t, origin);
       const { db } = env.database;
       await seedDevelopmentData(db);
       const { editor, admin } = await editorialFixture(env, origin);
+      if (predecessors.length) {
+        const imported = await runImport(predecessors, {
+          cookie: editor.cookie,
+          api: env.server.base,
+          origin,
+          confirm: true,
+        });
+        assert.equal(imported.itemCount, predecessors.length);
+      }
       await publishPackageSample(env, { editor, admin }, origin, sample);
       const api = await env.node({ TRAINING_ENABLED: "true" });
       const root = new URL("../apps/web/", import.meta.url);
@@ -241,6 +272,11 @@ for (const language of locales) {
           orderBy: { round: { number: "asc" } },
         });
         assert.equal(questions.length, 5);
+        const expectedTexts = new Set(sample.map((row) => row.draft.text));
+        assert.ok(
+          questions.every((row) => expectedTexts.has(row.snapshot.text)),
+          "A pinned question did not use the selected private revision",
+        );
         if (mode === "CATEGORY_TRAINING")
           assert.equal(match.gameConfig.categoryIds.length, 1);
         if (mode === "DIFFICULTY_TRAINING")

@@ -43,3 +43,7 @@ node --env-file=.env --test tests/question-locales.integration.mjs tests/questio
 $env:CONTENT_TEST_ROOT = (Resolve-Path ../mindclash-content).Path
 node --env-file=.env --test tests/private-english-training.browser.mjs tests/private-training.browser.mjs
 ```
+
+## Persönliche Prüfung der vorbereiteten Trainingsfassungen
+
+Die zehn überprüften kanonischen Trainingsfragen besitzen private Einzelbelege für alle sechs Sprachen, einschliesslich sechs korrigierter Folgefassungen. Die Vorbereitung bindet Sprache, Revision, Quellverweise, Antwortidentität und Inhalts-Hash. Ein überholter Erstbeleg genügt für die Folgefassung nicht. Die bestätigte Testfreigabe erzeugte vor dem separaten Veröffentlichungsschritt null Veröffentlichungen. Nach beiden Entscheidungen meldete die Trainings-API zehn verfügbare Fragen je Sprache. Die reguläre Cloud-Datenbank enthält weiterhin Entwürfe. [Katalogvorbereitung](CONTENT_IMPORT_WORKFLOW.md#sprachgebundener-solo-katalog-mit-folgefassungen) · [Prüfentscheidungen](acceptance/FINAL_GREEN_UPDATE_2.md)
