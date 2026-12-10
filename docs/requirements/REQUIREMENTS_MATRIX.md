@@ -932,3 +932,7 @@ Die IDs beziehen sich auf die Abschnitte des [Auftrags 19.2](sources/TASK_19_2_W
 | CC0-Herkunft, 24 Welten, 2’400 kanonische Fragen, je sechs geprüfte Fassungen, private Speicherung | [Abnahme und Ist-Bestand](../acceptance/TASK_19_2_D.md) |
 
 Die spätere Task 54 übernimmt diese Architektur und dieselben sechs Sprachen. Die abschliessende internationale Abnahme und das Quiz Laboratory bleiben auf der Roadmap. [Entscheidung](sources/TASK_19_2_D_SIX_LANGUAGES.md)
+
+## MC-009-R1 · Projektweite visuelle Revision
+
+Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für Tasks 06–10, 12–14, 18 und 19 sowie zukünftige Oberflächen. [Verbindliche Definition](../../DESIGN.md) · [Originalauftrag](sources/GLOBAL_ANTI_SLOP_REDESIGN_WORK_ORDER.md) · [Abnahmestand](../acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md)

@@ -46,3 +46,7 @@ Die Roadmap umfasst 60 Haupttasks in zwölf Phasen. Aktuell erfasst dieser Anfor
 ## Internationale Ausgabe · Entscheidung vom 9. Dezember 2026
 
 Englisch ist Standard. Die sechs Zielsprachen sind en, de, fr, it, es und pt. Der Auftrag umfasst sämtliche vorhandenen Oberflächen, E-Mails, Systemmeldungen, Fragen und Erklärungen. Mindestens 2’400 kanonische Fakten benötigen je sechs geprüfte Fassungen mit identischen Antwortidentitäten. Eine technische Prüfung und die persönliche Freigabe werden getrennt nachgewiesen. [Hauptauftrag](sources/TASK_19_2_D_WORK_ORDER.md) · [Massgebende Ergänzung](sources/TASK_19_2_D_SIX_LANGUAGES.md)
+
+## MC-009-R1 · Projektweite visuelle Revision
+
+Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für Tasks 06–10, 12–14, 18 und 19 sowie zukünftige Oberflächen. [Verbindliche Definition](../../DESIGN.md) · [Originalauftrag](sources/GLOBAL_ANTI_SLOP_REDESIGN_WORK_ORDER.md) · [Abnahmestand](../acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md)
