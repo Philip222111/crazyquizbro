@@ -1,0 +1,21 @@
+# Wiederaufnahme · Final Green 2.0
+
+Arbeite auf `feat/final-green-19-2-f`. Der Entwurf [PR #20](https://github.com/Philip222111/crazyquizbro/pull/20) bündelt den auf main fehlenden Stand. Vor Änderungen lokale und entfernte SHAs vergleichen. Die [Aufgabenstellung](../requirements/sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt), [Einzelentscheidungen](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) und der [Ausführungsplan](FINAL_GREEN_EXECUTION_PLAN.md) geben den Umfang vor.
+
+## Reproduzierbarer Einstieg
+
+1. Produkt- und privaten Arbeitsbranch aus [Gerätewechsel](../CROSS_DEVICE_DEVELOPMENT.md) verwenden. Die Cloud-Datenbank wurde eigens angelegt. Sie enthält weder das persönliche Konto noch die Matchstatistik des Projektinhabers.
+2. In dieser Sandbox für Corepack `export COREPACK_HOME=/workspace/.crazyquizbro-corepack` setzen. Für einen frischen Checkout die Abhängigkeiten mit dem Frozen-Lockfile installieren. Für native Engines bei gesperrtem Binärhost die bestätigte Anleitung in [Cloud-Entwicklung](../CLOUD_DEVELOPMENT.md) verwenden. Für Chromium `export BROWSER_EXECUTABLE=/usr/bin/chromium` setzen.
+3. Für Integrationstests `corepack pnpm infra:test:up` ausführen. Vorhandene Testdienste prüfen, App und Shared bauen. Die Test-Fixtures verwenden zufällige Schemas in mindclash_test und eigene Redis-Präfixe. Bei vier effektiven CPU-Kernen zuerst die Migration und den Server eines Laufs hochfahren lassen. Gleichzeitige Clean Builds und mehrere Browser-/Importabnahmen führten auf dieser Instanz zu echten Zeitüberschreitungen.
+4. Für eine gezielte Sprache im Produktstamm z. B. `CONTENT_TEST_ROOT=../mindclash-content CONTENT_GAME_LOCALES=fr node --env-file=.env --test tests/private-english-training.browser.mjs` ausführen. Ohne Sprachfilter werden alle sechs Sprachen geprüft. Erwartet werden sechs erfolgreich gespeicherte Matchresultate des Testspielers und sechs Statistikaktualisierungen je Sprache.
+5. Isolierten Gesamtimport mit `CONTENT_TEST_COLLECTION=../mindclash-content/international node --env-file=.env --test tests/international-import.integration.mjs` ausführen. Nur der Test, der nach Erst- und Wiederholungsimport seine Datenbankzählungen bestätigt, belegt den gesamten Import. Keine persönlichen Freigabeentscheidungen aus Testschemata übernehmen.
+
+## Gesicherte Befunde
+
+- **F-02.** Der Engine-Commit ist exakt zu Prisma 6.19.3 passend gebaut. Der volle Clean Build, die Typprüfung und alle 20 aktuellen Entwicklungsmigrationen funktionieren. Der fehlende Downloadzugang zu binaries.prisma.sh ist in dieser Instanz behoben, solange die lokal kompilierten Engines vorhanden sind.
+- **F-03.** Die Aggregate und Quellen stehen in [Content Coverage](../CONTENT_COVERAGE_REPORT.md). 2.588 sechssprachige kanonische Datensätze und 15.528 Versionen sind strukturell bestätigt. 18 neue private Folgefassungen korrigieren drei Fragen mit Lösungshinweis. Vor Publikation individuelle Versionen und Quellen prüfen. Bestehende private Antworten oder Belegdateien gehören ausschliesslich in den privaten Checkout.
+- **F-04.** Ein Wechsel von Spanisch zu Französisch während der Bestandsprüfung sperrte alle Trainingsschaltflächen bis zum Reload. Der Browsertest schlägt auf der Ausgangsimplementierung fehl und besteht nach der Entkopplung der Kataloganfrage von der laufenden Aktion. Matchvorbereitung und Frageansicht erhalten nun auch den Unterkategorie-Slug und lokalisieren angebotene Standardkategorien.
+- **F-05.** Das internationale Browserskript deckt sechs Modi ab. Es prüft die fünf gebundenen Originalrevisionen, Sprache, Teilnehmer, richtig/falsch, Combo, Punkte, Resultate und den kumulierten Matchzähler. Die Freigaben erfolgen im zufälligen Testschema. Reale reguläre Spielbarkeit je Sprache erfordert einen redaktionell veröffentlichten Bestand.
+- **F-08.** Hauptbranch bei der Überprüfung `b890180`, ursprüngliche Redesign-Basis `d0ead9b`. Erst nach vollständig belegter Abnahme den Entwurf in main integrieren. Die beiden Browser-Downloadhosts sind im Cloud-Entwurf hinterlegt. Die aktuelle Instanz verweigert Firefox/WebKit bisher mit HTTP 403.
+
+Massgeblich für den letzten Lauf sind die Ergebnistabelle und Restarbeiten im [Gesamtbericht](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md). Historische Taskberichte beziehen sich auf die darin benannten Datenstände.

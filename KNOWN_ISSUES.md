@@ -131,3 +131,7 @@ Der Gastzustand hat keine serverseitige Sitzung. 27 benannte Seiten zeigen ihren
 ## Task 19.2-C · BLOCKED_EXTERNAL
 
 Für die Import-CLI fehlt eine eigene autorisierte Redaktionssitzung. In der regulären DB existiert ein bestätigter ADMIN mit eingerichtetem Faktor. Die unabhängige Review verbietet die eigene Freigabe als Autor oder letzter Bearbeiter. 0/6 reguläre Spielabnahmen, Ergebnis- und Statistiknachweise sowie Matchscreenshots ausstehend. Die technische Wiederholung der Basis- und Folgerevisionen bestand im isolierten Stack. [Auflösung und Nachweise](docs/acceptance/TASK_19_2_C.md)
+
+## Aktuelle Einordnung für Task 19.2-F
+
+Native Prisma-Generierung und Engine-Download werden im [Cloud-Bericht](docs/CLOUD_DEVELOPMENT.md) getrennt behandelt. Die 19.2-F-Umgebung kann den vollständigen Server mit lokal gebauten, versionsgeprüften Engines entwickeln. SMTP-Zeitüberschreitungen im lokalen Mailpit-Stack sowie die blockierte Trainingskonfiguration nach einem Sprachwechsel wurden reproduziert und korrigiert. Verbleibende offene Anforderungen und externe Voraussetzungen stehen in der [aktuellen Abnahme](docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md).

@@ -74,3 +74,7 @@ Der Browserrouter verbindet einen zentralen Routenkatalog mit dem persistenten [
 ## Sprachpräferenz und kanonische Redaktion
 
 Die Sprache ist eine Kontoeinstellung. Gäste speichern sie im Browser. Kategorie-IDs, Berechtigungen, Audit-Aktionen, die serverseitige Wertung und die Zuordnung zu stabilen Antworten gelten sprachübergreifend. Die Engine fixiert Sprachfassung und Revision bei der Matchanlage. [Lokalisierung](docs/LOCALIZATION_ARCHITECTURE.md) · [Redaktion und historische Revisionen](docs/QUESTION_TRANSLATION_WORKFLOW.md)
+
+## Lokale Abnahme des internationalen Trainings
+
+Eine Runde besteht aus einer serverseitig gebundenen Fragenrevision. Ihre Sprache, Antwort-IDs und die berechnete Wertung bleiben über den Match hinweg stabil. Die Darstellung erhält für Themen den Slug der gewählten Kategorie und den Slug der übergeordneten Wissenswelt. Der Client verwendet den ersten für die übersetzte Bezeichnung und den zweiten für die visuelle Themenzuordnung. Bei frei angelegten Kategorien bleibt der redaktionelle Name erhalten. Beim Wechsel der Oberflächensprache lädt das Trainingszentrum den übersetzten Katalog und verwirft veraltete Bestandsantworten. Die Lebensdauer einer bereits ausgelösten Matchaktion ist an Trainingszentrum und Spielkonto gebunden.

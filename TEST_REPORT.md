@@ -393,3 +393,7 @@ Manuelle Reproduktion: siehe [Start- und Prüfanleitung](./README.md). Nicht gep
 | Screenshots | Spielmodusübersicht bei 390 × 844, 768 × 1024, 1440 × 900 und 1920 × 1080; reproduzierbar mit NAV_SCREENSHOT_DIR und pnpm test:navigation |
 
 Die nativen Prisma-Standardläufe und der Browserlauf mit PostgreSQL bleiben offen. Die frühere Abnahme von Task 01–03 ist historisch dokumentiert. Die Cloud-Prüfungen oben beschreiben den aktuellen Checkout.
+
+## Task 19.2-F · Prüfungen vom 10. Dezember 2026
+
+Die [Regressionstabelle](docs/acceptance/FINAL_GREEN_REGRESSION.md) führt bestätigte lokale Läufe, Wiederholungen und offene Umgebungsprüfungen. Die [Gesamtabnahme](docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) bezieht die Ergebnisse auf die einzelnen Tasks. Frühere Zählungen beziehen sich auf den damaligen Produktstand.
