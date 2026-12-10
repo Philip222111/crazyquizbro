@@ -173,7 +173,7 @@ export default function ProfilePage() {
 }
 
 function OwnProfileView() {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   const { state } = useAuth();
   const player = usePlayer();
   const [params, setParams] = useSearchParams();
@@ -194,10 +194,11 @@ function OwnProfileView() {
           <p
             role={player.error || state.status === "error" ? "alert" : "status"}
           >
-            {player.error ??
-              (state.status === "error"
-                ? "Deine Sitzung konnte nicht geprüft werden."
-                : "Spielerprofil wird geladen …")}
+            {player.error
+              ? label(player.error)
+              : state.status === "error"
+                ? t("Deine Sitzung konnte nicht geprüft werden.")
+                : t("Spielerprofil wird geladen …")}
           </p>
           {player.error && (
             <button onClick={player.reload}>{t("Erneut laden")}</button>

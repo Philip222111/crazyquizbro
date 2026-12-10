@@ -77,7 +77,7 @@ export function AuthProvider({
       active.current?.abort();
     };
   }, [refresh]);
-  const signedOut = () => change({ status: "guest" });
+  const signedOut = useCallback(() => change({ status: "guest" }), [change]);
   return (
     <context.Provider
       value={{

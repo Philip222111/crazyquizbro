@@ -29,6 +29,11 @@ const topic = {
   parentId: true,
 } as const satisfies Prisma.CategorySelect;
 
+const categoryPreferences = {
+  orderBy: { position: "asc" },
+  select: { kind: true, category: { select: topic } },
+} as const;
+
 export const publicProfileSelect = {
   id: true,
   username: true,
@@ -42,33 +47,43 @@ export const publicProfileSelect = {
       avatarRef: true,
       bannerRef: true,
       accent: true,
-      updatedAt: true,
     },
   },
   settings: {
     select: {
-      revision: true,
-      updatedAt: true,
-      language: true,
       profileVisibility: true,
       showBio: true,
       showInterests: true,
       showSignature: true,
       showJoinedAt: true,
-      showInterestsOnDashboard: true,
     },
   },
   categoryPreferences: {
-    orderBy: { position: "asc" },
-    select: { kind: true, category: { select: topic } },
+    ...categoryPreferences,
+    where: {
+      kind: "INTEREST",
+      category: { active: true, parentId: null },
+      user: { settings: { profileVisibility: "PUBLIC", showInterests: true } },
+    },
   },
 } as const satisfies Prisma.UserSelect;
 
 export const profileSelect = {
   ...publicProfileSelect,
-  settings: {
-    select: { ...publicProfileSelect.settings.select, trainingPresets: true },
+  profile: {
+    select: { ...publicProfileSelect.profile.select, updatedAt: true },
   },
+  settings: {
+    select: {
+      ...publicProfileSelect.settings.select,
+      revision: true,
+      updatedAt: true,
+      language: true,
+      showInterestsOnDashboard: true,
+      trainingPresets: true,
+    },
+  },
+  categoryPreferences,
   pendingEmail: { select: { email: true, expiresAt: true } },
   email: true,
 } as const satisfies Prisma.UserSelect;

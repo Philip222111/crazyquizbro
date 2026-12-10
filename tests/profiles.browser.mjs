@@ -338,6 +338,13 @@ test(
     );
     assert.ok(!JSON.stringify(exported).includes(peer.email));
     assert.doesNotMatch(JSON.stringify(exported), /passwordHash|tokenHash/);
+    await signIn(secondPage, origin, user, "Helvetia Testspiel");
+    await secondPage.goto(origin + "/profile");
+    const privateBio = secondPage.getByText(
+      "Sucht Verbindungen zwischen Sternen und Geschichten.",
+      { exact: true },
+    );
+    await privateBio.waitFor();
     await page
       .getByRole("button", { name: "Konto löschen", exact: true })
       .click();
@@ -372,9 +379,27 @@ test(
       }),
       results.sort((a, b) => a.id.localeCompare(b.id)),
     );
-    await secondPage.goto(origin + "/profile");
-    await secondPage
-      .getByText("Melde dich an, um dein Spielerprofil zu öffnen.")
-      .waitFor();
+    // Hold the parallel session check so the profile response itself must clear the screen.
+    const authGate = Promise.withResolvers();
+    await secondPage.route("**/auth/me", async (route) => {
+      await authGate.promise;
+      await route.continue();
+    });
+    try {
+      const denied = secondPage.waitForResponse(
+        (response) =>
+          new URL(response.url()).pathname.endsWith("/profiles/me") &&
+          response.status() === 401,
+      );
+      await secondPage.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await denied;
+      await secondPage
+        .getByText("Melde dich an, um dein Spielerprofil zu öffnen.")
+        .waitFor();
+      assert.equal(await privateBio.count(), 0);
+    } finally {
+      authGate.resolve();
+      await secondPage.unrouteAll({ behavior: "wait" });
+    }
   },
 );

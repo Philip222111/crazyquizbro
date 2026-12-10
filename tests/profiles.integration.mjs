@@ -23,6 +23,7 @@ import {
 import { scratchDatabase } from "./database-fixture.mjs";
 import { startBackend } from "./realtime-fixture.mjs";
 import { prisma } from "../scripts/database.mjs";
+import { publicProfileSelect } from "../apps/server/dist/profiles/profile-view.js";
 
 test(
   "migration backfills the profile and preserves existing credentials and session",
@@ -223,6 +224,20 @@ test(
     profile = result.data;
     assert.equal(profile.complete, 6);
     assert.deepEqual(profile.knowledge.loadout, [b, a, c]);
+    const readPublicFields = () =>
+      database.db.user.findUniqueOrThrow({
+        where: { id: original.id },
+        select: publicProfileSelect,
+      });
+    const limited = await readPublicFields();
+    assert.deepEqual(limited.categoryPreferences, []);
+    assert.deepEqual(Object.keys(limited.settings).sort(), [
+      "profileVisibility",
+      "showBio",
+      "showInterests",
+      "showJoinedAt",
+      "showSignature",
+    ]);
     assert.equal(
       (await read("me", anotherSession, secondNode)).data.displayName,
       edit.displayName,
@@ -286,6 +301,15 @@ test(
     );
     assert.equal(final.data.settings.showInterestsOnDashboard, false);
     const visible = (await read(first.username, "")).data;
+    assert.deepEqual(
+      (await readPublicFields()).categoryPreferences.map(
+        ({ kind, category }) => [kind, category.id],
+      ),
+      [
+        ["INTEREST", b],
+        ["INTEREST", a],
+      ],
+    );
     assert.equal(visible.bio, edit.bio);
     assert.deepEqual(
       visible.signature.map((topic) => topic.id),

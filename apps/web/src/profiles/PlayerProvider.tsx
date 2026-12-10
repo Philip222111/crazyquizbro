@@ -23,13 +23,19 @@ const context = createContext<ProfileStore | null>(null);
 type Snapshot = { owner: string; profile?: OwnProfile; error?: string };
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
-  const { state, refresh } = useAuth();
+  const { state, refresh, signedOut } = useAuth();
   const owner = state.status === "authenticated" ? state.user.id : undefined;
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [pendingOwner, setPendingOwner] = useState<string>();
   const request = useRef<AbortController | null>(null);
   const pending = useRef(new Set<string>());
   const generation = useRef(0);
+  const discardSession = useCallback(() => {
+    generation.current++;
+    request.current?.abort();
+    setSnapshot(undefined);
+    signedOut();
+  }, [signedOut]);
   const store = useCallback((next: OwnProfile) => {
     setSnapshot((previous) =>
       previous?.owner === next.id &&
@@ -48,26 +54,26 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (!controller.signal.aborted && next.id === owner) store(next);
       },
       (error: unknown) => {
+        if (controller.signal.aborted) return;
         if (
-          !controller.signal.aborted &&
           error instanceof ApiClientError &&
-          error.code === "PROFILE_CHANGED"
+          (error.status === 401 || error.code === "PROFILE_CHANGED")
         ) {
-          void refresh();
+          discardSession();
+          if (error.code === "PROFILE_CHANGED") void refresh();
           return;
         }
-        if (!controller.signal.aborted)
-          setSnapshot((previous) => ({
-            owner,
-            profile: previous?.owner === owner ? previous.profile : undefined,
-            error:
-              error instanceof Error
-                ? error.message
-                : "Profil konnte nicht geladen werden.",
-          }));
+        setSnapshot((previous) => ({
+          owner,
+          profile: previous?.owner === owner ? previous.profile : undefined,
+          error:
+            error instanceof Error
+              ? error.message
+              : "Profil konnte nicht geladen werden.",
+        }));
       },
     );
-  }, [owner, store, refresh]);
+  }, [owner, store, refresh, discardSession]);
 
   useEffect(() => {
     reload();
@@ -96,10 +102,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       if (
         generation.current === currentGeneration &&
-        error instanceof ApiClientError &&
-        error.code === "PROFILE_CHANGED"
-      )
-        reload();
+        error instanceof ApiClientError
+      ) {
+        if (error.status === 401) discardSession();
+        else if (error.code === "PROFILE_CHANGED") reload();
+      }
       throw error;
     } finally {
       pending.current.delete(owner);
