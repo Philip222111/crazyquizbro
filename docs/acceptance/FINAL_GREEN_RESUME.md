@@ -19,3 +19,25 @@ Arbeite auf `feat/final-green-19-2-f`. Der Entwurf [PR #20](https://github.com/P
 - **F-08.** Hauptbranch bei der Überprüfung `b890180`, ursprüngliche Redesign-Basis `d0ead9b`. Erst nach vollständig belegter Abnahme den Entwurf in main integrieren. Die beiden Browser-Downloadhosts sind im Cloud-Entwurf hinterlegt. Die aktuelle Instanz verweigert Firefox/WebKit bisher mit HTTP 403.
 
 Massgeblich für den letzten Lauf sind die Ergebnistabelle und Restarbeiten im [Gesamtbericht](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md). Historische Taskberichte beziehen sich auf die darin benannten Datenstände.
+
+## Offene Anforderungen und Zuständigkeit
+
+| IDs | Priorität, Ursache und benötigte Arbeit | Externe Voraussetzung | Blockiert lokal / Produktion |
+| --- | --- | --- | --- |
+| T08-006, T10-006, F-06, 19.2-R | P1. Mobile Kaltstarts unter identischen Bedingungen verbessern und belegen. Die letzten visuellen Abweichungen im [Design-Audit](../design/ANTI_SLOP_AUDIT.md) an den betroffenen Routen abarbeiten. | Für Laborwerte keine. Reale Felddaten benötigen tatsächliche Nutzung. | Ja / Ja |
+| T15-051.006, F-03 | P1. Fachliche Eigenständigkeit, Quellenbezug und unbeabsichtigte Lösungshinweise der [Restkandidaten](../CONTENT_COVERAGE_REPORT.md) prüfen. Die ungelösten Fälle privat nachverfolgen. | Fachliche Eigenarbeit ist lokal möglich. Autorisierte Veröffentlichung ist ein eigener Schritt. | Ja / Ja |
+| F-05, 19.2-C/C.1 | P1. Der regulären Cloud-Datenbank fehlen veröffentlichte Sprachversionen. Die persönliche 2FA-Redaktion kann die vorbereiteten Revisionen anhand der Einzelbelege prüfen und ihre Entscheidung treffen. | Berechtigte Redaktionssitzung mit persönlicher Entscheidung. Das persönliche Altgerät wurde hier nicht verbunden. | Ja / Ja |
+| F-07, T14-009 | P1. Firefox und WebKit sowie die ergänzenden Prüfungen mit physischen Geräten und Screenreadern ausführen. Vorhandene Testwege und Ergebnisse stehen im [Testprotokoll](FINAL_GREEN_REGRESSION.md). | Browser-Download in dieser Cloud sowie tatsächliche Geräte und assistive Software. | Ja / Ja |
+| T05-006 | P2. Rekonstruierte Anforderung mit dem fehlenden historischen Originalauftrag vergleichen, wenn er verfügbar wird. | Eine Kopie des Originals. | Nein für die geprüfte technische Infrastruktur / Nein |
+| T11-007, T12-012, T13-009 | P1 vor Produktion. Öffentliches TLS und SMTP, freigegebene Betriebsrollen, Datenschutzbetrieb, Aufbewahrung und nachvollziehbare Backup-Löschung im Zielsystem prüfen. | Betreiberzugang und Entscheidungen zur Aufbewahrung. | Nein / Ja |
+| F-08 | P1. Nach vollständig erfüllter lokaler Abnahme den PR- und Reviewstatus erneut prüfen, danach erst Integration in main. | Gegebenenfalls ein durch GitHub verlangter Reviewer. | Nein für lokal ausführbare Tests / Ja für den freigegebenen Hauptbranch |
+
+### Vorbereitete Solo-Redaktion in dieser Cloud
+
+Der nach Inhalt und Prüfsumme validierte private Katalog liegt ausserhalb beider Checkouts in einem Verzeichnis mit Zugriffsmodus 700. Die Katalogdatei ist nur für den lokalen Benutzer lesbar. Für den Neustart der Entwicklungs-API in dieser Instanz aus dem Produktstamm:
+
+```sh
+node --env-file=.env --env-file=/workspace/.mindclash-private-catalogs/cloud-solo.env apps/server/dist/main.js
+```
+
+Die reguläre Oberfläche des laufenden lokalen Vite-Servers stellt `/admin/questions/local` bereit. Nach dem Gerätewechsel den Katalog gegen die Kategorie-IDs der dortigen Datenbank neu vorbereiten. [Import- und Redaktionsablauf](../CONTENT_IMPORT_WORKFLOW.md) · [Sicherheitsprüfung](FINAL_GREEN_SECURITY_PRIVACY.md) · [17 abschliessende Entscheidungen](FINAL_GREEN_UPDATE_2.md)
