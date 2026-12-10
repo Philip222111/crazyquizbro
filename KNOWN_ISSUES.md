@@ -1,5 +1,9 @@
 # Bekannte Probleme und Grenzen
 
+## Offene Punkte im Final Green Update 2.0
+
+Der reguläre Cloud-Bestand enthält null veröffentlichte Spielrevisionen. Für die persönliche Redaktion sind zehn geprüfte Fassungen je Sprache vorbereitet. Ausserdem fehlen Nachweise auf weiteren Browsern und physischen Geräten sowie für manuelle assistive Bedienung. Zu betroffenen Kriterien und Zuständigkeiten siehe [Wiederaufnahme](docs/acceptance/FINAL_GREEN_RESUME.md). Ältere Einträge dokumentieren die darin bezeichneten Entwicklungsstände.
+
 ## Task 19.2-C.1 · Ausstehende persönliche Veröffentlichung
 
 Die technische Abnahme aller sechs Modi mit privaten Originalfragen ist bestanden. Für das Spielen in `mindclash_dev` steht die persönliche Inhaltsentscheidung aus. Dort wurden 120 technische Entwürfe und null importierte oder veröffentlichte Inhaltsfragen gemessen. Die Trainingsaktivierung wartet auf den erforderlichen Pool. Der beim Test entdeckte Liveness-Fehler bei ausgefallener Produktionsdatenbank sowie die unbeabsichtigte Übernahme lokaler Redaktionseinstellungen durch allgemeine Testprozesse wurden korrigiert und erneut geprüft. [Abnahme und drei persönliche Schritte](docs/acceptance/TASK_19_2_C_1.md)

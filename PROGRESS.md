@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## Aktueller Stand vom 10. Dezember 2026
+
+Der Entwicklungsbranch enthält die konsolidierten Tasks 01–19 und ihre Korrekturen. 36 isolierte Sprach-Modus-Kombinationen sowie die Spieler- und Administrationsreise sind technisch durchgespielt. Der private internationale Bestand umfasst 2.596 Fragen in sechs Sprachen. Die [Einzelabnahmen aller Tasks](docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) und die [17 Entscheidungen](docs/acceptance/FINAL_GREEN_UPDATE_2.md) enthalten den aktuellen Prüfstand. Die folgenden Einträge gehören zu ihren jeweiligen historischen Datenständen.
+
 ## Task 19.2-C.1 · Lokale Solo-Redaktion
 
 **Technische Spielabnahme abgeschlossen.** In der isolierten Testdatenbank importierte ein autorisierter Test-Admin 352 Originalfragen über die Oberfläche, gab 105 Revisionen lokal frei und veröffentlichte sie. Playwright schloss alle sechs Modi und eine Wiederholung ab. Ein weiterer Abbruch hinterliess keine Ergebniszeile. Die Statistik bestätigte 32 richtige, sieben falsche und eine unbeantwortete Frage. Build, Typprüfung, Lint, 37 Unit- und 31 Integrationstests bestanden. Für den persönlichen Spielbetrieb wartet die lokale Umgebung auf die Inhaltsentscheidungen des Inhabers. [Ergebnisse je Modus und Einstieg](docs/acceptance/TASK_19_2_C_1.md)

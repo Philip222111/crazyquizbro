@@ -1,5 +1,9 @@
 # Prüfberichte
 
+## Aktueller Lauf für Task 19.2-F
+
+Die [Regressionstabelle](docs/acceptance/FINAL_GREEN_REGRESSION.md), die [36 internationalen Matchresultate](docs/acceptance/FINAL_GREEN_UPDATE_2.md#internationale-spielprüfung) und die [Sicherheitsprüfung](docs/acceptance/FINAL_GREEN_SECURITY_PRIVACY.md) dokumentieren die Prüfungen vom 10. Dezember 2026. Die nachstehenden älteren Abnahmen nennen die zu ihrem Zeitpunkt vorhandenen Inhalte und Laufzeitumgebungen.
+
 ## Task 19.1 · Projektstabilisierung
 
 Die aktuelle Matrix enthält die Nachweise für Clean Build, Workspace-Auflösung, PostgreSQL, isolierten Vollimport, Mehrinstanz-HTTP, die Browser-Spielerreise und die verbleibenden Prüfgrenzen. Die GitHub-Workflow-Ausführung blieb auf Wunsch ausgesetzt. [Aktuelle Prüfung und Messwerte](docs/PROJECT_STABILIZATION_TASK_19_1.md)
