@@ -2,6 +2,10 @@
 
 Die folgenden Abschnitte behalten die historischen Grenzen des jeweiligen Cloud-Executors. Die lokale Task-19.1-Abnahme nutzte native Prisma-Engines und PostgreSQL mit 14 Migrationen. Offen bleiben die getrennten externen Betriebs- und Geräteabnahmen. [Task 19.1](PROJECT_STABILIZATION_TASK_19_1.md)
 
+## Final Green, 10. Dezember 2026
+
+Die offizielle Download-Domain für die nativen Prisma-Engines lieferte weiterhin HTTP 403. Der Quellbuild vom exakt im Produkt-Lockfile referenzierten Upstream-Commit ermöglichte im Cloud-Checkout die reguläre Clientgenerierung sowie den Shared-, Backend- und Frontend-Build. Beide Engines meldeten den erwarteten Commit. [Quellbuild und Prüfbefehle](CLOUD_DEVELOPMENT.md#nativer-quellbuild-für-linux-x86-64-mit-openssl-3)
+
 ## Task 14
 
 Der unveränderte Cloud-Executor verwendet schemaabgeleitete Prisma-Typen. Der native Migrations-, Datenbank- und Redaktionsbrowserlauf wird in GitHub Actions ausgeführt. [Prüfungen](https://github.com/Philip222111/crazyquizbro/pull/7/checks)
