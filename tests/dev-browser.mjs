@@ -15,6 +15,7 @@ const api = "http://" + host + ":" + apiPort;
 const health = api + "/api/health";
 const testDatabaseUrl = process.env.TEST_DATABASE_URL ?? "";
 const expectedStatus = testDatabaseUrl ? 200 : 503;
+const requestTimeoutMs = 5000; // Match the development setting in .env.example.
 const expectedLabel = testDatabaseUrl ? "Verbunden" : "Datenbank nicht bereit";
 for (const url of [web, health]) {
   if (
@@ -58,7 +59,7 @@ try {
     AUTH_WEB_ORIGIN: web,
     WEBSOCKET_ALLOWED_ORIGINS: web,
     VITE_API_URL: api,
-    VITE_API_TIMEOUT_MS: "1200",
+    VITE_API_TIMEOUT_MS: String(requestTimeoutMs),
   };
   const launch = (command, args, shell = false) =>
     children.push(
@@ -71,7 +72,7 @@ try {
     );
   const corepack = windows ? "corepack.cmd" : "corepack";
   if (prebuilt) {
-    launch(process.execPath, ["--watch", "apps/server/dist/main.js"]);
+    launch(process.execPath, ["apps/server/dist/main.js"]);
     launch(
       corepack,
       [
@@ -157,7 +158,7 @@ try {
   await page.getByRole("button", { name: "Erneut prüfen" }).click();
   await page.getByText(expectedLabel, { exact: true }).waitFor();
   await page.route(health, async (route) => {
-    await delay(1800);
+    await delay(requestTimeoutMs + 1000);
     await route.abort().catch(() => {});
   });
   await page.getByRole("button", { name: "Erneut prüfen" }).click();
