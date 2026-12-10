@@ -101,7 +101,7 @@ export function coverage(rows, today = new Date().toISOString().slice(0, 10)) {
   };
 }
 
-function candidateWarnings(rows, issue) {
+function candidateWarnings(rows, issue, onCandidatePair) {
   const words = new Map();
   const exact = new Map();
   const answers = new Map();
@@ -145,14 +145,19 @@ function candidateWarnings(rows, issue) {
         : null;
     if (choiceKey) {
       const match = answers.get(choiceKey);
-      if (match)
+      if (match) {
         issue(
           "warning",
           "SAME_OPTIONS",
           row,
-          "Gleiches Antwortset wie " + match + ".",
+          "Gleiches Antwortset wie " + match[0] + ".",
         );
-      else answers.set(choiceKey, row.identity.key);
+        if (onCandidatePair) {
+          for (const key of match)
+            onCandidatePair("SAME_OPTIONS", key, row.identity.key);
+          match.push(row.identity.key);
+        }
+      } else answers.set(choiceKey, [row.identity.key]);
     }
 
     const tokens = [
@@ -174,6 +179,7 @@ function candidateWarnings(rows, issue) {
     for (const [candidate, shared] of candidates) {
       const similarity = shared / (tokens.length + candidate.length - shared);
       if (shared >= 3 && similarity >= 0.72) {
+        onCandidatePair?.("SIMILAR_TEXT", candidate.key, row.identity.key);
         firstMatch ??= candidate.key;
         matchCount++;
       }
@@ -196,7 +202,10 @@ function metricLabels(rows, key) {
   );
 }
 
-export async function inspectContent(root, { checkManifest = true } = {}) {
+export async function inspectContent(
+  root,
+  { checkManifest = true, onCandidatePair } = {},
+) {
   const rows = [];
   const issues = [];
   const packages = [];
@@ -407,6 +416,7 @@ export async function inspectContent(root, { checkManifest = true } = {}) {
     candidateWarnings(
       rows.filter((row) => row.identity.key.startsWith(locale + ".")),
       issue,
+      onCandidatePair,
     );
   const canonical = new Map();
   for (const row of rows) {

@@ -175,6 +175,36 @@ test("content detects duplicate IDs and exact text with shuffled options", async
   );
 });
 
+test("offline audit streams every similar-text and equal-option pair", async (t) => {
+  const { root, save } = await workspace(t);
+  const file = sample();
+  const template = file.questions[0];
+  file.questions = ["eins", "zwei", "drei"].map((word) => {
+    const item = structuredClone(template);
+    item.identity.key += "-" + word;
+    item.draft.text =
+      "Woran erkennt man beim wiederholten Vergleich dieser isolierten künstlichen Redaktionstexte die Variante " +
+      word +
+      "?";
+    return item;
+  });
+  await save(file);
+  const pairs = { SIMILAR_TEXT: [], SAME_OPTIONS: [] };
+  const audited = await inspectContent(root, {
+    checkManifest: false,
+    onCandidatePair: (type, left, right) => pairs[type].push([left, right]),
+  });
+  const normal = await inspectContent(root, { checkManifest: false });
+  assert.deepEqual(audited.issues, normal.issues);
+  const [a, b, c] = file.questions.map((item) => item.identity.key);
+  for (const entries of Object.values(pairs))
+    assert.deepEqual(entries, [
+      [a, b],
+      [a, c],
+      [b, c],
+    ]);
+});
+
 test("import refuses incomplete previews before confirming any batch", async (t) => {
   const [row] = sample().questions;
   const calls = [];
