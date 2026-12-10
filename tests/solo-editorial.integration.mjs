@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { randomUUID, createHash } from "node:crypto";
-import { mkdir, writeFile, unlink } from "node:fs/promises";
-import { homedir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
+import { testCatalogDirectory } from "./test-catalog-directory.mjs";
+import { privateCatalogDirectory } from "../apps/server/dist/admin/questions/solo-catalog.js";
 import { localEditorialCatalog } from "../apps/server/dist/config/local-editorial.js";
 import { authEnvironment } from "./auth-fixture.mjs";
 import {
@@ -20,6 +21,8 @@ import { PrismaService } from "../apps/server/dist/database/prisma.service.js";
 import { proxy, until } from "./realtime-fixture.mjs";
 
 test("solo configuration defaults off and refuses production, nonlocal origins, binds and database targets", () => {
+  assert.throws(() => privateCatalogDirectory("relative"));
+  assert.throws(() => privateCatalogDirectory(fileURLToPath(new URL("../", import.meta.url))));
   const env = {
     NODE_ENV: "development",
     LOCAL_SOLO_EDITORIAL: "true",
@@ -136,12 +139,11 @@ test(
       },
     });
     const pin = createHash("sha256").update(bytes).digest("hex"),
-      dir = join(homedir(), ".mindclash", "private"),
+      dir = await testCatalogDirectory(t),
       file = join(dir, pin + ".json");
-    await mkdir(dir, { recursive: true });
     await writeFile(file, bytes, { flag: "wx", mode: 0o600 });
-    t.after(() => unlink(file));
     const server = await env.node({
+      MINDCLASH_PRIVATE_CATALOG_DIR: dir,
       LOCAL_SOLO_EDITORIAL: "true",
       LOCAL_SOLO_CATALOG: pin,
       NODE_ENV: "development",

@@ -275,12 +275,17 @@ test(
       }
       clock.forward(1);
       if (index === 3) {
-        const [tooLate] = await Promise.allSettled([
+        const [tooLate, concurrentPoll] = await Promise.allSettled([
           worker.answer(guest, matchId, question.roundId, attempt(correct)),
           otherWorker.advanceDue(),
         ]);
         assert.equal(tooLate.status, "rejected");
         assert.equal(tooLate.reason.code, "GAME_WINDOW_CLOSED");
+        assert.equal(concurrentPoll.status, "fulfilled");
+        // The first poll may skip the row locked by the rejected answer.
+        // The next poll at the same authoritative time must complete it exactly once.
+        const followupCount = await otherWorker.advanceDue();
+        assert.equal(concurrentPoll.value + followupCount, 1);
       } else {
         const beginResolution = performance.now();
         await Promise.all([worker.advanceDue(), otherWorker.advanceDue()]);

@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import {
@@ -45,9 +46,34 @@ type Candidate = {
   digest: string;
   proof: string;
 };
+export function privateCatalogDirectory(
+  configured = process.env.MINDCLASH_PRIVATE_CATALOG_DIR,
+) {
+  if (!configured) return join(homedir(), ".mindclash", "private");
+  if (!isAbsolute(configured))
+    throw new Error("Der private Katalogpfad muss absolut sein.");
+  const dir = realpathSync(configured);
+  const checkout = realpathSync(
+    fileURLToPath(new URL("../../../../../", import.meta.url)),
+  );
+  const pathFromCheckout = relative(checkout, dir);
+  if (
+    pathFromCheckout !== ".." &&
+    !pathFromCheckout.startsWith(".." + sep) &&
+    !isAbsolute(pathFromCheckout)
+  ) {
+    throw new Error(
+      "Der private Katalogpfad muss ausserhalb des Produktrepositorys liegen.",
+    );
+  }
+  return dir;
+}
+
 export function loadSoloCatalog(pin: string) {
+  if (!/^[0-9a-f]{64}$/.test(pin))
+    throw new Error("Ungültige Katalog-Prüfsumme.");
   const bytes = readFileSync(
-    join(homedir(), ".mindclash", "private", pin + ".json"),
+    join(privateCatalogDirectory(), pin + ".json"),
     "utf8",
   );
   if (hash(bytes) !== pin)

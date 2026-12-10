@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { unlink } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { homedir } from "node:os";
-import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
+import { testCatalogDirectory } from "./test-catalog-directory.mjs";
 import { seedDevelopmentData } from "../apps/server/dist/database/seed.js";
 import { bootstrapFirstAdmin } from "../scripts/first-admin.mjs";
 import {
@@ -54,19 +52,19 @@ async function publish(t, env, browser, port) {
   );
   const cookie = await loginCookie(env.server, admin, env.origin);
   const verified = await enroll(env.server, admin, cookie, env.origin);
+  const dir = await testCatalogDirectory(t);
   const { stdout } = await promisify(execFile)(process.execPath, [
     "scripts/prepare-solo-editorial.mjs",
     process.env.CONTENT_TEST_ROOT,
     env.server.base,
-  ]);
+  ], { env: { ...process.env, MINDCLASH_PRIVATE_CATALOG_DIR: dir } });
   const { digest, questions, candidates } = JSON.parse(stdout);
   assert.deepEqual([questions, candidates], [352, 105]);
   assert.notEqual(digest, process.env.LOCAL_SOLO_CATALOG);
-  t.after(() =>
-    unlink(join(homedir(), ".mindclash", "private", digest + ".json")),
-  );
+
   const api = await env.node({
     NODE_ENV: "development",
+    MINDCLASH_PRIVATE_CATALOG_DIR: dir,
     LOCAL_SOLO_EDITORIAL: "true",
     LOCAL_SOLO_CATALOG: digest,
     TRAINING_ENABLED: "false",
@@ -176,7 +174,8 @@ test(
     const page = await germanPage(browser, { reducedMotion: "reduce" });
     page.setDefaultTimeout(25000);
     await page.goto(origin + "/login");
-    await page.locator(".app-top select").selectOption("de");
+    await page.locator("main .locale-select select").selectOption("de");
+    await page.waitForFunction(() => document.documentElement.lang === "de");
     await page
       .getByLabel("Benutzername oder E-Mail-Adresse")
       .fill(player.username);
@@ -235,7 +234,7 @@ test(
             await page.getByLabel("Schwierig", { exact: true }).check();
           }
           if (mode === "CATEGORY_TRAINING") {
-            await page.getByRole("button", { name: /^Wissenswelten/ }).click();
+            await page.getByRole("button", { name: /^Wissenswelten/, expanded: false }).click();
             await page.getByLabel("Mathematik", { exact: true }).check();
           }
           await page

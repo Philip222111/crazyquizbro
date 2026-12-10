@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, readFile, rm, unlink, writeFile } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { parseEnv, promisify } from "node:util";
+import { testCatalogDirectory } from "./test-catalog-directory.mjs";
 import { seedDevelopmentData } from "../apps/server/dist/database/seed.js";
 import { runImport } from "../scripts/content.mjs";
 import {
@@ -43,18 +44,18 @@ test(
     const root = process.env.CONTENT_TEST_ROOT;
     await seedDevelopmentData(env.database.db);
     const { admin, player } = await editorialFixture(env);
+    const dir = await testCatalogDirectory(t);
     const { stdout } = await promisify(execFile)(process.execPath, [
       "scripts/prepare-solo-editorial.mjs",
       root,
       env.server.base,
-    ]);
+    ], { env: { ...process.env, MINDCLASH_PRIVATE_CATALOG_DIR: dir } });
     const { digest: pin, candidates, questions } = JSON.parse(stdout);
     assert.notEqual(pin, process.env.LOCAL_SOLO_CATALOG);
-    t.after(() =>
-      unlink(join(homedir(), ".mindclash", "private", pin + ".json")),
-    );
+
     const server = await env.node({
       NODE_ENV: "development",
+      MINDCLASH_PRIVATE_CATALOG_DIR: dir,
       LOCAL_SOLO_EDITORIAL: "true",
       LOCAL_SOLO_CATALOG: pin,
       TRAINING_ENABLED: "true",

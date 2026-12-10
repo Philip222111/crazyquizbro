@@ -48,6 +48,7 @@ services:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
     environment:
+      MP_SMTP_DISABLE_RDNS: "true"
       MP_MAX_MESSAGES: "100"
 volumes:
   mindclash-data:

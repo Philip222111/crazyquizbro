@@ -2,10 +2,9 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { inspectContent, makeBatches } from "./question-content.mjs";
-import { parseSoloCatalog } from "../apps/server/dist/admin/questions/solo-catalog.js";
+import { parseSoloCatalog, privateCatalogDirectory } from "../apps/server/dist/admin/questions/solo-catalog.js";
 import {
   questionExchangeBytes,
   questionExchangeLimit,
@@ -162,7 +161,7 @@ const bytes = JSON.stringify({
 });
 const { candidates } = parseSoloCatalog(bytes);
 const digest = createHash("sha256").update(bytes).digest("hex");
-const dir = join(homedir(), ".mindclash", "private");
+const dir = privateCatalogDirectory();
 await mkdir(dir, { recursive: true, mode: 0o700 });
 await writeFile(join(dir, digest + ".json"), bytes, { mode: 0o600 });
 console.log(
