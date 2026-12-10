@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { inspectContent, makeBatches } from "../scripts/question-content.mjs";
 import { runImport } from "../scripts/content.mjs";
-import { draftFor } from "./question-fixture.mjs";
+import { draftFor } from "./question-draft-fixture.mjs";
 
 function sample() {
   const draft = draftFor(

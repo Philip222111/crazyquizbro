@@ -1,17 +1,9 @@
 import { PrismaClient, type QuestionType } from "@prisma/client";
-import { catalog, difficulties } from "./seed-catalog.js";
+import { catalog, difficulties, slugify } from "./seed-catalog.js";
 import { QuestionService } from "./question.service.js";
 import type { PrismaService } from "./prisma.service.js";
 
-export function slugify(name: string) {
-  return name
-    .toLowerCase()
-    .replaceAll("ä", "ae")
-    .replaceAll("ö", "oe")
-    .replaceAll("ü", "ue")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
+export { slugify } from "./seed-catalog.js";
 
 export async function seedDevelopmentData(db: PrismaClient) {
   const questions = new QuestionService({ db } satisfies Pick<

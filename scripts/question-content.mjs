@@ -10,8 +10,7 @@ import {
   questionFormats,
   qualityIssues,
 } from "../packages/shared/dist/questions.js";
-import { catalog } from "../apps/server/dist/database/seed-catalog.js";
-import { slugify } from "../apps/server/dist/database/seed.js";
+import { catalog, slugify } from "../apps/server/src/database/seed-catalog.ts";
 
 export const worlds = new Map(
   catalog.map(({ slug, children }) => [

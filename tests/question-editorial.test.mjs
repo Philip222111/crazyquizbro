@@ -12,7 +12,7 @@ import {
   readQuestionExchange,
   writeQuestionCsv,
 } from "../packages/shared/dist/question-exchange.js";
-import { draftFor } from "./question-fixture.mjs";
+import { draftFor } from "./question-draft-fixture.mjs";
 
 test("true/false answer displays follow the question's own language", () => {
   for (const [language, expected] of Object.entries({
