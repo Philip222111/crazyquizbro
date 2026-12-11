@@ -77,7 +77,7 @@ export default function Page() {
                 <DisplayOptions
                   value={context.prefs}
                   change={context.update}
-                  showSidebar={false}
+                  showTheme={false}
                 />
                 <Switch
                   label={t("Tastaturhinweise und Zifferntasten")}

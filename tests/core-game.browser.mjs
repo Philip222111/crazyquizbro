@@ -81,8 +81,8 @@ test(
     await nav.getByRole("link", { name: "Rangliste" }).waitFor();
     assert.deepEqual(await nav.getByRole("link").allTextContents(), [
       "Start",
-      "Spielen",
       "Wissenswelten",
+      "Spielen",
       "Rangliste",
       "Freunde",
     ]);
@@ -252,7 +252,7 @@ test(
     );
     assert.equal(
       await editorPage
-        .getByRole("navigation", { name: "Mobile Navigation" })
+        .getByRole("navigation", { name: "Hauptnavigation" })
         .getByRole("link")
         .count(),
       5,

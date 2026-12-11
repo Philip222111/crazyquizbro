@@ -400,7 +400,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
           <DisplayOptions
             value={prefs}
             change={changeDisplay}
-            showSidebar={false}
+            showTheme={false}
           />
           <Switch
             label={t("Tastaturhinweise und Zifferntasten")}

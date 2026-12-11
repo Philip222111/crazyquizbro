@@ -64,34 +64,27 @@ function SelectSetting<T extends string>({
 export function DisplayOptions({
   value,
   change,
-  showSidebar = true,
+  showTheme = true,
   themeOnly = false,
 }: {
   value: DisplaySettings;
   change: (patch: Partial<DisplaySettings>) => void;
-  showSidebar?: boolean;
+  showTheme?: boolean;
   themeOnly?: boolean;
 }) {
   const { t } = useI18n();
-  const theme = <SelectSetting
-    label={t("Farbschema")}
-    value={value.theme}
-    options={themes}
-    change={(theme) => change({ theme })}
-  />;
+  const theme = (
+    <SelectSetting
+      label={t("Farbschema")}
+      value={value.theme}
+      options={themes}
+      change={(theme) => change({ theme })}
+    />
+  );
   if (themeOnly) return theme;
   return (
     <div className="settings-options">
-      {showSidebar && (
-        <>
-          {theme}
-          <Switch
-            label={t("Sidebar einklappen")}
-            checked={value.collapsed}
-            onChange={(event) => change({ collapsed: event.target.checked })}
-          />
-        </>
-      )}
+      {showTheme && theme}
       <SelectSetting
         label={t("Animationen")}
         value={value.motion}

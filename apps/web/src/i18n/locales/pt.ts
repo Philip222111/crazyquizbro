@@ -1627,4 +1627,5 @@ export default {
   "Die Spielmodi konnten nicht geladen werden.": "Não foi possível carregar os modos de jogo.",
   "Derzeit sind keine Spielmodi freigeschaltet.": "De momento não há modos de jogo ativos.",
   "Rückkampf ohne Wertung": "Desforra sem classificação",
+  Welten: "Mundos",
 } as const;

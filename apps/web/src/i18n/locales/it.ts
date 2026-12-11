@@ -1620,4 +1620,5 @@ export default {
   "Die Spielmodi konnten nicht geladen werden.": "Impossibile caricare le modalità di gioco.",
   "Derzeit sind keine Spielmodi freigeschaltet.": "Al momento non è attiva alcuna modalità di gioco.",
   "Rückkampf ohne Wertung": "Rivincita non classificata",
+  Welten: "Mondi",
 } as const;

@@ -109,9 +109,6 @@
     opacity: 1;
   }
 }
-.app-frame .bottom button {
-  transition: background-color var(--motion-quick) var(--ease);
-}
 .app-frame .mode-card {
   transition-duration: var(--motion-card);
 }

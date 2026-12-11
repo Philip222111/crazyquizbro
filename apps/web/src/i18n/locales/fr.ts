@@ -1627,4 +1627,5 @@ export default {
   "Die Spielmodi konnten nicht geladen werden.": "Impossible de charger les modes de jeu.",
   "Derzeit sind keine Spielmodi freigeschaltet.": "Aucun mode de jeu n’est actuellement activé.",
   "Rückkampf ohne Wertung": "Revanche non classée",
+  Welten: "Mondes",
 } as const;

@@ -1622,4 +1622,5 @@ export default {
   "Die Spielmodi konnten nicht geladen werden.": "Die Spielmodi konnten nicht geladen werden.",
   "Derzeit sind keine Spielmodi freigeschaltet.": "Derzeit sind keine Spielmodi freigeschaltet.",
   "Rückkampf ohne Wertung": "Rückkampf ohne Wertung",
+  Welten: "Welten",
 } as const;

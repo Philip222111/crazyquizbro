@@ -959,3 +959,4 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | CORE-08 | Gestaltung MC-009-R2, sechs Oberflächensprachen und additive Migration. [Prüfbericht](../acceptance/CORE_GAME_V1.md) |
 | CORE-09 | 105 publizierte Originalfragen in de-CH im lokalen Bestand. Weitere Fragen und Sprachrevisionen folgen dem redaktionellen Freigabeweg. |
 | CORE-10 | Kompakte Anordnung der Spieleroberflächen mit kürzeren Einstiegen und responsiven Moduskarten. [Visuelle Folgekorrektur](../acceptance/CORE_GAME_V1.md#kompakte-spieleroberfläche) |
+| CORE-11 | Horizontale Leiste auf Desktop, schwebendes Dock auf schmalen Geräten, zentraler Spieleinstieg und zugängliches Kontomenü. [Navigation](../acceptance/CORE_GAME_V1.md#neue-hauptnavigation) |

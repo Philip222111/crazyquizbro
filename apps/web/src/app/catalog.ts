@@ -154,15 +154,15 @@ export const modes: readonly GameMode[] = [
   },
 ];
 export const sections = ["Allgemein", "Gameplay", "Audio", "Konto", "Datenschutz"];
-export const coreNavigation = [
-  ["/", "Start", House],
-  ["/play", "Spielen", Swords],
-  ["/universe", "Wissenswelten", Globe],
-  ["/leaderboards", "Rangliste", Trophy],
-  ["/friends", "Freunde", Users],
-] as const;
+export const coreNavigation = {
+  home: ["/", "Start", House],
+  worlds: ["/universe", "Wissenswelten", Globe],
+  play: ["/play", "Spielen", Swords],
+  ranking: ["/leaderboards", "Rangliste", Trophy],
+  friends: ["/friends", "Freunde", Users],
+} as const;
 export const entries = [
-  ...coreNavigation.map(([path, title]) => ({ path, title })),
+  ...Object.values(coreNavigation).map(([path, title]) => ({ path, title })),
   ...Object.entries({
     "/profile": "Profil",
     "/settings": "Einstellungen",

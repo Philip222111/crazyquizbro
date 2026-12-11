@@ -1597,4 +1597,5 @@ export default {
   "Die Spielmodi konnten nicht geladen werden.": "The game modes could not be loaded.",
   "Derzeit sind keine Spielmodi freigeschaltet.": "No game modes are enabled at the moment.",
   "Rückkampf ohne Wertung": "Unranked rematch",
+  Welten: "Worlds",
 } as const;
