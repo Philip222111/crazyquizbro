@@ -380,6 +380,7 @@ export default function TrainingCenter({
             return (
               <button
                 className="training-mode"
+                  data-mode={mode}
                 disabled={locked}
                 key={mode}
                 type="button"

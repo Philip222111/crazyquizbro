@@ -1,13 +1,13 @@
 .profile-hero {
-  background: var(--card);
+  background: linear-gradient(145deg, var(--card), var(--surface));
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   isolation: isolate;
   overflow: hidden;
 }
 .profile-banner {
-  --banner-paper: color-mix(in srgb, var(--banner-tone) 12%, var(--card));
-  --banner-ink: color-mix(in srgb, var(--banner-tone) 48%, var(--text));
+  --banner-paper: color-mix(in srgb, var(--banner-tone) 21%, var(--card));
+  --banner-ink: color-mix(in srgb, var(--banner-tone) 50%, var(--text));
   display: block;
   width: 100%;
   height: auto;
@@ -15,7 +15,8 @@
   object-fit: cover;
 }
 .profile-hero > .profile-banner {
-  height: clamp(6.5rem, 12vw, 9.5rem);
+  height: clamp(7.5rem, 14vw, 11.5rem);
+  border-block-end: 1px solid var(--border);
 }
 .profile-hero-body {
   position: relative;
@@ -28,6 +29,8 @@
   padding: 0.65rem;
   width: fit-content;
   max-width: 100%;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
 }
 .profile-hero-body > p {
   margin-top: 0.9rem;

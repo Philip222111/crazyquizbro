@@ -46,7 +46,7 @@
   margin-top: var(--space-4);
 }
 .ds-card--gaming {
-  background: var(--surface);
+  background: linear-gradient(155deg, var(--card), var(--surface));
   border-top-color: var(--primary);
 }
 .ds-background {
@@ -126,13 +126,13 @@
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 .ds-button--primary:hover:not(:disabled) {
-  background: #094b43;
+  background: var(--primary-hover);
 }
 .ds-button--danger:hover:not(:disabled) {
   background: #b52c45;
 }
 .ds-button--action:hover:not(:disabled) {
-  background: #094b43;
+  background: var(--primary-hover);
 }
 .ds-button:active:not(:disabled) {
   transform: translateY(1px);

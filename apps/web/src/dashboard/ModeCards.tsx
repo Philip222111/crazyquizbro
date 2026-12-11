@@ -1,5 +1,5 @@
 import { useI18n } from "../i18n/LanguageProvider";
-import { ArrowDownRight, ArrowUpRight, Clock3, UsersRound } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Clock3, Play, UsersRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import { modes, type GameMode } from "../app/catalog";
 import { availabilityLabels, type Availability } from "../app/availability";
@@ -37,8 +37,10 @@ export function QuickPlayCard({
       data-mode={slug}
       to={"/play/" + slug}
     >
-      <span className="mode-icon">
-        <Icon size={21} aria-hidden="true" />
+      <span className="mode-art" aria-hidden="true">
+        <span className="mode-icon">
+          <Icon size={34} />
+        </span>
       </span>
       <div className="mode-copy">
         {recent && <span className="mode-recent">{t("Zuletzt gespielt")}</span>}
@@ -68,10 +70,10 @@ export function QuickPlayCard({
 }
 
 const quickModes: readonly string[] = [
+  "bots",
   "duel",
   "casual",
   "private",
-  "bots",
   "speedrun",
 ];
 
@@ -124,13 +126,18 @@ export function GameModeShowcase({
       ];
   return (
     <section
-      className="dash-section"
+      className={standalone ? "dash-section modes-overview" : "dash-section"}
       id="spielmodi"
       aria-labelledby="mode-title"
       tabIndex={-1}
     >
       <div className="dash-section-head">
         <h2 id="mode-title">{t("Spielmodi")}</h2>
+        {standalone && (
+          <Link className="ds-button ds-button--primary" to="/training">
+            <Play size={17} aria-hidden="true" /> {t("Training öffnen")}
+          </Link>
+        )}
       </div>
       <p className="dash-intro">
         {t(

@@ -1541,4 +1541,9 @@ export default {
   "Entwicklungsvorschau · Animation und Audio":
     "Entwicklungsvorschau · Animation und Audio",
   Tags: "Tags",
+  "Solo trainieren, gegen Bots antreten und Wissenswelten entdecken.": "Solo trainieren, gegen Bots antreten und Wissenswelten entdecken.",
+  "Farbschema": "Farbschema",
+  "Dunkles Farbschema": "Dunkles Farbschema",
+  "Helles Farbschema": "Helles Farbschema",
+  "System übernehmen": "System übernehmen",
 } as const;

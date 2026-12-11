@@ -7,7 +7,7 @@
   flex-direction: column;
   color-scheme: dark;
   color: var(--text);
-  background: var(--background);
+  background: radial-gradient(ellipse 64rem 38rem at 50% 0, var(--raised), var(--background) 83%);
   font-variant-numeric: tabular-nums;
   padding-inline: max(env(safe-area-inset-left), 0px)
     max(env(safe-area-inset-right), 0px);
@@ -18,7 +18,7 @@
   min-height: 74px;
   gap: 1rem;
   padding: 0.65rem max(1.25rem, calc((100vw - 88rem) / 2));
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--primary);
   background: color-mix(in srgb, var(--background) 82%, transparent);
 }
 .match-mark,
@@ -99,9 +99,12 @@
   isolation: isolate;
   padding: clamp(1.15rem, 3.5vw, 2.85rem);
   min-height: clamp(21.5rem, 59vh, 40rem);
-  border-top-color: color-mix(in srgb, var(--arena-color) 64%, var(--border));
-  background: var(--surface);
+  border-block-start: 3px solid color-mix(in srgb, var(--arena-accent) 70%, var(--border));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--arena-color) 13%, var(--surface)), var(--surface) 65%);
 }
+.match-shell[data-background="off"],
+.match-shell[data-quality="low"] { background: var(--background); }
+.match-shell:is([data-background="off"], [data-quality="low"]) .match-stage { background: var(--surface); }
 .match-stage h1 {
   font: var(--weight-bold) clamp(1.75rem, 3.25vw, 3.25rem)/1.14 var(--font-body);
   letter-spacing: -0.045em;
@@ -227,16 +230,14 @@
 }
 .match-clock strong {
   color: var(--timer-accent);
-  font-weight: 700;
-  font-size: clamp(1.5rem, 3vw, 2.4rem);
-  line-height: 1;
+  font: 800 clamp(1.8rem, 3.5vw, 2.8rem) / 1 var(--font-display);
 }
 .match-clock small {
   font-size: 0.53em;
 }
 .match-clock-track {
   margin-top: 0.62rem;
-  height: 7px;
+  height: 8px;
   background: var(--raised);
   border-radius: 99px;
   overflow: hidden;
@@ -286,7 +287,7 @@
   place-items: center;
   background: var(--raised);
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   color: var(--arena-accent);
   font: 700 0.85rem var(--font-mono);
 }
@@ -318,6 +319,7 @@
 }
 .match-answer[data-state="correct"] {
   border-color: var(--success);
+  box-shadow: inset 3px 0 var(--success);
   --answer-surface: color-mix(in srgb, var(--success) 14%, var(--card));
 }
 .match-answer[data-state="correct"] .match-answer-mark {
@@ -325,6 +327,7 @@
 }
 .match-answer[data-state="incorrect"] {
   border-color: var(--danger);
+  box-shadow: inset 3px 0 var(--danger);
   --answer-surface: color-mix(in srgb, var(--danger) 15%, var(--card));
 }
 .match-answer[data-state="incorrect"] .match-answer-mark {

@@ -108,6 +108,13 @@ export function Dashboard({
           </p>
         )}
         <DashboardHero visitor={data.visitor} />
+        <QuickPlaySection
+          recentMode={
+            data.visitor.kind === "guest" || data.visitor.kind === "account"
+              ? undefined
+              : data.visitor.player.recentMode
+          }
+        />
         <div className="dash-columns">
           <WidgetBoundary>
             <KnowledgeDiscovery
@@ -139,13 +146,6 @@ export function Dashboard({
             )}
           </div>
         </div>
-        <QuickPlaySection
-          recentMode={
-            data.visitor.kind === "guest" || data.visitor.kind === "account"
-              ? undefined
-              : data.visitor.player.recentMode
-          }
-        />
         <GameModeShowcase />
         <section className="dash-section" aria-labelledby="extras-title">
           <div className="dash-section-head">

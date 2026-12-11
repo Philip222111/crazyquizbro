@@ -29,6 +29,6 @@ Weitere Details stehen in [Marke](./BRAND_GUIDELINES.md), [Tokens](./DESIGN_TOKE
 
 Die spätere Hauptnavigation kann auf `PageContainer`, `ResponsiveStack`, den gemeinsamen Breakpoints und den frei kombinierbaren Button-Varianten aufbauen. Das kompakte Markensymbol eignet sich für mobile Header. Für Routenziele, Navigationsumfang und Seitenstruktur gilt der separat zugewiesene Task-07-Auftrag. Der Entwicklungs-Showcase ist eine eigene Route.
 
-## Gestalterische Revision vom 10. Dezember 2026
+## Gestalterische Revision vom 11. Dezember 2026
 
-Für neue und geänderte Oberflächen gilt [DESIGN.md](../DESIGN.md). Die historischen Beschreibungen oben dokumentieren den ursprünglichen Stand. Farben, Typografie, Layout und Effekte richten sich jetzt nach der [Art Direction](design/ART_DIRECTION.md).
+Für neue und geänderte Oberflächen gilt [DESIGN.md](../DESIGN.md). Die Gaming-Gestaltung verwendet Indigo als Grundpalette, Violett für Interaktion und Koralle für hervorgehobene Spieleinstiege. Das Farbschema ist dunkel, hell oder systemabhängig einstellbar. Die Bilder der Orbital-Arena und des Wissensatlas sowie die Displayschrift werden lokal ausgeliefert. [Prüfnachweis](acceptance/GAMING_REDESIGN.md)

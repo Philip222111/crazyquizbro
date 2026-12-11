@@ -1,5 +1,7 @@
 # Art Direction · Wettkampfprotokoll
 
+Dieser Bericht beschreibt die visuelle Entscheidung vom 10. Dezember 2026. Die Gaming-Gestaltung vom 11. Dezember ist in [DESIGN.md](../../DESIGN.md) und [MC-009-R2](../requirements/TASK_MC_009_R2.md) festgelegt.
+
 Die drei Entwurfsrichtungen wurden anhand derselben drei Tätigkeiten verglichen: Training finden, eine Frage beantworten, eine Revision freigeben.
 
 | Richtung | Räumliche Organisation und Wiedererkennung | Eignung und Grenzen |

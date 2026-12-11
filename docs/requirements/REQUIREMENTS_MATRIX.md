@@ -936,3 +936,11 @@ Die spätere Task 54 übernimmt diese Architektur und dieselben sechs Sprachen. 
 ## MC-009-R1 · Projektweite visuelle Revision
 
 Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für Tasks 06–10, 12–14, 18 und 19 sowie zukünftige Oberflächen. [Verbindliche Definition](../../DESIGN.md) · [Originalauftrag](sources/GLOBAL_ANTI_SLOP_REDESIGN_WORK_ORDER.md) · [Abnahmestand](../acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md)
+
+## MC-009-R2 · Projektweite Gaming-Gestaltung
+
+| Anforderung | Umsetzung und Nachweis |
+| --- | --- |
+| MC-009-R2-01 | Bildgeführtes Dashboard, unterscheidbare Modi und eigene Bildmarkenfarben. [Browser- und Bildnachweise](../acceptance/GAMING_REDESIGN.md) |
+| MC-009-R2-02 | Gemeinsame Tokens für Spieler- und Redaktionsoberflächen, sechs Sprachen und unveränderte serverseitige Spielverträge. [Prüfbericht](../acceptance/GAMING_REDESIGN.md#prüfungen) |
+| MC-009-R2-03 | Responsive Bedienung, Farbschema, Effekte, Fokus und Kontrast. [Prüfbericht](../acceptance/GAMING_REDESIGN.md#prüfungen) |

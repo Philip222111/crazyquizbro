@@ -1516,4 +1516,9 @@ export default {
   "Entwicklungsvorschau · Animation und Audio":
     "Development preview · animation and audio",
   Tags: "Tags",
+  "Solo trainieren, gegen Bots antreten und Wissenswelten entdecken.": "Train solo, take on bots, and explore worlds of knowledge.",
+  "Farbschema": "Color scheme",
+  "Dunkles Farbschema": "Dark theme",
+  "Helles Farbschema": "Light theme",
+  "System übernehmen": "Use system theme",
 } as const;

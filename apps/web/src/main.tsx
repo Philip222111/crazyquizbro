@@ -8,6 +8,9 @@ import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 import Shell from "./app/Shell";
 import { entries } from "./app/catalog";
 import { PageLoading } from "./design-system/PageLoading";
+import { readDisplay } from "./settings/display";
+
+document.documentElement.dataset.colorScheme = readDisplay().theme;
 const page = async () => ({ Component: (await import("./app/Page")).default });
 const dashboard = async () => ({
   Component: (await import("./dashboard/DashboardPage")).default,

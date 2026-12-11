@@ -1,5 +1,9 @@
 # Entwicklungsstand
 
+## Gaming-Gestaltung vom 11. Dezember 2026
+
+MC-009-R2 gestaltet Startseite, Spielmodi, Wissensatlas, Training, Match und die gemeinsamen Konto- und Redaktionsoberflächen neu. Dunkles Indigo ist voreingestellt. Ein helles und ein systemabhängiges Farbschema stehen in den Einstellungen zur Verfügung. [Anforderungen](docs/requirements/TASK_MC_009_R2.md) · [Umsetzung und Prüfungen](docs/acceptance/GAMING_REDESIGN.md)
+
 ## Aktueller Stand vom 10. Dezember 2026
 
 Der Entwicklungsbranch enthält die konsolidierten Tasks 01–19 und ihre Korrekturen. 36 isolierte Sprach-Modus-Kombinationen sowie die Spieler- und Administrationsreise sind technisch durchgespielt. Der private internationale Bestand umfasst 2.596 Fragen in sechs Sprachen. Die [Einzelabnahmen aller Tasks](docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) und die [17 Entscheidungen](docs/acceptance/FINAL_GREEN_UPDATE_2.md) enthalten den aktuellen Prüfstand. Die folgenden Einträge gehören zu ihren jeweiligen historischen Datenständen.

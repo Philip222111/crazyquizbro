@@ -205,6 +205,7 @@ function ApplicationShell() {
   function update(patch: Partial<DisplaySettings>) {
     const next = { ...prefs, ...patch };
     setPrefs(next);
+    document.documentElement.dataset.colorScheme = next.theme;
     void audio.play("success");
     try {
       localStorage.setItem(displayKey, JSON.stringify(next));
@@ -236,7 +237,7 @@ function ApplicationShell() {
         {t("Zum Inhalt")}
       </a>
       <aside className="rail">
-        <Link to="/" aria-label={t("MINDCLASH Start")}>
+        <Link className="rail-brand" to="/" aria-label={t("MINDCLASH Start")}>
           <img
             src={
               prefs.collapsed

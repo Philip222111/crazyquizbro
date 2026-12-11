@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+Die Folgeentscheidung [MC-009-R2](TASK_MC_009_R2.md) vom 11. Dezember 2026 aktualisiert die projektweite visuelle Richtung.
+
 Der [Final-Green-Auftrag 19.2-F](sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt) vom 10. Dezember 2026 konsolidiert den aktuellen Pflichtumfang bis Task 19. Seine Abschnittsnummern bezeichnen die ergänzenden Anforderungen. [Einzelentscheidungen](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md)
 
 Dieser Katalog führt die Anforderungen der Haupttasks 01–19 mit stabilen Kennungen. Er enthält **fünf vollständige Originalaufträge** und **14 rekonstruierte Task-Dateien**. Die Rekonstruktionen bleiben bis zur Bestätigung durch den Projektinhaber als solche gekennzeichnet. Der technische Fortschritt wird in der Abnahmematrix und den bisherigen Berichten geführt.

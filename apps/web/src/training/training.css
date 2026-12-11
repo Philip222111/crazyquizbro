@@ -1,6 +1,6 @@
 .training-hub {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
   min-width: 0;
 }
 .training-panel,
@@ -12,8 +12,7 @@
   min-width: 0;
 }
 .training-panel h2 {
-  font-size: 1.32rem;
-  font-weight: var(--weight-bold);
+  font: 800 1.75rem / 1.1 var(--font-display);
   margin: 0 0 0.65rem;
 }
 .training-panel p {
@@ -21,20 +20,33 @@
   margin: 0.5rem 0;
 }
 .training-hero {
+  color-scheme: dark;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 1rem;
-  background: var(--surface);
-  border-top-color: var(--primary);
+  min-height: clamp(15rem, 24vw, 20rem);
+  padding: clamp(1.3rem, 4vw, 3.25rem);
+  color: var(--text);
+  background: linear-gradient(90deg, #0b0e20fa, #12152bd9 46%, #12152b25),
+    url("/art/orbital-arena.jpg") 78% 63% / cover;
+  border-color: #66689d;
 }
 .training-hero h2 {
-  font-size: var(--text-section);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  font-weight: 780;
+  font: 800 clamp(2.15rem, 5vw, 4.4rem) / 1 var(--font-display);
+  text-transform: uppercase;
   margin: 0;
 }
+.training-hero .ds-button--primary {
+  background: var(--launch);
+  border-color: var(--launch);
+  color: var(--launch-ink);
+}
+.training-hero .ds-button--primary:hover:not(:disabled) {
+  background: var(--launch-hover);
+}
+[data-background="off"] .training-hero,
+[data-quality="low"] .training-hero { background: var(--surface); }
 .training-hero p {
   color: var(--muted);
   max-width: 55ch;
@@ -76,11 +88,25 @@
   overflow-wrap: anywhere;
   gap: 0.38rem;
   padding: 0.88rem;
-  min-height: 88px;
+  min-height: 106px;
   background: var(--card);
   color: var(--text);
   border: 1px solid var(--control-border);
   border-radius: var(--radius);
+}
+.training-mode {
+  --training-accent: var(--primary-light);
+  border-block-start: 3px solid var(--training-accent);
+}
+.training-mode:is([data-mode="BOT_DUEL"], [data-mode="BOT_ARENA"]) {
+  --training-accent: light-dark(#973b29, #ffad92);
+}
+.training-mode:is([data-mode="CATEGORY_TRAINING"], [data-mode="DIFFICULTY_TRAINING"]) {
+  --training-accent: light-dark(#186653, #9ae5d6);
+}
+.training-mode strong,
+.training-bot strong {
+  font: 800 1.38rem / 1.08 var(--font-display);
 }
 .training-mode:not(:disabled):hover,
 .training-bot:not(:disabled):hover,
@@ -93,7 +119,7 @@
   );
   border-color: var(--primary-light);
 }
-.training-mode svg,
+.training-mode svg { color: var(--training-accent); }
 .training-bot > svg {
   color: var(--primary-light);
 }

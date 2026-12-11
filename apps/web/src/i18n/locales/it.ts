@@ -1539,4 +1539,9 @@ export default {
   "Entwicklungsvorschau · Animation und Audio":
     "Anteprima di sviluppo · animazioni e audio",
   Tags: "Tag",
+  "Solo trainieren, gegen Bots antreten und Wissenswelten entdecken.": "Allenati in solitaria, sfida i bot ed esplora mondi del sapere.",
+  "Farbschema": "Tema colori",
+  "Dunkles Farbschema": "Tema scuro",
+  "Helles Farbschema": "Tema chiaro",
+  "System übernehmen": "Usa il tema di sistema",
 } as const;

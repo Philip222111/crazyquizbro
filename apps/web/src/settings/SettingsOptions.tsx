@@ -21,6 +21,11 @@ const quality = [
   ["medium", "Mittel"],
   ["high", "Hoch"],
 ] as const;
+const themes = [
+  ["dark", "Dunkles Farbschema"],
+  ["light", "Helles Farbschema"],
+  ["system", "System übernehmen"],
+] as const;
 
 function SelectSetting<T extends string>({
   label,
@@ -69,11 +74,19 @@ export function DisplayOptions({
   return (
     <div className="settings-options">
       {showSidebar && (
-        <Switch
-          label={t("Sidebar einklappen")}
-          checked={value.collapsed}
-          onChange={(event) => change({ collapsed: event.target.checked })}
-        />
+        <>
+          <SelectSetting
+            label={t("Farbschema")}
+            value={value.theme}
+            options={themes}
+            change={(theme) => change({ theme })}
+          />
+          <Switch
+            label={t("Sidebar einklappen")}
+            checked={value.collapsed}
+            onChange={(event) => change({ collapsed: event.target.checked })}
+          />
+        </>
       )}
       <SelectSetting
         label={t("Animationen")}

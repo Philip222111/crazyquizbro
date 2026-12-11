@@ -5,7 +5,7 @@
   display: grid;
   grid-template-columns: 16rem minmax(0, 1fr);
   min-height: 100dvh;
-  background: var(--background);
+  background: radial-gradient(ellipse 58rem 35rem at 70% 0, var(--card), var(--background) 83%);
   color: var(--admin-text);
 }
 .admin-sidebar {
@@ -44,8 +44,9 @@
 }
 .admin-sidebar nav a:hover,
 .admin-sidebar nav a.active {
-  background: var(--raised);
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
   color: var(--primary-light);
+  box-shadow: inset 3px 0 var(--primary);
 }
 .admin-header {
   display: flex;
@@ -64,6 +65,7 @@
   justify-content: start;
   gap: 0.25rem;
   padding: 0 0 1rem;
+  border-block-end-color: var(--primary);
 }
 .admin-workspace { min-width: 0; }
 .admin-content {
@@ -76,7 +78,7 @@
 }
 .admin-content h1 {
   margin: 0.5rem 0;
-  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  font: 800 clamp(2.05rem, 4vw, 3.25rem) / 1.04 var(--font-display);
 }
 .admin-content h2 {
   font-size: 1.2rem;
@@ -106,7 +108,8 @@
 }
 .admin-stats strong {
   display: block;
-  font-size: 1.8rem;
+  font: 800 2.35rem / 1.1 var(--font-display);
+  color: var(--primary-light);
   margin-top: 0.35rem;
 }
 .admin-table {
@@ -127,6 +130,7 @@
 }
 .admin-table th {
   color: var(--muted);
+  background: var(--card);
 }
 .admin-actions,
 .admin-filters,

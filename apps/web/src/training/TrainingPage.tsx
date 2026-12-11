@@ -34,22 +34,24 @@ export default function TrainingPage() {
           />
         </Suspense>
       ) : (
-        <section className="training-panel">
-          <p>
-            {state.status === "initializing"
-              ? t("Sitzung wird geprüft.")
-              : t(
-                  "Melde dich an, um Trainingsmatches und persönliche Ergebnisse zu nutzen.",
-                )}
-          </p>
-          {state.status !== "initializing" && (
-            <Link
-              className="ds-button ds-button--primary"
-              to="/login?weiter=%2Ftraining"
-            >
-              {t("Anmelden")}
-            </Link>
-          )}
+        <section className="training-hero">
+          <div>
+            <p>
+              {state.status === "initializing"
+                ? t("Sitzung wird geprüft.")
+                : t(
+                    "Melde dich an, um Trainingsmatches und persönliche Ergebnisse zu nutzen.",
+                  )}
+            </p>
+            {state.status !== "initializing" && (
+              <Link
+                className="ds-button ds-button--primary"
+                to="/login?weiter=%2Ftraining"
+              >
+                {t("Anmelden")}
+              </Link>
+            )}
+          </div>
         </section>
       )}
     </PageLayout>

@@ -4,7 +4,7 @@ Die Route `/` lädt das Dashboard innerhalb der bestehenden Application Shell. G
 
 ## Darstellung
 
-Die Startseite verwendet das Themenregister und semantische Petrol-Aktionen. Auf grossen Ansichten steht der Fortschrittsbereich rechts neben der Kategorieauswahl. Tablet und Smartphone ordnen die Abschnitte untereinander an. Die Modusliste passt ihre Spaltenzahl an den verfügbaren Platz an. Die vorhandenen Einstellungen für reduzierte Bewegung und Lichteffekte gelten auch im Dashboard.
+Die Startseite führt mit der Orbital-Arena, einer hervorgehobenen Trainingsaktion und Moduskarten in das Spiel. Auf grossen Ansichten steht der Fortschrittsbereich rechts neben der Kategorieauswahl. Tablet und Smartphone ordnen diese Bereiche untereinander an. Die Modusliste passt ihre Spaltenzahl an den verfügbaren Platz an. Bewegung und Hintergrundmotive berücksichtigen die Anzeigeeinstellungen. [Gestaltung und Abnahme](acceptance/GAMING_REDESIGN.md)
 
 Die Option «Kompakte Ansicht» verdichtet Abstände und blendet zusätzliche Beschreibungen sowie optionale Aktivitätsvorschauen aus. Der Schalter bleibt sichtbar und speichert seine Einstellung lokal im Browser. Ohne Browser-Speicher gilt die Auswahl bis zum Verlassen der Ansicht.
 

@@ -1,21 +1,21 @@
 # MINDCLASH gestalten
 
-**Verbindlich für jede Änderung an der Oberfläche ab 10. Dezember 2026.** MINDCLASH verwendet ein Wettkampfprotokoll als gestalterisches Vorbild. Vor einer Runde steht die Entscheidung über Modus, Thema und Gegner im Vordergrund. Während einer Frage zählen verbleibende Zeit, Frage und Antwort. Nach der Auflösung dürfen Ergebnis und Herleitung Platz einnehmen.
+**Verbindlich ab 11. Dezember 2026.** MINDCLASH öffnet mit einer futuristischen Quiz-Arena. Bildgeführte Einstiege helfen bei der Wahl von Modus und Thema. Während einer Frage zählen verbleibende Zeit, Frage und Antwort. Nach der Auflösung erhalten Ergebnis und Herleitung Platz. [Gestaltungsrevision MC-009-R2](docs/requirements/TASK_MC_009_R2.md)
 
 ## Eine neue Seite oder Aktion entwerfen
 
 1. Benenne die Aufgabe, den Akteur und den serverseitig belegten Zustand. Schreibe den Text der wichtigsten Aktion zuerst. Auf dem Dashboard führt sie zum verfügbaren Training. Bei fehlender Berechtigung oder fehlendem Fragenbestand erkläre die konkrete Voraussetzung.
 2. Wähle das Layout nach der Aufgabe. Entdeckung verwendet ein durchsuchbares Register mit wiedererkennbaren Kategorien. Ein Match bündelt Frage, Antwort und Rundenstand. Redaktion braucht Filter, vergleichbare Spalten, Quellennachweise und unterscheidbare Entscheidungen für Freigabe und Veröffentlichung.
-3. Verwende [semantische Tokens](apps/web/src/design-system/tokens.css) und die [vorhandenen Komponenten](apps/web/src/components/ui.tsx). Prüfe vor einer neuen Variante, welche Aufrufer sie teilen. Kategorieakzente kennzeichnen Themen. Petrol kennzeichnet Interaktion. Eigene Statusfarben tragen immer auch Text oder ein erkennbares Symbol.
+3. Verwende [semantische Tokens](apps/web/src/design-system/tokens.css) und die [vorhandenen Komponenten](apps/web/src/components/ui.tsx). Kategorieakzente kennzeichnen Themen. Violett kennzeichnet Interaktion und Koralle den hervorgehobenen Spieleinstieg. Eigene Statusfarben tragen immer auch Text oder ein erkennbares Symbol.
 4. Formuliere echte Produkttexte in den sechs Katalogen für en, de, fr, it, es und pt. Englisch ist die Vorgabe für neue Gäste. Lange Labels dürfen umbrechen. Eigennamen und private Frageninhalte behalten ihre fachliche Herkunft.
 5. Baue und prüfe den gesamten Weg vom Einstieg über die Entscheidung bis zur Rückmeldung. Ladezeit, leerer Bestand, ungültige Eingabe, Netzfehler, Sitzungsablauf, fehlende Rechte und erfolgreich gespeicherte Änderungen brauchen jeweils eine verständliche Darstellung. Bewahre Eingaben bei behebbaren Fehlern.
 6. Öffne die tatsächliche Anwendung. Bediene den geänderten Weg mit Tastatur sowie bei schmaler und breiter Ansicht. Kontrolliere Fokus nach Navigation und Dialogschluss, Textvergrösserung, Kontraste, lange Sprachfassungen und reduzierte Bewegung. Halte Viewport, Datenzustand, Befund und Regressionstest in der Task-Abnahme fest.
 
 ## Formen, Farbe und Schrift
 
-Die Standard-Arbeitsfläche hat einen kühlen Papiergrund, dunkle Schrift und matte Petrol-Aktionen. Das dunkle Farbsystem hebt Arbeitsflächen durch abgestufte Helligkeit ab. Die Matchansicht erhält eine eigene dunkle Arena-Palette. Ein Rahmen kennzeichnet ein Steuerelement, eine Tabelle oder eine tatsächliche Gruppe. Schatten gehören auf schwebende Ebenen. Konkurrierende Akzentflächen, flächige Glows, bewegte Hintergründe und dekorative Diagramme erschweren die Orientierung.
+Die Standardpalette verbindet tiefe Indigotöne, helle Schrift und klar abgestufte Arbeitsflächen. Hell und Systemeinstellung stehen in der Darstellungsauswahl zur Verfügung. Karten für Spieleinstiege zeigen Modussymbole und eigene Akzente. Die Arena verwendet Themenfarben für Timer und Auswahl und getrennte Signale für bestätigte Ergebnisse. Redaktion und Kontofunktionen erhalten kontrastreiche, ruhige Formulare und Tabellen. Grosse Bilder gehören an Einstiege. Bei ausgeschalteten Hintergründen oder niedriger Grafikqualität treten einfarbige Flächen an ihre Stelle.
 
-Die lokale UI-Schrift und ihre System-Fallbacks halten Fragezeichen, Akzente und mehrzeilige Antworten lesbar, ohne einen Fontdownload auszulösen. Titel nutzen die Display-Familie der Tokens. Fliesstext beginnt bei 1 rem. Die kleine Stufe dient ergänzenden Labels. Zahlen in Timern, Ergebnissen und Vergleichen verwenden tabellarische Ziffern. Abstände von 4, 8 und 12 px verbinden Inhalte; 16, 24 und 32 px trennen Arbeitsgruppen. Begrenze die Lesebreite einer Frage unabhängig von der Breite des Spielfelds.
+Barlow Condensed gehört zu Überschriften, Moduskarten und kurzen Anzeigen. Die WOFF2-Datei wird mit der Anwendung ausgeliefert. Fliesstext und Formularwerte verwenden die UI-Schrift mit lokalen System-Fallbacks. Zahlen in Timern, Ergebnissen und Vergleichen verwenden tabellarische Ziffern. Begrenze die Lesebreite einer Frage unabhängig von der Breite des Spielfelds.
 
 ## Wiedererkennbare Spielinformation
 
@@ -27,7 +27,7 @@ Die lokale UI-Schrift und ihre System-Fallbacks halten Fragezeichen, Akzente und
 
 Pro Arbeitsbereich erhält eine primäre Aktion Gewicht. Links navigieren, Buttons führen Aktionen aus. Jede Icon-Aktion benötigt einen zugänglichen Namen. Formulare behalten sichtbare Labels, Feldfehler und notwendigen Schutz für Kontolöschung, Faktoren und Redaktion. Prüfe Normaltext auf 4,5:1 und grosse Schrift sowie relevante Bedienelemente auf 3:1. Die wichtigsten Touchziele sind mindestens 44 CSS-Pixel hoch. Tabellen dürfen innerhalb eines beschrifteten Bereichs scrollen. Die Dokumentbreite muss der Gerätebreite folgen.
 
-Für gestalterische Änderungen gelten die aktuelle [Art Direction](docs/design/ART_DIRECTION.md) und der [Originalauftrag](docs/requirements/sources/GLOBAL_ANTI_SLOP_REDESIGN_WORK_ORDER.md). Fachliche Kriterien und Sicherheitsverträge der früheren Tasks bleiben verbindlich. Weiterentwicklungen mit neuer Markenentscheidung benötigen Datum, autorisierende Quelle, betroffene Regeln und visuelle Nachweise.
+Für gestalterische Änderungen gelten diese Regeln und der [Auftrag zur Gaming-Gestaltung](docs/requirements/sources/GAMING_REDESIGN_WORK_ORDER.md). Die [vorherige Art Direction](docs/design/ART_DIRECTION.md) und der [Originalauftrag aus 19.2-F](docs/requirements/sources/GLOBAL_ANTI_SLOP_REDESIGN_WORK_ORDER.md) dokumentieren die Entwicklung. Fachliche Kriterien und Sicherheitsverträge der früheren Tasks bleiben verbindlich.
 
 ## Geprüfte Bedienmuster für den Trainingsweg
 

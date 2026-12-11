@@ -1544,4 +1544,9 @@ export default {
   "Entwicklungsvorschau · Animation und Audio":
     "Vista previa de desarrollo · animación y audio",
   Tags: "Etiquetas",
+  "Solo trainieren, gegen Bots antreten und Wissenswelten entdecken.": "Entrena en solitario, enfréntate a bots y explora mundos de conocimiento.",
+  "Farbschema": "Tema de color",
+  "Dunkles Farbschema": "Tema oscuro",
+  "Helles Farbschema": "Tema claro",
+  "System übernehmen": "Usar el tema del sistema",
 } as const;

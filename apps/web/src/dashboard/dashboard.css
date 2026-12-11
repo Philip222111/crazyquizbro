@@ -2,41 +2,86 @@
   padding-block: 0;
 }
 .dashboard {
-  max-width: 100rem;
+  max-width: 93rem;
   margin-inline: auto;
   padding: clamp(0.9rem, 2.6vw, 2.5rem) clamp(0.9rem, 3.2vw, 3rem) 3rem;
 }
 .dashboard > .ds-stack {
-  gap: clamp(1.65rem, 3vw, 3rem);
+  gap: clamp(1.6rem, 2.8vw, 2.75rem);
   grid-template-columns: minmax(0, 1fr);
 }
 .dash-hero {
-  border-block-start: 3px solid var(--text);
-  border-block-end: 1px solid var(--border);
-  padding-block: clamp(1rem, 3vw, 2rem);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(19.5rem, 31vw, 28rem);
+  padding: clamp(1.3rem, 4.5vw, 4.5rem);
+  border: 1px solid #656798;
+  border-radius: var(--radius-lg);
+  background: #0d1026;
+  color: #f8f7ff;
+  overflow: hidden;
+}
+.dash-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #090c1cf7, #0d1026c9 38%, #10123124 78%),
+    url("/art/orbital-arena.jpg") center right / cover;
+}
+.dash-hero-copy {
+  max-width: 39rem;
 }
 .dash-hero h1 {
-  font: var(--weight-bold) var(--text-page)/1.15 var(--font-display);
-  letter-spacing: -0.035em;
+  font: 800 clamp(2.9rem, 6.7vw, 6.3rem) / 0.95 var(--font-display);
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.dash-hero h1 em { color: var(--primary-light); font-style: normal; }
+.dash-hero h1 em { color: #d3caff; font-style: normal; }
+.dash-hero-copy > p {
+  margin-block: 1rem 0;
+  max-width: 38ch;
+  color: #dbe0fa;
+  line-height: var(--leading-body);
+}
 .dash-hero-actions {
   display: flex;
-  gap: 0.5rem 1.25rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
   align-items: center;
-  margin-top: 1rem;
+  margin-top: 1.35rem;
 }
 .dash-hero-actions a { max-width: 100%; overflow-wrap: anywhere; }
-.dash-hero-actions a:not(.ds-button) {
+.dash-hero-actions .ds-button { min-height: 48px; }
+.dash-hero-actions .ds-button--primary {
+  background: var(--launch);
+  border-color: var(--launch);
+  color: var(--launch-ink);
+}
+.dash-hero-actions .ds-button--primary:hover { background: var(--launch-hover); }
+.dash-hero-actions .ds-button--outline {
+  background: #151831;
+  border-color: #8b94bd;
+  color: #f8f7ff;
+}
+.dash-hero-actions .ds-button--outline:hover { background: #2d335a; }
+.dash-hero-jump {
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
   min-height: var(--touch-target);
-  color: var(--primary-light);
-  text-decoration: underline;
+  color: #e3ddff;
+  font-size: var(--text-sm);
   text-underline-offset: 0.2em;
 }
+.dash-hero-jump:hover { text-decoration: underline; }
+.dash-hero :focus-visible { outline-color: #e3ddff; }
+[data-background="off"] .dash-hero::before,
+[data-quality="low"] .dash-hero::before { background: none; }
 .dash-section-head {
   display: flex;
   align-items: center;
@@ -46,9 +91,9 @@
   margin-bottom: 0.6rem;
 }
 .dash-section-head h2 {
-  font-size: clamp(1.22rem, 2.2vw, 1.85rem);
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.035em;
+  font: 800 clamp(1.65rem, 3vw, 2.45rem) / 1.1 var(--font-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 .dash-section-head a,
 .dash-widget a {
@@ -85,6 +130,8 @@
 .dash-worlds .ds-card {
   height: 100%;
   overflow-wrap: anywhere;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--world-primary) 16%, var(--surface)), var(--surface) 63%);
+  border-inline-start: 3px solid var(--world-primary);
 }
 .dash-worlds a:hover .ds-card {
   border-color: var(--primary-light);
@@ -182,6 +229,15 @@
   }
 }
 @media (max-width: 640px) {
+  .dash-hero {
+    align-items: end;
+    min-height: 25rem;
+  }
+  .dash-hero::before {
+    background-image: linear-gradient(0deg, #090c1c 10%, #090c1ce8 47%, #090c1c12 100%), url("/art/orbital-arena.jpg");
+    background-position: center, 67% top;
+  }
+  .dash-hero-copy { max-width: 30rem; }
   .dash-worlds {
     grid-template-columns: minmax(0, 1fr);
   }

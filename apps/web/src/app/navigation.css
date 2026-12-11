@@ -1,8 +1,8 @@
 .app-frame {
   display: grid;
-  grid-template-columns: 235px minmax(0, 1fr);
+  grid-template-columns: 214px minmax(0, 1fr);
   min-height: 100dvh;
-  background: var(--background);
+  background: radial-gradient(ellipse 65rem 42rem at 77% 3%, var(--card), var(--background) 82%);
   font-family: var(--font-body);
   color: var(--text);
 }
@@ -15,16 +15,29 @@
   top: 0;
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: 14px;
   background: var(--surface);
   border-right: 1px solid var(--border);
 }
-.rail img {
+.rail-brand {
+  display: grid;
+  align-items: center;
+  min-height: 52px;
+  padding: 0.25rem 0.15rem;
+  border-block-end: 1px solid var(--border);
+}
+.rail-brand img {
   width: 100%;
   max-height: 40px;
 }
 .rail > button {
   align-self: flex-end;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border-color: transparent;
   background: transparent;
   color: var(--muted);
 }
@@ -39,6 +52,9 @@
 .drawer-links h2 {
   font-size: 0.72rem;
   color: var(--muted);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
   margin: 10px 0;
 }
 .rail nav a,
@@ -48,8 +64,12 @@
   gap: 10px;
   min-height: var(--touch-target);
   padding: 6px 9px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
+.rail nav a svg,
+.drawer-links a svg { flex: none; }
 .rail nav a:hover,
 .guest a:hover,
 .settings-nav a:hover {
@@ -57,7 +77,7 @@
 }
 .app-frame [aria-current="page"] {
   color: var(--primary-light);
-  background: var(--raised);
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
   box-shadow: inset 3px 0 var(--primary);
   font-weight: var(--weight-bold);
 }
@@ -66,9 +86,13 @@
 }
 .app-top {
   min-height: 64px;
-  padding: 10px clamp(15px, 4vw, 60px);
+  padding: 10px clamp(15px, 3.2vw, 50px);
   background: var(--surface);
   border-color: var(--border);
+}
+.app-top > span {
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-bold);
 }
 .locale-control {
   display: inline-grid;
@@ -123,6 +147,11 @@
 }
 .guest summary {
   cursor: pointer;
+  min-height: var(--touch-target);
+  padding-inline: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
 }
 .guest summary svg {
   flex: none;
@@ -143,6 +172,9 @@
   right: 0;
   top: 100%;
   background: var(--raised);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   display: grid;
   z-index: 4;
   padding: 10px;
@@ -162,11 +194,13 @@
 .app-page h1 {
   font-size: var(--text-page);
   font-family: var(--font-display);
-  letter-spacing: -0.045em;
+  font-weight: 800;
+  letter-spacing: 0.005em;
   overflow-wrap: anywhere;
 }
 .app-page > header {
   padding-block: 0 var(--space-4);
+  border-block-end-color: var(--primary);
 }
 .app-page .ds-state a {
   color: var(--primary-light);
@@ -183,6 +217,7 @@
   align-items: center;
   min-height: var(--touch-target);
   padding: 8px 12px;
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
 }
 .settings-options,

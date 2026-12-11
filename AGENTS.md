@@ -41,4 +41,4 @@ Neue Konten und Gäste starten in Englisch. Produkttexte, Fehler und Transaktion
 
 ## Verbindliche Gestaltung bei jeder UI-Änderung
 
-Vor dem Entwurf [DESIGN.md](DESIGN.md) lesen. Jede zukünftige Task übernimmt die dort festgelegte Art Direction, semantische Tokens und vorhandene Komponenten. Den tatsächlichen Spieler- oder Redaktionsablauf, sechs Sprachfassungen, relevante Zustände, Fokus, Kontraste, reduzierte Bewegung und responsive Bedienung im echten Browser prüfen. Ergebnisse und Grenzen in der jeweiligen Abnahme dokumentieren. Die gestalterische Revision MC-009-R1 gilt projektweit.
+Vor dem Entwurf [DESIGN.md](DESIGN.md) lesen. Jede zukünftige Task übernimmt die dort festgelegte Art Direction, semantische Tokens und vorhandene Komponenten. Den tatsächlichen Spieler- oder Redaktionsablauf, sechs Sprachfassungen, relevante Zustände, Fokus, Kontraste, reduzierte Bewegung und responsive Bedienung im echten Browser prüfen. Ergebnisse und Grenzen in der jeweiligen Abnahme dokumentieren. Die gestalterische Revision MC-009-R2 gilt projektweit.

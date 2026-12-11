@@ -52,3 +52,5 @@ Englisch ist Standard. Die sechs Zielsprachen sind en, de, fr, it, es und pt. De
 ## MC-009-R1 · Projektweite visuelle Revision
 
 Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für Tasks 06–10, 12–14, 18 und 19 sowie zukünftige Oberflächen. [Verbindliche Definition](../../DESIGN.md) · [Originalauftrag](sources/GLOBAL_ANTI_SLOP_REDESIGN_WORK_ORDER.md) · [Abnahmestand](../acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md)
+
+Am 11. Dezember 2026 beauftragt der Projektinhaber eine neue Gaming-Gestaltung für die gesamte Anwendung. MC-009-R2 aktualisiert Palette, Bildsprache und visuelle Hierarchie. Bedienbarkeit, fachliche Anforderungen und frühere Nachweise behalten ihren jeweiligen Geltungsstand. [Anforderungen](TASK_MC_009_R2.md)

@@ -1,30 +1,41 @@
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/barlow-condensed-800.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
 :root {
-  color-scheme: light dark;
-  --background: light-dark(#f1f4f2, #111b1c);
-  --surface: light-dark(#ffffff, #192628);
-  --card: light-dark(#f9fbf9, #1d2c2e);
-  --raised: light-dark(#e2ece8, #283b3d);
-  --border: light-dark(#bbc9c4, #44595a);
-  --control-border: light-dark(#677e76, #748d88);
-  --primary: light-dark(#086759, #73cab5);
-  --secondary: light-dark(#00675e, #8bdcc9);
-  --interactive: light-dark(#005a50, #93ddcc);
-  --primary-solid: light-dark(#075d52, #075d52);
-  --primary-light: light-dark(#005b50, #9de4d2);
-  --text: light-dark(#172925, #edf6f2);
-  --muted: light-dark(#465c56, #b5c9c2);
-  --disabled-text: light-dark(#606c68, #9bafa6);
-  --success: light-dark(#24653d, #96dfad);
-  --danger: light-dark(#a12e37, #ff9fa7);
-  --warning: light-dark(#805013, #f1cd88);
-  --info: light-dark(#215c7f, #99d4ee);
-  --player-one: light-dark(#275d82, #96d1f6);
-  --player-two: light-dark(#9f3b53, #ffa2b1);
-  --ally: light-dark(#006c60, #96decb);
-  --neutral: light-dark(#485b54, #bbc8c4);
-  --legendary: light-dark(#795518, #ebc587);
+  color-scheme: dark;
+  --background: light-dark(#edf0fb, #0b0c1b);
+  --surface: light-dark(#ffffff, #15172b);
+  --card: light-dark(#f7f7ff, #1b1e36);
+  --raised: light-dark(#e5e8f7, #252943);
+  --border: light-dark(#c7cce3, #343a59);
+  --control-border: light-dark(#6d7390, #7a83ac);
+  --primary: light-dark(#5240af, #a395ff);
+  --secondary: light-dark(#3b4ba2, #a8c0ff);
+  --interactive: light-dark(#4b369e, #c1b8ff);
+  --primary-solid: #5a43c4;
+  --primary-hover: #4931a8;
+  --primary-light: light-dark(#463298, #c9c0ff);
+  --launch: #ff9b82;
+  --launch-hover: #ffb29e;
+  --launch-ink: #221227;
+  --text: light-dark(#171b36, #f4f3ff);
+  --muted: light-dark(#4f5874, #b6bdd9);
+  --disabled-text: light-dark(#5c6379, #a7aec9);
+  --success: light-dark(#17613a, #84e6b2);
+  --danger: light-dark(#a12e43, #ffa3b3);
+  --warning: light-dark(#805013, #ffd08a);
+  --info: light-dark(#245c92, #9fd0ff);
+  --player-one: light-dark(#275d93, #a9cbff);
+  --player-two: light-dark(#9f3b53, #ffabb9);
+  --ally: light-dark(#006c60, #99e1d3);
+  --neutral: light-dark(#4a536b, #c2c7e0);
+  --legendary: light-dark(#795518, #ffd397);
   --font-body: Inter, "Segoe UI", system-ui, sans-serif;
-  --font-display: "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -45,13 +56,13 @@
   --space-8: 2rem;
   --space-12: 3rem;
   --stroke: 1px;
-  --radius-sm: 3px;
-  --radius: 4px;
-  --radius-lg: 6px;
-  --shadow: 0 8px 28px #0f28222e;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow: 0 12px 35px #08091a48;
   --glow: none;
   --overlay: #060810c9;
-  --grid-line: #7487802b;
+  --grid-line: #858dc626;
   --motion-quick: 85ms;
   --motion-ui: 150ms;
   --motion-card: 185ms;
@@ -70,6 +81,14 @@
   --layer-toast: 8;
   --content-max: 100rem;
   --touch-target: 44px;
+}
+
+:root[data-color-scheme="light"] {
+  color-scheme: light;
+}
+
+:root[data-color-scheme="system"] {
+  color-scheme: light dark;
 }
 
 @theme {

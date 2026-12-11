@@ -73,6 +73,17 @@ test("deep links, history, guest navigation and persistent display settings", as
     .getByRole("heading", { name: "Ranked Duel", exact: true })
     .waitFor();
   await page.goto(base + "/settings?bereich=Darstellung");
+  const colorScheme = () =>
+    page.locator("html").evaluate((root) => getComputedStyle(root).colorScheme);
+  assert.equal(await colorScheme(), "dark");
+  const theme = page.getByLabel("Farbschema", { exact: true });
+  await theme.selectOption("light");
+  await page.reload();
+  assert.equal(await theme.inputValue(), "light");
+  assert.equal(await colorScheme(), "light");
+  await theme.selectOption("system");
+  assert.equal(await colorScheme(), "light dark");
+  await theme.selectOption("dark");
   await page.getByRole("switch", { name: "Sidebar einklappen" }).check();
   await page.reload();
   assert.ok(

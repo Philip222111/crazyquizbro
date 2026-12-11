@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 302 64">
-  <style>svg{fill:#182d27}@media(prefers-color-scheme:dark){svg{fill:#f0f7f3}}</style>
-  <path d="M6 11h25l8 8-6 6-6-6H14v14l9 9-6 6L6 37z" fill="#076456"/>
-  <path d="M58 53H33l-8-8 6-6 6 6h13V31l-9-9 6-6 11 11z" fill="#39947e"/>
+  <style>svg{fill:#171b36}@media(prefers-color-scheme:dark){svg{fill:#f4f3ff}}</style>
+  <path d="M6 11h25l8 8-6 6-6-6H14v14l9 9-6 6L6 37z" fill="#9877eb"/>
+  <path d="M58 53H33l-8-8 6-6 6 6h13V31l-9-9 6-6 11 11z" fill="#f18a75"/>
   <text x="74" y="45" font-family="system-ui,sans-serif" font-size="34" font-weight="750" letter-spacing="1">MINDCLASH</text>
 </svg>
