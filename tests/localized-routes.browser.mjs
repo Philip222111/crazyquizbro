@@ -56,7 +56,7 @@ for (const locale of locales)
     async (t) => {
       const port = await freePort();
       const origin = "http://127.0.0.1:" + port;
-      const env = await authEnvironment(t, origin, { TRAINING_ENABLED: "true" });
+      const env = await authEnvironment(t, origin, { TRAINING_ENABLED: "true", CORE_MULTIPLAYER_ENABLED: "true", RATE_LIMIT_MAX: "350" });
       await seedDevelopmentData(env.database.db);
       const { admin } = await editorialFixture(env, origin, "en");
       const previous = process.env.VITE_API_URL;
@@ -83,12 +83,14 @@ for (const locale of locales)
       page.setDefaultTimeout(10000);
       await signIn(page, origin, admin, true);
       const routes = [
-        ["/", "h1", "Willkommen zurück,"],
-        ["/universe", ".ku-hero h1", "Wissensuniversum"],
+        ["/", "h1", "Wie viel weisst du wirklich?"],
+        ["/universe", ".ku-hero h1", "Wissenswelten"],
         ["/profile", "#page", "Spieleridentität"],
-        ["/settings?bereich=Darstellung", "#page", "Grafikqualität"],
+        ["/settings?bereich=Gameplay", "#page", "Grafikqualität"],
         ["/settings?bereich=Konto", "#page", "Aktive Sitzungen"],
-        ["/training", "#training-config", "Match konfigurieren"],
+        ["/play?modus=training", ".core-configuration", "Stärke der Bots"],
+        ["/leaderboards", "#page", "Globale Rangliste"],
+        ["/friends", "#page", "Spieler suchen"],
         ["/offline", "#page", "Keine Internetverbindung"],
         ["/error", "#page", "Ansicht fehlgeschlagen"],
         ["/system", "#connection", "Backend-Verbindung"],
@@ -115,13 +117,13 @@ for (const locale of locales)
       const findings = new Set();
       {
         const labels = await catalog(locale);
-        await page.goto(origin + "/settings?bereich=Sprache");
-        const selector = page.locator("#page select");
+        await page.goto(origin + "/settings?bereich=Allgemein");
+        const selector = page.locator("#page .locale-select select");
         await selector.selectOption(locale);
         await page.waitForFunction(
           (l) =>
             document.documentElement.lang === l &&
-            !document.querySelector("#page select")?.disabled,
+            !document.querySelector("#page .locale-select select")?.disabled,
           locale,
         );
 

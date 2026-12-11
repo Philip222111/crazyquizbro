@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+Das [reduzierte Spielkonzept V1.0](TASK_CORE_GAME_V1.md) ist die Produktentscheidung vom 11. Dezember 2026. Historische Aufträge und Nachweise bleiben versioniert.
+
 Die Folgeentscheidung [MC-009-R2](TASK_MC_009_R2.md) vom 11. Dezember 2026 aktualisiert die projektweite visuelle Richtung.
 
 Der [Final-Green-Auftrag 19.2-F](sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt) vom 10. Dezember 2026 konsolidiert den aktuellen Pflichtumfang bis Task 19. Seine Abschnittsnummern bezeichnen die ergänzenden Anforderungen. [Einzelentscheidungen](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md)
@@ -86,3 +88,4 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 | Datum | Betroffene Kennungen | Änderung | Quelle |
 | --- | --- | --- | --- |
 | 9. Dezember 2026 | MC-001–MC-021 und Task-Kennungen 01–19 | Erster versionierter Katalog. Originale 15–19 unverändert übernommen. 01–14 als Rekonstruktion gekennzeichnet. Regeln für Fortschreibung ergänzt. | [Auftrag «MINDCLASH – Verbindliche Anforderungsdokumentation»](sources/REQUIREMENTS_DOCUMENTATION_WORK_ORDER.md) |
+| 11. Dezember 2026 | CORE-01–CORE-09 | Der Startumfang wird auf vier Spielmodi, fünf Hauptreiter und die vereinfachten Spielerabläufe begrenzt. Die Gaming-Gestaltung MC-009-R2 gilt weiterhin. | [Auftrag Core Game V1.0](sources/REDUCED_GAME_V1_WORK_ORDER.txt) |

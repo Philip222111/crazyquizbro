@@ -1,5 +1,4 @@
 import { useI18n } from "../i18n/LanguageProvider";
-import { LanguageSelect } from "../i18n/LanguageSelect";
 import { LanguageProvider } from "../i18n/LanguageProvider";
 import {
   lazy,
@@ -18,21 +17,16 @@ import {
   useNavigation,
 } from "react-router-dom";
 import {
-  Menu,
   PanelLeftClose,
   PanelLeftOpen,
   UserRound,
-  House,
-  Swords,
-  Globe,
-  Users,
-  Wifi,
 } from "lucide-react";
-import { Drawer, Toast } from "../components/ui";
+import { Toast } from "../components/ui";
 import { getHealth } from "../system-data";
 import { allowed } from "@mindclash/shared";
 import { PlatformNotice, usePlatform } from "./PlatformNotice";
-import { groups } from "./catalog";
+import { coreNavigation } from "./catalog";
+import { CoreFeatureProvider, useCoreFeatures } from "./CoreFeatures";
 import { audio } from "../audio/AudioService";
 import { AuthProvider, useAuth } from "../auth/AuthProvider";
 import { PlayerProvider, usePlayer } from "../profiles/PlayerProvider";
@@ -69,34 +63,28 @@ export type ShellContext = {
 };
 function Links({
   compact = false,
-  done,
+  mobile = false,
 }: {
   compact?: boolean;
-  done?: () => void;
+  mobile?: boolean;
 }) {
   const { label } = useI18n();
-  return (
-    <>
-      {groups.map(([group, items]) => (
-        <section key={group}>
-          <h2>{label(group)}</h2>
-          {items.map(([url, title, Icon]) => (
+  const features = useCoreFeatures();
+  const links = coreNavigation
+    .filter(([url]) => features.online || (url !== "/friends" && url !== "/leaderboards"))
+    .map(([url, title, Icon]) => (
             <NavLink
               key={url}
               to={url}
               end={url === "/"}
               title={compact ? label(title) : undefined}
               aria-label={label(title)}
-              onClick={done}
             >
               <Icon size={17} />
               <span>{label(title)}</span>
             </NavLink>
-          ))}
-        </section>
-      ))}
-    </>
-  );
+  ));
+  return mobile ? links : <section>{links}</section>;
 }
 function useNetwork() {
   const [status, setStatus] = useState<NetworkStatus>("checking");
@@ -157,7 +145,9 @@ export default function Shell() {
     <AuthProvider>
       <PlayerProvider>
         <LanguageProvider>
-          <ApplicationShell />
+          <CoreFeatureProvider>
+            <ApplicationShell />
+          </CoreFeatureProvider>
         </LanguageProvider>
       </PlayerProvider>
     </AuthProvider>
@@ -171,7 +161,6 @@ function ApplicationShell() {
   const logout = useAuthAction();
   const [prefs, setPrefs] = useState(readDisplay);
   const network = useNetwork();
-  const [more, setMore] = useState(false);
   const [toast, setToast] = useState<string>();
   const { pathname } = useLocation();
   const platform = usePlatform();
@@ -180,8 +169,6 @@ function ApplicationShell() {
   const title = label(String(matches.at(-1)?.handle || "Seite nicht gefunden"));
   const content = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
-  const moreTrigger = useRef<HTMLButtonElement>(null);
-  const restoreMoreFocus = useRef(false);
   useAudioPage(pathname, frame);
   usePageMotion(content, pathname, prefs.motion);
   useVisualViewport(frame);
@@ -192,16 +179,6 @@ function ApplicationShell() {
     content.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [pathname]);
-  useEffect(() => {
-    const media = matchMedia(
-      "(max-width: 800px), (max-width: 1024px) and (max-height: 510px) and (orientation: landscape)",
-    );
-    const closeOnDesktop = () => {
-      if (!media.matches) setMore(false);
-    };
-    media.addEventListener("change", closeOnDesktop);
-    return () => media.removeEventListener("change", closeOnDesktop);
-  }, []);
   function update(patch: Partial<DisplaySettings>) {
     const next = { ...prefs, ...patch };
     setPrefs(next);
@@ -213,11 +190,6 @@ function ApplicationShell() {
     } catch {
       setToast("Darstellung für diese Sitzung übernommen.");
     }
-  }
-  function closeMore() {
-    void audio.play("menuClose");
-    restoreMoreFocus.current = true;
-    setMore(false);
   }
   return (
     <div
@@ -271,11 +243,6 @@ function ApplicationShell() {
             )}
             {title}
           </span>
-          <Link className="network" to="/system">
-            <Wifi size={15} aria-hidden="true" />
-            {label(networkLabels[network])}
-          </Link>
-          <LanguageSelect />
           <details key={pathname} className="guest">
             <summary>
               {profile ? (
@@ -295,7 +262,6 @@ function ApplicationShell() {
               {(
                 [
                   ["/profile", "Profil"],
-                  ["/inventory", "Inventar"],
                   ["/settings", "Einstellungen"],
                   ...(auth.state.status === "authenticated"
                     ? ([
@@ -355,47 +321,8 @@ function ApplicationShell() {
         </main>
       </div>
       <nav className="bottom" aria-label={t("Mobile Navigation")}>
-        {(
-          [
-            ["/", "Start", House],
-            ["/play", "Spielen", Swords],
-            ["/universe", "Wissen", Globe],
-            ["/friends", "Freunde", Users],
-          ] as const
-        ).map(([url, name, Icon]) => (
-          <NavLink key={url} to={url} end={url === "/"}>
-            <Icon size={18} />
-            {label(name)}
-          </NavLink>
-        ))}
-        <button
-          ref={moreTrigger}
-          data-sound="menuOpen"
-          aria-expanded={more}
-          onClick={(event) => {
-            event.currentTarget.focus();
-            setMore(true);
-          }}
-        >
-          <Menu size={18} />
-          {t("Mehr")}
-        </button>
+        <Links mobile />
       </nav>
-      <Drawer
-        open={more}
-        close={closeMore}
-        onClosed={() => {
-          if (restoreMoreFocus.current)
-            moreTrigger.current?.focus({ preventScroll: true });
-          restoreMoreFocus.current = false;
-        }}
-        title={t("Mehr")}
-      >
-        <LanguageSelect />
-        <nav className="drawer-links">
-          <Links done={() => setMore(false)} />
-        </nav>
-      </Drawer>
       <Toast
         message={toast && label(toast)}
         dismiss={() => setToast(undefined)}

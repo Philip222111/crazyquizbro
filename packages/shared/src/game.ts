@@ -17,6 +17,47 @@ import {
 } from "./scoring.js";
 
 export const GAME_PATH = API_V1 + "/matches";
+export const CORE_PATH = API_V1 + "/play";
+export const initialRating = 1000;
+export type QueueState =
+  | { status: "idle" }
+  | { status: "waiting"; mode: OnlineGameConfig["mode"]; capacity: number; expiresAt: string }
+  | { status: "matched"; matchId: string };
+export type CorePlayer = { id: string; username: string; displayName: string };
+export type CoreLobby = { matchId: string; code: string };
+export type CoreSocial = {
+  friends: CorePlayer[];
+  incoming: CorePlayer[];
+  outgoing: CorePlayer[];
+  blocked: CorePlayer[];
+  invitations: { matchId: string; host: string }[];
+};
+export type CoreRank = { position: number; value: number; matches: number };
+export type CoreLeaderboard = (CoreRank & CorePlayer)[];
+export type CoreProgress = {
+  rank: CoreRank | null;
+  matches: number;
+  wins: number;
+  losses: number;
+  accuracy: number | null;
+  history: {
+    matchId: string;
+    mode: OnlineGameConfig["mode"] | "SOLO" | "TRAINING";
+    outcome: "SOLO" | "WON" | "LOST" | "DRAW";
+    endedAt: string;
+    total: number;
+    ratingDelta: number | null;
+  }[];
+  categories: { id: string; slug: string; name: string; total: number; correct: number }[];
+};
+
+export function ratingTier(value: number) {
+  if (value >= 2200) return { name: "Mindmaster", division: "" } as const;
+  if (value >= 1900) return { name: "Master", division: "" } as const;
+  const step = Math.floor(Math.max(0, value - 700) / 80);
+  const names = ["Bronze", "Silber", "Gold", "Platin", "Diamant"] as const;
+  return { name: names[Math.min(4, Math.floor(step / 3))]!, division: ["III", "II", "I"][step % 3]! };
+}
 export const MATCH_STREAM = {
   subscribe: "match:subscribe",
   events: "match:events",
@@ -120,6 +161,12 @@ export const gameCreateSchema = z.strictObject({
   config: gameConfigSchema,
   invitees: distinctIds(gameLimits.participants - 1).default([]),
 });
+export const onlineGameConfigSchema = gameConfigSchema.extend({
+  mode: z.enum(["RANKED", "UNRANKED"]),
+  capacity: z.number().int().min(2).max(4),
+  lobby: z.boolean().default(false),
+});
+export type OnlineGameConfig = z.output<typeof onlineGameConfigSchema>;
 export const gameCommandSchema = z.strictObject({ requestId: id });
 export const gameAnswerSchema = gameCommandSchema.extend({ optionId: id });
 export const matchSubscriptionSchema = z.strictObject({
@@ -190,9 +237,10 @@ export type MatchCategoryView = {
   rootSlug: string;
 };
 export type MatchPresentation = {
-  mode: "REFERENCE" | "TRAINING";
+  mode: "REFERENCE" | "TRAINING" | OnlineGameConfig["mode"];
   trainingMode?: TrainingMode;
   reviewMistakes?: boolean;
+  lobby?: { capacity: number; host: boolean };
   ownParticipantId: string;
   canStart: boolean;
   canCancel: boolean;
@@ -241,4 +289,5 @@ export interface GameResult {
   durationMs: number;
   own: { correct: number; incorrect: number; timeout: number };
   scoring: MatchScoreSummary | null;
+  ratingDelta?: number;
 }

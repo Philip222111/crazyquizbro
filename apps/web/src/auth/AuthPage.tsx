@@ -58,6 +58,9 @@ function AuthForm({ title, path }: { title: string; path: string }) {
     destination === "/admin" ||
     destination === "/dev/match-ui" ||
     destination === "/training" ||
+    destination === "/friends" ||
+    destination === "/play" ||
+    (destination !== null && destination.startsWith("/play?")) ||
     (destination !== null &&
       /^\/match\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(destination))
       ? destination

@@ -22,6 +22,10 @@ test("deep links, history, guest navigation and persistent display settings", as
   const page = await germanPage(browser);
   page.setDefaultTimeout(5000);
   const base = "http://127.0.0.1:" + port;
+  await page.route("**/api/v1/play/features", (route) => route.fulfill({
+    headers: { "Access-Control-Allow-Origin": "*" },
+    json: { data: { training: true, online: true } },
+  }));
   for (const path of [
     "/",
     "/play",
@@ -29,17 +33,9 @@ test("deep links, history, guest navigation and persistent display settings", as
     "/universe/geografie",
     "/leaderboards",
     "/training",
-    "/statistics",
     "/friends",
-    "/clans",
-    "/messages",
-    "/events",
     "/profile",
-    "/achievements",
-    "/inventory",
     "/settings",
-    "/shop",
-    "/laboratory",
     "/login",
     "/register",
     "/forgot-password",
@@ -66,13 +62,12 @@ test("deep links, history, guest navigation and persistent display settings", as
     assert.ok(!(await page.title()).includes("nicht gefunden"));
   }
   await page.goto(base + "/play");
-  await page.getByRole("link", { name: /Geplant Ranked Duel/ }).click();
+  await page.getByRole("link", { name: /^Ranked / }).click();
   await page.goBack();
   await page.goForward();
-  await page
-    .getByRole("heading", { name: "Ranked Duel", exact: true })
-    .waitFor();
-  await page.goto(base + "/settings?bereich=Darstellung");
+  await page.waitForURL("**/play?modus=ranked");
+  await page.getByText("Melde dich an, um zu spielen.").waitFor();
+  await page.goto(base + "/settings?bereich=Allgemein");
   const colorScheme = () =>
     page.locator("html").evaluate((root) => getComputedStyle(root).colorScheme);
   assert.equal(await colorScheme(), "dark");
@@ -84,12 +79,11 @@ test("deep links, history, guest navigation and persistent display settings", as
   await theme.selectOption("system");
   assert.equal(await colorScheme(), "light dark");
   await theme.selectOption("dark");
-  await page.getByRole("switch", { name: "Sidebar einklappen" }).check();
+  const sidebar = page.getByRole("button", { name: "Sidebar umschalten" });
+  await sidebar.click();
   await page.reload();
-  assert.ok(
-    await page.getByRole("switch", { name: "Sidebar einklappen" }).isChecked(),
-  );
-  await page.getByRole("switch", { name: "Sidebar einklappen" }).uncheck();
+  assert.equal(await sidebar.getAttribute("aria-expanded"), "false");
+  await sidebar.click();
   for (const [width, height] of [
     [390, 844],
     [768, 1024],
@@ -100,7 +94,7 @@ test("deep links, history, guest navigation and persistent display settings", as
     await page.goto(base + "/play");
     await page
       .getByRole("link", {
-        name: /Fragenbestand im Trainingszentrum prüfen Training gegen Bots/,
+        name: /^Training /,
       })
       .waitFor();
     assert.ok(
@@ -115,18 +109,14 @@ test("deep links, history, guest navigation and persistent display settings", as
       });
     }
     if (width === 390) {
-      await page.getByRole("button", { name: "Mehr" }).click();
-      await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: "Mehr" }).click();
-      await page
-        .getByRole("dialog")
-        .getByRole("link", { name: "Einstellungen" })
-        .click();
+      assert.equal(await page.getByRole("navigation", { name: "Mobile Navigation" }).getByRole("link").count(), 5);
+      await page.locator(".guest summary").click();
+      await page.locator(".guest").getByRole("link", { name: "Einstellungen" }).click();
       await page
         .locator("#page h1")
         .filter({ hasText: "Einstellungen" })
         .waitFor();
-      assert.equal(await page.getByRole("dialog").count(), 0);
+      assert.equal(await page.locator(".guest[open]").count(), 0);
     }
   }
   for (const path of [
@@ -135,6 +125,15 @@ test("deep links, history, guest navigation and persistent display settings", as
     "/dev/design-system",
     "/dev/dashboard",
     "/dev/universe",
+    "/dev/training",
+    "/statistics",
+    "/clans",
+    "/messages",
+    "/events",
+    "/achievements",
+    "/inventory",
+    "/shop",
+    "/laboratory",
   ]) {
     await page.goto(base + path);
     await page.getByRole("heading", { name: "404" }).waitFor();

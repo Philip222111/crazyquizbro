@@ -1,0 +1,490 @@
+import { createHash, randomBytes, randomInt } from "node:crypto";
+import { Injectable } from "@nestjs/common";
+import {
+  onlineGameConfigSchema,
+  gameLimits,
+  initialRating,
+  type CoreLobby,
+  type OnlineGameConfig,
+  type QueueState,
+} from "@mindclash/shared/game";
+import { ApiException } from "../common/errors.js";
+import { PrismaService } from "../database/prisma.service.js";
+import { activeMemberships, createMatch, matchLimit } from "./creation.js";
+import { stateConflict } from "./domain.js";
+import { startCreatedMatch } from "./lifecycle.js";
+import { gameLanguage, trainingAvailability } from "./questions.js";
+import {
+  account,
+  databaseClock,
+  gameNotFound,
+  lockMatch,
+  ownParticipant,
+  plus,
+  readMatch,
+  record,
+  storedConfig,
+  type GameActor,
+  type Tx,
+} from "./store.js";
+
+const waitMs = 3 * 60_000;
+const rankedGap = 250;
+export const activePlayer = {
+  status: "ACTIVE",
+  emailVerified: true,
+  profile: { isNot: null },
+} as const;
+export const friendKey = (one: string, other: string) =>
+  [one, other].sort().join(":");
+
+export async function blockedPairs(
+  tx: Tx,
+  ids: string[],
+  others: string[] = ids,
+) {
+  const rows = await tx.coreBlock.findMany({
+    where: {
+      OR: [
+        { userId: { in: ids }, blockedId: { in: others } },
+        { userId: { in: others }, blockedId: { in: ids } },
+      ],
+    },
+    select: { userId: true, blockedId: true },
+  });
+  return new Set(
+    rows.map(({ userId, blockedId }) => friendKey(userId, blockedId)),
+  );
+}
+
+function onlineConfig(
+  mode: OnlineGameConfig["mode"],
+  capacity: number,
+  lobby = false,
+) {
+  return onlineGameConfigSchema.parse({
+    mode,
+    capacity: mode === "RANKED" ? 2 : capacity,
+    lobby,
+    questionCount: 10,
+    answerMs: 15_000,
+    difficulties: ["EASY", "MEDIUM"],
+  });
+}
+const idle = { status: "idle" } as const;
+const matched = (matchId: string) => ({ status: "matched", matchId }) as const;
+const lobbyView = ({ matchId, code }: CoreLobby) => ({ matchId, code });
+function activeOnlineMatch(tx: Tx, id: string) {
+  return tx.matchParticipant.findFirst({
+    where: {
+      playerId: id,
+      match: { mode: { in: ["UNRANKED", "RANKED"] }, gameDueAt: { not: null } },
+    },
+    select: { matchId: true },
+    orderBy: { joinedAt: "desc" },
+  });
+}
+
+@Injectable()
+export class CoreOnline {
+  constructor(private readonly prisma: PrismaService) {}
+
+  publicLeaderboard<T>(read: (tx: Tx) => Promise<T>) {
+    return this.prisma.db.$transaction(read);
+  }
+
+  read<T>(
+    actor: GameActor,
+    action: (tx: Tx, now: Date, id: string) => Promise<T>,
+  ) {
+    return this.prisma.db.$transaction(
+      async (tx) => {
+        const now = await databaseClock(tx);
+        await account(tx, actor, now);
+        return action(tx, now, actor.user.id);
+      },
+      { isolationLevel: "RepeatableRead" },
+    );
+  }
+
+  write<T>(
+    actor: GameActor,
+    action: (tx: Tx, now: Date, id: string) => Promise<T>,
+  ) {
+    // Pair selection, social blocks and private lobby membership are serialized.
+    return this.prisma.db.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT 1::int FROM pg_advisory_xact_lock(439219, 1)`;
+        const now = await databaseClock(tx);
+        await account(tx, actor, now);
+        return action(tx, now, actor.user.id);
+      },
+      { timeout: 12_000, maxWait: 3_000 },
+    );
+  }
+
+  private create(
+    tx: Tx,
+    now: Date,
+    host: string,
+    config: OnlineGameConfig,
+    invited: string[] = [],
+  ) {
+    return createMatch(
+      tx,
+      now,
+      host,
+      config,
+      invited,
+      randomBytes(24).toString("hex"),
+      randomInt,
+    );
+  }
+
+  private queueState = async (
+    tx: Tx,
+    now: Date,
+    id: string,
+  ): Promise<QueueState> => {
+    const active = await activeOnlineMatch(tx, id);
+    if (active) return matched(active.matchId);
+    const row = await tx.coreQueue.findUnique({ where: { userId: id } });
+    if (!row) return idle;
+    if (
+      !row.matchId &&
+      row.expiresAt > now &&
+      (row.mode === "RANKED" || row.mode === "UNRANKED")
+    )
+      return {
+        status: "waiting",
+        mode: row.mode,
+        capacity: row.capacity,
+        expiresAt: row.expiresAt.toISOString(),
+      };
+    return idle;
+  };
+
+  queue(actor: GameActor) {
+    return this.read(actor, this.queueState);
+  }
+
+  cancelQueue(actor: GameActor) {
+    return this.write(actor, async (tx, now, id) => {
+      await tx.coreQueue.deleteMany({
+        where: {
+          userId: id,
+          OR: [{ matchId: null }, { match: { gameDueAt: null } }],
+        },
+      });
+      return this.queueState(tx, now, id);
+    });
+  }
+
+  enqueue(actor: GameActor, mode: OnlineGameConfig["mode"], capacity: number) {
+    return this.write(actor, async (tx, now, id): Promise<QueueState> => {
+      const own = await this.queueState(tx, now, id);
+      if (own.status === "matched") return own;
+      let config = onlineConfig(mode, capacity);
+      const language = await gameLanguage(tx, config, id);
+      config = { ...config, language };
+      if ((await activeMemberships(tx, id)) >= gameLimits.activePerCreator)
+        throw matchLimit();
+      if (!(await trainingAvailability(tx, config, now, id)).canStart)
+        throw new ApiException("GAME_POOL_INSUFFICIENT", 409);
+      const rating =
+        (await tx.coreRating.findUnique({ where: { userId: id } }))?.value ??
+        initialRating;
+      const expiresAt = plus(now, waitMs);
+      const data = {
+        mode,
+        capacity: config.capacity,
+        language,
+        rating,
+        expiresAt,
+        matchId: null,
+      };
+      await tx.coreQueue.deleteMany({
+        where: { matchId: null, expiresAt: { lte: now } },
+      });
+      await tx.coreQueue.upsert({
+        where: { userId: id },
+        create: { userId: id, ...data, queuedAt: now },
+        update: {
+          ...data,
+          ...(own.status === "waiting" &&
+          own.mode === mode &&
+          own.capacity === config.capacity
+            ? {}
+            : { queuedAt: now }),
+        },
+      });
+      const pool = await tx.coreQueue.findMany({
+        where: {
+          userId: { not: id },
+          mode,
+          capacity: config.capacity,
+          language,
+          matchId: null,
+          expiresAt: { gt: now },
+          user: {
+            ...activePlayer,
+            settings: {
+              is: {
+                OR: [
+                  { language: { equals: language, mode: "insensitive" } },
+                  {
+                    language: {
+                      startsWith: language + "-",
+                      mode: "insensitive",
+                    },
+                  },
+                ],
+              },
+            },
+          },
+          ...(mode === "RANKED"
+            ? { rating: { gte: rating - rankedGap, lte: rating + rankedGap } }
+            : {}),
+        },
+        orderBy: [{ queuedAt: "asc" }, { userId: "asc" }],
+        take: 64,
+        select: { userId: true },
+      });
+      const blocked = await blockedPairs(tx, [
+        id,
+        ...pool.map((row) => row.userId),
+      ]);
+      const members = [id];
+      for (const { userId } of pool) {
+        if (members.some((other) => blocked.has(friendKey(other, userId))))
+          continue;
+        if (
+          (await activeMemberships(tx, userId)) >=
+          gameLimits.activePerParticipant
+        )
+          continue;
+        members.push(userId);
+        if (members.length === config.capacity) break;
+      }
+      if (members.length < config.capacity)
+        return {
+          status: "waiting",
+          mode,
+          capacity: config.capacity,
+          expiresAt: expiresAt.toISOString(),
+        };
+
+      const created = await this.create(tx, now, id, config, members.slice(1));
+      const match = await readMatch(tx, created.matchId);
+      await startCreatedMatch(tx, match, now);
+      await tx.coreQueue.updateMany({
+        where: { userId: { in: members } },
+        data: { matchId: match.id },
+      });
+      return matched(match.id);
+    });
+  }
+
+  createLobby(actor: GameActor, capacity: number, requestId: string) {
+    return this.write(actor, async (tx, now, id) => {
+      const key = { actorId_requestId: { actorId: id, requestId } };
+      const digest = createHash("sha256")
+        .update("core-lobby:" + capacity)
+        .digest("hex");
+      const previous = await tx.gameCommand.findUnique({ where: key });
+      if (previous && previous.digest !== digest)
+        throw new ApiException("GAME_REQUEST_CONFLICT", 409);
+      if (previous) {
+        const lobby = await tx.coreLobby.findUniqueOrThrow({
+          where: { matchId: previous.matchId },
+        });
+        return lobbyView(lobby);
+      }
+      if (await activeOnlineMatch(tx, id)) throw stateConflict();
+      const ack = await this.create(
+        tx,
+        now,
+        id,
+        onlineConfig("UNRANKED", capacity, true),
+      );
+      const lobby = await tx.coreLobby.create({
+        data: {
+          matchId: ack.matchId,
+          code: randomBytes(5).toString("hex").toUpperCase(),
+        },
+      });
+      await tx.gameCommand.create({
+        data: { actorId: id, requestId, digest, ...ack },
+      });
+      await tx.coreQueue.deleteMany({ where: { userId: id } });
+      return lobbyView(lobby);
+    });
+  }
+
+  private async join(tx: Tx, now: Date, id: string, matchId: string) {
+    const match = await lockMatch(tx, matchId);
+    const current = await tx.matchParticipant.findUnique({
+      where: { matchId_playerId: { matchId, playerId: id } },
+    });
+    if (current && match.gameDueAt && match.gameDueAt > now) return { matchId };
+    const config = storedConfig(match);
+    if (
+      config.mode !== "UNRANKED" ||
+      !config.lobby ||
+      !match.gameDueAt ||
+      match.gameDueAt <= now ||
+      match.gamePhase !== "WAITING_FOR_PLAYERS"
+    )
+      throw gameNotFound();
+    const people = await tx.matchParticipant.findMany({
+      where: { matchId },
+      select: { playerId: true },
+    });
+    if (people.length >= config.capacity) throw matchLimit();
+    if (
+      (
+        await blockedPairs(
+          tx,
+          [id],
+          people.flatMap(({ playerId }) => (playerId ? [playerId] : [])),
+        )
+      ).size
+    )
+      throw gameNotFound();
+    if ((await activeMemberships(tx, id)) >= gameLimits.activePerParticipant)
+      throw matchLimit();
+    if (await activeOnlineMatch(tx, id)) throw stateConflict();
+    await tx.matchParticipant.create({
+      data: {
+        matchId,
+        playerId: id,
+        gamePhase: "JOINED",
+        joinedAt: now,
+        lastSeenAt: now,
+      },
+    });
+    await tx.coreQueue.deleteMany({ where: { userId: id } });
+    await tx.coreInvite.deleteMany({ where: { matchId, userId: id } });
+    await record(tx, match, now, {}, [{ type: "PARTICIPANT_JOINED" }]);
+    return { matchId };
+  }
+
+  joinCode(actor: GameActor, code: string) {
+    return this.write(actor, async (tx, now, id) => {
+      const lobby = await tx.coreLobby.findUnique({ where: { code } });
+      if (!lobby) throw gameNotFound();
+      return this.join(tx, now, id, lobby.matchId);
+    });
+  }
+
+  joinInvite(actor: GameActor, matchId: string) {
+    return this.write(actor, async (tx, now, id) => {
+      const invite = await tx.coreInvite.findUnique({
+        where: { matchId_userId: { matchId, userId: id } },
+      });
+      if (!invite) await ownParticipant(tx, matchId, id);
+      return this.join(tx, now, id, matchId);
+    });
+  }
+
+  lobby(actor: GameActor, matchId: string) {
+    return this.read(actor, async (tx, now, id) => {
+      const lobby = await tx.coreLobby.findUnique({
+        where: { matchId },
+        include: { match: true },
+      });
+      if (
+        lobby?.match.creatorId !== id ||
+        !lobby.match.gameDueAt ||
+        lobby.match.gameDueAt <= now ||
+        lobby.match.gamePhase !== "WAITING_FOR_PLAYERS"
+      )
+        throw gameNotFound();
+      return lobbyView(lobby);
+    });
+  }
+
+  invite(actor: GameActor, matchId: string, userId: string) {
+    return this.write(actor, async (tx, now, id) => {
+      const match = await lockMatch(tx, matchId);
+      const friendship = await tx.coreFriendship.findUnique({
+        where: { id: friendKey(id, userId) },
+      });
+      const allowed =
+        (await tx.coreLobby.findUnique({ where: { matchId } })) &&
+        match.creatorId === id &&
+        match.gamePhase === "WAITING_FOR_PLAYERS" &&
+        match.gameDueAt &&
+        match.gameDueAt > now &&
+        friendship?.accepted &&
+        (await blockedPairs(tx, [id], [userId])).size === 0 &&
+        (await tx.user.count({ where: { ...activePlayer, id: userId } }));
+      if (!allowed) throw gameNotFound();
+      await tx.coreInvite.upsert({
+        where: { matchId_userId: { matchId, userId } },
+        create: { matchId, userId },
+        update: {},
+      });
+      return { matchId };
+    });
+  }
+
+  rematch(actor: GameActor, previousId: string) {
+    return this.write(actor, async (tx, now, id) => {
+      const previous = await readMatch(tx, previousId, ["UNRANKED", "RANKED"]);
+      if (previous.gamePhase !== "COMPLETED") throw stateConflict();
+      await ownParticipant(tx, previousId, id);
+      const existing = await tx.coreLobby.findUnique({
+        where: { rematchOf: previousId },
+        include: { match: { select: { gameDueAt: true, gamePhase: true } } },
+      });
+      if (existing?.match.gameDueAt && existing.match.gameDueAt > now) {
+        if (existing.match.gamePhase === "WAITING_FOR_PLAYERS")
+          return this.join(tx, now, id, existing.matchId);
+        await ownParticipant(tx, existing.matchId, id);
+        return { matchId: existing.matchId };
+      }
+      if (existing)
+        await tx.coreLobby.update({
+          where: { matchId: existing.matchId },
+          data: { rematchOf: null },
+        });
+      if (await activeOnlineMatch(tx, id)) throw stateConflict();
+      const prior = storedConfig(previous);
+      if (prior.mode !== "UNRANKED" && prior.mode !== "RANKED")
+        throw gameNotFound();
+      const people = await tx.matchParticipant.findMany({
+        where: {
+          matchId: previousId,
+          playerId: { not: id },
+          player: { user: activePlayer },
+        },
+        select: { playerId: true },
+      });
+      const others = people.flatMap(({ playerId }) =>
+        playerId ? [playerId] : [],
+      );
+      const blocked = await blockedPairs(tx, [id], others);
+      const eligible = others.filter(
+        (other) => !blocked.has(friendKey(id, other)),
+      );
+      if (!eligible.length) throw stateConflict();
+      const ack = await this.create(tx, now, id, {
+        ...prior,
+        mode: "UNRANKED",
+        capacity: eligible.length + 1,
+        lobby: true,
+      });
+      await tx.coreLobby.create({
+        data: {
+          matchId: ack.matchId,
+          rematchOf: previousId,
+          code: randomBytes(5).toString("hex").toUpperCase(),
+          invites: { create: eligible.map((userId) => ({ userId })) },
+        },
+      });
+      await tx.coreQueue.deleteMany({ where: { userId: id } });
+      return { matchId: ack.matchId };
+    });
+  }
+}

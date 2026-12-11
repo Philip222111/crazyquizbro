@@ -54,8 +54,8 @@ test("six languages switch without navigation, persist for guests, and follow th
       const request = route.request();
       const path = new URL(request.url()).pathname;
       const reply = (status, body) => route.fulfill({ status, json: body });
-      if (path.endsWith("/training/catalog"))
-        return reply(200, { data: { bots: [], presets: [] } });
+      if (path.endsWith("/play/features"))
+        return reply(200, { data: { training: true, online: false } });
       if (path.endsWith("/auth/me"))
         return signedIn
           ? reply(200, { success: true, data: user })
@@ -89,7 +89,8 @@ test("six languages switch without navigation, persist for guests, and follow th
   }
   const guest = await device();
   await guest.goto(origin + "/login");
-  const header = guest.locator(".app-top select");
+  const language = (page) => page.locator(".locale-select select");
+  const header = guest.locator(".auth-card select");
   await header.waitFor();
   assert.deepEqual(
     await header
@@ -145,18 +146,19 @@ test("six languages switch without navigation, persist for guests, and follow th
   await header.focus();
   await header.press("Home");
   await guest.waitForFunction(() => document.documentElement.lang === "en");
-  await guest.getByRole("button", { name: "More", exact: true }).click();
-  assert.equal(await guest.locator("dialog[open] select").inputValue(), "en");
-  await guest.locator("dialog[open] select").selectOption("it");
-  await guest.goto(origin + "/settings?bereich=Sprache");
-  assert.equal(await guest.locator("#page select").inputValue(), "it");
+  await guest.goto(origin + "/settings?bereich=Allgemein");
+  assert.equal(await language(guest).inputValue(), "en");
+  await language(guest).selectOption("it");
+  await guest.waitForFunction(() => document.documentElement.lang === "it");
+  await guest.reload();
+  assert.equal(await language(guest).inputValue(), "it");
   const first = await device(true);
-  await first.goto(origin + "/settings?bereich=Sprache");
+  await first.goto(origin + "/settings?bereich=Allgemein");
   await first.waitForFunction(() => document.documentElement.lang === "fr");
-  await first.locator("#page select").selectOption("es");
+  await language(first).selectOption("es");
   await first.waitForFunction(
     () =>
-      !document.querySelector("#page select")?.disabled &&
+      !document.querySelector(".locale-select select")?.disabled &&
       document.documentElement.lang === "es",
   );
   assert.equal(writes, 1);
@@ -165,41 +167,42 @@ test("six languages switch without navigation, persist for guests, and follow th
     null,
   );
   const second = await device(true);
-  await second.goto(origin + "/settings?bereich=Sprache");
+  await second.goto(origin + "/settings?bereich=Allgemein");
   await second.waitForFunction(() => document.documentElement.lang === "es");
-  assert.equal(await second.locator("#page select").inputValue(), "es");
+  assert.equal(await language(second).inputValue(), "es");
   rejectWrite = true;
-  await second.locator("#page select").selectOption("it");
+  await language(second).selectOption("it");
   await second.locator("#page [role=alert]").waitFor();
-  assert.equal(await second.locator("#page select").inputValue(), "es");
+  assert.equal(await language(second).inputValue(), "es");
   assert.equal(writes, 1);
 
   // Hold a real pending UI request across the persisted language change.
   rejectWrite = false;
-  await second.goto(origin + "/training");
   const retained = Promise.withResolvers();
   const requested = Promise.withResolvers();
   const requests = [];
   await second.route("**/training/availability", async (route) => {
-    requests.push(route.request().postDataJSON().language);
+    const locale = route.request().postDataJSON().language;
+    if (locale === "en") return route.abort();
+    requests.push(locale);
     requested.resolve();
     if (requests.length === 1) await retained.promise;
-    await route.fulfill({
-      json: { data: { canStart: false, available: 0, maximum: 0 } },
-    });
+    try {
+      await route.fulfill({ json: { data: { canStart: false, available: 0, maximum: 0 } } });
+    } catch (error) {
+      if (locale !== "es") throw error;
+    }
   });
-  const check = second
-    .locator(".training-actions button.ds-button--outline")
-    .last();
-  await check.click();
+  await second.goto(origin + "/play?modus=solo");
   await requested.promise;
   try {
-    await second.locator(".app-top select").selectOption("fr");
+    await language(first).selectOption("fr");
+    await first.waitForFunction(() => document.documentElement.lang === "fr" && !document.querySelector(".locale-select select")?.disabled);
+    await second.evaluate(() => window.dispatchEvent(new Event("focus")));
     await second.waitForFunction(() => document.documentElement.lang === "fr");
   } finally {
     retained.resolve();
   }
-  await check.click({ timeout: 5000 });
-  await second.locator(".training-actions [role=status]").waitFor();
+  await second.getByText("Questions disponibles pour cette sélection : 0.").waitFor();
   assert.deepEqual(requests, ["es", "fr"]);
 });

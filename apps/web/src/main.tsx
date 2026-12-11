@@ -4,7 +4,13 @@ import {
   MessageText,
 } from "./i18n/LanguageProvider";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
+import {
+  createBrowserRouter,
+  Navigate,
+  Outlet,
+  RouterProvider,
+  useLocation,
+} from "react-router-dom";
 import Shell from "./app/Shell";
 import { entries } from "./app/catalog";
 import { PageLoading } from "./design-system/PageLoading";
@@ -13,14 +19,24 @@ import { readDisplay } from "./settings/display";
 document.documentElement.dataset.colorScheme = readDisplay().theme;
 const page = async () => ({ Component: (await import("./app/Page")).default });
 const dashboard = async () => ({
-  Component: (await import("./dashboard/DashboardPage")).default,
+  Component: (await import("./app/CoreHome")).default,
 });
 const universe = async () => ({
-  Component: (await import("./universe/UniversePage")).default,
+  Component: (await import("./app/CoreWorlds")).default,
 });
-const training = async () => ({
-  Component: (await import("./training/TrainingPage")).default,
+const play = async () => ({
+  Component: (await import("./app/CorePlay")).default,
 });
+function LegacyPlay() {
+  const { pathname, search } = useLocation();
+  const params = new URLSearchParams(search);
+  if (pathname.endsWith("/bots")) params.set("modus", "training");
+  else if (pathname.endsWith("/duel")) params.set("modus", "ranked");
+  else if (["/play/private", "/play/casual"].includes(pathname))
+    params.set("modus", "unranked");
+  else if (pathname === "/training") params.set("modus", "solo");
+  return <Navigate replace to={params.size ? "/play?" + params : "/play"} />;
+}
 const authentication = async () => ({
   Component: (await import("./auth/AuthPage")).default,
 });
@@ -112,16 +128,41 @@ const router = createBrowserRouter([
             ? dashboard
             : path === "/universe"
               ? universe
-              : path === "/training" || path === "/play/bots"
-                ? training
-                : authRoutes.has(path)
-                  ? authentication
-                  : path === "/profile" || path === "/profile/:username"
-                    ? playerProfile
-                    : page,
+              : path === "/play"
+                ? play
+                : path === "/leaderboards" || path === "/friends"
+                  ? async () => {
+                      const { CoreRanking, CoreFriends } =
+                        await import("./app/CoreOnlinePages");
+                      return {
+                        Component:
+                          path === "/friends" ? CoreFriends : CoreRanking,
+                      };
+                    }
+                  : authRoutes.has(path)
+                    ? authentication
+                    : path === "/profile" || path === "/profile/:username"
+                      ? playerProfile
+                      : page,
       })),
+      { path: "/training", handle: "Spielen", Component: LegacyPlay },
+      { path: "/play/*", handle: "Spielen", Component: LegacyPlay },
       ...(import.meta.env.DEV
         ? [
+            {
+              path: "/dev/training",
+              handle: "Trainingszentrum",
+              lazy: async () => ({
+                Component: (await import("./training/TrainingPage")).default,
+              }),
+            },
+            {
+              path: "/dev/training/bots",
+              handle: "Trainingszentrum",
+              lazy: async () => ({
+                Component: (await import("./training/TrainingPage")).default,
+              }),
+            },
             {
               path: "/dev/dashboard",
               handle: "Dashboard-Vorschau",

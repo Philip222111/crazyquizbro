@@ -1,0 +1,208 @@
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Star } from "lucide-react";
+import type { CategoryNode } from "@mindclash/shared";
+import { CategoryCard } from "../components/gaming";
+import { Button, Card } from "../components/ui";
+import { useAuth } from "../auth/AuthProvider";
+import { useI18n } from "../i18n/LanguageProvider";
+import { getCategoryTree } from "../system-data";
+import {
+  filterCatalog,
+  indexCatalog,
+  initialFilter,
+} from "../universe/catalog";
+import { useUniversePreferences } from "../universe/preferences";
+import { useCoreFeatures } from "./CoreFeatures";
+import "../dashboard/dashboard.css";
+import "../universe/universe.css";
+import "./core.css";
+
+export function flattenWorlds(nodes: CategoryNode[]): CategoryNode[] {
+  return nodes.flatMap((node) => [node, ...flattenWorlds(node.children)]);
+}
+
+export function useCoreWorlds() {
+  const { locale } = useI18n();
+  const [attempt, retry] = useState(0);
+  const [result, setResult] = useState<{
+    locale: string;
+    attempt: number;
+    nodes?: CategoryNode[];
+  }>();
+  useEffect(() => {
+    const controller = new AbortController();
+    void getCategoryTree(controller.signal, true, locale).then(
+      (nodes) => {
+        if (!controller.signal.aborted) setResult({ locale, attempt, nodes });
+      },
+      () => {
+        if (!controller.signal.aborted) setResult({ locale, attempt });
+      },
+    );
+    return () => controller.abort();
+  }, [locale, attempt]);
+  const current =
+    result?.locale === locale && result.attempt === attempt
+      ? result
+      : undefined;
+  return {
+    nodes: current?.nodes,
+    failed: !!current && !current.nodes,
+    reload: () => retry((value) => value + 1),
+  };
+}
+
+function WorldCard({
+  node,
+  path,
+  favorite,
+  toggle,
+}: {
+  node: CategoryNode;
+  path: string;
+  favorite: boolean;
+  toggle: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="core-world">
+      <Link to={path}>
+        <CategoryCard
+          slug={node.slug}
+          title={node.name}
+          description={node.description}
+        />
+      </Link>
+      <Button
+        variant="outline"
+        aria-pressed={favorite}
+        onClick={toggle}
+        aria-label={t("Favorit: {name}", { name: node.name })}
+      >
+        <Star
+          size={16}
+          fill={favorite ? "currentColor" : "none"}
+          aria-hidden="true"
+        />
+      </Button>
+    </div>
+  );
+}
+
+export default function CoreWorlds() {
+  const { t, label, locale } = useI18n();
+  const { pathname } = useLocation();
+  const { state } = useAuth();
+  const account = state.status === "authenticated" ? state.user.id : undefined;
+  const prefs = useUniversePreferences(account);
+  const worlds = useCoreWorlds();
+  const features = useCoreFeatures();
+  const [search, setSearch] = useState("");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const path = pathname.replace(/\/$/, "");
+  const detail = path !== "/universe";
+  const { entries, byPath, byId } = indexCatalog(worlds.nodes ?? [], locale);
+  const current = byPath.get(path)?.node;
+  const parent = current?.parentId ? byId.get(current.parentId) : undefined;
+  const visible = filterCatalog(
+    entries,
+    { ...initialFilter, query: search, favorites: favoritesOnly },
+    new Set(prefs.favoriteIds),
+    locale,
+  );
+  const cards = (items: typeof entries) => (
+    <div className="dash-worlds">
+      {items.map(({ node, path }) => (
+        <WorldCard
+          key={node.id}
+          node={node}
+          path={path}
+          favorite={prefs.favoriteIds.includes(node.id)}
+          toggle={() => prefs.toggleFavorite(node.id)}
+        />
+      ))}
+    </div>
+  );
+  return (
+    <article className="core-page dashboard ku-page">
+      <header className="ku-hero core-world-hero">
+        {detail && <Link to="/universe">{t("Wissenswelten")}</Link>}
+        {parent && <Link to={parent.path}>{parent.node.name}</Link>}
+        <h1>{current?.name ?? t("Wissenswelten")}</h1>
+        {current && <p>{current.description}</p>}
+      </header>
+      {prefs.error && <p role="alert">{label(prefs.error)}</p>}
+      {worlds.failed ? (
+        <Card>
+          <p role="alert">
+            {t("Die Wissenswelten konnten nicht geladen werden.")}
+          </p>
+          <Button onClick={worlds.reload}>{t("Erneut laden")}</Button>
+        </Card>
+      ) : !worlds.nodes ? (
+        <p role="status">{t("Wissenswelten werden geladen …")}</p>
+      ) : detail ? (
+        current ? (
+          <>
+            <div className="ds-actions">
+              {features.training && (
+                <Link
+                  className="ds-button ds-button--primary"
+                  to={"/play?modus=solo&welt=" + encodeURIComponent(current.id)}
+                >
+                  {t("Thema spielen")}
+                </Link>
+              )}
+              <Button
+                variant="outline"
+                aria-pressed={prefs.favoriteIds.includes(current.id)}
+                onClick={() => prefs.toggleFavorite(current.id)}
+              >
+                <Star
+                  size={16}
+                  fill={
+                    prefs.favoriteIds.includes(current.id)
+                      ? "currentColor"
+                      : "none"
+                  }
+                  aria-hidden="true"
+                />{" "}
+                {t("Favorit")}
+              </Button>
+            </div>
+            {!!current.children.length &&
+              cards(entries.filter(({ node }) => node.parentId === current.id))}
+          </>
+        ) : (
+          <p role="status">{t("Diese Seite ist nicht verfügbar.")}</p>
+        )
+      ) : (
+        <>
+          <div className="core-filter">
+            <label>
+              {t("Thema suchen")}{" "}
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </label>
+            <Button
+              variant="outline"
+              aria-pressed={favoritesOnly}
+              onClick={() => setFavoritesOnly(!favoritesOnly)}
+            >
+              {t("Favoriten")}
+            </Button>
+          </div>
+          {visible.length ? (
+            cards(visible)
+          ) : (
+            <p role="status">{t("Keine passenden Themen gefunden.")}</p>
+          )}
+        </>
+      )}
+    </article>
+  );
+}

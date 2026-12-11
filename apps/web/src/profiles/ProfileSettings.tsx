@@ -24,7 +24,7 @@ const labels: Record<keyof ProfilePrivacy, string> = {
   joinedAt: "Beitrittsdatum öffentlich anzeigen",
 };
 
-export function ProfileSettingsPanel({ section }: { section: string }) {
+export function ProfileSettingsPanel({ section, compact = false }: { section: string; compact?: boolean }) {
   const { t } = useI18n();
   const { state } = useAuth();
   const player = usePlayer();
@@ -63,6 +63,7 @@ export function ProfileSettingsPanel({ section }: { section: string }) {
       key={player.profile.id + ":" + section}
       profile={player.profile}
       section={section}
+      compact={compact}
     />
   );
 }
@@ -70,9 +71,11 @@ export function ProfileSettingsPanel({ section }: { section: string }) {
 function SettingsForm({
   profile,
   section,
+  compact,
 }: {
   profile: OwnProfile;
   section: string;
+  compact: boolean;
 }) {
   const { label: localizedMessage, t, label } = useI18n();
   const player = usePlayer();
@@ -109,7 +112,9 @@ function SettingsForm({
       >
         {privateSection ? (
           <>
-            {(Object.keys(labels) as (keyof ProfilePrivacy)[]).map((key) => (
+            {(Object.keys(labels) as (keyof ProfilePrivacy)[])
+              .filter((key) => !compact || ["publicProfile", "bio", "joinedAt"].includes(key))
+              .map((key) => (
               <label className="profile-checkbox" key={key}>
                 <input
                   type="checkbox"

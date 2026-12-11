@@ -72,7 +72,7 @@ export async function createMatch(
   const match = await tx.match.create({
     data: {
       mode: config.mode,
-      ranked: false,
+      ranked: config.mode === "RANKED",
       ruleVersion: gameRulesets[config.mode].version,
       createdAt: now,
       creatorId,

@@ -1,0 +1,205 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import type { QueueState } from "@mindclash/shared/game";
+import { Button, Card } from "../components/ui";
+import { useI18n } from "../i18n/LanguageProvider";
+import { errorLabel, uncertain } from "../match/api";
+import { coreApi } from "./core-api";
+
+export function OnlinePlay({
+  account,
+  mode,
+  code,
+}: {
+  account: string;
+  mode: "ranked" | "unranked";
+  code: string | null;
+}) {
+  const { t, label } = useI18n();
+  const navigate = useNavigate();
+  const [capacity, setCapacity] = useState(2);
+  const [invite, setInvite] = useState(() => code?.trim().toUpperCase() ?? "");
+  const [queue, setQueue] = useState<QueueState>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const action = useRef<AbortController | undefined>(undefined);
+  const revision = useRef(0);
+  const lobbyRequest = useRef<
+    { capacity: number; requestId: string } | undefined
+  >(undefined);
+  useEffect(() => () => action.current?.abort(), []);
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    async function refresh() {
+      const observed = revision.current;
+      try {
+        const result = await coreApi.queue(account, controller.signal);
+        if (
+          controller.signal.aborted ||
+          action.current ||
+          observed !== revision.current
+        )
+          return;
+        setQueue(result);
+      } catch (reason) {
+        if (!controller.signal.aborted && !action.current)
+          setError(errorLabel(reason));
+      } finally {
+        if (!controller.signal.aborted)
+          timer = setTimeout(() => void refresh(), 2200);
+      }
+    }
+    void refresh();
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [account]);
+  useEffect(() => {
+    if (queue?.status === "matched") void navigate("/match/" + queue.matchId);
+  }, [queue, navigate]);
+  async function run<T>(
+    work: (signal: AbortSignal) => Promise<T>,
+    done: (value: T) => void,
+    lobby = false,
+  ) {
+    if (action.current) return;
+    const controller = new AbortController();
+    action.current = controller;
+    revision.current++;
+    setBusy(true);
+    setError("");
+    try {
+      const value = await work(controller.signal);
+      if (!controller.signal.aborted) done(value);
+    } catch (reason) {
+      if (!controller.signal.aborted) {
+        if (lobby && !uncertain(reason)) lobbyRequest.current = undefined;
+        setError(errorLabel(reason));
+      }
+    } finally {
+      action.current = undefined;
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }
+  const go = ({ matchId }: { matchId: string }) => {
+    void navigate("/match/" + matchId);
+  };
+  return (
+    <Card className="core-panel">
+      <h2>{mode === "ranked" ? t("Ranked") : t("Unranked")}</h2>
+      <p>
+        {mode === "ranked"
+          ? t("Duell mit 10 Fragen, 15 Sekunden pro Frage und Rangwertung.")
+          : t("10 Fragen, 15 Sekunden pro Frage und Standard-Punkte.")}
+      </p>
+      {queue?.status === "waiting" ? (
+        <>
+          <p role="status">{t("Mitspieler werden gesucht …")}</p>
+          <Button
+            variant="outline"
+            disabled={busy}
+            onClick={() =>
+              void run((signal) => coreApi.cancel(account, signal), setQueue)
+            }
+          >
+            {t("Suche abbrechen")}
+          </Button>
+        </>
+      ) : (
+        <>
+          {mode === "unranked" && (
+            <fieldset className="core-form" disabled={busy}>
+              <label>
+                {t("Spieleranzahl")}
+                <select
+                  value={capacity}
+                  onChange={(event) => setCapacity(Number(event.target.value))}
+                >
+                  {[2, 3, 4].map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
+            </fieldset>
+          )}
+          <div className="ds-actions">
+            <Button
+              disabled={busy}
+              onClick={() =>
+                void run(
+                  (signal) =>
+                    coreApi.enqueue(
+                      account,
+                      mode === "ranked" ? "RANKED" : "UNRANKED",
+                      capacity,
+                      signal,
+                    ),
+                  setQueue,
+                )
+              }
+            >
+              {t("Match suchen")}
+            </Button>
+            {mode === "unranked" && (
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => {
+                  if (lobbyRequest.current?.capacity !== capacity)
+                    lobbyRequest.current = {
+                      capacity,
+                      requestId: crypto.randomUUID(),
+                    };
+                  const request = lobbyRequest.current;
+                  void run(
+                    (signal) =>
+                      coreApi.createLobby(
+                        account,
+                        capacity,
+                        request.requestId,
+                        signal,
+                      ),
+                    go,
+                    true,
+                  );
+                }}
+              >
+                {t("Private Lobby erstellen")}
+              </Button>
+            )}
+          </div>
+          {mode === "unranked" && (
+            <form
+              className="core-filter"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void run((signal) => coreApi.join(account, invite, signal), go);
+              }}
+            >
+              <label>
+                {t("Lobby-Code")}
+                <input
+                  value={invite}
+                  onChange={(event) =>
+                    setInvite(event.target.value.toUpperCase())
+                  }
+                  pattern="[A-F0-9]{10}"
+                  maxLength={10}
+                  required
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+              </label>
+              <Button variant="outline" type="submit" disabled={busy}>
+                {t("Lobby beitreten")}
+              </Button>
+            </form>
+          )}
+        </>
+      )}
+      {error && <p role="alert">{label(error)}</p>}
+    </Card>
+  );
+}

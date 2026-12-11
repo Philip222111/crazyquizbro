@@ -110,6 +110,7 @@ export function readConfig(env: NodeJS.ProcessEnv) {
     gameEngine:
       environment !== "production" && env.GAME_ENGINE_ENABLED === "true",
     training: env.TRAINING_ENABLED === "true",
+    coreMultiplayer: env.CORE_MULTIPLAYER_ENABLED === "true",
     database,
     origins,
     redis,

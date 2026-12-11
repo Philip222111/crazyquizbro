@@ -9,7 +9,7 @@ import type { JsonLogger } from "./logger.js";
 import { trackRequests } from "./http-context.js";
 import { writeError } from "./errors.js";
 import { API, AUTH_PATH, PROFILE_PATH } from "@mindclash/shared";
-import { GAME_PATH } from "@mindclash/shared/game";
+import { CORE_PATH, GAME_PATH } from "@mindclash/shared/game";
 import { TRAINING_PATH } from "@mindclash/shared/training";
 
 function parseJson(config: RuntimeConfig): RequestHandler {
@@ -78,10 +78,11 @@ export function setupHttp(
       [AUTH_PATH, PROFILE_PATH, "/api/v1/admin"].some((path) =>
         request.path.startsWith(path + "/"),
       ) ||
-      ((config.gameEngine || config.training) &&
+      ((config.gameEngine || config.training || config.coreMultiplayer) &&
         (request.path === GAME_PATH ||
           request.path.startsWith(GAME_PATH + "/"))) ||
-      (config.training && request.path.startsWith(TRAINING_PATH + "/"));
+      (config.training && request.path.startsWith(TRAINING_PATH + "/")) ||
+      ((config.training || config.coreMultiplayer) && request.path.startsWith(CORE_PATH + "/"));
     callback(null, {
       origin: [...config.origins],
       methods: auth

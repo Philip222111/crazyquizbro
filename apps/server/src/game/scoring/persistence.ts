@@ -22,6 +22,7 @@ import {
   rankScores,
   summarizeScore,
 } from "./calculation.js";
+import { rateDuel } from "../core-rating.js";
 
 export async function awardRoundScore(
   tx: Tx,
@@ -221,6 +222,9 @@ export async function commitFinalScores(tx: Tx, match: ManagedMatch) {
   if (issues.length) return null;
   const events: StateEvent[] = [];
   const results: Prisma.MatchResultCreateManyInput[] = [];
+  const rating = match.mode === "RANKED" && match.ranked
+    ? await rateDuel(tx, match.id, standings)
+    : new Map<string, number>();
   for (const row of standings) {
     const { summary } = entries.find(
       ({ participantId }) => participantId === row.participantId,
@@ -244,6 +248,7 @@ export async function commitFinalScores(tx: Tx, match: ManagedMatch) {
       outcome: row.outcome,
       placement: row.placement,
       scoreSummary: summary,
+      ratingDelta: rating.get(row.participantId) ?? 0,
     });
     if (summary.perfect)
       events.push({

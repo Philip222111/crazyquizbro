@@ -383,6 +383,10 @@ export function MatchCompletion({
           )}
           {place?.outcome === "DRAW" && <p>{t("Unentschieden")}</p>}
           {place?.outcome === "WON" && <p>{t("Du hast gewonnen.")}</p>}
+          {place?.outcome === "LOST" && <p>{t("Niederlage")}</p>}
+          {result.ratingDelta !== undefined && (
+            <p>{t("Rating")} {new Intl.NumberFormat(locale, { signDisplay: "always" }).format(result.ratingDelta)}</p>
+          )}
           {ranking.length > 1 && (
             <ol className="match-rank" aria-label={t("Schlussrangfolge")}>
               {ranking.map((player) => (

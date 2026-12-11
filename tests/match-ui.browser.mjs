@@ -401,7 +401,7 @@ test(
     assert.deepEqual(records[1], records[2]);
     await page.unroute("**/rounds/*/answer", dehydrate);
     await result("Richtig");
-    await page.getByText("Double Strike", { exact: true }).waitFor();
+    await page.locator(".match-milestone").filter({ hasText: /Combo ×2/ }).waitFor();
     const totalAfterCombo = new Intl.NumberFormat("de-CH").format(
       snapshots.at(-1).scoring.total,
     );

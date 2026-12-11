@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { gameConfigSchema } from "@mindclash/shared/game";
+import { gameConfigSchema, onlineGameConfigSchema } from "@mindclash/shared/game";
 import { trainingConfigSchema } from "@mindclash/shared/training";
 import {
   roundScoreSchema,
@@ -24,7 +24,7 @@ import {
 
 const exportAnswer = z.object({ optionId: z.uuid() }).nullable().catch(null);
 const exportConfig = z
-  .union([trainingConfigSchema, gameConfigSchema])
+  .union([trainingConfigSchema, gameConfigSchema, onlineGameConfigSchema])
   .nullable()
   .catch(null);
 const exportScore = participantScoreSchema.nullable().catch(null);
@@ -294,6 +294,17 @@ export class ProfilesService {
           training,
           trainingStatistics: await trainingStatistics(tx, id),
           matches,
+          multiplayer: {
+            rating: await tx.coreRating.findUnique({ where: { userId: id }, select: { value: true, matches: true } }),
+            relationships: await tx.coreFriendship.findMany({
+              where: { OR: [{ requesterId: id }, { recipientId: id }] },
+              select: { requesterId: true, recipientId: true, accepted: true },
+              orderBy: { id: "asc" },
+            }),
+            blocks: await tx.coreBlock.findMany({
+              where: { userId: id }, select: { blockedId: true }, orderBy: { blockedId: "asc" },
+            }),
+          },
           activity: await tx.user.findUniqueOrThrow({
             where: { id },
             select: {
@@ -398,6 +409,11 @@ export class ProfilesService {
         },
       });
       await tx.gameCommand.deleteMany({ where: { actorId: id } });
+      await tx.coreRating.deleteMany({ where: { userId: id } });
+      await tx.coreQueue.deleteMany({ where: { userId: id } });
+      await tx.coreBlock.deleteMany({ where: { OR: [{ userId: id }, { blockedId: id }] } });
+      await tx.coreFriendship.deleteMany({ where: { OR: [{ requesterId: id }, { recipientId: id }] } });
+      await tx.coreInvite.deleteMany({ where: { OR: [{ userId: id }, { lobby: { match: { creatorId: id } } }] } });
       await tx.profileReport.updateMany({
         where: { reporterId: id },
         data: { detail: "" },

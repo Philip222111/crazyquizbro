@@ -28,8 +28,10 @@ import { ComboIndicator, ScoreCounter } from "./MatchScore";
 import { QuestionScreen } from "./QuestionScreen";
 import { terminal } from "./state";
 import { useMatch } from "./useMatch";
-import { trainingModeCatalog } from "@mindclash/shared/training";
 import { RepeatTraining } from "../training/RepeatTraining";
+import { readShortcuts, saveShortcuts } from "../settings/shortcuts";
+import { LobbyControls, Rematch } from "./LobbyControls";
+import "../app/core.css";
 import "./match.css";
 
 function useMatchCues(snapshot: GameSnapshot | undefined, audible: boolean) {
@@ -156,7 +158,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
   const { frame, result, resultError, error, link } = session;
   const snapshot = frame?.snapshot;
   const [prefs, setPrefs] = useState(readDisplay);
-  const [shortcuts, setShortcuts] = useState(true);
+  const [shortcuts, setShortcuts] = useState(readShortcuts);
   const [overlay, setOverlay] = useState<"settings" | "exit">();
   const [audible, setAudible] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
@@ -166,7 +168,10 @@ function MatchArena({ account, id }: { account: string; id: string }) {
   const completed = terminal(snapshot?.phase);
   const category = snapshot?.round?.category;
   const training = snapshot?.presentation.trainingMode;
-  const exitPath = training ? "/training" : "/";
+  const gameMode = snapshot?.presentation.mode;
+  const modeLabel = gameMode === "RANKED" ? "Ranked" : gameMode === "UNRANKED" ? "Unranked" :
+    training ? (training === "BOT_DUEL" || training === "BOT_ARENA" ? "Training" : "Solo") : "Referenzmatch";
+  const exitPath = gameMode === "REFERENCE" ? "/" : "/play";
   const canCancel = !completed && snapshot?.presentation.canCancel;
   const leave = () => {
     if (!snapshot || completed) void navigate(exitPath);
@@ -221,9 +226,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
         <div className="match-mark">
           <Brand />
           <span>
-            {training
-              ? label(trainingModeCatalog[training].name)
-              : t("Referenzmatch")}
+            {label(modeLabel)}
           </span>
         </div>
         <div className="match-controls">
@@ -351,6 +354,9 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                   </section>
                 )}
                 <Participants snapshot={snapshot} />
+                {snapshot.presentation.lobby && snapshot.phase === "WAITING_FOR_PLAYERS" && (
+                  <LobbyControls account={account} matchId={id} players={snapshot.participantCount} {...snapshot.presentation.lobby} />
+                )}
                 {snapshot.round?.number === snapshot.totalRounds &&
                   !completed && (
                     <p className="match-last">{t("Letzte Runde")}</p>
@@ -362,8 +368,15 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                 {training && result && (
                   <RepeatTraining account={account} matchId={id} />
                 )}
+                {gameMode === "UNRANKED" && result && <Rematch account={account} matchId={id} />}
+                {gameMode === "RANKED" && result && (
+                  <>
+                    <Link className="ds-button ds-button--primary" to="/play?modus=ranked">{t("Erneut suchen")}</Link>
+                    <Rematch account={account} matchId={id} ranked />
+                  </>
+                )}
                 <Link className="match-return" to={exitPath}>
-                  {training ? t("Zum Trainingszentrum") : t("Zur Übersicht")}
+                  {gameMode === "REFERENCE" ? t("Zur Übersicht") : t("Spielen")}
                 </Link>
               </div>
             )}
@@ -392,7 +405,10 @@ function MatchArena({ account, id }: { account: string; id: string }) {
           <Switch
             label={t("Tastaturhinweise und Zifferntasten")}
             checked={shortcuts}
-            onChange={(event) => setShortcuts(event.target.checked)}
+            onChange={(event) => {
+              setShortcuts(event.target.checked);
+              saveShortcuts(event.target.checked);
+            }}
           />
           <h4>{t("Audio")}</h4>
           <AudioOptions />

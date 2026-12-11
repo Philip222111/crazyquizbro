@@ -944,3 +944,17 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | MC-009-R2-01 | Bildgeführtes Dashboard, unterscheidbare Modi und eigene Bildmarkenfarben. [Browser- und Bildnachweise](../acceptance/GAMING_REDESIGN.md) |
 | MC-009-R2-02 | Gemeinsame Tokens für Spieler- und Redaktionsoberflächen, sechs Sprachen und unveränderte serverseitige Spielverträge. [Prüfbericht](../acceptance/GAMING_REDESIGN.md#prüfungen) |
 | MC-009-R2-03 | Responsive Bedienung, Farbschema, Effekte, Fokus und Kontrast. [Prüfbericht](../acceptance/GAMING_REDESIGN.md#prüfungen) |
+
+## Core Game V1.0
+
+| Kennung | Nachweis |
+| --- | --- |
+| CORE-01 | Aktive Hauptnavigation und vier Moduspfade. [Browserprüfung](../acceptance/CORE_GAME_V1.md#prüfungen) |
+| CORE-02 | Vereinfachtes Formular, automatische Bestandsprüfung und Direktstart. [Browserprüfung](../acceptance/CORE_GAME_V1.md#prüfungen) |
+| CORE-03 | Ranked, Unranked, private Lobbys, Elo und Rangliste. [Serverprüfung](../acceptance/CORE_GAME_V1.md#prüfungen) |
+| CORE-04 | Servergesteuertes Match, Auflösung, Wiederholung und Rückkampf. [Spielprüfung](../acceptance/CORE_GAME_V1.md#prüfungen) |
+| CORE-05 | Gefilterter Kartenkatalog, Favoriten und thematischer Einstieg. [Browserprüfung](../acceptance/CORE_GAME_V1.md#prüfungen) |
+| CORE-06 | Reduziertes Profil, tatsächliche Matchhistorie, fünf Einstellungsreiter, Kontoexport und Löschung. [Prüfbericht](../acceptance/CORE_GAME_V1.md) |
+| CORE-07 | Suche, Anfragen, Freundschaften, Einladungen, Blockierung und vorhandenes Meldeverfahren. [Server- und Browserprüfung](../acceptance/CORE_GAME_V1.md#prüfungen) |
+| CORE-08 | Gestaltung MC-009-R2, sechs Oberflächensprachen und additive Migration. [Prüfbericht](../acceptance/CORE_GAME_V1.md) |
+| CORE-09 | 105 publizierte Originalfragen in de-CH im lokalen Bestand. Weitere Fragen und Sprachrevisionen folgen dem redaktionellen Freigabeweg. |

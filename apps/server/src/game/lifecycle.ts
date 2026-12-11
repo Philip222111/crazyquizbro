@@ -85,6 +85,17 @@ export async function beginGame(tx: Tx, match: ManagedMatch, now: Date) {
   ]);
 }
 
+export async function startCreatedMatch(tx: Tx, match: ManagedMatch, now: Date) {
+  if (match.gamePhase !== "WAITING_FOR_PLAYERS") throw stateConflict();
+  await tx.matchParticipant.updateMany({
+    where: { matchId: match.id },
+    data: { gamePhase: "READY", joinedAt: now, readyAt: now, lastSeenAt: now },
+  });
+  const gamePhase = moveMatch(match.gamePhase, "READY");
+  const { version } = await record(tx, match, now, { gamePhase }, [{ type: "MATCH_READY" }]);
+  return beginGame(tx, { ...match, gamePhase, gameVersion: version }, now);
+}
+
 async function openRound(tx: Tx, match: ManagedMatch, round: Round, now: Date) {
   const question = round.questions[0]!;
   const due = plus(now, question.timeLimitMs);

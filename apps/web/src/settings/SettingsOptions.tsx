@@ -65,22 +65,26 @@ export function DisplayOptions({
   value,
   change,
   showSidebar = true,
+  themeOnly = false,
 }: {
   value: DisplaySettings;
   change: (patch: Partial<DisplaySettings>) => void;
   showSidebar?: boolean;
+  themeOnly?: boolean;
 }) {
   const { t } = useI18n();
+  const theme = <SelectSetting
+    label={t("Farbschema")}
+    value={value.theme}
+    options={themes}
+    change={(theme) => change({ theme })}
+  />;
+  if (themeOnly) return theme;
   return (
     <div className="settings-options">
       {showSidebar && (
         <>
-          <SelectSetting
-            label={t("Farbschema")}
-            value={value.theme}
-            options={themes}
-            change={(theme) => change({ theme })}
-          />
+          {theme}
           <Switch
             label={t("Sidebar einklappen")}
             checked={value.collapsed}
@@ -134,7 +138,7 @@ const channels = {
 type Volume = keyof typeof channels;
 const volumeKeys = Object.keys(channels) as Volume[];
 
-export function AudioOptions() {
+export function AudioOptions({ compact = false }: { compact?: boolean }) {
   const { t, label, locale } = useI18n();
   const [settings, setSettings] = useState(readAudio);
   const [status, setStatus] = useState("");
@@ -180,7 +184,7 @@ export function AudioOptions() {
         onChange={(event) => change({ muted: event.target.checked })}
       />
       <div className="settings-volumes">
-        {volumeKeys.map((channel) => (
+        {volumeKeys.filter((channel) => !compact || channel !== "ui").map((channel) => (
           <div className="settings-volume" key={channel}>
             <Slider
               label={label(channels[channel])}

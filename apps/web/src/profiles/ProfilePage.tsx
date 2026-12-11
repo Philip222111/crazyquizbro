@@ -8,8 +8,6 @@ import { useAuth } from "../auth/AuthProvider";
 import { Card } from "../components/ui";
 import { profileApi } from "./profile-api";
 import {
-  KnowledgePassport,
-  KnowledgeSignature,
   PlayerIdentityCard,
   ProfileBanner,
 } from "./ProfileArt";
@@ -17,6 +15,7 @@ import { ProfileEditor } from "./ProfileEditor";
 import { usePlayer } from "./PlayerProvider";
 import "./profiles.css";
 import { ReportProfile } from "./ReportProfile";
+import { CoreProgress } from "../app/CoreOnlinePages";
 
 function ProfileHero({ player }: { player: PublicPlayer }) {
   const { t, locale } = useI18n();
@@ -48,32 +47,6 @@ function ProfileHero({ player }: { player: PublicPlayer }) {
   );
 }
 
-function ProfileTopics({
-  player,
-  own = false,
-}: {
-  player: PublicPlayer;
-  own?: boolean;
-}) {
-  const { t } = useI18n();
-  if (!own && !player.interests?.length && !player.signature?.length)
-    return null;
-  return (
-    <Card className="profile-knowledge">
-      <h2>{t("Wissenspass")}</h2>
-      {player.interests?.length ? (
-        <KnowledgePassport topics={player.interests} />
-      ) : own ? (
-        <p>
-          {t(
-            "Welches Thema begeistert dich? Im Editor kannst du deine Wissensinteressen auswählen.",
-          )}
-        </p>
-      ) : null}
-      {player.signature && <KnowledgeSignature topics={player.signature} />}
-    </Card>
-  );
-}
 
 type PublicResult =
   | { kind: "loading" }
@@ -152,7 +125,6 @@ function PublicView({
   return (
     <>
       <ProfileHero player={result.profile} />
-      <ProfileTopics player={result.profile} />
       {username && (
         <ReportProfile key={result.profile.id} id={result.profile.id} />
       )}
@@ -250,30 +222,7 @@ function OwnProfileView() {
               close={() => setParams({})}
             />
           )}
-          <Card className="profile-completeness">
-            <h2>{t("Profil-Vollständigkeit")}</h2>
-            <progress
-              aria-label={t("Profil-Vollständigkeit")}
-              value={profile.complete}
-              max={6}
-            />
-            <p>
-              {Math.round((profile.complete / 6) * 100)} % · {profile.complete}{" "}
-              {t("von 6 Angaben")}
-            </p>
-          </Card>
-          <ProfileTopics
-            player={{
-              ...profile,
-              interests: profile.interestTopics,
-              signature: profile.interestTopics,
-            }}
-            own
-          />
-          <Card>
-            <h2>{t("Spielfortschritt")}</h2>
-            <p>{t("Ränge, Erfolge und Spielhistorie sind geplant.")}</p>
-          </Card>
+          {!editing && <CoreProgress />}
         </>
       )}
     </PageLayout>

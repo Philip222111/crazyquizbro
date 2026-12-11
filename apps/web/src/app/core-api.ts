@@ -1,0 +1,122 @@
+import {
+  CORE_PATH,
+  type CoreLeaderboard,
+  type CoreLobby,
+  type CorePlayer,
+  type CoreProgress,
+  type CoreSocial,
+  type OnlineGameConfig,
+  type QueueState,
+} from "@mindclash/shared/game";
+import { api, object } from "../api-client";
+
+const data = <T>(value: unknown) => object(value).data as T;
+const access = (expectedAccount?: string, signal?: AbortSignal) => ({
+  authenticated: !!expectedAccount,
+  expectedAccount,
+  signal,
+  retry: false,
+});
+export const coreApi = {
+  features: (signal: AbortSignal) =>
+    api.get(
+      CORE_PATH + "/features",
+      data<{ training: boolean; online: boolean }>,
+      access(undefined, signal),
+    ),
+  progress: (id: string, signal: AbortSignal) =>
+    api.get(CORE_PATH + "/progress", data<CoreProgress>, access(id, signal)),
+  leaderboard: (signal: AbortSignal) =>
+    api.get(
+      CORE_PATH + "/leaderboard",
+      data<CoreLeaderboard>,
+      access(undefined, signal),
+    ),
+  queue: (id: string, signal: AbortSignal) =>
+    api.get(CORE_PATH + "/queue", data<QueueState>, access(id, signal)),
+  enqueue: (
+    id: string,
+    mode: OnlineGameConfig["mode"],
+    capacity: number,
+    signal: AbortSignal,
+  ) =>
+    api.post(
+      CORE_PATH + "/queue",
+      { mode, capacity },
+      data<QueueState>,
+      access(id, signal),
+    ),
+  cancel: (id: string, signal: AbortSignal) =>
+    api.post(
+      CORE_PATH + "/queue/cancel",
+      {},
+      data<QueueState>,
+      access(id, signal),
+    ),
+  createLobby: (
+    id: string,
+    capacity: number,
+    requestId: string,
+    signal: AbortSignal,
+  ) =>
+    api.post(
+      CORE_PATH + "/lobbies",
+      { capacity, requestId },
+      data<CoreLobby>,
+      access(id, signal),
+    ),
+  lobby: (id: string, matchId: string, signal: AbortSignal) =>
+    api.get(
+      CORE_PATH + "/lobbies/" + matchId,
+      data<CoreLobby>,
+      access(id, signal),
+    ),
+  join: (id: string, code: string, signal: AbortSignal) =>
+    api.post(
+      CORE_PATH + "/lobbies/join",
+      { code },
+      data<{ matchId: string }>,
+      access(id, signal),
+    ),
+  invite: (id: string, matchId: string, userId: string, signal: AbortSignal) =>
+    api.post(
+      CORE_PATH + "/lobbies/" + matchId + "/invite",
+      { userId },
+      data<{ matchId: string }>,
+      access(id, signal),
+    ),
+  accept: (id: string, matchId: string, signal: AbortSignal) =>
+    api.post(
+      CORE_PATH + "/lobbies/" + matchId + "/join",
+      {},
+      data<{ matchId: string }>,
+      access(id, signal),
+    ),
+  rematch: (id: string, matchId: string, signal: AbortSignal) =>
+    api.post(
+      CORE_PATH + "/matches/" + matchId + "/rematch",
+      {},
+      data<{ matchId: string }>,
+      access(id, signal),
+    ),
+  friends: (id: string, signal: AbortSignal) =>
+    api.get(CORE_PATH + "/friends", data<CoreSocial>, access(id, signal)),
+  search: (id: string, q: string, signal: AbortSignal) =>
+    api.get(
+      CORE_PATH + "/players?" + new URLSearchParams({ q }),
+      data<CorePlayer[]>,
+      access(id, signal),
+    ),
+  social: (
+    id: string,
+    userId: string,
+    action: "request" | "accept" | "remove" | "block" | "unblock",
+    signal: AbortSignal,
+  ) =>
+    api.post(
+      CORE_PATH + "/friends",
+      { userId, action },
+      data<{ id: string }>,
+      access(id, signal),
+    ),
+};

@@ -111,11 +111,22 @@ export const trainingConfigSchema = gameConfigSchema
     bots: z.array(botChoiceSchema).max(3).default([]),
     ascending: z.boolean().default(false),
     reviewMistakes: z.boolean().default(false),
+    autoStart: z.literal(true).optional(),
   })
   .superRefine((config, ctx) => {
     const mode = trainingModeCatalog[config.trainingMode];
     const problem = (path: string, message: string) =>
       ctx.addIssue({ code: "custom", path: [path], message });
+    if (config.autoStart && (
+      !["SOLO_STANDARD", "BOT_DUEL", "BOT_ARENA"].includes(config.trainingMode) ||
+      config.answerMs !== 15_000 || config.preparationMs !== 3000 || config.revealMs !== 4000 ||
+      ![5, 10, 20].includes(config.questionCount) || config.scoringStrategy !== "STANDARD" ||
+      config.rootIds.length + config.categoryIds.length > 1 || config.ascending || config.reviewMistakes ||
+      !["EASY", "EASY,MEDIUM", "EXPERT,HARD"].includes([...config.difficulties].sort().join(",")) ||
+      config.bots.some(({ personality, difficulty }) =>
+        personality !== null || !["ROOKIE", "CASUAL", "EXPERT"].includes(difficulty) ||
+        difficulty !== config.bots[0]?.difficulty)
+    )) problem("autoStart", "Ungültige Konfiguration für den Direktstart.");
     if (config.bots.length < mode.minBots || config.bots.length > mode.maxBots)
       problem("bots", "Unzulässige Anzahl Computergegner");
     const chosen = config.bots.flatMap(({ personality }) =>

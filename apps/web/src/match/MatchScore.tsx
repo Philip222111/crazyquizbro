@@ -2,22 +2,12 @@ import { useI18n } from "../i18n/LanguageProvider";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Flame, Layers3, Trophy, Zap } from "lucide-react";
 import type { GameSnapshot } from "@mindclash/shared/game";
-import type {
-  ComboMilestone,
-  RoundScoreBreakdown,
-} from "@mindclash/shared/scoring";
+import type { RoundScoreBreakdown } from "@mindclash/shared/scoring";
 
 export function usePoints() {
   const { locale } = useI18n();
   return useMemo(() => new Intl.NumberFormat(locale).format, [locale]);
 }
-const milestones: Record<ComboMilestone, string> = {
-  DOUBLE_STRIKE: "Double Strike",
-  TRIPLE_STRIKE: "Triple Strike",
-  KNOWLEDGE_RUSH: "Knowledge Rush",
-  BRAINSTORM: "Brainstorm",
-  MINDCLASH_OVERDRIVE: "Mindclash Overdrive",
-};
 export function ScoreCounter({
   total,
   motion,
@@ -68,26 +58,20 @@ export function ScoreCounter({
 }
 
 export function ComboIndicator({ snapshot }: { snapshot: GameSnapshot }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
+  const points = usePoints();
   const score = snapshot.scoring;
   if (!score || score.strategy !== "STANDARD" || score.combo < 2) return null;
   return (
     <p className="match-combo">
-      <Flame size={15} aria-hidden="true" /> {t("Combo ×")}
-      {(snapshot.presentation.comboMultiplierBps / 10_000).toLocaleString(
-        locale,
-        { minimumFractionDigits: 2, maximumFractionDigits: 2 },
-      )}
-      <span>
-        {score.combo} {t("in Folge")}
-      </span>
+      <Flame size={15} aria-hidden="true" /> {t("Combo ×")}{points(score.combo)}
     </p>
   );
 }
 
 export function ScoreBreakdown({ round }: { round: RoundScoreBreakdown }) {
   const points = usePoints();
-  const { t, label } = useI18n();
+  const { t } = useI18n();
   return (
     <section
       className="match-breakdown"
@@ -123,7 +107,7 @@ export function ScoreBreakdown({ round }: { round: RoundScoreBreakdown }) {
       {round.milestone && (
         <p className="match-milestone">
           <Flame size={17} aria-hidden="true" />
-          {label(milestones[round.milestone])}
+          {t("Combo ×")}{points(round.comboAfter)}
         </p>
       )}
       {round.strategy === "STANDARD" &&

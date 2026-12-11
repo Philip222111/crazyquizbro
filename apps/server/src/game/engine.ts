@@ -4,6 +4,7 @@ import { isLocale } from "@mindclash/shared";
 import {
   trainingCreateSchema,
   trainingConfigSchema,
+  type TrainingConfig,
 } from "@mindclash/shared/training";
 import { acceptAnswer } from "./answer.js";
 import { activeMemberships, createMatch, matchLimit } from "./creation.js";
@@ -21,7 +22,7 @@ import { lockUser } from "../auth/sessions.js";
 import type { PrismaService } from "../database/prisma.service.js";
 import { ApiException } from "../common/errors.js";
 import { moveMatch, roundIsOpen, stateConflict } from "./domain.js";
-import { abortGame, advanceGame, beginGame } from "./lifecycle.js";
+import { abortGame, advanceGame, beginGame, startCreatedMatch } from "./lifecycle.js";
 import { canUsePinnedQuestion, trainingAvailability } from "./questions.js";
 import { eventPage, snapshot, summary } from "./reads.js";
 import {
@@ -123,16 +124,14 @@ export class GameEngine {
     if (!parsed.success) throw invalid();
     const { requestId, config } = parsed.data;
     return this.command(actor, requestId, ["training", config], (tx, now) =>
-      createMatch(
-        tx,
-        now,
-        actor.user.id,
-        config,
-        [],
-        this.salt(),
-        this.pickIndex,
-      ),
-    );
+      this.createTrainingMatch(tx, now, actor.user.id, config));
+  }
+
+  private async createTrainingMatch(tx: Tx, now: Date, owner: string, config: TrainingConfig) {
+    const match = await createMatch(tx, now, owner, config, [], this.salt(), this.pickIndex);
+    return config.autoStart
+      ? startCreatedMatch(tx, await readMatch(tx, match.matchId, ["TRAINING"]), now)
+      : match;
   }
 
   repeatTraining(actor: GameActor, previousId: string, requestId: string) {
@@ -146,6 +145,7 @@ export class GameEngine {
         if (previous.creatorId !== actor.user.id) throw gameNotFound();
         if (previous.gamePhase !== "COMPLETED") throw stateConflict();
         const config = storedConfig(previous);
+        if (config.mode !== "TRAINING") throw gameNotFound();
         if (!config.language) {
           const [pinned] = await tx.$queryRaw<{ language: string | null }[]>`
             SELECT split_part(lower(mq.snapshot->>'language'),'-',1) AS language
@@ -153,15 +153,7 @@ export class GameEngine {
             WHERE mq."matchId"=${previous.id}::uuid ORDER BY r.number,mq.position LIMIT 1`;
           if (isLocale(pinned?.language)) config.language = pinned.language;
         }
-        return createMatch(
-          tx,
-          now,
-          actor.user.id,
-          config,
-          [],
-          this.salt(),
-          this.pickIndex,
-        );
+        return this.createTrainingMatch(tx, now, actor.user.id, config);
       },
     );
   }
@@ -266,7 +258,10 @@ export class GameEngine {
           const outstanding = await tx.matchParticipant.count({
             where: { matchId, gamePhase: { not: "READY" } },
           });
-          return outstanding
+          const config = storedConfig(match);
+          const belowMinimum = config.mode === "UNRANKED" && config.lobby &&
+            (await tx.matchParticipant.count({ where: { matchId } })) < config.capacity;
+          return outstanding || belowMinimum
             ? record(tx, match, now, {}, [{ type: "PARTICIPANT_READY" }])
             : record(
                 tx,

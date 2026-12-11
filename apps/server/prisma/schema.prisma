@@ -162,8 +162,74 @@ model User {
   submittedReports ProfileReport[] @relation("reporter")
   assignedReports ProfileReport[] @relation("assignee")
   categoryPreferences PlayerCategoryPreference[]
+  coreRating CoreRating?
+  coreQueue CoreQueue?
+  coreRequests CoreFriendship[] @relation("CoreRequester")
+  coreReceived CoreFriendship[] @relation("CoreRecipient")
+  coreBlocks CoreBlock[] @relation("CoreBlocker")
+  coreBlockedBy CoreBlock[] @relation("CoreBlocked")
+  coreInvites CoreInvite[]
   @@index([status, suspendedUntil])
   @@index([createdAt, id])
+}
+
+model CoreRating {
+  userId String @id @db.Uuid
+  value Int @default(1000)
+  matches Int @default(0)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([value(sort: Desc), userId])
+}
+
+model CoreQueue {
+  userId String @id @db.Uuid
+  mode String
+  language String
+  capacity Int
+  rating Int
+  queuedAt DateTime @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  matchId String? @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match? @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  @@index([mode, language, capacity, expiresAt])
+}
+
+model CoreLobby {
+  matchId String @id @db.Uuid
+  code String @unique @db.VarChar(10)
+  rematchOf String? @unique @db.Uuid
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  invites CoreInvite[]
+}
+
+model CoreInvite {
+  matchId String @db.Uuid
+  userId String @db.Uuid
+  lobby CoreLobby @relation(fields: [matchId], references: [matchId], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([matchId, userId])
+  @@index([userId])
+}
+
+model CoreFriendship {
+  id String @id @db.VarChar(73)
+  requesterId String @db.Uuid
+  recipientId String @db.Uuid
+  accepted Boolean @default(false)
+  requester User @relation("CoreRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  recipient User @relation("CoreRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  @@index([requesterId])
+  @@index([recipientId])
+}
+
+model CoreBlock {
+  userId String @db.Uuid
+  blockedId String @db.Uuid
+  user User @relation("CoreBlocker", fields: [userId], references: [id], onDelete: Cascade)
+  blocked User @relation("CoreBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  @@id([userId, blockedId])
+  @@index([blockedId])
 }
 
 enum AuthenticationTokenPurpose {
@@ -430,6 +496,8 @@ model QuestionReview {
 }
 
 model Match {
+  coreQueue CoreQueue[]
+  coreLobby CoreLobby?
   id           String             @id @default(uuid()) @db.Uuid
   mode         String             @db.VarChar(50)
   status       MatchStatus        @default(PENDING)

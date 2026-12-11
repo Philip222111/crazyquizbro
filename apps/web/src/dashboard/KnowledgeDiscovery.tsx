@@ -14,10 +14,12 @@ export function KnowledgeDiscovery({
   offline,
   accountId,
   favorites,
+  compact = false,
 }: {
   offline: boolean;
   accountId?: string;
   favorites?: readonly string[];
+  compact?: boolean;
 }) {
   const { t, locale } = useI18n();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -58,7 +60,7 @@ export function KnowledgeDiscovery({
           {t("Wissenswelten entdecken")}
         </h2>
         <Link to="/universe">
-          {t("Zum Wissensuniversum")}{" "}
+          {t(compact ? "Wissenswelten" : "Zum Wissensuniversum")}{" "}
           <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </div>
@@ -102,11 +104,13 @@ export function KnowledgeDiscovery({
         result.state === "ready" &&
         (result.items.length ? (
           <div>
-            <p className="dash-intro">
-              {result.preferred
-                ? t("Lokale Favoriten zuerst")
-                : t("Auswahl aus dem Katalog")}
-            </p>
+            {!compact && (
+              <p className="dash-intro">
+                {result.preferred
+                  ? t("Lokale Favoriten zuerst")
+                  : t("Auswahl aus dem Katalog")}
+              </p>
+            )}
             <div className="dash-worlds">
               {result.items.map(({ id, slug, name, description }) => (
                 <Link key={id} to={categoryPath(slug)}>

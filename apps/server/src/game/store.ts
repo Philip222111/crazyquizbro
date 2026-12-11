@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { Prisma, type Match } from "@prisma/client";
 import {
   gameConfigSchema,
+  onlineGameConfigSchema,
+  type OnlineGameConfig,
   type GameEventType,
   type MatchPhase,
 } from "@mindclash/shared/game";
@@ -30,7 +32,7 @@ export const gameNotFound = () => new ApiException("GAME_NOT_FOUND", 404);
 const managed = (match: Match | null): match is ManagedMatch =>
   match !== null && match.gamePhase !== null && match.creatorId !== null;
 
-export type EngineConfig = GameConfig | TrainingConfig;
+export type EngineConfig = GameConfig | TrainingConfig | OnlineGameConfig;
 export type EngineMode = EngineConfig["mode"];
 export async function readMatch(
   tx: Tx,
@@ -83,9 +85,12 @@ export async function account(tx: Tx, actor: GameActor, now: Date) {
   return session.user.role === verifiedSessionRole(session) ? session.user.role : "PLAYER";
 }
 export function storedConfig(match: ManagedMatch) {
-  return match.mode === "TRAINING"
-    ? trainingConfigSchema.parse(match.gameConfig)
-    : gameConfigSchema.parse(match.gameConfig);
+  switch (match.mode) {
+    case "TRAINING": return trainingConfigSchema.parse(match.gameConfig);
+    case "RANKED":
+    case "UNRANKED": return onlineGameConfigSchema.parse(match.gameConfig);
+    default: return gameConfigSchema.parse(match.gameConfig);
+  }
 }
 export type Round = NonNullable<Awaited<ReturnType<typeof loadRound>>>;
 export function loadRound(tx: Tx, matchId: string, number: number) {

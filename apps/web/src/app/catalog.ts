@@ -153,26 +153,19 @@ export const modes: readonly GameMode[] = [
     availability: "AVAILABLE",
   },
 ];
-export const sections = [
-  "Allgemein",
-  "Sprache",
-  "Profil",
-  "Darstellung",
-  "Audio",
-  "Gameplay",
-  "Datenschutz",
-  "Konto",
-  "Barrierefreiheit",
-];
+export const sections = ["Allgemein", "Gameplay", "Audio", "Konto", "Datenschutz"];
+export const coreNavigation = [
+  ["/", "Start", House],
+  ["/play", "Spielen", Swords],
+  ["/universe", "Wissenswelten", Globe],
+  ["/leaderboards", "Rangliste", Trophy],
+  ["/friends", "Freunde", Users],
+] as const;
 export const entries = [
-  ...groups.flatMap(([, items]) =>
-    items.map(([path, title]) => ({
-      path: String(path),
-      title: String(title),
-    })),
-  ),
-  ...modes.map(({ slug, title }) => ({ path: "/play/" + slug, title })),
+  ...coreNavigation.map(([path, title]) => ({ path, title })),
   ...Object.entries({
+    "/profile": "Profil",
+    "/settings": "Einstellungen",
     "/profile/:username": "Öffentliches Profil",
     "/login": "Anmelden",
     "/register": "Registrieren",

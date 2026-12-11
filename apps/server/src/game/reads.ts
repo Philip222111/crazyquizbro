@@ -152,6 +152,9 @@ export async function summary(
     match.gameDurationMs === null
   )
     throw stateConflict();
+  const rating = match.mode === "RANKED"
+    ? await tx.matchResult.findUnique({ where: { matchId_participantId: { matchId, participantId: participant.id } }, select: { ratingDelta: true } })
+    : null;
   return {
     matchId,
     version: match.gameVersion,
@@ -159,6 +162,7 @@ export async function summary(
     endedAt: match.endedAt.toISOString(),
     durationMs: match.gameDurationMs,
     scoring: await storedScoreResult(tx, match, participant.id),
+    ...(rating ?? {}),
     own: {
       correct: participant.correctCount,
       incorrect: participant.wrongCount,

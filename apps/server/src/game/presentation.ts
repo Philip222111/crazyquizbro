@@ -75,6 +75,9 @@ export async function matchPresentation(
             reviewMistakes: config.reviewMistakes,
           }
         : {}),
+      ...(config.mode === "UNRANKED" && config.lobby
+        ? { lobby: { capacity: config.capacity, host } }
+        : {}),
       ownParticipantId: own.id,
       canStart: host && match.gamePhase === "READY",
       canCancel:
