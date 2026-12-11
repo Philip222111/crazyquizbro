@@ -4,6 +4,10 @@
 
 Der reguläre Cloud-Bestand enthält null veröffentlichte Spielrevisionen. Für die persönliche Redaktion sind zehn geprüfte Fassungen je Sprache vorbereitet. Ausserdem fehlen Nachweise auf weiteren Browsern und physischen Geräten sowie für manuelle assistive Bedienung. Zu betroffenen Kriterien und Zuständigkeiten siehe [Wiederaufnahme](docs/acceptance/FINAL_GREEN_RESUME.md). Ältere Einträge dokumentieren die darin bezeichneten Entwicklungsstände.
 
+## Task 19.2-D · Redaktion, Schwierigkeitsverteilung und Abnahme (Stand 9. Dezember 2026)
+
+Der internationale Paketbestand erfüllt die Mengen- und Sprachstrukturvorgaben. Schwierigkeitsstufen und Themen sind unterschiedlich stark besetzt. Automatische Sprach- und Identitätsprüfungen liefern keinen Nachweis, dass jede Formulierung fachlich eindeutig ist. Neue Pakete kommen als Entwürfe ins System. Die vorhandenen 105 lokalen Veröffentlichungen sind auf Deutsch spielbar. Der Gesamtimport mit einer regulären, 2FA-geschützten Testsitzung berücksichtigt die bestehende Administrationsgrenze von 35 Änderungen pro IP und 15 Minuten. Ein vollständiger Durchlauf über mehr als 15’000 Sprachfassungen dauert dadurch mehrere Stunden. [Einzelstatus](docs/acceptance/TASK_19_2_D.md) · [Wiederaufnahme](docs/acceptance/TASK_19_2_D_RESUME.md)
+
 ## Task 19.2-C.1 · Ausstehende persönliche Veröffentlichung
 
 Die technische Abnahme aller sechs Modi mit privaten Originalfragen ist bestanden. Für das Spielen in `mindclash_dev` steht die persönliche Inhaltsentscheidung aus. Dort wurden 120 technische Entwürfe und null importierte oder veröffentlichte Inhaltsfragen gemessen. Die Trainingsaktivierung wartet auf den erforderlichen Pool. Der beim Test entdeckte Liveness-Fehler bei ausgefallener Produktionsdatenbank sowie die unbeabsichtigte Übernahme lokaler Redaktionseinstellungen durch allgemeine Testprozesse wurden korrigiert und erneut geprüft. [Abnahme und drei persönliche Schritte](docs/acceptance/TASK_19_2_C_1.md)

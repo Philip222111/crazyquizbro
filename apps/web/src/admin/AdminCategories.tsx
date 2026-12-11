@@ -1,3 +1,4 @@
+import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -28,7 +29,7 @@ type Category = Row & {
   };
 };
 export function Categories({ owner }: { owner: string }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const q = useAdminQuery<{ items: Category[]; truncated: boolean }>(
     "categories",
     owner,
@@ -40,7 +41,9 @@ export function Categories({ owner }: { owner: string }) {
   for (const row of items)
     byParent.set(row.parentId, [...(byParent.get(row.parentId) ?? []), row]);
   const matching = (item: Category) =>
-    item.name.toLocaleLowerCase().includes(filter.toLocaleLowerCase()) ||
+    categoryName(item.slug, locale, item.name)
+      .toLocaleLowerCase(locale)
+      .includes(filter.toLocaleLowerCase(locale)) ||
     item.slug.includes(filter.toLowerCase());
   const tree = (rows: Category[]): ReactNode => (
     <ul>
@@ -48,7 +51,7 @@ export function Categories({ owner }: { owner: string }) {
         const children = byParent.get(row.id);
         const label = (
           <Link to={"/admin/categories/" + row.id}>
-            {row.name}{" "}
+            {categoryName(row.slug, locale, row.name)}{" "}
             <small>
               {row.archivedAt
                 ? t("Archiviert")
@@ -90,7 +93,9 @@ export function Categories({ owner }: { owner: string }) {
           <ul>
             {items.filter(matching).map((row) => (
               <li key={row.id}>
-                <Link to={"/admin/categories/" + row.id}>{row.name}</Link>
+                <Link to={"/admin/categories/" + row.id}>
+                  {categoryName(row.slug, locale, row.name)}
+                </Link>
               </li>
             ))}
           </ul>
@@ -102,7 +107,7 @@ export function Categories({ owner }: { owner: string }) {
   );
 }
 export function CategoryDetail({ admin }: { admin: AuthUser }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { id } = useParams();
   const q = useAdminQuery<Category>("categories/" + id, admin.id);
   const parents = useAdminQuery<{ items: Category[] }>("categories", admin.id);
@@ -112,7 +117,7 @@ export function CategoryDetail({ admin }: { admin: AuthUser }) {
   const item = q.data;
   return (
     <>
-      <Heading title={item.name} />
+      <Heading title={categoryName(item.slug, locale, item.name)} />
       <section className="admin-panel">
         <Fields
           data={item}
@@ -174,7 +179,7 @@ function CategoryEditor({
   item?: Category;
   reload: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [name, setName] = useState(item?.name ?? "");
   const [slug, setSlug] = useState(item?.slug ?? "");
   return (
@@ -220,7 +225,7 @@ function CategoryEditor({
           required
         />
       </label>
-      <CategoryCard title={name || "Kategorie"} slug={slug} />
+      <CategoryCard title={name || t("Kategorie")} slug={slug} />
       <Text
         name="description"
         label={t("Beschreibung")}
@@ -235,7 +240,7 @@ function CategoryEditor({
             .filter((p) => !p.archivedAt)
             .map((row) => (
               <option key={row.id} value={row.id}>
-                {row.name}
+                {categoryName(row.slug, locale, row.name)}
               </option>
             ))}
         </select>

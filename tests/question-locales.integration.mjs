@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { gameConfigSchema } from "../packages/shared/dist/game.js";
 import { questionDraftSchema } from "../packages/shared/dist/questions.js";
 import { create } from "../apps/server/dist/admin/questions/question-store.js";
+import { importDigest } from "../apps/server/dist/admin/questions/content-import.js";
 import {
   playableCoverage,
   trainingAvailability,
@@ -262,4 +263,204 @@ test("six localized releases share one solution and keep the language, order and
   });
   await assert.rejects(createMatch("pt"), { code: "GAME_POOL_INSUFFICIENT" });
   assert.equal(await available("es"), 1);
+});
+
+test("a reviewed legacy equivalence deduplicates the available fact and preserves earlier local options", async (t) => {
+  const env = await authEnvironment(t);
+  const { db } = env.database;
+  const { editor, admin, player, category } = await editorialFixture(env);
+  const topic = await subcategory(db, category.id);
+  const clock = await clockFixture(env.database);
+  const actor = await actorFor(db, player.id);
+  const keys = {
+    legacy: "de.test.legacy-sum",
+    equivalent: "de.test.translated-sum",
+  };
+  const input = {
+    ...keys,
+    legacyVersion: 1,
+    equivalentVersion: 1,
+    reason: "Isolierter Vergleich der Aufgabe und Antwort.",
+  };
+  const call = (cookie, body = input) =>
+    editorialRequest(env.server, "canonical-alias", { cookie, body });
+  const game = (count) =>
+    clock.engine.create(actor, {
+      requestId: randomUUID(),
+      invitees: [],
+      config: config({
+        language: "de",
+        categoryIds: [topic.id],
+        questionCount: count,
+      }),
+    });
+  const available = async () =>
+    (
+      await trainingAvailability(
+        db,
+        config({ language: "de" }),
+        new Date(),
+        player.id,
+      )
+    ).available;
+  const original = await publishFixture(
+    db,
+    editor,
+    admin,
+    topic.id,
+    {
+      ...draftFor(topic.id, "Welche Testmarke zeigt genau zwei Punkte?"),
+      language: "de-ch",
+    },
+    "IMPORTED",
+  );
+  const registerContent = (record, key) =>
+    db.question.update({
+      where: { id: record.id },
+      data: {
+        contentKey: key,
+        contentRevision: 1,
+        contentQuestionVersion: record.version,
+        contentDigest: importDigest(record.draft, {
+          world: category.slug,
+          category: topic.slug,
+        }),
+      },
+    });
+  await registerContent(original, keys.legacy);
+  const { matchId } = await game(1);
+  const oldPin = (await getPinned(db, matchId))[0];
+  const draft = {
+    ...draftFor(topic.id, "Welche der Testmarken trägt zwei Punkte?"),
+    international: {
+      canonicalId: randomUUID(),
+      answerIds: [randomUUID(), randomUUID()],
+      languageSpecific: false,
+      provenance: {
+        source: "mindclash",
+        reference: "test/legacy-equivalence",
+        version: "1",
+        license: "MINDCLASH",
+      },
+    },
+  };
+  const target = await publishFixture(
+    db,
+    editor,
+    admin,
+    topic.id,
+    draft,
+    "IMPORTED",
+  );
+  await registerContent(target, keys.equivalent);
+  assert.equal(await available(), 2);
+  assert.equal((await call()).status, 401);
+  assert.equal((await call(editor.cookie)).status, 403);
+  assert.equal(
+    (await call(admin.cookie, { ...input, legacyVersion: 9 })).status,
+    409,
+  );
+  const linked = await call(admin.cookie);
+  assert.equal(linked.status, 201);
+  assert.deepEqual(linked.data, {
+    questionId: original.id,
+    canonicalId: draft.international.canonicalId,
+    linked: true,
+    changed: true,
+  });
+  assert.equal((await call(admin.cookie)).data.changed, false);
+  assert.equal(
+    await db.adminAuditEvent.count({
+      where: { action: "question-alias-link", resourceId: original.id + ":1" },
+    }),
+    1,
+  );
+  assert.equal(await available(), 1);
+  assert.equal((await playableCoverage(db, new Date())).total, 1);
+  await assert.rejects(game(2), { code: "GAME_POOL_INSUFFICIENT" });
+  const selected = (await getPinned(db, (await game(1)).matchId))[0];
+  assert.equal(selected.questionId, target.id);
+  assert.deepEqual(
+    [...selected.optionOrder].sort(),
+    [...draft.international.answerIds].sort(),
+  );
+  assert.deepEqual((await getPinned(db, matchId))[0].snapshot, oldPin.snapshot);
+  const inverseText = "Wie viele Punkte zeigt die Testmarke Erste Option?";
+  const changed = await editFixture(
+    db,
+    original.id,
+    {
+      ...original.draft,
+      text: inverseText,
+      solution: {
+        format: "MULTIPLE_CHOICE",
+        options: [
+          { text: "Zwei", correct: true },
+          { text: "Drei", correct: false },
+        ],
+      },
+    },
+    editor.id,
+  );
+  assert.equal(
+    (await call(admin.cookie, { ...input, legacyVersion: changed.version }))
+      .status,
+    409,
+  );
+  const digest = (text, correct) =>
+    createHash("sha256")
+      .update(JSON.stringify({ text, correct }))
+      .digest("hex");
+  const inverse = {
+    ...input,
+    legacyVersion: changed.version,
+    inverseEvidence: {
+      legacy: digest(inverseText, "Zwei"),
+      equivalent: digest(draft.text, "Erste Option"),
+    },
+  };
+  assert.equal(
+    (
+      await call(admin.cookie, {
+        ...inverse,
+        inverseEvidence: { ...inverse.inverseEvidence, legacy: "0".repeat(64) },
+      })
+    ).status,
+    409,
+  );
+  assert.equal((await call(admin.cookie, inverse)).data.changed, true);
+  assert.equal(
+    (
+      await db.adminAuditEvent.findFirstOrThrow({
+        where: {
+          action: "question-alias-link",
+          resourceId: original.id + ":" + changed.version,
+        },
+      })
+    ).details.relation,
+    "inverse-fact",
+  );
+  await db.question.update({
+    where: { id: target.id },
+    data: { status: "ARCHIVED", publishedVersion: null },
+  });
+  const remaining = (await getPinned(db, (await game(1)).matchId))[0];
+  assert.equal(remaining.questionId, original.id);
+  assert.deepEqual(
+    [...remaining.optionOrder].sort(),
+    [...oldPin.optionOrder].sort(),
+  );
+  assert.equal(
+    (await call(admin.cookie, { ...input, action: "unlink" })).data.changed,
+    true,
+  );
+  assert.equal(
+    await db.adminAuditEvent.count({
+      where: {
+        action: "question-alias-unlink",
+        resourceId: original.id + ":1",
+      },
+    }),
+    1,
+  );
 });

@@ -178,6 +178,7 @@ export class ContentAdmin {
         {
           id: string;
           name: string;
+          slug: string;
           children: number;
           questions: number;
           approved: number;
@@ -185,7 +186,7 @@ export class ContentAdmin {
         }[]
       >`
     WITH releases AS (${publishedQuestionCategories})
-    SELECT c.id,c.name,coalesce(children.n,0)::integer children,
+    SELECT c.id,c.name,c.slug,coalesce(children.n,0)::integer children,
       coalesce(questions.n,0)::integer questions,coalesce(questions.approved,0)::integer approved,
       coalesce(published.n,0)::integer published
     FROM "Category" c

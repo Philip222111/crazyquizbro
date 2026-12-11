@@ -41,11 +41,8 @@ export function Controls({
       <p>{row[key] ? t("Aktiv") : t("Deaktiviert")}</p>
       {key === "maintenance" && (
         <p>
-          {display(row.message)} {t("· Ende")}{" "}
-          {typeof row.until === "string" &&
-          Number.isFinite(Date.parse(row.until))
-            ? new Date(row.until).toLocaleString(locale)
-            : display(row.until)}
+          {display(row.message, "message", locale, label)} {t("· Ende")}{" "}
+          {display(row.until, "until", locale, label)}
         </p>
       )}
       {key === "publicProfiles" && (
@@ -67,7 +64,7 @@ export function Controls({
         />
       )}
       <Action
-        title={t("{title} ändern", { title })}
+        title={t("{title} ändern", { title: label(title) })}
         submit={async (data) => {
           await changeAdmin(
             "settings",

@@ -35,6 +35,16 @@ Die Engine führt die ausdrücklich gewählte Quizsprache oder die Kontopräfere
 
 Eine gespeicherte Runde enthält die tatsächlich verwendete Sprachversion, Revisionsnummer, Texte und die kanonischen Antwort-UUIDs in der ausgelosten Reihenfolge. Bestehende Runden bewahren ihre ursprünglichen Options-IDs. Bot- und Spielerantworten werden gegen denselben serverseitigen Snapshot bewertet. Die öffentliche Frageprojektion gibt vor Auflösung nur die angezeigten Optionen und deren IDs aus. Die Texte werden vollständig aus der eigenen Datenbank geladen.
 
+## Inhaltlich gleiche Bestandsrevisionen
+
+Für eine nachweislich gleichwertige Bestandsfrage kann ein berechtigtes Redaktionskonto eine konkrete Revision mit einer kanonischen Frage verknüpfen. Die Redaktion hält die Begründung und beide privaten Content-Schlüssel im Überschneidungsbericht fest. Über `POST /api/v1/admin/questions/canonical-alias` sendet sie `legacy`, `equivalent`, die beiden positiven Fragenversionen `legacyVersion` und `equivalentVersion` sowie `reason`. Mit `action: "unlink"` kann sie eine fehlerhafte Zuordnung anhand derselben Versionen zurücknehmen.
+
+Der Endpunkt verlangt eine authentifizierte, für die Redaktion freigeschaltete Sitzung mit `questions.editAny`, die bestehenden Origin- und CSRF-Prüfungen und eine Begründung. Er prüft beide gespeicherten Revisionen, ihre Sprache, Kategorie, Single-Choice-Lösung und den richtigen Antworttext. Die Änderung und das Audit erfolgen gemeinsam in einer Transaktion. Ein identisch wiederholter Aufruf führt zu keiner zusätzlichen Änderung.
+
+Ein privater Überschneidungsbefund kann einen Fakt auch in umgekehrter Fragerichtung feststellen, etwa eine Beschreibung zur Bezeichnung und die Bezeichnung zur Beschreibung. Dafür enthält der Auftrag zusätzlich `inverseEvidence: {legacy, equivalent}`. Jeder Wert ist der hexadezimale SHA-256 von UTF-8-`JSON.stringify({text,correct})` mit dem exakten Fragetext und richtigen Antworttext der jeweiligen Revision. Der Server vergleicht beide Werte mit den gespeicherten Inhalten und erfasst die abweichende Fragerichtung samt Prüfsummen im Audit. Die inhaltliche Begründung stammt aus dem privaten Befund.
+
+Im Spielpool und in der Verfügbarkeitszählung zählt die verknüpfte Revision einmal pro Wissensfrage. Innerhalb der gewählten Filter hat eine spielbare internationale Ausgabe Vorrang. Eine allein spielbare Bestandsausgabe verwendet ihre eigenen lokal freigegebenen Antwortoptionen. Eine neu veröffentlichte Bestandsrevision braucht eine eigene Zuordnung. Bereits gespielte Runden behalten ihre ursprünglich ausgelieferte Revision und Antwortreihenfolge.
+
 ## Isolierte Nachweise
 
 ```powershell

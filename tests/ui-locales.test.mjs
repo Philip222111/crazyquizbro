@@ -16,6 +16,7 @@ test("all six interface catalogs cover the same messages, interpolation markers,
   assert.deepEqual(report.apiCodesWithoutKey, []);
   assert.equal(report.jsx["literal-without-key"] ?? 0, 0);
   assert.equal(report.jsx["literal-bypasses-catalog"] ?? 0, 0);
+  assert.equal(report.jsx["missing-form-field-label"] ?? 0, 0);
 });
 
 test("universe search, highlighting and sort order follow the active language", async () => {

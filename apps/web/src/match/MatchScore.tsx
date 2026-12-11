@@ -87,7 +87,7 @@ export function ComboIndicator({ snapshot }: { snapshot: GameSnapshot }) {
 
 export function ScoreBreakdown({ round }: { round: RoundScoreBreakdown }) {
   const points = usePoints();
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   return (
     <section
       className="match-breakdown"
@@ -123,7 +123,7 @@ export function ScoreBreakdown({ round }: { round: RoundScoreBreakdown }) {
       {round.milestone && (
         <p className="match-milestone">
           <Flame size={17} aria-hidden="true" />
-          {milestones[round.milestone]}
+          {label(milestones[round.milestone])}
         </p>
       )}
       {round.strategy === "STANDARD" &&

@@ -32,6 +32,7 @@ import { found, pageResult, windowFor } from "../admin-data.js";
 import { Id } from "../admin.dto.js";
 import {
   BulkSubmit,
+  CanonicalAlias,
   CoverageTarget,
   Decision,
   EditQuestion,
@@ -64,6 +65,7 @@ import {
   planContentImport,
   saveContentImport,
 } from "./content-import.js";
+import { setCanonicalAlias } from "./canonical-alias.js";
 
 const decisionRights = {
   submit: "questions.submit",
@@ -637,6 +639,18 @@ export class QuestionsAdmin {
         rows.push({ index, valid, repeated, ...result });
       }
       return { rows };
+    });
+  }
+  @Post("canonical-alias")
+  @Requires("questions.editAny")
+  canonicalAlias(@Req() request: Request, @Body() input: CanonicalAlias) {
+    return this.changes.run(request, "questions.editAny", async (tx, _actor, audit) => {
+      const result = await setCanonicalAlias(tx,input);
+      if (result.changed)
+        await audit("question-alias-" + input.action, "question-version", result.questionId + ":" + input.legacyVersion,
+          input.reason, { equivalent:input.equivalent, equivalentVersion:input.equivalentVersion, canonicalId:result.canonicalId,
+            relation:input.inverseEvidence ? "inverse-fact" : "same-answer", ...(input.inverseEvidence && {inverseEvidence:input.inverseEvidence}) });
+      return result;
     });
   }
   @Post("import/confirm")

@@ -1,3 +1,9 @@
+import en from "zod/v4/locales/en.js";
+import de from "zod/v4/locales/de.js";
+import fr from "zod/v4/locales/fr.js";
+import it from "zod/v4/locales/it.js";
+import es from "zod/v4/locales/es.js";
+import pt from "zod/v4/locales/pt.js";
 import { z } from "zod";
 import {
   asLocale,
@@ -430,12 +436,29 @@ export type QuestionDraft = z.input<typeof questionDraftSchema>;
 export type QuestionSolution = z.infer<typeof solutionSchema>;
 export type QuestionSourceInput = z.infer<typeof questionSourceSchema>;
 
+const validationLocales = {
+  en: en().localeError,
+  de: de().localeError,
+  fr: fr().localeError,
+  it: it().localeError,
+  es: es().localeError,
+  pt: pt().localeError,
+};
+
+export function validateQuestionDraft(input: unknown, locale?: Locale) {
+  return questionDraftSchema.safeParse(
+    input,
+    locale ? { error: validationLocales[locale] } : undefined,
+  );
+}
+
 export function qualityIssues(
   draft: QuestionDraft,
   today = new Date().toISOString().slice(0, 10),
+  locale?: Locale,
 ) {
   const issues: { level: "BLOCK" | "WARN" | "TIP"; message: string }[] = [];
-  const structure = questionDraftSchema.safeParse(draft);
+  const structure = validateQuestionDraft(draft, locale);
   if (!structure.success)
     return structure.error.issues.map((issue) => ({
       level: "BLOCK" as const,

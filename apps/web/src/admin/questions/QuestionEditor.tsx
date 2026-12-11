@@ -1,3 +1,5 @@
+import { usePlayer } from "../../profiles/PlayerProvider";
+import { editorialLabel } from "../editorial-labels";
 import { useI18n } from "../../i18n/LanguageProvider";
 import {
   isLocale,
@@ -89,6 +91,10 @@ const emptyDraft: QuestionDraft = {
   translationOf: null,
   solution: blankSolution("MULTIPLE_CHOICE"),
 };
+const formatIssue = (message: string, label: (key: string) => string) => {
+  const parts = /^([a-zA-Z0-9_.]+): (.*)$/u.exec(message);
+  return parts ? parts[1] + ": " + label(parts[2]!) : label(message);
+};
 const newSource = (): QuestionSourceInput => ({
   title: "",
   author: "",
@@ -98,13 +104,16 @@ const newSource = (): QuestionSourceInput => ({
   status: "TO_CHECK",
   note: "",
 });
-export function Editor({
-  admin,
-  question,
-}: {
+interface EditorProps {
   admin: AuthUser;
   question?: QuestionInfo;
-}) {
+}
+export function Editor(props: EditorProps) {
+  const { profile, error } = usePlayer();
+  if (!props.question && !profile && !error) return <Feedback />;
+  return <QuestionEditorForm {...props} />;
+}
+function QuestionEditorForm({ admin, question }: EditorProps) {
   const { t, locale, label: localized } = useI18n();
   const [draft, setDraft] = useState<QuestionDraft>(
     question?.editorial ?? { ...emptyDraft, language: locale },
@@ -471,7 +480,7 @@ export function Editor({
               {messages.map(({ level, message }, index) => (
                 <li key={index}>
                   {level && localized(level) + " · "}
-                  {localized(message)}
+                  {formatIssue(message, localized)}
                 </li>
               ))}
             </ul>
@@ -585,7 +594,8 @@ export function QuestionDNA({
           {!valid && <DraftIssues input={draft} limit={8} />}
           {quality.slice(0, 8).map((issue, index) => (
             <li key={index}>
-              {label(issue.level)} · {label(issue.message)}
+              {editorialLabel(issue.level, label)} ·{" "}
+              {formatIssue(issue.message, label)}
             </li>
           ))}
         </ul>
@@ -715,7 +725,7 @@ export function Preview({
                 )
               }
             />
-            {choice || t("Antwort") + " " + (index + 1)}
+            {choice || t("Antwort {n}", { n: index + 1 })}
           </label>
         ))
       ) : order ? (

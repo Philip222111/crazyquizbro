@@ -1,3 +1,5 @@
+import { editorialLabel } from "./editorial-labels";
+import { type Locale } from "@mindclash/shared";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -16,6 +18,41 @@ export function Heading({ title }: { title: string }) {
 }
 export type Row = Record<string, unknown>;
 const labels: Record<string, string> = {
+  backend: "Backend",
+  database: "Datenbank",
+  redis: "Redis",
+  realtime: "Echtzeitverbindung",
+  apiVersion: "API-Version",
+  checkedAt: "Prüfzeitpunkt",
+  durationMs: "Dauer (ms)",
+  slug: "Slug",
+  description: "Beschreibung",
+  themeColor: "Themenfarbe",
+  active: "Aktiv",
+  archivedAt: "Archiviert am",
+  sortOrder: "Sortierung",
+  iconRef: "Symbol",
+  rounds: "Runden",
+  playerPreferences: "Spielerpräferenzen",
+  suspendedUntil: "Sperrfrist",
+  detail: "Einzelheiten",
+  decision: "Entscheidung",
+  displayName: "Anzeigename",
+  avatarRef: "Avatar",
+  bio: "Biografie",
+  schemaVersion: "Version",
+  categoryId: "Kategorie",
+  explanation: "Erklärung",
+  timeLimit: "Zeitlimit",
+  hints: "Hinweise",
+  tags: "Tags",
+  notes: "Redaktionelle Notizen",
+  sources: "Quellen",
+  currency: "Aktualität",
+  translationOf: "Kanonische Frage",
+  solution: "Lösungsdefinition",
+  international: "Sprachversionen",
+  isCorrect: "Richtig",
   username: "Benutzername",
   role: "Rolle",
   status: "Status",
@@ -50,34 +87,37 @@ const labels: Record<string, string> = {
   title: "Titel",
   kind: "Typ",
 };
-export function display(value: unknown): string {
-  if (typeof value === "boolean") return value ? "Ja" : "Nein";
-  if (typeof value === "string" || typeof value === "number")
-    return String(value);
+export function adminFieldLabel(key: string, label: (text: string) => string) {
+  return label(labels[key] ?? key);
+}
+export function display(
+  value: unknown,
+  key: string,
+  locale: Locale,
+  label: (s: string) => string,
+): string {
+  if (
+    typeof value === "string" &&
+    /(^until$|Until$|At$)/.test(key) &&
+    /^\d{4}-\d{2}-\d{2}T/.test(value) &&
+    Number.isFinite(Date.parse(value))
+  )
+    return new Date(value).toLocaleString(locale);
+  if (
+    typeof value === "string" &&
+    ["status", "role", "kind", "difficulty", "result", "type"].includes(key)
+  )
+    return editorialLabel(value, label);
+  if (typeof value === "number")
+    return new Intl.NumberFormat(locale).format(value);
+  if (typeof value === "boolean") return label(value ? "Ja" : "Nein");
+  if (typeof value === "string") return String(value);
   if (value && typeof value === "object" && "name" in value)
     return String(value.name);
   if (value && typeof value === "object" && "username" in value)
     return String(value.username);
   return "–";
 }
-function useDisplayField() {
-  const { label, locale, t } = useI18n();
-  return (key: string, value: unknown) => {
-    if (typeof value === "boolean") return value ? t("Ja") : t("Nein");
-    if (typeof value === "number")
-      return new Intl.NumberFormat(locale).format(value);
-    if (typeof value === "string") {
-      if (["role", "status", "difficulty"].includes(key)) return label(value);
-      if (
-        ["createdAt", "updatedAt", "suspendedUntil"].includes(key) &&
-        Number.isFinite(Date.parse(value))
-      )
-        return new Date(value).toLocaleString(locale);
-    }
-    return display(value);
-  };
-}
-
 export function Table({
   rows,
   columns,
@@ -89,8 +129,7 @@ export function Table({
   link?: string;
   onSelect?: (row: Row) => void;
 }) {
-  const { t, label } = useI18n();
-  const displayField = useDisplayField();
+  const { t, label, locale } = useI18n();
   if (!rows.length)
     return <p className="admin-panel">{t("Keine Einträge.")}</p>;
   return (
@@ -105,7 +144,7 @@ export function Table({
           <tr>
             {columns.map((key) => (
               <th scope="col" key={key}>
-                {label(labels[key] ?? key)}
+                {adminFieldLabel(key, label)}
               </th>
             ))}
             {(link || onSelect) && <th scope="col">{t("Aktion")}</th>}
@@ -124,7 +163,7 @@ export function Table({
                       <code>{JSON.stringify(row[key])}</code>
                     </details>
                   ) : (
-                    displayField(key, row[key])
+                    display(row[key], key, locale, label)
                   )}
                 </td>
               ))}
@@ -189,7 +228,7 @@ export function Text({
           {!required && <option value="">{t("Alle")}</option>}
           {options.map((v) => (
             <option key={v} value={v}>
-              {optionLabel ? optionLabel(v) : localized(v)}
+              {optionLabel ? optionLabel(v) : editorialLabel(v, localized)}
             </option>
           ))}
         </select>
@@ -206,14 +245,13 @@ export function Text({
   );
 }
 export function Fields({ data, keys }: { data: Row; keys: string[] }) {
-  const { label } = useI18n();
-  const displayField = useDisplayField();
+  const { label, locale } = useI18n();
   return (
     <dl className="admin-fields">
       {keys.map((key) => (
         <div key={key}>
-          <dt>{label(labels[key] ?? key)}</dt>
-          <dd>{displayField(key, data[key])}</dd>
+          <dt>{adminFieldLabel(key, label)}</dt>
+          <dd>{display(data[key], key, locale, label)}</dd>
         </div>
       ))}
     </dl>

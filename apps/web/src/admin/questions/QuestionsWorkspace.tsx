@@ -1,3 +1,4 @@
+import { editorialLabel } from "../editorial-labels";
 import { useI18n } from "../../i18n/LanguageProvider";
 import { useState, type FormEvent } from "react";
 import {
@@ -25,7 +26,14 @@ import {
   readQuestionExchange,
   writeQuestionCsv,
 } from "@mindclash/shared/question-exchange";
-import { Action, Feedback, Heading, Table, Text } from "../AdminComponents";
+import {
+  Action,
+  Feedback,
+  Heading,
+  Table,
+  Text,
+  adminFieldLabel,
+} from "../AdminComponents";
 import { changeAdmin, useAdminQuery } from "../admin-api";
 import {
   base,
@@ -603,7 +611,7 @@ function Detail({
               row.category.name,
             )}
             version={row.version}
-            status={row.status}
+            status={editorialLabel(row.status, label)}
           />
         </div>
       ) : (
@@ -673,7 +681,7 @@ function Versions({
   row: QuestionInfo;
   editable: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale, label } = useI18n();
   const [page, setPage] = useState(1);
   const [search] = useSearchParams();
   const requested = search.get("version");
@@ -715,7 +723,8 @@ function Versions({
             )}
           {q.data?.items.map((item) => (
             <option value={item.version} key={item.version}>
-              {t("Version")} {item.version} · {item.recordedAt.slice(0, 10)}
+              {t("Version")} {item.version} ·{" "}
+              {new Date(item.recordedAt).toLocaleDateString(locale)}
             </option>
           ))}
         </select>
@@ -744,7 +753,7 @@ function Versions({
                 )
                 .map((key) => (
                   <article key={key}>
-                    <h3>{key}</h3>
+                    <h3>{adminFieldLabel(key, label)}</h3>
                     <div>
                       <section>
                         <strong>
@@ -980,7 +989,7 @@ function Coverage({ admin }: { admin: AuthUser }) {
                   locale,
                   item.category.name,
                 ),
-                difficulty: label(item.difficulty),
+                difficulty: item.difficulty,
                 Ziel: item.target,
               }))}
             columns={["name", "difficulty", "Ziel"]}

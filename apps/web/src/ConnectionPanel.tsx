@@ -1,3 +1,4 @@
+import { categoryName } from "./i18n/categories";
 import { useI18n } from "./i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { API, type PublicCategory } from "@mindclash/shared";
@@ -45,12 +46,12 @@ export function ConnectionPanel() {
       (result) => update({ version: result.version }),
       () => update({ version: undefined }),
     );
-    void getCategories(signal, locale).then(
+    void getCategories(signal).then(
       (categories) => update({ categories }),
       (error: unknown) => update({ categoryError: failure(error) }),
     );
     return () => controller.abort();
-  }, [attempt, locale]);
+  }, [attempt]);
 
   const descriptions = {
     loading: "Die Statusanfrage wird an den Server gesendet.",
@@ -115,7 +116,9 @@ export function ConnectionPanel() {
                 )}
                 <ul>
                   {view.categories.roots.map((category) => (
-                    <li key={category.id}>{category.name}</li>
+                    <li key={category.id}>
+                      {categoryName(category.slug, locale, category.name)}
+                    </li>
                   ))}
                 </ul>
               </>

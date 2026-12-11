@@ -4,6 +4,10 @@
 
 Der Entwicklungsbranch enthält die konsolidierten Tasks 01–19 und ihre Korrekturen. 36 isolierte Sprach-Modus-Kombinationen sowie die Spieler- und Administrationsreise sind technisch durchgespielt. Der private internationale Bestand umfasst 2.596 Fragen in sechs Sprachen. Die [Einzelabnahmen aller Tasks](docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) und die [17 Entscheidungen](docs/acceptance/FINAL_GREEN_UPDATE_2.md) enthalten den aktuellen Prüfstand. Die folgenden Einträge gehören zu ihren jeweiligen historischen Datenständen.
 
+## Task 19.2-D · Internationaler Fragenbestand und sechs Produktsprachen (Stand 9. Dezember 2026)
+
+Die Pakete erreichen das Mengenziel und decken alle 24 Welten und 72 Unterkategorien ab. Die gemeinsame Dateiprüfung zählt eindeutige kanonische IDs und sechs gebundene Sprachversionen je Frage. Das Konto speichert die Sprache geräteübergreifend, Gäste wählen sie lokal. Sprachauswahl, mehrsprachige Transaktions-E-Mails, lokalisierte Kategorien und sprachabhängige Matchrevisionen sind implementiert. Der isolierte Gesamtimport und die abschliessende Abnahme laufen. Die 105 spielbaren deutschen Veröffentlichungen auf dem Entwicklungsgerät wurden nach den Sprachmigrationen erneut gemessen. [Abnahme](docs/acceptance/TASK_19_2_D.md) · [Abdeckung](docs/content/INTERNATIONAL_COVERAGE.md)
+
 ## Task 19.2-C.1 · Lokale Solo-Redaktion
 
 **Technische Spielabnahme abgeschlossen.** In der isolierten Testdatenbank importierte ein autorisierter Test-Admin 352 Originalfragen über die Oberfläche, gab 105 Revisionen lokal frei und veröffentlichte sie. Playwright schloss alle sechs Modi und eine Wiederholung ab. Ein weiterer Abbruch hinterliess keine Ergebniszeile. Die Statistik bestätigte 32 richtige, sieben falsche und eine unbeantwortete Frage. Build, Typprüfung, Lint, 37 Unit- und 31 Integrationstests bestanden. Für den persönlichen Spielbetrieb wartet die lokale Umgebung auf die Inhaltsentscheidungen des Inhabers. [Ergebnisse je Modus und Einstieg](docs/acceptance/TASK_19_2_C_1.md)

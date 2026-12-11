@@ -23,7 +23,7 @@ export function credentials() {
   };
 }
 
-export async function authEnvironment(t, origin = ORIGIN) {
+export async function authEnvironment(t, origin = ORIGIN, options = {}) {
   const database = scratchDatabase();
   t.after(() => database.cleanup());
   database.migrate();
@@ -40,7 +40,7 @@ export async function authEnvironment(t, origin = ORIGIN) {
   };
   const node = (extra = {}, redisUrl = redis) =>
     startBackend(t, redisUrl, prefix, { ...config, ...extra });
-  const server = await node();
+  const server = await node(options);
   return { database, server, node, origin, redis };
 }
 

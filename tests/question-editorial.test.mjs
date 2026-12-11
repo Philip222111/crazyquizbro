@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   booleanAnswerLabels,
   questionDraftSchema,
+  validateQuestionDraft,
   solutionSchema,
   qualityIssues,
   normalizeQuestionText,
@@ -24,6 +25,27 @@ test("true/false answer displays follow the question's own language", () => {
     pt: ["Verdadeiro", "Falso"],
   }))
     assert.deepEqual(booleanAnswerLabels(language), expected);
+});
+
+test("invalid drafts preserve the same validation paths and produce locale-specific editorial feedback", () => {
+  const draft = { ...draftFor(), text: "" };
+  const messages = new Set();
+  for (const locale of ["en", "de", "fr", "it", "es", "pt"]) {
+    const result = validateQuestionDraft(draft, locale);
+    assert.equal(result.success, false);
+    const issue = result.error.issues.find(
+      (issue) => issue.path.join(".") === "text",
+    );
+    assert.ok(issue);
+    messages.add(issue.message);
+    assert.ok(
+      qualityIssues(draft, undefined, locale).some(
+        (item) =>
+          item.level === "BLOCK" && item.message === "text: " + issue.message,
+      ),
+    );
+  }
+  assert.equal(messages.size, 6);
 });
 
 const numeric = {
