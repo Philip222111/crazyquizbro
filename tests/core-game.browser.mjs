@@ -94,6 +94,15 @@ test(
     );
     assert.equal(await playerPage.getByText("Backend bereit").count(), 0);
     assert.equal(await playerPage.locator(".core-modes a").count(), 4);
+    const arena = await playerPage.locator(".dash-hero").boundingBox();
+    const launchers = await playerPage
+      .locator(".core-home-modes")
+      .boundingBox();
+    assert.ok(arena && launchers && launchers.x >= arena.x + arena.width);
+    const discovery = playerPage.locator(".dash-worlds a").first();
+    await discovery.waitFor();
+    const featuredWorld = await discovery.boundingBox();
+    assert.ok(featuredWorld && featuredWorld.y + featuredWorld.height <= 900);
     assert.equal(
       (
         await new AxeBuilder({ page: playerPage })
@@ -103,9 +112,30 @@ test(
       0,
     );
 
+    await editorPage.setViewportSize({ width: 320, height: 740 });
+    await editorPage.goto(origin);
+    const mobileModes = editorPage.locator(".core-modes a");
+    await mobileModes.last().waitFor();
+    const firstMode = await mobileModes.first().boundingBox();
+    const lastMode = await mobileModes.last().boundingBox();
+    assert.ok(firstMode && lastMode && lastMode.y > firstMode.y);
+    assert.ok(lastMode.y + lastMode.height < 680);
+    assert.ok(
+      await editorPage.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await editorPage.setViewportSize({ width: 390, height: 844 });
+
     await nav.getByRole("link", { name: "Wissenswelten" }).click();
     const world = playerPage.getByRole("link", { name: /Redaktionstest/ });
     await world.waitFor();
+    const searchWorld = playerPage.getByRole("searchbox", {
+      name: "Thema suchen",
+    });
+    await searchWorld.fill("unbekanntesthema");
+    await playerPage.getByText("Keine passenden Themen gefunden.").waitFor();
+    await searchWorld.fill("");
     await playerPage
       .getByRole("button", { name: "Favorit: Redaktionstest" })
       .click();
@@ -120,6 +150,15 @@ test(
       /orbital-atlas\.jpg/,
     );
     await playerPage.getByRole("link", { name: "Thema spielen" }).click();
+    const configuration = playerPage.locator(".core-configuration");
+    await configuration.getByLabel("Fragenanzahl").waitFor();
+    const configBox = await configuration.boundingBox();
+    const selectorBox = await playerPage.locator(".core-modes").boundingBox();
+    assert.ok(
+      configBox &&
+        selectorBox &&
+        configBox.x >= selectorBox.x + selectorBox.width,
+    );
     await playerPage.getByLabel("Fragenanzahl").selectOption("20");
     await playerPage
       .getByText("10 Fragen für diese Auswahl verfügbar.")
@@ -143,9 +182,13 @@ test(
 
     await playerPage.goto(origin + "/play?modus=solo");
     assert.equal(await playerPage.getByLabel("Fragenanzahl").inputValue(), "5");
-    await playerPage.goto(origin + "/settings?bereich=Gameplay");
+    await playerPage.locator(".guest summary").click();
+    await playerPage
+      .locator(".guest")
+      .getByRole("link", { name: "Einstellungen", exact: true })
+      .click();
     const sections = playerPage.locator(".settings-nav");
-    await sections.getByRole("link", { name: "Allgemein" }).waitFor();
+    await sections.getByRole("link", { name: "Gameplay" }).click();
     assert.deepEqual(await sections.getByRole("link").allTextContents(), [
       "Allgemein",
       "Gameplay",

@@ -123,7 +123,7 @@ export function CoreProgress({
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   const rank = value.rank;
   return (
-    <Card className="core-panel">
+    <Card className={"core-panel" + (compact ? " core-progress-card" : "")}>
       <h2>{rankOnly ? t("Deine Platzierung") : t("Spielfortschritt")}</h2>
       <dl className="core-progress">
         {features.online && (
@@ -214,7 +214,7 @@ export function CoreRanking() {
   if (features.checking) return <p role="status">{t("Wird geladen …")}</p>;
   if (!features.online) return <Navigate replace to="/play" />;
   return (
-    <article className="core-page">
+    <article className="core-page core-standings">
       <h1>{t("Rangliste")}</h1>
       <CoreProgress rankOnly />
       <Card className="core-table">
@@ -400,7 +400,7 @@ function Friends({ account }: { account: string }) {
         )}
       </Card>
       {social ? (
-        <Card className="core-panel">
+        <Card className="core-panel core-social-lists">
           <section>
             <h2>{t("Spieleinladungen")}</h2>
             {social.invitations.length ? (
@@ -479,7 +479,7 @@ export function CoreFriends() {
     return <p role="status">{t("Wird geladen …")}</p>;
   if (!features.online) return <Navigate replace to="/play" />;
   return (
-    <article className="core-page">
+    <article className="core-page core-friends">
       <h1>{t("Freunde")}</h1>
       {state.status === "authenticated" ? (
         <Friends key={state.user.id} account={state.user.id} />

@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Bot, Swords, Trophy, UserRound } from "lucide-react";
+import {
+  ArrowUpRight,
+  Bot,
+  Swords,
+  Timer,
+  Trophy,
+  UserRound,
+} from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   trainingConfigSchema,
@@ -13,6 +20,7 @@ import { trainingApi } from "../training/api";
 import { useCoreWorlds, flattenWorlds } from "./CoreWorlds";
 import { useCoreFeatures } from "./CoreFeatures";
 import { OnlinePlay } from "./OnlinePlay";
+import "../dashboard/dashboard.css";
 import "../dashboard/modes.css";
 import "./core.css";
 
@@ -78,7 +86,7 @@ export function CoreModeCards({ home = false }: { home?: boolean }) {
         )
         .map(([id, title, description, Icon]) => (
           <Link
-            className="mode-card mode-card--detail"
+            className="mode-card"
             data-mode={
               {
                 solo: "casual",
@@ -95,7 +103,7 @@ export function CoreModeCards({ home = false }: { home?: boolean }) {
           >
             <span className="mode-art" aria-hidden="true">
               <span className="mode-icon">
-                <Icon size={34} />
+                <Icon size={26} />
               </span>
             </span>
             <span className="mode-copy">
@@ -245,9 +253,14 @@ function LocalPlay({
     }
   }
   return (
-    <Card className="core-panel">
-      <h2>{mode === "solo" ? t("Solo") : t("Training")}</h2>
-      <p>{t("15 Sekunden pro Frage · Standard-Punkte")}</p>
+    <Card className="core-panel core-setup">
+      <div className="core-setup-head">
+        <h2>{mode === "solo" ? t("Solo") : t("Training")}</h2>
+        <p>
+          <Timer size={16} aria-hidden="true" />{" "}
+          {t("15 Sekunden pro Frage · Standard-Punkte")}
+        </p>
+      </div>
       <fieldset className="core-form" disabled={busy}>
         <label>
           {t("Fragenanzahl")}
@@ -396,57 +409,59 @@ export default function CorePlay() {
     if (mode && usable) panel.current?.focus();
   }, [mode, usable]);
   return (
-    <article className="core-page">
-      <header>
+    <article className="core-page core-play">
+      <header className="dash-hero core-play-hero">
         <h1>{t("Spielen")}</h1>
       </header>
-      <CoreModeCards />
-      {features.checking && <p role="status">{t("Wird geladen …")}</p>}
-      {features.failed && (
-        <p role="alert">{t("Die Spielmodi konnten nicht geladen werden.")}</p>
-      )}
-      {!features.checking &&
-        !features.failed &&
-        !features.training &&
-        !features.online && (
-          <p role="status">
-            {t("Derzeit sind keine Spielmodi freigeschaltet.")}
-          </p>
+      <div className="core-play-layout" data-configured={Boolean(usable)}>
+        {(features.online || features.training) && <CoreModeCards />}
+        {features.checking && <p role="status">{t("Wird geladen …")}</p>}
+        {features.failed && (
+          <p role="alert">{t("Die Spielmodi konnten nicht geladen werden.")}</p>
         )}
-      {usable && (
-        <div className="core-configuration" tabIndex={-1} ref={panel}>
-          {state.status === "initializing" ? (
-            <p role="status">{t("Sitzung wird geprüft.")}</p>
-          ) : state.status !== "authenticated" ? (
-            <Card className="core-panel">
-              <h2>
-                {label(modes.find(([id]) => id === mode)?.[1] ?? "Spielen")}
-              </h2>
-              <p>{t("Melde dich an, um zu spielen.")}</p>
-              <Link
-                className="ds-button ds-button--primary"
-                to={"/login?weiter=" + encodeURIComponent("/play?" + next)}
-              >
-                {t("Anmelden")}
-              </Link>
-            </Card>
-          ) : online ? (
-            <OnlinePlay
-              key={state.user.id + mode + (code ?? "")}
-              account={state.user.id}
-              mode={mode}
-              code={code}
-            />
-          ) : (
-            <LocalPlay
-              key={state.user.id + mode + (topic ?? "")}
-              account={state.user.id}
-              mode={mode}
-              requestedTopic={topic}
-            />
+        {!features.checking &&
+          !features.failed &&
+          !features.training &&
+          !features.online && (
+            <p role="status">
+              {t("Derzeit sind keine Spielmodi freigeschaltet.")}
+            </p>
           )}
-        </div>
-      )}
+        {usable && (
+          <div className="core-configuration" tabIndex={-1} ref={panel}>
+            {state.status === "initializing" ? (
+              <p role="status">{t("Sitzung wird geprüft.")}</p>
+            ) : state.status !== "authenticated" ? (
+              <Card className="core-panel core-setup">
+                <h2>
+                  {label(modes.find(([id]) => id === mode)?.[1] ?? "Spielen")}
+                </h2>
+                <p>{t("Melde dich an, um zu spielen.")}</p>
+                <Link
+                  className="ds-button ds-button--primary"
+                  to={"/login?weiter=" + encodeURIComponent("/play?" + next)}
+                >
+                  {t("Anmelden")}
+                </Link>
+              </Card>
+            ) : online ? (
+              <OnlinePlay
+                key={state.user.id + mode + (code ?? "")}
+                account={state.user.id}
+                mode={mode}
+                code={code}
+              />
+            ) : (
+              <LocalPlay
+                key={state.user.id + mode + (topic ?? "")}
+                account={state.user.id}
+                mode={mode}
+                requestedTopic={topic}
+              />
+            )}
+          </div>
+        )}
+      </div>
     </article>
   );
 }

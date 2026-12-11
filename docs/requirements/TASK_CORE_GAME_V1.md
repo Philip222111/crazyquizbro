@@ -13,6 +13,9 @@ Der Projektinhaber beauftragte am 11. Dezember 2026 die Umsetzung der Anlage bei
 | CORE-07 | Spielersuche, Freundschaftsanfragen, Freunde, Spieleinladungen, Blockierung und Meldung. |
 | CORE-08 | Futuristisches Design und sechs Oberflächensprachen erhalten. Spiel- und Rollenverträge serverseitig prüfen, Migrationen additiv ausrollen und neue Spielerwege automatisiert prüfen. |
 | CORE-09 | Fragenbestand und Veröffentlichung je Sprache weiterführen. 10’000+ Fragen sind ein langfristiges Ziel. Releases V1.1, V1.2 und V2.0 bleiben Folgephasen. |
+| CORE-10 | Die Spieleroberflächen für den Umfang von V1.0 verdichten. Startseite, Spielauswahl und Wissenswelten erhalten kleinere, aufeinander abgestimmte Flächen und nutzen vorhandene Spielgrafik und Akzentfarben. Wichtige Einstiege bleiben auf Desktop und Handy schnell erreichbar. |
+
+CORE-10 wurde am 11. Dezember 2026 als visuelle Folgekorrektur durch die Nachricht des Projektinhabers beauftragt. Er beschreibt die reduzierte Ansicht als leerer und fade und bittet um eine kompaktere Gestaltung für die geringere Anzahl Inhalte.
 
 ## Abnahme
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Timer } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { QueueState } from "@mindclash/shared/game";
 import { Button, Card } from "../components/ui";
@@ -87,13 +88,16 @@ export function OnlinePlay({
     void navigate("/match/" + matchId);
   };
   return (
-    <Card className="core-panel">
-      <h2>{mode === "ranked" ? t("Ranked") : t("Unranked")}</h2>
-      <p>
-        {mode === "ranked"
-          ? t("Duell mit 10 Fragen, 15 Sekunden pro Frage und Rangwertung.")
-          : t("10 Fragen, 15 Sekunden pro Frage und Standard-Punkte.")}
-      </p>
+    <Card className="core-panel core-setup">
+      <div className="core-setup-head">
+        <h2>{mode === "ranked" ? t("Ranked") : t("Unranked")}</h2>
+        <p>
+          <Timer size={16} aria-hidden="true" />
+          {mode === "ranked"
+            ? t("Duell mit 10 Fragen, 15 Sekunden pro Frage und Rangwertung.")
+            : t("10 Fragen, 15 Sekunden pro Frage und Standard-Punkte.")}
+        </p>
+      </div>
       {queue?.status === "waiting" ? (
         <>
           <p role="status">{t("Mitspieler werden gesucht …")}</p>

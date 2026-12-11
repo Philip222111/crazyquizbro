@@ -16,11 +16,7 @@ import {
   useMatches,
   useNavigation,
 } from "react-router-dom";
-import {
-  PanelLeftClose,
-  PanelLeftOpen,
-  UserRound,
-} from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, UserRound } from "lucide-react";
 import { Toast } from "../components/ui";
 import { getHealth } from "../system-data";
 import { allowed } from "@mindclash/shared";
@@ -71,19 +67,22 @@ function Links({
   const { label } = useI18n();
   const features = useCoreFeatures();
   const links = coreNavigation
-    .filter(([url]) => features.online || (url !== "/friends" && url !== "/leaderboards"))
+    .filter(
+      ([url]) =>
+        features.online || (url !== "/friends" && url !== "/leaderboards"),
+    )
     .map(([url, title, Icon]) => (
-            <NavLink
-              key={url}
-              to={url}
-              end={url === "/"}
-              title={compact ? label(title) : undefined}
-              aria-label={label(title)}
-            >
-              <Icon size={17} />
-              <span>{label(title)}</span>
-            </NavLink>
-  ));
+      <NavLink
+        key={url}
+        to={url}
+        end={url === "/"}
+        title={compact ? label(title) : undefined}
+        aria-label={label(title)}
+      >
+        <Icon size={17} />
+        <span>{label(title)}</span>
+      </NavLink>
+    ));
   return mobile ? links : <section>{links}</section>;
 }
 function useNetwork() {
@@ -209,23 +208,29 @@ function ApplicationShell() {
         {t("Zum Inhalt")}
       </a>
       <aside className="rail">
-        <Link className="rail-brand" to="/" aria-label={t("MINDCLASH Start")}>
-          <img
-            src={
-              prefs.collapsed
-                ? "/branding/mindclash-symbol.svg"
-                : "/branding/mindclash-horizontal.svg"
-            }
-            alt="MINDCLASH"
-          />
-        </Link>
-        <button
-          onClick={() => update({ collapsed: !prefs.collapsed })}
-          aria-label={t("Sidebar umschalten")}
-          aria-expanded={!prefs.collapsed}
-        >
-          {prefs.collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-        </button>
+        <div className="rail-head">
+          <Link className="rail-brand" to="/" aria-label={t("MINDCLASH Start")}>
+            <img
+              src={
+                prefs.collapsed
+                  ? "/branding/mindclash-symbol.svg"
+                  : "/branding/mindclash-horizontal.svg"
+              }
+              alt="MINDCLASH"
+            />
+          </Link>
+          <button
+            onClick={() => update({ collapsed: !prefs.collapsed })}
+            aria-label={t("Sidebar umschalten")}
+            aria-expanded={!prefs.collapsed}
+          >
+            {prefs.collapsed ? (
+              <PanelLeftOpen size={17} />
+            ) : (
+              <PanelLeftClose size={17} />
+            )}
+          </button>
+        </div>
         <nav aria-label={t("Hauptnavigation")}>
           <Links compact={prefs.collapsed} />
         </nav>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Star } from "lucide-react";
+import { ChevronRight, Play, Search, Star } from "lucide-react";
 import type { CategoryNode } from "@mindclash/shared";
 import { CategoryCard } from "../components/gaming";
 import { Button, Card } from "../components/ui";
@@ -56,11 +56,15 @@ export function useCoreWorlds() {
 function WorldCard({
   node,
   path,
+  rootSlug,
+  context,
   favorite,
   toggle,
 }: {
   node: CategoryNode;
   path: string;
+  rootSlug: string;
+  context?: string;
   favorite: boolean;
   toggle: () => void;
 }) {
@@ -68,11 +72,7 @@ function WorldCard({
   return (
     <div className="core-world">
       <Link to={path}>
-        <CategoryCard
-          slug={node.slug}
-          title={node.name}
-          description={node.description}
-        />
+        <CategoryCard slug={rootSlug} title={node.name} description={context} />
       </Link>
       <Button
         variant="outline"
@@ -113,11 +113,17 @@ export default function CoreWorlds() {
   );
   const cards = (items: typeof entries) => (
     <div className="dash-worlds">
-      {items.map(({ node, path }) => (
+      {items.map(({ node, path, rootSlug }) => (
         <WorldCard
           key={node.id}
           node={node}
           path={path}
+          rootSlug={rootSlug}
+          context={
+            !detail && node.parentId
+              ? byId.get(node.parentId)?.node.name
+              : undefined
+          }
           favorite={prefs.favoriteIds.includes(node.id)}
           toggle={() => prefs.toggleFavorite(node.id)}
         />
@@ -125,12 +131,51 @@ export default function CoreWorlds() {
     </div>
   );
   return (
-    <article className="core-page dashboard ku-page">
+    <article className="core-page dashboard ku-page core-worlds">
       <header className="ku-hero core-world-hero">
-        {detail && <Link to="/universe">{t("Wissenswelten")}</Link>}
-        {parent && <Link to={parent.path}>{parent.node.name}</Link>}
-        <h1>{current?.name ?? t("Wissenswelten")}</h1>
-        {current && <p>{current.description}</p>}
+        <div className="core-world-heading">
+          {detail && (
+            <div className="core-world-trail">
+              <Link to="/universe">{t("Wissenswelten")}</Link>
+              {parent && (
+                <>
+                  <ChevronRight size={14} aria-hidden="true" />
+                  <Link to={parent.path}>{parent.node.name}</Link>
+                </>
+              )}
+            </div>
+          )}
+          <h1>{current?.name ?? t("Wissenswelten")}</h1>
+          {current && <p>{current.description}</p>}
+        </div>
+        {current && (
+          <div className="ds-actions core-world-actions">
+            {features.training && (
+              <Link
+                className="ds-button ds-button--primary"
+                to={"/play?modus=solo&welt=" + encodeURIComponent(current.id)}
+              >
+                <Play size={16} aria-hidden="true" /> {t("Thema spielen")}
+              </Link>
+            )}
+            <Button
+              variant="outline"
+              aria-pressed={prefs.favoriteIds.includes(current.id)}
+              onClick={() => prefs.toggleFavorite(current.id)}
+            >
+              <Star
+                size={16}
+                fill={
+                  prefs.favoriteIds.includes(current.id)
+                    ? "currentColor"
+                    : "none"
+                }
+                aria-hidden="true"
+              />{" "}
+              {t("Favorit")}
+            </Button>
+          </div>
+        )}
       </header>
       {prefs.error && <p role="alert">{label(prefs.error)}</p>}
       {worlds.failed ? (
@@ -144,56 +189,32 @@ export default function CoreWorlds() {
         <p role="status">{t("Wissenswelten werden geladen …")}</p>
       ) : detail ? (
         current ? (
-          <>
-            <div className="ds-actions">
-              {features.training && (
-                <Link
-                  className="ds-button ds-button--primary"
-                  to={"/play?modus=solo&welt=" + encodeURIComponent(current.id)}
-                >
-                  {t("Thema spielen")}
-                </Link>
-              )}
-              <Button
-                variant="outline"
-                aria-pressed={prefs.favoriteIds.includes(current.id)}
-                onClick={() => prefs.toggleFavorite(current.id)}
-              >
-                <Star
-                  size={16}
-                  fill={
-                    prefs.favoriteIds.includes(current.id)
-                      ? "currentColor"
-                      : "none"
-                  }
-                  aria-hidden="true"
-                />{" "}
-                {t("Favorit")}
-              </Button>
-            </div>
-            {!!current.children.length &&
-              cards(entries.filter(({ node }) => node.parentId === current.id))}
-          </>
+          !!current.children.length &&
+          cards(entries.filter(({ node }) => node.parentId === current.id))
         ) : (
           <p role="status">{t("Diese Seite ist nicht verfügbar.")}</p>
         )
       ) : (
         <>
-          <div className="core-filter">
+          <div className="core-filter core-world-filter">
             <label>
-              {t("Thema suchen")}{" "}
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
+              <span className="sr-only">{t("Thema suchen")}</span>
+              <span className="core-search">
+                <Search size={17} aria-hidden="true" />
+                <input
+                  type="search"
+                  placeholder={t("Thema suchen")}
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </span>
             </label>
             <Button
               variant="outline"
               aria-pressed={favoritesOnly}
               onClick={() => setFavoritesOnly(!favoritesOnly)}
             >
-              {t("Favoriten")}
+              <Star size={16} aria-hidden="true" /> {t("Favoriten")}
             </Button>
           </div>
           {visible.length ? (

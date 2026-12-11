@@ -958,3 +958,4 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | CORE-07 | Suche, Anfragen, Freundschaften, Einladungen, Blockierung und vorhandenes Meldeverfahren. [Server- und Browserprüfung](../acceptance/CORE_GAME_V1.md#prüfungen) |
 | CORE-08 | Gestaltung MC-009-R2, sechs Oberflächensprachen und additive Migration. [Prüfbericht](../acceptance/CORE_GAME_V1.md) |
 | CORE-09 | 105 publizierte Originalfragen in de-CH im lokalen Bestand. Weitere Fragen und Sprachrevisionen folgen dem redaktionellen Freigabeweg. |
+| CORE-10 | Kompakte Anordnung der Spieleroberflächen mit kürzeren Einstiegen und responsiven Moduskarten. [Visuelle Folgekorrektur](../acceptance/CORE_GAME_V1.md#kompakte-spieleroberfläche) |

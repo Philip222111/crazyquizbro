@@ -57,10 +57,10 @@ export function KnowledgeDiscovery({
     >
       <div className="dash-section-head">
         <h2 id="worlds-title" tabIndex={-1} ref={heading}>
-          {t("Wissenswelten entdecken")}
+          {t(compact ? "Wissenswelten" : "Wissenswelten entdecken")}
         </h2>
         <Link to="/universe">
-          {t(compact ? "Wissenswelten" : "Zum Wissensuniversum")}{" "}
+          {t(compact ? "Alle Wissenswelten" : "Zum Wissensuniversum")}{" "}
           <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </div>
@@ -117,7 +117,7 @@ export function KnowledgeDiscovery({
                   <CategoryCard
                     slug={slug}
                     title={name}
-                    description={description}
+                    description={compact ? undefined : description}
                   />
                 </Link>
               ))}
