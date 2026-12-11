@@ -116,6 +116,7 @@ test("reserved lab routes are disabled in production; payload and cross-connecti
   const production=await startBackend(t,undefined,undefined,{
     NODE_ENV:"production",WEBSOCKET_TEST_MODE:"false",REDIS_URL:"",
     CORS_ORIGINS:"https://test.invalid", WEBSOCKET_ALLOWED_ORIGINS:"https://test.invalid",
+    AUTH_WEB_ORIGIN:"https://test.invalid", AUTH_SMTP_URL:"",
     DATABASE_URL:"postgresql://fixture@127.0.0.1:1/mindclash_test",
   });
   assert.equal((await fetch(production.base+REALTIME_STATUS)).status,404);

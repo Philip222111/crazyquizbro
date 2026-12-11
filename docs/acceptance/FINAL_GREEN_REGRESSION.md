@@ -60,3 +60,18 @@ Frühversuche mit fehlenden Prisma-Engines, nicht rechtzeitig zugestellter Testp
 Geprüfter Produktstand `90d2e228e0f1a8b96d98d26c9d0d154b80015659`. Firefox ESR 153.8.0 (GeckoDriver 0.36.0) und WebKitGTK 2.54.3 (natives GTK-Browserwidget unter Xvfb) bestanden jeweils 18 Gastansichten. Dashboard, Training, Wissensuniversum, Login, Einstellungen und Admin-Zugriffsschranke wurden bei 390 × 844, 1024 × 480 und 1400 × 900 auf Überschriften und horizontalen Dokumentüberlauf geprüft. In beiden Engines blieb die französische Gastpräferenz nach dem Wechsel zu Training erhalten. WebKit benötigte für diese Prüfung ein beschreibbares, isoliertes Browserprofil. Die Playwright-Hostdownloads liefern weiterhin HTTP 403. In beiden Engines bestand ausserdem ein abgeschlossenes Training mit Anmeldung, fünf richtig beantworteten privaten Originalfragen und einem in PostgreSQL gespeicherten Resultat. Firefox bestand in 130,7 Sekunden, WebKitGTK in 77,3 Sekunden. Die Testkonten und Spielstände lagen in separaten Testschemata. Die Stichproben decken die vollständigen Playwright-Suiten und Apples Safari auf einem physischen Gerät nicht ab.
 
 Der lokale Vercel-Standalone-Test bestand erneut in 17,4 Sekunden. GitHub meldet weiterhin einen fehlgeschlagenen Vercel-Status. In der regulären Cloud-Datenbank wurden erneut 120 technische Entwürfe, null veröffentlichte Fragen, null Konten und null Matches gemessen. Der nächste Schritt für diesen Bestand ist eine persönliche Redaktionsentscheidung. [Wiederaufnahme](FINAL_GREEN_RESUME.md)
+
+## Zusammenführung von Cloud und Windows am 11. Dezember 2026
+
+Der gemeinsame Entwicklungsbranch ist `feat/final-green-19-2-f`. Merge `b3432af` verbindet die Cloud-Basis `cf70b4f` mit dem lokalen Stand `e3f8ea2`. Er enthält das Redesign, die lokale Fragenredaktion in sechs Sprachen, den revisionsgebundenen Dublettenabgleich und die historischen Bestandsberichte. Der bestehende [PR #20](https://github.com/Philip222111/crazyquizbro/pull/20) führt die Produktintegration.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Unit-Tests vor dem Merge | 57 lokal, 60 im Cloud-Checkout. |
+| Build, Typprüfung und ESLint | Bestanden. |
+| Unit- und Integrationstests nach dem Merge | 61 Unit-Tests und alle 22 ausgewählten Integrationstests über Erstlauf und gezielte Wiederholungen bestanden. Ein Windows-Dateizugriff mit EBUSY und eine geerbte SMTP-Einstellung hatten den Erstlauf unterbrochen. |
+| Browser mit Edge | 12 Tests über Erstlauf und gezielte Wiederholungen bestanden. Die sechs Sprachläufe prüfen je 20 Routen mit einem isolierten Konto und 2FA. Die Trainingsfunktion wird dafür in der Testkonfiguration aktiviert. Beim portugiesischen Wiederholungsfall war zuvor ein Windows-Dateizugriff mit EBUSY fehlgeschlagen. |
+| Wikidata-Stichprobe | Das übernommene Auditskript verifizierte lokal 372 kanonische Fragen, 2.232 Sprachfassungen und 8.928 Antworttexte gegen eingefrorene Daten. |
+| Lokale Entwicklungsdatenbank | Migration 21 erfolgreich angewendet. Vor und nach der Migration waren ein Konto und 105 veröffentlichte Fragen vorhanden. Dashboard, Trainingsnavigation und API-Bereitschaft am regulären lokalen Einstieg geprüft. |
+
+Die Fragen- und Datenbankprüfungen verwendeten isolierte Testdaten. Der bestehende private Contentstand bleibt im privaten Repository. Dieser Lauf deckte die geänderten Wege auf Windows und Edge ab. Die vollständige Produktionsabnahme, Live-Hosting und erneute Gesamtläufe mit Firefox, WebKit und allen privaten Paketen sind im Final-Green-Nachweis und in der [Wiederaufnahme](FINAL_GREEN_RESUME.md) dokumentiert.
