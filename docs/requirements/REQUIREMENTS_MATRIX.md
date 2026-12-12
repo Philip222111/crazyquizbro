@@ -964,3 +964,7 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | CORE-13 | Zeitgesteuerte Abstimmung, vier Schwierigkeits- und Gewinnstufen, gespeichertes gemeinsames Ergebnis. [Integrationstest](../../tests/core-pyramid-teams.integration.mjs) |
 | CORE-14 | Vier Teamformate je Suchmodus, private Unranked-Teams und transaktionale Elo-Wertung. [Integrationstest](../../tests/core-pyramid-teams.integration.mjs) |
 | CORE-15 | Browser-, Server- und Regressionsprüfung. [Prüfergebnisse](../acceptance/CORE_PYRAMID_AND_TEAMS.md#prüfungen) |
+| CORE-16 | Quizshow-Lobby, Moderation, öffentlicher und privater Beitritt, Pause, Wiederverbindung und Revanche. [Abnahme](../acceptance/CORE_PYRAMID_QUIZSHOW.md) |
+| CORE-17 | 15 Serverstufen, persönliche Antworten und Ausscheiden, Sicherheitsstufen, Ausstieg und Jackpot. [Serverprüfung](../../tests/quizshow.integration.mjs) |
+| CORE-18 | Vier persönliche Joker und serverseitige Freigabe von Zeit, Antworten und Resultaten. [Serverprüfung](../../tests/quizshow.integration.mjs) |
+| CORE-19 | Quizstudio, Gewinnleiter, Teilnehmer und Siegerehrung in sechs Oberflächensprachen. [Browserprüfung](../../tests/core-game.browser.mjs) · [Abnahme](../acceptance/CORE_PYRAMID_QUIZSHOW.md) |

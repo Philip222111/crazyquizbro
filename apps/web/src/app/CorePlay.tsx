@@ -20,12 +20,13 @@ import { trainingApi } from "../training/api";
 import { useCoreWorlds, flattenWorlds } from "./CoreWorlds";
 import { useCoreFeatures } from "./CoreFeatures";
 import { OnlinePlay } from "./OnlinePlay";
+import { PyramidEntry } from "../quizshow/PyramidEntry";
 import "../dashboard/dashboard.css";
 import "../dashboard/modes.css";
 import "./core.css";
 
 const modes = [
-  ["pyramid", "Pyramide", "Erklimmt gemeinsam die Quiz-Pyramide.", Pyramid],
+  ["pyramid", "Pyramide", "Die Quizshow über 15 Stufen.", Pyramid],
   ["training", "Training", "Trainiere gegen bis zu drei Bots.", Bot],
   ["unranked", "Unranked", "Tritt im Team ohne Rangwertung an.", Swords],
   ["ranked", "Ranked", "Tritt im Team um deinen Rang an.", Trophy],
@@ -434,6 +435,8 @@ export default function CorePlay() {
                   {t("Anmelden")}
                 </Link>
               </Card>
+            ) : mode === "pyramid" ? (
+              <PyramidEntry key={state.user.id + (code ?? "")} account={state.user.id} initialCode={code} />
             ) : online ? (
               <OnlinePlay
                 key={state.user.id + mode + (code ?? "") + (format ?? "")}

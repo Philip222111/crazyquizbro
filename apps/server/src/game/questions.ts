@@ -1,6 +1,9 @@
 import { Prisma } from "@prisma/client";
 import { gameLimits, pyramidRules } from "@mindclash/shared/game";
 import { questionDifficulties } from "@mindclash/shared/questions";
+import { gameConfigSchema } from "@mindclash/shared/game";
+import { showLevels, type ShowSettings } from "@mindclash/shared/quizshow";
+import { randomBytes, randomInt } from "node:crypto";
 import { asLocale, supportedLocales } from "@mindclash/shared";
 import type { EngineConfig } from "./store.js";
 import { ApiException } from "../common/errors.js";
@@ -270,4 +273,34 @@ export async function canUsePinnedQuestion(
       AND q.status NOT IN ('ARCHIVED','REJECTED')
     ${lock ? Prisma.sql`FOR SHARE OF q` : Prisma.empty}`;
   return rows.length === 1;
+}
+
+export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: ShowSettings, language: (typeof supportedLocales)[number], date: Date) {
+  const config = gameConfigSchema.parse({ language, rootIds: settings.roots });
+  const filters = await questionFilters(tx, config, date, "");
+  const salt = randomBytes(16).toString("hex");
+  const rows = await tx.$queryRaw<{ difficulty: (typeof showLevels)[number]; snapshot: unknown }[]>`
+    ${categories}, variants AS (
+      SELECT DISTINCT ON (${canonicalRelease}) q.id, ${canonicalRelease} AS canonical,
+        release.content->>'difficulty' AS difficulty,
+        release.content || jsonb_build_object('options', qopts.options) AS snapshot
+      ${filters} AND jsonb_array_length(qopts.options) = 4
+      ORDER BY ${canonicalRelease}, q.id
+    ), ordered AS (
+      SELECT *, row_number() OVER (PARTITION BY difficulty ORDER BY md5(${salt} || canonical), id) AS position
+      FROM variants
+    ) SELECT difficulty, snapshot FROM ordered WHERE position <= 10 ORDER BY difficulty, position`;
+  const bank = new Map(questionDifficulties.map((difficulty) => [difficulty, rows
+    .filter((row) => row.difficulty === difficulty)
+    .flatMap(({ snapshot }) => {
+      const parsed = questionHandlers.MULTIPLE_CHOICE.parse.safeParse(snapshot);
+      return parsed.success ? [{ ...parsed.data, options: shuffle(parsed.data.options, randomInt) }] : [];
+    })]));
+  return showLevels.map((difficulty) => {
+    const pool = bank.get(difficulty)!;
+    const primary = pool.shift();
+    const spare = settings.jokers ? pool.shift() : undefined;
+    if (!primary || (settings.jokers && !spare)) throw new ApiException("GAME_POOL_INSUFFICIENT", 409);
+    return { primary, spare: spare ?? null };
+  });
 }

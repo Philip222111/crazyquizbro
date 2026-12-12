@@ -47,6 +47,8 @@ import { gameNotFound, type EngineMode } from "./store.js";
 import { TrainingController } from "./training.controller.js";
 import { CoreController } from "./core.controller.js";
 import { CoreOnline } from "./core-online.js";
+import { QuizshowController } from "./quizshow.controller.js";
+import { QuizshowService } from "./quizshow.service.js";
 
 class CreateMatch implements GameCreate {
   static schema = gameCreateSchema;
@@ -207,6 +209,7 @@ class GameScheduler implements OnModuleInit, OnModuleDestroy {
     @Inject(CONFIG) private readonly config: RuntimeConfig,
     @Inject(LOGGER) private readonly logger: JsonLogger,
     private readonly engine: GameEngine,
+    private readonly quizshow: QuizshowService,
   ) {}
 
   onModuleInit() {
@@ -217,9 +220,14 @@ class GameScheduler implements OnModuleInit, OnModuleDestroy {
       return;
     const poll = () => {
       if (this.running) return;
-      this.running = this.engine.advanceDue(({ matchId, version }) =>
-        this.logger.event("DEBUG", "game.transition", { matchId, version }),
-      );
+      this.running = Promise.allSettled([
+        this.engine.advanceDue(({ matchId, version }) => this.logger.event("DEBUG", "game.transition", { matchId, version })),
+        this.config.coreMultiplayer ? this.quizshow.advanceDue() : undefined,
+      ]).then(([engine, show]) => {
+        if (engine.status === "rejected") throw engine.reason;
+        if (show.status === "rejected") throw show.reason;
+        return engine.value;
+      });
       void this.running
         .then(
           () => {
@@ -249,11 +257,12 @@ class GameScheduler implements OnModuleInit, OnModuleDestroy {
 
 @Module({
   imports: [DatabaseModule, AuthModule],
-  controllers: [GameController, TrainingController, CoreController],
+  controllers: [GameController, TrainingController, CoreController, QuizshowController],
   providers: [
     GameScope,
     GameScheduler,
     CoreOnline,
+    QuizshowService,
     {
       provide: GameEngine,
       useFactory: (prisma: PrismaService, config: RuntimeConfig) => {

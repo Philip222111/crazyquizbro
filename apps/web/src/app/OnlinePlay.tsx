@@ -1,15 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Timer } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import {
-  pyramidRules,
-  teamCapacities,
-  type QueueState,
-} from "@mindclash/shared/game";
+import { teamCapacities, type QueueState } from "@mindclash/shared/game";
 import { Button, Card } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { errorLabel, uncertain } from "../match/api";
-import { PyramidBoard } from "../match/PyramidBoard";
 import { coreApi } from "./core-api";
 
 export function OnlinePlay({
@@ -19,17 +14,14 @@ export function OnlinePlay({
   format,
 }: {
   account: string;
-  mode: "ranked" | "unranked" | "pyramid";
+  mode: "ranked" | "unranked";
   code: string | null;
   format: string | null;
 }) {
   const { t, label } = useI18n();
   const navigate = useNavigate();
-  const pyramid = mode === "pyramid";
-  const [capacity, setCapacity] = useState<number>(() =>
-    pyramid
-      ? pyramidRules.maxPlayers
-      : (teamCapacities.find((value) => String(value / 2) === format) ?? 2),
+  const [capacity, setCapacity] = useState<number>(
+    () => teamCapacities.find((value) => String(value / 2) === format) ?? 2,
   );
   const [invite, setInvite] = useState(() => code?.trim().toUpperCase() ?? "");
   const [queue, setQueue] = useState<QueueState>();
@@ -102,24 +94,12 @@ export function OnlinePlay({
   return (
     <Card className="core-panel core-setup">
       <div className="core-setup-head">
-        <h2>
-          {mode === "ranked"
-            ? t("Ranked")
-            : pyramid
-              ? t("Pyramide")
-              : t("Unranked")}
-        </h2>
+        <h2>{mode === "ranked" ? t("Ranked") : t("Unranked")}</h2>
         <p>
           <Timer size={16} aria-hidden="true" />
           {mode === "ranked"
             ? t("10 Fragen, 15 Sekunden pro Frage und Rangwertung.")
-            : pyramid
-              ? t("{min} bis {max} Spieler · {seconds} Sekunden pro Frage", {
-                  min: pyramidRules.minPlayers,
-                  max: pyramidRules.maxPlayers,
-                  seconds: pyramidRules.answerMs / 1000,
-                })
-              : t("10 Fragen, 15 Sekunden pro Frage und Standard-Punkte.")}
+            : t("10 Fragen, 15 Sekunden pro Frage und Standard-Punkte.")}
         </p>
       </div>
       {queue?.status === "waiting" ? (
@@ -141,55 +121,42 @@ export function OnlinePlay({
         </>
       ) : (
         <>
-          {pyramid ? (
-            <>
-              <PyramidBoard />
-              <p>
-                {t(
-                  "Die Antwort mit den meisten Stimmen entscheidet. Bei einer falschen Antwort, Gleichstand oder ohne Stimmen endet der Versuch. Eure gesicherten Gewinnpunkte bleiben erhalten.",
-                )}
-              </p>
-            </>
-          ) : (
-            <fieldset className="core-form" disabled={busy}>
-              <label>
-                {t("Teamformat")}
-                <select
-                  value={capacity}
-                  onChange={(event) => setCapacity(Number(event.target.value))}
-                >
-                  {teamCapacities.map((item) => (
-                    <option key={item} value={item}>
-                      {`${item / 2}v${item / 2}`}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </fieldset>
-          )}
-          <div className="ds-actions">
-            {!pyramid && (
-              <Button
-                disabled={busy}
-                onClick={() =>
-                  void run(
-                    (signal) =>
-                      coreApi.enqueue(
-                        account,
-                        mode === "ranked" ? "RANKED" : "UNRANKED",
-                        capacity,
-                        signal,
-                      ),
-                    setQueue,
-                  )
-                }
+          <fieldset className="core-form" disabled={busy}>
+            <label>
+              {t("Teamformat")}
+              <select
+                value={capacity}
+                onChange={(event) => setCapacity(Number(event.target.value))}
               >
-                {t("Match suchen")}
-              </Button>
-            )}
+                {teamCapacities.map((item) => (
+                  <option key={item} value={item}>
+                    {`${item / 2}v${item / 2}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </fieldset>
+          <div className="ds-actions">
+            <Button
+              disabled={busy}
+              onClick={() =>
+                void run(
+                  (signal) =>
+                    coreApi.enqueue(
+                      account,
+                      mode === "ranked" ? "RANKED" : "UNRANKED",
+                      capacity,
+                      signal,
+                    ),
+                  setQueue,
+                )
+              }
+            >
+              {t("Match suchen")}
+            </Button>
             {mode !== "ranked" && (
               <Button
-                variant={pyramid ? "primary" : "outline"}
+                variant="outline"
                 disabled={busy}
                 onClick={() => {
                   if (lobbyRequest.current?.capacity !== capacity)
@@ -205,7 +172,7 @@ export function OnlinePlay({
                         capacity,
                         request.requestId,
                         signal,
-                        pyramid ? "PYRAMID" : "UNRANKED",
+                        "UNRANKED",
                       ),
                     go,
                     true,

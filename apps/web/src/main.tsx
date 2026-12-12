@@ -71,6 +71,11 @@ const dev = import.meta.env.DEV
     ]
   : [];
 const router = createBrowserRouter([
+  {
+    path: "/quizshow/:roomId",
+    HydrateFallback: PageLoading,
+    lazy: async () => ({ Component: (await import("./quizshow/QuizshowPage")).default }),
+  },
   ...(dev.length
     ? [
         {

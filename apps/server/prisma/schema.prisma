@@ -169,8 +169,52 @@ model User {
   coreBlocks CoreBlock[] @relation("CoreBlocker")
   coreBlockedBy CoreBlock[] @relation("CoreBlocked")
   coreInvites CoreInvite[]
+  quizshowSeats QuizshowSeat[]
   @@index([status, suspendedUntil])
   @@index([createdAt, id])
+}
+
+model QuizshowRoom {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique @db.VarChar(10)
+  hostSeat String @db.Uuid
+  language String @db.VarChar(8)
+  public Boolean @default(false)
+  phase String @db.VarChar(16)
+  version Int @default(1)
+  dueAt DateTime? @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  state Json
+  seats QuizshowSeat[]
+  results QuizshowResult[]
+
+  @@index([dueAt, id])
+  @@index([public, phase, expiresAt])
+}
+
+model QuizshowSeat {
+  id String @id @default(uuid()) @db.Uuid
+  roomId String @db.Uuid
+  room QuizshowRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  userId String? @db.Uuid
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name String @db.VarChar(32)
+  avatar String @db.VarChar(50)
+  seenAt DateTime @db.Timestamptz(3)
+  removed Boolean @default(false)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+}
+
+model QuizshowResult {
+  roomId String @db.Uuid
+  room QuizshowRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  run Int
+  endedAt DateTime @db.Timestamptz(3)
+  standings Json
+
+  @@id([roomId, run])
 }
 
 model CoreRating {

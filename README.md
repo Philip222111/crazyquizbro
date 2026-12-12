@@ -4,7 +4,7 @@ Die lokale Gesamtabnahme der Tasks 01–19 läuft auf einem gemeinsamen Entwickl
 
 [Lokale Einrichtung](docs/LOCAL_DEVELOPMENT.md) · [Hosting vorbereiten](docs/DEPLOYMENT_PREPARATION.md) · [Projektstabilisierung nach Task 19](docs/PROJECT_STABILIZATION_TASK_19_1.md)
 
-Unter `/play` führen vier Einstiege zur Koop-Pyramide, zum Bot-Training, zu Unranked und zu Ranked. Die Pyramide bietet vier Gewinnstufen für zwei bis zehn Personen. Ranked und Unranked verwenden Teamformate von 1v1 bis 4v4. [Spielregeln und lokale Prüfung](docs/acceptance/CORE_PYRAMID_AND_TEAMS.md)
+Unter `/play` führen vier Einstiege zur Quizshow-Pyramide, zum Bot-Training, zu Unranked und zu Ranked. In der Pyramide treten ein bis zehn Personen über 15 Stufen an. Ranked und Unranked verwenden Teamformate von 1v1 bis 4v4. [Pyramide starten und prüfen](docs/acceptance/CORE_PYRAMID_QUIZSHOW.md)
 
 ## Trainingszentrum und Quiz-Bots
 

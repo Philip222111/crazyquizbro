@@ -4,6 +4,8 @@ Arbeite auf `feat/final-green-19-2-f`. Der Entwurf [PR #20](https://github.com/P
 
 Der Folgeauftrag vom 12. Dezember 2026 aktualisiert die aktiven Core-Spielmodi. Die Abnahme dokumentiert die Koop-Pyramide, die vier Teamformate und die lokale Migration. [CORE-12 bis CORE-15](CORE_PYRAMID_AND_TEAMS.md)
 
+Die aktuelle Pyramide folgt dem späteren Quizshow-Auftrag mit 15 individuellen Stufen und eigenen Lobbyregeln. [CORE-16 bis CORE-19](CORE_PYRAMID_QUIZSHOW.md)
+
 ## Reproduzierbarer Einstieg
 
 1. Produkt- und privaten Arbeitsbranch aus [Gerätewechsel](../CROSS_DEVICE_DEVELOPMENT.md) verwenden. Die Cloud-Datenbank wurde eigens angelegt. Sie enthält weder das persönliche Konto noch die Matchstatistik des Projektinhabers.

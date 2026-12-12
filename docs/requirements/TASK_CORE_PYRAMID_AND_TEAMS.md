@@ -2,6 +2,8 @@
 
 Der Spielerauftrag vom 12. Dezember 2026 ändert den aktiven Solo-Einstieg in CORE-02 sowie die Teilnehmerformate in CORE-03. [Originalnachricht](sources/CORE_PYRAMID_AND_TEAMS_WORK_ORDER.md) · [Bisherige Core-Anforderungen](TASK_CORE_GAME_V1.md)
 
+Die spätere [Quizshow-Entscheidung](TASK_CORE_PYRAMID_QUIZSHOW.md) aktualisiert den Pyramiden-Spielweg aus CORE-12 und die Regeln aus CORE-13.
+
 | ID | Anforderung und Abnahme |
 | --- | --- |
 | CORE-12 | Pyramide ersetzt Solo auf Start und Spielen. Zwei bis zehn verifizierte Personen treten online per Code oder Einladung bei und spielen gemeinsam. Der thematische Direkteinstieg führt ins Bot-Training. Alte Solo-Resultate bleiben lesbar. |

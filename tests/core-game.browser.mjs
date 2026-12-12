@@ -10,6 +10,7 @@ import { publishFixture, subcategory } from "./game-engine-fixture.mjs";
 import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 import { GAME_PATH } from "../packages/shared/dist/game.js";
+import { publishQuizshowQuestions } from "./quizshow-fixture.mjs";
 
 const web = new URL("../apps/web/", import.meta.url);
 const require = createRequire(new URL("package.json", web));
@@ -314,15 +315,15 @@ test(
     );
 
     const formats = {
-      en: ["Pyramid", "Reward tiers"],
-      de: ["Pyramide", "Gewinnstufen"],
-      fr: ["Pyramide", "Paliers de récompense"],
-      it: ["Piramide", "Livelli premio"],
-      es: ["Pirámide", "Niveles de premio"],
-      pt: ["Pirâmide", "Patamares de prémio"],
+      en: ["Pyramid", "Create lobby"],
+      de: ["Pyramide", "Lobby erstellen"],
+      fr: ["Pyramide", "Créer un salon"],
+      it: ["Piramide", "Crea lobby"],
+      es: ["Pirámide", "Crear sala"],
+      pt: ["Pirâmide", "Criar sala"],
     };
     await editorPage.setViewportSize({ width: 320, height: 740 });
-    for (const [locale, [name, tiers]] of Object.entries(formats)) {
+    for (const [locale, [name, create]] of Object.entries(formats)) {
       await db.userSettings.update({
         where: { userId: editor.id },
         data: { language: locale },
@@ -336,7 +337,9 @@ test(
         .locator(".core-setup")
         .getByRole("heading", { name, exact: true })
         .waitFor();
-      await editorPage.getByRole("region", { name: tiers }).waitFor();
+      await editorPage
+        .getByRole("button", { name: create, exact: true })
+        .waitFor();
       assert.ok(
         await editorPage.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -348,12 +351,10 @@ test(
       data: { language: "de" },
     });
     await editorPage.setViewportSize({ width: 390, height: 844 });
+    await publishQuizshowQuestions(db, editor, admin, child.id);
 
     await playerPage.goto(origin + "/play?modus=pyramid");
-    await playerPage
-      .getByText("2 bis 10 Spieler · 20 Sekunden pro Frage")
-      .waitFor();
-    assert.equal(await playerPage.locator(".pyramid-board li").count(), 4);
+    await playerPage.getByText("15 Stufen · 1 bis 10 Spieler").waitFor();
     assert.equal(
       (
         await new AxeBuilder({ page: playerPage })
@@ -364,47 +365,68 @@ test(
       0,
     );
     await playerPage
-      .getByRole("button", { name: "Private Lobby erstellen" })
+      .getByRole("button", { name: "Lobby erstellen", exact: true })
       .click();
-    await playerPage.waitForURL("**/match/*");
+    await playerPage.waitForURL("**/quizshow/*");
+    await playerPage
+      .getByRole("heading", { name: "Pyramiden-Lobby" })
+      .waitFor();
+    assert.equal(await playerPage.locator(".show-ladder li").count(), 15);
+    const lobbyViolations = (
+      await new AxeBuilder({ page: playerPage })
+        .include(".show-layout")
+        .withTags(["wcag2a", "wcag2aa"])
+        .analyze()
+    ).violations;
+    assert.deepEqual(
+      lobbyViolations.map(({ id }) => id),
+      [],
+    );
     const pyramidId = new URL(playerPage.url()).pathname.split("/").at(-1);
-    const pyramid = await db.coreLobby.findUniqueOrThrow({
-      where: { matchId: pyramidId },
+    const pyramid = await db.quizshowRoom.findUniqueOrThrow({
+      where: { id: pyramidId },
     });
     await editorPage.goto(origin + "/play?modus=pyramid&code=" + pyramid.code);
-    try {
-      await editorPage.getByRole("button", { name: "Lobby beitreten" }).click();
-    } catch (error) {
-      throw new Error(
-        `${editorPage.url()} ${await editorPage.locator("main").innerText()}`,
-        { cause: error },
-      );
-    }
+    const stream = editorPage.waitForResponse(
+      (response) =>
+        response.url().endsWith(`/quizshow/${pyramidId}/live`) && response.ok(),
+    );
+    await editorPage.getByRole("button", { name: "Lobby beitreten" }).click();
     await editorPage.waitForURL(playerPage.url());
-    await editorPage.getByRole("button", { name: "Bereit melden" }).click();
-    await playerPage.getByRole("button", { name: "Bereit melden" }).click();
+    await stream;
     await playerPage.getByRole("button", { name: "Match starten" }).click();
     await editorPage.getByText(/^Isolierte Frage/).waitFor();
-    const [first] = await db.matchQuestion.findMany({
-      where: { matchId: pyramidId, round: { number: 1 } },
+    const active = await db.quizshowRoom.findUniqueOrThrow({
+      where: { id: pyramidId },
     });
-    for (const [page, correct] of [
-      [playerPage, true],
-      [editorPage, false],
-    ]) {
-      const option = first.snapshot.options.find(
-        ({ isCorrect }) => isCorrect === correct,
-      );
-      await page.getByRole("button", { name: new RegExp(option.text) }).click();
-      await page
-        .getByText("Antwort gespeichert. Warte auf die Auflösung.", {
-          exact: true,
-        })
-        .waitFor();
-    }
+    const first = active.state.questions[0].primary;
+    await playerPage
+      .getByRole("button", {
+        name: new RegExp(first.options.find(({ isCorrect }) => isCorrect).text),
+      })
+      .press("Enter");
     await editorPage
-      .getByRole("heading", { name: "Pyramidenversuch beendet" })
-      .waitFor({ timeout: 35_000 });
+      .getByText("Antwort abgegeben", { exact: true })
+      .waitFor({ timeout: 3500 });
+    assert.equal(
+      await editorPage.locator('.show-answer[data-result="correct"]').count(),
+      0,
+    );
+    await editorPage.reload();
+    await editorPage.getByText("Antwort abgegeben", { exact: true }).waitFor();
+    await editorPage
+      .getByRole("button", {
+        name: new RegExp(
+          first.options.find(({ isCorrect }) => !isCorrect).text,
+        ),
+      })
+      .click();
+    await editorPage.getByText("Du schaust zu.").waitFor();
+    playerPage.once("dialog", (dialog) => void dialog.accept());
+    await playerPage
+      .getByRole("button", { name: "Stufe sichern und aussteigen" })
+      .click();
+    await editorPage.getByRole("heading", { name: "Siegerehrung" }).waitFor();
     assert.ok(
       await editorPage.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

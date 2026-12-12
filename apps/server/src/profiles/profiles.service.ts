@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { gameConfigSchema, onlineGameConfigSchema, pyramidGameConfigSchema } from "@mindclash/shared/game";
 import { trainingConfigSchema } from "@mindclash/shared/training";
+import { showJokers, showStatuses } from "@mindclash/shared/quizshow";
 import {
   roundScoreSchema,
   participantScoreSchema,
@@ -29,6 +30,10 @@ const exportConfig = z
   .catch(null);
 const exportScore = participantScoreSchema.nullable().catch(null);
 const exportRound = roundScoreSchema.nullable().catch(null);
+const exportShowStanding = z.object({
+  id: z.uuid(), status: z.enum(showStatuses), reached: z.number(), secured: z.number(),
+  correct: z.number(), averageMs: z.number().nullable(), used: z.array(z.enum(showJokers)),
+});
 
 const kinds = {
   favorites: "FAVORITE",
@@ -288,6 +293,12 @@ export class ProfilesService {
               },
             }),
           );
+        const quizshow = await tx.quizshowSeat.findMany({
+          where: { userId: id },
+          select: { id: true, roomId: true, name: true, avatar: true, room: { select: {
+            results: { select: { run: true, endedAt: true, standings: true }, orderBy: { run: "asc" } },
+          } } },
+        });
         return {
           version: 1,
           exportedAt: new Date().toISOString(),
@@ -295,6 +306,13 @@ export class ProfilesService {
           training,
           trainingStatistics: await trainingStatistics(tx, id),
           matches,
+          quizshow: quizshow.map(({ id, roomId, name, avatar, room }) => ({
+            roomId, name, avatar,
+            results: room.results.flatMap(({ run, endedAt, standings }) => {
+              const own = z.array(exportShowStanding).safeParse(standings).data?.find((entry) => entry.id === id);
+              return own ? [{ run, endedAt, ...own }] : [];
+            }),
+          })),
           multiplayer: {
             rating: await tx.coreRating.findUnique({ where: { userId: id }, select: { value: true, matches: true } }),
             relationships: await tx.coreFriendship.findMany({
@@ -415,6 +433,15 @@ export class ProfilesService {
       await tx.coreBlock.deleteMany({ where: { OR: [{ userId: id }, { blockedId: id }] } });
       await tx.coreFriendship.deleteMany({ where: { OR: [{ requesterId: id }, { recipientId: id }] } });
       await tx.coreInvite.deleteMany({ where: { OR: [{ userId: id }, { lobby: { match: { creatorId: id } } }] } });
+      await tx.$executeRaw`
+        UPDATE "QuizshowRoom" room SET
+          phase = CASE WHEN room."hostSeat" = seat.id THEN 'CANCELLED' ELSE room.phase END,
+          "dueAt" = CASE WHEN room."hostSeat" = seat.id THEN NULL ELSE clock_timestamp() END,
+          version = version + 1
+        FROM "QuizshowSeat" seat
+        WHERE seat."userId" = ${id}::uuid AND room.id = seat."roomId"
+          AND room.phase IN ('LOBBY', 'QUESTION', 'REVEAL')`;
+      await tx.quizshowSeat.updateMany({ where: { userId: id }, data: { userId: null, removed: true, name: "Ehemaliger Spieler", avatar: "weltraum" } });
       await tx.profileReport.updateMany({
         where: { reporterId: id },
         data: { detail: "" },

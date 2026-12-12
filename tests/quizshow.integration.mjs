@@ -1,0 +1,277 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { test } from "node:test";
+import {
+  QUIZSHOW_PATH,
+  defaultShowSettings,
+} from "../packages/shared/dist/quizshow.js";
+import { QuizshowService } from "../apps/server/dist/game/quizshow.service.js";
+import { authEnvironment } from "./auth-fixture.mjs";
+import { actorFor, subcategory } from "./game-engine-fixture.mjs";
+import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
+import { publishQuizshowQuestions } from "./quizshow-fixture.mjs";
+
+test(
+  "Pyramid quizshow keeps private answers, settles individual runs, and retains a rematch room",
+  { timeout: 120_000 },
+  async (t) => {
+    const env = await authEnvironment(t, undefined, {
+      CORE_MULTIPLAYER_ENABLED: "true",
+      RATE_LIMIT_MAX: "600",
+    });
+    const { db } = env.database;
+    const {
+      player: host,
+      editor: guest,
+      admin: outsider,
+      category,
+    } = await editorialFixture(env);
+    const child = await subcategory(db, category.id);
+    const service = new QuizshowService(env.database);
+    const api = (actor, path, body) =>
+      editorialRequest(env.server, QUIZSHOW_PATH + path, {
+        cookie: actor.cookie,
+        body,
+      });
+    async function good(actor, path, body) {
+      const result = await api(actor, path, body);
+      assert.ok(
+        [200, 201].includes(result.status),
+        `${path}: ${result.status} ${result.code}`,
+      );
+      return result.data;
+    }
+    const requestId = randomUUID();
+    const { roomId } = await good(host, "/rooms", { requestId });
+    assert.equal((await good(host, "/rooms", { requestId })).roomId, roomId);
+    const path = `/${roomId}`;
+    const act = (actor, action) => good(actor, path, { action });
+    const can = (actor, action) => api(actor, path, { action });
+    const { code } = await good(host, path);
+    assert.equal((await api(outsider, path)).status, 404);
+    assert.equal((await api(outsider, "/join", { id: roomId })).status, 404);
+    assert.equal(
+      (await can(host, { kind: "start" })).code,
+      "GAME_POOL_INSUFFICIENT",
+    );
+    await publishQuizshowQuestions(db, guest, outsider, child.id);
+    const settings = {
+      ...defaultShowSettings,
+      capacity: 2,
+      public: true,
+      roots: [category.id],
+    };
+    await act(host, { kind: "settings", settings });
+    assert.equal((await good(guest, "/rooms")).rooms[0].id, roomId);
+    await good(outsider, "/join", { id: roomId });
+    const outsiderView = await good(outsider, path);
+    assert.equal((await can(outsider, { kind: "start" })).status, 403);
+    await act(host, { kind: "kick", seat: outsiderView.own });
+    assert.equal((await api(outsider, "/join", { code })).status, 404);
+    await good(guest, "/join", { code });
+    const personalised = await act(guest, {
+      kind: "identity",
+      name: "Isolierter Showgast",
+      avatar: "wissenschaft",
+    });
+    assert.equal(
+      personalised.players.find(({ id }) => id === personalised.own).name,
+      "Isolierter Showgast",
+    );
+    assert.equal(
+      (
+        await can(host, {
+          kind: "settings",
+          settings: { ...settings, capacity: 1 },
+        })
+      ).status,
+      409,
+    );
+
+    const dbState = () =>
+      db.quizshowRoom.findUniqueOrThrow({ where: { id: roomId } });
+    async function next() {
+      const { dueAt } = await dbState();
+      assert.ok(dueAt);
+      await service.advanceDue(dueAt);
+      return good(host, path);
+    }
+    async function vote(actor, correct = true) {
+      const view = await good(actor, path);
+      const { state } = await dbState();
+      const pinned =
+        state.questions[state.round - 1][
+          state.turns[view.own].swapped ? "spare" : "primary"
+        ];
+      const option = pinned.options.find(
+        ({ isCorrect }) => isCorrect === correct,
+      ).id;
+      return act(actor, { kind: "answer", round: state.round, option });
+    }
+
+    const opened = await act(host, { kind: "start" });
+    assert.equal(opened.question.options.length, 4);
+    assert.equal(opened.timer.total, 20_000);
+    assert.equal(opened.reveal, null);
+    assert.deepEqual(opened.question, (await good(guest, path)).question);
+    assert.ok(
+      opened.question.options.every(
+        (option) => !Object.hasOwn(option, "isCorrect"),
+      ),
+    );
+    const bank = (await dbState()).state.questions.flatMap(
+      ({ primary, spare }) => [primary.id, spare.id],
+    );
+    assert.equal(new Set(bank).size, 30);
+    assert.equal((await act(host, { kind: "pause" })).paused, true);
+    assert.equal(
+      (await can(guest, { kind: "joker", joker: "fifty", round: 1 })).status,
+      409,
+    );
+    const unpaused = await act(host, { kind: "resume" });
+    assert.equal(unpaused.paused, false);
+    const swap = await act(guest, { kind: "joker", joker: "swap", round: 1 });
+    assert.notEqual(swap.question.text, opened.question.text);
+    assert.deepEqual((await good(host, path)).question, opened.question);
+    assert.equal(
+      (await act(guest, { kind: "joker", joker: "time", round: 1 })).timer
+        .total,
+      50_000,
+    );
+    assert.equal(
+      (await act(guest, { kind: "joker", joker: "fifty", round: 1 })).hidden
+        .length,
+      2,
+    );
+    const hinted = await act(guest, {
+      kind: "joker",
+      joker: "audience",
+      round: 1,
+    });
+    assert.equal(
+      hinted.audience.reduce((sum, value) => sum + value, 0),
+      100,
+    );
+    assert.equal(
+      (await can(guest, { kind: "joker", joker: "fifty", round: 1 })).status,
+      409,
+    );
+    await vote(guest);
+    const secret = await good(host, path);
+    assert.equal(
+      secret.players.find(({ id }) => id === hinted.own).submitted,
+      true,
+    );
+    assert.equal(secret.submitted, null);
+    assert.equal(secret.reveal, null);
+    await vote(host);
+    assert.equal((await good(host, path)).phase, "REVEAL");
+    for (let round = 2; round <= 5; round++) {
+      assert.equal((await next()).round, round);
+      await vote(host);
+      await vote(guest);
+    }
+    assert.equal((await next()).round, 6);
+    const live = await good(guest, path);
+    assert.equal(live.timer.total, 30_000);
+    await act(host, { kind: "bank", round: 6 });
+    await vote(guest, false);
+    const result = await next();
+    assert.equal(result.phase, "RESULTS");
+    assert.deepEqual(
+      result.players.map(({ status, secured }) => [status, secured]).sort(),
+      [
+        ["BANKED", 5],
+        ["OUT", 5],
+      ],
+    );
+    assert.equal(await db.quizshowResult.count({ where: { roomId } }), 1);
+
+    const rematch = await act(host, { kind: "rematch" });
+    assert.equal(rematch.code, code);
+    assert.equal(rematch.players.length, 2);
+    await act(host, {
+      kind: "settings",
+      settings: { ...settings, seconds: settings.seconds.map(() => 0) },
+    });
+    assert.equal((await act(host, { kind: "start" })).timer, null);
+    for (let round = 1; round <= 15; round++) {
+      await vote(host);
+      await vote(guest);
+      const view = await next();
+      assert.equal(view.phase, round === 15 ? "RESULTS" : "QUESTION");
+    }
+    const jackpot = await good(host, path);
+    assert.ok(
+      jackpot.players.every(
+        ({ status, secured, correct }) =>
+          status === "JACKPOT" && secured === 15 && correct === 15,
+      ),
+    );
+    assert.equal(await db.quizshowResult.count({ where: { roomId } }), 2);
+    const exported = await editorialRequest(
+      env.server,
+      "/api/v1/profiles/me/export",
+      { cookie: host.cookie },
+    );
+    assert.equal(exported.status, 200);
+    assert.deepEqual(
+      exported.data.quizshow[0].results.map(({ secured }) => secured),
+      [5, 15],
+    );
+
+    const timed = (await good(host, "/rooms", { requestId: randomUUID() }))
+      .roomId;
+    const timedPath = `/${timed}`;
+    await good(host, timedPath, {
+      action: {
+        kind: "settings",
+        settings: {
+          ...defaultShowSettings,
+          capacity: 1,
+          seconds: [1, ...defaultShowSettings.seconds.slice(1)],
+        },
+      },
+    });
+    await good(host, timedPath, { action: { kind: "start" } });
+    const timedRoom = await db.quizshowRoom.findUniqueOrThrow({
+      where: { id: timed },
+    });
+    assert.equal(timedRoom.phase, "QUESTION");
+    await service.advanceDue(timedRoom.dueAt);
+    const expired = await good(host, timedPath);
+    assert.equal(expired.phase, "REVEAL");
+    assert.equal(expired.players[0].status, "OUT");
+    const late = await api(host, timedPath, {
+      action: { kind: "answer", round: 1, option: expired.reveal.correct },
+    });
+    assert.equal(late.status, 409);
+
+    const full = (await good(host, "/rooms", { requestId: randomUUID() }))
+      .roomId;
+    const fullPath = `/${full}`;
+    const fullCode = (await good(host, fullPath)).code;
+    const additional = [];
+    for (let index = 0; index < 10; index++) {
+      const alias = `quizshow_fixture_${index}`;
+      const { id } = await db.user.create({
+        data: {
+          username: alias,
+          email: alias + "@example.test",
+          emailVerified: true,
+          profile: { create: { displayName: alias } },
+        },
+      });
+      additional.push(await actorFor(db, id));
+    }
+    await Promise.all(
+      additional
+        .slice(0, 9)
+        .map((actor) => service.join(actor, { code: fullCode })),
+    );
+    await assert.rejects(service.join(additional[9], { code: fullCode }), {
+      code: "GAME_LIMIT_REACHED",
+    });
+    assert.equal((await good(host, fullPath)).players.length, 10);
+  },
+);
