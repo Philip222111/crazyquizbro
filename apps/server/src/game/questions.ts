@@ -1,0 +1,306 @@
+import { Prisma } from "@prisma/client";
+import { gameLimits, pyramidRules } from "@mindclash/shared/game";
+import { questionDifficulties } from "@mindclash/shared/questions";
+import { gameConfigSchema } from "@mindclash/shared/game";
+import { showLevels, type ShowSettings } from "@mindclash/shared/quizshow";
+import { randomBytes, randomInt } from "node:crypto";
+import { asLocale, supportedLocales } from "@mindclash/shared";
+import type { EngineConfig } from "./store.js";
+import { ApiException } from "../common/errors.js";
+import { publishedRevisionJoin } from "../modules/questions/question-read-model.js";
+import {
+  eligibilityDay,
+  questionHandlers,
+  shuffle,
+  withinCurrency,
+} from "./domain.js";
+
+const categories = Prisma.sql`
+ WITH RECURSIVE active_categories AS (
+   SELECT id, id AS root, 1 AS depth FROM "Category"
+     WHERE active AND "archivedAt" IS NULL AND "parentId" IS NULL
+   UNION ALL
+   SELECT c.id, a.root, a.depth + 1 FROM "Category" c
+     JOIN active_categories a ON a.id = c."parentId"
+     WHERE c.active AND c."archivedAt" IS NULL
+ )`;
+const uuidList = (ids: string[]) =>
+  Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`));
+const inList = (ids: string[], column: Prisma.Sql) =>
+  ids.length ? Prisma.sql`AND ${column} IN (${uuidList(ids)})` : Prisma.empty;
+const canonicalRelease = Prisma.sql`coalesce(alias."canonicalId"::text,
+  release.content->'editorial'->'international'->>'canonicalId',release.content->>'originalId',q.id::text)`;
+
+export async function gameLanguage(
+  tx: Prisma.TransactionClient,
+  config: EngineConfig,
+  playerId: string,
+) {
+  if (config.language) return config.language;
+  const settings = playerId
+    ? await tx.userSettings.findUnique({
+        where: { userId: playerId },
+        select: { language: true },
+      })
+    : null;
+  return asLocale(settings?.language?.toLowerCase().split("-")[0]);
+}
+
+async function questionFilters(
+  tx: Prisma.TransactionClient,
+  config: EngineConfig,
+  date: Date,
+  playerId: string,
+) {
+  if (config.rootIds.length || config.categoryIds.length) {
+    const ids = [...config.rootIds, ...config.categoryIds];
+    const active = await tx.$queryRaw<{ id: string; depth: number }[]>`
+      ${categories} SELECT id,depth FROM active_categories WHERE id IN (${uuidList(ids)})`;
+    const depth = new Map(
+      active.map((category) => [category.id, category.depth]),
+    );
+    if (
+      config.rootIds.some((id) => depth.get(id) !== 1) ||
+      config.categoryIds.some((id) => (depth.get(id) ?? 0) < 2)
+    )
+      throw new ApiException("GAME_CATEGORY_INVALID", 400);
+  }
+  const language = await gameLanguage(tx, config, playerId);
+  const topics =
+    config.mode === "TRAINING" &&
+    config.rootIds.length &&
+    config.categoryIds.length
+      ? Prisma.sql`AND (a.root IN (${uuidList(config.rootIds)}) OR a.id IN (${uuidList(config.categoryIds)}))`
+      : Prisma.sql`${inList(config.rootIds, Prisma.sql`a.root`)} ${inList(config.categoryIds, Prisma.sql`a.id`)}`;
+  const mistakes =
+    config.mode === "TRAINING" && config.reviewMistakes
+      ? Prisma.sql`AND EXISTS (
+        SELECT 1 FROM "MatchParticipant" p JOIN "Match" m ON m.id = p."matchId"
+        JOIN "PlayerAnswer" pa ON pa."participantId" = p.id
+        JOIN "MatchQuestion" mq ON mq.id = pa."matchQuestionId"
+        WHERE p."playerId" = ${playerId}::uuid AND m.mode = 'TRAINING' AND NOT m.ranked
+          AND m."gamePhase" = 'COMPLETED' AND mq."questionId" = q.id AND pa."gameOutcome" = 'INCORRECT'
+      )`
+      : Prisma.empty;
+  return Prisma.sql`${eligibleReleases(date, config.format)}
+    AND split_part(lower(release.content->>'language'), '-', 1) = ${language}
+    AND release.content->>'difficulty' IN (${Prisma.join(config.difficulties)})
+    ${topics} ${mistakes}`;
+}
+
+function eligibleReleases(date: Date, format: EngineConfig["format"]) {
+  const day = eligibilityDay(date);
+  return Prisma.sql`
+    FROM "Question" q
+    ${publishedRevisionJoin}
+    LEFT JOIN "QuestionCanonicalAlias" alias ON alias."questionId"=q.id AND alias.version=q."publishedVersion"
+    JOIN active_categories a ON a.id = (release.content->>'categoryId')::uuid AND a.depth > 1
+    CROSS JOIN LATERAL (
+      SELECT CASE WHEN q.version = q."publishedVersion" THEN
+        (SELECT jsonb_agg(jsonb_build_object('id', o.id, 'text', o.text, 'isCorrect', o."isCorrect") ORDER BY o.position)
+         FROM "QuestionOption" o WHERE o."questionId" = q.id)
+        ELSE release.content->'options' END AS options
+    ) qopts
+    WHERE q."publishedVersion" IS NOT NULL
+      AND q."developmentKey" IS NULL AND q.status NOT IN ('ARCHIVED','REJECTED')
+      AND release.content->>'type' = ${format} AND btrim(release.content->>'explanation') <> ''
+      AND release.content->'editorial'->'sources' @> '[{"status":"CHECKED"}]'::jsonb
+      AND coalesce(release.content->'editorial'->'currency'->>'validUntil', '9999-12-31') >= ${day}
+      AND coalesce(release.content->'editorial'->'currency'->>'nextReview', '9999-12-31') >= ${day}
+      AND jsonb_array_length(qopts.options) BETWEEN 2 AND 6
+      AND (SELECT count(*) FROM jsonb_array_elements(qopts.options) o WHERE o->'isCorrect' = 'true') = 1`;
+}
+
+export async function playableQuestions(
+  tx: Prisma.TransactionClient,
+  ids: string[],
+  date: Date,
+) {
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    ${categories} SELECT q.id ${eligibleReleases(date, "MULTIPLE_CHOICE")}
+      AND q.id IN (${uuidList(ids)})`;
+  return new Set(rows.map((row) => row.id));
+}
+
+export async function playableCoverage(
+  tx: Prisma.TransactionClient,
+  date: Date,
+) {
+  const rows = await tx.$queryRaw<{ language: string | null; count: number }[]>`
+    ${categories}, pool AS (
+      SELECT split_part(lower(release.content->>'language'),'-',1) AS language,
+        ${canonicalRelease} AS canonical
+      ${eligibleReleases(date, "MULTIPLE_CHOICE")})
+    SELECT language,count(DISTINCT canonical)::int AS count FROM pool
+    WHERE language IN (${Prisma.join(supportedLocales.map((code) => Prisma.sql`${code}`))})
+    GROUP BY GROUPING SETS ((language),())`;
+  return {
+    total: rows.find((r) => r.language === null)?.count ?? 0,
+    languages: supportedLocales.map((language) => ({
+      language,
+      count: rows.find((r) => r.language === language)?.count ?? 0,
+    })),
+  };
+}
+
+export async function trainingAvailability(
+  tx: Prisma.TransactionClient,
+  config: EngineConfig,
+  now: Date,
+  playerId: string,
+) {
+  const filters = await questionFilters(tx, config, now, playerId);
+  const [row] = await tx.$queryRaw<{ count: number }[]>`
+    ${categories} SELECT count(DISTINCT ${canonicalRelease})::int AS count ${filters}`;
+  const available = row?.count ?? 0;
+  return {
+    available,
+    maximum: Math.min(available, gameLimits.questions),
+    canStart: available >= config.questionCount,
+  };
+}
+
+export async function selectGameQuestions(
+  tx: Prisma.TransactionClient,
+  config: EngineConfig,
+  date: Date,
+  salt: string,
+  pickIndex: (max: number) => number,
+  playerId = "",
+) {
+  const filters = await questionFilters(tx, config, date, playerId);
+  const recent =
+    config.mode === "TRAINING"
+      ? await tx.match.findMany({
+          where: {
+            creatorId: playerId,
+            mode: "TRAINING",
+            gamePhase: "COMPLETED",
+          },
+          orderBy: { endedAt: "desc" },
+          take: 3,
+          select: {
+            rounds: { select: { questions: { select: { questionId: true } } } },
+          },
+        })
+      : [];
+  const ids = [
+    ...new Set(
+      recent.flatMap((match) =>
+        match.rounds.flatMap((round) =>
+          round.questions.map((q) => q.questionId),
+        ),
+      ),
+    ),
+  ];
+  const recentQuestion = ids.length
+    ? Prisma.sql`q.id IN (${uuidList(ids)})`
+    : Prisma.sql`false`;
+  const order = Prisma.sql`c.recent,md5(${salt} || c.canonical),c.id`;
+  const picker = config.mode === "PYRAMID"
+    ? Prisma.sql`, selection AS (
+        SELECT c.*, row_number() OVER (PARTITION BY c.difficulty ORDER BY ${order}) AS position
+        FROM choices c
+      ) SELECT c.id,c.version,c."categoryId",c.difficulty,c.snapshot FROM selection c
+      JOIN "Question" q ON q.id=c.id AND q."publishedVersion"=c.version
+      WHERE c.position <= ${pyramidRules.questionsPerTier}`
+    : Prisma.sql`SELECT c.id,c.version,c."categoryId",c.difficulty,c.snapshot FROM choices c
+      JOIN "Question" q ON q.id=c.id AND q."publishedVersion"=c.version
+      ORDER BY ${order} LIMIT ${config.questionCount}`;
+  const rows = await tx.$queryRaw<
+    {
+      id: string;
+      version: number;
+      categoryId: string;
+      difficulty: (typeof config.difficulties)[number];
+      snapshot: unknown;
+    }[]
+  >`
+    ${categories}, versions AS (
+      SELECT q.id, q."publishedVersion" AS version, a.id AS "categoryId",
+             release.content->>'difficulty' AS difficulty, ${canonicalRelease} AS canonical,
+             alias."questionId" IS NOT NULL AS legacy_alias, ${recentQuestion} AS recent,
+             release.content || jsonb_build_object('options', qopts.options) AS snapshot
+      ${filters}
+    ), choices AS (
+      SELECT DISTINCT ON (canonical) id,version,"categoryId",difficulty,snapshot,canonical,
+        bool_or(recent) OVER (PARTITION BY canonical) AS recent
+      FROM versions ORDER BY canonical,legacy_alias,id
+    )
+    ${picker}
+    FOR SHARE OF q`;
+  if (config.mode === "PYRAMID" || (config.mode === "TRAINING" && config.ascending)) {
+    rows.sort(
+      (a, b) => questionDifficulties.indexOf(a.difficulty) - questionDifficulties.indexOf(b.difficulty),
+    );
+  }
+  if (rows.length !== config.questionCount)
+    throw new ApiException("GAME_POOL_INSUFFICIENT", 409);
+
+  return rows.map(({ id, version, categoryId, difficulty, snapshot }) => {
+    const parsed = questionHandlers.MULTIPLE_CHOICE.parse.safeParse(snapshot);
+    if (!parsed.success) throw new ApiException("GAME_POOL_INSUFFICIENT", 409);
+    return {
+      id,
+      version,
+      categoryId,
+      difficulty,
+      optionOrder: shuffle(
+        parsed.data.options.map(({ id }) => id),
+        pickIndex,
+      ),
+    };
+  });
+}
+
+export async function canUsePinnedQuestion(
+  tx: Prisma.TransactionClient,
+  question: { questionId: string; snapshot: unknown },
+  now: Date,
+  lock = false,
+) {
+  const parsed = questionHandlers.MULTIPLE_CHOICE.parse.safeParse(
+    question.snapshot,
+  );
+  if (!parsed.success || !withinCurrency(parsed.data, eligibilityDay(now)))
+    return false;
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    ${categories}
+    SELECT q.id FROM "Question" q
+    JOIN active_categories a ON a.id = ${parsed.data.categoryId}::uuid AND a.depth > 1
+    WHERE q.id = ${question.questionId}::uuid
+      AND q."publishedVersion" IS NOT NULL
+      AND q.status NOT IN ('ARCHIVED','REJECTED')
+    ${lock ? Prisma.sql`FOR SHARE OF q` : Prisma.empty}`;
+  return rows.length === 1;
+}
+
+export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: ShowSettings, language: (typeof supportedLocales)[number], date: Date) {
+  const config = gameConfigSchema.parse({ language, rootIds: settings.roots });
+  const filters = await questionFilters(tx, config, date, "");
+  const salt = randomBytes(16).toString("hex");
+  const rows = await tx.$queryRaw<{ difficulty: (typeof showLevels)[number]; snapshot: unknown }[]>`
+    ${categories}, variants AS (
+      SELECT DISTINCT ON (${canonicalRelease}) q.id, ${canonicalRelease} AS canonical,
+        release.content->>'difficulty' AS difficulty,
+        release.content || jsonb_build_object('options', qopts.options) AS snapshot
+      ${filters} AND jsonb_array_length(qopts.options) = 4
+      ORDER BY ${canonicalRelease}, q.id
+    ), ordered AS (
+      SELECT *, row_number() OVER (PARTITION BY difficulty ORDER BY md5(${salt} || canonical), id) AS position
+      FROM variants
+    ) SELECT difficulty, snapshot FROM ordered WHERE position <= 10 ORDER BY difficulty, position`;
+  const bank = new Map(questionDifficulties.map((difficulty) => [difficulty, rows
+    .filter((row) => row.difficulty === difficulty)
+    .flatMap(({ snapshot }) => {
+      const parsed = questionHandlers.MULTIPLE_CHOICE.parse.safeParse(snapshot);
+      return parsed.success ? [{ ...parsed.data, options: shuffle(parsed.data.options, randomInt) }] : [];
+    })]));
+  return showLevels.map((difficulty) => {
+    const pool = bank.get(difficulty)!;
+    const primary = pool.shift();
+    const spare = settings.jokers ? pool.shift() : undefined;
+    if (!primary || (settings.jokers && !spare)) throw new ApiException("GAME_POOL_INSUFFICIENT", 409);
+    return { primary, spare: spare ?? null };
+  });
+}

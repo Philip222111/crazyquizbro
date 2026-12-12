@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, object } from "../api-client";
@@ -43,24 +44,25 @@ export function usePlatform() {
   return value;
 }
 export function PlatformNotice({ platform }: { platform: Platform }) {
+  const { t, locale } = useI18n();
   if (platform.maintenance)
     return (
       <section role="status" className="ds-card">
-        <h1>Wartungsarbeiten</h1>
+        <h1>{t("Wartungsarbeiten")}</h1>
         <p>{platform.message}</p>
         {platform.until && (
           <p>
-            Angekündigtes Ende{" "}
+            {t("Angekündigtes Ende")}{" "}
             <time dateTime={platform.until}>
-              {new Date(platform.until).toLocaleString("de-CH")}
+              {new Date(platform.until).toLocaleString(locale)}
             </time>
           </p>
         )}
-        <Link to="/system">Systemstatus</Link>
+        <Link to="/system">{t("Systemstatus")}</Link>
       </section>
     );
   return (
-    <aside aria-label="Plattformankündigungen">
+    <aside aria-label={t("Plattformankündigungen")}>
       {platform.announcements.map((item) => (
         <section key={item.id} className="ds-card">
           <h2>{item.title}</h2>

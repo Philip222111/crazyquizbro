@@ -1,3 +1,4 @@
+import { CatalogLabel, useI18n } from "../../i18n/LanguageProvider";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import {
   questionFormats,
@@ -26,10 +27,11 @@ function QuestionField({
   change: (value: string) => void;
   type: string;
 }) {
+  const { label: localized } = useI18n();
   const id = useId();
   return (
     <div className="admin-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{localized(label)}</label>
       <input
         id={id}
         type={type}
@@ -44,10 +46,11 @@ export function QuestionTextarea({
   label,
   ...props
 }: { label: string } & Omit<ComponentProps<"textarea">, "id">) {
+  const { label: localized } = useI18n();
   const id = useId();
   return (
     <div className="admin-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{localized(label)}</label>
       <textarea {...props} id={id} />
     </div>
   );
@@ -64,7 +67,7 @@ export function flag(
         checked={value}
         onChange={(event) => change(event.target.checked)}
       />
-      {label}
+      <CatalogLabel source={label} />
     </label>
   );
 }
@@ -186,12 +189,13 @@ function rowActions<T>(
   index: number,
   change: (items: T[]) => void,
   min: number,
+  t: ReturnType<typeof useI18n>["t"],
 ) {
   return (
     <div className="question-inline">
       <button
         type="button"
-        aria-label={`Eintrag ${index + 1} nach oben`}
+        aria-label={t("Eintrag {n} nach oben", { n: index + 1 })}
         disabled={index === 0}
         onClick={() => change(move(items, index, -1))}
       >
@@ -199,7 +203,7 @@ function rowActions<T>(
       </button>
       <button
         type="button"
-        aria-label={`Eintrag ${index + 1} nach unten`}
+        aria-label={t("Eintrag {n} nach unten", { n: index + 1 })}
         disabled={index === items.length - 1}
         onClick={() => change(move(items, index, 1))}
       >
@@ -210,7 +214,7 @@ function rowActions<T>(
         disabled={items.length <= min}
         onClick={() => change(items.filter((_, i) => i !== index))}
       >
-        Entfernen
+        {t("Entfernen")}
       </button>
     </div>
   );
@@ -218,10 +222,13 @@ function rowActions<T>(
 export function QuestionSolutionFields({
   solution,
   change,
+  answerIds,
 }: {
   solution: QuestionSolution;
   change: (value: QuestionSolution) => void;
+  answerIds?: readonly string[];
 }) {
+  const { t } = useI18n();
   let content: ReactNode;
   switch (solution.format) {
     case "MULTIPLE_CHOICE":
@@ -233,15 +240,24 @@ export function QuestionSolutionFields({
         <>
           {solution.options.map((option, index) => (
             <fieldset className="question-option" key={index}>
-              <legend>Antwort {index + 1}</legend>
-              {field(`Antworttext ${index + 1}`, option.text, (text) =>
-                update(changeAt(solution.options, index, { ...option, text })),
+              <legend>
+                {t("Antwort")} {index + 1}
+              </legend>
+              {answerIds && <code>{answerIds[index]}</code>}
+              {field(
+                t("Antworttext {n}", { n: index + 1 }),
+                option.text,
+                (text) =>
+                  update(
+                    changeAt(solution.options, index, { ...option, text }),
+                  ),
               )}
               <label className="question-check">
                 <input
                   type={multi ? "checkbox" : "radio"}
                   name={multi ? undefined : "correctChoice"}
                   checked={option.correct}
+                  disabled={!!answerIds}
                   onChange={(event) => {
                     const checked = event.target.checked;
                     update(
@@ -256,7 +272,7 @@ export function QuestionSolutionFields({
                     );
                   }}
                 />
-                Richtig
+                {t("Richtig")}
               </label>
               {field(
                 "Antworterklärung (optional)",
@@ -280,17 +296,18 @@ export function QuestionSolutionFields({
                     }),
                   ),
               )}
-              {rowActions(solution.options, index, update, multi ? 3 : 2)}
+              {!answerIds &&
+                rowActions(solution.options, index, update, multi ? 3 : 2, t)}
             </fieldset>
           ))}
           <button
             type="button"
-            disabled={solution.options.length >= 6}
+            disabled={!!answerIds || solution.options.length >= 6}
             onClick={() =>
               update([...solution.options, { text: "", correct: false }])
             }
           >
-            Antwort hinzufügen
+            {t("Antwort hinzufügen")}
           </button>
         </>
       );
@@ -299,15 +316,15 @@ export function QuestionSolutionFields({
     case "TRUE_FALSE":
       content = (
         <label>
-          Lösung
+          {t("Lösung")}
           <select
             value={String(solution.answer)}
             onChange={(event) =>
               change({ ...solution, answer: event.target.value === "true" })
             }
           >
-            <option value="true">Wahr</option>
-            <option value="false">Falsch</option>
+            <option value="true">{t("Wahr")}</option>
+            <option value="false">{t("Falsch")}</option>
           </select>
         </label>
       );
@@ -419,10 +436,10 @@ export function QuestionSolutionFields({
         <>
           {solution.items.map((item, index) => (
             <div className="question-item" key={index}>
-              {field(`Element ${index + 1}`, item, (value) =>
+              {field(t("Element {n}", { n: index + 1 }), item, (value) =>
                 update(changeAt(solution.items, index, value)),
               )}
-              {rowActions(solution.items, index, update, 2)}
+              {rowActions(solution.items, index, update, 2, t)}
             </div>
           ))}
           <button
@@ -430,7 +447,7 @@ export function QuestionSolutionFields({
             disabled={solution.items.length >= 10}
             onClick={() => update([...solution.items, ""])}
           >
-            Element hinzufügen
+            {t("Element hinzufügen")}
           </button>
         </>
       );
@@ -442,7 +459,7 @@ export function QuestionSolutionFields({
           {(["left", "right"] as const).map((side) => (
             <fieldset key={side}>
               <legend>
-                {side === "left" ? "Linke Begriffe" : "Rechte Begriffe"}
+                {side === "left" ? t("Linke Begriffe") : t("Rechte Begriffe")}
               </legend>
               {solution[side].map((item, index) => (
                 <div className="question-item" key={item.id}>
@@ -468,7 +485,7 @@ export function QuestionSolutionFields({
                       })
                     }
                   >
-                    Entfernen
+                    {t("Entfernen")}
                   </button>
                 </div>
               ))}
@@ -488,13 +505,13 @@ export function QuestionSolutionFields({
                   })
                 }
               >
-                Begriff hinzufügen
+                {t("Begriff hinzufügen")}
               </button>
             </fieldset>
           ))}
           {solution.left.map((left) => (
             <label key={left.id}>
-              Zuordnung für {left.text || left.id}
+              {t("Zuordnung für")} {left.text || left.id}
               <select
                 value={
                   solution.pairs.find((pair) => pair[0] === left.id)?.[1] ?? ""
@@ -509,7 +526,7 @@ export function QuestionSolutionFields({
                   })
                 }
               >
-                <option value="">Auswählen</option>
+                <option value="">{t("Auswählen")}</option>
                 {solution.right.map((right) => (
                   <option key={right.id} value={right.id}>
                     {right.text || right.id}
@@ -525,7 +542,7 @@ export function QuestionSolutionFields({
       content = (
         <>
           <QuestionTextarea
-            label="Ausgangstext mit Lücken wie {a}"
+            label={t("Ausgangstext mit Lücken wie {a}")}
             value={solution.template}
             onChange={(event) =>
               change({ ...solution, template: event.target.value })
@@ -533,7 +550,9 @@ export function QuestionSolutionFields({
           />
           {solution.gaps.map((gap, index) => (
             <fieldset key={index}>
-              <legend>Lücke {index + 1}</legend>
+              <legend>
+                {t("Lücke")} {index + 1}
+              </legend>
               {field("Lücken-ID", gap.id, (id) =>
                 change({
                   ...solution,
@@ -562,7 +581,7 @@ export function QuestionSolutionFields({
                   })
                 }
               >
-                Lücke entfernen
+                {t("Lücke entfernen")}
               </button>
             </fieldset>
           ))}
@@ -579,7 +598,7 @@ export function QuestionSolutionFields({
               })
             }
           >
-            Lücke hinzufügen
+            {t("Lücke hinzufügen")}
           </button>
         </>
       );
@@ -594,7 +613,9 @@ export function QuestionSolutionFields({
               update(changeAt(solution.events, index, { ...event, ...values }));
             return (
               <fieldset key={index}>
-                <legend>Ereignis {index + 1}</legend>
+                <legend>
+                  {t("Ereignis")} {index + 1}
+                </legend>
                 {field("Ereignis", event.text, (text) => edit({ text }))}
                 {field(
                   "Jahr (vor Christus negativ)",
@@ -612,7 +633,7 @@ export function QuestionSolutionFields({
                   "number",
                 )}
                 <label>
-                  Datierung
+                  {t("Datierung")}
                   <select
                     value={event.precision}
                     onChange={(e) =>
@@ -621,9 +642,9 @@ export function QuestionSolutionFields({
                       })
                     }
                   >
-                    <option value="EXACT">Exakt</option>
-                    <option value="APPROXIMATE">Ungefähr</option>
-                    <option value="DISPUTED">Umstritten</option>
+                    <option value="EXACT">{t("Exakt")}</option>
+                    <option value="APPROXIMATE">{t("Ungefähr")}</option>
+                    <option value="DISPUTED">{t("Umstritten")}</option>
                   </select>
                 </label>
                 {field(
@@ -642,7 +663,7 @@ export function QuestionSolutionFields({
                     }),
                   "number",
                 )}
-                {rowActions(solution.events, index, update, 2)}
+                {rowActions(solution.events, index, update, 2, t)}
               </fieldset>
             );
           })}
@@ -656,7 +677,7 @@ export function QuestionSolutionFields({
               ])
             }
           >
-            Ereignis hinzufügen
+            {t("Ereignis hinzufügen")}
           </button>
         </>
       );
@@ -736,19 +757,20 @@ export function QuestionSolutionFields({
   }
   return (
     <fieldset className="question-panel">
-      <legend>Lösungsdefinition</legend>
+      <legend>{t("Lösungsdefinition")}</legend>
       <label>
-        Fragetyp
+        {t("Fragetyp")}
         <select
           value={solution.format}
+          disabled={!!answerIds}
           onChange={(event) =>
             change(blankSolution(event.target.value as QuestionFormat))
           }
         >
           {Object.entries(questionFormats).map(([key, [name, supported]]) => (
             <option key={key} value={key}>
-              {name}
-              {supported ? "" : " (vorbereitet)"}
+              {t(name)}
+              {supported ? "" : t(" (vorbereitet)")}
             </option>
           ))}
         </select>

@@ -1,7 +1,19 @@
-import type { AuthUser } from "@mindclash/shared";
+import { usePlayer } from "../../profiles/PlayerProvider";
+import { editorialLabel } from "../editorial-labels";
+import { useI18n } from "../../i18n/LanguageProvider";
+import {
+  isLocale,
+  supportedLocales,
+  type AuthUser,
+  type Locale,
+} from "@mindclash/shared";
+import { validateQuestionDraft } from "@mindclash/shared/question-validation";
+import { categoryName } from "../../i18n/categories";
+import { nativeNames } from "../../i18n/messages";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  booleanAnswerLabels,
   questionDraftSchema,
   qualityIssues,
   questionDifficulties,
@@ -26,6 +38,15 @@ export type QuestionInfo = {
   id: string;
   version: number;
   versionCount: number;
+  languageVersions: {
+    language: Locale;
+    id: string | null;
+    version: number | null;
+    publishedVersion: number | null;
+    status: string | null;
+    sourcesChecked: boolean;
+    playable: boolean;
+  }[];
   publishedVersion: number | null;
   status: string;
   category: {
@@ -70,6 +91,10 @@ const emptyDraft: QuestionDraft = {
   translationOf: null,
   solution: blankSolution("MULTIPLE_CHOICE"),
 };
+const formatIssue = (message: string, label: (key: string) => string) => {
+  const parts = /^([a-zA-Z0-9_.]+): (.*)$/u.exec(message);
+  return parts ? parts[1] + ": " + label(parts[2]!) : label(message);
+};
 const newSource = (): QuestionSourceInput => ({
   title: "",
   author: "",
@@ -79,18 +104,25 @@ const newSource = (): QuestionSourceInput => ({
   status: "TO_CHECK",
   note: "",
 });
-export function Editor({
-  admin,
-  question,
-}: {
+interface EditorProps {
   admin: AuthUser;
   question?: QuestionInfo;
-}) {
+}
+export function Editor(props: EditorProps) {
+  const { profile, error } = usePlayer();
+  if (!props.question && !profile && !error) return <Feedback />;
+  return <QuestionEditorForm {...props} />;
+}
+function QuestionEditorForm({ admin, question }: EditorProps) {
+  const { t, locale, label: localized } = useI18n();
   const [draft, setDraft] = useState<QuestionDraft>(
-    question?.editorial ?? emptyDraft,
+    question?.editorial ?? { ...emptyDraft, language: locale },
   );
   const [reason, setReason] = useState("");
-  const [messages, setMessages] = useState<string[]>([]);
+  const [messages, setMessages] = useState<
+    { level?: string; message: string }[]
+  >([]);
+  const [invalidDraft, setInvalidDraft] = useState<QuestionDraft>();
   const [candidates, setCandidates] = useState<
     { id: string; text: string; exact: boolean }[]
   >([]);
@@ -114,12 +146,9 @@ export function Editor({
   );
   async function run(action: "check" | "save") {
     const parsed = questionDraftSchema.safeParse(draft);
+    setInvalidDraft(parsed.success ? undefined : draft);
     if (!parsed.success) {
-      setMessages(
-        parsed.error.issues.map(
-          (error) => error.path.join(".") + ": " + error.message,
-        ),
-      );
+      setMessages([]);
       return;
     }
     setBusy(true);
@@ -135,10 +164,8 @@ export function Editor({
         };
         setMessages(
           checked.quality.length
-            ? checked.quality.map(
-                (issue) => issue.level + " · " + issue.message,
-              )
-            : ["Strukturelle Prüfungen bestanden."],
+            ? checked.quality
+            : [{ message: "Strukturelle Prüfungen bestanden." }],
         );
         setCandidates(checked.candidates.filter((c) => c.id !== question?.id));
       } else {
@@ -156,9 +183,12 @@ export function Editor({
       }
     } catch (error) {
       setMessages([
-        error instanceof Error
-          ? error.message
-          : "Die Frage konnte nicht gespeichert werden.",
+        {
+          message:
+            error instanceof Error
+              ? error.message
+              : "Die Frage konnte nicht gespeichert werden.",
+        },
       ]);
     } finally {
       setBusy(false);
@@ -168,9 +198,11 @@ export function Editor({
   const roots = new Map(
     categories.data.items.map((category) => [category.id, category]),
   );
+  const categoryTitle = (category?: { slug: string; name: string }) =>
+    category ? categoryName(category.slug, locale, category.name) : "";
   return (
     <>
-      <Heading title={question ? "Frage bearbeiten" : "Neue Frage"} />
+      <Heading title={question ? t("Frage bearbeiten") : t("Neue Frage")} />
       <div className="question-editor">
         <form
           className="question-form"
@@ -180,9 +212,9 @@ export function Editor({
           }}
         >
           <fieldset className="question-panel">
-            <legend>Inhalt und Themenzuordnung</legend>
+            <legend>{t("Inhalt und Themenzuordnung")}</legend>
             <QuestionTextarea
-              label="Fragetext"
+              label={t("Fragetext")}
               required
               maxLength={1200}
               value={draft.text}
@@ -190,13 +222,13 @@ export function Editor({
             />
             <div className="question-fields">
               <label>
-                Kategorie
+                {t("Kategorie")}
                 <select
                   required
                   value={draft.categoryId}
                   onChange={(event) => set("categoryId", event.target.value)}
                 >
-                  <option value="">Kategorie wählen</option>
+                  <option value="">{t("Kategorie wählen")}</option>
                   {categories.data.items
                     .filter(
                       (category) =>
@@ -209,15 +241,15 @@ export function Editor({
                         disabled={!category.active}
                       >
                         {category.parentId
-                          ? (roots.get(category.parentId)?.name ?? "") + " / "
+                          ? categoryTitle(roots.get(category.parentId)) + " / "
                           : ""}
-                        {category.name}
+                        {categoryTitle(category)}
                       </option>
                     ))}
                 </select>
               </label>
               <label>
-                Schwierigkeit
+                {t("Schwierigkeit")}
                 <select
                   value={draft.difficulty}
                   onChange={(event) =>
@@ -228,13 +260,29 @@ export function Editor({
                   }
                 >
                   {questionDifficulties.map((difficulty) => (
-                    <option key={difficulty}>{difficulty}</option>
+                    <option key={difficulty} value={difficulty}>
+                      {t(difficulty)}
+                    </option>
                   ))}
                 </select>
               </label>
-              {field("Sprache", draft.language, (value) =>
-                set("language", value),
-              )}
+              <label>
+                {t("Sprache")}
+                <select
+                  value={draft.language}
+                  disabled={!!draft.international}
+                  onChange={(event) => set("language", event.target.value)}
+                >
+                  {!supportedLocales.some(
+                    (code) => code === draft.language,
+                  ) && <option value={draft.language}>{draft.language}</option>}
+                  {supportedLocales.map((code) => (
+                    <option key={code} value={code}>
+                      {nativeNames[code]}
+                    </option>
+                  ))}
+                </select>
+              </label>
               {field(
                 "Zeitlimit in Sekunden",
                 draft.timeLimit,
@@ -243,17 +291,17 @@ export function Editor({
               )}
             </div>
             <QuestionTextarea
-              label="Erklärung"
+              label={t("Erklärung")}
               value={draft.explanation}
               onChange={(event) => set("explanation", event.target.value)}
             />
             <QuestionTextarea
-              label="Redaktionelle Notizen"
+              label={t("Redaktionelle Notizen")}
               value={draft.notes}
               onChange={(event) => set("notes", event.target.value)}
             />
             <QuestionTextarea
-              label="Hinweise (eine Zeile pro Hinweis)"
+              label={t("Hinweise (eine Zeile pro Hinweis)")}
               defaultValue={draft.hints.join("\n")}
               onBlur={(event) =>
                 set(
@@ -266,7 +314,7 @@ export function Editor({
               }
             />
             <label>
-              Tags (durch Komma getrennt)
+              {t("Tags (durch Komma getrennt)")}
               <input
                 defaultValue={draft.tags.join(", ")}
                 onBlur={(event) =>
@@ -280,18 +328,20 @@ export function Editor({
                 }
               />
             </label>
-            {field(
-              "Originalfrage bei Übersetzungen (ID)",
-              draft.translationOf ?? "",
-              (value) => set("translationOf", value || null),
-            )}
+            {!draft.international &&
+              field(
+                "Originalfrage bei Übersetzungen (ID)",
+                draft.translationOf ?? "",
+                (value) => set("translationOf", value || null),
+              )}
           </fieldset>
           <QuestionSolutionFields
+            answerIds={draft.international?.answerIds}
             solution={draft.solution}
             change={(value) => set("solution", value)}
           />
           <fieldset className="question-panel">
-            <legend>Quellen und Aktualität</legend>
+            <legend>{t("Quellen und Aktualität")}</legend>
             {draft.sources.map((source, index) => {
               const update = (values: Partial<QuestionSourceInput>) =>
                 set(
@@ -302,7 +352,9 @@ export function Editor({
                 );
               return (
                 <fieldset key={index} className="question-option">
-                  <legend>Quelle {index + 1}</legend>
+                  <legend>
+                    {t("Quelle")} {index + 1}
+                  </legend>
                   {field("Quellentitel", source.title, (title) =>
                     update({ title }),
                   )}
@@ -324,8 +376,8 @@ export function Editor({
                   )}
                   {field(
                     "Abrufdatum",
-                    source.accessed,
-                    (accessed) => update({ accessed }),
+                    source.accessed ?? "",
+                    (accessed) => update({ accessed: accessed || undefined }),
                     "date",
                   )}
                   {field(
@@ -351,7 +403,7 @@ export function Editor({
                       )
                     }
                   >
-                    Quelle entfernen
+                    {t("Quelle entfernen")}
                   </button>
                 </fieldset>
               );
@@ -361,7 +413,7 @@ export function Editor({
               disabled={draft.sources.length >= 10}
               onClick={() => set("sources", [...draft.sources, newSource()])}
             >
-              Quelle hinzufügen
+              {t("Quelle hinzufügen")}
             </button>
             {flag("Zeitabhängige Frage", Boolean(draft.currency), (enabled) =>
               set("currency", enabled ? { nextReview: "" } : null),
@@ -401,7 +453,7 @@ export function Editor({
             )}
           </fieldset>
           <label>
-            Änderungsgrund
+            {t("Änderungsgrund")}
             <input
               value={reason}
               minLength={3}
@@ -412,33 +464,37 @@ export function Editor({
           </label>
           <div className="question-inline">
             <button type="submit" disabled={busy}>
-              Entwurf speichern
+              {t("Entwurf speichern")}
             </button>
             <button
               type="button"
               disabled={busy}
               onClick={() => void run("check")}
             >
-              Qualität prüfen
+              {t("Qualität prüfen")}
             </button>
           </div>
-          {messages.length > 0 && (
+          {(messages.length > 0 || invalidDraft) && (
             <ul role="status">
-              {messages.map((message, index) => (
-                <li key={index}>{message}</li>
+              {invalidDraft && <DraftIssues input={invalidDraft} />}
+              {messages.map(({ level, message }, index) => (
+                <li key={index}>
+                  {level && localized(level) + " · "}
+                  {formatIssue(message, localized)}
+                </li>
               ))}
             </ul>
           )}
           {candidates.length > 0 && (
             <section>
-              <h2>Potenzielle Duplikate</h2>
+              <h2>{t("Potenzielle Duplikate")}</h2>
               <ul>
                 {candidates.map((c) => (
                   <li key={c.id}>
                     <Link to={base + "/" + c.id}>{c.text}</Link> ·{" "}
                     {c.exact
-                      ? "Gleicher normalisierter Text"
-                      : "Ähnliche Suchbegriffe"}
+                      ? t("Gleicher normalisierter Text")
+                      : t("Ähnliche Suchbegriffe")}
                   </li>
                 ))}
               </ul>
@@ -453,7 +509,7 @@ export function Editor({
           />
           <QuestionDNA
             draft={draft}
-            category={selected?.name}
+            category={categoryTitle(selected)}
             version={question?.version}
             status={question?.status}
           />
@@ -462,6 +518,22 @@ export function Editor({
     </>
   );
 }
+function DraftIssues({ input, limit }: { input: unknown; limit?: number }) {
+  const { locale, label } = useI18n();
+  const result = validateQuestionDraft(input, locale);
+  return result.error?.issues.slice(0, limit).map((issue, index) => (
+    <li key={index}>
+      {issue.path.length > 0 && (
+        <>
+          <code>{issue.path.join(".")}</code>
+          {" · "}
+        </>
+      )}
+      {label(issue.message)}
+    </li>
+  ));
+}
+
 export function QuestionDNA({
   draft,
   category,
@@ -473,47 +545,57 @@ export function QuestionDNA({
   version?: number;
   status?: string;
 }) {
-  const quality = qualityIssues(draft);
+  const { t, label, locale } = useI18n();
+  const valid = questionDraftSchema.safeParse(draft).success;
+  const quality = valid ? qualityIssues(draft) : [];
   const features = [
     Boolean(draft.text),
     Boolean(draft.categoryId),
     Boolean(draft.explanation),
     draft.sources.some((s) => s.status === "CHECKED"),
-    questionDraftSchema.safeParse(draft).success,
+    valid,
     !draft.currency || Boolean(draft.currency.nextReview),
   ];
   return (
     <section className="admin-panel">
-      <h2>Question DNA</h2>
+      <h2>{t("Question DNA")}</h2>
       <dl className="admin-fields">
         {Object.entries({
           Kategorie: category ?? "–",
-          Format: questionFormats[draft.solution.format][0],
-          Schwierigkeit: draft.difficulty,
-          Sprache: draft.language,
+          Format: t(questionFormats[draft.solution.format][0]),
+          Schwierigkeit: t(draft.difficulty),
+          Sprache: isLocale(draft.language)
+            ? nativeNames[draft.language]
+            : draft.language,
           Zeitlimit: draft.timeLimit + " s",
           Quellen: draft.sources.length,
-          Version: version ?? "Entwurf",
-          Status: status ?? "DRAFT",
-          Aktualität: draft.currency?.nextReview || "Zeitunabhängig",
+          Version: version ?? t("Entwurf"),
+          Status: label(status ?? "DRAFT"),
+          Aktualität: draft.currency?.nextReview
+            ? new Intl.DateTimeFormat(locale, { timeZone: "UTC" }).format(
+                new Date(draft.currency.nextReview + "T00:00:00Z"),
+              )
+            : t("Zeitunabhängig"),
         }).map(([name, value]) => (
           <div key={name}>
-            <dt>{name}</dt>
+            <dt>{label(name)}</dt>
             <dd>{value}</dd>
           </div>
         ))}
       </dl>
       <p>
-        Strukturelle Vollständigkeit{" "}
+        {t("Strukturelle Vollständigkeit")}{" "}
         <strong>
           {features.filter(Boolean).length} / {features.length}
         </strong>
       </p>
-      {quality.length > 0 && (
+      {(!valid || quality.length > 0) && (
         <ul>
+          {!valid && <DraftIssues input={draft} limit={8} />}
           {quality.slice(0, 8).map((issue, index) => (
             <li key={index}>
-              {issue.level} · {issue.message}
+              {editorialLabel(issue.level, label)} ·{" "}
+              {formatIssue(issue.message, label)}
             </li>
           ))}
         </ul>
@@ -528,6 +610,7 @@ export function Preview({
   draft: QuestionDraft;
   category?: { slug: string; name: string };
 }) {
+  const { t, locale } = useI18n();
   const [answer, write] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const sol = draft.solution;
@@ -535,9 +618,7 @@ export function Preview({
   if (sol.format === "MULTIPLE_CHOICE" || sol.format === "MULTIPLE_SELECT")
     choices = sol.options.map((option) => option.text);
   if (sol.format === "TRUE_FALSE")
-    choices = draft.language.startsWith("en")
-      ? ["True", "False"]
-      : ["Wahr", "Falsch"];
+    choices = booleanAnswerLabels(draft.language);
   const correct = () => {
     const value = answer[0] ?? "";
     switch (sol.format) {
@@ -615,13 +696,18 @@ export function Preview({
         : null;
   return (
     <section className="admin-panel question-preview">
-      <h2>Redaktionelle Vorschau</h2>
-      {category && <CategoryCard slug={category.slug} title={category.name} />}
+      <h2>{t("Redaktionelle Vorschau")}</h2>
+      {category && (
+        <CategoryCard
+          slug={category.slug}
+          title={categoryName(category.slug, locale, category.name)}
+        />
+      )}
       <p>
         <DifficultyBadge level={draft.difficulty} /> · {draft.timeLimit}{" "}
-        Sekunden
+        {t("Sekunden")}
       </p>
-      <h3>{draft.text || "Fragetext"}</h3>
+      <h3>{draft.text || t("Fragetext")}</h3>
       {choices.length > 0 ? (
         choices.map((choice, index) => (
           <label key={index} className="question-check">
@@ -639,18 +725,18 @@ export function Preview({
                 )
               }
             />
-            {choice || `Antwort ${index + 1}`}
+            {choice || t("Antwort {n}", { n: index + 1 })}
           </label>
         ))
       ) : order ? (
         order.map((_, i) => (
           <label key={i}>
-            Position {i + 1}
+            {t("Position")} {i + 1}
             <select
               value={answer[i] ?? ""}
               onChange={(e) => select(i, e.target.value)}
             >
-              <option value="">Auswählen</option>
+              <option value="">{t("Auswählen")}</option>
               {[...order].sort().map((item, i) => (
                 <option key={i}>{item}</option>
               ))}
@@ -665,7 +751,7 @@ export function Preview({
               value={answer[i] ?? ""}
               onChange={(e) => select(i, e.target.value)}
             >
-              <option value="">Auswählen</option>
+              <option value="">{t("Auswählen")}</option>
               {sol.right.map((right) => (
                 <option key={right.id} value={right.id}>
                   {right.text || right.id}
@@ -679,7 +765,7 @@ export function Preview({
           <p>{sol.template}</p>
           {sol.gaps.map((gap, i) => (
             <div key={gap.id}>
-              {field("Lücke " + gap.id, answer[i] ?? "", (value) =>
+              {field(t("Lücke") + " " + gap.id, answer[i] ?? "", (value) =>
                 select(i, value),
               )}
             </div>
@@ -695,11 +781,11 @@ export function Preview({
             )}
         </>
       ) : (
-        <p>Medienformat redaktionell vorbereitet.</p>
+        <p>{t("Medienformat redaktionell vorbereitet.")}</p>
       )}
       <div className="question-inline">
         <button type="button" onClick={() => setChecked(true)}>
-          Testantwort prüfen
+          {t("Testantwort prüfen")}
         </button>
         <button
           type="button"
@@ -708,21 +794,21 @@ export function Preview({
             setChecked(false);
           }}
         >
-          Vorschau zurücksetzen
+          {t("Vorschau zurücksetzen")}
         </button>
       </div>
       {checked && (
         <div role="status">
           <p>
             {correct() === undefined
-              ? "Vorschau ohne Medienauswertung"
+              ? t("Vorschau ohne Medienauswertung")
               : correct()
-                ? "Strukturell richtige Antwort"
-                : "Abweichende Antwort"}
+                ? t("Strukturell richtige Antwort")
+                : t("Abweichende Antwort")}
           </p>
           <p>{draft.explanation}</p>
           <details>
-            <summary>Lösungsdefinition anzeigen</summary>
+            <summary>{t("Lösungsdefinition anzeigen")}</summary>
             <pre>{JSON.stringify(sol, null, 2)}</pre>
           </details>
         </div>

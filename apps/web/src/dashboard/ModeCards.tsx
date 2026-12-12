@@ -1,4 +1,5 @@
-import { ArrowDownRight, ArrowUpRight, Clock3, UsersRound } from "lucide-react";
+import { useI18n } from "../i18n/LanguageProvider";
+import { ArrowDownRight, ArrowUpRight, Clock3, Play, UsersRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import { modes, type GameMode } from "../app/catalog";
 import { availabilityLabels, type Availability } from "../app/availability";
@@ -6,8 +7,9 @@ import { StatusBadge } from "../components/ui";
 import "./modes.css";
 
 export function FeatureBadge({ status }: { status: Availability }) {
+  const { label: localized } = useI18n();
   const { label, tone } = availabilityLabels[status];
-  return <StatusBadge tone={tone}>{label}</StatusBadge>;
+  return <StatusBadge tone={tone}>{localized(label)}</StatusBadge>;
 }
 
 export function QuickPlayCard({
@@ -19,6 +21,7 @@ export function QuickPlayCard({
   featured?: boolean;
   recent?: boolean;
 }) {
+  const { t, label } = useI18n();
   const {
     slug,
     title,
@@ -30,27 +33,29 @@ export function QuickPlayCard({
   } = mode;
   return (
     <Link
-      className={featured ? "mode-card mode-card--art" : "mode-card"}
+      className={featured ? "mode-card mode-card--detail" : "mode-card"}
       data-mode={slug}
       to={"/play/" + slug}
     >
-      <span className="mode-icon">
-        <Icon size={21} aria-hidden="true" />
-      </span>
-      {featured && (
-        <span className="mode-art" aria-hidden="true">
-          <Icon strokeWidth={0.85} />
-          {slug === "duel" && <Icon strokeWidth={0.85} />}
+      <span className="mode-art" aria-hidden="true">
+        <span className="mode-icon">
+          <Icon size={34} />
         </span>
-      )}
+      </span>
       <div className="mode-copy">
-        {recent && <span className="mode-recent">Zuletzt gespielt</span>}
-        <FeatureBadge status={availability} />
-        <h3>{title}</h3>
-        {featured && <p>{description}</p>}
+        {recent && <span className="mode-recent">{t("Zuletzt gespielt")}</span>}
+        {slug === "bots" ? (
+          <span className="mode-format">
+            {t("Fragenbestand im Trainingszentrum prüfen")}
+          </span>
+        ) : (
+          <FeatureBadge status={availability} />
+        )}
+        <h3>{label(title)}</h3>
+        {featured && <p>{label(description)}</p>}
         <span className="mode-format">
           <UsersRound size={14} aria-hidden="true" />
-          {format}
+          {label(format)}
         </span>
         {duration && (
           <span className="mode-format">
@@ -65,23 +70,24 @@ export function QuickPlayCard({
 }
 
 const quickModes: readonly string[] = [
+  "bots",
   "duel",
   "casual",
   "private",
-  "bots",
   "speedrun",
 ];
 
 export function QuickPlaySection({ recentMode }: { recentMode?: string }) {
+  const { t } = useI18n();
   const shortcuts = modes.filter(
     ({ slug: id }) => id === recentMode && !quickModes.includes(id),
   );
   return (
     <section className="dash-section" aria-labelledby="quick-title">
       <div className="dash-section-head">
-        <h2 id="quick-title">Schnellstart</h2>
+        <h2 id="quick-title">{t("Schnellstart")}</h2>
         <a href="#spielmodi">
-          Alle Modi <ArrowDownRight size={16} aria-hidden="true" />
+          {t("Alle Modi")} <ArrowDownRight size={16} aria-hidden="true" />
         </a>
       </div>
       <div className="quick-modes">
@@ -110,6 +116,7 @@ export function GameModeShowcase({
 }: {
   standalone?: boolean;
 }) {
+  const { t } = useI18n();
   const featured = new Set(["duel", "conquest", "royale"]);
   const ordered = standalone
     ? modes
@@ -119,17 +126,23 @@ export function GameModeShowcase({
       ];
   return (
     <section
-      className="dash-section"
+      className={standalone ? "dash-section modes-overview" : "dash-section"}
       id="spielmodi"
       aria-labelledby="mode-title"
       tabIndex={-1}
     >
       <div className="dash-section-head">
-        <h2 id="mode-title">Spielmodi</h2>
+        <h2 id="mode-title">{t("Spielmodi")}</h2>
+        {standalone && (
+          <Link className="ds-button ds-button--primary" to="/training">
+            <Play size={17} aria-hidden="true" /> {t("Training öffnen")}
+          </Link>
+        )}
       </div>
       <p className="dash-intro">
-        Vom Duell bis zur Eroberung. Entdecke, wie die geplanten Modi
-        funktionieren.
+        {t(
+          "Vom Duell bis zur Eroberung. Entdecke, wie die geplanten Modi funktionieren.",
+        )}
       </p>
       <div className="dash-modes">
         {ordered.map((mode) => (

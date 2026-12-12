@@ -106,102 +106,13 @@ const nav = [
   { id: "welten", label: "Wissenswelten", icon: Globe2 },
 ];
 const colors = [
-  ["Violett", "primary", "#8B5CF6"],
-  ["Cyan", "secondary", "#22D3EE"],
-  ["Indigo", "interactive", "#6366F1"],
-  ["Hintergrund", "background", "#080B14"],
-  ["Oberfläche", "surface", "#101522"],
-  ["Karte", "card", "#151B2B"],
+  ["Aktion", "primary-solid"],
+  ["Fokus", "secondary"],
+  ["Interaktion", "interactive"],
+  ["Hintergrund", "background"],
+  ["Oberfläche", "surface"],
+  ["Karte", "card"],
 ] as const;
-
-function ArenaMark() {
-  return (
-    <svg
-      className="showcase-arena-art"
-      viewBox="0 0 510 375"
-      fill="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient
-          id="arena-edge"
-          x1="80"
-          y1="260"
-          x2="430"
-          y2="70"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="#8b5cf6" stopOpacity=".25" />
-          <stop offset=".5" stopColor="#a887fe" />
-          <stop offset="1" stopColor="#22d3ee" stopOpacity=".65" />
-        </linearGradient>
-        <radialGradient id="arena-light">
-          <stop stopColor="#562ac2" stopOpacity=".4" />
-          <stop offset="1" stopColor="#24154a" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient
-          id="arena-mark"
-          x1="187"
-          y1="235"
-          x2="326"
-          y2="108"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="#7045e2" />
-          <stop offset=".65" stopColor="#b99dff" />
-          <stop offset="1" stopColor="#eee2ff" />
-        </linearGradient>
-      </defs>
-      <ellipse cx="258" cy="185" rx="235" ry="175" fill="url(#arena-light)" />
-      <g stroke="url(#arena-edge)">
-        <path
-          opacity=".3"
-          d="M255 9 409 95v181l-154 88-155-88V95zM255 32l133 76v155l-133 77-134-77V108z"
-        />
-        <path opacity=".52" d="m255 56 110 64v131l-110 64-111-64V120z" />
-        <path
-          opacity=".65"
-          fill="#171229"
-          fillOpacity=".7"
-          d="m255 80 92 53v105l-92 54-93-54V133z"
-        />
-        <path
-          opacity=".4"
-          d="M93 95H60L29 63H4m410 33h31l31-33h30M101 276H61l-24 28H8m399-28h34l28 28h34M55 184h86m226 0h83"
-        />
-        <path
-          opacity=".35"
-          strokeDasharray="4 8"
-          d="M255 7v72m0 212v79M101 96l60 37m186 105 63 38M100 275l62-37m185-105 63-37"
-        />
-        <circle cx="256" cy="185" r="154" opacity=".38" strokeDasharray="2 7" />
-        <circle cx="256" cy="185" r="132" opacity=".26" />
-      </g>
-      <g fill="#a88bff">
-        <circle cx="60" cy="96" r="3" />
-        <circle cx="442" cy="276" r="3" />
-        <circle cx="255" cy="315" r="3" />
-        <circle cx="144" cy="119" r="3" />
-      </g>
-      <g fill="#55e3fc">
-        <circle cx="448" cy="184" r="3" />
-        <circle cx="389" cy="108" r="3" />
-        <circle cx="255" cy="56" r="3" />
-        <circle cx="122" cy="263" r="2" />
-      </g>
-      <path
-        fill="#5133a0"
-        opacity=".48"
-        d="M181 235v-80l25-21 49 44 49-44 25 21v80h-32v-52l-42 38-42-38v52z"
-      />
-      <path
-        fill="url(#arena-mark)"
-        d="M181 225v-80l25-21 49 44 49-44 25 21v80h-32v-52l-42 38-42-38v52z"
-      />
-      <path fill="#71f0fa" d="m255 103 13 12-13 12-13-12z" />
-    </svg>
-  );
-}
 
 function Controls() {
   const [value, setValue] = useState(64);
@@ -616,22 +527,13 @@ export default function Showcase() {
           <main className="showcase-main" id="design-content">
             <div className="showcase-hero">
               <div className="showcase-hero-copy">
-                <div className="showcase-label">
-                  <Component size={15} aria-hidden="true" /> MINDCLASH
-                  Designsystem
-                </div>
-                <h1>
-                  Wissen trifft
-                  <br />
-                  <em>Strategie.</em>
-                </h1>
-                <p>Dein Wissen. Deine Strategie. Deine Dominanz.</p>
+                <h1>MINDCLASH Designsystem</h1>
                 <a className="ds-button ds-button--primary" href="#komponenten">
                   Komponenten ansehen{" "}
                   <ArrowDownRight size={16} aria-hidden="true" />
                 </a>
               </div>
-              <ArenaMark />
+              <img className="showcase-arena-art" src="/branding/mindclash-symbol.svg" alt="" />
             </div>
             <p className="showcase-fixture">
               <Boxes size={15} aria-hidden="true" /> Entwicklungs-Fixtures für
@@ -639,12 +541,12 @@ export default function Showcase() {
             </p>
             <ContentSection id="marke" title="Marke & Farben">
               <div className="showcase-swatches">
-                {colors.map(([label, token, hex]) => (
+                {colors.map(([label, token]) => (
                   <div className="showcase-swatch" key={token}>
                     <div style={{ background: `var(--${token})` }} />
                     <span>
                       {label}
-                      <code>{hex}</code>
+                      <code>--{token}</code>
                     </span>
                   </div>
                 ))}

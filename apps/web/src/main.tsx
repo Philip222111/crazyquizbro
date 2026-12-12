@@ -1,25 +1,42 @@
+import {
+  GuestLanguageProvider,
+  initialLanguageReady,
+  MessageText,
+} from "./i18n/LanguageProvider";
 import { createRoot } from "react-dom/client";
-import { preload } from "react-dom";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import {
+  createBrowserRouter,
+  Navigate,
+  Outlet,
+  RouterProvider,
+  useLocation,
+} from "react-router-dom";
 import Shell from "./app/Shell";
 import { entries } from "./app/catalog";
-import "./style.css";
-import "./design-system/tokens.css";
-import "./design-system/components.css";
-import "./app/navigation.css";
-import "./design-system/motion.css";
 import { PageLoading } from "./design-system/PageLoading";
+import { readDisplay } from "./settings/display";
+
+document.documentElement.dataset.colorScheme = readDisplay().theme;
 const page = async () => ({ Component: (await import("./app/Page")).default });
-const dashboard = async () => {
-  preload("/branding/dashboard-arena.svg", {
-    as: "image",
-    fetchPriority: "high",
-  });
-  return { Component: (await import("./dashboard/DashboardPage")).default };
-};
-const universe = async () => ({
-  Component: (await import("./universe/UniversePage")).default,
+const dashboard = async () => ({
+  Component: (await import("./app/CoreHome")).default,
 });
+const universe = async () => ({
+  Component: (await import("./app/CoreWorlds")).default,
+});
+const play = async () => ({
+  Component: (await import("./app/CorePlay")).default,
+});
+function LegacyPlay() {
+  const { pathname, search } = useLocation();
+  const params = new URLSearchParams(search);
+  if (pathname.endsWith("/bots")) params.set("modus", "training");
+  else if (pathname.endsWith("/duel")) params.set("modus", "ranked");
+  else if (["/play/private", "/play/casual"].includes(pathname))
+    params.set("modus", "unranked");
+  else if (pathname === "/training") params.set("modus", "training");
+  return <Navigate replace to={params.size ? "/play?" + params : "/play"} />;
+}
 const authentication = async () => ({
   Component: (await import("./auth/AuthPage")).default,
 });
@@ -54,7 +71,41 @@ const dev = import.meta.env.DEV
     ]
   : [];
 const router = createBrowserRouter([
-  ...dev,
+  {
+    path: "/quizshow/:roomId",
+    HydrateFallback: PageLoading,
+    lazy: async () => ({ Component: (await import("./quizshow/QuizshowPage")).default }),
+  },
+  ...(dev.length
+    ? [
+        {
+          element: (
+            <GuestLanguageProvider>
+              <Outlet />
+            </GuestLanguageProvider>
+          ),
+          children: dev,
+        },
+      ]
+    : []),
+  {
+    path: "/match/:matchId",
+    HydrateFallback: PageLoading,
+    lazy: async () => ({
+      Component: (await import("./match/MatchPage")).default,
+    }),
+  },
+  ...(import.meta.env.DEV || import.meta.env.MODE === "test"
+    ? [
+        {
+          path: "/dev/match-ui",
+          HydrateFallback: PageLoading,
+          lazy: async () => ({
+            Component: (await import("./match/MatchLab")).default,
+          }),
+        },
+      ]
+    : []),
   {
     path: "/admin/*",
     HydrateFallback: PageLoading,
@@ -64,8 +115,12 @@ const router = createBrowserRouter([
     Component: Shell,
     errorElement: (
       <main>
-        <h1>Anwendungsfehler</h1>
-        <a href="/">Zur Startseite</a>
+        <h1>
+          <MessageText id="Anwendungsfehler" />
+        </h1>
+        <a href="/">
+          <MessageText id="Zur Startseite" />
+        </a>
       </main>
     ),
     HydrateFallback: PageLoading,
@@ -78,14 +133,41 @@ const router = createBrowserRouter([
             ? dashboard
             : path === "/universe"
               ? universe
-              : authRoutes.has(path)
-                ? authentication
-                : path === "/profile" || path === "/profile/:username"
-                  ? playerProfile
-                  : page,
+              : path === "/play"
+                ? play
+                : path === "/leaderboards" || path === "/friends"
+                  ? async () => {
+                      const { CoreRanking, CoreFriends } =
+                        await import("./app/CoreOnlinePages");
+                      return {
+                        Component:
+                          path === "/friends" ? CoreFriends : CoreRanking,
+                      };
+                    }
+                  : authRoutes.has(path)
+                    ? authentication
+                    : path === "/profile" || path === "/profile/:username"
+                      ? playerProfile
+                      : page,
       })),
+      { path: "/training", handle: "Spielen", Component: LegacyPlay },
+      { path: "/play/*", handle: "Spielen", Component: LegacyPlay },
       ...(import.meta.env.DEV
         ? [
+            {
+              path: "/dev/training",
+              handle: "Trainingszentrum",
+              lazy: async () => ({
+                Component: (await import("./training/TrainingPage")).default,
+              }),
+            },
+            {
+              path: "/dev/training/bots",
+              handle: "Trainingszentrum",
+              lazy: async () => ({
+                Component: (await import("./training/TrainingPage")).default,
+              }),
+            },
             {
               path: "/dev/dashboard",
               handle: "Dashboard-Vorschau",
@@ -106,6 +188,8 @@ const router = createBrowserRouter([
     ],
   },
 ]);
-createRoot(document.getElementById("root")!).render(
-  <RouterProvider router={router} />,
-);
+void initialLanguageReady.then(() => {
+  createRoot(document.getElementById("root")!).render(
+    <RouterProvider router={router} />,
+  );
+});

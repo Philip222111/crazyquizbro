@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
+import {isLocale} from "@mindclash/shared";
 import { Prisma } from "@prisma/client";
 import {
+  booleanAnswerLabels,
   normalizeQuestionText,
   qualityIssues,
   questionDraftSchema,
@@ -22,7 +24,7 @@ const include = {
       name: true,
       slug: true,
       active: true,
-      parent: { select: { id: true, name: true } },
+      parent: { select: { id: true, name: true, slug: true } },
     },
   },
   options: {
@@ -79,6 +81,32 @@ export function reviewable(question: Stored) {
   return draft;
 }
 
+export async function publishReviewed(tx: Prisma.TransactionClient, row: Stored) {
+  if (row.status !== "APPROVED") throw new ApiException("CONFLICT", 409);
+  reviewable(row);
+  return tx.question.update({
+    where: { id: row.id },
+    data: { status: "PUBLISHED", publishedVersion: row.version },
+    select: { id: true, version: true, status: true },
+  });
+}
+
+export function submitReviewedDraft(tx: Prisma.TransactionClient, row: Stored) {
+  if (row.status !== "DRAFT") throw new ApiException("CONFLICT", 409);
+  reviewable(row);
+  return tx.question.update({
+    where: { id: row.id }, data: { status: "IN_REVIEW" },
+    select: { id: true, version: true, status: true },
+  });
+}
+
+export function soloApproval(tx: Prisma.TransactionClient, id: string, version: number) {
+  return tx.adminAuditEvent.findFirst({
+    where: { resource: "question-version", resourceId: id + ":" + version, action: "local-solo-approve" },
+    select: { id: true },
+  });
+}
+
 export async function validatedCategory(
   tx: Prisma.TransactionClient,
   draft: QuestionDraft,
@@ -88,7 +116,7 @@ export async function validatedCategory(
     where: { id: draft.categoryId, active: true, archivedAt: null },
     select: { id: true },
   });
-  if (!category || draft.translationOf === id)
+  if (!category || draft.translationOf === id || !isLocale(draft.language.toLowerCase().split("-")[0]))
     throw new ApiException("VALIDATION_FAILED", 400);
   if (draft.translationOf) {
     const source = await tx.question.findUnique({
@@ -107,17 +135,14 @@ export async function validatedCategory(
 function options(draft: QuestionDraft) {
   const solution = draft.solution;
   if (solution.format === "TRUE_FALSE")
-    return (
-      draft.language.startsWith("en") ? ["True", "False"] : ["Wahr", "Falsch"]
-    ).map((text, position) => ({
+    return booleanAnswerLabels(draft.language).map((text, position) => ({
       text,
       position,
       isCorrect: (position === 0) === solution.answer,
     }));
-  if (
-    solution.format === "MULTIPLE_CHOICE" ||
-    solution.format === "MULTIPLE_SELECT"
-  )
+  // The legacy option table enforces one correct answer. Extended formats
+  // use the typed editorial payload as their source of truth.
+  if (solution.format === "MULTIPLE_CHOICE")
     return solution.options.map(({ text, correct }, position) => ({
       text,
       position,
@@ -147,7 +172,7 @@ function record(draft: QuestionDraft, editorId: string) {
         name: source.title,
         reference: source.url,
         verifiedAt:
-          source.status === "CHECKED" ? new Date(source.accessed) : null,
+          source.status === "CHECKED" && source.accessed ? new Date(source.accessed) : null,
       })),
     },
   };
@@ -220,7 +245,8 @@ export const listSelect = {
     select: {
       id: true,
       name: true,
-      parent: { select: { id: true, name: true } },
+      slug: true,
+      parent: { select: { id: true, name: true, slug: true } },
     },
   },
 } as const satisfies Prisma.QuestionSelect;

@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { Global, Module, type DynamicModule } from "@nestjs/common";
 import { API_VERSION, PAGINATION_DEFAULTS } from "@mindclash/shared";
 import { databaseUrl } from "../database/database-url.js";
@@ -5,6 +6,7 @@ import type { JsonLogger } from "../common/logger.js";
 import { integer, parseOrigins } from "./environment.js";
 import { readRedisConfig } from "../redis/redis.config.js";
 import { readRealtimeConfig } from "../realtime/realtime.config.js";
+import { localEditorialCatalog } from "./local-editorial.js";
 
 export const CONFIG = Symbol("RuntimeConfig");
 export const LOGGER = Symbol("JsonLogger");
@@ -93,11 +95,26 @@ export function readConfig(env: NodeJS.ProcessEnv) {
   );
   const origins = readOrigins(env, environment);
   const redis = readRedisConfig(env, environment);
+  const sharedHttpRateLimit = env.RATE_LIMIT_SHARED === "true";
+  if (sharedHttpRateLimit && !redis.url) {
+    throw new Error("RATE_LIMIT_SHARED requires REDIS_URL");
+  }
+  const host = env.BIND_HOST ?? "127.0.0.1";
+  if (!isIP(host) && host !== "localhost") {
+    throw new Error("BIND_HOST must be an IP address or localhost");
+  }
   return {
+    host,
     environment,
+    soloCatalog: localEditorialCatalog(env, host, origins),
+    gameEngine:
+      environment !== "production" && env.GAME_ENGINE_ENABLED === "true",
+    training: env.TRAINING_ENABLED === "true",
+    coreMultiplayer: env.CORE_MULTIPLAYER_ENABLED === "true",
     database,
     origins,
     redis,
+    sharedHttpRateLimit,
     mail: readMail(env, environment === "production", origins),
     realtime: readRealtimeConfig(env, environment, origins, Boolean(redis.url)),
     logLevel,

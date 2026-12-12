@@ -1,5 +1,76 @@
 # Prüfberichte
 
+## Aktueller Lauf für Task 19.2-F
+
+Die [Regressionstabelle](docs/acceptance/FINAL_GREEN_REGRESSION.md), die [36 internationalen Matchresultate](docs/acceptance/FINAL_GREEN_UPDATE_2.md#internationale-spielprüfung) und die [Sicherheitsprüfung](docs/acceptance/FINAL_GREEN_SECURITY_PRIVACY.md) dokumentieren die Prüfungen vom 10. Dezember 2026. Die nachstehenden älteren Abnahmen nennen die zu ihrem Zeitpunkt vorhandenen Inhalte und Laufzeitumgebungen.
+
+## Task 19.1 · Projektstabilisierung
+
+Die aktuelle Matrix enthält die Nachweise für Clean Build, Workspace-Auflösung, PostgreSQL, isolierten Vollimport, Mehrinstanz-HTTP, die Browser-Spielerreise und die verbleibenden Prüfgrenzen. Die GitHub-Workflow-Ausführung blieb auf Wunsch ausgesetzt. [Aktuelle Prüfung und Messwerte](docs/PROJECT_STABILIZATION_TASK_19_1.md)
+
+## Task 19 · Trainingsmodus und Quiz-Bots
+
+Die Baseline auf 6871fa7 bestand 38/38 Fälle. Der neue Satz enthält drei Unit-Fälle, zwei Trainingsintegrationen, einen Upgrade-Test und einen abgestuften Lasttest bis 50 gleichzeitig aktive Bot-Matches. Die kontrollierten Engine-Fälle prüfen zehn Szenarien einschliesslich verspäteter Bot-Planung und identischer Wiederholung. Der isolierte Datenbank- und Trainingslauf bestand 11/11 nach der Ergänzung des Modells BotTurn im Datenbankschema-Test.
+
+Das echte Fünf-Runden-Duell bestand in Chromium, Firefox und WebKit. Chromium erstellte 16 Screenshots. Der breite Lauf bestand zunächst 67/68 Fälle und deckte den gezielt korrigierten Tabellenzähler auf. Die breite Browserregression erreichte zunächst 14/16. Navigation und Phase-2-Matrix bestanden erneut in getrennten Läufen. Der Dev-E2E-Lauf sowie Build, Typecheck, Lint und Dependency-Audit waren erfolgreich. Die lokale Simulation führte 50'000 reproduzierbare Entscheidungen durch. [Abnahme und Messwerte](docs/ACCEPTANCE_TASK_19.md)
+
+## Task 18 · Interaktive Matchoberfläche
+
+Die Vorgängerbaseline auf 6ace111 bestand Build und 36/36 Fälle. Drei neue Tests prüfen Serverzeit, Snapshot-Reihenfolge und die Annahmegrenzen. Die breite lokale Regression erreichte zunächst 63/64. Der isolierte Scoring-Test bestand anschliessend. Die vorhandenen Browserprüfungen erreichten zunächst 14/15. Der betroffene Profilfall bestand im Einzellauf. Der Dev-E2E-Lauf war auf 360, 768 und 1440 CSS-Pixel erfolgreich.
+
+Der neue Match-UI-Lauf bestand in Chromium, Firefox und WebKit. Chromium lieferte 16 Screenshots. Der Lauf verwendet die tatsächliche Referenz-Engine, PostgreSQL, Redis, zwei Backend-Instanzen und isoliert freigegebene Fragen. Er prüft Antwortannahme, Reload, erneute Zustellung, unberechtigten Zugriff, richtige und falsche Auflösung, Timeout, Combo, Strategie, Abschluss, Abbruch, Touch, Tastatur und Layout. [Abnahme, Browserergebnisse und Messwerte](docs/ACCEPTANCE_TASK_18.md)
+
+## Task 17 · Dynamisches Punktesystem
+
+Die Baseline auf `165d9f5` bestand Build und 21/21 Tests. Shared-, Server- und Web-Build, Typecheck, ESLint und Dependency-Audit waren nach der Implementierung erfolgreich. Der Scoring-Satz enthält sieben Unit-Fälle, drei PostgreSQL-/API-Fälle und einen Upgrade-Test. Sieben vollständige Matchsimulationen, zwei Scoring-Integrationsfälle mit parallelen Workern beziehungsweise separaten Backend-Prozessen und der Recovery-Test prüfen berechnete und persistierte Werte. Der Upgrade-Test migrierte einen laufenden Task-16-Match bei erhaltenem Vertrag.
+
+Lokal bestanden 15/15 Browserprüfungen und der Prebuilt-Dev-E2E-Lauf auf freien Ports. Der erste breite lokale Lauf bestand 59/60 Unit-, API- und Integrationsfälle. Der bestehende Realtime-Test für Lab-Routen und Limits erreichte im ersten breiten Lauf den Backend-Start-Timeout. Alle vier Realtime-Fälle bestanden in der separaten Wiederholung. Der Legacy-Upgrade-Test und der WebSocket-Lasttest bestanden ergänzend. GitHub Actions wurden auf Wunsch ausgelassen.
+
+Die Content-Validierung des privaten Vorgängerbestands ergab 238 formal gültige Entwürfe. Der isolierte Import und dessen Wiederholung bestanden. Der Lasttest für 1, 10 und 50 gleichzeitig aktive Referenzmatches bestätigte eine vollständige Buchung pro Match. [Abnahme mit Testumfang und Messwerten](docs/ACCEPTANCE_TASK_17.md)
+
+## Task 16 · Autoritative Game Engine
+
+Die Baseline auf `b07b594` bestand Build und 15/15 Basistests. Die lokale Engine-Abnahme umfasst sechs deterministische Unit-Fälle und vier Integrationsfälle. Die Zehn-Runden-Simulation prüft zwei Teilnehmer, parallele Worker, genau eine Freigabe je Runde, Sperrgrenzen, Timeouts, alte Revisionen und gespeicherte Ereignisse. Der HTTP-Test prüft das Referenz-API über zwei lokale Backend-Instanzen. Die separate Migration startet mit Daten aus dem Task-15-Schema. Der finale Lauf für Engine, Migration, PostgreSQL, Redaktion und Content-Import bestand 23/23 Fälle. Der Prebuilt-Dev-E2E-Lauf ist lokal auf freien Ports erfolgreich. [Ausführliche Abnahme](docs/ACCEPTANCE_TASK_16.md)
+
+Bei der ersten breiten Regression war eine Datei im OneDrive-Checkout durch Windows belegt (`EBUSY`). Die betroffene Fragenintegration bestand im gezielten Wiederholungslauf. Alle GitHub-Actions-Läufe für Task 16 wurden auf Wunsch ausgelassen.
+
+## Task 15 · Content-Infrastruktur und Entwürfe
+
+Die Baseline auf `b890180` bestand Build, 12 Basistests, 22 Integrationsfälle und zwei Browserfälle. Die neue Infrastruktur umfasst Offline-Vertragsprüfungen und einen API-Test für Stable IDs, Rollback, Wiederholung, Versionskonflikt, Rechte und Audit. 238 private Fragen wurden offline validiert und in ein isoliertes PostgreSQL-Schema importiert. Ein erneuter Lauf erfasste 0 neue Fragen. Alle 120 Entwicklungsfixtures blieben erhalten. Die lokale Browserprüfung für Authentifizierung, Profile, Administration und Fragenredaktion bestand 4/4 Fälle. [Prüfstand und gemessene Laufzeiten](docs/ACCEPTANCE_TASK_15.md)
+
+## Task 14.2-C/D · Technische Endabnahme
+
+Ausgangspunkt war `main` @ `9924fae`. PR #11 (`610ee6b`) war offen, mergebar (`clean`), ohne Branch-Protection und ohne fehlende Pflichtfreigaben; beide `local-stack`-Prüfungen waren erfolgreich. Er wurde als `b890180` nach `main` gemergt. Lokal und `origin/main` stimmen überein.
+
+### GitHub-Acceptance
+
+Der vollständige Lauf [`48273423526`](https://github.com/Philip222111/crazyquizbro/actions/runs/48273423526) zu `610ee6b` wurde ausgewertet. Alle 28 Schritte des Jobs `local-stack` bestanden:
+
+| Bereich | Nachgewiesene Schritte |
+| --- | --- |
+| Installation und Infrastruktur | `pnpm install --frozen-lockfile`, `env:init`, `infra:test:up` |
+| Statische Prüfungen | `build`, `typecheck`, `lint`, `audit:deps` |
+| Tests und Coverage | Coverage-Lauf mit Annotation fehlschlagender Tests |
+| Administration | Integration und Browser-Tests inkl. Screenshot-Artefakt |
+| Fragen | Redaktion, Releases, Import und Abdeckung inkl. Screenshot-Artefakt |
+| Design, Navigation, Realtime | Browser- und Lastprüfungen |
+| Weitere Oberflächen | Dashboard, Universum, Phase 2, Auth, Profile, E2E |
+| Browser-Matrix | Chromium, Firefox und WebKit für den Profilablauf |
+| Aufräumen | `infra:test:down` |
+
+Damit sind Build, Typecheck, ESLint, Dependency-Audit, Coverage, Datenbank-, Authentifizierungs-, Profil-, Administrations-, Fragen- und Import- sowie Browser- und Realtime-Prüfungen durch GitHub CI belegt. Umfangreiche Reihen wurden gemäss Auftrag nicht lokal wiederholt.
+
+### Lokale Baseline
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `corepack pnpm test:unit` | 12 Tests, 12 bestanden, 0 fehlgeschlagen |
+| `corepack pnpm lint` | Erfolgreich (Exit 0) |
+
+### Integration und Grenzen
+
+`610ee6b` ist als Vorfahre von `b890180` enthalten; die sechs PR-Dateien sind in `main` vorhanden. Die lokale Änderung an `infrastructure/redis-start.sh` blieb unverändert. Die in `KNOWN_ISSUES.md` dokumentierten Grenzen (inkrementeller Build, Redis/CRLF, SMTP, Produktionshosting, 2FA, Profilmedien, Barrierefreiheit, physische Geräte, Performance/Datenschutz) bleiben bestehen. Task 14.2 ist damit technisch abgeschlossen; Task 15 wurde nicht begonnen.
+
 ## Task 14.2-B · Rate-Limit-Test stabilisieren
 
 Ausgangspunkt war `main` @ `9924fae` nach dem Merge von PR #10. Bearbeitet auf `fix/task-14.2-b-api-test`. Der Test „rate limiting ignores caller-supplied forwarding headers“ schlug zuvor mit „erwartet 200, erhalten 429“ fehl.
@@ -326,3 +397,7 @@ Manuelle Reproduktion: siehe [Start- und Prüfanleitung](./README.md). Nicht gep
 | Screenshots | Spielmodusübersicht bei 390 × 844, 768 × 1024, 1440 × 900 und 1920 × 1080; reproduzierbar mit NAV_SCREENSHOT_DIR und pnpm test:navigation |
 
 Die nativen Prisma-Standardläufe und der Browserlauf mit PostgreSQL bleiben offen. Die frühere Abnahme von Task 01–03 ist historisch dokumentiert. Die Cloud-Prüfungen oben beschreiben den aktuellen Checkout.
+
+## Task 19.2-F · Prüfungen vom 10. Dezember 2026
+
+Die [Regressionstabelle](docs/acceptance/FINAL_GREEN_REGRESSION.md) führt bestätigte lokale Läufe, Wiederholungen und offene Umgebungsprüfungen. Die [Gesamtabnahme](docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) bezieht die Ergebnisse auf die einzelnen Tasks. Frühere Zählungen beziehen sich auf den damaligen Produktstand.

@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { test } from "node:test";
+
+const root = new URL("../", import.meta.url);
+const deployment = JSON.parse(
+  await readFile(new URL("vercel.json", root), "utf8"),
+);
+const apiOrigin = "https://api.mindclash.example";
+
+test("the Vercel build command builds the Shared dependency and an SPA bundle", async (t) => {
+  const packages = new URL("content/questions/", root);
+  const fixture = new URL("web-build-" + process.pid + ".json", packages);
+  await mkdir(packages, { recursive: true });
+  await writeFile(fixture, '"mindclash-editorial-private-sentinel"', {
+    flag: "wx",
+  });
+  t.after(() => unlink(fixture));
+
+  const pnpm = process.env.npm_execpath;
+  assert.ok(pnpm, "Run this test through pnpm test:web-build");
+  assert.ok(
+    deployment.rewrites.some(
+      ({ source, destination }) =>
+        source === "/(.*)" && destination === "/index.html",
+    ),
+  );
+  const [, ...buildArgs] = deployment.buildCommand.split(" ");
+  const result = spawnSync(process.execPath, [pnpm, ...buildArgs], {
+    cwd: root,
+    encoding: "utf8",
+    env: { ...process.env, VERCEL: "1", VITE_API_URL: apiOrigin },
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+
+  const output = new URL(deployment.outputDirectory + "/", root);
+  const page = await readFile(new URL("index.html", output), "utf8");
+  assert.match(page, /id="root"/);
+  const assets = new URL("assets/", output);
+  const scripts = (await readdir(assets)).filter((name) =>
+    name.endsWith(".js"),
+  );
+  const bundles = await Promise.all(
+    scripts.map((name) => readFile(new URL(name, assets), "utf8")),
+  );
+  assert.ok(bundles.some((chunk) => chunk.includes(apiOrigin)));
+  assert.ok(
+    bundles.every(
+      (chunk) => !chunk.includes("mindclash-editorial-private-sentinel"),
+    ),
+  );
+
+  const web = new URL("apps/web/", root);
+  const require = createRequire(new URL("package.json", web));
+  const { preview } = await import(pathToFileURL(require.resolve("vite")).href);
+  const server = await preview({
+    root: fileURLToPath(web),
+    preview: { host: "127.0.0.1", port: 0, strictPort: true },
+  });
+  t.after(() => server.close());
+  const base = "http://127.0.0.1:" + server.httpServer.address().port;
+  for (const path of ["/training", "/profile/example", "/universe/geografie"]) {
+    const response = await fetch(base + path);
+    assert.equal(response.status, 200, path);
+    assert.equal(await response.text(), page, path);
+  }
+  const asset = await fetch(base + "/assets/" + scripts[0]);
+  assert.equal(asset.status, 200);
+  assert.equal(await asset.text(), bundles[0]);
+  const privatePath = await fetch(
+    base + "/content/questions/" + fixture.pathname.split("/").at(-1),
+  );
+  assert.doesNotMatch(
+    await privatePath.text(),
+    /mindclash-editorial-private-sentinel/,
+  );
+});

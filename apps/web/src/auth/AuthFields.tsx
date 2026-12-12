@@ -1,8 +1,10 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { passwordLimits } from "@mindclash/shared";
 import { ApiClientError } from "../api-client";
 
 export function useAuthAction() {
+  const { label } = useI18n();
   const lock = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -24,7 +26,7 @@ export function useAuthAction() {
       setPending(false);
     }
   }
-  return { pending, error, run };
+  return { pending, error: label(error), run };
 }
 
 export function formValues(event: FormEvent<HTMLFormElement>) {
@@ -40,13 +42,16 @@ export function PasswordFields({
   current?: boolean;
   confirmation?: boolean;
 }) {
+  const { t } = useI18n();
   const id = useId();
   const [shown, setShown] = useState(false);
   const [length, setLength] = useState(0);
   const autoComplete = current ? "current-password" : "new-password";
   return (
     <div className="auth-fields">
-      <label htmlFor={id}>{current ? "Passwort" : "Neues Passwort"}</label>
+      <label htmlFor={id}>
+        {current ? t("Passwort") : t("Neues Passwort")}
+      </label>
       <div className="auth-password">
         <input
           id={id}
@@ -68,24 +73,26 @@ export function PasswordFields({
           className="ds-button ds-button--outline"
           onClick={() => setShown(!shown)}
         >
-          {shown ? "Verbergen" : "Anzeigen"}
+          {shown ? t("Verbergen") : t("Anzeigen")}
         </button>
       </div>
       {confirmation && (
         <>
           <p id={id + "-hint"}>
-            Mindestens {passwordLimits.min} Zeichen. Eine lange Passphrase ist
-            möglich.
+            {t(
+              "Mindestens {count} Zeichen. Eine lange Passphrase ist möglich.",
+              { count: passwordLimits.min },
+            )}
           </p>
           <output htmlFor={id}>
-            Passwortstärke ·{" "}
+            {t("Passwortstärke")} ·{" "}
             {length < passwordLimits.min
-              ? "zu kurz"
+              ? t("zu kurz")
               : length < 22
-                ? "ausreichende Länge"
-                : "lange Passphrase"}
+                ? t("ausreichende Länge")
+                : t("lange Passphrase")}
           </output>
-          <label htmlFor={id + "-confirm"}>Passwort bestätigen</label>
+          <label htmlFor={id + "-confirm"}>{t("Passwort bestätigen")}</label>
           <input
             id={id + "-confirm"}
             name="confirmPassword"

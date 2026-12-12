@@ -1,8 +1,18 @@
+import { z } from "zod";
+import { gameConfigSchema, onlineGameConfigSchema, pyramidGameConfigSchema } from "@mindclash/shared/game";
+import { trainingConfigSchema } from "@mindclash/shared/training";
+import { showJokers, showStatuses } from "@mindclash/shared/quizshow";
+import {
+  roundScoreSchema,
+  participantScoreSchema,
+} from "@mindclash/shared/scoring";
+import { trainingStatistics } from "../game/training-statistics.js";
 import { randomBytes } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { Prisma, type PlayerCategoryKind } from "@prisma/client";
 import type { ProfileKnowledge, ProfileUpdate } from "@mindclash/shared";
-import { AuthSecurity } from "../auth/security.js";
+import { verifiedSessionRole } from "../auth/factor-session.js";
+import { AuthSecurity, digest } from "../auth/security.js";
 import { lockUser, type Identity } from "../auth/sessions.js";
 import { ApiException } from "../common/errors.js";
 import { PrismaService } from "../database/prisma.service.js";
@@ -12,6 +22,18 @@ import {
   publicProfile,
   publicProfileSelect,
 } from "./profile-view.js";
+
+const exportAnswer = z.object({ optionId: z.uuid() }).nullable().catch(null);
+const exportConfig = z
+  .union([trainingConfigSchema, gameConfigSchema, onlineGameConfigSchema, pyramidGameConfigSchema])
+  .nullable()
+  .catch(null);
+const exportScore = participantScoreSchema.nullable().catch(null);
+const exportRound = roundScoreSchema.nullable().catch(null);
+const exportShowStanding = z.object({
+  id: z.uuid(), status: z.enum(showStatuses), reached: z.number(), secured: z.number(),
+  correct: z.number(), averageMs: z.number().nullable(), used: z.array(z.enum(showJokers)),
+});
 
 const kinds = {
   favorites: "FAVORITE",
@@ -64,7 +86,7 @@ export class ProfilesService {
       async (tx) => {
         const row = await tx.user.findFirst({
           where: {
-            username,
+            usernameClaims: { some: { key: digest(username.toLowerCase()) } },
             status: "ACTIVE",
             emailVerified: true,
             settings: { profileVisibility: "PUBLIC" },
@@ -106,6 +128,9 @@ export class ProfilesService {
         data: {
           revision: { increment: 1 },
           ...input.settings,
+          ...(input.trainingPresets && {
+            trainingPresets: input.trainingPresets,
+          }),
           ...(input.privacy
             ? {
                 profileVisibility: input.privacy.publicProfile
@@ -169,11 +194,184 @@ export class ProfilesService {
   }
 
   async export(id: string) {
-    return {
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      account: await this.me(id),
-    };
+    return this.prisma.db.$transaction(
+      async (tx) => {
+        const account = await this.readOwn(tx, id);
+        const entries = await tx.matchParticipant.findMany({
+          where: { playerId: id },
+          orderBy: [{ match: { createdAt: "asc" } }, { id: "asc" }],
+          select: {
+            score: true,
+            correctCount: true,
+            wrongCount: true,
+            timeoutCount: true,
+            longestCombo: true,
+            averageTimeMs: true,
+            placement: true,
+            team: true,
+            outcome: true,
+            joinedAt: true,
+            results: {
+              select: {
+                outcome: true,
+                placement: true,
+                experience: true,
+                ratingDelta: true,
+                scoreSummary: true,
+              },
+            },
+            answers: {
+              orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
+              select: {
+                matchQuestionId: true,
+                attempt: true,
+                answer: true,
+                answeredAt: true,
+                responseTimeMs: true,
+                correct: true,
+                gameOutcome: true,
+                points: true,
+                scoreBreakdown: true,
+              },
+            },
+            match: {
+              select: {
+                id: true,
+                mode: true,
+                ranked: true,
+                gameConfig: true,
+                gamePhase: true,
+                createdAt: true,
+                endedAt: true,
+              },
+            },
+          },
+        });
+        const matches = entries.map(
+          ({ match, results, answers, ...participation }) => ({
+            ...participation,
+            match: {
+              ...match,
+              gameConfig: exportConfig.parse(match.gameConfig),
+            },
+            results: results.map((row) => ({
+              ...row,
+              scoreSummary: exportScore.parse(row.scoreSummary),
+            })),
+            answers: answers.map((row) => ({
+              ...row,
+              answer: exportAnswer.parse(row.answer),
+              scoreBreakdown: exportRound.parse(row.scoreBreakdown),
+            })),
+          }),
+        );
+        // Keep the existing compact training export for older consumers.
+        const training = matches
+          .filter(({ match }) => match.mode === "TRAINING" && !match.ranked)
+          .map(
+            ({
+              score,
+              correctCount,
+              wrongCount,
+              timeoutCount,
+              longestCombo,
+              outcome,
+              match,
+            }) => ({
+              score,
+              correctCount,
+              wrongCount,
+              timeoutCount,
+              longestCombo,
+              outcome,
+              match: {
+                id: match.id,
+                gameConfig: match.gameConfig,
+                gamePhase: match.gamePhase,
+                createdAt: match.createdAt,
+                endedAt: match.endedAt,
+              },
+            }),
+          );
+        const quizshow = await tx.quizshowSeat.findMany({
+          where: { userId: id },
+          select: { id: true, roomId: true, name: true, avatar: true, room: { select: {
+            results: { select: { run: true, endedAt: true, standings: true }, orderBy: { run: "asc" } },
+          } } },
+        });
+        return {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          account,
+          training,
+          trainingStatistics: await trainingStatistics(tx, id),
+          matches,
+          quizshow: quizshow.map(({ id, roomId, name, avatar, room }) => ({
+            roomId, name, avatar,
+            results: room.results.flatMap(({ run, endedAt, standings }) => {
+              const own = z.array(exportShowStanding).safeParse(standings).data?.find((entry) => entry.id === id);
+              return own ? [{ run, endedAt, ...own }] : [];
+            }),
+          })),
+          multiplayer: {
+            rating: await tx.coreRating.findUnique({ where: { userId: id }, select: { value: true, matches: true } }),
+            relationships: await tx.coreFriendship.findMany({
+              where: { OR: [{ requesterId: id }, { recipientId: id }] },
+              select: { requesterId: true, recipientId: true, accepted: true },
+              orderBy: { id: "asc" },
+            }),
+            blocks: await tx.coreBlock.findMany({
+              where: { userId: id }, select: { blockedId: true }, orderBy: { blockedId: "asc" },
+            }),
+          },
+          activity: await tx.user.findUniqueOrThrow({
+            where: { id },
+            select: {
+              status: true,
+              role: true,
+              emailVerifiedAt: true,
+              sessions: {
+                select: {
+                  createdAt: true,
+                  lastSeenAt: true,
+                  expiresAt: true,
+                  remembered: true,
+                },
+              },
+              submittedReports: {
+                select: {
+                  reason: true,
+                  status: true,
+                  createdAt: true,
+                  updatedAt: true,
+                },
+              },
+              auditEntries: {
+                select: { action: true, result: true, createdAt: true },
+              },
+              authoredQuestions: { select: { id: true, createdAt: true } },
+              editedQuestions: { select: { id: true, updatedAt: true } },
+              reviews: {
+                select: { version: true, status: true, reviewedAt: true },
+              },
+              questionImports: { select: { createdAt: true } },
+              createdGameMatches: { select: { id: true, createdAt: true } },
+            },
+          }),
+          usernames: await tx.usernameClaim.findMany({
+            where: { userId: id },
+            select: { name: true, claimedAt: true },
+            orderBy: { claimedAt: "asc" },
+          }),
+          securityEvents: await tx.securityEvent.findMany({
+            where: { userId: id },
+            select: { type: true, createdAt: true },
+            orderBy: { createdAt: "asc" },
+          }),
+        };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
   }
 
   async removeAccount(identity: Identity, password: string) {
@@ -189,8 +387,21 @@ export class ProfilesService {
       throw new ApiException("INVALID_CREDENTIALS", 401);
     await this.prisma.db.$transaction(async (tx) => {
       await this.validateSession(tx, identity);
-      if ((await tx.user.findUnique({ where: { id }, select: { role: true } }))?.role === "ADMIN")
+      const active = await tx.authenticationSession.findUniqueOrThrow({
+        where: { id: identity.sessionId },
+        include: { user: { select: { role: true } } },
+      });
+      if (
+        active.user.role === "ADMIN" ||
+        (active.user.role !== "PLAYER" &&
+          verifiedSessionRole(active) !== active.user.role)
+      )
         throw new ApiException("FORBIDDEN", 403);
+      await tx.pendingEmailChange.deleteMany({ where: { userId: id } });
+      await tx.usernameClaim.updateMany({
+        where: { userId: id },
+        data: { userId: null, name: null },
+      });
       const alias = "removed_" + randomBytes(11).toString("hex");
       const result = await tx.user.updateMany({
         where: { id, passwordHash: user.passwordHash, status: "ACTIVE" },
@@ -216,8 +427,32 @@ export class ProfilesService {
           accent: "violett",
         },
       });
+      await tx.gameCommand.deleteMany({ where: { actorId: id } });
+      await tx.coreRating.deleteMany({ where: { userId: id } });
+      await tx.coreQueue.deleteMany({ where: { userId: id } });
+      await tx.coreBlock.deleteMany({ where: { OR: [{ userId: id }, { blockedId: id }] } });
+      await tx.coreFriendship.deleteMany({ where: { OR: [{ requesterId: id }, { recipientId: id }] } });
+      await tx.coreInvite.deleteMany({ where: { OR: [{ userId: id }, { lobby: { match: { creatorId: id } } }] } });
+      await tx.$executeRaw`
+        UPDATE "QuizshowRoom" room SET
+          phase = CASE WHEN room."hostSeat" = seat.id THEN 'CANCELLED' ELSE room.phase END,
+          "dueAt" = CASE WHEN room."hostSeat" = seat.id THEN NULL ELSE clock_timestamp() END,
+          version = version + 1
+        FROM "QuizshowSeat" seat
+        WHERE seat."userId" = ${id}::uuid AND room.id = seat."roomId"
+          AND room.phase IN ('LOBBY', 'QUESTION', 'REVEAL')`;
+      await tx.quizshowSeat.updateMany({ where: { userId: id }, data: { userId: null, removed: true, name: "Ehemaliger Spieler", avatar: "weltraum" } });
+      await tx.profileReport.updateMany({
+        where: { reporterId: id },
+        data: { detail: "" },
+      });
+      await tx.profileReport.updateMany({
+        where: { assigneeId: id },
+        data: { assigneeId: null },
+      });
       await tx.userSettings.deleteMany({ where: { userId: id } });
       await tx.playerCategoryPreference.deleteMany({ where: { userId: id } });
+      await tx.secondFactor.deleteMany({ where: { userId: id } });
       await tx.authenticationToken.deleteMany({ where: { userId: id } });
       await tx.authenticationSession.deleteMany({ where: { userId: id } });
       await tx.securityEvent.updateMany({

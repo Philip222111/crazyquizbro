@@ -1,5 +1,7 @@
 # Vollständige Abnahme
 
+Der aktualisierte Gesamtstatus einschliesslich lokaler Migrationen und offener Betriebsfreigaben steht im [Stabilisierungsbericht nach Task 19.1](PROJECT_STABILIZATION_TASK_19_1.md). Die folgenden Einzelprüfungen dokumentieren ihren damaligen Stand.
+
 ## Task 14
 
 - [x] GitHub-Ausgangsstand und Checks von Task 12 und 13 verifizieren.

@@ -1,3 +1,4 @@
+import { verifiedSessionRole } from "./factor-session.js";
 import {
   Injectable,
   type OnApplicationShutdown,
@@ -33,8 +34,13 @@ export async function lockUser(tx: Prisma.TransactionClient, id: string) {
   await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${id}::uuid FOR UPDATE`;
 }
 
-const idleFor = (remembered: boolean) => (remembered ? 7 * day : 30 * minute);
-export type Identity = { sessionId: string; user: AuthUser };
+export const idleFor = (remembered: boolean) =>
+  remembered ? 7 * day : 30 * minute;
+export type Identity = {
+  sessionId: string;
+  user: AuthUser;
+  verifiedRole?: AuthUser["role"] | null;
+};
 
 @Injectable()
 export class Sessions implements OnModuleInit, OnApplicationShutdown {
@@ -62,6 +68,9 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
                 ],
               },
             }),
+            this.prisma.db.pendingEmailChange.deleteMany({
+              where: { expiresAt: { lte: now } },
+            }),
             this.prisma.db.authenticationToken.deleteMany({
               where: { expiresAt: { lte: now } },
             }),
@@ -83,21 +92,30 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
     userId: string,
     verifiedHash: string,
     remembered: boolean,
+    loginIdentity: string,
     previous?: string,
   ) {
     const secret = newSecret();
     const result = await this.prisma.db.$transaction(async (tx) => {
       await lockUser(tx, userId);
       await tx.user.updateMany({
-        where: { id: userId, status: "SUSPENDED", suspendedUntil: { lte: new Date() } },
+        where: {
+          id: userId,
+          status: "SUSPENDED",
+          suspendedUntil: { lte: new Date() },
+        },
         data: { status: "ACTIVE", suspendedUntil: null },
       });
       const user = await tx.user.findUnique({
         where: { id: userId },
-        select: { ...userSelection, passwordHash: true },
+        select: { ...userSelection, passwordHash: true, email: true },
       });
       if (
         !user ||
+        (loginIdentity.includes("@")
+          ? user.email
+          : user.username
+        ).toLowerCase() !== loginIdentity ||
         user.passwordHash !== verifiedHash ||
         user.status !== "ACTIVE" ||
         !user.emailVerified
@@ -122,7 +140,10 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
 
   async identifySocket(secret: string | undefined, touch = true) {
     if (!secret) return null;
-    const platform = await this.prisma.db.platformControl.findUnique({ where: { id: 1 }, select: { maintenance: true } });
+    const platform = await this.prisma.db.platformControl.findUnique({
+      where: { id: 1 },
+      select: { maintenance: true },
+    });
     return platform?.maintenance ? null : this.identify(secret, touch);
   }
 
@@ -138,6 +159,8 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
         expiresAt: true,
         lastSeenAt: true,
         remembered: true,
+        verifiedRole: true,
+        factorVerifiedAt: true,
         user: { select: userSelection },
       },
     });
@@ -155,7 +178,11 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
         where: { id: session.id, lastSeenAt: session.lastSeenAt },
         data: { lastSeenAt: new Date(now) },
       });
-    return { sessionId: session.id, user: publicUser(session.user) };
+    return {
+      sessionId: session.id,
+      user: publicUser(session.user),
+      verifiedRole: verifiedSessionRole(session),
+    };
   }
 
   async list(identity: Identity) {

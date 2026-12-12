@@ -1,5 +1,8 @@
 import { z } from "zod";
+import { soloDecisionLimit } from "@mindclash/shared/question-exchange";
 import {
+  contentIdentitySchema,
+  type ContentIdentity,
   editorialStatuses,
   formatSchema,
   questionDifficulties,
@@ -86,22 +89,71 @@ export class Decision {
   declare sourceVersion?: number;
 }
 export const maxImportRows = 20;
+const content = z
+  .array(contentIdentitySchema)
+  .min(1)
+  .max(maxImportRows)
+  .optional();
+function validContentRows(input: {
+  questions: unknown[];
+  content?: ContentIdentity[];
+}) {
+  return (
+    !input.content ||
+    (input.content.length === input.questions.length &&
+      new Set(input.content.map((row) => row.key)).size ===
+        input.content.length)
+  );
+}
 export class ImportPreview {
-  static schema = z.strictObject({
-    schemaVersion: z.literal(1),
-    questions: z.array(z.unknown()).min(1).max(maxImportRows),
-  });
+  static schema = z
+    .strictObject({
+      schemaVersion: z.literal(1),
+      questions: z.array(z.unknown()).min(1).max(maxImportRows),
+      content,
+    })
+    .refine(validContentRows);
   declare questions: unknown[];
+  declare content?: ContentIdentity[];
+}
+export class CanonicalAlias {
+  static schema = z
+    .strictObject({
+      legacy: contentIdentitySchema.shape.key,
+      equivalent: contentIdentitySchema.shape.key,
+      legacyVersion: version,
+      equivalentVersion: version,
+      action: z.enum(["link", "unlink"]).default("link"),
+      inverseEvidence: z
+        .strictObject({
+          legacy: z.string().regex(/^[a-f0-9]{64}$/),
+          equivalent: z.string().regex(/^[a-f0-9]{64}$/),
+        })
+        .optional(),
+      reason,
+    })
+    .refine((value) => value.legacy !== value.equivalent);
+  declare legacy: string;
+  declare equivalent: string;
+  declare legacyVersion: number;
+  declare equivalentVersion: number;
+  declare action: "link" | "unlink";
+  declare inverseEvidence?: { legacy: string; equivalent: string };
+  declare reason: string;
 }
 export class ImportConfirm {
-  static schema = z.strictObject({
-    schemaVersion: z.literal(1),
-    questions: z.array(questionDraftSchema).min(1).max(maxImportRows),
-    batchId: uuid,
-    reason,
-  });
+  static schema = z
+    .strictObject({
+      schemaVersion: z.literal(1),
+      questions: z.array(questionDraftSchema).min(1).max(maxImportRows),
+      content,
+      batchId: uuid,
+      reason,
+    })
+    .refine(validContentRows);
   declare questions: QuestionDraft[];
   declare batchId: string;
+  declare content?: ContentIdentity[];
   declare reason: string;
 }
 export class QuestionExport {
@@ -118,15 +170,15 @@ export class QuestionExport {
   declare status?: z.infer<typeof search.status>;
   declare reason: string;
 }
+const versionSelection = (limit: number) =>
+  z
+    .array(z.strictObject({ id: uuid, version }))
+    .min(1)
+    .max(limit)
+    .refine((rows) => new Set(rows.map((row) => row.id)).size === rows.length);
 export class BulkSubmit {
   static schema = z.strictObject({
-    entries: z
-      .array(z.strictObject({ id: uuid, version }))
-      .min(1)
-      .max(20)
-      .refine(
-        (rows) => new Set(rows.map((row) => row.id)).size === rows.length,
-      ),
+    entries: versionSelection(20),
     reason,
   });
   declare entries: { id: string; version: number }[];
@@ -144,4 +196,19 @@ export class CoverageTarget {
   declare difficulty: (typeof questionDifficulties)[number];
   declare target: number;
   declare reason: string;
+}
+
+export class SoloDecision extends BulkSubmit {
+  static override schema = BulkSubmit.schema.extend({
+    entries: versionSelection(soloDecisionLimit),
+    action: z.enum(["approve", "publish"]),
+    catalog: z.string().regex(/^[0-9a-f]{64}$/),
+    batchId: uuid,
+    confirmed: z.literal(true),
+    reason: reason.refine((value) => value.length >= 10),
+  });
+  declare action: "approve" | "publish";
+  declare catalog: string;
+  declare batchId: string;
+  declare confirmed: true;
 }

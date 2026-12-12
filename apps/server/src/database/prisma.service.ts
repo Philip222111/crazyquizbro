@@ -18,9 +18,10 @@ export class PrismaService implements OnModuleInit, OnApplicationShutdown {
   private readonly client?: PrismaClient;
   private healthProbe?: Promise<"available" | "unavailable">;
   private previousStatus?: "available" | "unavailable";
+  private localPublicationDetected = false;
 
   constructor(
-    @Inject(CONFIG) config: RuntimeConfig,
+    @Inject(CONFIG) private readonly config: RuntimeConfig,
     @Inject(LOGGER) private readonly logger: JsonLogger,
   ) {
     if (!config.database) return;
@@ -33,11 +34,42 @@ export class PrismaService implements OnModuleInit, OnApplicationShutdown {
   get db(): PrismaClient {
     if (!this.client)
       throw new ServiceUnavailableException("Database is not configured");
+    if (
+      this.config.environment === "production" &&
+      this.previousStatus !== "available"
+    ) {
+      void this.status();
+      throw new ServiceUnavailableException(
+        "Database has not passed its production readiness check",
+      );
+    }
     return this.client;
   }
 
-  onModuleInit() {
-    if (this.client) void this.status();
+  async onModuleInit() {
+    if (this.config.environment === "production") {
+      await this.status();
+      if (this.localPublicationDetected)
+        throw new Error(
+          "Produktionsstart mit lokalen Solo-Veröffentlichungen gesperrt.",
+        );
+    } else if (this.client) void this.status();
+  }
+
+  private async probe(
+    client: PrismaClient,
+  ): Promise<"available" | "unavailable"> {
+    if (this.config.environment === "production") {
+      const [row] = await client.$queryRaw<{ localRelease: boolean }[]>`
+        SELECT EXISTS (SELECT 1 FROM "Question" q JOIN "AdminAuditEvent" a
+          ON a.resource='question-version' AND a.action='local-solo-approve'
+          AND a."resourceId"=q.id::text || ':' || q."publishedVersion"::text
+          WHERE q."publishedVersion" IS NOT NULL) AS "localRelease"`;
+      this.localPublicationDetected = row?.localRelease === true;
+      return row?.localRelease === false ? "available" : "unavailable";
+    }
+    await client.$queryRaw`SELECT 1`;
+    return "available";
   }
 
   async onApplicationShutdown() {
@@ -47,11 +79,8 @@ export class PrismaService implements OnModuleInit, OnApplicationShutdown {
 
   status(): Promise<"available" | "unavailable" | "not_configured"> {
     if (!this.client) return Promise.resolve("not_configured");
-    this.healthProbe ??= this.client.$queryRaw`SELECT 1`
-      .then(
-        () => "available" as const,
-        () => "unavailable" as const,
-      )
+    this.healthProbe ??= this.probe(this.client)
+      .catch(() => "unavailable" as const)
       .then((status) => {
         if (status !== this.previousStatus) {
           this.logger.event(

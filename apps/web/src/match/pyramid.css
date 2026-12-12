@@ -1,0 +1,53 @@
+.pyramid-board {
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.pyramid-board ol {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 27rem;
+  list-style: none;
+}
+.pyramid-board li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.35rem;
+  justify-self: center;
+  width: 100%;
+  padding: 0.24rem 0.55rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: var(--raised);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.pyramid-board li:nth-child(1) {
+  width: 61%;
+}
+.pyramid-board li:nth-child(2) {
+  width: 74%;
+}
+.pyramid-board li:nth-child(3) {
+  width: 87%;
+}
+.pyramid-board li[aria-current="step"] {
+  border-color: var(--primary-light);
+  background: color-mix(in srgb, var(--primary) 19%, var(--raised));
+}
+.pyramid-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.7rem;
+  justify-content: center;
+  margin: 0 0 0.5rem;
+  font-size: 0.87rem;
+}
+.pyramid-status span {
+  color: var(--muted);
+}

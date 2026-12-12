@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import type { ReactNode } from "react";
 import type { OwnProfile } from "@mindclash/shared";
 import {
@@ -27,11 +28,12 @@ import {
 import { FeatureBadge } from "./ModeCards";
 import type { DashboardData, DashboardVisitor, WidgetData } from "./contracts";
 
-const date = new Intl.DateTimeFormat("de-CH", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 function Time({ value }: { value: string }) {
+  const { locale } = useI18n();
+  const date = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
   return <time dateTime={value}>{date.format(new Date(value))}</time>;
 }
 
@@ -54,28 +56,29 @@ function Widget<T extends { id: string }>({
   title,
   icon,
   data,
-  unavailable,
   empty,
   render,
 }: {
   title: string;
   icon: LucideIcon;
   data: WidgetData<T>;
-  unavailable: string;
   empty: string;
   render: (item: T) => ReactNode;
 }) {
+  const { t } = useI18n();
+  if (data.state === "unavailable") return null;
   return (
     <Card className="dash-widget">
       <WidgetHeading icon={icon}>{title}</WidgetHeading>
-      {data.state === "unavailable" && <p>{unavailable}</p>}
-      {data.state === "loading" && <p role="status">Wird geladen …</p>}
+      {data.state === "loading" && <p role="status">{t("Wird geladen …")}</p>}
       {data.state === "error" && (
         <div role="alert">
-          <p>{title} konnten nicht geladen werden.</p>
+          <p>
+            {title} {t("konnten nicht geladen werden.")}
+          </p>
           {data.retry && (
             <Button variant="outline" onClick={data.retry}>
-              Erneut laden
+              {t("Erneut laden")}
             </Button>
           )}
         </div>
@@ -101,23 +104,25 @@ export function PlayerProgress({
   visitor: DashboardVisitor;
   profile?: OwnProfile;
 }) {
+  const { t } = useI18n();
   return (
     <Card className="dash-profile">
-      <WidgetHeading icon={Shield}>Spielerfortschritt</WidgetHeading>
+      <WidgetHeading icon={Shield}>{t("Spielerfortschritt")}</WidgetHeading>
       {visitor.kind === "guest" ? (
         <div className="dash-profile-guest">
           <span className="dash-emblem">
             <Shield size={28} aria-hidden="true" />
           </span>
           <div>
-            <strong>Gastprofil</strong>
+            <strong>{t("Gastprofil")}</strong>
             <p>
-              Dein Spielfortschritt erscheint hier, sobald Matches verfügbar
-              sind.
+              {t(
+                "Melde dich an, um Trainingsmatches und persönliche Ergebnisse zu nutzen.",
+              )}
             </p>
             <div className="ds-actions">
-              <Link to="/login">Anmelden</Link>
-              <Link to="/register">Registrieren</Link>
+              <Link to="/login">{t("Anmelden")}</Link>
+              <Link to="/register">{t("Registrieren")}</Link>
             </div>
           </div>
         </div>
@@ -130,7 +135,7 @@ export function PlayerProgress({
               <KnowledgePassport topics={profile.interestTopics} />
             )}
           <Link to="/universe#themenauswahl">
-            Themenauswahl · {profile.knowledge.loadout.length}
+            {t("Themenauswahl ·")} {profile.knowledge.loadout.length}
           </Link>
         </>
       ) : visitor.kind === "account" ? (
@@ -138,8 +143,8 @@ export function PlayerProgress({
           <Avatar name={visitor.displayName} />
           <div>
             <strong>{visitor.displayName}</strong>
-            <p>Dein Konto ist bestätigt.</p>
-            <Link to="/settings?bereich=Konto">Kontoeinstellungen</Link>
+            <p>{t("Dein Konto ist bestätigt.")}</p>
+            <Link to="/settings?bereich=Konto">{t("Kontoeinstellungen")}</Link>
           </div>
         </div>
       ) : (
@@ -148,22 +153,24 @@ export function PlayerProgress({
             <Avatar name={visitor.player.name} src={visitor.player.avatar} />
             <div>
               <strong>{visitor.player.name}</strong>
-              <p>Level {visitor.player.level}</p>
+              <p>
+                {t("Level")} {visitor.player.level}
+              </p>
             </div>
           </div>
           <XPProgress value={visitor.player.xpPercent} />
           <RankBadge rank={visitor.player.rank} />
           <dl className="dash-player-facts">
             <div>
-              <dt>Rangpunkte</dt>
+              <dt>{t("Rangpunkte")}</dt>
               <dd>{visitor.player.rankPoints}</dd>
             </div>
             <div>
-              <dt>Siege</dt>
+              <dt>{t("Siege")}</dt>
               <dd>{visitor.player.wins}</dd>
             </div>
             <div>
-              <dt>Siegesserie</dt>
+              <dt>{t("Siegesserie")}</dt>
               <dd>{visitor.player.streak}</dd>
             </div>
           </dl>
@@ -181,13 +188,13 @@ export function DailyChallenges({
 }: {
   data: DashboardData["challenges"];
 }) {
+  const { t } = useI18n();
   return (
     <Widget
-      title="Tägliche Herausforderungen"
+      title={t("Tägliche Herausforderungen")}
       icon={Target}
       data={data}
-      unavailable="Tägliche Missionen sind geplant."
-      empty="Heute sind keine Herausforderungen verfügbar."
+      empty={t("Heute sind keine Herausforderungen verfügbar.")}
       render={(item) => (
         <>
           <strong>{item.title}</strong>
@@ -197,15 +204,18 @@ export function DailyChallenges({
           </p>
           {item.target > 0 && (
             <ProgressBar
-              label={`Ziel: ${item.progress} von ${item.target}`}
+              label={t("Ziel: {current} von {target}", {
+                current: item.progress,
+                target: item.target,
+              })}
               value={(100 * item.progress) / item.target}
             />
           )}
           <p>
-            {item.reward} · Bis <Time value={item.endsAt} />
+            {item.reward} {t("· Bis")} <Time value={item.endsAt} />
           </p>
           {item.completed ? (
-            <StatusBadge tone="success">Abgeschlossen</StatusBadge>
+            <StatusBadge tone="success">{t("Abgeschlossen")}</StatusBadge>
           ) : (
             <FeatureBadge status={item.availability} />
           )}
@@ -220,13 +230,13 @@ export function MatchHistoryPreview({
 }: {
   data: DashboardData["matches"];
 }) {
+  const { t } = useI18n();
   return (
     <Widget
-      title="Letzte Matches"
+      title={t("Letzte Matches")}
       icon={History}
       data={data}
-      unavailable="Matchhistorie folgt mit gespeicherten Spielergebnissen."
-      empty="Deine Wissensgeschichte beginnt mit deinem ersten Match."
+      empty={t("Deine Wissensgeschichte beginnt mit deinem ersten Match.")}
       render={(item) => (
         <>
           <strong>
@@ -234,15 +244,17 @@ export function MatchHistoryPreview({
           </strong>
           <p>
             <Time value={item.playedAt} /> ·{" "}
-            {Math.floor(item.durationSeconds / 60)} min{" "}
-            {item.durationSeconds % 60} s
+            {Math.floor(item.durationSeconds / 60)} {t("min")}{" "}
+            {item.durationSeconds % 60} {t("s")}
           </p>
           <p>
             {item.result} · {item.score.join(" : ")} ·{" "}
             {item.rankDelta > 0 ? "+" : ""}
-            {item.rankDelta} RP
+            {item.rankDelta} {t("RP")}
           </p>
-          {item.reportPath && <Link to={item.reportPath}>Matchbericht</Link>}
+          {item.reportPath && (
+            <Link to={item.reportPath}>{t("Matchbericht")}</Link>
+          )}
         </>
       )}
     />
@@ -250,13 +262,13 @@ export function MatchHistoryPreview({
 }
 
 export function SocialPreview({ data }: { data: DashboardData["friends"] }) {
+  const { t } = useI18n();
   return (
     <Widget
-      title="Freunde"
+      title={t("Freunde")}
       icon={UsersRound}
       data={data}
-      unavailable="Freundeslisten, Einladungen und gemeinsame Spiele sind geplant."
-      empty="Deine Freundesliste ist leer."
+      empty={t("Deine Freundesliste ist leer.")}
       render={(item) => (
         <>
           <div className="dash-person">
@@ -266,11 +278,13 @@ export function SocialPreview({ data }: { data: DashboardData["friends"] }) {
           <StatusBadge
             tone={item.presence === "online" ? "success" : "neutral"}
           >
-            {item.presence === "online" ? "Online" : "Offline"}
+            {item.presence === "online" ? t("Online") : t("Offline")}
           </StatusBadge>
           {item.activity && <p>{item.activity}</p>}
           {item.pending && <p>{item.pending}</p>}
-          {item.lobbyPath && <Link to={item.lobbyPath}>Lobby ansehen</Link>}
+          {item.lobbyPath && (
+            <Link to={item.lobbyPath}>{t("Lobby ansehen")}</Link>
+          )}
         </>
       )}
     />
@@ -282,6 +296,7 @@ export function KnowledgeDnaPreview({
 }: {
   data: DashboardData["knowledge"];
 }) {
+  const { t, locale } = useI18n();
   const ranked =
     data.state === "ready"
       ? {
@@ -293,18 +308,17 @@ export function KnowledgeDnaPreview({
       : data;
   return (
     <Widget
-      title="Wissens-DNA"
+      title={t("Wissens-DNA")}
       icon={Activity}
       data={ranked}
-      unavailable="Dein Wissensprofil entsteht später aus deinen Spielergebnissen."
-      empty="Es liegen noch keine Kategorieergebnisse vor."
+      empty={t("Es liegen noch keine Kategorieergebnisse vor.")}
       render={(item) => (
         <>
           <ProgressBar label={item.category} value={item.accuracy} />
           <p>
-            Ø {(item.averageAnswerMs / 1000).toLocaleString("de-CH")} s ·{" "}
+            Ø {(item.averageAnswerMs / 1000).toLocaleString(locale)} {t("s ·")}{" "}
             {item.change > 0 ? "+" : ""}
-            {item.change} Prozentpunkte
+            {item.change} {t("Prozentpunkte")}
           </p>
           {item.specialization && <p>{item.specialization}</p>}
         </>
@@ -314,13 +328,13 @@ export function KnowledgeDnaPreview({
 }
 
 export function EventPreview({ data }: { data: DashboardData["events"] }) {
+  const { t } = useI18n();
   return (
     <Widget
-      title="Events"
+      title={t("Events")}
       icon={CalendarDays}
       data={data}
-      unavailable="Themenwochen und zeitlich begrenzte Events sind geplant."
-      empty="Aktuell sind keine Events angekündigt."
+      empty={t("Aktuell sind keine Events angekündigt.")}
       render={(item) => (
         <>
           <strong>{item.title}</strong>
@@ -328,7 +342,8 @@ export function EventPreview({ data }: { data: DashboardData["events"] }) {
             {item.world} · {item.description}
           </p>
           <p>
-            <Time value={item.startsAt} /> bis <Time value={item.endsAt} />
+            <Time value={item.startsAt} /> {t("bis")}{" "}
+            <Time value={item.endsAt} />
           </p>
           <p>
             {item.status} · {item.reward}
@@ -341,18 +356,18 @@ export function EventPreview({ data }: { data: DashboardData["events"] }) {
 }
 
 export function TrainingPreview({ data }: { data: DashboardData["training"] }) {
+  const { t } = useI18n();
   return (
     <Widget
-      title="Trainingsempfehlungen"
+      title={t("Trainingsempfehlungen")}
       icon={Crosshair}
       data={data}
-      unavailable="Persönliche Empfehlungen folgen mit dem Trainingszentrum."
-      empty="Aktuell gibt es keine Trainingsempfehlungen."
+      empty={t("Aktuell gibt es keine Trainingsempfehlungen.")}
       render={(item) => (
         <>
           <strong>{item.name}</strong>
           <p>{item.description}</p>
-          {item.path && <Link to={item.path}>Training ansehen</Link>}
+          {item.path && <Link to={item.path}>{t("Training ansehen")}</Link>}
         </>
       )}
     />

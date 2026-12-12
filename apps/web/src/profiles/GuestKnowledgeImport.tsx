@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useState } from "react";
 import {
   playerLimits,
@@ -44,13 +45,25 @@ function ImportOptions({
   profile: OwnProfile;
   accountId?: string;
 }) {
+  const { t, label } = useI18n();
   const store = usePlayer();
   const [snapshot, setSnapshot] = useState(() => readLocalSelection(accountId));
   const [dismissed, setDismissed] = useState(false);
-  const [feedback, setFeedback] = useState("");
+  const [feedback, setFeedback] = useState<"discarded" | number>();
   const action = useAuthAction();
   if (dismissed || (!snapshot.favorites.length && !snapshot.loadout.length))
-    return feedback ? <p role="status">{feedback}</p> : null;
+    return feedback === undefined ? null : (
+      <p role="status">
+        {feedback === "discarded"
+          ? t("Die lokale Auswahl wurde verworfen.")
+          : feedback === 0
+            ? t("Die Auswahl wurde für dein Konto gespeichert.")
+            : t(
+                "Auswahl gespeichert. {count} ungültige oder überzählige Einträge wurden ausgelassen.",
+                { count: feedback },
+              )}
+      </p>
+    );
 
   function save(mode: "replace" | "merge") {
     void action.run(async () => {
@@ -81,22 +94,18 @@ function ImportOptions({
       await store.save({ revision: profile.revision, knowledge });
       clearLocalSelection(accountId);
       setSnapshot({ favorites: [], loadout: [] });
-      setFeedback(
-        skipped
-          ? `Auswahl gespeichert. ${skipped} ungültige oder überzählige Einträge wurden ausgelassen.`
-          : "Die Auswahl wurde für dein Konto gespeichert.",
-      );
+      setFeedback(skipped);
     });
   }
 
   return (
     <section className="profile-guest-integration">
       <h3>
-        {accountId ? "Frühere lokale Kontoauswahl" : "Lokale Gastauswahl"}
+        {accountId ? t("Frühere lokale Kontoauswahl") : t("Lokale Gastauswahl")}
       </h3>
       <p>
-        {snapshot.favorites.length} Favoriten und {snapshot.loadout.length}{" "}
-        Themen auf diesem Gerät.
+        {snapshot.favorites.length} {t("Favoriten und")}{" "}
+        {snapshot.loadout.length} {t("Themen auf diesem Gerät.")}
       </p>
       <div className="ds-actions">
         <button
@@ -105,7 +114,7 @@ function ImportOptions({
           disabled={action.pending || store.busy}
           onClick={() => save("replace")}
         >
-          Lokale Auswahl übernehmen
+          {t("Lokale Auswahl übernehmen")}
         </button>
         <button
           type="button"
@@ -113,7 +122,7 @@ function ImportOptions({
           disabled={action.pending || store.busy}
           onClick={() => save("merge")}
         >
-          Auswahlen zusammenführen
+          {t("Auswahlen zusammenführen")}
         </button>
         <button
           type="button"
@@ -121,7 +130,7 @@ function ImportOptions({
           disabled={action.pending}
           onClick={() => setDismissed(true)}
         >
-          Kontoauswahl behalten
+          {t("Kontoauswahl behalten")}
         </button>
         <button
           type="button"
@@ -130,13 +139,13 @@ function ImportOptions({
           onClick={() => {
             clearLocalSelection(accountId);
             setSnapshot({ favorites: [], loadout: [] });
-            setFeedback("Die lokale Auswahl wurde verworfen.");
+            setFeedback("discarded");
           }}
         >
-          Lokale Auswahl verwerfen
+          {t("Lokale Auswahl verwerfen")}
         </button>
       </div>
-      {action.error && <p role="alert">{action.error}</p>}
+      {action.error && <p role="alert">{label(action.error)}</p>}
     </section>
   );
 }

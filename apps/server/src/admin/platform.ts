@@ -39,6 +39,7 @@ import {
   PlatformChange,
 } from "./admin.dto.js";
 import { QuestionsAdmin } from "./questions/questions-admin.js";
+import { SoloAdmin } from "./questions/solo-admin.js";
 import { publishedQuestionCategories } from "./questions/question-store.js";
 import { ContentAdmin } from "./content-admin.js";
 import { Moderation, ProfileReporting } from "./moderation.js";
@@ -369,6 +370,7 @@ class PlatformAdmin {
     UserAdmin,
     ContentAdmin,
     QuestionsAdmin,
+    SoloAdmin,
     Moderation,
     ProfileReporting,
   ],

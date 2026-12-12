@@ -1,80 +1,101 @@
+.modes-overview {
+  display: grid;
+  gap: 0.8rem;
+}
+.modes-overview .dash-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+.modes-overview h2 {
+  font: 800 clamp(1.7rem, 3.5vw, 2.5rem) / 1.1 var(--font-display);
+}
+.modes-overview .dash-intro { color: var(--muted); }
 .quick-modes,
 .dash-modes {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.9rem;
 }
 .quick-modes {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
 }
 .dash-modes {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .mode-card {
-  --mode-accent: #c2aaff;
+  --mode-accent: light-dark(#6642ac, #c3a8ff);
   position: relative;
   isolation: isolate;
-  display: flex;
-  gap: 0.65rem;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: stretch;
   min-width: 0;
   height: 100%;
-  padding: 0.8rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   transition:
     border-color var(--duration-fast) var(--ease),
-    background-color var(--duration-fast) var(--ease);
+    background-color var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease);
 }
-.mode-card[data-mode="casual"] {
-  --mode-accent: #b4bfef;
-}
-.mode-card[data-mode="conquest"] {
-  --mode-accent: #77ead4;
-}
-.mode-card[data-mode="royale"] {
-  --mode-accent: #ffc16d;
-}
-.mode-card[data-mode="team"] {
-  --mode-accent: #71d7ff;
-}
-.mode-card[data-mode="speedrun"] {
-  --mode-accent: #fce481;
-}
+.mode-card[data-mode="bots"],
 .mode-card[data-mode="boss-raid"] {
-  --mode-accent: #ff9bc0;
+  --mode-accent: light-dark(#9b3928, #ffad92);
 }
-.mode-card[data-mode="private"] {
-  --mode-accent: #84e7ad;
+.mode-card[data-mode="duel"],
+.mode-card[data-mode="royale"] {
+  --mode-accent: light-dark(#8d355b, #f29cc8);
 }
-.mode-card[data-mode="bots"] {
-  --mode-accent: #a4caff;
+.mode-card[data-mode="conquest"],
+.mode-card[data-mode="team"] {
+  --mode-accent: light-dark(#176958, #8ce8d4);
+}
+.mode-card[data-mode="private"],
+.mode-card[data-mode="speedrun"] {
+  --mode-accent: light-dark(#2c55a0, #9cc2ff);
 }
 .mode-card:hover {
   border-color: var(--mode-accent);
   background-color: var(--raised);
+  transform: translateY(-3px);
 }
 .mode-card:focus {
   outline: 2px solid var(--secondary);
   outline-offset: 2px;
 }
+.mode-art {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-height: 5rem;
+  overflow: hidden;
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--mode-accent) 35%, var(--border));
+  color: var(--mode-accent);
+  background:
+    repeating-linear-gradient(128deg, transparent 0 20px, color-mix(in srgb, var(--mode-accent) 11%, transparent) 20px 21px),
+    radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--mode-accent) 34%, var(--surface)), var(--card) 78%);
+}
 .mode-icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.15rem;
-  height: 2.15rem;
+  width: 3.2rem;
+  height: 3.2rem;
   border: 1px solid color-mix(in srgb, var(--mode-accent) 35%, transparent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   color: var(--mode-accent);
-  background: color-mix(in srgb, var(--mode-accent) 10%, transparent);
+  background: color-mix(in srgb, var(--mode-accent) 16%, var(--surface));
 }
 .mode-copy {
   min-width: 0;
-  position: relative;
+  padding: 0.8rem 1.8rem 0.95rem 0.85rem;
 }
 .mode-copy h3 {
-  font-weight: var(--weight-bold);
+  font: 800 clamp(1.4rem, 2.5vw, 1.9rem) / 1.02 var(--font-display);
   line-height: 1.25;
   margin: 0.35rem 0;
   overflow-wrap: anywhere;
@@ -97,80 +118,38 @@
   align-items: center;
   gap: 0.35rem;
   font-size: var(--text-xs);
+  overflow-wrap: anywhere;
 }
+.mode-format svg { flex: none; }
 .mode-arrow {
   position: absolute;
   right: 0.7rem;
-  top: 0.8rem;
+  top: 0.75rem;
   color: var(--mode-accent);
 }
-.mode-card--art {
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1.4rem;
-  padding: 1rem;
-  min-height: 11.8rem;
-  background-image: radial-gradient(
-    ellipse at top right,
-    color-mix(in srgb, var(--mode-accent) 19%, transparent),
-    transparent 76%
-  );
-  overflow: hidden;
+.mode-card--detail {
+  grid-template-rows: auto 1fr;
 }
-.mode-card--art h3 {
-  font-size: 1.15rem;
-}
-.mode-art {
-  position: absolute;
-  z-index: -1;
-  inset: -0.7rem -0.35rem auto auto;
-  display: grid;
-  place-items: center;
-  width: 10rem;
-  height: 10rem;
-  border: 1px dashed currentColor;
-  border-radius: 50%;
-  color: var(--mode-accent);
-  opacity: 0.24;
-  transform: rotate(-14deg);
-}
-.mode-art svg {
-  width: 62%;
-  height: 62%;
-}
-.mode-card[data-mode="duel"] .mode-art svg + svg {
-  position: absolute;
-  opacity: 0.45;
-  transform: scaleX(-1) translateX(22%);
-}
-.mode-card[data-mode="conquest"] .mode-art {
-  border-radius: var(--radius);
-  transform: rotate(-22deg);
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 14px,
-    currentColor 15px,
-    transparent 16px
-  );
-}
-[data-effects="true"] .mode-card--art {
-  background-image: none;
-}
-[data-effects="true"] .mode-art {
-  visibility: hidden;
-}
+.mode-card--detail .mode-art { min-height: 6.25rem; }
+[data-quality="low"] .mode-card--detail { grid-template-rows: 1fr; }
+[data-background="off"] .mode-art { background: var(--card); }
 @media (prefers-reduced-motion: reduce) {
   .mode-card {
     transition: none;
   }
+  .mode-card:hover { transform: none; }
 }
+[data-motion-level="reduced"] .mode-card:hover,
+[data-motion-level="off"] .mode-card:hover { transform: none; }
 @media (max-width: 1100px) {
   .dash-modes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 550px) {
+  .quick-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .dash-modes {
     grid-template-columns: minmax(0, 1fr);
   }

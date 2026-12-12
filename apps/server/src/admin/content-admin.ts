@@ -17,6 +17,7 @@ import { AdminGuard, AdminWrites, Requires } from "./admin-security.js";
 import { found } from "./admin-data.js";
 import { CategoryChange, Id, Reason } from "./admin.dto.js";
 import { publishedQuestionCategories } from "./questions/question-store.js";
+import { playableCoverage } from "../game/questions.js";
 
 @Controller("/api/v1/admin")
 @Envelope()
@@ -170,12 +171,14 @@ export class ContentAdmin {
   @Requires("questions.read")
   async contentHealth() {
     const db = this.prisma.db;
-    const [statuses, categories] = await Promise.all([
+    const [statuses, pool, categories] = await Promise.all([
       db.question.groupBy({ by: ["status"], _count: { _all: true } }),
+      playableCoverage(db,new Date()),
       db.$queryRaw<
         {
           id: string;
           name: string;
+          slug: string;
           children: number;
           questions: number;
           approved: number;
@@ -183,7 +186,7 @@ export class ContentAdmin {
         }[]
       >`
     WITH releases AS (${publishedQuestionCategories})
-    SELECT c.id,c.name,coalesce(children.n,0)::integer children,
+    SELECT c.id,c.name,c.slug,coalesce(children.n,0)::integer children,
       coalesce(questions.n,0)::integer questions,coalesce(questions.approved,0)::integer approved,
       coalesce(published.n,0)::integer published
     FROM "Category" c
@@ -192,6 +195,6 @@ export class ContentAdmin {
     LEFT JOIN (SELECT "categoryId",count(*) n FROM releases GROUP BY "categoryId") published ON published."categoryId"=c.id
     WHERE c.active ORDER BY c.name,c.id LIMIT 2000`,
     ]);
-    return { statuses, categories };
+    return { statuses, categories, playableQuestions: pool.total, playableByLanguage:pool.languages };
   }
 }

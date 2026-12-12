@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
+  supportedLocales,
+  type Locale,
   normalizeUsername,
   passwordLimits,
   validUsername,
@@ -18,6 +20,8 @@ const newPassword = suppliedPassword.min(passwordLimits.min);
 const token = z.string().regex(secretPattern);
 
 export class RegisterDto {
+  @ApiPropertyOptional({ enum: [...supportedLocales] })
+  declare language?: Locale;
   @ApiProperty({ format: "email" })
   declare email: string;
   @ApiProperty({ minLength: 3, maxLength: 24 })
@@ -37,8 +41,20 @@ export class RegisterDto {
       username,
       password: newPassword,
       confirmPassword: suppliedPassword,
+      language: z.enum(supportedLocales).optional(),
     })
     .refine((value) => value.password === value.confirmPassword);
+}
+export class IdentityChangeDto {
+  declare password: string;
+  declare username?: string;
+  declare email?: string;
+  declare resend?: boolean;
+  static schema = z.union([
+    z.strictObject({ username, password: suppliedPassword }),
+    z.strictObject({ email, password: suppliedPassword }),
+    z.strictObject({ resend: z.boolean(), password: suppliedPassword }),
+  ]);
 }
 export class LoginDto {
   @ApiProperty({ description: "Benutzername oder E-Mail-Adresse" })

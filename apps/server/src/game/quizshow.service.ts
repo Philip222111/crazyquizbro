@@ -1,0 +1,538 @@
+import { randomBytes, randomUUID } from "node:crypto";
+import { Injectable } from "@nestjs/common";
+import type { QuizshowRoom, QuizshowSeat } from "@prisma/client";
+import { asLocale, profileCatalog, profileDefaults } from "@mindclash/shared";
+import {
+  defaultShowSettings,
+  showPhases,
+  type ShowAction,
+  type ShowFrame,
+  type ShowPhase,
+  type ShowPlayer,
+} from "@mindclash/shared/quizshow";
+import { PrismaService } from "../database/prisma.service.js";
+import { ApiException } from "../common/errors.js";
+import { blockedPairs } from "./core-online.js";
+import { questionHandlers, stateConflict } from "./domain.js";
+import { canUsePinnedQuestion, quizshowQuestions } from "./questions.js";
+import {
+  account,
+  databaseClock,
+  gameNotFound,
+  type GameActor,
+  type Tx,
+} from "./store.js";
+import {
+  advanceShow,
+  emptyPlayer,
+  initialShow,
+  nextShowDue,
+  openShowRound,
+  personalDeadline,
+  playShowAction,
+  roundQuestion,
+  showStateSchema,
+  type ShowState,
+} from "./quizshow-state.js";
+
+const lobbyMs = 60 * 60_000;
+const offlineMs = 32_000;
+const unavailable = () => new ApiException("FORBIDDEN", 403);
+const roomPhase = (room: QuizshowRoom) =>
+  showPhases.find((phase) => phase === room.phase)!;
+const supportedAvatar = (avatar: string) =>
+  profileCatalog.some(([id]) => id === avatar);
+
+async function profileSeat(tx: Tx, userId: string) {
+  const profile = await tx.playerProfile.findUniqueOrThrow({
+    where: { userId },
+    select: { displayName: true, avatarRef: true },
+  });
+  return {
+    userId,
+    name: profile.displayName.slice(0, 32),
+    avatar: profile.avatarRef ?? profileDefaults.avatar,
+  };
+}
+
+async function loadRoom(tx: Tx, id: string, lock = false) {
+  if (lock)
+    await tx.$queryRaw`SELECT id FROM "QuizshowRoom" WHERE id = ${id}::uuid FOR UPDATE`;
+  const room = await tx.quizshowRoom.findUnique({
+    where: { id },
+    include: { seats: true },
+  });
+  if (!room) throw gameNotFound();
+  return room;
+}
+type Room = Awaited<ReturnType<typeof loadRoom>>;
+
+function standings(room: Room, state: ShowState, now: number): ShowPlayer[] {
+  return room.seats
+    .filter((seat) => !seat.removed || state.players[seat.id])
+    .map((seat) => {
+      const player = state.players[seat.id] ?? emptyPlayer();
+      return {
+        id: seat.id,
+        name: seat.name,
+        avatar: seat.avatar,
+        connected: !seat.removed && now - +seat.seenAt < offlineMs,
+        submitted: !!state.turns[seat.id]?.option,
+        status: player.status,
+        reached: player.reached,
+        secured: player.secured,
+        correct: player.reached,
+        averageMs: player.answers
+          ? Math.round(player.elapsed / player.answers)
+          : null,
+        used: player.used,
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.secured - a.secured ||
+        b.correct - a.correct ||
+        (a.averageMs ?? Infinity) - (b.averageMs ?? Infinity),
+    );
+}
+
+function frame(
+  room: Room,
+  state: ShowState,
+  seat: QuizshowSeat,
+  now: number,
+): ShowFrame {
+  const phase = roomPhase(room);
+  const turn = state.turns[seat.id];
+  const question =
+    phase === "QUESTION" || phase === "REVEAL"
+      ? roundQuestion(state, seat.id)
+      : null;
+  const deadline =
+    phase === "QUESTION" ? personalDeadline(state, seat.id) : null;
+  const correct =
+    question && phase === "REVEAL"
+      ? questionHandlers.MULTIPLE_CHOICE.correctOption(question)
+      : null;
+  return {
+    id: room.id,
+    code: room.code,
+    host: room.hostSeat === seat.id,
+    own: seat.id,
+    version: room.version,
+    serverTime: state.paused ?? now,
+    phase,
+    round: state.round,
+    paused: state.paused !== null,
+    settings: state.settings,
+    players: standings(room, state, now),
+    question: question
+      ? questionHandlers.MULTIPLE_CHOICE.project(question)
+      : null,
+    timer:
+      deadline === null ? null : { deadline, total: deadline - state.opened },
+    submitted: turn?.option ?? null,
+    hidden: turn?.hidden ?? [],
+    audience: turn?.audience ?? null,
+    reveal:
+      correct && question
+        ? {
+            correct,
+            explanation: question.explanation,
+            ownCorrect: turn?.option ? turn.option === correct : null,
+          }
+        : null,
+    failure: state.failure,
+  };
+}
+
+function own(room: Room, actor: GameActor) {
+  const seat = room.seats.find(
+    (entry) => !entry.removed && entry.userId === actor.user.id,
+  );
+  if (!seat) throw gameNotFound();
+  return seat;
+}
+
+@Injectable()
+export class QuizshowService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  create(actor: GameActor, requestId: string) {
+    return this.prisma.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${actor.user.id}::uuid FOR UPDATE`;
+      const now = await databaseClock(tx);
+      await account(tx, actor, now);
+      const existing = await tx.quizshowRoom.findUnique({
+        where: { id: requestId },
+        include: { seats: true },
+      });
+      if (existing) {
+        if (existing.hostSeat !== own(existing, actor).id) throw unavailable();
+        return { roomId: existing.id };
+      }
+      const current = await tx.quizshowSeat.findMany({
+        where: {
+          userId: actor.user.id,
+          removed: false,
+          room: {
+            phase: { in: ["LOBBY", "QUESTION", "REVEAL"] },
+            expiresAt: { gt: now },
+          },
+        },
+        include: { room: { select: { hostSeat: true } } },
+      });
+      if (current.filter((seat) => seat.id === seat.room.hostSeat).length >= 3)
+        throw new ApiException("GAME_LIMIT_REACHED", 409);
+      const hostSeat = randomUUID();
+      const player = await profileSeat(tx, actor.user.id);
+      const settings = await tx.userSettings.findUnique({
+        where: { userId: actor.user.id },
+        select: { language: true },
+      });
+      const room = await tx.quizshowRoom.create({
+        data: {
+          id: requestId,
+          code: randomBytes(5).toString("hex").toUpperCase(),
+          hostSeat,
+          language: asLocale(settings?.language.toLowerCase().split("-")[0]),
+          phase: "LOBBY",
+          expiresAt: new Date(+now + lobbyMs),
+          state: initialShow(defaultShowSettings),
+          seats: { create: { ...player, id: hostSeat, seenAt: now } },
+        },
+      });
+      return { roomId: room.id };
+    });
+  }
+
+  join(actor: GameActor, target: { code: string } | { id: string }) {
+    return this.prisma.db.$transaction(async (tx) => {
+      const found = await tx.quizshowRoom.findUnique({
+        where: target,
+        select: { id: true },
+      });
+      if (!found) throw gameNotFound();
+      const room = await loadRoom(tx, found.id, true);
+      const now = await databaseClock(tx);
+      await account(tx, actor, now);
+      const existing = room.seats.find(
+        ({ userId }) => userId === actor.user.id,
+      );
+      if (existing && !existing.removed) return { roomId: room.id };
+      if (
+        existing ||
+        room.phase !== "LOBBY" ||
+        room.expiresAt <= now ||
+        ("id" in target && !room.public)
+      )
+        throw gameNotFound();
+      const states = showStateSchema.parse(room.state);
+      const members = room.seats.filter(({ removed }) => !removed);
+      if (members.length >= states.settings.capacity)
+        throw new ApiException("GAME_LIMIT_REACHED", 409);
+      if (
+        (
+          await blockedPairs(
+            tx,
+            [actor.user.id],
+            members.flatMap(({ userId }) => (userId ? [userId] : [])),
+          )
+        ).size
+      )
+        throw gameNotFound();
+      await tx.quizshowSeat.create({
+        data: {
+          ...(await profileSeat(tx, actor.user.id)),
+          roomId: room.id,
+          seenAt: now,
+        },
+      });
+      await tx.quizshowRoom.update({
+        where: { id: room.id },
+        data: { version: { increment: 1 } },
+      });
+      return { roomId: room.id };
+    });
+  }
+
+  list(actor: GameActor) {
+    return this.prisma.db.$transaction(async (tx) => {
+      const now = await databaseClock(tx);
+      await account(tx, actor, now);
+      const [rooms, seat] = await Promise.all([
+        tx.quizshowRoom.findMany({
+          where: { phase: "LOBBY", public: true, expiresAt: { gt: now } },
+          include: { seats: { where: { removed: false } } },
+          orderBy: { expiresAt: "desc" },
+          take: 30,
+        }),
+        tx.quizshowSeat.findFirst({
+          where: {
+            userId: actor.user.id,
+            removed: false,
+            room: {
+              phase: { in: ["LOBBY", "QUESTION", "REVEAL"] },
+              expiresAt: { gt: now },
+            },
+          },
+          orderBy: [{ seenAt: "desc" }, { id: "asc" }],
+        }),
+      ]);
+      const hostIds = rooms.flatMap((room) =>
+        room.seats.flatMap(({ userId }) => (userId ? [userId] : [])),
+      );
+      const blocked = await blockedPairs(tx, [actor.user.id], hostIds);
+      return {
+        resume: seat?.roomId ?? null,
+        rooms: rooms.flatMap((room) => {
+          const host = room.seats.find(({ id }) => id === room.hostSeat);
+          if (
+            !host ||
+            room.seats.some(
+              ({ userId }) =>
+                userId && blocked.has([actor.user.id, userId].sort().join(":")),
+            )
+          )
+            return [];
+          return [
+            {
+              id: room.id,
+              host: host.name,
+              players: room.seats.length,
+              capacity: showStateSchema.parse(room.state).settings.capacity,
+              language: room.language,
+            },
+          ];
+        }),
+      };
+    });
+  }
+
+  async snapshot(actor: GameActor, id: string, touch = false) {
+    const view = await this.prisma.db.$transaction(
+      async (tx) => {
+        const now = await databaseClock(tx);
+        await account(tx, actor, now);
+        const room = await loadRoom(tx, id);
+        if (room.phase === "LOBBY" && room.expiresAt <= now)
+          throw gameNotFound();
+        const seat = own(room, actor);
+        return {
+          frame: frame(room, showStateSchema.parse(room.state), seat, +now),
+          seat,
+          now,
+        };
+      },
+      { isolationLevel: "RepeatableRead" },
+    );
+    if (touch && +view.now - +view.seat.seenAt >= 10_000) {
+      await this.prisma.db.quizshowSeat.updateMany({
+        where: {
+          id: view.seat.id,
+          removed: false,
+          userId: actor.user.id,
+          seenAt: { lte: new Date(+view.now - 10_000) },
+        },
+        data: { seenAt: view.now },
+      });
+      const self = view.frame.players.find(({ id }) => id === view.seat.id);
+      if (self) self.connected = true;
+    }
+    return view.frame;
+  }
+
+  change(actor: GameActor, id: string, action: ShowAction) {
+    return this.prisma.db.$transaction(
+      async (tx) => {
+        const room = await loadRoom(tx, id, true);
+        const now = await databaseClock(tx);
+        await account(tx, actor, now);
+        const seat = own(room, actor);
+        let phase = roomPhase(room);
+        let state = showStateSchema.parse(room.state);
+        if (phase === "LOBBY" && room.expiresAt <= now) throw gameNotFound();
+        switch (action.kind) {
+          case "identity":
+            if (phase !== "LOBBY") throw stateConflict();
+            if (!supportedAvatar(action.avatar))
+              throw new ApiException("VALIDATION_FAILED", 400);
+            await tx.quizshowSeat.update({
+              where: { id: seat.id },
+              data: { name: action.name, avatar: action.avatar, seenAt: now },
+            });
+            break;
+          case "answer":
+          case "joker":
+          case "bank":
+            phase = await this.checkRound(tx, state, phase, now);
+            if (phase !== "CANCELLED")
+              playShowAction(state, phase, seat.id, action, +now);
+            break;
+          default:
+            if (room.hostSeat !== seat.id) throw unavailable();
+            if (action.kind === "settings") {
+              if (
+                phase !== "LOBBY" ||
+                room.seats.filter(({ removed }) => !removed).length >
+                  action.settings.capacity
+              )
+                throw stateConflict();
+              state.settings = action.settings;
+            } else if (action.kind === "start") {
+              if (phase !== "LOBBY") throw stateConflict();
+              state.questions = await quizshowQuestions(
+                tx,
+                state.settings,
+                asLocale(room.language),
+                now,
+              );
+              state.run++;
+              state.players = Object.fromEntries(
+                room.seats
+                  .filter(({ removed }) => !removed)
+                  .map(({ id }) => [id, emptyPlayer()]),
+              );
+              phase = openShowRound(state, +now);
+            } else if (action.kind === "rematch") {
+              if (phase !== "RESULTS" && phase !== "CANCELLED")
+                throw stateConflict();
+              state = initialShow(state.settings, state.run);
+              phase = "LOBBY";
+            } else if (action.kind === "kick") {
+              if (
+                phase === "RESULTS" ||
+                phase === "CANCELLED" ||
+                action.seat === room.hostSeat ||
+                !room.seats.some(
+                  ({ id, removed }) => id === action.seat && !removed,
+                )
+              )
+                throw stateConflict();
+              await tx.quizshowSeat.update({
+                where: { id: action.seat },
+                data: { removed: true },
+              });
+              const kicked = state.players[action.seat];
+              if (kicked?.status === "ACTIVE") kicked.status = "OUT";
+            } else {
+              if (phase !== "QUESTION" && phase !== "REVEAL")
+                throw stateConflict();
+              if (action.kind === "pause" && state.paused === null)
+                state.paused = +now;
+              else if (action.kind === "resume" && state.paused !== null) {
+                const duration = +now - state.paused;
+                state.opened += duration;
+                if (state.revealAt !== null) state.revealAt += duration;
+                state.paused = null;
+              } else throw stateConflict();
+            }
+        }
+        await this.advance(tx, room, state, phase, now);
+        const updated = await loadRoom(tx, id);
+        return frame(updated, state, own(updated, actor), +now);
+      },
+      { timeout: 12_000 },
+    );
+  }
+
+  private async checkRound(
+    tx: Tx,
+    state: ShowState,
+    phase: ShowPhase,
+    now: Date,
+  ): Promise<ShowPhase> {
+    if (phase !== "QUESTION") return phase;
+    const current = state.questions[state.round - 1]!;
+    for (const question of [current.primary, current.spare]) {
+      if (
+        question &&
+        !(await canUsePinnedQuestion(
+          tx,
+          { questionId: question.id, snapshot: question },
+          now,
+          true,
+        ))
+      ) {
+        state.failure = "CONTENT_WITHDRAWN";
+        return "CANCELLED";
+      }
+    }
+    return phase;
+  }
+
+  private async advance(
+    tx: Tx,
+    room: Room,
+    state: ShowState,
+    phase: ShowPhase,
+    now: Date,
+  ) {
+    for (const seat of room.seats) {
+      const player = state.players[seat.id];
+      if (seat.removed && player?.status === "ACTIVE") player.status = "OUT";
+    }
+    const previousRound = state.round;
+    phase = advanceShow(
+      state,
+      await this.checkRound(tx, state, phase, now),
+      +now,
+    );
+    if (state.round !== previousRound)
+      phase = await this.checkRound(tx, state, phase, now);
+    if (phase === "RESULTS" && room.phase !== phase) {
+      const rows = standings(room, state, +now).map(
+        ({ id, reached, secured, correct, averageMs, status, used }) => ({
+          id,
+          reached,
+          secured,
+          correct,
+          averageMs,
+          status,
+          used,
+        }),
+      );
+      await tx.quizshowResult.create({
+        data: {
+          roomId: room.id,
+          run: state.run,
+          endedAt: now,
+          standings: rows,
+        },
+      });
+    }
+    const due = nextShowDue(state, phase, +now);
+    await tx.quizshowRoom.update({
+      where: { id: room.id },
+      data: {
+        phase,
+        state,
+        public: state.settings.public,
+        version: { increment: 1 },
+        expiresAt: new Date(+now + (phase === "LOBBY" ? lobbyMs : 6 * lobbyMs)),
+        dueAt: due === null ? null : new Date(due),
+      },
+    });
+    return phase;
+  }
+
+  async advanceDue(override?: Date) {
+    const now = override ?? new Date();
+    const due = await this.prisma.db.quizshowRoom.findMany({
+      where: { dueAt: { lte: now } },
+      orderBy: { dueAt: "asc" },
+      take: 16,
+      select: { id: true },
+    });
+    for (const { id } of due)
+      await this.prisma.db.$transaction(async (tx) => {
+        const room = await loadRoom(tx, id, true);
+        const time = override ?? (await databaseClock(tx));
+        if (room.dueAt && room.dueAt <= time) {
+          const state = showStateSchema.parse(room.state);
+          const phase = await this.checkRound(tx, state, roomPhase(room), time);
+          await this.advance(tx, room, state, phase, time);
+        }
+      });
+  }
+}

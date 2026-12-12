@@ -1,0 +1,58 @@
+import { questionFormats } from "@mindclash/shared/questions";
+import { type Message } from "../i18n/messages";
+
+const codes: Record<string, Message> = {
+  DRAFT: "Entwurf",
+  IN_REVIEW: "In Prüfung",
+  CHANGES_REQUESTED: "Änderungen angefordert",
+  APPROVED: "Freigegeben",
+  PUBLISHED: "Veröffentlicht",
+  REJECTED: "Abgelehnt",
+  ARCHIVED: "Archiviert",
+  EASY: "Leicht",
+  MEDIUM: "Mittel",
+  HARD: "Schwer",
+  EXPERT: "Experte",
+  CHECKED: "Geprüft",
+  TO_CHECK: "Offen",
+  BLOCK: "Blockierend",
+  WARN: "Warnung",
+  TIP: "Tipp",
+  PLAYER: "Spieler",
+  EDITOR: "Redaktion",
+  MODERATOR: "Moderation",
+  ADMIN: "Administration",
+  ACTIVE: "Aktiv",
+  PENDING_VERIFICATION: "Bestätigung ausstehend",
+  SUSPENDED: "Gesperrt",
+  DISABLED: "Deaktiviert",
+  ANONYMIZED: "Anonymisiert",
+  OPEN: "Offen",
+  ASSIGNED: "Zugewiesen",
+  RESOLVED: "Erledigt",
+  SUCCEEDED: "Erfolgreich",
+  FAILED: "Fehlgeschlagen",
+  INFO: "Information",
+  UPDATE: "Aktualisierung",
+  MAINTENANCE: "Wartung",
+  TECHNICAL: "Technischer Hinweis",
+  IMPORTANT: "Wichtig",
+  true: "Ja",
+  false: "Nein",
+  newest: "Neueste zuerst",
+  oldest: "Älteste zuerst",
+  username: "Benutzername",
+  updated: "Zuletzt geändert",
+  assign: "Zuweisen",
+  resolve: "Erledigen",
+  reject: "Ablehnen",
+  none: "Keines",
+  bio: "Biografie",
+  name: "Name",
+  avatar: "Avatar",
+};
+export function editorialLabel(value: string, label: (key: string) => string) {
+  if (Object.hasOwn(questionFormats, value))
+    return label(questionFormats[value as keyof typeof questionFormats][0]);
+  return label(Object.hasOwn(codes, value) ? codes[value]! : value);
+}

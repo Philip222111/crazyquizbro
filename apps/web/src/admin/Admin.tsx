@@ -1,4 +1,9 @@
-import { lazy, Suspense } from "react";
+import { useI18n } from "../i18n/LanguageProvider";
+import { LanguageSelect } from "../i18n/LanguageSelect";
+import { PlayerProvider } from "../profiles/PlayerProvider";
+import { LanguageProvider } from "../i18n/LanguageProvider";
+import { FactorGate } from "../auth/FactorGate";
+import { lazy, Suspense, useRef, useState } from "react";
 import { type ReactNode } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
 import {
@@ -9,6 +14,7 @@ import {
   History,
   LayoutDashboard,
   Megaphone,
+  Menu,
   Settings,
   Shield,
   Users,
@@ -48,16 +54,23 @@ const pages = [
 export default function Admin() {
   return (
     <AuthProvider>
-      <AdminLayout />
+      <PlayerProvider>
+        <LanguageProvider>
+          <AdminLayout />
+        </LanguageProvider>
+      </PlayerProvider>
     </AuthProvider>
   );
 }
 function AdminLayout() {
+  const { t, label: localized } = useI18n();
   const { state } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const main = useRef<HTMLElement>(null);
   if (state.status === "initializing")
     return (
       <main className="admin-content" role="status">
-        Sitzung wird geprüft …
+        {t("Sitzung wird geprüft …")}
       </main>
     );
   if (
@@ -66,76 +79,97 @@ function AdminLayout() {
   )
     return (
       <main className="admin-content">
-        <h1>Kein Administrationszugriff</h1>
+        <h1>{t("Kein Administrationszugriff")}</h1>
         {state.status === "guest" && (
-          <Link to="/login?weiter=%2Fadmin">Anmelden</Link>
+          <Link to="/login?weiter=%2Fadmin">{t("Anmelden")}</Link>
         )}{" "}
-        <Link to="/">Zur Plattform</Link>
+        <Link to="/">{t("Zur Plattform")}</Link>
       </main>
     );
   const admin = state.user;
   return (
-    <div className="admin-app">
-      <aside className="admin-sidebar">
-        <Link to="/admin" className="admin-brand">
-          <img src="/favicon.svg" alt="" /> MINDCLASH
-        </Link>
-        <nav aria-label="Verwaltung">
-          {pages
-            .filter(([, , , right]) => allowed(admin.role, right))
-            .map(([path, label, Icon]) => (
-              <NavLink
-                key={path}
-                end={!path}
-                to={"/admin" + (path ? "/" + path : "")}
-              >
-                <Icon size={17} aria-hidden="true" />
-                {label}
-              </NavLink>
-            ))}
-        </nav>
-      </aside>
-      <div className="admin-workspace">
-        <header className="admin-header">
-          <Link to="/">Zur Plattform</Link>
-          <span>
-            {admin.displayName} · {admin.role}
-          </span>
-        </header>
-        <main className="admin-content">
-          <Routes>
-            {pages.map(([path, title, , right]) => (
+    <FactorGate key={admin.id} owner={admin.id}>
+      <div className="admin-app">
+        <aside className="admin-sidebar">
+          <div className="admin-sidebar-header">
+            <Link to="/admin" className="admin-brand">
+              <img src="/favicon.svg" alt="" /> MINDCLASH
+            </Link>
+            <button
+              type="button"
+              className="admin-nav-toggle"
+              aria-expanded={menuOpen}
+              aria-controls="admin-navigation"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <Menu size={18} aria-hidden="true" /> {t("Verwaltung")}
+            </button>
+          </div>
+          <nav id="admin-navigation" aria-label={t("Verwaltung")} data-open={menuOpen}>
+            {pages
+              .filter(([, , , right]) => allowed(admin.role, right))
+              .map(([path, label, Icon]) => (
+                <NavLink
+                  key={path}
+                  end={!path}
+                  to={"/admin" + (path ? "/" + path : "")}
+                  onClick={(event) => {
+                    if (!menuOpen || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    setMenuOpen(false);
+                    requestAnimationFrame(() => main.current?.focus());
+                  }}
+                >
+                  <Icon size={17} aria-hidden="true" />
+                  {localized(label)}
+                </NavLink>
+              ))}
+          </nav>
+        </aside>
+        <div className="admin-workspace">
+          <header className="admin-header">
+            <LanguageSelect />
+            <Link to="/">{t("Zur Plattform")}</Link>
+            <span>
+              {admin.displayName} · {localized(admin.role)}
+            </span>
+          </header>
+          <main className="admin-content" ref={main} tabIndex={-1}>
+            <Routes>
+              {pages.map(([path, title, , right]) => (
+                <Route
+                  key={path}
+                  path={path === "questions" ? "questions/*" : path || "/"}
+                  element={
+                    <AdminPage
+                      key={path}
+                      admin={admin}
+                      title={localized(title)}
+                      right={right}
+                      path={path}
+                    />
+                  }
+                />
+              ))}
+              <Route path="users/:id" element={<UserDetail admin={admin} />} />
               <Route
-                key={path}
-                path={path === "questions" ? "questions/*" : path || "/"}
+                path="categories/:id"
+                element={<CategoryDetail admin={admin} />}
+              />
+              <Route
+                path="moderation/:id"
+                element={<ReportDetail admin={admin} />}
+              />
+              <Route
+                path="*"
                 element={
-                  <AdminPage
-                    key={path}
-                    admin={admin}
-                    title={title}
-                    right={right}
-                    path={path}
-                  />
+                  <Heading title={t("Administrationsseite nicht gefunden")} />
                 }
               />
-            ))}
-            <Route path="users/:id" element={<UserDetail admin={admin} />} />
-            <Route
-              path="categories/:id"
-              element={<CategoryDetail admin={admin} />}
-            />
-            <Route
-              path="moderation/:id"
-              element={<ReportDetail admin={admin} />}
-            />
-            <Route
-              path="*"
-              element={<Heading title="Administrationsseite nicht gefunden" />}
-            />
-          </Routes>
-        </main>
+            </Routes>
+          </main>
+        </div>
       </div>
-    </div>
+    </FactorGate>
   );
 }
 function AdminPage({
@@ -149,8 +183,9 @@ function AdminPage({
   right: AdminRight;
   path: string;
 }) {
+  const { t } = useI18n();
   if (!allowed(admin.role, right))
-    return <Heading title="Zugriff verweigert" />;
+    return <Heading title={t("Zugriff verweigert")} />;
   let content: ReactNode;
   switch (path) {
     case "":
@@ -173,12 +208,12 @@ function AdminPage({
             <>
               <Text
                 name="role"
-                label="Rolle"
+                label={t("Rolle")}
                 options={["PLAYER", "EDITOR", "MODERATOR", "ADMIN"]}
               />
               <Text
                 name="status"
-                label="Status"
+                label={t("Status")}
                 options={[
                   "ACTIVE",
                   "PENDING_VERIFICATION",
@@ -189,12 +224,12 @@ function AdminPage({
               />
               <Text
                 name="verified"
-                label="E-Mail bestätigt"
+                label={t("E-Mail bestätigt")}
                 options={["true", "false"]}
               />
               <Text
                 name="sort"
-                label="Reihenfolge"
+                label={t("Reihenfolge")}
                 options={["newest", "oldest", "username"]}
               />
             </>
@@ -208,7 +243,7 @@ function AdminPage({
     case "questions":
       return (
         <Suspense
-          fallback={<p role="status">Fragenverwaltung wird geladen …</p>}
+          fallback={<p role="status">{t("Fragenverwaltung wird geladen …")}</p>}
         >
           <QuestionsWorkspace admin={admin} />
         </Suspense>
@@ -230,7 +265,7 @@ function AdminPage({
           filters={
             <Text
               name="status"
-              label="Status"
+              label={t("Status")}
               options={["OPEN", "ASSIGNED", "RESOLVED", "REJECTED"]}
             />
           }
@@ -260,15 +295,15 @@ function AdminPage({
           }
           filters={
             <>
-              <Text name="from" label="Von" type="datetime-local" />
-              <Text name="to" label="Bis" type="datetime-local" />
-              <Text name="actorId" label="Konto-ID" />
+              <Text name="from" label={t("Von")} type="datetime-local" />
+              <Text name="to" label={t("Bis")} type="datetime-local" />
+              <Text name="actorId" label={t("Konto-ID")} />
               {path === "audit-log" && (
                 <>
-                  <Text name="resource" label="Ressource" />
+                  <Text name="resource" label={t("Ressource")} />
                   <Text
                     name="result"
-                    label="Ergebnis"
+                    label={t("Ergebnis")}
                     options={["SUCCEEDED", "REJECTED", "FAILED"]}
                   />
                 </>

@@ -25,7 +25,13 @@ type AuthContext = {
 };
 const context = createContext<AuthContext | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({
+  children,
+  keepSessionOnNetworkError = false,
+}: {
+  children: ReactNode;
+  keepSessionOnNetworkError?: boolean;
+}) {
   const [state, setState] = useState<AuthState>({ status: "initializing" });
   const active = useRef<AbortController | null>(null);
   const change = useCallback((next: AuthState) => {
@@ -42,16 +48,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setState({ status: "authenticated", user });
     } catch (error) {
       if (controller.signal.aborted) return;
-      setState({
-        status:
-          error instanceof ApiClientError && error.status === 401
-            ? "guest"
-            : "error",
+      setState((current) => {
+        if (error instanceof ApiClientError && error.status === 401)
+          return { status: "guest" };
+        if (
+          keepSessionOnNetworkError &&
+          current.status === "authenticated" &&
+          error instanceof ApiClientError &&
+          (error.kind === "timeout" ||
+            error.kind === "network" ||
+            (error.status ?? 0) >= 500)
+        )
+          return current;
+        return { status: "error" };
       });
     } finally {
       if (active.current === controller) active.current = null;
     }
-  }, []);
+  }, [keepSessionOnNetworkError]);
   useEffect(() => {
     void refresh();
     const onFocus = () => {
@@ -63,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active.current?.abort();
     };
   }, [refresh]);
-  const signedOut = () => change({ status: "guest" });
+  const signedOut = useCallback(() => change({ status: "guest" }), [change]);
   return (
     <context.Provider
       value={{

@@ -1,5 +1,31 @@
 # MINDCLASH
 
+Die lokale Gesamtabnahme der Tasks 01–19 läuft auf einem gemeinsamen Entwicklungsbranch. Der Prüfbericht weist Funktionsnachweise und offene Kriterien je Haupttask aus. [Gesamtabnahme](docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md)
+
+[Lokale Einrichtung](docs/LOCAL_DEVELOPMENT.md) · [Hosting vorbereiten](docs/DEPLOYMENT_PREPARATION.md) · [Projektstabilisierung nach Task 19](docs/PROJECT_STABILIZATION_TASK_19_1.md)
+
+Unter `/play` führen vier Einstiege zur Quizshow-Pyramide, zum Bot-Training, zu Unranked und zu Ranked. In der Pyramide treten ein bis zehn Personen über 15 Stufen an. Ranked und Unranked verwenden Teamformate von 1v1 bis 4v4. [Pyramide starten und prüfen](docs/acceptance/CORE_PYRAMID_QUIZSHOW.md)
+
+## Trainingszentrum und Quiz-Bots
+
+Unter /training lassen sich Solo-Training, Themen- und Schwierigkeitsübungen, Bot-Duelle und die Bot-Arena konfigurieren. Training nutzt veröffentlichte Fragen und die bestehende Matchoberfläche. [Lokal starten und prüfen](docs/TRAINING_TESTING.md) · [Trainingsmodi](docs/TRAINING_MODE.md)
+
+## Interaktive Matchoberfläche
+
+Die interne Arena unter /match/:matchId zeigt die autoritative Vorbereitung, Single-Choice-Fragen, aufgelöste Antworten und bestätigte Punkte. Das Entwicklungslabor /dev/match-ui legt mit einer gültigen Sitzung echte Referenzmatches an. [Lokal starten und prüfen](docs/MATCH_UI_TESTING.md) · [Architektur](docs/MATCH_UI_ARCHITECTURE.md)
+
+## Dynamisches Punktesystem
+
+Task 17 ergänzt den Referenzmatch um serverseitige Basis- und Bonuspunkte, Combo, Perfect-Match-Bonus und Rangfolge. STANDARD und PURE_ACCURACY sind als versionierte Strategien verfügbar. [Scoring und API](docs/SCORING_ENGINE.md) · [Lokale Prüfungen](docs/SCORING_TESTING.md)
+
+## Serverseitige Game Engine
+
+Task 16 stellt einen internen Referenzmatch mit serverseitigem Rundenfortschritt, verbindlicher Single-Choice-Auswertung und persistierten Ereignissen bereit. Die Referenz-API lässt sich lokal mit `GAME_ENGINE_ENABLED=true` einschalten. Sie setzt tatsächlich veröffentlichte Fragen in aktiven Unterkategorien voraus. [Engine und API](docs/GAME_ENGINE.md) · [Lokale Prüfungen](docs/GAME_ENGINE_TESTING.md)
+
+## Initialer Fragenpool
+
+Task 15 stellt einen Validator und einen versionierten Import für redaktionelle Content-Pakete bereit. Der erste Bestand umfasst 238 Entwürfe. Informationen zu den getrennt verwahrten Paketen, zur Validierung und zum lokalen Dry Run stehen in der [Content-Dokumentation](docs/INITIAL_QUESTION_POOL.md).
+
 ## Fragenverwaltung
 
 Die Redaktion verwaltet Fragen unter `/admin/questions`. Hintergründe zu Quellen, Review, Versionen und Austauschformaten stehen im [Question Management Center](docs/QUESTION_MANAGEMENT.md).

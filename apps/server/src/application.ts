@@ -17,6 +17,7 @@ import { Connections } from "./realtime/connections.js";
 import { RealtimeGateway } from "./realtime/realtime.gateway.js";
 import { Sessions } from "./auth/sessions.js";
 import { AuthSecurity } from "./auth/security.js";
+import { GameEngine } from "./game/engine.js";
 
 export async function startApplication(
   config: RuntimeConfig,
@@ -52,6 +53,7 @@ export async function startApplication(
         app.get(Connections),
         app.get(AuthSecurity),
         app.get(Sessions),
+        config.gameEngine || config.training || config.coreMultiplayer ? app.get(GameEngine) : undefined,
       ),
     );
   const state = app.get(HealthState);
@@ -77,11 +79,12 @@ export async function startApplication(
     return closing;
   }
   try {
-    await app.listen(config.port, "127.0.0.1");
+    await app.listen(config.port, config.host);
     state.running();
     logger.event("INFO", "server.started", {
       port: config.port,
       environment: config.environment,
+      ...(config.soloCatalog ? { localSoloEditorial: true } : {}),
     });
   } catch (error) {
     await shutdown();

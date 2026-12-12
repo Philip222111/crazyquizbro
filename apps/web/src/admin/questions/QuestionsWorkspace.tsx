@@ -1,3 +1,5 @@
+import { editorialLabel } from "../editorial-labels";
+import { useI18n } from "../../i18n/LanguageProvider";
 import { useState, type FormEvent } from "react";
 import {
   Link,
@@ -7,7 +9,10 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
-import { allowed, type AuthUser } from "@mindclash/shared";
+import { nativeNames } from "../../i18n/messages";
+import { categoryName } from "../../i18n/categories";
+import { validateQuestionDraft } from "@mindclash/shared/question-validation";
+import { allowed, isLocale, type AuthUser } from "@mindclash/shared";
 import {
   editorialStatuses,
   formatSchema,
@@ -21,7 +26,14 @@ import {
   readQuestionExchange,
   writeQuestionCsv,
 } from "@mindclash/shared/question-exchange";
-import { Action, Feedback, Heading, Table, Text } from "../AdminComponents";
+import {
+  Action,
+  Feedback,
+  Heading,
+  Table,
+  Text,
+  adminFieldLabel,
+} from "../AdminComponents";
 import { changeAdmin, useAdminQuery } from "../admin-api";
 import {
   base,
@@ -31,10 +43,13 @@ import {
   type QuestionInfo,
 } from "./QuestionEditor";
 import "./questions.css";
+import LocalEditorial from "./LocalEditorial";
+import { TranslationStatus } from "./TranslationStatus";
 
 export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
+  const { t, label: localized } = useI18n();
   if (!allowed(admin.role, "questions.read"))
-    return <Heading title="Zugriff verweigert" />;
+    return <Heading title={t("Zugriff verweigert")} />;
   const items = [
     ["", "Fragenübersicht"],
     ["review", "Review Queue"],
@@ -45,18 +60,30 @@ export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
   if (allowed(admin.role, "questions.create"))
     items.push(["new", "Neue Frage"]);
   if (allowed(admin.role, "questions.import")) items.push(["import", "Import"]);
+  if (allowed(admin.role, "questions.review"))
+    items.push(["local", "Lokale Solo-Redaktion"]);
   if (allowed(admin.role, "questions.export")) items.push(["export", "Export"]);
   return (
     <div className="questions-workspace">
-      <nav className="question-nav" aria-label="Fragenverwaltung">
+      <nav className="question-nav" aria-label={t("Fragenverwaltung")}>
         {items.map(([path, label]) => (
           <NavLink key={path} end={!path} to={base + (path ? "/" + path : "")}>
-            {label}
+            {localized(label ?? "")}
           </NavLink>
         ))}
       </nav>
       <Routes>
         <Route index element={<QuestionList admin={admin} />} />
+        <Route
+          path="local"
+          element={
+            admin.role === "ADMIN" ? (
+              <LocalEditorial key={admin.id} owner={admin.id} />
+            ) : (
+              <Heading title={t("Zugriff verweigert")} />
+            )
+          }
+        />
         <Route
           path="review"
           element={<QuestionList key="review" admin={admin} queue />}
@@ -73,7 +100,7 @@ export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
             allowed(admin.role, "questions.create") ? (
               <Editor admin={admin} />
             ) : (
-              <Heading title="Zugriff verweigert" />
+              <Heading title={t("Zugriff verweigert")} />
             )
           }
         />
@@ -83,7 +110,7 @@ export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
             allowed(admin.role, "questions.import") ? (
               <Exchange admin={admin} />
             ) : (
-              <Heading title="Zugriff verweigert" />
+              <Heading title={t("Zugriff verweigert")} />
             )
           }
         />
@@ -93,7 +120,7 @@ export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
             allowed(admin.role, "questions.export") ? (
               <Exchange admin={admin} download />
             ) : (
-              <Heading title="Zugriff verweigert" />
+              <Heading title={t("Zugriff verweigert")} />
             )
           }
         />
@@ -108,7 +135,7 @@ export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
         />
         <Route
           path="*"
-          element={<Heading title="Fragenansicht nicht gefunden" />}
+          element={<Heading title={t("Fragenansicht nicht gefunden")} />}
         />
       </Routes>
     </div>
@@ -128,7 +155,11 @@ type ListItem = {
   language: string;
   version: number;
   publishedVersion: number | null;
-  category: { name: string; parent?: { name: string } };
+  category: {
+    name: string;
+    slug: string;
+    parent?: { name: string; slug: string };
+  };
   updatedAt: string;
   createdAt: string;
   editorId: string | null;
@@ -146,18 +177,24 @@ function filtersForm(
   set(values);
 }
 function Categories({ owner, value }: { owner: string; value?: string }) {
+  const { t, locale } = useI18n();
   const result = useAdminQuery<{
-    items: { id: string; name: string; parentId: string | null }[];
+    items: {
+      id: string;
+      name: string;
+      slug: string;
+      parentId: string | null;
+    }[];
   }>("categories", owner);
   return (
     <label>
-      Kategorie
+      {t("Kategorie")}
       <select name="categoryId" defaultValue={value ?? ""}>
-        <option value="">Alle Kategorien</option>
+        <option value="">{t("Alle Kategorien")}</option>
         {result.data?.items.map((category) => (
           <option key={category.id} value={category.id}>
             {category.parentId ? "↳ " : ""}
-            {category.name}
+            {categoryName(category.slug, locale, category.name)}
           </option>
         ))}
       </select>
@@ -173,6 +210,7 @@ function QuestionList({
   queue?: boolean;
   archived?: boolean;
 }) {
+  const { t, label, locale } = useI18n();
   const [query, set] = useSearchParams();
   const params = new URLSearchParams(query);
   if (archived) params.set("status", "ARCHIVED");
@@ -195,10 +233,10 @@ function QuestionList({
       <Heading
         title={
           queue
-            ? "Review Queue"
+            ? t("Review Queue")
             : archived
-              ? "Fragenarchiv"
-              : "Question Management Center"
+              ? t("Fragenarchiv")
+              : t("Question Management Center")
         }
       />
       <form
@@ -212,10 +250,10 @@ function QuestionList({
       >
         <Text
           name="q"
-          label="Fragen durchsuchen"
+          label={t("Fragen durchsuchen")}
           initial={params.get("q") ?? ""}
         />
-        <Text name="tag" label="Tag" initial={params.get("tag") ?? ""} />
+        <Text name="tag" label={t("Tag")} initial={params.get("tag") ?? ""} />
         <Categories
           owner={admin.id}
           value={params.get("categoryId") ?? undefined}
@@ -230,7 +268,7 @@ function QuestionList({
         {!archived && (
           <Text
             name="status"
-            label="Status"
+            label={t("Status")}
             options={
               queue
                 ? ["IN_REVIEW", "CHANGES_REQUESTED", "REJECTED", "APPROVED"]
@@ -241,41 +279,42 @@ function QuestionList({
         )}
         <Text
           name="type"
-          label="Format"
+          label={t("Format")}
           options={Object.keys(questionFormats)}
+          optionLabel={(value) => label(showFormat(value))}
           initial={params.get("type") ?? ""}
         />
         <Text
           name="difficulty"
-          label="Schwierigkeit"
+          label={t("Schwierigkeit")}
           options={questionDifficulties}
           initial={params.get("difficulty") ?? ""}
         />
         <Text
           name="language"
-          label="Sprache"
+          label={t("Sprache")}
           initial={params.get("language") ?? ""}
         />
         <Text
           name="from"
-          label="Erstellt ab"
+          label={t("Erstellt ab")}
           type="date"
           initial={params.get("from") ?? ""}
         />
         <Text
           name="to"
-          label="Erstellt bis"
+          label={t("Erstellt bis")}
           type="date"
           initial={params.get("to") ?? ""}
         />
         <Text
           name="sort"
-          label="Sortierung"
+          label={t("Sortierung")}
           options={["updated", "newest", "oldest"]}
           initial={params.get("sort") ?? "updated"}
           required
         />
-        <button>Filtern</button>
+        <button>{t("Filtern")}</button>
       </form>
       {q.data ? (
         <>
@@ -283,20 +322,20 @@ function QuestionList({
             className="admin-table"
             role="region"
             tabIndex={0}
-            aria-label="Fragenliste"
+            aria-label={t("Fragenliste")}
           >
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Frage</th>
-                  <th scope="col">Kategorie</th>
-                  <th scope="col">Format</th>
-                  <th scope="col">Schwierigkeit</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Version</th>
-                  <th scope="col">Sprache</th>
-                  <th scope="col">Geändert</th>
-                  <th scope="col">Auswahl</th>
+                  <th scope="col">{t("Frage")}</th>
+                  <th scope="col">{t("Kategorie")}</th>
+                  <th scope="col">{t("Format")}</th>
+                  <th scope="col">{t("Schwierigkeit")}</th>
+                  <th scope="col">{t("Status")}</th>
+                  <th scope="col">{t("Version")}</th>
+                  <th scope="col">{t("Sprache")}</th>
+                  <th scope="col">{t("Geändert")}</th>
+                  <th scope="col">{t("Auswahl")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -317,33 +356,51 @@ function QuestionList({
                       </Link>
                       <small>
                         {row.id}
-                        {row.developmentKey ? " · Entwicklung" : ""}
+                        {row.developmentKey ? t(" · Entwicklung") : ""}
                       </small>
                     </td>
                     <td>
                       {row.category.parent?.name &&
-                        row.category.parent.name + " / "}
-                      {row.category.name}
+                        categoryName(
+                          row.category.parent.slug,
+                          locale,
+                          row.category.parent.name,
+                        ) + " / "}
+                      {categoryName(
+                        row.category.slug,
+                        locale,
+                        row.category.name,
+                      )}
                     </td>
-                    <td>{showFormat(row.type)}</td>
-                    <td>{row.difficulty}</td>
-                    <td>{row.status}</td>
+                    <td>{label(showFormat(row.type))}</td>
+                    <td>{label(row.difficulty)}</td>
+                    <td>{label(row.status)}</td>
                     <td>
                       {row.version}
                       {row.publishedVersion &&
                       row.publishedVersion !== row.version
-                        ? " · veröffentlicht " + row.publishedVersion
+                        ? t(" · veröffentlicht {version}", {
+                            version: row.publishedVersion,
+                          })
                         : ""}
                     </td>
-                    <td>{row.language}</td>
-                    <td title={row.createdAt}>{row.updatedAt.slice(0, 10)}</td>
+                    <td>
+                      {isLocale(row.language)
+                        ? nativeNames[row.language]
+                        : row.language}
+                    </td>
+                    <td title={new Date(row.createdAt).toLocaleString(locale)}>
+                      {new Date(row.updatedAt).toLocaleDateString(locale)}
+                    </td>
                     <td>
                       {!row.developmentKey &&
                         row.status === "DRAFT" &&
                         allowed(admin.role, "questions.submit") && (
                           <input
                             type="checkbox"
-                            aria-label={"Entwurf auswählen: " + row.text}
+                            aria-label={t("Entwurf auswählen: {title}", {
+                              title: row.text,
+                            })}
                             checked={selected.some((i) => i.id === row.id)}
                             disabled={
                               selected.length >= 20 &&
@@ -368,20 +425,29 @@ function QuestionList({
             </table>
           </div>
           {!q.data.items.length && (
-            <p>Keine Fragen für diese Filter gefunden.</p>
+            <p>{t("Keine Fragen für diese Filter gefunden.")}</p>
           )}
           <div className="admin-pager">
             <button onClick={() => go(page - 1)} disabled={page <= 1}>
-              Zurück
+              {t("Zurück")}
             </button>
-            <span>Seite {page}</span>
+            <span>
+              {t("Seite")} {page}
+            </span>
             <button onClick={() => go(page + 1)} disabled={!q.data.hasNext}>
-              Weiter
+              {t("Weiter")}
             </button>
           </div>
           {selected.length > 0 && (
             <Action
-              title={`${selected.length} Entwürfe einreichen`}
+              title={t(
+                new Intl.PluralRules(locale).select(selected.length) === "one"
+                  ? "{count} Entwurf einreichen"
+                  : "{count} Entwürfe einreichen",
+                {
+                  count: selected.length,
+                },
+              )}
               submit={async (data) => {
                 await changeAdmin("questions/bulk/submit", admin.id, {
                   entries: selected,
@@ -392,19 +458,20 @@ function QuestionList({
               }}
             >
               <p>
-                Alle ausgewählten Versionen werden gemeinsam geprüft und zur
-                Prüfung eingereicht.
+                {t(
+                  "Alle ausgewählten Versionen werden gemeinsam geprüft und zur Prüfung eingereicht.",
+                )}
               </p>
               <ul>
                 {selected.map((item) => (
                   <li key={item.id}>
                     {q.data?.items.find((row) => row.id === item.id)?.text ??
                       item.id}{" "}
-                    · Version {item.version}
+                    {t("· Version")} {item.version}
                   </li>
                 ))}
               </ul>
-              <Text name="reason" label="Begründung" required />
+              <Text name="reason" label={t("Begründung")} required />
             </Action>
           )}
         </>
@@ -421,6 +488,7 @@ function Detail({
   admin: AuthUser;
   view?: "edit" | "versions";
 }) {
+  const { t, label, locale } = useI18n();
   const { id } = useParams();
   const q = useAdminQuery<QuestionInfo>("questions/" + id, admin.id);
   if (!q.data) return <Feedback error={q.error} />;
@@ -435,7 +503,7 @@ function Detail({
       row.status !== "ARCHIVED" ? (
       <Editor key={row.id + row.version} admin={admin} question={row} />
     ) : (
-      <Heading title="Bearbeitung gesperrt" />
+      <Heading title={t("Bearbeitung gesperrt")} />
     );
   if (view === "versions")
     return <Versions admin={admin} row={row} editable={editable} />;
@@ -483,20 +551,24 @@ function Detail({
   ];
   return (
     <>
-      <Heading title="Redaktionelle Prüfung" />
+      <Heading title={t("Redaktionelle Prüfung")} />
       <div className="question-inline">
-        <Link to={base + "/" + id + "/versions"}>Versionshistorie</Link>
+        <Link to={base + "/" + id + "/versions"}>{t("Versionshistorie")}</Link>
         {editable && !["IN_REVIEW", "ARCHIVED"].includes(row.status) && (
-          <Link to={base + "/" + id + "/edit"}>Frage bearbeiten</Link>
+          <Link to={base + "/" + id + "/edit"}>{t("Frage bearbeiten")}</Link>
         )}
       </div>
       <p>
-        {row.id} · Version {row.version} von {row.versionCount} · {row.status}
+        {row.id} {t("· Version")} {row.version} {t("von")} {row.versionCount} ·{" "}
+        {label(row.status)}
         {row.publishedVersion
-          ? " · Veröffentlicht: " + row.publishedVersion
+          ? t(" · Veröffentlicht: {version}", { version: row.publishedVersion })
           : ""}
       </p>
-      {row.developmentKey && <p>Entwicklungsfrage aus dem Referenzbestand.</p>}
+      <TranslationStatus row={row} />
+      {row.developmentKey && (
+        <p>{t("Entwicklungsfrage aus dem Referenzbestand.")}</p>
+      )}
       {row.editorial ? (
         <div className="question-editor">
           <div>
@@ -506,7 +578,7 @@ function Detail({
               category={row.category}
             />
             <section className="admin-panel">
-              <h2>Quellen und Prüfnotizen</h2>
+              <h2>{t("Quellen und Prüfnotizen")}</h2>
               <p>{row.editorial.notes}</p>
               <ul>
                 {row.editorial.sources.map((source) => (
@@ -514,39 +586,46 @@ function Detail({
                     <a href={source.url} target="_blank" rel="noreferrer">
                       {source.title}
                     </a>{" "}
-                    · {source.author} · {source.status}
+                    · {source.author} · {label(source.status)}
                   </li>
                 ))}
               </ul>
               {row.reviews.map((review, i) => (
                 <article key={i}>
                   <strong>
-                    {review.status} · Version {review.version}
+                    {label(review.status)} {t("· Version")} {review.version}
                   </strong>
                   <p>{review.comment}</p>
-                  <small>{review.reviewedAt}</small>
+                  <small>
+                    {new Date(review.reviewedAt).toLocaleString(locale)}
+                  </small>
                 </article>
               ))}
             </section>
           </div>
           <QuestionDNA
             draft={row.editorial}
-            category={row.category.name}
+            category={categoryName(
+              row.category.slug,
+              locale,
+              row.category.name,
+            )}
             version={row.version}
-            status={row.status}
+            status={editorialLabel(row.status, label)}
           />
         </div>
       ) : (
         <section className="admin-panel">
           <h2>{row.text}</h2>
           <p>
-            {row.category.name} · {showFormat(row.type)} · {row.difficulty}
+            {categoryName(row.category.slug, locale, row.category.name)} ·{" "}
+            {label(showFormat(row.type))} · {label(row.difficulty)}
           </p>
           <ul>
             {row.options.map((option) => (
               <li key={option.text}>
                 {option.text}
-                {option.isCorrect ? " · richtig" : ""}
+                {option.isCorrect ? t(" · richtig") : ""}
               </li>
             ))}
           </ul>
@@ -583,12 +662,12 @@ function Detail({
                   q.reload();
                 }}
               >
-                <Text name="reason" label="Begründung" required />
+                <Text name="reason" label={t("Begründung")} required />
               </Action>
             ))}
       </div>
       {row.status === "IN_REVIEW" && (
-        <Link to={base + "/review"}>Zur Review Queue</Link>
+        <Link to={base + "/review"}>{t("Zur Review Queue")}</Link>
       )}
     </>
   );
@@ -602,6 +681,7 @@ function Versions({
   row: QuestionInfo;
   editable: boolean;
 }) {
+  const { t, locale, label } = useI18n();
   const [page, setPage] = useState(1);
   const [search] = useSearchParams();
   const requested = search.get("version");
@@ -624,38 +704,43 @@ function Versions({
   const previous = revision.data?.editorial;
   return (
     <>
-      <Heading title="Versionsvergleich" />
-      <Link to={base + "/" + row.id}>Zur Frage</Link>
+      <Heading title={t("Versionsvergleich")} />
+      <Link to={base + "/" + row.id}>{t("Zur Frage")}</Link>
       <label>
-        Version auswählen
+        {t("Version auswählen")}
         <select
           value={pick}
           onChange={(event) => setPick(Number(event.target.value))}
         >
-          <option value={row.version}>Version {row.version} (aktuell)</option>
+          <option value={row.version}>
+            {t("Version")} {row.version} {t("(aktuell)")}
+          </option>
           {pick !== row.version &&
             !q.data?.items.some((item) => item.version === pick) && (
-              <option value={pick}>Version {pick}</option>
+              <option value={pick}>
+                {t("Version")} {pick}
+              </option>
             )}
           {q.data?.items.map((item) => (
             <option value={item.version} key={item.version}>
-              Version {item.version} · {item.recordedAt.slice(0, 10)}
+              {t("Version")} {item.version} ·{" "}
+              {new Date(item.recordedAt).toLocaleDateString(locale)}
             </option>
           ))}
         </select>
       </label>
       <div className="admin-pager">
         <button onClick={() => setPage(page - 1)} disabled={page <= 1}>
-          Neuere Revisionen
+          {t("Neuere Revisionen")}
         </button>
         <button onClick={() => setPage(page + 1)} disabled={!q.data?.hasNext}>
-          Ältere Revisionen
+          {t("Ältere Revisionen")}
         </button>
       </div>
       {revision.data ? (
         <section className="admin-panel">
           <h2>
-            Version {pick} und Version {row.version}
+            {t("Version")} {pick} {t("und Version")} {row.version}
           </h2>
           <p>{revision.data.text}</p>
           {current && previous ? (
@@ -668,14 +753,16 @@ function Versions({
                 )
                 .map((key) => (
                   <article key={key}>
-                    <h3>{key}</h3>
+                    <h3>{adminFieldLabel(key, label)}</h3>
                     <div>
                       <section>
-                        <strong>Version {pick}</strong>
+                        <strong>
+                          {t("Version")} {pick}
+                        </strong>
                         <pre>{JSON.stringify(previous[key], null, 2)}</pre>
                       </section>
                       <section>
-                        <strong>Aktuelle Version</strong>
+                        <strong>{t("Aktuelle Version")}</strong>
                         <pre>{JSON.stringify(current[key], null, 2)}</pre>
                       </section>
                     </div>
@@ -693,7 +780,7 @@ function Versions({
             Boolean(previous) &&
             row.status !== "IN_REVIEW" && (
               <Action
-                title="Historische Version als Entwurf übernehmen"
+                title={t("Historische Version als Entwurf übernehmen")}
                 submit={async (data) => {
                   await changeAdmin(
                     "questions/" + row.id + "/decision",
@@ -708,7 +795,7 @@ function Versions({
                   location.assign(base + "/" + row.id);
                 }}
               >
-                <Text name="reason" label="Begründung" required />
+                <Text name="reason" label={t("Begründung")} required />
               </Action>
             )}
         </section>
@@ -719,14 +806,18 @@ function Versions({
   );
 }
 function Coverage({ admin }: { admin: AuthUser }) {
+  const { t, label, locale } = useI18n();
   const [query, set] = useSearchParams();
   const result = useAdminQuery<
     {
       id: string;
       name: string;
+      slug: string;
       difficulty: string | null;
       status: string | null;
       count: number;
+      unchecked: number;
+      overdue: number;
     }[]
   >("questions/coverage?" + query, admin.id);
   const targets = useAdminQuery<
@@ -734,15 +825,30 @@ function Coverage({ admin }: { admin: AuthUser }) {
       categoryId: string;
       difficulty: string;
       target: number;
-      category: { name: string; parentId: string | null };
+      category: { name: string; slug: string; parentId: string | null };
     }[]
   >("questions/targets?" + query, admin.id);
   const groups = new Map<
     string,
-    { name: string; count: Record<string, number> }
+    {
+      name: string;
+      count: Record<string, number>;
+      published: number;
+      unchecked: number;
+      overdue: number;
+    }
   >();
   for (const row of result.data ?? []) {
-    const group = groups.get(row.id) ?? { name: row.name, count: {} };
+    const group = groups.get(row.id) ?? {
+      name: categoryName(row.slug, locale, row.name),
+      count: {},
+      published: 0,
+      unchecked: 0,
+      overdue: 0,
+    };
+    group.published += row.status === "PUBLISHED" ? row.count : 0;
+    group.unchecked += row.unchecked;
+    group.overdue += row.overdue;
     if (row.difficulty)
       group.count[row.difficulty] =
         (group.count[row.difficulty] ?? 0) + row.count;
@@ -750,10 +856,10 @@ function Coverage({ admin }: { admin: AuthUser }) {
   }
   return (
     <>
-      <Heading title="Content Coverage Matrix" />
+      <Heading title={t("Content Coverage Matrix")} />
       {allowed(admin.role, "questions.plan") && (
         <Action
-          title="Redaktionelle Zielmenge festlegen"
+          title={t("Redaktionelle Zielmenge festlegen")}
           submit={async (data) => {
             await changeAdmin(
               "questions/targets",
@@ -772,18 +878,18 @@ function Coverage({ admin }: { admin: AuthUser }) {
           <Categories owner={admin.id} />
           <Text
             name="difficulty"
-            label="Schwierigkeit"
+            label={t("Schwierigkeit")}
             options={questionDifficulties}
             initial="EASY"
             required
           />
           <Text
             name="target"
-            label="Zielanzahl (0 entfernt die Vorgabe)"
+            label={t("Zielanzahl (0 entfernt die Vorgabe)")}
             type="number"
             required
           />
-          <Text name="reason" label="Begründung" required />
+          <Text name="reason" label={t("Begründung")} required />
         </Action>
       )}
       <form
@@ -796,39 +902,43 @@ function Coverage({ admin }: { admin: AuthUser }) {
         />
         <Text
           name="status"
-          label="Status"
+          label={t("Status")}
           initial={query.get("status") ?? ""}
           options={editorialStatuses}
         />
         <Text
           name="type"
-          label="Format"
+          label={t("Format")}
           initial={query.get("type") ?? ""}
           options={Object.keys(questionFormats)}
+          optionLabel={(value) => label(showFormat(value))}
         />
         <Text
           name="language"
-          label="Sprache"
+          label={t("Sprache")}
           initial={query.get("language") ?? ""}
         />
-        <button>Filtern</button>
+        <button>{t("Filtern")}</button>
       </form>
       {result.data ? (
         <div
           className="admin-table"
           role="region"
-          aria-label="Fragenabdeckung"
+          aria-label={t("Fragenabdeckung")}
           tabIndex={0}
         >
           <table>
             <thead>
               <tr>
-                <th scope="col">Wissenswelt</th>
+                <th scope="col">{t("Wissenswelt")}</th>
                 {questionDifficulties.map((difficulty) => (
                   <th key={difficulty} scope="col">
-                    {difficulty}
+                    {t(difficulty)}
                   </th>
                 ))}
+                <th scope="col">{t("Veröffentlicht")}</th>
+                <th scope="col">{t("Ohne geprüfte Quelle")}</th>
+                <th scope="col">{t("Wiedervorlage fällig")}</th>
               </tr>
             </thead>
             <tbody>
@@ -846,7 +956,7 @@ function Coverage({ admin }: { admin: AuthUser }) {
                           aria-label={
                             group.name +
                             " " +
-                            difficulty +
+                            t(difficulty) +
                             ": " +
                             (group.count[difficulty] ?? 0)
                           }
@@ -856,6 +966,9 @@ function Coverage({ admin }: { admin: AuthUser }) {
                       </td>
                     );
                   })}
+                  <td>{group.published}</td>
+                  <td>{group.unchecked}</td>
+                  <td>{group.overdue}</td>
                 </tr>
               ))}
             </tbody>
@@ -865,13 +978,17 @@ function Coverage({ admin }: { admin: AuthUser }) {
         <Feedback error={result.error} />
       )}
       <section>
-        <h2>Redaktionelle Zielmengen</h2>
+        <h2>{t("Redaktionelle Zielmengen")}</h2>
         {targets.data ? (
           <Table
             rows={targets.data
               .filter((item) => item.target > 0)
               .map((item) => ({
-                name: item.category.name,
+                name: categoryName(
+                  item.category.slug,
+                  locale,
+                  item.category.name,
+                ),
                 difficulty: item.difficulty,
                 Ziel: item.target,
               }))}
@@ -885,6 +1002,7 @@ function Coverage({ admin }: { admin: AuthUser }) {
   );
 }
 function Statistics({ admin }: { admin: AuthUser }) {
+  const { t, label, locale } = useI18n();
   const q = useAdminQuery<{
     published: number;
     withoutSources: number;
@@ -894,7 +1012,7 @@ function Statistics({ admin }: { admin: AuthUser }) {
   }>("questions/statistics", admin.id);
   return (
     <>
-      <Heading title="Inhaltsqualität" />
+      <Heading title={t("Inhaltsqualität")} />
       {q.data ? (
         <>
           <div className="admin-stats">
@@ -905,15 +1023,20 @@ function Statistics({ admin }: { admin: AuthUser }) {
               "Aktualitätsprüfung fällig": q.data.due,
             }).map(([key, value]) => (
               <div key={key} className="admin-panel">
-                {key}
-                <strong>{value}</strong>
+                {label(key)}
+                <strong>{new Intl.NumberFormat(locale).format(value)}</strong>
               </div>
             ))}
           </div>
           <Table
             rows={q.data.mix.map((row) => ({
               ...row,
-              type: showFormat(row.type),
+              type: label(showFormat(row.type)),
+              difficulty: label(row.difficulty),
+              status: label(row.status),
+              language: isLocale(row.language)
+                ? nativeNames[row.language]
+                : row.language,
               Anzahl: row._count._all,
             }))}
             columns={["type", "language", "status", "difficulty", "Anzahl"]}
@@ -940,8 +1063,9 @@ function Exchange({
   admin: AuthUser;
   download?: boolean;
 }) {
+  const { t, locale, label: localized } = useI18n();
   const [file, setFile] = useState<File>();
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<string | number>("");
   const [busy, setBusy] = useState(false);
   const [batchId, setBatchId] = useState("");
   const [preview, setPreview] = useState<{
@@ -955,6 +1079,17 @@ function Exchange({
       repeated?: boolean;
     }[];
   }>();
+  function importIssues(index: number, issues: string[]) {
+    if (!issues.length || !preview) return [];
+    const parsed = validateQuestionDraft(preview.questions[index], locale);
+    return parsed.success
+      ? issues.map(localized)
+      : parsed.error.issues.map((issue) =>
+          [issue.path.join("."), localized(issue.message)]
+            .filter(Boolean)
+            .join(" · "),
+        );
+  }
   async function previewFile() {
     if (!file) return;
     setBusy(true);
@@ -988,11 +1123,13 @@ function Exchange({
   }
   return (
     <>
-      <Heading title={download ? "Fragen exportieren" : "Fragen importieren"} />
+      <Heading
+        title={download ? t("Fragen exportieren") : t("Fragen importieren")}
+      />
       {download ? (
         <section className="admin-panel">
           <Action
-            title="Export vorbereiten"
+            title={t("Export vorbereiten")}
             submit={async (data) => {
               const ids = String(data.get("ids") ?? "")
                 .trim()
@@ -1031,28 +1168,33 @@ function Exchange({
           >
             <Text
               name="ids"
-              label="Fragen-IDs (optional, durch Komma getrennt)"
+              label={t("Fragen-IDs (optional, durch Komma getrennt)")}
             />
             <Categories owner={admin.id} />
-            <Text name="status" label="Status" options={editorialStatuses} />
+            <Text
+              name="status"
+              label={t("Status")}
+              options={editorialStatuses}
+            />
             <Text
               name="format"
-              label="Dateiformat"
+              label={t("Dateiformat")}
               options={["JSON", "CSV"]}
               initial="JSON"
               required
             />
-            <Text name="reason" label="Exportgrund" required />
+            <Text name="reason" label={t("Exportgrund")} required />
             <p>
-              Bis zu 100 Fragen. JSON enthält Lösungsdaten und Versionen. CSV
-              beschränkt sich auf einfache Multiple-Choice-Fragen.
+              {t(
+                "Bis zu 100 Fragen. JSON enthält Lösungsdaten und Versionen. CSV beschränkt sich auf einfache Multiple-Choice-Fragen.",
+              )}
             </p>
           </Action>
         </section>
       ) : (
         <section className="admin-panel">
           <label>
-            Fragen-Datei (JSON oder CSV)
+            {t("Fragen-Datei (JSON oder CSV)")}
             <input
               type="file"
               accept=".csv,.json"
@@ -1068,33 +1210,36 @@ function Exchange({
             disabled={!file || busy}
             onClick={() => void previewFile()}
           >
-            Importvorschau erstellen
+            {t("Importvorschau erstellen")}
           </button>
           {preview && (
             <section>
-              <h2>Importvorschau</h2>
+              <h2>{t("Importvorschau")}</h2>
               <p>
-                {preview.rows.filter((row) => row.valid).length} von{" "}
-                {preview.rows.length} als Entwurf importierbar.
+                {preview.rows.filter((row) => row.valid).length} {t("von")}{" "}
+                {preview.rows.length} {t("als Entwurf importierbar.")}
               </p>
               <Table
                 rows={preview.rows.map((row) => ({
                   Zeile: row.index + 1,
-                  Status: row.valid ? "Entwurf" : "Überspringen",
+                  Status: row.valid ? t("Entwurf") : t("Überspringen"),
                   Hinweise: [
-                    ...(row.issues ?? []),
-                    ...(row.quality ?? []).map((issue) => issue.message),
-                    ...(row.candidates ?? []).map(
-                      (candidate) => "Mögliches Duplikat: " + candidate.text,
+                    ...importIssues(row.index, row.issues ?? []),
+                    ...(row.quality ?? []).map((issue) =>
+                      localized(issue.message),
                     ),
-                    ...(row.repeated ? ["Wiederholung in der Datei"] : []),
+                    ...(row.candidates ?? []).map(
+                      (candidate) =>
+                        t("Mögliches Duplikat:") + " " + candidate.text,
+                    ),
+                    ...(row.repeated ? [t("Wiederholung in der Datei")] : []),
                   ].join(" · "),
                 }))}
                 columns={["Zeile", "Status", "Hinweise"]}
               />
               {preview.rows.some((row) => row.valid) && (
                 <Action
-                  title="Import bestätigen"
+                  title={t("Import bestätigen")}
                   submit={async (data) => {
                     const questions = preview.rows
                       .filter((row) => row.valid)
@@ -1111,23 +1256,35 @@ function Exchange({
                         reason: data.get("reason"),
                       },
                     )) as { items: unknown[] };
-                    setMessage(result.items.length + " Entwürfe gespeichert.");
+                    setMessage(result.items.length);
                     setPreview(undefined);
                   }}
                 >
                   <p>
-                    Gültige Datensätze werden gemeinsam als Entwürfe
-                    gespeichert.
+                    {t(
+                      "Gültige Datensätze werden gemeinsam als Entwürfe gespeichert.",
+                    )}
                   </p>
-                  <Text name="reason" label="Importgrund" required />
+                  <Text name="reason" label={t("Importgrund")} required />
                 </Action>
               )}
               <button type="button" onClick={() => setPreview(undefined)}>
-                Vorschau verwerfen
+                {t("Vorschau verwerfen")}
               </button>
             </section>
           )}
-          {message && <p role="status">{message}</p>}
+          {message !== "" && (
+            <p role="status">
+              {typeof message === "number"
+                ? t(
+                    new Intl.PluralRules(locale).select(message) === "one"
+                      ? "{count} Entwurf gespeichert."
+                      : "{count} Entwürfe gespeichert.",
+                    { count: message },
+                  )
+                : localized(message)}
+            </p>
+          )}
         </section>
       )}
     </>

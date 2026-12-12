@@ -23,6 +23,7 @@ import {
 import { scratchDatabase } from "./database-fixture.mjs";
 import { startBackend } from "./realtime-fixture.mjs";
 import { prisma } from "../scripts/database.mjs";
+import { publicProfileSelect } from "../apps/server/dist/profiles/profile-view.js";
 
 test(
   "migration backfills the profile and preserves existing credentials and session",
@@ -181,7 +182,7 @@ test(
       { knowledge: { loadout: [a, a] } },
       { knowledge: { interests: [child.id] } },
       { knowledge: { loadout: roots.slice(0, 6).map((root) => root.id) } },
-      { settings: { language: "en", showInterestsOnDashboard: true } },
+      { settings: { language: "nl", showInterestsOnDashboard: true } },
     ])
       assert.equal(
         (await write({ revision: profile.revision, ...body })).status,
@@ -223,6 +224,20 @@ test(
     profile = result.data;
     assert.equal(profile.complete, 6);
     assert.deepEqual(profile.knowledge.loadout, [b, a, c]);
+    const readPublicFields = () =>
+      database.db.user.findUniqueOrThrow({
+        where: { id: original.id },
+        select: publicProfileSelect,
+      });
+    const limited = await readPublicFields();
+    assert.deepEqual(limited.categoryPreferences, []);
+    assert.deepEqual(Object.keys(limited.settings).sort(), [
+      "profileVisibility",
+      "showBio",
+      "showInterests",
+      "showJoinedAt",
+      "showSignature",
+    ]);
     assert.equal(
       (await read("me", anotherSession, secondNode)).data.displayName,
       edit.displayName,
@@ -286,6 +301,15 @@ test(
     );
     assert.equal(final.data.settings.showInterestsOnDashboard, false);
     const visible = (await read(first.username, "")).data;
+    assert.deepEqual(
+      (await readPublicFields()).categoryPreferences.map(
+        ({ kind, category }) => [kind, category.id],
+      ),
+      [
+        ["INTEREST", b],
+        ["INTEREST", a],
+      ],
+    );
     assert.equal(visible.bio, edit.bio);
     assert.deepEqual(
       visible.signature.map((topic) => topic.id),
@@ -303,8 +327,56 @@ test(
       [a],
     );
 
+    const { quickTraining } =
+      await import("../packages/shared/dist/training.js");
+    const preset = { name: "Mein Training", config: quickTraining };
+    const revision = filtered.revision;
+    for (const invalid of [
+      [preset, { ...preset, name: "MEIN TRAINING" }],
+      [{ ...preset, config: { ...quickTraining, questionCount: -1 } }],
+      Array.from({ length: 13 }, (_, i) => ({ ...preset, name: String(i) })),
+    ]) {
+      assert.equal(
+        (await write({ revision, trainingPresets: invalid })).status,
+        400,
+      );
+    }
+    assert.equal(
+      (await write({ revision, trainingPresets: [preset] })).status,
+      200,
+    );
+    const synced = (await read("me", anotherSession, secondNode)).data;
+    assert.deepEqual(synced.trainingPresets, [preset]);
+    assert.deepEqual((await read("me", otherCookie)).data.trainingPresets, []);
+    assert.equal(
+      Object.hasOwn((await read(first.username, "")).data, "trainingPresets"),
+      false,
+    );
+    assert.equal((await write({ revision, trainingPresets: [] })).status, 409);
+    const renamed = { ...preset, name: "Zweite Fassung" };
+    const changed = await write({
+      revision: synced.revision,
+      trainingPresets: [renamed],
+    });
+    assert.equal(changed.status, 200);
+    assert.deepEqual((await read("me/export")).data.account.trainingPresets, [
+      renamed,
+    ]);
+    assert.equal(
+      (await write({ revision: changed.data.revision, trainingPresets: [] }))
+        .status,
+      200,
+    );
+
     const exported = await read("me/export", otherCookie);
     assert.equal(exported.data.account.email, other.email);
+    assert.ok(exported.data.activity.sessions.length > 0);
+    assert.equal(exported.data.activity.status, "ACTIVE");
+    assert.equal(exported.data.trainingStatistics.matches, 0);
+    assert.doesNotMatch(
+      JSON.stringify(exported.data),
+      /recoveryHashes|factorVerifiedAt|requestId|passwordHash|tokenHash|smtp|secret/i,
+    );
     assert.ok(!JSON.stringify(exported.data).includes(first.email));
     assert.doesNotMatch(
       JSON.stringify((await read("me/export")).data),

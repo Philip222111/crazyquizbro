@@ -4,8 +4,6 @@
     "declaration": true,
     "rootDir": "src",
     "outDir": "dist",
-    "incremental": true,
-    "tsBuildInfoFile": "./dist/.tsbuildinfo",
     "resolveJsonModule": true
   },
   "include": ["src"]

@@ -1,4 +1,9 @@
+import { categoryName } from "../i18n/categories";
 import { Link } from "react-router-dom";
+import type { Locale } from "@mindclash/shared";
+import { nativeNames } from "../i18n/messages";
+import { useI18n } from "../i18n/LanguageProvider";
+import { editorialStatuses } from "@mindclash/shared/questions";
 import { useState, type ReactNode } from "react";
 import { useAdminQuery } from "./admin-api";
 import { Feedback, Fields, Table, Text, type Row } from "./AdminComponents";
@@ -16,6 +21,7 @@ export function Records({
   filters?: ReactNode;
   link?: string;
 }) {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const q = useAdminQuery<{ items: Row[]; hasNext: boolean }>(
@@ -46,12 +52,12 @@ export function Records({
           name="q"
           label={
             path === "audit-log" || path === "security/events"
-              ? "Aktionstyp"
-              : "Suche"
+              ? t("Aktionstyp")
+              : t("Suche")
           }
         />
         {filters}
-        <button>Filtern</button>
+        <button>{t("Filtern")}</button>
       </form>
       {q.data ? (
         <>
@@ -60,16 +66,18 @@ export function Records({
             columns={columns}
             link={link ?? (path === "users" ? "users" : undefined)}
           />
-          <nav className="admin-pager" aria-label="Ergebnisseiten">
+          <nav className="admin-pager" aria-label={t("Ergebnisseiten")}>
             <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-              Zurück
+              {t("Zurück")}
             </button>
-            <span>Seite {page}</span>
+            <span>
+              {t("Seite")} {page}
+            </span>
             <button
               disabled={!q.data.hasNext}
               onClick={() => setPage(page + 1)}
             >
-              Weiter
+              {t("Weiter")}
             </button>
           </nav>
         </>
@@ -80,6 +88,7 @@ export function Records({
   );
 }
 export function Dashboard({ owner }: { owner: string }) {
+  const { t, label, locale } = useI18n();
   const q = useAdminQuery<{
     accounts: {
       status: string;
@@ -131,13 +140,13 @@ export function Dashboard({ owner }: { owner: string }) {
           ["Veröffentlichte Fragen", q.data.publishedQuestions],
         ].map(([key, value]) => (
           <div className="admin-panel" key={key}>
-            <span>{key}</span>
+            <span>{label(String(key))}</span>
             <strong>{value}</strong>
           </div>
         ))}
       </div>
       <section className="admin-panel">
-        <h2>Betrieb und offene Arbeiten</h2>
+        <h2>{t("Betrieb und offene Arbeiten")}</h2>
         <Fields
           data={{
             Hauptkategorien: q.data.roots,
@@ -171,23 +180,27 @@ export function Dashboard({ owner }: { owner: string }) {
         />
       </section>
       <section className="admin-panel">
-        <h2>Registrierungen pro Tag (UTC)</h2>
+        <h2>{t("Registrierungen pro Tag (UTC)")}</h2>
         <ul className="admin-chart">
           {recent.map((day) => (
             <li key={day.day}>
-              <span>{day.day}</span>
+              <time dateTime={day.day}>
+                {new Date(day.day).toLocaleDateString(locale, {
+                  timeZone: "UTC",
+                })}
+              </time>
               <meter
                 min={0}
                 max={Math.max(1, ...recent.map((d) => d.registrations))}
                 value={day.registrations}
               />
-              <strong>{day.registrations}</strong>
+              <strong>{day.registrations.toLocaleString(locale)}</strong>
             </li>
           ))}
         </ul>
       </section>
       <section>
-        <h2>Kontostatus</h2>
+        <h2>{t("Kontostatus")}</h2>
         <Table
           columns={["status", "emailVerified", "Konten"]}
           rows={accounts.map((a) => ({ ...a, Konten: a._count._all }))}
@@ -197,6 +210,7 @@ export function Dashboard({ owner }: { owner: string }) {
   );
 }
 export function System({ owner }: { owner: string }) {
+  const { t } = useI18n();
   const q = useAdminQuery<Row>("system", owner);
   return q.data ? (
     <section className="admin-panel">
@@ -212,36 +226,66 @@ export function System({ owner }: { owner: string }) {
           "durationMs",
         ]}
       />
-      <button onClick={q.reload}>Status prüfen</button>
+      <button onClick={q.reload}>{t("Status prüfen")}</button>
     </section>
   ) : (
     <Feedback error={q.error} />
   );
 }
 export function ContentHealth({ owner }: { owner: string }) {
+  const { t, label, locale } = useI18n();
   const q = useAdminQuery<{
-    categories: Row[];
+    categories: (Row & { name: string; slug: string })[];
+    playableQuestions: number;
+    playableByLanguage: { language: Locale; count: number }[];
     statuses: { status: string; _count: { _all: number } }[];
   }>("content-health", owner);
   if (!q.data) return <Feedback error={q.error} />;
+  const { statuses } = q.data;
   return (
     <>
       <p>
-        <Link to="/admin/questions/coverage">Content Coverage Matrix</Link> ·{" "}
-        <Link to="/admin/questions/quality">Inhaltsqualität</Link>
+        <Link to="/admin/questions/coverage">
+          {t("Content Coverage Matrix")}
+        </Link>{" "}
+        · <Link to="/admin/questions/quality">{t("Inhaltsqualität")}</Link>
       </p>
       <section>
-        <h2>Redaktionsstand</h2>
+        <h2>{t("Redaktionsstand")}</h2>
+        <p>
+          {t("Fragen insgesamt:")}{" "}
+          {statuses.reduce((total, row) => total + row._count._all, 0)}
+        </p>
+        <p>
+          {t("Im regulären Trainingspool spielbare Single-Choice-Fragen:")}{" "}
+          {q.data.playableQuestions}
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>{label("Sprache")}</th>
+              <th>{label("Spielbar")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {q.data.playableByLanguage.map((v) => (
+              <tr key={v.language}>
+                <th scope="row">{nativeNames[v.language]}</th>
+                <td>{v.count}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
         <Table
           columns={["status", "Fragen"]}
-          rows={q.data.statuses.map((s) => ({
-            status: s.status,
-            Fragen: s._count._all,
+          rows={editorialStatuses.map((status) => ({
+            status,
+            Fragen: statuses.find((s) => s.status === status)?._count._all ?? 0,
           }))}
         />
       </section>
       <section>
-        <h2>Fragen und Lücken pro aktiver Kategorie</h2>
+        <h2>{t("Fragen und Lücken pro aktiver Kategorie")}</h2>
         <Table
           columns={[
             "name",
@@ -252,6 +296,7 @@ export function ContentHealth({ owner }: { owner: string }) {
           ]}
           rows={q.data.categories.map((category) => ({
             ...category,
+            name: categoryName(category.slug, locale, category.name),
             currentVersions: category.questions,
           }))}
         />

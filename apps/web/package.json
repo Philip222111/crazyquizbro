@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
+    "build": "corepack pnpm --filter @mindclash/shared build && corepack pnpm run build:app",
+    "build:app": "tsc --noEmit && node build.mjs",
     "check": "tsc --noEmit",
     "dev:watch": "vite --strictPort"
   },

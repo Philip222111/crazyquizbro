@@ -75,6 +75,52 @@ enum MatchStatus {
   CANCELLED
 }
 
+enum GameMatchPhase {
+  WAITING_FOR_PLAYERS
+  READY
+  STARTING
+  IN_PROGRESS
+  FINISHING
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum GameRoundPhase {
+  PENDING
+  PREPARING
+  QUESTION_ACTIVE
+  RESOLVED
+  COMPLETED
+  CANCELLED
+}
+
+enum GameParticipantPhase {
+  INVITED
+  JOINED
+  READY
+  ACTIVE
+  DISCONNECTED
+  FINISHED
+  ABANDONED
+}
+
+enum GameAnswerOutcome {
+  PENDING
+  CORRECT
+  INCORRECT
+  TIMEOUT
+}
+
+enum GameEndReason {
+  HOST_CANCELLED
+  ADMIN_CANCELLED
+  WAITING_EXPIRED
+  RECOVERY_EXPIRED
+  CONTENT_WITHDRAWN
+  INCONSISTENT_STATE
+}
+
 enum Outcome {
   PENDING
   WON
@@ -82,6 +128,7 @@ enum Outcome {
   DRAW
   FORFEIT
   CANCELLED
+  SOLO
 }
 
 model User {
@@ -99,19 +146,134 @@ model User {
   settings      UserSettings?
   reviews       QuestionReview[]
   sessions      AuthenticationSession[]
+  usernameClaims UsernameClaim[]
+  pendingEmail PendingEmailChange?
+  secondFactor  SecondFactor?
   authTokens    AuthenticationToken[]
   securityEvents SecurityEvent[]
   suspendedUntil DateTime? @db.Timestamptz(3)
   authoredQuestions Question[] @relation("QuestionAuthor")
   editedQuestions Question[] @relation("QuestionEditor")
   questionImports QuestionImportBatch[]
+  createdGameMatches Match[]
+  gameCommands GameCommand[]
   auditEntries AdminAuditEvent[]
   reportedProfiles ProfileReport[] @relation("reported")
   submittedReports ProfileReport[] @relation("reporter")
   assignedReports ProfileReport[] @relation("assignee")
   categoryPreferences PlayerCategoryPreference[]
+  coreRating CoreRating?
+  coreQueue CoreQueue?
+  coreRequests CoreFriendship[] @relation("CoreRequester")
+  coreReceived CoreFriendship[] @relation("CoreRecipient")
+  coreBlocks CoreBlock[] @relation("CoreBlocker")
+  coreBlockedBy CoreBlock[] @relation("CoreBlocked")
+  coreInvites CoreInvite[]
+  quizshowSeats QuizshowSeat[]
   @@index([status, suspendedUntil])
   @@index([createdAt, id])
+}
+
+model QuizshowRoom {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique @db.VarChar(10)
+  hostSeat String @db.Uuid
+  language String @db.VarChar(8)
+  public Boolean @default(false)
+  phase String @db.VarChar(16)
+  version Int @default(1)
+  dueAt DateTime? @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  state Json
+  seats QuizshowSeat[]
+  results QuizshowResult[]
+
+  @@index([dueAt, id])
+  @@index([public, phase, expiresAt])
+}
+
+model QuizshowSeat {
+  id String @id @default(uuid()) @db.Uuid
+  roomId String @db.Uuid
+  room QuizshowRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  userId String? @db.Uuid
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name String @db.VarChar(32)
+  avatar String @db.VarChar(50)
+  seenAt DateTime @db.Timestamptz(3)
+  removed Boolean @default(false)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+}
+
+model QuizshowResult {
+  roomId String @db.Uuid
+  room QuizshowRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  run Int
+  endedAt DateTime @db.Timestamptz(3)
+  standings Json
+
+  @@id([roomId, run])
+}
+
+model CoreRating {
+  userId String @id @db.Uuid
+  value Int @default(1000)
+  matches Int @default(0)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([value(sort: Desc), userId])
+}
+
+model CoreQueue {
+  userId String @id @db.Uuid
+  mode String
+  language String
+  capacity Int
+  rating Int
+  queuedAt DateTime @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  matchId String? @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match? @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  @@index([mode, language, capacity, expiresAt])
+}
+
+model CoreLobby {
+  matchId String @id @db.Uuid
+  code String @unique @db.VarChar(10)
+  rematchOf String? @unique @db.Uuid
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  invites CoreInvite[]
+}
+
+model CoreInvite {
+  matchId String @db.Uuid
+  userId String @db.Uuid
+  lobby CoreLobby @relation(fields: [matchId], references: [matchId], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([matchId, userId])
+  @@index([userId])
+}
+
+model CoreFriendship {
+  id String @id @db.VarChar(73)
+  requesterId String @db.Uuid
+  recipientId String @db.Uuid
+  accepted Boolean @default(false)
+  requester User @relation("CoreRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  recipient User @relation("CoreRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  @@index([requesterId])
+  @@index([recipientId])
+}
+
+model CoreBlock {
+  userId String @db.Uuid
+  blockedId String @db.Uuid
+  user User @relation("CoreBlocker", fields: [userId], references: [id], onDelete: Cascade)
+  blocked User @relation("CoreBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  @@id([userId, blockedId])
+  @@index([blockedId])
 }
 
 enum AuthenticationTokenPurpose {
@@ -120,6 +282,7 @@ enum AuthenticationTokenPurpose {
 }
 
 model AuthenticationSession {
+  pendingChanges PendingEmailChange[]
   id String @id @default(uuid()) @db.Uuid
   userId String @db.Uuid
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -127,10 +290,42 @@ model AuthenticationSession {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   lastSeenAt DateTime @default(now()) @db.Timestamptz(3)
   expiresAt DateTime @db.Timestamptz(3)
+  factorVerifiedAt DateTime? @db.Timestamptz(3)
+  verifiedRole UserRole?
   remembered Boolean
 
   @@index([userId, expiresAt])
   @@index([expiresAt])
+}
+
+model UsernameClaim {
+  key String @id
+  userId String? @db.Uuid
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name String?
+  claimedAt DateTime @default(now()) @db.Timestamptz(3)
+  @@index([userId])
+}
+
+model PendingEmailChange {
+  userId String @id @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email String @unique
+  tokenHash String @unique
+  sessionId String @db.Uuid
+  session AuthenticationSession @relation(fields:[sessionId],references:[id],onDelete:Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
+}
+
+model SecondFactor {
+  userId String @id @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secret String?
+  lastStep BigInt?
+  recoveryHashes String[] @default([])
+  pending String?
+  pendingSession String? @db.Uuid
+  pendingUntil DateTime? @db.Timestamptz(3)
 }
 
 model AuthenticationToken {
@@ -175,7 +370,7 @@ model PlayerProfile {
 model UserSettings {
   userId               String            @id @db.Uuid
   user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  language             String            @default("de") @db.VarChar(35)
+  language             String            @default("en") @db.VarChar(35)
   timeZone             String            @default("UTC") @db.VarChar(64)
   soundEnabled         Boolean           @default(true)
   musicEnabled         Boolean           @default(true)
@@ -188,6 +383,7 @@ model UserSettings {
   showInterests        Boolean           @default(false)
   showSignature        Boolean           @default(false)
   showJoinedAt         Boolean           @default(false)
+  trainingPresets Json @default("[]")
   showInterestsOnDashboard Boolean        @default(true)
 }
 
@@ -236,6 +432,7 @@ model Category {
 
 model Question {
   id             String           @id @default(uuid()) @db.Uuid
+    canonicalAliases QuestionCanonicalAlias[]
   categoryId     String           @db.Uuid
   category       Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   text           String
@@ -246,6 +443,10 @@ model Question {
   status         QuestionStatus   @default(DRAFT)
   version        Int              @default(1)
   developmentKey String? @unique
+  contentKey String? @unique @db.VarChar(120)
+  contentRevision Int?
+  contentQuestionVersion Int?
+  contentDigest String? @db.Char(64)
   editorial Json?
   publishedVersion Int?
   authorId String? @db.Uuid
@@ -271,6 +472,24 @@ model Question {
   @@index([normalizedKey, language])
   @@index([publishedVersion])
   @@index([updatedAt,id])
+}
+
+model CanonicalAnswerSet {
+  id             String   @id @db.Uuid
+    legacyRevisions QuestionCanonicalAlias[]
+  answers        String[] @db.Uuid
+  correct        String   @db.Uuid
+  languageSpecific Boolean
+}
+
+model QuestionCanonicalAlias {
+    questionId  String @db.Uuid
+    version     Int
+    canonicalId String @db.Uuid
+    question    Question @relation(fields:[questionId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+    canonical   CanonicalAnswerSet @relation(fields:[canonicalId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+
+    @@id([questionId,version])
 }
 
 model QuestionRevision {
@@ -321,6 +540,8 @@ model QuestionReview {
 }
 
 model Match {
+  coreQueue CoreQueue[]
+  coreLobby CoreLobby?
   id           String             @id @default(uuid()) @db.Uuid
   mode         String             @db.VarChar(50)
   status       MatchStatus        @default(PENDING)
@@ -331,16 +552,40 @@ model Match {
   endedAt      DateTime?          @db.Timestamptz(3)
   participants MatchParticipant[]
   rounds       MatchRound[]
+  creatorId String? @db.Uuid
+  creator User? @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+  gameConfig Json?
+  gamePhase GameMatchPhase?
+  gameVersion Int @default(0)
+  gameRound Int @default(0)
+  gameDueAt DateTime? @db.Timestamptz(3)
+  gameEndReason GameEndReason?
+  gameDurationMs Int?
+  scoringVersion String? @db.VarChar(40)
+  gameEvents GameEvent[]
+  gameCommands GameCommand[]
+
+  @@index([creatorId, mode, endedAt])
 
   @@index([status, createdAt])
+  @@index([creatorId, gamePhase])
+  @@index([gameDueAt, id])
+}
+
+enum ParticipantKind {
+  HUMAN
+  BOT
 }
 
 model MatchParticipant {
   id            String        @id @default(uuid()) @db.Uuid
   matchId       String        @db.Uuid
   match         Match         @relation(fields: [matchId], references: [id], onDelete: Restrict)
-  playerId      String        @db.Uuid
-  player        PlayerProfile @relation(fields: [playerId], references: [userId], onDelete: Restrict)
+  playerId      String?       @db.Uuid
+  player        PlayerProfile? @relation(fields: [playerId], references: [userId], onDelete: Restrict)
+  kind          ParticipantKind @default(HUMAN)
+  botSpec       Json?
+  botTurns      BotTurn[]
   team          String?       @db.VarChar(40)
   score         Int           @default(0)
   correctCount  Int           @default(0)
@@ -350,6 +595,14 @@ model MatchParticipant {
   outcome       Outcome       @default(PENDING)
   answers       PlayerAnswer[]
   results       MatchResult[]
+  gamePhase GameParticipantPhase?
+  joinedAt DateTime? @db.Timestamptz(3)
+  readyAt DateTime? @db.Timestamptz(3)
+  lastSeenAt DateTime? @db.Timestamptz(3)
+  timeoutCount Int @default(0)
+  combo Int @default(0)
+  longestCombo Int @default(0)
+  gameEvents GameEvent[]
 
   @@unique([matchId, playerId])
   @@unique([matchId, id])
@@ -367,6 +620,14 @@ model MatchRound {
   startedAt  DateTime?       @db.Timestamptz(3)
   endedAt    DateTime?       @db.Timestamptz(3)
   questions  MatchQuestion[]
+  gamePhase GameRoundPhase?
+  preparingAt DateTime? @db.Timestamptz(3)
+  opensAt DateTime? @db.Timestamptz(3)
+  deadlineAt DateTime? @db.Timestamptz(3)
+  resolvedAt DateTime? @db.Timestamptz(3)
+  revealUntil DateTime? @db.Timestamptz(3)
+  pyramidCleared Boolean?
+  gameEvents GameEvent[]
 
   @@unique([matchId, number])
   @@unique([matchId, id])
@@ -385,11 +646,28 @@ model MatchQuestion {
   difficulty      Difficulty
   timeLimitMs     Int
   snapshot        Json
+  optionOrder String[] @default([]) @db.Uuid
   answers         PlayerAnswer[]
+
+  botTurns        BotTurn[]
 
   @@unique([roundId, position])
   @@unique([matchId, id])
   @@index([questionId, questionVersion])
+}
+
+model BotTurn {
+  matchId String @db.Uuid
+  participantId String @db.Uuid
+  participant MatchParticipant @relation(fields: [matchId, participantId], references: [matchId, id], onDelete: Restrict)
+  matchQuestionId String @db.Uuid
+  matchQuestion MatchQuestion @relation(fields: [matchId, matchQuestionId], references: [matchId, id], onDelete: Restrict)
+  optionId String? @db.Uuid
+  fireAt DateTime? @db.Timestamptz(3)
+  handledAt DateTime? @db.Timestamptz(3)
+
+  @@id([participantId, matchQuestionId])
+  @@index([matchId, matchQuestionId, fireAt])
 }
 
 model PlayerAnswer {
@@ -403,11 +681,42 @@ model PlayerAnswer {
   answer          Json
   answeredAt      DateTime         @default(now()) @db.Timestamptz(3)
   responseTimeMs  Int
-  correct         Boolean
+  correct         Boolean?
+  gameOutcome GameAnswerOutcome?
   points          Int              @default(0)
+  scoreBreakdown Json?
 
   @@unique([matchId, participantId, matchQuestionId, attempt])
   @@index([matchId, matchQuestionId])
+}
+
+model GameEvent {
+  id String @id @db.Uuid
+  matchId String @db.Uuid
+  match Match @relation(fields: [matchId], references: [id], onDelete: Restrict)
+  roundId String? @db.Uuid
+  round MatchRound? @relation(fields: [matchId, roundId], references: [matchId, id], onDelete: Restrict)
+  participantId String? @db.Uuid
+  participant MatchParticipant? @relation(fields: [matchId, participantId], references: [matchId, id], onDelete: Restrict)
+  version Int
+  type String @db.VarChar(35)
+  at DateTime @db.Timestamptz(3)
+  schemaVersion Int @default(1)
+
+  @@unique([matchId, version])
+}
+
+model GameCommand {
+  actorId String @db.Uuid
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  requestId String @db.Uuid
+  matchId String @db.Uuid
+  match Match @relation(fields: [matchId], references: [id], onDelete: Restrict)
+  digest String @db.Char(64)
+  version Int
+
+  @@id([actorId, requestId])
+  @@index([matchId])
 }
 
 model MatchResult {
@@ -419,6 +728,7 @@ model MatchResult {
   placement       Int?
   experience      Int              @default(0)
   ratingDelta     Int              @default(0)
+  scoreSummary Json?
 
   @@unique([matchId, participantId])
 }

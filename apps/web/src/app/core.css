@@ -1,0 +1,535 @@
+.core-page {
+  display: grid;
+  align-content: start;
+  gap: clamp(0.8rem, 1.7vw, 1.25rem);
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+.core-page.dashboard {
+  padding: clamp(0.75rem, 2vw, 1.5rem) clamp(0.75rem, 2.5vw, 2rem) 2rem;
+}
+.core-play,
+.core-standings,
+.core-friends {
+  padding-inline: clamp(0.75rem, 2.5vw, 2rem);
+}
+.core-home-top,
+.core-play-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.65rem, 1.5vw, 1.15rem);
+}
+.core-home-modes {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+}
+.core-home-modes h2,
+.core-world-filter,
+.core-page .dash-section-head {
+  margin: 0;
+}
+.core-home-modes h2,
+.core-page .dash-section-head h2 {
+  font: 800 clamp(1.55rem, 2.7vw, 2.1rem) / 1 var(--font-display);
+  text-transform: uppercase;
+}
+.core-home .dash-hero {
+  min-block-size: clamp(14rem, 24vw, 22rem);
+  padding: clamp(1rem, 3.5vw, 2.55rem);
+  align-items: center;
+  border-color: #7777af;
+  box-shadow: var(--shadow);
+}
+.core-home .dash-hero::before {
+  background-image:
+    linear-gradient(90deg, #090d1ef5 6%, #0c1125d9 39%, #10152e25 78%),
+    url("/art/orbital-arena.jpg");
+  background-position:
+    center,
+    right 47%;
+}
+.core-home .dash-hero h1 {
+  max-inline-size: 19ch;
+  margin: 0;
+  font-size: clamp(2.3rem, 4.8vw, 4.45rem);
+}
+.core-home .dash-hero-copy > p {
+  margin-block-start: 0.7rem;
+}
+.core-home .dash-hero-actions {
+  margin-block-start: 1rem;
+}
+.core-home #wissenswelten {
+  display: grid;
+  gap: 0.45rem;
+}
+.core-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.core-page .core-modes .mode-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  gap: 0.65rem;
+  min-block-size: 4.65rem;
+  padding: 0.65rem 0.72rem;
+  border-inline-start: 2px solid
+    color-mix(in srgb, var(--mode-accent) 68%, var(--border));
+  border-radius: var(--radius);
+  background:
+    radial-gradient(
+      ellipse at 0 30%,
+      color-mix(in srgb, var(--mode-accent) 17%, transparent),
+      transparent 70%
+    ),
+    var(--surface);
+}
+.core-page .core-modes .mode-card:hover,
+.core-page .core-modes .mode-card[aria-current] {
+  border-color: var(--mode-accent);
+  background-color: var(--raised);
+}
+.core-page .core-modes .mode-card[aria-current] {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--mode-accent) 45%, transparent);
+}
+.core-modes .mode-art {
+  min-block-size: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+.core-modes .mode-icon {
+  inline-size: 2.6rem;
+  block-size: 2.6rem;
+  border-radius: var(--radius-sm);
+}
+.core-modes .mode-arrow {
+  position: static;
+}
+.core-modes .mode-copy {
+  width: 100%;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.core-modes .mode-copy > span {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.36;
+}
+.core-modes h2,
+.core-modes h3 {
+  margin: 0 0 0.2rem;
+  font: 800 clamp(1.38rem, 1.9vw, 1.75rem) / 1 var(--font-display);
+}
+.core-panel {
+  max-inline-size: 58rem;
+}
+.core-panel h2,
+.core-table h2 {
+  font: 800 clamp(1.5rem, 2.5vw, 2rem) / 1.1 var(--font-display);
+}
+.core-play .core-play-hero {
+  min-block-size: 7.25rem;
+  padding: clamp(0.9rem, 2.5vw, 1.65rem);
+}
+.core-play-hero h1,
+.core-world-hero h1 {
+  font: 800 clamp(2rem, 4.5vw, 3.75rem) / 1 var(--font-display);
+}
+.core-play-hero::before {
+  background-position:
+    center,
+    right 40%;
+}
+.core-play-layout > [role] {
+  margin: 0;
+}
+.core-configuration {
+  min-inline-size: 0;
+  border-radius: var(--radius-lg);
+  scroll-margin-block-start: 0.6rem;
+}
+.core-configuration .core-setup {
+  max-inline-size: none;
+  padding: clamp(0.85rem, 2vw, 1.3rem);
+  border-block-start: 2px solid var(--primary);
+}
+.core-setup-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  padding-block-end: 0.65rem;
+  margin-block-end: 0.65rem;
+  border-block-end: 1px solid var(--border);
+}
+.core-setup-head p {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.core-setup-head svg {
+  flex: none;
+  color: var(--primary-light);
+}
+.core-setup > [role="status"],
+.core-setup > [role="alert"] {
+  margin-block: 0.65rem;
+}
+.core-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem 0.75rem;
+  padding: 0;
+  margin: 0.7rem 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.core-form label,
+.core-filter label {
+  display: grid;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+.core-form select,
+.core-form input,
+.core-filter input {
+  inline-size: 100%;
+}
+.core-filter {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.core-world-filter {
+  width: fit-content;
+  max-width: 100%;
+}
+.core-search {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-inline-size: 0;
+  padding-inline-start: 0.65rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--muted);
+}
+.core-search svg {
+  flex: none;
+}
+.core-search input {
+  min-inline-size: 0;
+  min-block-size: calc(var(--touch-target) - 2px);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+.core-search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.core-page .core-search:focus-within {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+.core-page .core-search input:focus-visible {
+  outline: none;
+}
+.core-page .dash-worlds {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
+  gap: 0.55rem;
+}
+.core-page .dash-worlds .ds-world {
+  min-block-size: 4.15rem;
+  gap: 0.65rem;
+  padding: 0.7rem;
+  border-radius: var(--radius);
+}
+.core-page .dash-worlds .ds-world p {
+  margin-block-start: 0.15rem;
+  font-size: var(--text-sm);
+}
+.core-world {
+  position: relative;
+  min-inline-size: 0;
+}
+.core-world > a {
+  display: block;
+  block-size: 100%;
+}
+.core-world > button {
+  position: absolute;
+  inset-inline-end: 0.45rem;
+  inset-block-start: 0.45rem;
+  inline-size: var(--touch-target);
+  padding: 0;
+}
+.core-page .core-world .ds-world {
+  padding-inline-end: calc(var(--touch-target) + 0.7rem);
+}
+.core-world > button[aria-pressed="true"],
+.core-world-filter button[aria-pressed="true"] {
+  color: var(--legendary);
+  border-color: var(--legendary);
+}
+.core-worlds .core-world-hero {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  min-block-size: 8.5rem;
+  padding: clamp(0.85rem, 2.8vw, 1.8rem);
+}
+.core-world-heading {
+  display: grid;
+  gap: 0.35rem;
+  overflow-wrap: anywhere;
+}
+.core-world-heading :is(h1, p) {
+  margin: 0;
+}
+.core-world-trail {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+}
+.core-world-trail a {
+  color: var(--primary-light);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.core-world-trail a:hover {
+  color: var(--text);
+}
+.core-world-actions {
+  margin: 0;
+}
+.core-world-actions .ds-button--primary,
+.core-setup .ds-button--primary {
+  background: var(--launch);
+  border-color: var(--launch);
+  color: var(--launch-ink);
+}
+.core-world-actions .ds-button--primary:not(:disabled):hover,
+.core-setup .ds-button--primary:not(:disabled):hover {
+  background: var(--launch-hover);
+}
+.core-setup .ds-button--primary:disabled {
+  border-color: var(--border);
+  background: var(--raised);
+  color: var(--disabled-text);
+}
+.core-progress-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.35rem;
+  max-inline-size: none;
+  border-inline-start: 3px solid var(--primary);
+  padding-block: 0.55rem;
+}
+.core-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.3rem;
+}
+.core-progress > div {
+  display: grid;
+  gap: 0.05rem;
+}
+.core-progress dt {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.core-progress dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.core-progress-card .core-progress {
+  margin: 0;
+}
+.core-standings > h1,
+.core-friends > h1 {
+  font: 800 var(--text-page) / 1 var(--font-display);
+}
+.core-player-list {
+  display: grid;
+  gap: 0.65rem;
+  padding-inline-start: 1.35rem;
+}
+.core-player-list li > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.core-table {
+  overflow: auto;
+}
+.core-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+.core-table th,
+.core-table td {
+  padding: 0.6rem;
+  text-align: start;
+}
+.core-table thead {
+  color: var(--primary-light);
+}
+.core-table tbody tr {
+  border-block-start: 1px solid var(--border);
+}
+.core-social-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  gap: 0.65rem 0.9rem;
+  max-inline-size: none;
+}
+.core-social-lists section {
+  min-inline-size: 0;
+  padding-block-start: 0.55rem;
+  border-block-start: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.core-social-lists p {
+  color: var(--muted);
+}
+[data-background="off"] .core-home .dash-hero::before,
+[data-quality="low"] .core-home .dash-hero::before {
+  background: none;
+}
+[data-background="off"] .core-worlds .core-world-hero,
+[data-quality="low"] .core-worlds .core-world-hero {
+  color-scheme: inherit;
+  background: var(--surface);
+}
+[data-background="off"] .core-page .core-modes .mode-card,
+[data-quality="low"] .core-page .core-modes .mode-card {
+  background-image: none;
+}
+
+@media (min-width: 67rem) {
+  .core-home-top[data-modes="true"] {
+    grid-template-columns: minmax(0, 1.9fr) minmax(16.5rem, 1fr);
+  }
+  .core-home-modes .core-modes,
+  .core-play-layout[data-configured="true"] .core-modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .core-play-layout[data-configured="true"] {
+    grid-template-columns: minmax(15rem, 0.9fr) minmax(0, 2fr);
+    align-items: start;
+  }
+  .core-play-layout[data-configured="false"] .core-modes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .core-home .dash-worlds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 43rem) {
+  .core-home .dash-hero::before {
+    background-image:
+      linear-gradient(90deg, #090d1ef5 4%, #0c1125c9 66%, #10152e36),
+      url("/art/orbital-arena.jpg");
+    background-position:
+      center,
+      72% 42%;
+  }
+  .core-play .core-play-hero {
+    align-items: center;
+    min-block-size: 5.5rem;
+  }
+  .core-page .core-modes .mode-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: 0.45rem;
+    padding: 0.55rem;
+  }
+  .core-modes .mode-icon {
+    inline-size: 1.85rem;
+    block-size: 1.85rem;
+  }
+  .core-modes .mode-icon svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .core-modes .mode-arrow {
+    display: none;
+  }
+  .core-play-layout[data-configured="true"] .core-modes .mode-card {
+    align-content: center;
+    min-block-size: var(--touch-target);
+  }
+  .core-play-layout[data-configured="true"] .mode-copy > span {
+    display: none;
+  }
+  .core-play-layout[data-configured="true"] .mode-copy h2 {
+    margin: 0;
+  }
+  .core-worlds .core-world-hero {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    gap: 0.55rem;
+  }
+}
+
+@media (max-width: 28rem) {
+  .core-home .dash-worlds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .core-home .dash-worlds .ds-world {
+    gap: 0.45rem;
+    padding: 0.55rem;
+  }
+  .core-home .ds-world-icon {
+    inline-size: 1.85rem;
+  }
+  .core-home .ds-world-icon svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}
+
+@media (max-width: 23rem) {
+  :is(.core-home-modes, .core-play-layout[data-configured="false"]) .mode-copy {
+    display: contents;
+  }
+  :is(.core-home-modes, .core-play-layout[data-configured="false"])
+    .mode-copy
+    :is(h2, h3) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0;
+  }
+  :is(.core-home-modes, .core-play-layout[data-configured="false"]) .mode-art {
+    grid-row: 2;
+  }
+  :is(.core-home-modes, .core-play-layout[data-configured="false"])
+    .mode-copy > span {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .core-play-layout[data-configured="true"] .mode-copy h2 {
+    font-size: 1.15rem;
+  }
+}

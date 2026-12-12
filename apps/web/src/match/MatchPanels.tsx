@@ -1,0 +1,434 @@
+import { categoryName } from "../i18n/categories";
+import { useI18n } from "../i18n/LanguageProvider";
+import {
+  Check,
+  Circle,
+  Clock3,
+  Crosshair,
+  Flag,
+  Radio,
+  Swords,
+  UsersRound,
+  X,
+} from "lucide-react";
+import { profileAccents, profileDefaults } from "@mindclash/shared";
+import type {
+  AnswerOutcome,
+  GameResult,
+  GameSnapshot,
+  ParticipantPhase,
+} from "@mindclash/shared/game";
+import { Button } from "../components/ui";
+import { worldTheme, worldStyle } from "../design-system/themes";
+import { ProfileAvatar, ProfileBanner } from "../profiles/ProfileArt";
+import { usePoints } from "./MatchScore";
+import type { MatchSession } from "./useMatch";
+import { difficultyNames, behaviorLabels } from "../training/BotPicker";
+
+export const difficultyLabels = {
+  EASY: "Einfach",
+  MEDIUM: "Mittel",
+  HARD: "Schwierig",
+  EXPERT: "Experte",
+};
+export const outcomeLabels: Record<AnswerOutcome, string> = {
+  CORRECT: "Richtig",
+  INCORRECT: "Falsch",
+  TIMEOUT: "Zeit abgelaufen",
+};
+
+const phases: Record<ParticipantPhase, string> = {
+  INVITED: "Eingeladen",
+  JOINED: "Beigetreten",
+  READY: "Bereit",
+  ACTIVE: "Spielt",
+  DISCONNECTED: "Getrennt",
+  FINISHED: "Abgeschlossen",
+  ABANDONED: "Ausgeschieden",
+};
+export function ConnectionStatus({ link }: { link: MatchSession["link"] }) {
+  const { label } = useI18n();
+  const labels = {
+    connecting: "Verbinden",
+    live: "Live",
+    http: "HTTP aktiv",
+    offline: "Offline",
+    syncing: "Synchronisieren",
+  };
+  return (
+    <span className="match-connection" data-link={link} role="status">
+      <Radio size={15} aria-hidden="true" /> {label(labels[link])}
+    </span>
+  );
+}
+export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
+  const { t, label } = useI18n();
+  const history = new Map(
+    snapshot.presentation.history.map((item) => [item.number, item.outcome]),
+  );
+  return (
+    <section className="match-progress" aria-label={t("Rundenfortschritt")}>
+      <div>
+        <span>{t("Rundenfortschritt")}</span>
+        <strong>
+          {snapshot.round?.number ?? 0} / {snapshot.totalRounds}
+        </strong>
+      </div>
+      <ol
+        style={{
+          gridTemplateColumns:
+            "repeat(" +
+            Math.min(snapshot.totalRounds, 15) +
+            ", minmax(0, 1fr))",
+        }}
+      >
+        {Array.from({ length: snapshot.totalRounds }, (_, index) => {
+          const n = index + 1;
+          const outcome = history.get(n);
+          const active = n === snapshot.round?.number && !outcome;
+          const Icon =
+            outcome === "CORRECT"
+              ? Check
+              : outcome === "INCORRECT"
+                ? X
+                : outcome === "TIMEOUT"
+                  ? Clock3
+                  : active
+                    ? Crosshair
+                    : Circle;
+          return (
+            <li
+              key={n}
+              data-outcome={outcome ?? (active ? "current" : "pending")}
+              aria-current={active ? "step" : undefined}
+            >
+              <Icon size={12} aria-hidden="true" />
+              <span className="match-sr">
+                {t("Runde")} {n},{" "}
+                {outcome
+                  ? label(outcomeLabels[outcome])
+                  : active
+                    ? t("aktuell")
+                    : t("ausstehend")}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
+  const points = usePoints();
+  const { t, label } = useI18n();
+  const { presentation } = snapshot;
+  const ordered = [...presentation.participants].sort(
+    (a, b) => (a.team ?? "").localeCompare(b.team ?? "") ||
+      Number(b.id === presentation.ownParticipantId) -
+      Number(a.id === presentation.ownParticipantId),
+  );
+  const leader = ordered.reduce((best, next) => Math.max(best, next.total), 0);
+  const tied =
+    ordered.length > 1 && ordered.every(({ total }) => total === leader);
+  const teams = (["A", "B"] as const).map((team) => ({
+    team,
+    total: ordered.filter((player) => player.team === team).reduce((sum, player) => sum + player.total, 0),
+  }));
+  const showTeams = ordered.some(({ team }) => !!team);
+  const showIndividualComparison = !presentation.pyramid && !showTeams;
+  return (
+    <aside className="match-participants" aria-labelledby="match-participants">
+      <h2 id="match-participants">
+        <UsersRound size={17} aria-hidden="true" /> {t("Teilnehmer")}{" "}
+        <span>{ordered.length}</span>
+      </h2>
+      {showTeams && (
+        <dl className="match-team-totals">
+          {teams.map(({ team, total }) => (
+            <div key={team}>
+              <dt>{t("Team {team}", { team })}</dt>
+              <dd>{points(total)} {t("Punkte")}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <ul>
+        {ordered.map(
+          ({ id, name, phase, avatar, banner, accent, total, bot, team }) => {
+            const owned = id === presentation.ownParticipantId;
+            const key = Object.hasOwn(profileAccents, accent)
+              ? (accent as keyof typeof profileAccents)
+              : profileDefaults.accent;
+            return (
+              <li
+                key={id}
+                className="match-player"
+                style={{ borderInlineStartColor: profileAccents[key][1] }}
+              >
+                <ProfileAvatar avatar={avatar} size={42} />
+                <div>
+                  <strong>{name}</strong>
+                  <small>
+                    {owned ? t("Du · ") : ""}
+                    {bot
+                      ? "Bot · " + label(difficultyNames[bot.difficulty])
+                      : label(phases[phase])}
+                  </small>
+                  {team && <small>{t("Team {team}", { team })}</small>}
+                  {bot && (
+                    <small>
+                      {snapshot.round?.phase === "QUESTION_ACTIVE"
+                        ? bot.answered
+                          ? t("Antwort abgegeben")
+                          : t("Überlegt")
+                        : snapshot.round?.resolution
+                          ? bot.answered
+                            ? t("Runde abgeschlossen")
+                            : t("Zeit abgelaufen")
+                          : label(behaviorLabels[bot.behavior])}
+                    </small>
+                  )}
+                </div>
+                {!presentation.pyramid && <span
+                  className="match-player-total"
+                  aria-label={points(total) + " " + t("Punkte")}
+                >
+                  {points(total)}
+                </span>}
+                <div className="match-player-banner" aria-hidden="true">
+                  <ProfileBanner banner={banner} />
+                </div>
+              </li>
+            );
+          },
+        )}
+      </ul>
+      {showIndividualComparison && tied && <p className="match-compare">{t("Punktgleichstand")}</p>}
+      {showIndividualComparison && ordered.length > 1 &&
+        !tied &&
+        ordered[0] &&
+        leader > ordered[0].total && (
+          <p className="match-compare">
+            {points(leader - ordered[0].total)} {t("Punkte Rückstand")}
+          </p>
+        )}
+    </aside>
+  );
+}
+export function Preparation({
+  snapshot,
+  session,
+}: {
+  snapshot: GameSnapshot;
+  session: MatchSession;
+}) {
+  const { t, label, locale } = useI18n();
+  const { presentation } = snapshot;
+  const canJoin = snapshot.ownPhase === "INVITED";
+  const canReady = snapshot.ownPhase === "JOINED";
+  const action = canJoin
+    ? "join"
+    : canReady
+      ? "ready"
+      : presentation.canStart
+        ? "start"
+        : undefined;
+  return (
+    <section className="match-stage match-preparation">
+      <Swords className="match-stage-emblem" size={42} aria-hidden="true" />
+      <h1>{t("Matchvorbereitung")}</h1>
+      <p>
+        {presentation.pyramid ? t("Alle stimmen ab. Der Host startet, sobald mindestens zwei Personen bereit sind.") : snapshot.scoring?.strategy === "PURE_ACCURACY"
+          ? t("Pure Accuracy")
+          : snapshot.scoring
+            ? t("Standard")
+            : t("Referenzregeln")}
+      </p>
+      <dl className="match-rules">
+        <div>
+          <dt>{t("Fragen")}</dt>
+          <dd>{snapshot.totalRounds}</dd>
+        </div>
+        <div>
+          <dt>{t("Antwortzeit")}</dt>
+          <dd>
+            {presentation.answerMs / 1000} {t("s")}
+          </dd>
+        </div>
+        <div>
+          <dt>{t("Schwierigkeit")}</dt>
+          <dd>
+            {presentation.difficulties
+              .map((item) => label(difficultyLabels[item]))
+              .join(", ")}
+          </dd>
+        </div>
+      </dl>
+      <div className="match-worlds" aria-label={t("Wissenswelten")}>
+        {presentation.categories.length ? (
+          presentation.categories.map((item) => {
+            const Icon = worldTheme(item.rootSlug).icon;
+            return (
+              <span key={item.id} style={worldStyle(item.rootSlug)}>
+                <Icon size={16} aria-hidden="true" />{" "}
+                {categoryName(item.slug ?? "", locale, item.name)}
+              </span>
+            );
+          })
+        ) : (
+          <span>{t("Alle freigegebenen Wissenswelten")}</span>
+        )}
+      </div>
+      {action ? (
+        <Button
+          disabled={
+            session.action?.pending ||
+            session.action?.version !== undefined ||
+            session.link === "offline"
+          }
+          onClick={() => session.command(action)}
+        >
+          {action === "join"
+            ? t("Einladung annehmen")
+            : action === "ready"
+              ? t("Bereit melden")
+              : t("Match starten")}
+        </Button>
+      ) : (
+        <p role="status">
+          {snapshot.phase === "READY" || (presentation.pyramid && snapshot.participantCount >= 2 && presentation.participants.every(({ phase }) => phase === "READY"))
+            ? t("Warte auf den Start durch den Host.")
+            : t("Warte auf die übrigen Teilnehmer.")}
+        </p>
+      )}
+      {session.action?.intent.kind !== "answer" && session.action?.message && (
+        <p role="alert">{label(session.action.message)}</p>
+      )}
+    </section>
+  );
+}
+
+export function MatchCompletion({
+  snapshot,
+  result,
+  resultError,
+  refresh,
+}: {
+  snapshot: GameSnapshot;
+  result?: GameResult;
+  resultError?: string;
+  refresh: () => void;
+}) {
+  const points = usePoints();
+  const { t, locale } = useI18n();
+  if (snapshot.phase !== "COMPLETED")
+    return (
+      <section className="match-stage match-finish">
+        <Flag className="match-stage-emblem" size={42} aria-hidden="true" />
+        <h1>
+          {snapshot.phase === "CANCELLED"
+            ? t("Match abgebrochen")
+            : t("Match beendet")}
+        </h1>
+        <p>
+          {snapshot.endReason === "CONTENT_WITHDRAWN"
+            ? t("Eine vorgesehene Frage ist nicht mehr verfügbar.")
+            : snapshot.phase === "CANCELLED"
+              ? t("Dieser Match wurde vorzeitig beendet.")
+              : t("Der Match konnte nicht regulär abgeschlossen werden.")}
+        </p>
+      </section>
+    );
+  const own = result?.scoring?.own;
+  const ranking = result?.scoring?.standings ?? [];
+  const place = ranking.find(
+    (item) => item.participantId === snapshot.presentation.ownParticipantId,
+  );
+  const pyramid = result?.pyramid;
+  const teamGame = !!snapshot.presentation.teamSize;
+  return (
+    <section className="match-stage match-finish">
+      <Flag className="match-stage-emblem" size={42} aria-hidden="true" />
+      <h1>{t(pyramid
+        ? pyramid.cleared === snapshot.totalRounds ? "Spitze erreicht!" : "Pyramidenversuch beendet"
+        : "Match abgeschlossen")}</h1>
+      {resultError && (
+        <div role="alert">
+          {resultError}{" "}
+          <Button onClick={refresh} variant="outline">
+            {t("Erneut laden")}
+          </Button>
+        </div>
+      )}
+      {!result && !resultError && (
+        <p role="status">{t("Abschlussdaten werden geladen.")}</p>
+      )}
+      {result && (
+        <>
+          {pyramid ? (
+            <p className="match-final-total">
+              {points(pyramid.points)} <span>{t("Gewinnpunkte")}</span>
+            </p>
+          ) : own && (
+            <p className="match-final-total">
+              {points(own.total)} <span>{t("Punkte")}</span>
+            </p>
+          )}
+          <dl className="match-rules">
+            <div>
+              <dt>{t("Richtig")}</dt>
+              <dd>{result.own.correct}</dd>
+            </div>
+            <div>
+              <dt>{t("Falsch")}</dt>
+              <dd>{result.own.incorrect}</dd>
+            </div>
+            <div>
+              <dt>{t("Timeout")}</dt>
+              <dd>{result.own.timeout}</dd>
+            </div>
+          </dl>
+          {own && snapshot.presentation.mode === "TRAINING" && (
+            <p>
+              {t("Genauigkeit")}{" "}
+              {new Intl.NumberFormat(locale, {
+                style: "percent",
+                maximumFractionDigits: 1,
+              }).format(own.accuracy ?? 0)}{" "}
+              {t("· Längste Combo")} {own.longestCombo}
+            </p>
+          )}
+          {!pyramid && own?.perfect && (
+            <p className="match-milestone">
+              {t("Perfect Match")}
+              {own.perfectBonus > 0
+                ? " · +" + points(own.perfectBonus) + " " + t("Punkte")
+                : ""}
+            </p>
+          )}
+          {!pyramid && place?.outcome === "DRAW" && <p>{t("Unentschieden")}</p>}
+          {!pyramid && place?.outcome === "WON" && <p>{t(teamGame ? "Dein Team hat gewonnen." : "Du hast gewonnen.")}</p>}
+          {!pyramid && place?.outcome === "LOST" && <p>{t("Niederlage")}</p>}
+          {result.ratingDelta !== undefined && (
+            <p>{t("Rating")} {new Intl.NumberFormat(locale, { signDisplay: "always" }).format(result.ratingDelta)}</p>
+          )}
+          {!pyramid && !teamGame && ranking.length > 1 && (
+            <ol className="match-rank" aria-label={t("Schlussrangfolge")}>
+              {ranking.map((player) => (
+                <li key={player.participantId}>
+                  <span>
+                    {player.placement}.{" "}
+                    {snapshot.presentation.participants.find(
+                      (p) => p.id === player.participantId,
+                    )?.name ?? t("Teilnehmer")}
+                  </span>
+                  <strong>{points(player.total)}</strong>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

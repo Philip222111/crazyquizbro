@@ -1,19 +1,58 @@
+import { editorialLabel } from "./editorial-labels";
+import { type Locale } from "@mindclash/shared";
+import { useI18n } from "../i18n/LanguageProvider";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Dialog } from "../components/ui";
 
 export function Heading({ title }: { title: string }) {
+  const { t, label } = useI18n();
   return (
     <header className="admin-heading">
-      <nav aria-label="Brotkrümel">
-        <Link to="/admin">Verwaltung</Link>
+      <nav aria-label={t("Brotkrümel")}>
+        <Link to="/admin">{t("Verwaltung")}</Link>
       </nav>
-      <h1>{title}</h1>
+      <h1>{label(title)}</h1>
     </header>
   );
 }
 export type Row = Record<string, unknown>;
 const labels: Record<string, string> = {
+  backend: "Backend",
+  database: "Datenbank",
+  redis: "Redis",
+  realtime: "Echtzeitverbindung",
+  apiVersion: "API-Version",
+  checkedAt: "Prüfzeitpunkt",
+  durationMs: "Dauer (ms)",
+  slug: "Slug",
+  description: "Beschreibung",
+  themeColor: "Themenfarbe",
+  active: "Aktiv",
+  archivedAt: "Archiviert am",
+  sortOrder: "Sortierung",
+  iconRef: "Symbol",
+  rounds: "Runden",
+  playerPreferences: "Spielerpräferenzen",
+  suspendedUntil: "Sperrfrist",
+  detail: "Einzelheiten",
+  decision: "Entscheidung",
+  displayName: "Anzeigename",
+  avatarRef: "Avatar",
+  bio: "Biografie",
+  schemaVersion: "Version",
+  categoryId: "Kategorie",
+  explanation: "Erklärung",
+  timeLimit: "Zeitlimit",
+  hints: "Hinweise",
+  tags: "Tags",
+  notes: "Redaktionelle Notizen",
+  sources: "Quellen",
+  currency: "Aktualität",
+  translationOf: "Kanonische Frage",
+  solution: "Lösungsdefinition",
+  international: "Sprachversionen",
+  isCorrect: "Richtig",
   username: "Benutzername",
   role: "Rolle",
   status: "Status",
@@ -23,6 +62,7 @@ const labels: Record<string, string> = {
   text: "Frage",
   category: "Kategorie",
   difficulty: "Schwierigkeit",
+  language: "Sprache",
   target: "Profil",
   reason: "Begründung",
   priority: "Priorität",
@@ -47,10 +87,31 @@ const labels: Record<string, string> = {
   title: "Titel",
   kind: "Typ",
 };
-export function display(value: unknown): string {
-  if (typeof value === "boolean") return value ? "Ja" : "Nein";
-  if (typeof value === "string" || typeof value === "number")
-    return String(value);
+export function adminFieldLabel(key: string, label: (text: string) => string) {
+  return label(labels[key] ?? key);
+}
+export function display(
+  value: unknown,
+  key: string,
+  locale: Locale,
+  label: (s: string) => string,
+): string {
+  if (
+    typeof value === "string" &&
+    /(^until$|Until$|At$)/.test(key) &&
+    /^\d{4}-\d{2}-\d{2}T/.test(value) &&
+    Number.isFinite(Date.parse(value))
+  )
+    return new Date(value).toLocaleString(locale);
+  if (
+    typeof value === "string" &&
+    ["status", "role", "kind", "difficulty", "result", "type"].includes(key)
+  )
+    return editorialLabel(value, label);
+  if (typeof value === "number")
+    return new Intl.NumberFormat(locale).format(value);
+  if (typeof value === "boolean") return label(value ? "Ja" : "Nein");
+  if (typeof value === "string") return String(value);
   if (value && typeof value === "object" && "name" in value)
     return String(value.name);
   if (value && typeof value === "object" && "username" in value)
@@ -68,23 +129,25 @@ export function Table({
   link?: string;
   onSelect?: (row: Row) => void;
 }) {
-  if (!rows.length) return <p className="admin-panel">Keine Einträge.</p>;
+  const { t, label, locale } = useI18n();
+  if (!rows.length)
+    return <p className="admin-panel">{t("Keine Einträge.")}</p>;
   return (
     <div
       className="admin-table"
       tabIndex={0}
       role="region"
-      aria-label="Ergebnistabelle"
+      aria-label={t("Ergebnistabelle")}
     >
       <table>
         <thead>
           <tr>
             {columns.map((key) => (
               <th scope="col" key={key}>
-                {labels[key] ?? key}
+                {adminFieldLabel(key, label)}
               </th>
             ))}
-            {(link || onSelect) && <th scope="col">Aktion</th>}
+            {(link || onSelect) && <th scope="col">{t("Aktion")}</th>}
           </tr>
         </thead>
         <tbody>
@@ -96,25 +159,25 @@ export function Table({
                   row[key] &&
                   typeof row[key] === "object" ? (
                     <details>
-                      <summary>Änderung anzeigen</summary>
+                      <summary>{t("Änderung anzeigen")}</summary>
                       <code>{JSON.stringify(row[key])}</code>
                     </details>
                   ) : (
-                    display(row[key])
+                    display(row[key], key, locale, label)
                   )}
                 </td>
               ))}
               {link && (
                 <td>
                   <Link to={"/admin/" + link + "/" + String(row.id)}>
-                    Details
+                    {t("Details")}
                   </Link>
                 </td>
               )}
               {onSelect && (
                 <td>
                   <button type="button" onClick={() => onSelect(row)}>
-                    Bearbeiten
+                    {t("Bearbeiten")}
                   </button>
                 </td>
               )}
@@ -126,14 +189,18 @@ export function Table({
   );
 }
 export function Feedback({ error }: { error?: string }) {
+  const { label: localized } = useI18n();
   return (
-    <p role={error ? "alert" : "status"}>{error ?? "Daten werden geladen …"}</p>
+    <p role={error ? "alert" : "status"}>
+      {localized(error ?? "Daten werden geladen …")}
+    </p>
   );
 }
 export function Text({
   name,
   label,
   options,
+  optionLabel,
   initial,
   type = "text",
   required = false,
@@ -141,14 +208,16 @@ export function Text({
   name: string;
   label: string;
   options?: readonly string[];
+  optionLabel?: (value: string) => string;
   initial?: string | number;
   type?: string;
   required?: boolean;
 }) {
+  const { t, label: localized } = useI18n();
   const id = useId();
   return (
     <div className="admin-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{localized(label)}</label>
       {options ? (
         <select
           id={id}
@@ -156,10 +225,10 @@ export function Text({
           defaultValue={initial ?? ""}
           required={required}
         >
-          {!required && <option value="">Alle</option>}
+          {!required && <option value="">{t("Alle")}</option>}
           {options.map((v) => (
             <option key={v} value={v}>
-              {v}
+              {optionLabel ? optionLabel(v) : editorialLabel(v, localized)}
             </option>
           ))}
         </select>
@@ -176,12 +245,13 @@ export function Text({
   );
 }
 export function Fields({ data, keys }: { data: Row; keys: string[] }) {
+  const { label, locale } = useI18n();
   return (
     <dl className="admin-fields">
       {keys.map((key) => (
         <div key={key}>
-          <dt>{labels[key] ?? key}</dt>
-          <dd>{display(data[key])}</dd>
+          <dt>{adminFieldLabel(key, label)}</dt>
+          <dd>{display(data[key], key, locale, label)}</dd>
         </div>
       ))}
     </dl>
@@ -196,6 +266,7 @@ export function Action({
   children: ReactNode;
   submit: (data: FormData) => Promise<unknown>;
 }) {
+  const { t, label } = useI18n();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -225,22 +296,22 @@ export function Action({
           setOpen(true);
         }}
       >
-        {title}
+        {label(title)}
       </button>
-      {!open && status && <p role="status">{status}</p>}
+      {!open && status && <p role="status">{label(status)}</p>}
       <Dialog
         open={open}
         close={() => {
           if (!busy) setOpen(false);
         }}
-        title={title}
+        title={label(title)}
       >
         {open && (
           <form className="admin-form" onSubmit={(event) => void run(event)}>
             {children}
-            {status && <p role="alert">{status}</p>}
+            {status && <p role="alert">{label(status)}</p>}
             <button disabled={busy}>
-              {busy ? "Wird gespeichert …" : "Bestätigen"}
+              {busy ? t("Wird gespeichert …") : t("Bestätigen")}
             </button>
           </form>
         )}

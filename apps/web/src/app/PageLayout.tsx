@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import type { ReactNode } from "react";
 import { ResponsiveStack } from "../components/layout";
 
@@ -17,10 +18,11 @@ export function PageLayout({
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  const { label } = useI18n();
   return (
     <article className="app-page" data-layout={variant}>
       <header>
-        <h1>{title}</h1>
+        <h1>{label(title)}</h1>
         {description && <p>{description}</p>}
         {actions}
       </header>

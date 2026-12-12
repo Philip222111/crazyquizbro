@@ -1,3 +1,10 @@
+import { asLocale, type Locale } from "@mindclash/shared";
+import en from "./mail/en.js";
+import de from "./mail/de.js";
+import fr from "./mail/fr.js";
+import it from "./mail/it.js";
+import es from "./mail/es.js";
+import pt from "./mail/pt.js";
 import { Inject, Injectable } from "@nestjs/common";
 import nodemailer from "nodemailer";
 import {
@@ -8,12 +15,15 @@ import {
 import { ApiException } from "../common/errors.js";
 import type { JsonLogger } from "../common/logger.js";
 
-type MailKind = "verification" | "reset" | "changed";
-const subjects: Record<MailKind, string> = {
-  verification: "MINDCLASH · E-Mail-Adresse bestätigen",
-  reset: "MINDCLASH · Passwort zurücksetzen",
-  changed: "MINDCLASH · Passwort geändert",
-};
+type MailKind =
+  | "verification"
+  | "reset"
+  | "changed"
+  | "username"
+  | "requested"
+  | "confirmChange"
+  | "emailChanged";
+const catalog = { en, de, fr, it, es, pt } satisfies Record<Locale, typeof en>;
 
 @Injectable()
 export class AuthMail {
@@ -55,7 +65,12 @@ export class AuthMail {
     if (!this.transport) throw new ApiException("SERVICE_UNAVAILABLE", 503);
   }
 
-  send(to: string, kind: MailKind, token?: string) {
+  send(
+    to: string,
+    kind: MailKind,
+    language: string | undefined,
+    token?: string,
+  ) {
     if (!this.transport || this.pending >= 8) {
       this.logger.event("WARN", "auth.mail_unavailable", { kind });
       return;
@@ -63,19 +78,24 @@ export class AuthMail {
     const link =
       token &&
       new URL(
-        kind === "verification" ? "/verify-email" : "/reset-password",
+        kind === "confirmChange"
+          ? "/verify-email?wechsel=1"
+          : kind === "verification"
+            ? "/verify-email"
+            : "/reset-password",
         this.origin,
       );
     if (link) link.hash = new URLSearchParams({ token }).toString();
+    const messages = catalog[asLocale(language)];
+    const subject = "MINDCLASH · " + messages[kind];
     const text = link
-      ? subjects[kind] +
-        "\n\n" +
-        link.href +
-        "\n\nFalls du die Anfrage nicht gestellt hast, kannst du diese Nachricht ignorieren."
-      : "Das Passwort für dein MINDCLASH-Konto wurde geändert. Falls du das nicht warst, setze das Passwort über die Website zurück.";
+      ? [subject, link.href, messages.ignore].join("\n\n")
+      : subject +
+        ". " +
+        (kind === "changed" ? messages.password : messages.security);
     this.pending++;
     void this.transport
-      .sendMail({ from: this.from, to, subject: subjects[kind], text })
+      .sendMail({ from: this.from, to, subject, text })
       .catch(() =>
         this.logger.event("WARN", "auth.mail_delivery_failed", { kind }),
       )

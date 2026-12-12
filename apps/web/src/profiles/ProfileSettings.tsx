@@ -1,3 +1,5 @@
+import { useI18n } from "../i18n/LanguageProvider";
+import { LanguageSelect } from "../i18n/LanguageSelect";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -22,20 +24,22 @@ const labels: Record<keyof ProfilePrivacy, string> = {
   joinedAt: "Beitrittsdatum öffentlich anzeigen",
 };
 
-export function ProfileSettingsPanel({ section }: { section: string }) {
+export function ProfileSettingsPanel({ section, compact = false }: { section: string; compact?: boolean }) {
+  const { t } = useI18n();
   const { state } = useAuth();
   const player = usePlayer();
+  if (section === "Sprache") return <LanguageSelect />;
   if (section === "Profil" && player.profile)
     return (
       <p>
-        <Link to="/profile?bearbeiten=1">Profil bearbeiten</Link>
+        <Link to="/profile?bearbeiten=1">{t("Profil bearbeiten")}</Link>
       </p>
     );
   if (state.status === "guest")
     return (
       <p>
-        Für kontobezogene Einstellungen kannst du dich{" "}
-        <Link to="/login">anmelden</Link>.
+        {t("Für kontobezogene Einstellungen kannst du dich")}{" "}
+        <Link to="/login">{t("anmelden")}</Link>.
       </p>
     );
   if (!player.profile)
@@ -49,7 +53,7 @@ export function ProfileSettingsPanel({ section }: { section: string }) {
         </p>
         {player.error && (
           <button type="button" onClick={player.reload}>
-            Erneut laden
+            {t("Erneut laden")}
           </button>
         )}
       </div>
@@ -59,6 +63,7 @@ export function ProfileSettingsPanel({ section }: { section: string }) {
       key={player.profile.id + ":" + section}
       profile={player.profile}
       section={section}
+      compact={compact}
     />
   );
 }
@@ -66,10 +71,13 @@ export function ProfileSettingsPanel({ section }: { section: string }) {
 function SettingsForm({
   profile,
   section,
+  compact,
 }: {
   profile: OwnProfile;
   section: string;
+  compact: boolean;
 }) {
+  const { label: localizedMessage, t, label } = useI18n();
   const player = usePlayer();
   const [settings, setSettings] = useState(profile.settings);
   const [privacy, setPrivacy] = useState(profile.privacy);
@@ -104,7 +112,9 @@ function SettingsForm({
       >
         {privateSection ? (
           <>
-            {(Object.keys(labels) as (keyof ProfilePrivacy)[]).map((key) => (
+            {(Object.keys(labels) as (keyof ProfilePrivacy)[])
+              .filter((key) => !compact || ["publicProfile", "bio", "joinedAt"].includes(key))
+              .map((key) => (
               <label className="profile-checkbox" key={key}>
                 <input
                   type="checkbox"
@@ -119,14 +129,16 @@ function SettingsForm({
                     setSaved(false);
                   }}
                 />
-                {labels[key]}
+                {label(labels[key])}
               </label>
             ))}
-            <Link to="/profile?vorschau=1">Öffentliche Ansicht prüfen</Link>
+            <Link to="/profile?vorschau=1">
+              {t("Öffentliche Ansicht prüfen")}
+            </Link>
           </>
         ) : gameplay ? (
           <TopicPicker
-            title="Persönliche Themenauswahl"
+            title={t("Persönliche Themenauswahl")}
             rootsOnly={false}
             selected={loadout}
             limit={playerLimits.loadout}
@@ -137,7 +149,7 @@ function SettingsForm({
           />
         ) : (
           <>
-            <p>Bevorzugte Sprache · Deutsch</p>
+            <LanguageSelect />
             <label className="profile-checkbox">
               <input
                 type="checkbox"
@@ -150,21 +162,25 @@ function SettingsForm({
                   setSaved(false);
                 }}
               />
-              Wissensinteressen auf meinem Dashboard anzeigen
+              {t("Wissensinteressen auf meinem Dashboard anzeigen")}
             </label>
           </>
         )}
-        {action.error && <p role="alert">{action.error}</p>}
-        {saved && <p role="status">Deine Einstellungen wurden gespeichert.</p>}
+        {action.error && <p role="alert">{localizedMessage(action.error)}</p>}
+        {saved && (
+          <p role="status">{t("Deine Einstellungen wurden gespeichert.")}</p>
+        )}
         {revision !== profile.revision && (
-          <p role="status">Inzwischen wurde ein neuer Kontostand geladen.</p>
+          <p role="status">
+            {t("Inzwischen wurde ein neuer Kontostand geladen.")}
+          </p>
         )}
         <div className="ds-actions">
           <button
             className="ds-button ds-button--primary"
             disabled={player.busy || revision !== profile.revision}
           >
-            Einstellungen speichern
+            {t("Einstellungen speichern")}
           </button>
           <button
             type="button"
@@ -174,7 +190,7 @@ function SettingsForm({
               setSaved(false);
             }}
           >
-            Aktuellen Stand übernehmen
+            {t("Aktuellen Stand übernehmen")}
           </button>
         </div>
       </form>
@@ -185,6 +201,7 @@ function SettingsForm({
 }
 
 function AccountData({ owner }: { owner: string }) {
+  const { label: localizedMessage, t } = useI18n();
   const auth = useAuth();
   const navigate = useNavigate();
   const [confirm, setConfirm] = useState(false);
@@ -208,7 +225,7 @@ function AccountData({ owner }: { owner: string }) {
   }
   return (
     <section className="profile-form">
-      <h3>Kontodaten</h3>
+      <h3>{t("Kontodaten")}</h3>
       <div className="ds-actions">
         <button
           type="button"
@@ -216,23 +233,25 @@ function AccountData({ owner }: { owner: string }) {
           disabled={exportAction.pending}
           onClick={download}
         >
-          Kontodaten als JSON exportieren
+          {t("Kontodaten als JSON exportieren")}
         </button>
         <button
           type="button"
           className="ds-button ds-button--outline"
           onClick={() => setConfirm(true)}
         >
-          Konto löschen
+          {t("Konto löschen")}
         </button>
       </div>
-      {exportAction.error && <p role="alert">{exportAction.error}</p>}
+      {exportAction.error && (
+        <p role="alert">{localizedMessage(exportAction.error)}</p>
+      )}
       <Dialog
         open={confirm}
         close={() => {
           if (!deleteAction.pending) setConfirm(false);
         }}
-        title="Konto endgültig löschen"
+        title={t("Konto endgültig löschen")}
       >
         {confirm && (
           <form
@@ -254,13 +273,12 @@ function AccountData({ owner }: { owner: string }) {
             }}
           >
             <p>
-              Wir entfernen deine Kontaktdaten, Beschreibung, Einstellungen und
-              ausgewählten Themen und beenden alle Sitzungen. Historische
-              Spielergebnisse behalten eine anonymisierte Referenz. Diese Aktion
-              lässt sich nicht rückgängig machen.
+              {t(
+                "Wir entfernen deine Kontaktdaten, Beschreibung, Einstellungen und ausgewählten Themen und beenden alle Sitzungen. Historische Spielergebnisse behalten eine anonymisierte Referenz. Diese Aktion lässt sich nicht rückgängig machen.",
+              )}
             </p>
             <label>
-              Aktuelles Passwort
+              {t("Aktuelles Passwort")}
               <input
                 required
                 type="password"
@@ -270,7 +288,7 @@ function AccountData({ owner }: { owner: string }) {
               />
             </label>
             <label>
-              Tippe KONTO LÖSCHEN zur Bestätigung
+              {t("Tippe KONTO LÖSCHEN zur Bestätigung")}
               <input
                 required
                 name="confirmation"
@@ -278,12 +296,14 @@ function AccountData({ owner }: { owner: string }) {
                 maxLength={15}
               />
             </label>
-            {deleteAction.error && <p role="alert">{deleteAction.error}</p>}
+            {deleteAction.error && (
+              <p role="alert">{localizedMessage(deleteAction.error)}</p>
+            )}
             <button
               className="ds-button ds-button--primary"
               disabled={deleteAction.pending}
             >
-              Konto endgültig löschen
+              {t("Konto endgültig löschen")}
             </button>
           </form>
         )}

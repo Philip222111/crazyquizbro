@@ -1,5 +1,5 @@
 export type DisplaySettings = {
-  collapsed: boolean;
+  theme: "dark" | "light" | "system";
   motion: "full" | "reduced" | "off";
   background: "full" | "reduced" | "off";
   quality: "low" | "medium" | "high";
@@ -8,7 +8,7 @@ export type DisplaySettings = {
 };
 
 const defaults: DisplaySettings = {
-  collapsed: false,
+  theme: "dark",
   motion: "full",
   background: "full",
   quality: "medium",
@@ -25,7 +25,8 @@ export function readDisplay(): DisplaySettings {
     if (!saved || typeof saved !== "object") return { ...defaults };
     const value = saved as Record<string, unknown>;
     return {
-      collapsed: value.collapsed === true,
+      theme:
+        value.theme === "light" || value.theme === "system" ? value.theme : "dark",
       motion:
         value.motion === "off" || value.motion === true
           ? "off"

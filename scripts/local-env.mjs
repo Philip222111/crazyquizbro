@@ -28,6 +28,7 @@ for (const [name, urlName, url] of [
       urlName + "=" + url.replace(":P@", ":" + password + "@"),
     );
 }
+config += "\nAUTH_TOTP_KEY=" + randomBytes(32).toString("base64") + "\n";
 writeFileSync(new URL("../.env", import.meta.url), config, {
   flag: "wx",
   mode: 0o600,

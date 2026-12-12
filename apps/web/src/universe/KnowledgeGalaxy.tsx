@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import {
   useCallback,
   useEffect,
@@ -55,6 +56,7 @@ export function KnowledgePlanet({
   onSelect: () => void;
   onFocus: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -64,7 +66,7 @@ export function KnowledgePlanet({
       data-category={entry.node.slug}
       aria-pressed={selected}
       disabled={disabled}
-      aria-label={entry.node.name + (favorite ? ", Favorit" : "")}
+      aria-label={entry.node.name + (favorite ? ", " + t("Favorit") : "")}
       onClick={(event) => {
         event.currentTarget.focus();
         onSelect();
@@ -98,6 +100,7 @@ export function KnowledgeGalaxy({
   query: string;
   onSelect: (entry: CatalogEntry) => void;
 }) {
+  const { t, label } = useI18n();
   const map = useMemo(() => layoutGalaxy(entries), [entries]);
   const viewport = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 1110, height: 566 });
@@ -280,9 +283,11 @@ export function KnowledgeGalaxy({
   return (
     <div className="ku-atlas">
       <div className="ku-map-heading">
-        <strong>Galaxiekarte</strong>
+        <strong>{t("Galaxiekarte")}</strong>
         <span>
-          Ziehen zum Verschieben · Zwei Finger oder Alt + Mausrad zum Zoomen
+          {t(
+            "Ziehen zum Verschieben · Zwei Finger oder Alt + Mausrad zum Zoomen",
+          )}
         </span>
       </div>
       <div
@@ -291,7 +296,7 @@ export function KnowledgeGalaxy({
         data-dragging={dragging}
         tabIndex={0}
         role="region"
-        aria-label="Navigierbare Galaxiekarte"
+        aria-label={t("Navigierbare Galaxiekarte")}
         onPointerDown={startDrag}
         onPointerMove={move}
         onPointerUp={stop}
@@ -356,7 +361,7 @@ export function KnowledgeGalaxy({
               height="44"
               alt=""
             />
-            <span>Wissenskern</span>
+            <span>{t("Wissenskern")}</span>
           </span>
           {map.groups.map(({ sector, x, y, planets }) => (
             <div
@@ -368,7 +373,7 @@ export function KnowledgeGalaxy({
                 className="ku-sector-label"
                 style={{ left: x + 20, top: y }}
               >
-                {sector.label}
+                {label(sector.label)}
               </span>
               {planets.map(({ entry, ...position }) => (
                 <KnowledgePlanet
@@ -386,21 +391,25 @@ export function KnowledgeGalaxy({
           ))}
         </div>
       </div>
-      <div className="ku-map-tools" role="group" aria-label="Karte steuern">
+      <div
+        className="ku-map-tools"
+        role="group"
+        aria-label={t("Karte steuern")}
+      >
         <IconButton
           variant="outline"
-          label="Verkleinern"
+          label={t("Verkleinern")}
           disabled={camera.zoom <= zoomLimits.min}
           onClick={() => zoom(-0.25)}
         >
           <Minus size={16} />
         </IconButton>
-        <output className="ku-zoom" aria-label="Zoom">
+        <output className="ku-zoom" aria-label={t("Zoom")}>
           {Math.round(camera.zoom * 100)} %
         </output>
         <IconButton
           variant="outline"
-          label="Vergrössern"
+          label={t("Vergrössern")}
           disabled={camera.zoom >= zoomLimits.max}
           onClick={() => zoom(0.25)}
         >
@@ -408,42 +417,42 @@ export function KnowledgeGalaxy({
         </IconButton>
         <IconButton
           variant="outline"
-          label="Karte nach links verschieben"
+          label={t("Karte nach links verschieben")}
           onClick={() => pan(-panStep, 0)}
         >
           <ArrowLeft size={16} />
         </IconButton>
         <IconButton
           variant="outline"
-          label="Karte nach rechts verschieben"
+          label={t("Karte nach rechts verschieben")}
           onClick={() => pan(panStep, 0)}
         >
           <ArrowRight size={16} />
         </IconButton>
         <IconButton
           variant="outline"
-          label="Karte nach oben verschieben"
+          label={t("Karte nach oben verschieben")}
           onClick={() => pan(0, -panStep)}
         >
           <ArrowUp size={16} />
         </IconButton>
         <IconButton
           variant="outline"
-          label="Karte nach unten verschieben"
+          label={t("Karte nach unten verschieben")}
           onClick={() => pan(0, panStep)}
         >
           <ArrowDown size={16} />
         </IconButton>
         <IconButton
           variant="outline"
-          label="Karte zentrieren"
+          label={t("Karte zentrieren")}
           onClick={() => center(picked)}
         >
           <Crosshair size={16} />
         </IconButton>
         <IconButton
           variant="outline"
-          label="Karte zurücksetzen"
+          label={t("Karte zurücksetzen")}
           onClick={() => setCamera(viewAtOrigin)}
         >
           <RotateCcw size={16} />

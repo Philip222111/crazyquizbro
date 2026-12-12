@@ -1,14 +1,14 @@
 # Marke MINDCLASH
 
-**MINDCLASH** ist die Wortmarke. Der Slogan lautet **Dein Wissen. Deine Strategie. Deine Dominanz.**
+Die Wortmarke bleibt MINDCLASH. Zwei einander zugewandte, unterbrochene Bahnen bilden das Zeichen für die beiden Seiten eines Duells. Die Silhouette funktioniert als Favicon und als kompakter Einstieg in die Navigation. UI-Texte benennen die verfügbare Handlung.
 
-Das selbst gezeichnete M verbindet zwei diagonale Formen. Ein kleiner Cyan-Rhombus setzt den Mittelpunkt. Um das Motiv bleibt mindestens ein Viertel der Symbolbreite frei, wenn es neben fremden Elementen steht.
+| Verwendung | Lokales Asset |
+| --- | --- |
+| Wortmarke mit Bildmarke | [mindclash-horizontal.svg](../apps/web/public/branding/mindclash-horizontal.svg) |
+| Kompakte Bildmarke | [mindclash-symbol.svg](../apps/web/public/branding/mindclash-symbol.svg) |
+| Einfarbige Fassung | [mindclash-mono.svg](../apps/web/public/branding/mindclash-mono.svg) |
+| Browserkennung | [favicon.svg](../apps/web/public/favicon.svg) |
 
-| Variante          | Asset und Verwendung                                                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Horizontal        | `apps/web/public/branding/mindclash-horizontal.svg` kombiniert Wortmarke und Symbol auf dunklen Hintergründen.            |
-| Kompakt und klein | `apps/web/public/branding/mindclash-symbol.svg` bleibt in engen Ansichten und ab 24 CSS-Pixel Breite klar erkennbar.      |
-| Monochrom         | `apps/web/public/branding/mindclash-mono.svg` nutzt hellen Strich und Text für einfarbige Platzierung auf dunkler Fläche. |
-| Favicon           | `apps/web/public/favicon.svg` verwendet das kompakte Motiv.                                                               |
+Die Wortmarke verwendet die lokale Systemschrift. Der Schriftton folgt der Farbschemapräferenz. Rein dekorative Zeichen erhalten einen leeren Alternativtext. Ein allein verlinktes Zeichen erhält einen zugänglichen Namen, der das Ziel bezeichnet.
 
-Die Wortmarke nutzt eine Systemschrift im SVG. Der Showcase verwendet eine eigene vergrösserte, geometrisch eingefasste Hero-Illustration. Der funktionale Header bleibt kompakt. Mit sichtbarer Wortmarke erhält ein rein dekoratives Symbol einen leeren Alternativtext. Ein verlinktes Symbol ohne sichtbare Wortmarke erhält einen Namen, der auch das Ziel beschreibt.
+Das frühere M mit Cyan-Rhombus ist im [Vorher-Nachher-Vergleich](acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md) dokumentiert. Die [Art Direction](design/ART_DIRECTION.md) beschreibt die aktuelle Verwendung.

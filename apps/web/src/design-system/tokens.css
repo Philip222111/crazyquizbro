@@ -1,37 +1,48 @@
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/barlow-condensed-800.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
-  --background: #080b14;
-  --surface: #101522;
-  --card: #151b2b;
-  --raised: #1c2436;
-  --border: #29334a;
-  --control-border: #536078;
-  --primary: #8b5cf6;
-  --secondary: #22d3ee;
-  --interactive: #6366f1;
-  --primary-solid: #6d3cda;
-  --primary-light: #c0abff;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --disabled-text: #64748b;
-  --success: #22c55e;
-  --danger: #ef4444;
-  --warning: #f59e0b;
-  --info: #38bdf8;
-  --player-one: #60a5fa;
-  --player-two: #fb7185;
-  --ally: #36dcc9;
-  --neutral: #a2adbd;
-  --legendary: #f5cc6e;
+  --background: light-dark(#edf0fb, #0b0c1b);
+  --surface: light-dark(#ffffff, #15172b);
+  --card: light-dark(#f7f7ff, #1b1e36);
+  --raised: light-dark(#e5e8f7, #252943);
+  --border: light-dark(#c7cce3, #343a59);
+  --control-border: light-dark(#6d7390, #7a83ac);
+  --primary: light-dark(#5240af, #a395ff);
+  --secondary: light-dark(#3b4ba2, #a8c0ff);
+  --interactive: light-dark(#4b369e, #c1b8ff);
+  --primary-solid: #5a43c4;
+  --primary-hover: #4931a8;
+  --primary-light: light-dark(#463298, #c9c0ff);
+  --launch: #ff9b82;
+  --launch-hover: #ffb29e;
+  --launch-ink: #221227;
+  --text: light-dark(#171b36, #f4f3ff);
+  --muted: light-dark(#4f5874, #b6bdd9);
+  --disabled-text: light-dark(#5c6379, #a7aec9);
+  --success: light-dark(#17613a, #84e6b2);
+  --danger: light-dark(#a12e43, #ffa3b3);
+  --warning: light-dark(#805013, #ffd08a);
+  --info: light-dark(#245c92, #9fd0ff);
+  --player-one: light-dark(#275d93, #a9cbff);
+  --player-two: light-dark(#9f3b53, #ffabb9);
+  --ally: light-dark(#006c60, #99e1d3);
+  --neutral: light-dark(#4a536b, #c2c7e0);
+  --legendary: light-dark(#795518, #ffd397);
   --font-body: Inter, "Segoe UI", system-ui, sans-serif;
-  --font-display: "Arial Black", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-body: 1rem;
   --text-card: 1.125rem;
   --text-section: clamp(1.5rem, 3vw, 2rem);
-  --text-page: clamp(2rem, 6vw, 4.25rem);
+  --text-page: clamp(1.8rem, 3.2vw, 3rem);
   --weight-medium: 550;
   --weight-bold: 720;
   --leading-tight: 1.05;
@@ -45,13 +56,13 @@
   --space-8: 2rem;
   --space-12: 3rem;
   --stroke: 1px;
-  --radius-sm: 5px;
-  --radius: 9px;
-  --radius-lg: 14px;
-  --shadow: 0 18px 52px #03040c75;
-  --glow: 0 0 28px #8b5cf634;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow: 0 12px 35px #08091a48;
+  --glow: none;
   --overlay: #060810c9;
-  --grid-line: #9a8ce919;
+  --grid-line: #858dc626;
   --motion-quick: 85ms;
   --motion-ui: 150ms;
   --motion-card: 185ms;
@@ -70,6 +81,14 @@
   --layer-toast: 8;
   --content-max: 100rem;
   --touch-target: 44px;
+}
+
+:root[data-color-scheme="light"] {
+  color-scheme: light;
+}
+
+:root[data-color-scheme="system"] {
+  color-scheme: light dark;
 }
 
 @theme {

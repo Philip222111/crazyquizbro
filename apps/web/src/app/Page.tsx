@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import {
   Link,
   useLocation,
@@ -8,20 +9,23 @@ import {
 } from "react-router-dom";
 import {
   Card,
-  ComingSoonState,
   OfflineState,
   ErrorState,
   MaintenanceState,
 } from "../components/ui";
 import { ConnectionPanel } from "../ConnectionPanel";
 import { PageLayout, type PageVariant } from "./PageLayout";
-import { FeatureBadge, GameModeShowcase } from "../dashboard/ModeCards";
-import { modes, sections } from "./catalog";
+import { sections } from "./catalog";
 import type { ShellContext } from "./Shell";
 import { AudioOptions, DisplayOptions } from "../settings/SettingsOptions";
 import { AccountPanel } from "../auth/AccountPanel";
 import { ProfileSettingsPanel } from "../profiles/ProfileSettings";
+import { LanguageSelect } from "../i18n/LanguageSelect";
+import { Switch } from "../components/ui";
+import { useState } from "react";
+import { readShortcuts, saveShortcuts } from "../settings/shortcuts";
 export default function Page() {
+  const { t, label } = useI18n();
   const { pathname } = useLocation();
   const matches = useMatches();
   const title = String(matches.at(-1)?.handle);
@@ -29,12 +33,11 @@ export default function Page() {
   const [params] = useSearchParams();
   const context = useOutletContext<ShellContext>();
   const path = pathname.replace(/\/$/, "") || "/";
-  const mode = modes.find(({ slug }) => path === "/play/" + slug);
+  const [shortcuts, setShortcuts] = useState(readShortcuts);
   const section =
     sections.find((s) => s === params.get("bereich")) || "Allgemein";
   const variants: Record<string, PageVariant> = {
     "/settings": "settings",
-    "/play": "full",
     "/login": "auth",
     "/register": "auth",
     "/forgot-password": "auth",
@@ -42,12 +45,10 @@ export default function Page() {
   };
   return (
     <PageLayout
-      variant={mode || username ? "detail" : variants[path]}
-      title={username ? title + " · " + username : title}
+      variant={username ? "detail" : variants[path]}
+      title={username ? label(title) + " · " + username : label(title)}
     >
-      {path === "/play" ? (
-        <GameModeShowcase standalone />
-      ) : path === "/settings" ? (
+      {path === "/settings" ? (
         <>
           <nav className="settings-nav">
             {sections.map((s) => (
@@ -56,83 +57,74 @@ export default function Page() {
                 to={{ search: "?bereich=" + encodeURIComponent(s) }}
                 key={s}
               >
-                {s}
+                {label(s)}
               </Link>
             ))}
           </nav>
           <Card>
-            <h2>{section}</h2>
-            {["Allgemein", "Darstellung", "Barrierefreiheit"].includes(
-              section,
-            ) ? (
-              <DisplayOptions value={context.prefs} change={context.update} />
+            <h2>{label(section)}</h2>
+            {section === "Allgemein" ? (
+              <div className="settings-options">
+                <LanguageSelect />
+                <DisplayOptions
+                  value={context.prefs}
+                  change={context.update}
+                  themeOnly
+                />
+              </div>
+            ) : section === "Gameplay" ? (
+              <>
+                <DisplayOptions
+                  value={context.prefs}
+                  change={context.update}
+                  showTheme={false}
+                />
+                <Switch
+                  label={t("Tastaturhinweise und Zifferntasten")}
+                  checked={shortcuts}
+                  onChange={(event) => {
+                    setShortcuts(event.target.checked);
+                    saveShortcuts(event.target.checked);
+                  }}
+                />
+              </>
             ) : section === "Audio" ? (
-              <AudioOptions />
+              <AudioOptions compact />
             ) : section === "Konto" ? (
               <AccountPanel />
-            ) : ["Profil", "Sprache", "Datenschutz", "Gameplay"].includes(
-                section,
-              ) ? (
-              <ProfileSettingsPanel section={section} />
             ) : (
-              <p>Dieser Einstellungsbereich ist geplant.</p>
+              <ProfileSettingsPanel section="Datenschutz" compact />
             )}
           </Card>
-          {section === "Allgemein" && (
-            <Card>
-              <h2>Kontopräferenzen</h2>
-              <ProfileSettingsPanel section={section} />
-            </Card>
-          )}
         </>
       ) : path === "/system" ? (
         <>
           <ConnectionPanel />
           {import.meta.env.DEV && (
             <nav>
-              <Link to="/dev/design-system">Designsystem</Link>
-              <Link to="/dev/motion-audio">Animation und Audio</Link>
+              <Link to="/dev/design-system">{t("Designsystem")}</Link>
+              <Link to="/dev/motion-audio">{t("Animation und Audio")}</Link>
               {import.meta.env.VITE_REALTIME_LAB === "true" && (
-                <Link to="/dev/realtime">Echtzeit-Testlabor</Link>
+                <Link to="/dev/realtime">{t("Echtzeit-Testlabor")}</Link>
               )}
             </nav>
           )}
         </>
       ) : path === "/offline" ? (
-        <OfflineState title="Keine Internetverbindung">
-          Die Navigation bleibt erreichbar.
+        <OfflineState title={t("Keine Internetverbindung")}>
+          {t("Die Navigation bleibt erreichbar.")}
         </OfflineState>
       ) : path === "/maintenance" ? (
-        <MaintenanceState title="Wartungsansicht">
-          Informationen zu laufenden Wartungsarbeiten erscheinen hier.
+        <MaintenanceState title={t("Wartungsansicht")}>
+          {t("Informationen zu laufenden Wartungsarbeiten erscheinen hier.")}
         </MaintenanceState>
-      ) : path === "/error" || title === "Seite nicht gefunden" ? (
-        <ErrorState
-          title={path === "/error" ? "Ansicht fehlgeschlagen" : "404"}
-          action={<Link to="/">Zur Startseite</Link>}
-        >
-          Diese Seite ist nicht verfügbar.
-        </ErrorState>
       ) : (
-        <Card>
-          <ComingSoonState
-            title={mode ? "Modusinformationen" : "In Planung"}
-            action={
-              <Link to={mode ? "/play" : "/"}>
-                {mode ? "Alle Spielmodi" : "Zur Startseite"}
-              </Link>
-            }
-          >
-            {mode ? (
-              <>
-                <FeatureBadge status={mode.availability} /> {mode.description}{" "}
-                {mode.format}.
-              </>
-            ) : (
-              title + " wird in einem späteren Arbeitspaket verfügbar."
-            )}
-          </ComingSoonState>
-        </Card>
+        <ErrorState
+          title={path === "/error" ? t("Ansicht fehlgeschlagen") : "404"}
+          action={<Link to="/">{t("Zur Startseite")}</Link>}
+        >
+          {t("Diese Seite ist nicht verfügbar.")}
+        </ErrorState>
       )}
     </PageLayout>
   );

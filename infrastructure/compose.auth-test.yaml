@@ -6,4 +6,5 @@ services:
       - "127.0.0.1:11025:1025"
       - "127.0.0.1:18025:8025"
     environment:
+      MP_SMTP_DISABLE_RDNS: "true"
       MP_MAX_MESSAGES: "200"

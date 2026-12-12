@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import type { ProfileTopic } from "@mindclash/shared";
 import { getCategoryTree } from "../system-data";
@@ -15,13 +16,14 @@ export function TopicPicker({
   change: (value: string[]) => void;
   rootsOnly?: boolean;
 }) {
+  const { t, locale } = useI18n();
   const [topics, setTopics] = useState<ProfileTopic[]>();
   const [error, setError] = useState(false);
   const [attempt, retry] = useState(0);
   const [candidate, setCandidate] = useState("");
   useEffect(() => {
     const controller = new AbortController();
-    void getCategoryTree(controller.signal).then(
+    void getCategoryTree(controller.signal, true, locale).then(
       (tree) => {
         if (controller.signal.aborted) return;
         setError(false);
@@ -38,7 +40,7 @@ export function TopicPicker({
       },
     );
     return () => controller.abort();
-  }, [attempt, rootsOnly]);
+  }, [attempt, rootsOnly, locale]);
 
   const byId = new Map(topics?.map((topic) => [topic.id, topic.name]));
   const options = topics?.filter((topic) => !selected.includes(topic.id)) ?? [];
@@ -54,17 +56,19 @@ export function TopicPicker({
     <fieldset className="profile-fieldset">
       <legend>{title}</legend>
       <p>
-        {selected.length} von {limit} ausgewählt
+        {selected.length} {t("von")} {limit} {t("ausgewählt")}
       </p>
       {error && (
         <p role="alert">
-          Kategorien konnten nicht geladen werden.{" "}
+          {t("Kategorien konnten nicht geladen werden.")}{" "}
           <button type="button" onClick={() => retry(attempt + 1)}>
-            Erneut laden
+            {t("Erneut laden")}
           </button>
         </p>
       )}
-      {!topics && !error && <p role="status">Kategorien werden geladen …</p>}
+      {!topics && !error && (
+        <p role="status">{t("Kategorien werden geladen …")}</p>
+      )}
       <ol className="profile-order">
         {selected.map((id, index) => {
           const label = byId.get(id) ?? "Nicht verfügbare Kategorie";
@@ -74,7 +78,7 @@ export function TopicPicker({
               <div>
                 <button
                   type="button"
-                  aria-label={label + " nach oben"}
+                  aria-label={t("{title} nach oben", { title: label })}
                   disabled={index === 0}
                   onClick={() => move(index, -1)}
                 >
@@ -82,7 +86,7 @@ export function TopicPicker({
                 </button>
                 <button
                   type="button"
-                  aria-label={label + " nach unten"}
+                  aria-label={t("{title} nach unten", { title: label })}
                   disabled={index === selected.length - 1}
                   onClick={() => move(index, 1)}
                 >
@@ -90,12 +94,12 @@ export function TopicPicker({
                 </button>
                 <button
                   type="button"
-                  aria-label={label + " entfernen"}
+                  aria-label={t("{title} entfernen", { title: label })}
                   onClick={() =>
                     change(selected.filter((entry) => entry !== id))
                   }
                 >
-                  Entfernen
+                  {t("Entfernen")}
                 </button>
               </div>
             </li>
@@ -103,12 +107,12 @@ export function TopicPicker({
         })}
       </ol>
       <label>
-        Kategorie auswählen
+        {t("Kategorie auswählen")}
         <select
           value={candidate}
           onChange={(event) => setCandidate(event.target.value)}
         >
-          <option value="">Wähle ein Thema</option>
+          <option value="">{t("Wähle ein Thema")}</option>
           {options.map(({ id, name }) => (
             <option value={id} key={id}>
               {name}
@@ -127,7 +131,7 @@ export function TopicPicker({
           setCandidate("");
         }}
       >
-        Hinzufügen
+        {t("Hinzufügen")}
       </button>
     </fieldset>
   );

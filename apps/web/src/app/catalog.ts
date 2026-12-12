@@ -150,29 +150,22 @@ export const modes: readonly GameMode[] = [
     description: "Gegen computergesteuerte Gegner üben.",
     format: "1 Spieler + Bots",
     icon: Bot,
-    availability: "PLANNED",
+    availability: "AVAILABLE",
   },
 ];
-export const sections = [
-  "Allgemein",
-  "Sprache",
-  "Profil",
-  "Darstellung",
-  "Audio",
-  "Gameplay",
-  "Datenschutz",
-  "Konto",
-  "Barrierefreiheit",
-];
+export const sections = ["Allgemein", "Gameplay", "Audio", "Konto", "Datenschutz"];
+export const coreNavigation = {
+  home: ["/", "Start", House],
+  worlds: ["/universe", "Wissenswelten", Globe],
+  play: ["/play", "Spielen", Swords],
+  ranking: ["/leaderboards", "Rangliste", Trophy],
+  friends: ["/friends", "Freunde", Users],
+} as const;
 export const entries = [
-  ...groups.flatMap(([, items]) =>
-    items.map(([path, title]) => ({
-      path: String(path),
-      title: String(title),
-    })),
-  ),
-  ...modes.map(({ slug, title }) => ({ path: "/play/" + slug, title })),
+  ...Object.values(coreNavigation).map(([path, title]) => ({ path, title })),
   ...Object.entries({
+    "/profile": "Profil",
+    "/settings": "Einstellungen",
     "/profile/:username": "Öffentliches Profil",
     "/login": "Anmelden",
     "/register": "Registrieren",

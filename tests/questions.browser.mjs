@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
 import { authEnvironment } from "./auth-fixture.mjs";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 import {
   draftFor,
@@ -26,10 +26,7 @@ test(
     const port = await freePort(),
       origin = "http://127.0.0.1:" + port;
     const env = await authEnvironment(t, origin);
-    const { editor, admin, player, category } = await editorialFixture(
-      env,
-      origin,
-    );
+    const { editor, admin, player, category } = await editorialFixture(env, origin, "de");
     const previous = process.env.VITE_API_URL;
     process.env.VITE_API_URL = env.server.base;
     t.after(() => {
@@ -44,15 +41,15 @@ test(
     t.after(() => vite.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const context = await browser.newContext({
+    const context = await germanContext(browser, {
       viewport: { width: 1440, height: 1000 },
       reducedMotion: "reduce",
     });
-    const reviewerContext = await browser.newContext({
+    const reviewerContext = await germanContext(browser, {
       viewport: { width: 1440, height: 1000 },
       reducedMotion: "reduce",
     });
-    const playerContext = await browser.newContext();
+    const playerContext = await germanContext(browser);
     const author = await context.newPage();
     const reviewer = await reviewerContext.newPage();
     const outsider = await playerContext.newPage();
@@ -83,6 +80,7 @@ test(
       await page.getByLabel("Passwort", { exact: true }).fill(user.password);
       await page.getByRole("button", { name: "Anmelden", exact: true }).click();
       await page.waitForURL(origin + "/admin");
+      if(user.recoveryCodes){await page.getByLabel("Authenticator- oder Wiederherstellungscode").fill(user.recoveryCodes[0]); await page.getByRole("button",{name:"Bestätigen",exact:true}).click(); await page.getByRole("navigation",{name:"Verwaltung"}).waitFor();}
     }
     await signIn(outsider, player);
     await outsider.goto(workspace + "/new");
@@ -98,6 +96,15 @@ test(
     await capture(author, "01-uebersicht");
     await author.getByRole("link", { name: "Neue Frage", exact: true }).click();
     await author.getByRole("heading", { name: "Neue Frage" }).waitFor();
+    await author.setViewportSize({ width: 320, height: 568 });
+    const language = author.locator(".locale-select select:visible");
+    await language.selectOption("it");
+    await author.waitForFunction(() => document.documentElement.lang === "it");
+    await author.locator(".question-form select").first().waitFor();
+    await capture(author, "14-editor-italiano-320");
+    await language.selectOption("de");
+    await author.waitForFunction(() => document.documentElement.lang === "de");
+    await author.setViewportSize({ width: 1440, height: 1000 });
     const questionType = author.getByLabel("Fragetyp");
     for (const [format, name] of [
       ["FREE_TEXT", "03-freitext"],
@@ -171,7 +178,7 @@ test(
       .click();
     await act(reviewer, "Änderungen anfordern");
     await reviewer
-      .getByText(/CHANGES_REQUESTED/)
+      .getByText(/Änderungen angefordert/)
       .first()
       .waitFor();
     async function revise(text) {
@@ -185,10 +192,11 @@ test(
         .waitFor();
     }
     await revise("Welche überarbeitete Redaktionsantwort ist richtig?");
-    await author.getByText(/Version 2 von 2 · DRAFT/).waitFor();
+    await author.getByText(/Version 2 von 2 · Entwurf/).waitFor();
     await act(author, "Zur Prüfung einreichen");
     await author.getByRole("link", { name: "Zur Review Queue" }).waitFor();
     await reviewer.goto(detail);
+    await reviewer.getByRole("heading", { name: "Redaktionelle Prüfung" }).waitFor();
     await capture(reviewer, "09-redaktionelle-pruefung");
     await act(reviewer, "Frage freigeben");
     await act(reviewer, "Version veröffentlichen");
@@ -219,9 +227,15 @@ test(
     const importDialog = author.getByRole("dialog");
     await importDialog.getByLabel("Importgrund").fill(editorialReason);
     await importDialog.getByRole("button", { name: "Bestätigen" }).click();
-    await author.getByText("1 Entwürfe gespeichert.").waitFor();
+    await author.getByText("1 Entwurf gespeichert.").waitFor();
     await author.goto(workspace + "/coverage");
     await author.getByRole("table").waitFor();
+    for (const name of [
+      "Veröffentlicht",
+      "Ohne geprüfte Quelle",
+      "Wiedervorlage fällig",
+    ])
+      await author.getByRole("columnheader", { name, exact: true }).waitFor();
     await capture(author, "12-coverage-desktop");
     await author.setViewportSize({ width: 390, height: 844 });
     await capture(author, "13-coverage-mobil");

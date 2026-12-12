@@ -1,0 +1,366 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { test } from "node:test";
+import { authEnvironment } from "./auth-fixture.mjs";
+import { profileRequest } from "./profile-fixture.mjs";
+import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
+import {
+  actorFor,
+  clockFixture,
+  getPinned,
+  publishFixture,
+  subcategory,
+} from "./game-engine-fixture.mjs";
+
+const id = () => randomUUID();
+const bot = (difficulty, personality = "ATLAS") => ({
+  personality,
+  difficulty,
+});
+test(
+  "actual engine completes solo, three duels, arena, relaxed, timeout, recovery, cancellation, and repeat",
+  { timeout: 140000 },
+  async (t) => {
+    const env = await authEnvironment(t);
+    const db = env.database.db;
+    const users = await editorialFixture(env);
+    const child = await subcategory(db, users.category.id);
+    for (const difficulty of ["EASY", "MEDIUM", "HARD", "EXPERT"])
+      await publishFixture(db, users.editor, users.admin, child.id, {
+        difficulty,
+      });
+    const clock = await clockFixture(env.database);
+    const engine = clock.engine;
+    const actor = await actorFor(db, users.editor.id);
+    const outsider = await actorFor(db, users.player.id);
+    const configuration = (trainingMode, bots = [], overrides = {}) => ({
+      trainingMode,
+      bots,
+      questionCount: 2,
+      categoryIds: [child.id],
+      answerMs: 5000,
+      preparationMs: 100,
+      revealMs: 100,
+      ...overrides,
+    });
+    const match = (matchId) =>
+      db.match.findUniqueOrThrow({ where: { id: matchId } });
+    async function next(matchId, worker = engine) {
+      const value = await match(matchId);
+      assert.ok(value.gameDueAt);
+      clock.at(value.gameDueAt);
+      await worker.advanceDue();
+    }
+    async function play(
+      config,
+      {
+        timeout = false,
+        recover = false,
+        cancel = false,
+        existing,
+        late = false,
+      } = {},
+    ) {
+      const input = { requestId: id(), config };
+      const created = existing ?? (await engine.createTraining(actor, input));
+      const matchId = created.matchId;
+      if (!existing)
+        assert.deepEqual(await engine.createTraining(actor, input), created);
+      await assert.rejects(engine.get(outsider, matchId), {
+        message: "Der Match ist nicht verfügbar.",
+      });
+      assert.equal((await match(matchId)).ranked, false);
+      assert.equal(
+        await db.matchParticipant.count({
+          where: { matchId, kind: "BOT", playerId: null },
+        }),
+        config.bots.length,
+      );
+      await engine.change(actor, matchId, "ready", id());
+      await engine.change(actor, matchId, "start", id());
+      for (const pinned of await getPinned(db, matchId)) {
+        await next(matchId);
+        const live = await engine.get(actor, matchId);
+        assert.equal(live.round.phase, "QUESTION_ACTIVE");
+        assert.equal(live.round.resolution, null);
+        assert.equal(live.scoring.round, null);
+        const privateRows = await db.botTurn.findMany({
+          where: { matchId, matchQuestionId: pinned.id },
+        });
+        assert.equal(privateRows.length, config.bots.length);
+        if (recover && privateRows[0]) {
+          const plan = privateRows[0];
+          await assert.rejects(
+            db.botTurn.update({
+              where: {
+                participantId_matchQuestionId: {
+                  participantId: plan.participantId,
+                  matchQuestionId: plan.matchQuestionId,
+                },
+              },
+              data: {
+                optionId: id(),
+                fireAt: new Date(clock.timestamp() + 100),
+              },
+            }),
+          );
+        }
+        assert.ok(
+          !JSON.stringify(live).match(
+            /botSpec|optionId|fireAt|handledAt|seed|isCorrect/,
+          ),
+        );
+        if (cancel) {
+          await engine.change(actor, matchId, "cancel", id());
+          await engine.advanceDue();
+          assert.equal((await match(matchId)).gamePhase, "CANCELLED");
+          assert.equal(await db.playerAnswer.count({ where: { matchId } }), 0);
+          assert.equal(await db.matchResult.count({ where: { matchId } }), 0);
+          return matchId;
+        }
+        if (!timeout) {
+          const optionId = pinned.snapshot.options.find(
+            ({ isCorrect }) => isCorrect,
+          ).id;
+          await engine.answer(actor, matchId, pinned.roundId, {
+            requestId: id(),
+            optionId,
+          });
+        }
+        for (let step = 0; step < 5; step++) {
+          const now = await engine.get(actor, matchId);
+          if (now.round.phase === "RESOLVED") break;
+          if (recover) {
+            const due = late
+              ? now.round.deadlineAt
+              : (await match(matchId)).gameDueAt;
+            clock.at(due);
+            const fresh = clock.newWorker();
+            await Promise.all([
+              engine.advanceDue(),
+              fresh.advanceDue(),
+              clock.newWorker().advanceDue(),
+            ]);
+          } else await next(matchId);
+        }
+        const released = await engine.get(actor, matchId);
+        assert.equal(released.round.phase, "RESOLVED");
+        assert.equal(
+          released.round.resolution.outcome,
+          timeout ? "TIMEOUT" : "CORRECT",
+        );
+        assert.ok(released.scoring.round);
+        const after = await db.botTurn.findMany({
+          where: { matchId, matchQuestionId: pinned.id },
+        });
+        if (late) assert.ok(after.every((turn) => turn.handledAt === null));
+        const fixedPlans = (rows) =>
+          rows
+            .map(
+              ({
+                matchId,
+                participantId,
+                matchQuestionId,
+                optionId,
+                fireAt,
+              }) => ({
+                matchId,
+                participantId,
+                matchQuestionId,
+                optionId,
+                fireAt,
+              }),
+            )
+            .sort((a, b) => a.participantId.localeCompare(b.participantId));
+        assert.deepEqual(fixedPlans(after), fixedPlans(privateRows));
+        await next(matchId);
+      }
+      await next(matchId);
+      const result = await engine.result(actor, matchId);
+      assert.equal(result.own.correct, timeout ? 0 : config.questionCount);
+      assert.equal(result.own.timeout, timeout ? config.questionCount : 0);
+      assert.equal(result.scoring.standings.length, config.bots.length + 1);
+      assert.equal(
+        await db.playerAnswer.count({ where: { matchId } }),
+        config.questionCount * (config.bots.length + 1),
+      );
+      assert.equal(
+        (await engine.events(actor, matchId, 0)).filter(
+          (event) => event.type === "TRAINING_COMPLETED",
+        ).length,
+        1,
+      );
+      return matchId;
+    }
+    const solo = await play(configuration("SOLO_STANDARD"));
+    for (const difficulty of ["ROOKIE", "COMPETITIVE", "MINDMASTER"])
+      await play(configuration("BOT_DUEL", [bot(difficulty)]));
+    await play(
+      configuration("BOT_ARENA", [
+        bot("MINDMASTER"),
+        bot("CASUAL", "BYTE"),
+        bot("COMPETITIVE", "NOVA"),
+      ]),
+      { recover: true },
+    );
+    await play(
+      configuration("SOLO_RELAXED", [], {
+        answerMs: 120000,
+        revealMs: 8000,
+        scoringStrategy: "PURE_ACCURACY",
+      }),
+    );
+    await play(configuration("DIFFICULTY_TRAINING"), { timeout: true });
+    await play(configuration("BOT_DUEL", [bot("CASUAL")]), {
+      recover: true,
+      late: true,
+    });
+    await play(configuration("BOT_DUEL", [bot("CASUAL")]), { cancel: true });
+    const { ProfilesService } =
+      await import("../apps/server/dist/profiles/profiles.service.js");
+    const profiles = new ProfilesService(env.database);
+    const exportAccount = (cookie) => profileRequest(env.server, "me/export", { cookie });
+    const ownResponse = await exportAccount(users.editor.cookie);
+    assert.equal(ownResponse.status, 200);
+    assert.equal(ownResponse.headers.get("cache-control"), "no-store");
+    const ownExport = ownResponse.data;
+    const outsiderExport = await exportAccount(users.player.cookie);
+    assert.equal(outsiderExport.status, 200);
+    assert.deepEqual(outsiderExport.data.matches, []);
+    const exportedSolo = ownExport.matches.find(
+      ({ match }) => match.id === solo,
+    );
+    assert.equal(exportedSolo.answers.length, 2);
+    assert.ok(
+      exportedSolo.answers.every(
+        (row) => row.scoreBreakdown?.total === row.points,
+      ),
+    );
+    assert.equal(
+      exportedSolo.results[0].scoreSummary.total,
+      exportedSolo.score,
+    );
+    assert.ok(ownExport.trainingStatistics.matches > 0);
+    assert.ok(
+      exportedSolo.answers.every(
+        (answer) => answer.correct && answer.answer.optionId,
+      ),
+    );
+    assert.ok(ownExport.matches.every((entry) => entry.answers.length <= 2));
+    assert.equal(ownExport.training.length, ownExport.matches.length);
+    assert.doesNotMatch(
+      JSON.stringify(ownExport),
+      /botSpec|snapshot|isCorrect|tokenHash|passwordHash/,
+    );
+    const { quickTraining } =
+      await import("../packages/shared/dist/training.js");
+    const beforeRemoval = await engine.result(actor, solo);
+    const withPreset = await profiles.update(actor, {
+      revision: ownExport.account.revision,
+      trainingPresets: [{ name: "Historischer Lauf", config: quickTraining }],
+    });
+    await profiles.update(actor, {
+      revision: withPreset.revision,
+      trainingPresets: [],
+    });
+    assert.deepEqual(await engine.result(actor, solo), beforeRemoval);
+    const replay = await engine.repeatTraining(actor, solo, id());
+    assert.notEqual(replay.matchId, solo);
+    assert.equal(
+      await db.playerAnswer.count({ where: { matchId: replay.matchId } }),
+      0,
+    );
+    await play(configuration("SOLO_STANDARD"), { existing: replay });
+    assert.equal((await engine.statistics(actor)).matches, 9);
+    assert.equal((await engine.statistics(outsider)).matches, 0);
+    assert.deepEqual(
+      await engine.trainingAvailability(
+        actor,
+        { ...configuration("SOLO_STANDARD"), mode: "TRAINING" },
+        actor.user.id,
+      ),
+      { available: 4, maximum: 4, canStart: true },
+    );
+
+    const historicalParticipation = () => db.matchParticipant.findFirstOrThrow({
+      where: { matchId: solo, playerId: actor.user.id },
+      select: {
+        playerId: true,
+        score: true,
+        results: true,
+        answers: { orderBy: { id: "asc" } },
+      },
+    });
+    const history = await historicalParticipation();
+    assert.equal(history.results.length, 1);
+    assert.equal(history.answers.length, 2);
+    const removal = await profileRequest(env.server, "me/delete-account", {
+      method: "POST",
+      cookie: users.editor.cookie,
+      body: { password: users.editor.password, confirmation: "KONTO LÖSCHEN" },
+    });
+    assert.equal(removal.status, 200);
+    assert.equal((await exportAccount(users.editor.cookie)).status, 401);
+    assert.equal(
+      (await db.user.findUniqueOrThrow({
+        where: { id: actor.user.id },
+        select: { status: true },
+      })).status,
+      "ANONYMIZED",
+    );
+    assert.deepEqual(await historicalParticipation(), history);
+  },
+);
+test(
+  "training API guards ownership and publication, and exports only eligible public metadata",
+  { timeout: 90000 },
+  async (t) => {
+    const env = await authEnvironment(t);
+    const users = await editorialFixture(env);
+    const managed = await env.node({ TRAINING_ENABLED: "true" });
+    const route = (user, path, body) =>
+      editorialRequest(managed, "/api/v1/training/" + path, {
+        cookie: user?.cookie,
+        body,
+      });
+    assert.equal((await route(null, "catalog")).status, 401);
+    const catalog = await route(users.player, "catalog");
+    assert.equal(catalog.status, 200);
+    assert.equal(catalog.data.bots.length, 12);
+    assert.ok(
+      !JSON.stringify(catalog.data).match(/seed|optionId|fireAt|knowledge":/),
+    );
+    assert.deepEqual(
+      (
+        await route(users.player, "availability", {
+          trainingMode: "SOLO_STANDARD",
+        })
+      ).data,
+      { available: 0, maximum: 0, canStart: false },
+    );
+    assert.equal(
+      (
+        await route(users.player, "matches", {
+          requestId: id(),
+          config: {
+            trainingMode: "BOT_DUEL",
+            bots: [
+              { personality: null, difficulty: "ROOKIE", seed: "injected" },
+            ],
+          },
+        })
+      ).status,
+      400,
+    );
+    assert.equal(
+      (
+        await route(users.player, "matches", {
+          requestId: id(),
+          config: { trainingMode: "SOLO_STANDARD" },
+        })
+      ).code,
+      "GAME_POOL_INSUFFICIENT",
+    );
+    assert.equal((await route(users.player, "statistics")).data.matches, 0);
+  },
+);

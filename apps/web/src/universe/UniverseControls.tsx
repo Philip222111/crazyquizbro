@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import {
   Compass,
   ChevronDown,
@@ -37,22 +38,26 @@ export function UniverseControls({
   view: View;
   changeView: (value: View) => void;
 }) {
+  const { t, label: localized } = useI18n();
   return (
-    <section className="ku-controls" aria-label="Kategorien suchen und filtern">
+    <section
+      className="ku-controls"
+      aria-label={t("Kategorien suchen und filtern")}
+    >
       <div className="ku-controls-top">
         <div className="ku-search">
           <Search size={19} aria-hidden="true" />
           <input
             type="search"
-            aria-label="Wissenswelten und Themen suchen"
-            placeholder="Wissenswelten und Themen suchen"
+            aria-label={t("Wissenswelten und Themen suchen")}
+            placeholder={t("Wissenswelten und Themen suchen")}
             value={filters.query}
             maxLength={120}
             onChange={(event) => update({ query: event.target.value })}
           />
           {filters.query && (
             <IconButton
-              label="Suche zurücksetzen"
+              label={t("Suche zurücksetzen")}
               variant="ghost"
               onClick={() => update({ query: "" })}
             >
@@ -60,7 +65,7 @@ export function UniverseControls({
             </IconButton>
           )}
         </div>
-        <div className="ku-views" role="group" aria-label="Darstellung">
+        <div className="ku-views" role="group" aria-label={t("Darstellung")}>
           {views.map(({ id, label, icon: Icon }) => (
             <Button
               key={id}
@@ -69,36 +74,36 @@ export function UniverseControls({
               onClick={() => changeView(id)}
             >
               <Icon size={17} aria-hidden="true" />
-              {label}
+              {localized(label)}
             </Button>
           ))}
         </div>
       </div>
       <div className="ku-filters">
         <label>
-          Ebene{" "}
+          {t("Ebene")}{" "}
           <select
             value={filters.level}
             onChange={(event) =>
               update({ level: event.target.value as Filter["level"] })
             }
           >
-            <option value="auto">Automatisch</option>
-            <option value="root">Hauptkategorien</option>
-            <option value="child">Unterkategorien</option>
-            <option value="all">Alle Ebenen</option>
+            <option value="auto">{t("Automatisch")}</option>
+            <option value="root">{t("Hauptkategorien")}</option>
+            <option value="child">{t("Unterkategorien")}</option>
+            <option value="all">{t("Alle Ebenen")}</option>
           </select>
         </label>
         <label>
-          Sortierung{" "}
+          {t("Sortierung")}{" "}
           <select
             value={filters.sort}
             onChange={(event) =>
               update({ sort: event.target.value as Filter["sort"] })
             }
           >
-            <option value="order">Katalog</option>
-            <option value="name">Alphabetisch</option>
+            <option value="order">{t("Katalog")}</option>
+            <option value="name">{t("Alphabetisch")}</option>
           </select>
         </label>
         <Button
@@ -107,7 +112,7 @@ export function UniverseControls({
           onClick={() => update({ favorites: !filters.favorites })}
         >
           <Star size={17} aria-hidden="true" />
-          Favoriten
+          {t("Favoriten")}
         </Button>
       </div>
     </section>
@@ -123,6 +128,7 @@ export function KnowledgeCompass({
   hasOther: boolean;
   onChange: (id: Filter["sector"]) => void;
 }) {
+  const { t, label: localized } = useI18n();
   const details = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const media = matchMedia("(max-width: 580px)");
@@ -137,13 +143,13 @@ export function KnowledgeCompass({
     <details ref={details} className="ku-compass" open>
       <summary>
         <h2>
-          <Compass size={19} aria-hidden="true" /> Wissens-Kompass
+          <Compass size={19} aria-hidden="true" /> {t("Wissens-Kompass")}
         </h2>
         <ChevronDown size={17} aria-hidden="true" />
       </summary>
       <div
         role="group"
-        aria-label="Galaxie-Sektoren"
+        aria-label={t("Galaxie-Sektoren")}
         className="ku-sector-buttons"
       >
         <button
@@ -151,7 +157,7 @@ export function KnowledgeCompass({
           aria-pressed={sector === "all"}
           onClick={() => onChange("all")}
         >
-          Alle Sektoren
+          {t("Alle Sektoren")}
         </button>
         {[...sectors, ...(hasOther ? [otherSector] : [])].map(
           ({ id, label, color }) => (
@@ -163,7 +169,7 @@ export function KnowledgeCompass({
               onClick={() => onChange(id)}
             >
               <i aria-hidden="true" />
-              {label}
+              {localized(label)}
             </button>
           ),
         )}
@@ -191,6 +197,7 @@ export function KnowledgeRoulette({
   favorites: ReadonlySet<string>;
   onPick: (entry: CatalogEntry) => void;
 }) {
+  const { t, label: localized } = useI18n();
   const [scope, setScope] = useState<RouletteScope>("roots");
   const [result, setResult] = useState<string>();
   const candidates =
@@ -219,10 +226,10 @@ export function KnowledgeRoulette({
       aria-labelledby="ku-roulette-title"
     >
       <h2 id="ku-roulette-title">
-        <Shuffle size={19} aria-hidden="true" /> Wissensroulette
+        <Shuffle size={19} aria-hidden="true" /> {t("Wissensroulette")}
       </h2>
       <label>
-        Auswahlpool{" "}
+        {t("Auswahlpool")}{" "}
         <select
           value={scope}
           onChange={(event) => {
@@ -232,7 +239,7 @@ export function KnowledgeRoulette({
         >
           {Object.entries(rouletteScopes).map(([id, label]) => (
             <option key={id} value={id}>
-              {label}
+              {localized(label)}
             </option>
           ))}
         </select>
@@ -244,15 +251,17 @@ export function KnowledgeRoulette({
         onClick={roll}
       >
         <Shuffle size={17} aria-hidden="true" />
-        {picked ? "Erneut auswählen" : "Überrasche mich"}
+        {picked ? t("Erneut auswählen") : t("Überrasche mich")}
       </Button>
       <div role="status">
         {!candidates.length && (
-          <p>Dieser Auswahlpool enthält keine verfügbaren Kategorien.</p>
+          <p>{t("Dieser Auswahlpool enthält keine verfügbaren Kategorien.")}</p>
         )}
         {picked && (
           <p className="ku-roulette-result" key={picked.node.id}>
-            <Link to={picked.path}>{picked.node.name} entdecken</Link>
+            <Link to={picked.path}>
+              {picked.node.name} {t("entdecken")}
+            </Link>
           </p>
         )}
       </div>

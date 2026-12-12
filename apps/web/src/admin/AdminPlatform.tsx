@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useState } from "react";
 import { modes } from "../app/catalog";
 import { availabilityLabels } from "../app/availability";
@@ -19,6 +20,7 @@ export function Controls({
   owner: string;
   section: string;
 }) {
+  const { t, label, locale } = useI18n();
   const q = useAdminQuery<Row>("settings", owner);
   if (!q.data) return <Feedback error={q.error} />;
   const row = q.data;
@@ -35,27 +37,34 @@ export function Controls({
   }[key];
   return (
     <section className="admin-panel">
-      <h2>{title}</h2>
-      <p>{row[key] ? "Aktiv" : "Deaktiviert"}</p>
+      <h2>{label(title)}</h2>
+      <p>{row[key] ? t("Aktiv") : t("Deaktiviert")}</p>
       {key === "maintenance" && (
         <p>
-          {display(row.message)} · Ende {display(row.until)}
+          {display(row.message, "message", locale, label)} {t("· Ende")}{" "}
+          {display(row.until, "until", locale, label)}
         </p>
       )}
       {key === "publicProfiles" && (
-        <p>Geplante Spielmodi behalten ihren technischen Entwicklungsstatus.</p>
+        <p>
+          {t(
+            "Geplante Spielmodi behalten ihren technischen Entwicklungsstatus.",
+          )}
+        </p>
       )}
       {key === "publicProfiles" && (
         <Table
           columns={["name", "Technischer Status"]}
           rows={modes.map((mode) => ({
-            name: mode.title,
-            "Technischer Status": availabilityLabels[mode.availability].label,
+            name: label(mode.title),
+            "Technischer Status": label(
+              availabilityLabels[mode.availability].label,
+            ),
           }))}
         />
       )}
       <Action
-        title={title + " ändern"}
+        title={t("{title} ändern", { title: label(title) })}
         submit={async (data) => {
           await changeAdmin(
             "settings",
@@ -79,7 +88,7 @@ export function Controls({
       >
         <Text
           name="enabled"
-          label="Aktiv"
+          label={t("Aktiv")}
           options={["true", "false"]}
           initial={String(row[key])}
           required
@@ -88,24 +97,30 @@ export function Controls({
           <>
             <Text
               name="message"
-              label="Wartungsmeldung"
+              label={t("Wartungsmeldung")}
               initial={String(row.message || "Wartungsarbeiten")}
               required
             />
             <Text
               name="until"
-              label="Angekündigtes Ende"
+              label={t("Angekündigtes Ende")}
               type="datetime-local"
             />
           </>
         )}
-        <Text name="reason" label="Begründung" required />
-        <Text name="password" label="Dein Passwort" type="password" required />
+        <Text name="reason" label={t("Begründung")} required />
+        <Text
+          name="password"
+          label={t("Dein Passwort")}
+          type="password"
+          required
+        />
       </Action>
     </section>
   );
 }
 export function Announcements({ owner }: { owner: string }) {
+  const { t } = useI18n();
   const [page, setPage] = useState(1);
   const q = useAdminQuery<{ items: Row[]; hasNext: boolean }>(
     "announcements?page=" + page,
@@ -123,7 +138,9 @@ export function Announcements({ owner }: { owner: string }) {
       <Action
         key={String(entry?.id)}
         title={
-          entry ? "Ausgewählte Ankündigung bearbeiten" : "Ankündigung erstellen"
+          entry
+            ? t("Ausgewählte Ankündigung bearbeiten")
+            : t("Ankündigung erstellen")
         }
         submit={async (data) => {
           await changeAdmin(
@@ -146,53 +163,55 @@ export function Announcements({ owner }: { owner: string }) {
       >
         <Text
           name="title"
-          label="Titel"
+          label={t("Titel")}
           initial={String(entry?.title ?? "")}
           required
         />
         <Text
           name="message"
-          label="Nachricht"
+          label={t("Nachricht")}
           initial={String(entry?.message ?? "")}
           required
         />
         <Text
           name="kind"
-          label="Typ"
+          label={t("Typ")}
           options={["INFO", "UPDATE", "MAINTENANCE", "TECHNICAL", "IMPORTANT"]}
           initial={String(entry?.kind ?? "INFO")}
           required
         />
         <Text
           name="status"
-          label="Status"
+          label={t("Status")}
           options={["DRAFT", "PUBLISHED", "ARCHIVED"]}
           initial={String(entry?.status ?? "DRAFT")}
           required
         />
         <Text
           name="priority"
-          label="Priorität"
+          label={t("Priorität")}
           options={["0", "1", "2"]}
           initial={String(entry?.priority ?? 0)}
           required
         />
         <Text
           name="startsAt"
-          label="Start"
+          label={t("Start")}
           type="datetime-local"
           initial={localDate(entry?.startsAt)}
         />
         <Text
           name="endsAt"
-          label="Ende"
+          label={t("Ende")}
           type="datetime-local"
           initial={localDate(entry?.endsAt)}
         />
-        <Text name="reason" label="Begründung" required />
+        <Text name="reason" label={t("Begründung")} required />
       </Action>
       {entry && (
-        <button onClick={() => setEntry(undefined)}>Neue Ankündigung</button>
+        <button onClick={() => setEntry(undefined)}>
+          {t("Neue Ankündigung")}
+        </button>
       )}
       {q.data ? (
         <>
@@ -201,16 +220,18 @@ export function Announcements({ owner }: { owner: string }) {
             columns={["title", "kind", "priority", "status", "updatedAt"]}
             onSelect={setEntry}
           />
-          <nav aria-label="Ergebnisseiten" className="admin-pager">
+          <nav aria-label={t("Ergebnisseiten")} className="admin-pager">
             <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-              Zurück
+              {t("Zurück")}
             </button>
-            <span>Seite {page}</span>
+            <span>
+              {t("Seite")} {page}
+            </span>
             <button
               disabled={!q.data.hasNext}
               onClick={() => setPage(page + 1)}
             >
-              Weiter
+              {t("Weiter")}
             </button>
           </nav>
         </>

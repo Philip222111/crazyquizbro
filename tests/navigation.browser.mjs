@@ -3,7 +3,7 @@ import test from "node:test";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanPage } from "./browser-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 const require = createRequire(
   new URL("../apps/web/package.json", import.meta.url),
@@ -19,9 +19,17 @@ test("deep links, history, guest navigation and persistent display settings", as
   t.after(() => new Promise((r) => server.httpServer.close(r)));
   const browser = await launchBrowser();
   t.after(() => browser.close());
-  const page = await browser.newPage();
+  const page = await germanPage(browser);
   page.setDefaultTimeout(5000);
   const base = "http://127.0.0.1:" + port;
+  let online = true;
+  await page.route("**/api/v1/play/features", (route) =>
+    route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json: { data: { training: true, online } },
+    }),
+  );
+  const navigation = page.getByRole("navigation", { name: "Hauptnavigation" });
   for (const path of [
     "/",
     "/play",
@@ -29,17 +37,9 @@ test("deep links, history, guest navigation and persistent display settings", as
     "/universe/geografie",
     "/leaderboards",
     "/training",
-    "/statistics",
     "/friends",
-    "/clans",
-    "/messages",
-    "/events",
     "/profile",
-    "/achievements",
-    "/inventory",
     "/settings",
-    "/shop",
-    "/laboratory",
     "/login",
     "/register",
     "/forgot-password",
@@ -66,30 +66,122 @@ test("deep links, history, guest navigation and persistent display settings", as
     assert.ok(!(await page.title()).includes("nicht gefunden"));
   }
   await page.goto(base + "/play");
-  await page.getByRole("link", { name: /Geplant Ranked Duel/ }).click();
+  await page.getByRole("link", { name: /^Ranked / }).click();
   await page.goBack();
   await page.goForward();
-  await page
-    .getByRole("heading", { name: "Ranked Duel", exact: true })
-    .waitFor();
-  await page.goto(base + "/settings?bereich=Darstellung");
-  await page.getByRole("switch", { name: "Sidebar einklappen" }).check();
+  await page.waitForURL("**/play?modus=ranked");
+  await page.getByText("Melde dich an, um zu spielen.").waitFor();
+  await page.goto(base + "/settings?bereich=Allgemein");
+  const colorScheme = () =>
+    page.locator("html").evaluate((root) => getComputedStyle(root).colorScheme);
+  assert.equal(await colorScheme(), "dark");
+  const theme = page.getByLabel("Farbschema", { exact: true });
+  await theme.selectOption("light");
   await page.reload();
-  assert.ok(
-    await page.getByRole("switch", { name: "Sidebar einklappen" }).isChecked(),
+  assert.equal(await theme.inputValue(), "light");
+  assert.equal(await colorScheme(), "light");
+  await theme.selectOption("system");
+  assert.equal(await colorScheme(), "light dark");
+  await theme.selectOption("dark");
+  await page.evaluate(() => {
+    const preferences = JSON.parse(
+      localStorage.getItem("mindclash.display") ?? "{}",
+    );
+    localStorage.setItem(
+      "mindclash.display",
+      JSON.stringify({ ...preferences, collapsed: true }),
+    );
+  });
+  await page.reload();
+  assert.equal(await theme.inputValue(), "dark");
+  assert.equal(
+    await page.getByRole("button", { name: "Sidebar umschalten" }).count(),
+    0,
   );
-  await page.getByRole("switch", { name: "Sidebar einklappen" }).uncheck();
+  assert.equal(await navigation.count(), 1);
+
+  online = false;
+  const offlineFeatures = page.waitForResponse((response) =>
+    response.url().endsWith("/api/v1/play/features"),
+  );
+  await page.reload();
+  await offlineFeatures;
+  assert.deepEqual(await navigation.getByRole("link").allTextContents(), [
+    "Start",
+    "Spielen",
+    "Wissenswelten",
+  ]);
+  online = true;
+
+  await page.goto(base + "/play");
+  await navigation.getByRole("link", { name: "Rangliste" }).waitFor();
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await page
+      .locator(".skip")
+      .evaluate((node) => node === document.activeElement),
+    true,
+  );
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.activeElement?.id === "page");
+  const worlds = navigation.getByRole("link", { name: "Wissenswelten" });
+  await worlds.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/universe");
+  assert.equal(await worlds.getAttribute("aria-current"), "page");
+  await page.waitForFunction(() => document.activeElement?.id === "page");
+
+  const account = page.locator(".guest summary");
+  await account.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await page
+    .locator(".guest")
+    .getByRole("link", { name: "Profil", exact: true })
+    .waitFor();
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.textContent),
+    "Profil",
+  );
+  await page.keyboard.press("Escape");
+  assert.equal(
+    await account.evaluate((node) => node === document.activeElement),
+    true,
+  );
+  assert.equal(await page.locator(".guest[open]").count(), 0);
+  await account.click();
+  await page.locator("#page h1").click();
+  assert.equal(await page.locator(".guest[open]").count(), 0);
+
   for (const [width, height] of [
+    [320, 740],
     [390, 844],
     [768, 1024],
+    [844, 390],
     [1440, 900],
     [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto(base + "/play");
     await page
-      .getByRole("link", { name: /Geplant Training gegen Bots/ })
+      .getByRole("link", {
+        name: /^Training /,
+      })
       .waitFor();
+    const playLink = navigation.getByRole("link", {
+      name: "Spielen",
+      exact: true,
+    });
+    await navigation.getByRole("link", { name: "Rangliste" }).waitFor();
+    assert.equal(await playLink.getAttribute("aria-current"), "page");
+    const dock = await navigation.boundingBox();
+    const play = await playLink.boundingBox();
+    assert.ok(
+      dock && play && Math.abs(play.x + play.width / 2 - width / 2) < 2,
+    );
+    if (width <= 844)
+      assert.ok(dock.y > height / 2 && dock.y + dock.height <= height);
+    else assert.ok(dock.y < 28 && dock.y + dock.height <= 88);
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -102,18 +194,17 @@ test("deep links, history, guest navigation and persistent display settings", as
       });
     }
     if (width === 390) {
-      await page.getByRole("button", { name: "Mehr" }).click();
-      await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: "Mehr" }).click();
+      assert.equal(await navigation.getByRole("link").count(), 5);
+      await page.locator(".guest summary").click();
       await page
-        .getByRole("dialog")
+        .locator(".guest")
         .getByRole("link", { name: "Einstellungen" })
         .click();
       await page
         .locator("#page h1")
         .filter({ hasText: "Einstellungen" })
         .waitFor();
-      assert.equal(await page.getByRole("dialog").count(), 0);
+      assert.equal(await page.locator(".guest[open]").count(), 0);
     }
   }
   for (const path of [
@@ -122,6 +213,15 @@ test("deep links, history, guest navigation and persistent display settings", as
     "/dev/design-system",
     "/dev/dashboard",
     "/dev/universe",
+    "/dev/training",
+    "/statistics",
+    "/clans",
+    "/messages",
+    "/events",
+    "/achievements",
+    "/inventory",
+    "/shop",
+    "/laboratory",
   ]) {
     await page.goto(base + path);
     await page.getByRole("heading", { name: "404" }).waitFor();

@@ -109,14 +109,8 @@
     opacity: 1;
   }
 }
-.app-frame .bottom button {
-  transition: background-color var(--motion-quick) var(--ease);
-}
 .app-frame .mode-card {
   transition-duration: var(--motion-card);
-}
-.app-frame .ds-button--action {
-  color: #09151c;
 }
 .app-frame .ds-button :is(svg, img),
 .settings-options .ds-choice > span {
@@ -169,35 +163,6 @@
     linear-gradient(90deg, #5672931b 1px, transparent 1px),
     linear-gradient(#5672931b 1px, transparent 1px);
   background-size: 30px 30px;
-}
-[data-quality="high"][data-background="full"][data-particles="true"]
-  .dash-hero::before {
-  content: "";
-  position: absolute;
-  inset: 8% 5% 10% 55%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(circle, #adbbff 0 1px, transparent 2px) 0 0 / 71px 89px,
-    radial-gradient(circle, #8fffe6 0 1px, transparent 2px) 20px 47px / 93px
-      107px;
-  opacity: 0.24;
-}
-[data-quality="high"][data-background="full"][data-particles="true"][data-motion-level="full"]
-  .dash-hero::before {
-  animation: motion-starlight var(--motion-background) var(--ease-in-out) both;
-}
-@keyframes motion-starlight {
-  0%,
-  100% {
-    opacity: 0.24;
-  }
-  50% {
-    opacity: 0.42;
-  }
-}
-.app-frame[data-hidden="true"] .dash-hero::before {
-  animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
   .app-frame *,

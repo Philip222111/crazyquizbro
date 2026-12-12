@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext, germanPage } from "./browser-fixture.mjs";
 import { scratchDatabase } from "./database-fixture.mjs";
 import { startBackend } from "./realtime-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
@@ -95,7 +95,7 @@ test(
     t.after(() => server.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const context = await germanContext(browser, { reducedMotion: "reduce" });
     const page = await context.newPage();
     page.setDefaultTimeout(7000);
     const errors = [];
@@ -111,7 +111,7 @@ test(
     });
     await page.goto(origin);
     await page
-      .getByRole("heading", { level: 1, name: /Dein Wissen/ })
+      .getByRole("heading", { level: 1, name: "Deine Arena.", exact: true })
       .waitFor();
     await page
       .getByRole("status")
@@ -263,7 +263,7 @@ test("dashboard preview and personal fixtures are absent from production", async
   t.after(() => new Promise((resolve) => server.httpServer.close(resolve)));
   const browser = await launchBrowser();
   t.after(() => browser.close());
-  const page = await browser.newPage();
+  const page = await germanPage(browser);
   await page.goto("http://127.0.0.1:" + port + "/dev/dashboard");
   await page.getByRole("heading", { name: "404" }).waitFor();
   const assets = new URL("dist/assets/", web);

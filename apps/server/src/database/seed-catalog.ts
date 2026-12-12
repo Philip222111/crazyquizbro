@@ -18,6 +18,16 @@ type CategorySeed = {
   questions: [MultipleChoice, Truth, MultipleChoice, Truth, MultipleChoice];
 };
 
+export function slugify(name: string) {
+  return name
+    .toLowerCase()
+    .replaceAll("ä", "ae")
+    .replaceAll("ö", "oe")
+    .replaceAll("ü", "ue")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
 export const difficulties: readonly [
   Difficulty,
   Difficulty,

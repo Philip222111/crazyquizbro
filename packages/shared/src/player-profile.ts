@@ -1,3 +1,5 @@
+import type { Locale } from "./locales.js";
+
 export const PROFILE_PATH = "/api/v1/profiles";
 export const playerLimits = {
   bio: 300,
@@ -83,7 +85,7 @@ export type ProfileEdit = {
   accent: ProfileAccent;
 };
 export type ProfileSettings = {
-  language: "de";
+  language: Locale;
   showInterestsOnDashboard: boolean;
 };
 export type ProfileKnowledge = {
@@ -91,8 +93,12 @@ export type ProfileKnowledge = {
   loadout: string[];
   interests: string[];
 };
+import type { SavedTrainingPreset } from "./training.js";
+
 export type OwnProfile = PlayerIdentity & {
+  trainingPresets: SavedTrainingPreset[];
   revision: number;
+  pendingEmail?: string | null;
   email: string;
   emailVerified: boolean;
   joinedAt: string;
@@ -105,6 +111,7 @@ export type OwnProfile = PlayerIdentity & {
   complete: number;
 };
 export type ProfileUpdate = {
+  trainingPresets?: SavedTrainingPreset[];
   revision: number;
   edit?: ProfileEdit;
   settings?: ProfileSettings;

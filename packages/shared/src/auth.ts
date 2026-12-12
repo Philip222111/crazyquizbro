@@ -9,6 +9,8 @@ const reservedNames = new Set([
   "system",
   "mindclash",
   "moderator",
+  "editor",
+  "redakteur",
   "root",
   "guest",
   "gast",
@@ -21,8 +23,11 @@ export function normalizeUsername(value: string) {
 }
 
 export function validUsername(value: string) {
+  if (/[\p{Cc}\p{Cf}]/u.test(value)) return false;
   const name = normalizeUsername(value);
-  return usernamePattern.test(name) && !reservedNames.has(name);
+  return (
+    usernamePattern.test(name) && !reservedNames.has(name.replace(/\d+$/, ""))
+  );
 }
 
 export const authRoles = ["PLAYER", "EDITOR", "MODERATOR", "ADMIN"] as const;

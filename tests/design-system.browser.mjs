@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 
 const require = createRequire(
@@ -82,7 +82,7 @@ test(
     t.after(() => server.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const context = await germanContext(browser, { reducedMotion: "reduce" });
     const page = await context.newPage();
     const errors = [];
     const apiRequests = [];
@@ -93,7 +93,7 @@ test(
     });
     await page.goto(`http://127.0.0.1:${port}/dev/design-system`);
     await page
-      .getByRole("heading", { name: "Wissen trifft Strategie." })
+      .getByRole("heading", { name: "MINDCLASH Designsystem" })
       .waitFor();
     assert.equal(await page.locator("#welten .ds-world").count(), 25);
     const emblems = page.locator("#raenge .ds-card > svg");
@@ -206,7 +206,7 @@ test(
       await page.setViewportSize({ width, height });
       await page.reload();
       await page
-        .getByRole("heading", { name: "Wissen trifft Strategie." })
+        .getByRole("heading", { name: "MINDCLASH Designsystem" })
         .waitFor();
       assert.equal(
         await page.evaluate(
