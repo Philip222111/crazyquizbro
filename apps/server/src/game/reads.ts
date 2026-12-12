@@ -9,6 +9,7 @@ import {
 import { roundScoreSchema } from "@mindclash/shared/scoring";
 import { BASIS_POINTS, comboRate, scoringRules } from "./scoring/rules.js";
 import { matchCategory, matchPresentation } from "./presentation.js";
+import { pyramidProgress } from "./pyramid.js";
 import { storedScoreResult } from "./scoring/persistence.js";
 import { questionHandlers, stateConflict } from "./domain.js";
 import { canUsePinnedQuestion } from "./questions.js";
@@ -163,6 +164,7 @@ export async function summary(
     durationMs: match.gameDurationMs,
     scoring: await storedScoreResult(tx, match, participant.id),
     ...(rating ?? {}),
+    ...(match.mode === "PYRAMID" ? { pyramid: await pyramidProgress(tx, matchId, match.gameRound) } : {}),
     own: {
       correct: participant.correctCount,
       incorrect: participant.wrongCount,

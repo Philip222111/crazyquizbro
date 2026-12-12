@@ -26,6 +26,7 @@ const outcome = {
 } as const;
 const gameLabel = {
   SOLO: "Solo",
+  PYRAMID: "Pyramide",
   TRAINING: "Training",
   RANKED: "Ranked",
   UNRANKED: "Unranked",

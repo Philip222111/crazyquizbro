@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
-import { gameLimits } from "@mindclash/shared/game";
+import { gameLimits, pyramidRules } from "@mindclash/shared/game";
+import { questionDifficulties } from "@mindclash/shared/questions";
 import { asLocale, supportedLocales } from "@mindclash/shared";
 import type { EngineConfig } from "./store.js";
 import { ApiException } from "../common/errors.js";
@@ -192,6 +193,17 @@ export async function selectGameQuestions(
   const recentQuestion = ids.length
     ? Prisma.sql`q.id IN (${uuidList(ids)})`
     : Prisma.sql`false`;
+  const order = Prisma.sql`c.recent,md5(${salt} || c.canonical),c.id`;
+  const picker = config.mode === "PYRAMID"
+    ? Prisma.sql`, selection AS (
+        SELECT c.*, row_number() OVER (PARTITION BY c.difficulty ORDER BY ${order}) AS position
+        FROM choices c
+      ) SELECT c.id,c.version,c."categoryId",c.difficulty,c.snapshot FROM selection c
+      JOIN "Question" q ON q.id=c.id AND q."publishedVersion"=c.version
+      WHERE c.position <= ${pyramidRules.questionsPerTier}`
+    : Prisma.sql`SELECT c.id,c.version,c."categoryId",c.difficulty,c.snapshot FROM choices c
+      JOIN "Question" q ON q.id=c.id AND q."publishedVersion"=c.version
+      ORDER BY ${order} LIMIT ${config.questionCount}`;
   const rows = await tx.$queryRaw<
     {
       id: string;
@@ -212,15 +224,11 @@ export async function selectGameQuestions(
         bool_or(recent) OVER (PARTITION BY canonical) AS recent
       FROM versions ORDER BY canonical,legacy_alias,id
     )
-    SELECT c.id,c.version,c."categoryId",c.difficulty,c.snapshot FROM choices c
-    JOIN "Question" q ON q.id=c.id AND q."publishedVersion"=c.version
-    ORDER BY c.recent,md5(${salt} || c.canonical),c.id
-    LIMIT ${config.questionCount}
+    ${picker}
     FOR SHARE OF q`;
-  if (config.mode === "TRAINING" && config.ascending) {
-    const levels = ["EASY", "MEDIUM", "HARD", "EXPERT"];
+  if (config.mode === "PYRAMID" || (config.mode === "TRAINING" && config.ascending)) {
     rows.sort(
-      (a, b) => levels.indexOf(a.difficulty) - levels.indexOf(b.difficulty),
+      (a, b) => questionDifficulties.indexOf(a.difficulty) - questionDifficulties.indexOf(b.difficulty),
     );
   }
   if (rows.length !== config.questionCount)

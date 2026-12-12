@@ -4,6 +4,8 @@ import { Prisma, type Match } from "@prisma/client";
 import {
   gameConfigSchema,
   onlineGameConfigSchema,
+  pyramidGameConfigSchema,
+  type PyramidGameConfig,
   type OnlineGameConfig,
   type GameEventType,
   type MatchPhase,
@@ -32,7 +34,7 @@ export const gameNotFound = () => new ApiException("GAME_NOT_FOUND", 404);
 const managed = (match: Match | null): match is ManagedMatch =>
   match !== null && match.gamePhase !== null && match.creatorId !== null;
 
-export type EngineConfig = GameConfig | TrainingConfig | OnlineGameConfig;
+export type EngineConfig = GameConfig | TrainingConfig | OnlineGameConfig | PyramidGameConfig;
 export type EngineMode = EngineConfig["mode"];
 export async function readMatch(
   tx: Tx,
@@ -89,6 +91,7 @@ export function storedConfig(match: ManagedMatch) {
     case "TRAINING": return trainingConfigSchema.parse(match.gameConfig);
     case "RANKED":
     case "UNRANKED": return onlineGameConfigSchema.parse(match.gameConfig);
+    case "PYRAMID": return pyramidGameConfigSchema.parse(match.gameConfig);
     default: return gameConfigSchema.parse(match.gameConfig);
   }
 }

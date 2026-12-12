@@ -11,7 +11,13 @@ import {
 } from "@nestjs/common";
 import type { Request } from "express";
 import { z } from "zod";
-import { CORE_PATH } from "@mindclash/shared/game";
+import {
+  CORE_PATH,
+  lobbyModes,
+  pyramidRules,
+  teamCapacities,
+  type LobbyMode,
+} from "@mindclash/shared/game";
 import {
   AuthGuard,
   AuthOriginGuard,
@@ -31,7 +37,7 @@ import { leaderboard, progress } from "./core-rating.js";
 import { gameNotFound } from "./store.js";
 
 const id = z.uuid().transform((value) => value.toLowerCase());
-const capacity = z.number().int().min(2).max(4);
+const capacity = z.literal(teamCapacities);
 class QueueInput {
   static schema = z.strictObject({
     mode: z.enum(["RANKED", "UNRANKED"]),
@@ -41,7 +47,17 @@ class QueueInput {
   declare capacity: number;
 }
 class LobbyInput {
-  static schema = z.strictObject({ capacity, requestId: id });
+  static schema = z
+    .strictObject({
+      mode: z.enum(lobbyModes).default("UNRANKED"),
+      capacity: z.union([capacity, z.literal(pyramidRules.maxPlayers)]),
+      requestId: id,
+    })
+    .refine(
+      ({ mode, capacity }) =>
+        (mode === "PYRAMID") === (capacity === pyramidRules.maxPlayers),
+    );
+  declare mode: LobbyMode;
   declare capacity: number;
   declare requestId: string;
 }
@@ -153,6 +169,7 @@ export class CoreController {
       await this.limit(request, "lobby", 12),
       input.capacity,
       input.requestId,
+      input.mode,
     );
   }
   @Post("lobbies/join")

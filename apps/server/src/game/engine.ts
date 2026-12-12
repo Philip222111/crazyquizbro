@@ -14,6 +14,7 @@ import {
   gameCommandSchema,
   gameCreateSchema,
   gameLimits,
+  pyramidRules,
   type GameAck,
   type GameAnswer,
   type GameCreate,
@@ -261,7 +262,7 @@ export class GameEngine {
           const config = storedConfig(match);
           const belowMinimum = config.mode === "UNRANKED" && config.lobby &&
             (await tx.matchParticipant.count({ where: { matchId } })) < config.capacity;
-          return outstanding || belowMinimum
+          return outstanding || belowMinimum || config.mode === "PYRAMID"
             ? record(tx, match, now, {}, [{ type: "PARTICIPANT_READY" }])
             : record(
                 tx,
@@ -273,6 +274,7 @@ export class GameEngine {
         }
         if (match.creatorId !== actor.user.id)
           throw new ApiException("FORBIDDEN", 403);
+        const config = storedConfig(match);
         const unusable = await tx.matchParticipant.count({
           where: {
             matchId,
@@ -284,6 +286,11 @@ export class GameEngine {
           },
         });
         if (unusable) throw stateConflict();
+        if (config.mode === "PYRAMID") {
+          if ((await tx.matchParticipant.count({ where: { matchId } })) < pyramidRules.minPlayers)
+            throw stateConflict();
+          return startCreatedMatch(tx, match, now);
+        }
         return beginGame(tx, match, now);
       },
     );

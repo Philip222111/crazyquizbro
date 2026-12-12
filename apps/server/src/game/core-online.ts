@@ -4,8 +4,13 @@ import {
   onlineGameConfigSchema,
   gameLimits,
   initialRating,
+  pyramidGameConfigSchema,
+  pyramidRules,
+  teamCapacities,
   type CoreLobby,
+  type LobbyMode,
   type OnlineGameConfig,
+  type PyramidGameConfig,
   type QueueState,
 } from "@mindclash/shared/game";
 import { ApiException } from "../common/errors.js";
@@ -64,11 +69,22 @@ function onlineConfig(
 ) {
   return onlineGameConfigSchema.parse({
     mode,
-    capacity: mode === "RANKED" ? 2 : capacity,
+    capacity,
     lobby,
+    teams: true,
     questionCount: 10,
     answerMs: 15_000,
     difficulties: ["EASY", "MEDIUM"],
+  });
+}
+function pyramidConfig() {
+  return pyramidGameConfigSchema.parse({
+    mode: "PYRAMID",
+    capacity: pyramidRules.maxPlayers,
+    lobby: true,
+    questionCount: pyramidRules.tiers.length * pyramidRules.questionsPerTier,
+    answerMs: pyramidRules.answerMs,
+    difficulties: pyramidRules.tiers.map(({ difficulty }) => difficulty),
   });
 }
 const idle = { status: "idle" } as const;
@@ -78,7 +94,10 @@ function activeOnlineMatch(tx: Tx, id: string) {
   return tx.matchParticipant.findFirst({
     where: {
       playerId: id,
-      match: { mode: { in: ["UNRANKED", "RANKED"] }, gameDueAt: { not: null } },
+      match: {
+        mode: { in: ["UNRANKED", "RANKED", "PYRAMID"] },
+        gameDueAt: { not: null },
+      },
     },
     select: { matchId: true },
     orderBy: { joinedAt: "desc" },
@@ -127,7 +146,7 @@ export class CoreOnline {
     tx: Tx,
     now: Date,
     host: string,
-    config: OnlineGameConfig,
+    config: OnlineGameConfig | PyramidGameConfig,
     invited: string[] = [],
   ) {
     return createMatch(
@@ -153,6 +172,7 @@ export class CoreOnline {
     if (
       !row.matchId &&
       row.expiresAt > now &&
+      teamCapacities.some((capacity) => capacity === row.capacity) &&
       (row.mode === "RANKED" || row.mode === "UNRANKED")
     )
       return {
@@ -248,22 +268,32 @@ export class CoreOnline {
         },
         orderBy: [{ queuedAt: "asc" }, { userId: "asc" }],
         take: 64,
-        select: { userId: true },
+        select: { userId: true, rating: true },
       });
       const blocked = await blockedPairs(tx, [
         id,
         ...pool.map((row) => row.userId),
       ]);
       const members = [id];
-      for (const { userId } of pool) {
+      let lowest = rating;
+      let highest = rating;
+      for (const { userId, rating: candidate } of pool) {
         if (members.some((other) => blocked.has(friendKey(other, userId))))
           continue;
+        if (
+          mode === "RANKED" &&
+          Math.max(highest, candidate) - Math.min(lowest, candidate) > rankedGap
+        )
+          continue;
+        if (await activeOnlineMatch(tx, userId)) continue;
         if (
           (await activeMemberships(tx, userId)) >=
           gameLimits.activePerParticipant
         )
           continue;
         members.push(userId);
+        lowest = Math.min(lowest, candidate);
+        highest = Math.max(highest, candidate);
         if (members.length === config.capacity) break;
       }
       if (members.length < config.capacity)
@@ -285,11 +315,18 @@ export class CoreOnline {
     });
   }
 
-  createLobby(actor: GameActor, capacity: number, requestId: string) {
+  createLobby(
+    actor: GameActor,
+    capacity: number,
+    requestId: string,
+    mode: LobbyMode,
+  ) {
     return this.write(actor, async (tx, now, id) => {
       const key = { actorId_requestId: { actorId: id, requestId } };
       const digest = createHash("sha256")
-        .update("core-lobby:" + capacity)
+        .update(
+          (mode === "PYRAMID" ? "pyramid-lobby:" : "core-lobby:") + capacity,
+        )
         .digest("hex");
       const previous = await tx.gameCommand.findUnique({ where: key });
       if (previous && previous.digest !== digest)
@@ -305,7 +342,9 @@ export class CoreOnline {
         tx,
         now,
         id,
-        onlineConfig("UNRANKED", capacity, true),
+        mode === "PYRAMID"
+          ? pyramidConfig()
+          : onlineConfig("UNRANKED", capacity, true),
       );
       const lobby = await tx.coreLobby.create({
         data: {
@@ -329,7 +368,7 @@ export class CoreOnline {
     if (current && match.gameDueAt && match.gameDueAt > now) return { matchId };
     const config = storedConfig(match);
     if (
-      config.mode !== "UNRANKED" ||
+      (config.mode !== "UNRANKED" && config.mode !== "PYRAMID") ||
       !config.lobby ||
       !match.gameDueAt ||
       match.gameDueAt <= now ||
@@ -431,7 +470,11 @@ export class CoreOnline {
 
   rematch(actor: GameActor, previousId: string) {
     return this.write(actor, async (tx, now, id) => {
-      const previous = await readMatch(tx, previousId, ["UNRANKED", "RANKED"]);
+      const previous = await readMatch(tx, previousId, [
+        "UNRANKED",
+        "RANKED",
+        "PYRAMID",
+      ]);
       if (previous.gamePhase !== "COMPLETED") throw stateConflict();
       await ownParticipant(tx, previousId, id);
       const existing = await tx.coreLobby.findUnique({
@@ -451,7 +494,11 @@ export class CoreOnline {
         });
       if (await activeOnlineMatch(tx, id)) throw stateConflict();
       const prior = storedConfig(previous);
-      if (prior.mode !== "UNRANKED" && prior.mode !== "RANKED")
+      if (
+        prior.mode !== "UNRANKED" &&
+        prior.mode !== "RANKED" &&
+        prior.mode !== "PYRAMID"
+      )
         throw gameNotFound();
       const people = await tx.matchParticipant.findMany({
         where: {
@@ -469,12 +516,19 @@ export class CoreOnline {
         (other) => !blocked.has(friendKey(id, other)),
       );
       if (!eligible.length) throw stateConflict();
-      const ack = await this.create(tx, now, id, {
-        ...prior,
-        mode: "UNRANKED",
-        capacity: eligible.length + 1,
-        lobby: true,
-      });
+      const ack = await this.create(
+        tx,
+        now,
+        id,
+        prior.mode === "PYRAMID"
+          ? prior
+          : {
+              ...prior,
+              mode: "UNRANKED",
+              capacity: prior.teams ? prior.capacity : eligible.length + 1,
+              lobby: true,
+            },
+      );
       await tx.coreLobby.create({
         data: {
           matchId: ack.matchId,

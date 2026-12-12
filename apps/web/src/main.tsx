@@ -34,7 +34,7 @@ function LegacyPlay() {
   else if (pathname.endsWith("/duel")) params.set("modus", "ranked");
   else if (["/play/private", "/play/casual"].includes(pathname))
     params.set("modus", "unranked");
-  else if (pathname === "/training") params.set("modus", "solo");
+  else if (pathname === "/training") params.set("modus", "training");
   return <Navigate replace to={params.size ? "/play?" + params : "/play"} />;
 }
 const authentication = async () => ({

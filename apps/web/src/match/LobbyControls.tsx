@@ -13,12 +13,14 @@ export function LobbyControls({
   players,
   capacity,
   host,
+  pyramid,
 }: {
   account: string;
   matchId: string;
   players: number;
   capacity: number;
   host: boolean;
+  pyramid: boolean;
 }) {
   const { t, label } = useI18n();
   const action = useAuthAction();
@@ -65,7 +67,7 @@ export function LobbyControls({
               void action.run(async () => {
                 await navigator.clipboard.writeText(
                   window.location.origin +
-                    "/play?modus=unranked&code=" +
+                    "/play?modus=" + (pyramid ? "pyramid" : "unranked") + "&code=" +
                     lobby.code,
                 );
                 setFeedback("Einladungslink kopiert.");

@@ -20,6 +20,8 @@ CORE-10 wurde am 11. Dezember 2026 als visuelle Folgekorrektur durch die Nachric
 
 CORE-11 folgt der Bitte des Projektinhabers vom 11. Dezember 2026 nach einem modernen, kreativen und ruhigen Ersatz für die aufklappbare Seitenleiste.
 
+Seit dem 12. Dezember 2026 ersetzen CORE-12 bis CORE-15 den Solo-Einstieg aus CORE-02 und die Teilnehmerformate aus CORE-03. [Folgeauftrag](TASK_CORE_PYRAMID_AND_TEAMS.md)
+
 ## Abnahme
 
 - Eine frische Spielersitzung sieht die reduzierte Navigation, die bestehende Gaming-Gestaltung und die verfügbaren Modi. Startseite und Menü lassen sich bei schmaler Darstellung bedienen.

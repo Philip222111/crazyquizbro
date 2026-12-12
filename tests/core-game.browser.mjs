@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
@@ -6,8 +7,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { authEnvironment } from "./auth-fixture.mjs";
 import { germanContext, launchBrowser } from "./browser-fixture.mjs";
 import { publishFixture, subcategory } from "./game-engine-fixture.mjs";
-import { editorialFixture } from "./question-fixture.mjs";
+import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
+import { GAME_PATH } from "../packages/shared/dist/game.js";
 
 const web = new URL("../apps/web/", import.meta.url);
 const require = createRequire(new URL("package.json", web));
@@ -17,13 +19,14 @@ const { createServer } = await import(
 
 test(
   "Core V1 navigation, worlds, settings, direct bot training and a friends lobby in Chromium",
-  { timeout: 100_000 },
+  { timeout: 150_000 },
   async (t) => {
     const port = await freePort();
     const origin = "http://127.0.0.1:" + port;
     const env = await authEnvironment(t, origin, {
       CORE_MULTIPLAYER_ENABLED: "true",
       TRAINING_ENABLED: "true",
+      RATE_LIMIT_MAX: "600",
     });
     const { player, editor, admin, category } = await editorialFixture(
       env,
@@ -34,6 +37,9 @@ test(
     const child = await subcategory(db, category.id);
     for (let i = 0; i < 10; i++)
       await publishFixture(db, editor, admin, child.id);
+    for (const difficulty of ["MEDIUM", "HARD", "EXPERT"])
+      for (let i = 0; i < 2; i++)
+        await publishFixture(db, editor, admin, child.id, { difficulty });
 
     const old = process.env.VITE_API_URL;
     process.env.VITE_API_URL = env.server.base;
@@ -161,7 +167,7 @@ test(
     );
     await playerPage.getByLabel("Fragenanzahl").selectOption("20");
     await playerPage
-      .getByText("10 Fragen für diese Auswahl verfügbar.")
+      .getByText("12 Fragen für diese Auswahl verfügbar.")
       .waitFor();
     assert.ok(
       await playerPage
@@ -171,16 +177,16 @@ test(
     await playerPage.getByLabel("Fragenanzahl").selectOption("5");
     await playerPage.getByRole("button", { name: "Spiel starten" }).click();
     await playerPage.waitForURL("**/match/*");
-    const solo = await db.match.findFirstOrThrow({
+    const training = await db.match.findFirstOrThrow({
       where: { creatorId: player.id, mode: "TRAINING" },
       orderBy: { createdAt: "desc" },
     });
-    assert.equal(solo.gameConfig.trainingMode, "SOLO_STANDARD");
-    assert.deepEqual(solo.gameConfig.rootIds, [category.id]);
-    assert.equal(solo.gameConfig.questionCount, 5);
-    assert.ok(["STARTING", "IN_PROGRESS"].includes(solo.gamePhase));
+    assert.equal(training.gameConfig.trainingMode, "BOT_DUEL");
+    assert.deepEqual(training.gameConfig.rootIds, [category.id]);
+    assert.equal(training.gameConfig.questionCount, 5);
+    assert.ok(["STARTING", "IN_PROGRESS"].includes(training.gamePhase));
 
-    await playerPage.goto(origin + "/play?modus=solo");
+    await playerPage.goto(origin + "/play?modus=training");
     assert.equal(await playerPage.getByLabel("Fragenanzahl").inputValue(), "5");
     await playerPage.locator(".guest summary").click();
     await playerPage
@@ -259,6 +265,21 @@ test(
     );
 
     await playerPage.goto(origin + "/play?modus=unranked");
+    for (const mode of ["ranked", "unranked"]) {
+      await playerPage.goto(origin + "/play?modus=" + mode);
+      const format = playerPage.getByLabel("Teamformat");
+      await format.waitFor();
+      assert.deepEqual(await format.locator("option").allTextContents(), [
+        "1v1",
+        "2v2",
+        "3v3",
+        "4v4",
+      ]);
+      await format.focus();
+      await format.press("End");
+      assert.equal(await format.inputValue(), "8");
+      await format.selectOption("2");
+    }
     await playerPage
       .getByRole("button", { name: "Private Lobby erstellen" })
       .click();
@@ -280,6 +301,115 @@ test(
     await playerPage.getByRole("button", { name: "Bereit melden" }).click();
     await playerPage.getByRole("button", { name: "Match starten" }).click();
     await editorPage.getByText(/^Isolierte Frage/).waitFor();
+    await editorPage.getByText("Team A", { exact: true }).first().waitFor();
+    assert.equal(
+      (
+        await editorialRequest(env.server, `${GAME_PATH}/${lobbyId}/cancel`, {
+          origin,
+          cookie: admin.cookie,
+          body: { requestId: randomUUID() },
+        })
+      ).status,
+      201,
+    );
+
+    const formats = {
+      en: ["Pyramid", "Reward tiers"],
+      de: ["Pyramide", "Gewinnstufen"],
+      fr: ["Pyramide", "Paliers de récompense"],
+      it: ["Piramide", "Livelli premio"],
+      es: ["Pirámide", "Niveles de premio"],
+      pt: ["Pirâmide", "Patamares de prémio"],
+    };
+    await editorPage.setViewportSize({ width: 320, height: 740 });
+    for (const [locale, [name, tiers]] of Object.entries(formats)) {
+      await db.userSettings.update({
+        where: { userId: editor.id },
+        data: { language: locale },
+      });
+      await editorPage.goto(origin + "/play?modus=pyramid");
+      await editorPage.waitForFunction(
+        (language) => document.documentElement.lang === language,
+        locale,
+      );
+      await editorPage
+        .locator(".core-setup")
+        .getByRole("heading", { name, exact: true })
+        .waitFor();
+      await editorPage.getByRole("region", { name: tiers }).waitFor();
+      assert.ok(
+        await editorPage.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
+    await db.userSettings.update({
+      where: { userId: editor.id },
+      data: { language: "de" },
+    });
+    await editorPage.setViewportSize({ width: 390, height: 844 });
+
+    await playerPage.goto(origin + "/play?modus=pyramid");
+    await playerPage
+      .getByText("2 bis 10 Spieler · 20 Sekunden pro Frage")
+      .waitFor();
+    assert.equal(await playerPage.locator(".pyramid-board li").count(), 4);
+    assert.equal(
+      (
+        await new AxeBuilder({ page: playerPage })
+          .include(".core-configuration")
+          .withTags(["wcag2a", "wcag2aa"])
+          .analyze()
+      ).violations.length,
+      0,
+    );
+    await playerPage
+      .getByRole("button", { name: "Private Lobby erstellen" })
+      .click();
+    await playerPage.waitForURL("**/match/*");
+    const pyramidId = new URL(playerPage.url()).pathname.split("/").at(-1);
+    const pyramid = await db.coreLobby.findUniqueOrThrow({
+      where: { matchId: pyramidId },
+    });
+    await editorPage.goto(origin + "/play?modus=pyramid&code=" + pyramid.code);
+    try {
+      await editorPage.getByRole("button", { name: "Lobby beitreten" }).click();
+    } catch (error) {
+      throw new Error(
+        `${editorPage.url()} ${await editorPage.locator("main").innerText()}`,
+        { cause: error },
+      );
+    }
+    await editorPage.waitForURL(playerPage.url());
+    await editorPage.getByRole("button", { name: "Bereit melden" }).click();
+    await playerPage.getByRole("button", { name: "Bereit melden" }).click();
+    await playerPage.getByRole("button", { name: "Match starten" }).click();
+    await editorPage.getByText(/^Isolierte Frage/).waitFor();
+    const [first] = await db.matchQuestion.findMany({
+      where: { matchId: pyramidId, round: { number: 1 } },
+    });
+    for (const [page, correct] of [
+      [playerPage, true],
+      [editorPage, false],
+    ]) {
+      const option = first.snapshot.options.find(
+        ({ isCorrect }) => isCorrect === correct,
+      );
+      await page.getByRole("button", { name: new RegExp(option.text) }).click();
+      await page
+        .getByText("Antwort gespeichert. Warte auf die Auflösung.", {
+          exact: true,
+        })
+        .waitFor();
+    }
+    await editorPage
+      .getByRole("heading", { name: "Pyramidenversuch beendet" })
+      .waitFor({ timeout: 35_000 });
+    assert.ok(
+      await editorPage.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
     assert.deepEqual(errors, []);
   },
 );

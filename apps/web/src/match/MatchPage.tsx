@@ -26,6 +26,7 @@ import {
 } from "./MatchPanels";
 import { ComboIndicator, ScoreCounter } from "./MatchScore";
 import { QuestionScreen } from "./QuestionScreen";
+import { PyramidBoard } from "./PyramidBoard";
 import { terminal } from "./state";
 import { useMatch } from "./useMatch";
 import { RepeatTraining } from "../training/RepeatTraining";
@@ -61,15 +62,19 @@ function useMatchCues(snapshot: GameSnapshot | undefined, audible: boolean) {
       snapshot.round?.resolution &&
       (before.round?.id !== snapshot.round.id || !before.round.resolution)
     ) {
-      const score = snapshot.scoring?.round;
-      pointsEarned = Boolean(score?.total && !score?.milestone);
-      cue = score?.milestone
-        ? "streak"
-        : snapshot.round.resolution.outcome === "CORRECT"
-          ? "correct"
-          : snapshot.round.resolution.outcome === "INCORRECT"
-            ? "incorrect"
-            : "timerExpired";
+      const pyramid = snapshot.presentation.pyramid;
+      if (pyramid) cue = pyramid.roundCleared ? "correct" : "incorrect";
+      else {
+        const score = snapshot.scoring?.round;
+        pointsEarned = Boolean(score?.total && !score?.milestone);
+        cue = score?.milestone
+          ? "streak"
+          : snapshot.round.resolution.outcome === "CORRECT"
+            ? "correct"
+            : snapshot.round.resolution.outcome === "INCORRECT"
+              ? "incorrect"
+              : "timerExpired";
+      }
     }
     if (cue) void audio.play(cue);
     if (pointsEarned) {
@@ -168,9 +173,13 @@ function MatchArena({ account, id }: { account: string; id: string }) {
   const completed = terminal(snapshot?.phase);
   const category = snapshot?.round?.category;
   const training = snapshot?.presentation.trainingMode;
+  const botTraining = training === "BOT_DUEL" || training === "BOT_ARENA";
+  const trainingReplay = botTraining || training === "CATEGORY_TRAINING" || training === "DIFFICULTY_TRAINING";
   const gameMode = snapshot?.presentation.mode;
-  const modeLabel = gameMode === "RANKED" ? "Ranked" : gameMode === "UNRANKED" ? "Unranked" :
-    training ? (training === "BOT_DUEL" || training === "BOT_ARENA" ? "Training" : "Solo") : "Referenzmatch";
+  const pyramid = snapshot?.presentation.pyramid;
+  const teamSize = snapshot?.presentation.teamSize;
+  const modeLabel = gameMode === "PYRAMID" ? "Pyramide" : gameMode === "RANKED" ? "Ranked" : gameMode === "UNRANKED" ? "Unranked" :
+    training ? (botTraining ? "Training" : "Solo") : "Referenzmatch";
   const exitPath = gameMode === "REFERENCE" ? "/" : "/play";
   const canCancel = !completed && snapshot?.presentation.canCancel;
   const leave = () => {
@@ -226,7 +235,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
         <div className="match-mark">
           <Brand />
           <span>
-            {label(modeLabel)}
+            {label(modeLabel)} {teamSize ? `${teamSize}v${teamSize}` : ""}
           </span>
         </div>
         <div className="match-controls">
@@ -288,7 +297,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
             )}
             <div className="match-layout">
               <div className="match-primary">
-                <RoundProgress snapshot={snapshot} />
+                {pyramid ? <PyramidBoard progress={pyramid} round={snapshot.round?.number} /> : <RoundProgress snapshot={snapshot} />}
                 {completed ? (
                   <MatchCompletion
                     snapshot={snapshot}
@@ -326,7 +335,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                   <QuestionScreen
                     key={snapshot.round.id}
                     round={snapshot.round}
-                    score={snapshot.scoring}
+                    score={pyramid ? null : snapshot.scoring}
                     clock={frame.clock}
                     session={session}
                     overlay={!!overlay}
@@ -341,7 +350,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                 )}
               </div>
               <div className="match-sidebar">
-                {snapshot.scoring && (
+                {snapshot.scoring && !pyramid && (
                   <section
                     className="match-score-panel"
                     aria-label={t("Deine Punkte")}
@@ -355,7 +364,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                 )}
                 <Participants snapshot={snapshot} />
                 {snapshot.presentation.lobby && snapshot.phase === "WAITING_FOR_PLAYERS" && (
-                  <LobbyControls account={account} matchId={id} players={snapshot.participantCount} {...snapshot.presentation.lobby} />
+                  <LobbyControls account={account} matchId={id} players={snapshot.participantCount} pyramid={!!pyramid} {...snapshot.presentation.lobby} />
                 )}
                 {snapshot.round?.number === snapshot.totalRounds &&
                   !completed && (
@@ -365,13 +374,13 @@ function MatchArena({ account, id }: { account: string; id: string }) {
             </div>
             {completed && (
               <div className="ds-actions">
-                {training && result && (
+                {trainingReplay && result && (
                   <RepeatTraining account={account} matchId={id} />
                 )}
-                {gameMode === "UNRANKED" && result && <Rematch account={account} matchId={id} />}
+                {(gameMode === "UNRANKED" || gameMode === "PYRAMID") && result && <Rematch account={account} matchId={id} />}
                 {gameMode === "RANKED" && result && (
                   <>
-                    <Link className="ds-button ds-button--primary" to="/play?modus=ranked">{t("Erneut suchen")}</Link>
+                    <Link className="ds-button ds-button--primary" to={`/play?modus=ranked&format=${teamSize ?? 1}`}>{t("Erneut suchen")}</Link>
                     <Rematch account={account} matchId={id} ranked />
                   </>
                 )}

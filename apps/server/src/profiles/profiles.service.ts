@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { gameConfigSchema, onlineGameConfigSchema } from "@mindclash/shared/game";
+import { gameConfigSchema, onlineGameConfigSchema, pyramidGameConfigSchema } from "@mindclash/shared/game";
 import { trainingConfigSchema } from "@mindclash/shared/training";
 import {
   roundScoreSchema,
@@ -24,7 +24,7 @@ import {
 
 const exportAnswer = z.object({ optionId: z.uuid() }).nullable().catch(null);
 const exportConfig = z
-  .union([trainingConfigSchema, gameConfigSchema, onlineGameConfigSchema])
+  .union([trainingConfigSchema, gameConfigSchema, onlineGameConfigSchema, pyramidGameConfigSchema])
   .nullable()
   .catch(null);
 const exportScore = participantScoreSchema.nullable().catch(null);
@@ -203,6 +203,7 @@ export class ProfilesService {
             longestCombo: true,
             averageTimeMs: true,
             placement: true,
+            team: true,
             outcome: true,
             joinedAt: true,
             results: {

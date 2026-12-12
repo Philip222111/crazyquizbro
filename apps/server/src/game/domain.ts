@@ -113,6 +113,7 @@ export const gameRulesets = {
   TRAINING: { version: "training/1", questions: questionHandlers },
   RANKED: { version: "ranked/1", questions: questionHandlers },
   UNRANKED: { version: "unranked/1", questions: questionHandlers },
+  PYRAMID: { version: "pyramid/1", questions: questionHandlers },
   REFERENCE: {
     version: "reference/1",
     questions: questionHandlers,

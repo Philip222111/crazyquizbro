@@ -19,6 +19,27 @@ import {
 export const GAME_PATH = API_V1 + "/matches";
 export const CORE_PATH = API_V1 + "/play";
 export const initialRating = 1000;
+export const teamCapacities = [2, 4, 6, 8] as const;
+export const lobbyModes = ["UNRANKED", "PYRAMID"] as const;
+export type LobbyMode = (typeof lobbyModes)[number];
+export const pyramidRules = {
+  minPlayers: 2,
+  maxPlayers: 10,
+  answerMs: 20_000,
+  questionsPerTier: 2,
+  tiers: [
+    { difficulty: "EASY", points: 100 },
+    { difficulty: "MEDIUM", points: 300 },
+    { difficulty: "HARD", points: 600 },
+    { difficulty: "EXPERT", points: 1000 },
+  ],
+} as const;
+export type PyramidProgress = {
+  cleared: number;
+  points: number;
+  roundCleared: boolean | null;
+};
+export type MatchTeam = "A" | "B";
 export type QueueState =
   | { status: "idle" }
   | { status: "waiting"; mode: OnlineGameConfig["mode"]; capacity: number; expiresAt: string }
@@ -42,7 +63,7 @@ export type CoreProgress = {
   accuracy: number | null;
   history: {
     matchId: string;
-    mode: OnlineGameConfig["mode"] | "SOLO" | "TRAINING";
+    mode: OnlineGameConfig["mode"] | "SOLO" | "TRAINING" | "PYRAMID";
     outcome: "SOLO" | "WON" | "LOST" | "DRAW";
     endedAt: string;
     total: number;
@@ -163,10 +184,17 @@ export const gameCreateSchema = z.strictObject({
 });
 export const onlineGameConfigSchema = gameConfigSchema.extend({
   mode: z.enum(["RANKED", "UNRANKED"]),
-  capacity: z.number().int().min(2).max(4),
+  capacity: z.number().int().min(2).max(8),
   lobby: z.boolean().default(false),
+  teams: z.literal(true).optional(),
+}).refine(({ capacity, teams }) => !teams || capacity % 2 === 0);
+export const pyramidGameConfigSchema = gameConfigSchema.extend({
+  mode: z.literal("PYRAMID"),
+  lobby: z.literal(true),
+  capacity: z.literal(pyramidRules.maxPlayers),
 });
 export type OnlineGameConfig = z.output<typeof onlineGameConfigSchema>;
+export type PyramidGameConfig = z.output<typeof pyramidGameConfigSchema>;
 export const gameCommandSchema = z.strictObject({ requestId: id });
 export const gameAnswerSchema = gameCommandSchema.extend({ optionId: id });
 export const matchSubscriptionSchema = z.strictObject({
@@ -223,6 +251,7 @@ export type MatchParticipantView = {
   accent: string;
   phase: ParticipantPhase;
   total: number;
+  team?: MatchTeam;
   bot?: {
     personality: BotPersonality;
     difficulty: BotDifficulty;
@@ -237,10 +266,12 @@ export type MatchCategoryView = {
   rootSlug: string;
 };
 export type MatchPresentation = {
-  mode: "REFERENCE" | "TRAINING" | OnlineGameConfig["mode"];
+  mode: "REFERENCE" | "TRAINING" | OnlineGameConfig["mode"] | "PYRAMID";
   trainingMode?: TrainingMode;
   reviewMistakes?: boolean;
   lobby?: { capacity: number; host: boolean };
+  pyramid?: PyramidProgress;
+  teamSize?: number;
   ownParticipantId: string;
   canStart: boolean;
   canCancel: boolean;
@@ -290,4 +321,5 @@ export interface GameResult {
   own: { correct: number; incorrect: number; timeout: number };
   scoring: MatchScoreSummary | null;
   ratingDelta?: number;
+  pyramid?: PyramidProgress;
 }

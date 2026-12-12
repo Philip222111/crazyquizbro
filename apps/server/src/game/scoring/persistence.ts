@@ -22,7 +22,9 @@ import {
   rankScores,
   summarizeScore,
 } from "./calculation.js";
-import { rateDuel } from "../core-rating.js";
+import { rateMatch } from "../core-rating.js";
+import { pyramidProgress } from "../pyramid.js";
+import { matchTeam, teamStandings } from "../teams.js";
 
 export async function awardRoundScore(
   tx: Tx,
@@ -90,6 +92,7 @@ function reconstruct(
   participantId: string,
   rows: LedgerRow[],
   expected: number,
+  scheduled: number,
 ): GradedParticipant {
   const rounds: RoundScoreBreakdown[] = [];
   let comboBefore = 0;
@@ -122,18 +125,20 @@ function reconstruct(
   return {
     participantId,
     rounds,
-    summary: summarizeScore(version, rounds, expected, true),
+    summary: summarizeScore(version, rounds, scheduled, true),
   };
 }
 
 async function investigate(tx: Tx, match: ManagedMatch, completed: boolean) {
   if (!match.scoringVersion)
     return { entries: [], standings: [], issues: ["LEGACY_MATCH"] };
-  const questionCount = storedConfig(match).questionCount;
+  const config = storedConfig(match);
+  const { questionCount } = config;
   const participants = await tx.matchParticipant.findMany({
     where: { matchId: match.id },
     select: {
       id: true,
+      team: true,
       score: true,
       combo: true,
       longestCombo: true,
@@ -153,6 +158,7 @@ async function investigate(tx: Tx, match: ManagedMatch, completed: boolean) {
         match.scoringVersion,
         participant.id,
         participant.answers,
+        config.mode === "PYRAMID" ? match.gameRound : questionCount,
         questionCount,
       );
       const expectedTotal =
@@ -170,16 +176,31 @@ async function investigate(tx: Tx, match: ManagedMatch, completed: boolean) {
       issues.push("ROUND_LEDGER:" + participant.id);
     }
   }
-  const standings = rankScores(
-    entries.map(({ participantId, summary }) => ({
+  const scores = entries.map(({ participantId, summary }) => ({
       participantId,
       total: summary.total,
       correct: summary.correct,
       timeout: summary.timeout,
       correctTimeSumMs: summary.correctTimeSumMs,
-    })),
-    true,
-  );
+    }));
+  let standings = rankScores(scores, true);
+  if ((config.mode === "RANKED" || config.mode === "UNRANKED") && config.teams) {
+    const teams = new Map(participants.map(({ id, team }) => [id, matchTeam(team)]));
+    const grouped = scores.flatMap((entry) => {
+      const team = teams.get(entry.participantId);
+      return team ? [{ ...entry, team }] : [];
+    });
+    if (grouped.length !== config.capacity || grouped.filter(({ team }) => team === "A").length !== config.capacity / 2)
+      issues.push("TEAM_BALANCE");
+    standings = teamStandings(grouped);
+  }
+  if (config.mode === "PYRAMID") {
+    const progress = await pyramidProgress(tx, match.id, match.gameRound);
+    if (progress.roundCleared === null || progress.cleared !== match.gameRound - Number(!progress.roundCleared))
+      issues.push("PYRAMID_PROGRESS");
+    const outcome = progress.cleared === questionCount ? "WON" : "LOST";
+    standings = scores.map((entry) => ({ ...entry, placement: 1, outcome }));
+  }
   if (!participants.length) issues.push("NO_PARTICIPANTS");
   if (completed) {
     for (const result of standings) {
@@ -223,7 +244,7 @@ export async function commitFinalScores(tx: Tx, match: ManagedMatch) {
   const events: StateEvent[] = [];
   const results: Prisma.MatchResultCreateManyInput[] = [];
   const rating = match.mode === "RANKED" && match.ranked
-    ? await rateDuel(tx, match.id, standings)
+    ? await rateMatch(tx, match.id, standings)
     : new Map<string, number>();
   for (const row of standings) {
     const { summary } = entries.find(
@@ -308,7 +329,7 @@ export async function storedScoreResult(
     own,
     standings,
     rounds: rows.map((row) => roundScoreSchema.parse(row.scoreBreakdown)),
-    winnerParticipantId:
-      standings.find((row) => row.outcome === "WON")?.participantId ?? null,
+    winnerParticipantId: standings.filter((row) => row.outcome === "WON").length === 1
+      ? standings.find((row) => row.outcome === "WON")!.participantId : null,
   };
 }

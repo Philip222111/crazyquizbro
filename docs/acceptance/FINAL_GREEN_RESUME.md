@@ -2,6 +2,8 @@
 
 Arbeite auf `feat/final-green-19-2-f`. Der Entwurf [PR #20](https://github.com/Philip222111/crazyquizbro/pull/20) bündelt den auf main fehlenden Stand. Vor Änderungen lokale und entfernte SHAs vergleichen. Die [Aufgabenstellung](../requirements/sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt), [Einzelentscheidungen](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) und der [Ausführungsplan](FINAL_GREEN_EXECUTION_PLAN.md) geben den Umfang vor.
 
+Der Folgeauftrag vom 12. Dezember 2026 aktualisiert die aktiven Core-Spielmodi. Die Abnahme dokumentiert die Koop-Pyramide, die vier Teamformate und die lokale Migration. [CORE-12 bis CORE-15](CORE_PYRAMID_AND_TEAMS.md)
+
 ## Reproduzierbarer Einstieg
 
 1. Produkt- und privaten Arbeitsbranch aus [Gerätewechsel](../CROSS_DEVICE_DEVELOPMENT.md) verwenden. Die Cloud-Datenbank wurde eigens angelegt. Sie enthält weder das persönliche Konto noch die Matchstatistik des Projektinhabers.

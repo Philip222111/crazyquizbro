@@ -1,10 +1,14 @@
 import { Prisma } from "@prisma/client";
 import { profileDefaults } from "@mindclash/shared";
-import type {
-  MatchCategoryView,
-  MatchPresentation,
+import {
+  pyramidRules,
+  type MatchCategoryView,
+  type MatchParticipantView,
+  type MatchPresentation,
 } from "@mindclash/shared/game";
 import { readBotSpec } from "./bots/rules.js";
+import { pyramidProgress } from "./pyramid.js";
+import { matchTeam } from "./teams.js";
 import type { ManagedMatch, EngineConfig, Tx } from "./store.js";
 
 export function matchCategory(tx: Tx, ids: string[]) {
@@ -29,13 +33,14 @@ export async function matchPresentation(
   userId: string,
   comboMultiplierBps: number,
 ): Promise<{ participantCount: number; presentation: MatchPresentation }> {
-  const [members, categories, grades] = await Promise.all([
+  const [members, categories, grades, pyramid] = await Promise.all([
     tx.matchParticipant.findMany({
       where: { matchId: match.id, gamePhase: { not: null } },
       orderBy: [{ joinedAt: "asc" }, { id: "asc" }],
       select: {
         id: true,
         score: true,
+        team: true,
         gamePhase: true,
         kind: true,
         botSpec: true,
@@ -62,6 +67,7 @@ export async function matchPresentation(
         matchQuestion: { select: { round: { select: { number: true } } } },
       },
     }),
+    config.mode === "PYRAMID" ? pyramidProgress(tx, match.id, match.gameRound) : undefined,
   ]);
   const host = match.creatorId === userId;
   const joined = own.gamePhase !== "INVITED";
@@ -75,19 +81,24 @@ export async function matchPresentation(
             reviewMistakes: config.reviewMistakes,
           }
         : {}),
-      ...(config.mode === "UNRANKED" && config.lobby
+      ...((config.mode === "UNRANKED" || config.mode === "PYRAMID") && config.lobby
         ? { lobby: { capacity: config.capacity, host } }
         : {}),
+      ...((config.mode === "RANKED" || config.mode === "UNRANKED") && config.teams ? { teamSize: config.capacity / 2 } : {}),
+      ...(pyramid ? { pyramid } : {}),
       ownParticipantId: own.id,
-      canStart: host && match.gamePhase === "READY",
+      canStart: host && (match.gamePhase === "READY" || (
+        config.mode === "PYRAMID" && match.gamePhase === "WAITING_FOR_PLAYERS" &&
+        members.length >= pyramidRules.minPlayers && members.every(({ gamePhase }) => gamePhase === "READY")
+      )),
       canCancel:
         host &&
         match.gameDueAt !== null &&
         (config.mode === "TRAINING" ||
           match.gameRound === 0 ||
           members.length === 1),
-      participants: members.flatMap(
-        ({ id, score, gamePhase, player, kind, botSpec }) => {
+      participants: members.flatMap<MatchParticipantView>(
+        ({ id, score, team, gamePhase, player, kind, botSpec }) => {
           if (!gamePhase || (!joined && id !== own.id)) return [];
           const base = { id, phase: gamePhase, total: score };
           if (kind === "BOT") {
@@ -116,6 +127,7 @@ export async function matchPresentation(
                   avatar: player.avatarRef ?? profileDefaults.avatar,
                   banner: player.bannerRef ?? profileDefaults.banner,
                   accent: player.accent,
+                  team: matchTeam(team),
                 },
               ]
             : [];

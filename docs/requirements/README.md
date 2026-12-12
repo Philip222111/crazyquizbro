@@ -2,6 +2,8 @@
 
 Das [reduzierte Spielkonzept V1.0](TASK_CORE_GAME_V1.md) ist die Produktentscheidung vom 11. Dezember 2026. Historische Aufträge und Nachweise bleiben versioniert.
 
+Der [Auftrag zur Koop-Pyramide und zu Teamformaten](TASK_CORE_PYRAMID_AND_TEAMS.md) vom 12. Dezember 2026 aktualisiert die Spielmodi.
+
 Die Folgeentscheidung [MC-009-R2](TASK_MC_009_R2.md) vom 11. Dezember 2026 aktualisiert die projektweite visuelle Richtung.
 
 Der [Final-Green-Auftrag 19.2-F](sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt) vom 10. Dezember 2026 konsolidiert den aktuellen Pflichtumfang bis Task 19. Seine Abschnittsnummern bezeichnen die ergänzenden Anforderungen. [Einzelentscheidungen](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md)
@@ -91,3 +93,4 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 | 11. Dezember 2026 | CORE-01–CORE-09 | Der Startumfang wird auf vier Spielmodi, fünf Hauptreiter und die vereinfachten Spielerabläufe begrenzt. Die Gaming-Gestaltung MC-009-R2 gilt weiterhin. | [Auftrag Core Game V1.0](sources/REDUCED_GAME_V1_WORK_ORDER.txt) |
 | 11. Dezember 2026 | CORE-10 | Die Spieleroberflächen werden an den geringeren Umfang von V1.0 angepasst. | [Visueller Folgeauftrag](TASK_CORE_GAME_V1.md) |
 | 11. Dezember 2026 | CORE-11 | Eine responsive Navigationsleiste übernimmt die fünf Spielerbereiche und ersetzt den Klappmechanismus. | [Navigationsauftrag](TASK_CORE_GAME_V1.md) |
+| 12. Dezember 2026 | CORE-12–CORE-15 | Pyramide ersetzt Solo. Ranked und Unranked erhalten vier Teamformate. | [Spielerauftrag](sources/CORE_PYRAMID_AND_TEAMS_WORK_ORDER.md) |

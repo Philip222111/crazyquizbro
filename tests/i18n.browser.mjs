@@ -193,7 +193,7 @@ test("six languages switch without navigation, persist for guests, and follow th
       if (locale !== "es") throw error;
     }
   });
-  await second.goto(origin + "/play?modus=solo");
+  await second.goto(origin + "/play?modus=training");
   await requested.promise;
   try {
     await language(first).selectOption("fr");

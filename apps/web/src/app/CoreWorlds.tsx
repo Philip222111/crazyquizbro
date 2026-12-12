@@ -153,7 +153,7 @@ export default function CoreWorlds() {
             {features.training && (
               <Link
                 className="ds-button ds-button--primary"
-                to={"/play?modus=solo&welt=" + encodeURIComponent(current.id)}
+                to={"/play?modus=training&welt=" + encodeURIComponent(current.id)}
               >
                 <Play size={16} aria-hidden="true" /> {t("Thema spielen")}
               </Link>

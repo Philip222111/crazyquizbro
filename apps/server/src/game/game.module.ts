@@ -260,7 +260,7 @@ class GameScheduler implements OnModuleInit, OnModuleDestroy {
         const modes: EngineMode[] = [];
         if (config.gameEngine) modes.push("REFERENCE");
         if (config.training) modes.push("TRAINING");
-        if (config.coreMultiplayer) modes.push("RANKED", "UNRANKED");
+        if (config.coreMultiplayer) modes.push("RANKED", "UNRANKED", "PYRAMID");
         return new GameEngine(prisma, undefined, undefined, undefined, modes);
       },
       inject: [PrismaService, CONFIG],

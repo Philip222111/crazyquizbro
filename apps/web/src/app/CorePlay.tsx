@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Bot,
+  Pyramid,
   Swords,
   Timer,
   Trophy,
-  UserRound,
 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -25,15 +25,10 @@ import "../dashboard/modes.css";
 import "./core.css";
 
 const modes = [
-  ["solo", "Solo", "Spiele ein Quiz für dich allein.", UserRound],
+  ["pyramid", "Pyramide", "Erklimmt gemeinsam die Quiz-Pyramide.", Pyramid],
   ["training", "Training", "Trainiere gegen bis zu drei Bots.", Bot],
-  [
-    "unranked",
-    "Unranked",
-    "Spiele ohne Wertung mit zwei bis vier Personen.",
-    Swords,
-  ],
-  ["ranked", "Ranked", "Spiele ein gewertetes Duell um deinen Rang.", Trophy],
+  ["unranked", "Unranked", "Tritt im Team ohne Rangwertung an.", Swords],
+  ["ranked", "Ranked", "Tritt im Team um deinen Rang an.", Trophy],
 ] as const;
 const difficulty = [
   ["easy", "Einfach", ["EASY"]],
@@ -80,16 +75,14 @@ export function CoreModeCards({ home = false }: { home?: boolean }) {
     <div className="core-modes">
       {modes
         .filter(([id]) =>
-          id === "solo" || id === "training"
-            ? features.training
-            : features.online,
+          id === "training" ? features.training : features.online,
         )
         .map(([id, title, description, Icon]) => (
           <Link
             className="mode-card"
             data-mode={
               {
-                solo: "casual",
+                pyramid: "casual",
                 training: "bots",
                 unranked: "private",
                 ranked: "duel",
@@ -119,18 +112,16 @@ export function CoreModeCards({ home = false }: { home?: boolean }) {
 
 function LocalPlay({
   account,
-  mode,
   requestedTopic,
 }: {
   account: string;
-  mode: "solo" | "training";
   requestedTopic: string | null;
 }) {
   const { t, label, locale } = useI18n();
   const navigate = useNavigate();
   const worlds = useCoreWorlds();
   const [selection, setSelection] = useState(() => {
-    const last = savedOptions(account, mode);
+    const last = savedOptions(account, "training");
     return { ...last, topic: requestedTopic ?? last.topic };
   });
   const [available, setAvailable] = useState<{
@@ -150,16 +141,16 @@ function LocalPlay({
   useEffect(() => {
     try {
       localStorage.setItem(
-        "mindclash.core." + account + "." + mode,
+        "mindclash.core." + account + ".training",
         JSON.stringify(selection),
       );
     } catch {
       /* Preference stays available for the current visit. */
     }
-  }, [account, mode, selection]);
+  }, [account, selection]);
   const topics = flattenWorlds(worlds.nodes ?? []);
   const topic = topics.find(({ id }) => id === selection.topic);
-  const bots = mode === "solo" ? 0 : selection.bots;
+  const bots = selection.bots;
   const selectionKey = JSON.stringify([
     locale,
     selection.count,
@@ -168,7 +159,6 @@ function LocalPlay({
     topic?.parentId,
     bots,
     selection.opponent,
-    mode,
   ]);
   const poolKey = JSON.stringify([
     locale,
@@ -178,11 +168,7 @@ function LocalPlay({
   ]);
   const config = trainingConfigSchema.parse({
     autoStart: true,
-    trainingMode: !bots
-      ? "SOLO_STANDARD"
-      : bots === 1
-        ? "BOT_DUEL"
-        : "BOT_ARENA",
+    trainingMode: bots === 1 ? "BOT_DUEL" : "BOT_ARENA",
     answerMs: 15_000,
     questionCount: selection.count,
     language: locale,
@@ -255,7 +241,7 @@ function LocalPlay({
   return (
     <Card className="core-panel core-setup">
       <div className="core-setup-head">
-        <h2>{mode === "solo" ? t("Solo") : t("Training")}</h2>
+        <h2>{t("Training")}</h2>
         <p>
           <Timer size={16} aria-hidden="true" />{" "}
           {t("15 Sekunden pro Frage · Standard-Punkte")}
@@ -313,44 +299,40 @@ function LocalPlay({
             ))}
           </select>
         </label>
-        {mode === "training" && (
-          <>
-            <label>
-              {t("Anzahl Computergegner")}
-              <select
-                value={selection.bots}
-                onChange={(event) => {
-                  const bots = botCounts.find(
-                    (item) => String(item) === event.target.value,
-                  );
-                  if (bots) setSelection({ ...selection, bots });
-                }}
-              >
-                {botCounts.map((item) => (
-                  <option key={item}>{item}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {t("Stärke der Bots")}
-              <select
-                value={selection.opponent}
-                onChange={(event) => {
-                  const opponent = botLevels.find(
-                    ([id]) => id === event.target.value,
-                  )?.[0];
-                  if (opponent) setSelection({ ...selection, opponent });
-                }}
-              >
-                {botLevels.map(([id, name]) => (
-                  <option key={id} value={id}>
-                    {label(name)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </>
-        )}
+        <label>
+          {t("Anzahl Computergegner")}
+          <select
+            value={selection.bots}
+            onChange={(event) => {
+              const bots = botCounts.find(
+                (item) => String(item) === event.target.value,
+              );
+              if (bots) setSelection({ ...selection, bots });
+            }}
+          >
+            {botCounts.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("Stärke der Bots")}
+          <select
+            value={selection.opponent}
+            onChange={(event) => {
+              const opponent = botLevels.find(
+                ([id]) => id === event.target.value,
+              )?.[0];
+              if (opponent) setSelection({ ...selection, opponent });
+            }}
+          >
+            {botLevels.map(([id, name]) => (
+              <option key={id} value={id}>
+                {label(name)}
+              </option>
+            ))}
+          </select>
+        </label>
       </fieldset>
       {worlds.failed && (
         <p role="alert">
@@ -395,14 +377,22 @@ export default function CorePlay() {
   const [params] = useSearchParams();
   const features = useCoreFeatures();
   const { state } = useAuth();
-  const mode = modes.find(([id]) => id === params.get("modus"))?.[0];
+  const requested = params.get("modus");
   const topic = params.get("welt");
+  const mode =
+    requested === "solo"
+      ? topic
+        ? "training"
+        : "pyramid"
+      : modes.find(([id]) => id === requested)?.[0];
   const code = params.get("code");
+  const format = params.get("format");
   const next = new URLSearchParams();
   if (mode) next.set("modus", mode);
   if (topic) next.set("welt", topic);
   if (code) next.set("code", code);
-  const online = mode === "unranked" || mode === "ranked";
+  if (format) next.set("format", format);
+  const online = mode !== "training";
   const usable = mode && (online ? features.online : features.training);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -446,16 +436,16 @@ export default function CorePlay() {
               </Card>
             ) : online ? (
               <OnlinePlay
-                key={state.user.id + mode + (code ?? "")}
+                key={state.user.id + mode + (code ?? "") + (format ?? "")}
                 account={state.user.id}
                 mode={mode}
                 code={code}
+                format={format}
               />
             ) : (
               <LocalPlay
                 key={state.user.id + mode + (topic ?? "")}
                 account={state.user.id}
-                mode={mode}
                 requestedTopic={topic}
               />
             )}

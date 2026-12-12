@@ -160,7 +160,12 @@ test(
     await good(player, "/friends", { userId: admin.id, action: "block" });
     assert.deepEqual(await good(admin, "/players?q=" + player.username), []);
 
-    const input = { capacity: 3, requestId: randomUUID() };
+    assert.equal(
+      (await core(player, "/lobbies", { capacity: 3, requestId: randomUUID() }))
+        .status,
+      400,
+    );
+    const input = { capacity: 2, requestId: randomUUID() };
     const [lobby, repeated] = await Promise.all([
       good(player, "/lobbies", input),
       good(player, "/lobbies", input),
@@ -191,20 +196,8 @@ test(
         201,
       );
     }
-    assert.equal(
-      (await game(player, "/" + lobby.matchId)).data.phase,
-      "WAITING_FOR_PLAYERS",
-    );
+    assert.equal((await game(player, "/" + lobby.matchId)).data.phase, "READY");
     await good(player, "/friends", { userId: admin.id, action: "unblock" });
-    await good(admin, "/lobbies/join", { code: lobby.code.toLowerCase() });
-    assert.equal(
-      (
-        await game(admin, "/" + lobby.matchId + "/ready", {
-          requestId: randomUUID(),
-        })
-      ).status,
-      201,
-    );
     assert.equal(
       (
         await game(player, "/" + lobby.matchId + "/start", {
@@ -213,7 +206,7 @@ test(
       ).status,
       201,
     );
-    await finish(lobby.matchId, actors);
+    await finish(lobby.matchId, actors.slice(0, 2));
     assert.equal(await db.coreRating.count(), 0);
     const rematch = await good(
       editor,

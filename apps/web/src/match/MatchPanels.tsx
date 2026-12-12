@@ -123,22 +123,38 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
   const { t, label } = useI18n();
   const { presentation } = snapshot;
   const ordered = [...presentation.participants].sort(
-    (a, b) =>
+    (a, b) => (a.team ?? "").localeCompare(b.team ?? "") ||
       Number(b.id === presentation.ownParticipantId) -
       Number(a.id === presentation.ownParticipantId),
   );
   const leader = ordered.reduce((best, next) => Math.max(best, next.total), 0);
   const tied =
     ordered.length > 1 && ordered.every(({ total }) => total === leader);
+  const teams = (["A", "B"] as const).map((team) => ({
+    team,
+    total: ordered.filter((player) => player.team === team).reduce((sum, player) => sum + player.total, 0),
+  }));
+  const showTeams = ordered.some(({ team }) => !!team);
+  const showIndividualComparison = !presentation.pyramid && !showTeams;
   return (
     <aside className="match-participants" aria-labelledby="match-participants">
       <h2 id="match-participants">
         <UsersRound size={17} aria-hidden="true" /> {t("Teilnehmer")}{" "}
         <span>{ordered.length}</span>
       </h2>
+      {showTeams && (
+        <dl className="match-team-totals">
+          {teams.map(({ team, total }) => (
+            <div key={team}>
+              <dt>{t("Team {team}", { team })}</dt>
+              <dd>{points(total)} {t("Punkte")}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <ul>
         {ordered.map(
-          ({ id, name, phase, avatar, banner, accent, total, bot }) => {
+          ({ id, name, phase, avatar, banner, accent, total, bot, team }) => {
             const owned = id === presentation.ownParticipantId;
             const key = Object.hasOwn(profileAccents, accent)
               ? (accent as keyof typeof profileAccents)
@@ -158,6 +174,7 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
                       ? "Bot · " + label(difficultyNames[bot.difficulty])
                       : label(phases[phase])}
                   </small>
+                  {team && <small>{t("Team {team}", { team })}</small>}
                   {bot && (
                     <small>
                       {snapshot.round?.phase === "QUESTION_ACTIVE"
@@ -172,12 +189,12 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
                     </small>
                   )}
                 </div>
-                <span
+                {!presentation.pyramid && <span
                   className="match-player-total"
                   aria-label={points(total) + " " + t("Punkte")}
                 >
                   {points(total)}
-                </span>
+                </span>}
                 <div className="match-player-banner" aria-hidden="true">
                   <ProfileBanner banner={banner} />
                 </div>
@@ -186,8 +203,8 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
           },
         )}
       </ul>
-      {tied && <p className="match-compare">{t("Punktgleichstand")}</p>}
-      {ordered.length > 1 &&
+      {showIndividualComparison && tied && <p className="match-compare">{t("Punktgleichstand")}</p>}
+      {showIndividualComparison && ordered.length > 1 &&
         !tied &&
         ordered[0] &&
         leader > ordered[0].total && (
@@ -221,7 +238,7 @@ export function Preparation({
       <Swords className="match-stage-emblem" size={42} aria-hidden="true" />
       <h1>{t("Matchvorbereitung")}</h1>
       <p>
-        {snapshot.scoring?.strategy === "PURE_ACCURACY"
+        {presentation.pyramid ? t("Alle stimmen ab. Der Host startet, sobald mindestens zwei Personen bereit sind.") : snapshot.scoring?.strategy === "PURE_ACCURACY"
           ? t("Pure Accuracy")
           : snapshot.scoring
             ? t("Standard")
@@ -279,7 +296,7 @@ export function Preparation({
         </Button>
       ) : (
         <p role="status">
-          {snapshot.phase === "READY"
+          {snapshot.phase === "READY" || (presentation.pyramid && snapshot.participantCount >= 2 && presentation.participants.every(({ phase }) => phase === "READY"))
             ? t("Warte auf den Start durch den Host.")
             : t("Warte auf die übrigen Teilnehmer.")}
         </p>
@@ -327,10 +344,14 @@ export function MatchCompletion({
   const place = ranking.find(
     (item) => item.participantId === snapshot.presentation.ownParticipantId,
   );
+  const pyramid = result?.pyramid;
+  const teamGame = !!snapshot.presentation.teamSize;
   return (
     <section className="match-stage match-finish">
       <Flag className="match-stage-emblem" size={42} aria-hidden="true" />
-      <h1>{t("Match abgeschlossen")}</h1>
+      <h1>{t(pyramid
+        ? pyramid.cleared === snapshot.totalRounds ? "Spitze erreicht!" : "Pyramidenversuch beendet"
+        : "Match abgeschlossen")}</h1>
       {resultError && (
         <div role="alert">
           {resultError}{" "}
@@ -344,7 +365,11 @@ export function MatchCompletion({
       )}
       {result && (
         <>
-          {own && (
+          {pyramid ? (
+            <p className="match-final-total">
+              {points(pyramid.points)} <span>{t("Gewinnpunkte")}</span>
+            </p>
+          ) : own && (
             <p className="match-final-total">
               {points(own.total)} <span>{t("Punkte")}</span>
             </p>
@@ -373,7 +398,7 @@ export function MatchCompletion({
               {t("· Längste Combo")} {own.longestCombo}
             </p>
           )}
-          {own?.perfect && (
+          {!pyramid && own?.perfect && (
             <p className="match-milestone">
               {t("Perfect Match")}
               {own.perfectBonus > 0
@@ -381,13 +406,13 @@ export function MatchCompletion({
                 : ""}
             </p>
           )}
-          {place?.outcome === "DRAW" && <p>{t("Unentschieden")}</p>}
-          {place?.outcome === "WON" && <p>{t("Du hast gewonnen.")}</p>}
-          {place?.outcome === "LOST" && <p>{t("Niederlage")}</p>}
+          {!pyramid && place?.outcome === "DRAW" && <p>{t("Unentschieden")}</p>}
+          {!pyramid && place?.outcome === "WON" && <p>{t(teamGame ? "Dein Team hat gewonnen." : "Du hast gewonnen.")}</p>}
+          {!pyramid && place?.outcome === "LOST" && <p>{t("Niederlage")}</p>}
           {result.ratingDelta !== undefined && (
             <p>{t("Rating")} {new Intl.NumberFormat(locale, { signDisplay: "always" }).format(result.ratingDelta)}</p>
           )}
-          {ranking.length > 1 && (
+          {!pyramid && !teamGame && ranking.length > 1 && (
             <ol className="match-rank" aria-label={t("Schlussrangfolge")}>
               {ranking.map((player) => (
                 <li key={player.participantId}>

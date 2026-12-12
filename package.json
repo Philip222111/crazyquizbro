@@ -51,7 +51,7 @@
     "content:import:dry-run": "node scripts/content.mjs dry-run",
     "content:import": "node scripts/content.mjs import",
     "test:training": "node --env-file=.env --test --test-concurrency=1 tests/training.test.mjs tests/training.integration.mjs",
-    "test:core": "node --env-file=.env --test --test-concurrency=1 tests/core-game.integration.mjs tests/core-game.browser.mjs",
+    "test:core": "node --env-file=.env --test --test-concurrency=1 tests/core-game.integration.mjs tests/core-game.browser.mjs tests/core-pyramid-teams.integration.mjs",
     "test:training:load": "node --env-file=.env --test tests/training-load.integration.mjs",
     "test:training:upgrade": "node --env-file=.env --test tests/training-upgrade.integration.mjs",
     "test:training:browser": "node --env-file=.env --test tests/training.browser.mjs",

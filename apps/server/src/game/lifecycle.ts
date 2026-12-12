@@ -13,6 +13,8 @@ import {
 import { canUsePinnedQuestion } from "./questions.js";
 import { advanceBots, scheduleBots } from "./bots/scheduler.js";
 import { awardRoundScore, commitFinalScores } from "./scoring/persistence.js";
+import { pyramidVote } from "./pyramid.js";
+import { assignTeams } from "./teams.js";
 import {
   loadRound,
   plus,
@@ -77,7 +79,10 @@ export async function beginGame(tx: Tx, match: ManagedMatch, now: Date) {
     !(await canUsePinnedQuestion(tx, round.questions[0], now, true))
   )
     return abortGame(tx, match, now, "CONTENT_WITHDRAWN", "FAILED");
-  const due = plus(now, storedConfig(match).preparationMs);
+  const config = storedConfig(match);
+  if ((config.mode === "RANKED" || config.mode === "UNRANKED") && config.teams)
+    await assignTeams(tx, match, config.capacity);
+  const due = plus(now, config.preparationMs);
   await prepareRound(tx, round, now, due);
   return record(tx, match, now, { gamePhase, gameRound: 1, gameDueAt: due }, [
     { type: "MATCH_STARTING" },
@@ -211,13 +216,20 @@ async function resolveRound(
     });
   }
   if (timeouts.length) await tx.playerAnswer.createMany({ data: timeouts });
-  const due = plus(now, storedConfig(match).revealMs);
+  const config = storedConfig(match);
+  const pyramidCleared = config.mode === "PYRAMID"
+    ? pyramidVote(accepted.flatMap(({ answer }) =>
+        answer && typeof answer === "object" && !Array.isArray(answer) && typeof answer.optionId === "string"
+          ? [answer.optionId] : []), rules.correctOption(snapshot))
+    : undefined;
+  const due = plus(now, config.revealMs);
   await tx.matchRound.update({
     where: { id: round.id },
     data: {
       gamePhase: moveRound("QUESTION_ACTIVE", "RESOLVED"),
       resolvedAt: now,
       revealUntil: due,
+      pyramidCleared,
     },
   });
   return record(tx, match, now, { gameDueAt: due }, events);
@@ -241,7 +253,13 @@ async function closeRound(
       endedAt: now,
     },
   });
-  if (round.number === config.questionCount) {
+  if (round.pyramidCleared === false) {
+    await tx.matchRound.updateMany({
+      where: { matchId: match.id, gamePhase: "PENDING" },
+      data: { gamePhase: "CANCELLED", status: "CANCELLED", endedAt: now },
+    });
+  }
+  if (round.number === config.questionCount || round.pyramidCleared === false) {
     events.push({ type: "MATCH_FINISHING" });
     return record(
       tx,
@@ -274,7 +292,8 @@ async function finishGame(tx: Tx, match: ManagedMatch, now: Date) {
   const completed = await tx.matchRound.count({
     where: { matchId: match.id, gamePhase: "COMPLETED" },
   });
-  if (completed !== config.questionCount || !match.startedAt)
+  const expected = config.mode === "PYRAMID" ? match.gameRound : config.questionCount;
+  if (completed !== expected || !match.startedAt)
     return abortGame(tx, match, now, "INCONSISTENT_STATE", "FAILED");
 
   if (match.scoringVersion) {

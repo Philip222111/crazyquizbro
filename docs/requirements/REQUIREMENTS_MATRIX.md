@@ -960,3 +960,7 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | CORE-09 | 105 publizierte Originalfragen in de-CH im lokalen Bestand. Weitere Fragen und Sprachrevisionen folgen dem redaktionellen Freigabeweg. |
 | CORE-10 | Kompakte Anordnung der Spieleroberflächen mit kürzeren Einstiegen und responsiven Moduskarten. [Visuelle Folgekorrektur](../acceptance/CORE_GAME_V1.md#kompakte-spieleroberfläche) |
 | CORE-11 | Horizontale Leiste auf Desktop, schwebendes Dock auf schmalen Geräten, zentraler Spieleinstieg und zugängliches Kontomenü. [Navigation](../acceptance/CORE_GAME_V1.md#neue-hauptnavigation) |
+| CORE-12 | Koop-Lobby mit Code und Einladung, maximal zehn Personen, Bot-Training als thematischer Einstieg. [Abnahme](../acceptance/CORE_PYRAMID_AND_TEAMS.md) |
+| CORE-13 | Zeitgesteuerte Abstimmung, vier Schwierigkeits- und Gewinnstufen, gespeichertes gemeinsames Ergebnis. [Integrationstest](../../tests/core-pyramid-teams.integration.mjs) |
+| CORE-14 | Vier Teamformate je Suchmodus, private Unranked-Teams und transaktionale Elo-Wertung. [Integrationstest](../../tests/core-pyramid-teams.integration.mjs) |
+| CORE-15 | Browser-, Server- und Regressionsprüfung. [Prüfergebnisse](../acceptance/CORE_PYRAMID_AND_TEAMS.md#prüfungen) |

@@ -582,6 +582,7 @@ model MatchRound {
   deadlineAt DateTime? @db.Timestamptz(3)
   resolvedAt DateTime? @db.Timestamptz(3)
   revealUntil DateTime? @db.Timestamptz(3)
+  pyramidCleared Boolean?
   gameEvents GameEvent[]
 
   @@unique([matchId, number])

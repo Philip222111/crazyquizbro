@@ -5,6 +5,7 @@ import {
   type CorePlayer,
   type CoreProgress,
   type CoreSocial,
+  type LobbyMode,
   type OnlineGameConfig,
   type QueueState,
 } from "@mindclash/shared/game";
@@ -58,10 +59,11 @@ export const coreApi = {
     capacity: number,
     requestId: string,
     signal: AbortSignal,
+    mode: LobbyMode,
   ) =>
     api.post(
       CORE_PATH + "/lobbies",
-      { capacity, requestId },
+      { mode, capacity, requestId },
       data<CoreLobby>,
       access(id, signal),
     ),
