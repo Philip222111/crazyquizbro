@@ -196,6 +196,7 @@ export async function worldBankTestFixture(t, root, language, origin, options) {
 
   return {
     seedPreview,
+    opponentId: editor.id,
     env,
     db,
     player,

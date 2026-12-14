@@ -15,9 +15,11 @@ import {
 } from "../packages/shared/dist/question-exchange.js";
 import { actorFor, getPinned } from "./game-engine-fixture.mjs";
 import { worldBankTestFixture } from "./world-bank-fixture.mjs";
+import { assertBankBalance, checkBankDuel } from "./balanced-bank-fixture.mjs";
 
-const review = process.env.REVIEW_BANK_TEST_ROOT;
-const root = review || process.env.ORDERED_BANK_TEST_ROOT;
+const balanced = process.env.BALANCED_BANK_TEST_ROOT;
+const review = !balanced && process.env.REVIEW_BANK_TEST_ROOT;
+const root = balanced || review || process.env.ORDERED_BANK_TEST_ROOT;
 test(
   "Each world serves the same five canonical questions in all six locales",
   {
@@ -29,6 +31,7 @@ test(
       env,
       db,
       player,
+      opponentId,
       manifest,
       issues,
       rows,
@@ -37,7 +40,12 @@ test(
       publishTestQuestion,
     } = await worldBankTestFixture(t, root, "en", undefined, {
       TRAINING_ENABLED: "false",
+      ...(balanced && { CORE_MULTIPLAYER_ENABLED: "true" }),
     });
+    if (balanced) {
+      assertBankBalance(rows);
+      assert.ok(manifest.packages.every((p) => p.review === "PENDING"));
+    }
     if (review) {
       assert.ok(
         manifest.canonicalCount >= 17778 && manifest.canonicalCount <= 24000,
@@ -159,5 +167,12 @@ test(
       t.diagnostic(world + " · " + starts + " starts");
     }
     assert.equal(starts, 144);
+    if (balanced)
+      await checkBankDuel(
+        env.database,
+        actor,
+        await actorFor(db, opponentId),
+        groups,
+      );
   },
 );

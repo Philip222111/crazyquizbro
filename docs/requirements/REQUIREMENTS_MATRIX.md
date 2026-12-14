@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[BANK-01 bis BANK-04](TASK_BALANCED_BANK.md) · [Verteilung, Import und Spielprüfung](../acceptance/BALANCED_BANK.md) · Fachliche Abnahme und Freigaben offen.
+
 [FAIR-01 bis FAIR-04](TASK_FAIR_POOL.md) · [Bestand, Spieltests und offene Freigaben](../acceptance/FAIR_POOL.md)
 
 [PLAY-01 bis PLAY-04](TASK_PLAYER_JOURNEY.md) · [Spieleranalyse, Einzelprüfungen und Einschränkungen](../acceptance/PLAYER_JOURNEY.md)
