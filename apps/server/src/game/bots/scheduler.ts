@@ -51,11 +51,12 @@ export async function scheduleBots(
     deadline,
   );
 }
-export async function advanceBots(
+export async function submitBotTurns(
   tx: Tx,
   match: ManagedMatch,
   round: Round,
   now: Date,
+  finish = false,
 ) {
   const deadline = round.deadlineAt!;
   const question = round.questions[0]!;
@@ -76,11 +77,12 @@ export async function advanceBots(
   for (const plan of plans) {
     if (!plan.fireAt || !plan.optionId || plan.participant.kind !== "BOT")
       continue;
-    if (plan.fireAt > now) {
+    if (plan.fireAt > now && !finish) {
       if (plan.fireAt < next) next = plan.fireAt;
       continue;
     }
-    await acceptAnswer(tx, match, plan.participant, round, plan.optionId, now);
+    // Use the simulated reaction time for scoring, even on an early round close.
+    await acceptAnswer(tx, match, plan.participant, round, plan.optionId, now, plan.fireAt);
     await tx.botTurn.update({
       where: {
         participantId_matchQuestionId: {
@@ -92,6 +94,11 @@ export async function advanceBots(
     });
     sent = true;
   }
+  return { next, sent };
+}
+
+export async function advanceBots(tx: Tx, match: ManagedMatch, round: Round, now: Date) {
+  const { next, sent } = await submitBotTurns(tx, match, round, now);
   if (!sent) {
     await tx.match.update({
       where: { id: match.id },

@@ -11,7 +11,7 @@ import {
   stateConflict,
 } from "./domain.js";
 import { canUsePinnedQuestion } from "./questions.js";
-import { advanceBots, scheduleBots } from "./bots/scheduler.js";
+import { advanceBots, scheduleBots, submitBotTurns } from "./bots/scheduler.js";
 import { awardRoundScore, commitFinalScores } from "./scoring/persistence.js";
 import { pyramidVote } from "./pyramid.js";
 import { assignTeams } from "./teams.js";
@@ -145,11 +145,41 @@ async function openRound(tx: Tx, match: ManagedMatch, round: Round, now: Date) {
   );
 }
 
+const scoringParticipants = ["ACTIVE", "DISCONNECTED"] as const;
+
+export async function resolveAfterAnswer(
+  tx: Tx,
+  match: ManagedMatch,
+  round: Round,
+  now: Date,
+) {
+  const events: StateEvent[] = [{ type: "ANSWER_ACCEPTED", roundId: round.id }];
+  const config = storedConfig(match);
+  if (config.mode === "TRAINING") {
+    if (config.bots.length) {
+      const { sent } = await submitBotTurns(tx, match, round, now, true);
+      if (sent) events.push({ type: "BOT_PROGRESS", roundId: round.id });
+    }
+  } else if (
+    await tx.matchParticipant.count({
+      where: {
+        matchId: match.id,
+        gamePhase: { in: [...scoringParticipants] },
+        answers: { none: { matchQuestionId: round.questions[0]!.id } },
+      },
+    })
+  ) {
+    return record(tx, match, now, {}, events);
+  }
+  return resolveRound(tx, match, round, now, events);
+}
+
 async function resolveRound(
   tx: Tx,
   match: ManagedMatch,
   round: Round,
   now: Date,
+  priorEvents: StateEvent[] = [],
 ) {
   const question = round.questions[0]!;
   const rules = questionHandlers.MULTIPLE_CHOICE;
@@ -158,7 +188,7 @@ async function resolveRound(
     tx.matchParticipant.findMany({
       where: {
         matchId: match.id,
-        gamePhase: { in: ["ACTIVE", "DISCONNECTED"] },
+        gamePhase: { in: [...scoringParticipants] },
       },
       select: { id: true, combo: true, longestCombo: true },
     }),
@@ -170,6 +200,7 @@ async function resolveRound(
     accepted.map((answer) => [answer.participantId, answer]),
   );
   const events: StateEvent[] = [
+    ...priorEvents,
     { type: "QUESTION_CLOSED", roundId: round.id },
     { type: "ROUND_RESOLVED", roundId: round.id },
   ];

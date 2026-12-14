@@ -126,6 +126,14 @@ test(
             requestId: id(),
             optionId,
           });
+          assert.equal((await engine.get(actor, matchId)).round.phase, "RESOLVED");
+          for (const plan of privateRows.filter(({ fireAt }) => !!fireAt)) {
+            const simulated = await db.playerAnswer.findFirstOrThrow({
+              where: { matchQuestionId: pinned.id, participantId: plan.participantId },
+            });
+            assert.equal(simulated.answer.optionId, plan.optionId);
+            assert.equal(simulated.responseTimeMs, +plan.fireAt - +new Date(live.round.opensAt));
+          }
         }
         for (let step = 0; step < 5; step++) {
           const now = await engine.get(actor, matchId);
@@ -212,6 +220,7 @@ test(
     );
     await play(configuration("DIFFICULTY_TRAINING"), { timeout: true });
     await play(configuration("BOT_DUEL", [bot("CASUAL")]), {
+      timeout: true,
       recover: true,
       late: true,
     });

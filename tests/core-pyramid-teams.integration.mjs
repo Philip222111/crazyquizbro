@@ -188,7 +188,6 @@ test(
       for (const actor of actors.slice(0, 2))
         await vote(actor, summit, question, true);
       await tick(summit);
-      await tick(summit);
     }
     await tick(summit);
     const summitResult = await engine.result(actors[1], summit);
@@ -237,7 +236,6 @@ test(
           await tick(id);
           for (const actor of group)
             await vote(actor, id, question, winners.has(actor.user.id));
-          await tick(id);
           await tick(id);
         }
         await tick(id);

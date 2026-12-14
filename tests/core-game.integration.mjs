@@ -119,9 +119,11 @@ test(
             requestId: randomUUID(),
             optionId: option.id,
           });
+          if (index === 0)
+            assert.equal((await engine.get(actor, matchId)).round.resolution, null);
         }
-        await tick(matchId);
         const revealed = await engine.get(participants[0], matchId);
+        assert.equal(revealed.round.phase, "RESOLVED");
         assert.equal(
           revealed.round.resolution.correctOptionId,
           row.snapshot.options.find((option) => option.isCorrect).id,

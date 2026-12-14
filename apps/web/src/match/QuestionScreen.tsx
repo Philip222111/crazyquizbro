@@ -217,7 +217,7 @@ export function QuestionScreen({
       className="match-stage match-question"
       data-resolution={resolution?.outcome}
     >
-      {active && round.deadlineAt && (
+      {active && !locked && round.deadlineAt && (
         <MatchClock
           key={round.deadlineAt}
           clock={clock}

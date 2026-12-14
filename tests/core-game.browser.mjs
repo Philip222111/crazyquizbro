@@ -92,6 +92,8 @@ test(
     );
     await guestPage.locator('.match-answer[aria-disabled="false"]').first().click();
     assert.ok((await guestAnswer).ok());
+    await guestPage.getByRole("region", { name: "Rundenauflösung" }).waitFor({ timeout: 4500 });
+    assert.equal(await guestPage.getByRole("timer").count(), 0);
     await guestPage.goto(origin + "/play?modus=ranked");
     await guestPage.locator(".core-configuration").getByRole("link", { name: "Anmelden" }).waitFor();
     const outsider = await browser.newPage();
@@ -359,6 +361,13 @@ test(
     await playerPage.getByRole("button", { name: "Match starten" }).click();
     await editorPage.getByText(/^Isolierte Frage/).waitFor();
     await editorPage.getByText("Team A", { exact: true }).first().waitFor();
+    await playerPage.locator('.match-answer[aria-disabled="false"]').first().click();
+    await playerPage.getByText("Antwort gespeichert. Warte auf die Auflösung.").waitFor();
+    assert.equal(await playerPage.getByRole("timer").count(), 0);
+    assert.equal(await editorPage.getByRole("region", { name: "Rundenauflösung" }).count(), 0);
+    await editorPage.getByRole("timer").waitFor();
+    await editorPage.locator('.match-answer[aria-disabled="false"]').first().click();
+    await playerPage.getByRole("region", { name: "Rundenauflösung" }).waitFor({ timeout: 4500 });
     assert.equal(
       (
         await editorialRequest(env.server, `${GAME_PATH}/${lobbyId}/cancel`, {
@@ -467,6 +476,8 @@ test(
     await editorPage
       .getByText("Antwort abgegeben", { exact: true })
       .waitFor({ timeout: 3500 });
+    assert.equal(await playerPage.getByRole("timer").count(), 0);
+    await editorPage.getByRole("timer").waitFor();
     assert.equal(
       await editorPage.locator('.show-answer[data-result="correct"]').count(),
       0,

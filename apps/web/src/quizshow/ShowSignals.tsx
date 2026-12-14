@@ -65,10 +65,11 @@ export function ShowArenaAudio({
       sound &&
       frame.settings.effects &&
       !frame.paused &&
+      !frame.submitted &&
       frame.phase === "QUESTION" &&
       seconds === 5
     )
       void showAudio.play("timeWarning");
-  }, [seconds, frame.phase, frame.paused, frame.settings.effects, sound]);
+  }, [seconds, frame.phase, frame.paused, frame.submitted, frame.settings.effects, sound]);
   return null;
 }

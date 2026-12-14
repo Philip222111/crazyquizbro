@@ -113,14 +113,20 @@ test(
         ),
       );
       const answerQueries = queries - beforeAnswers;
-      clock.forward(1000);
-      const beforeResolution = queries;
-      const resolution = await timed(() => fill(count));
-      const resolutionQueries = queries - beforeResolution;
-      clock.forward(100);
-      await fill(count);
-      await fill(count);
       const matchIds = live.map(({ matchId }) => matchId);
+      assert.equal(
+        await db.matchRound.count({
+          where: { matchId: { in: matchIds }, gamePhase: "RESOLVED" },
+        }),
+        count,
+      );
+      clock.forward(100);
+      const beforeFinalization = queries;
+      const finalization = await timed(async () => {
+        await fill(count);
+        await fill(count);
+      });
+      const finalizationQueries = queries - beforeFinalization;
       assert.equal(
         await db.playerAnswer.count({ where: { matchId: { in: matchIds } } }),
         count,
@@ -160,10 +166,10 @@ test(
           activeMatches: count,
           createMs: creation.ms,
           answerMs: answers.ms,
-          resolveMs: resolution.ms,
+          finalizeMs: finalization.ms,
           createQueries,
           answerQueries,
-          resolutionQueries,
+          finalizationQueries,
           lostOrDuplicateAnswers: 0,
           heapMiB:
             Math.round((process.memoryUsage().heapUsed / 1024 ** 2) * 10) / 10,

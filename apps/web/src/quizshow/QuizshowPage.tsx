@@ -125,7 +125,7 @@ function Studio({ account, id }: { account: string; id: string }) {
   );
   const [tick, setTick] = useState(() => performance.now());
   const display = readDisplay();
-  const timed = !!frame?.timer && !frame.paused;
+  const timed = !!frame?.timer && !frame.paused && !frame.submitted;
   useEffect(() => {
     if (!timed) return;
     const timer = setInterval(() => setTick(performance.now()), 125);

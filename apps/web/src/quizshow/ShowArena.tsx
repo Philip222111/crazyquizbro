@@ -230,7 +230,7 @@ export function ShowRound({
         <span>
           {t("Stufe {level}", { level: frame.round })} / {showLevels.length}
         </span>
-        {frame.phase === "QUESTION" && (
+        {frame.phase === "QUESTION" && !frame.submitted && (
           <ShowClock frame={frame} seconds={seconds} />
         )}
       </header>

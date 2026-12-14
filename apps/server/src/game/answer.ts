@@ -11,6 +11,7 @@ export async function acceptAnswer(
   round: Round,
   optionId: string,
   now: Date,
+  responseAt = now,
 ) {
   const question = round.questions[0];
   if (
@@ -44,7 +45,7 @@ export async function acceptAnswer(
       answeredAt: now,
       correct: null,
       gameOutcome: "PENDING",
-      responseTimeMs: now.valueOf() - round.startedAt.valueOf(),
+      responseTimeMs: responseAt.valueOf() - round.startedAt.valueOf(),
     },
   });
   await tx.matchParticipant.update({

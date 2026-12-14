@@ -101,7 +101,7 @@ async function play(setup, plan, strategy = "STANDARD") {
       .map((actor, row) => ({ actor, response: plan[row][index], row }))
       .filter(({ response }) => response.outcome !== "TIMEOUT")
       .sort((a, b) => a.response.responseTimeMs - b.response.responseTimeMs);
-    for (const { actor, response, row } of answers) {
+    for (const [indexOfAnswer, { actor, response, row }] of answers.entries()) {
       clock.at(opened + response.responseTimeMs);
       const option = question.snapshot.options.find(
         ({ isCorrect }) => isCorrect === (response.outcome === "CORRECT"),
@@ -133,13 +133,19 @@ async function play(setup, plan, strategy = "STANDARD") {
         ack,
       );
       const { scoring, round } = await engine.get(actor, matchId);
-      assert.equal(scoring.total, totals[row].total);
-      assert.equal(scoring.combo, totals[row].combo);
-      assert.equal(scoring.round, null);
-      assert.equal(round.resolution, null);
+      if (indexOfAnswer === participants.length - 1) {
+        assert.equal(round.phase, "RESOLVED");
+      } else {
+        assert.equal(scoring.total, totals[row].total);
+        assert.equal(scoring.combo, totals[row].combo);
+        assert.equal(scoring.round, null);
+        assert.equal(round.resolution, null);
+      }
     }
-    clock.at(opened + roundTime.answerMs);
-    await Promise.all([engine.advanceDue(), clock.newWorker().advanceDue()]);
+    if (answers.length < participants.length) {
+      clock.at(opened + roundTime.answerMs);
+      await Promise.all([engine.advanceDue(), clock.newWorker().advanceDue()]);
+    }
     for (const [row, actor] of participants.entries()) {
       const previous = totals[row];
       const points = expected(question, plan[row][index], previous.combo, pure);
@@ -357,8 +363,6 @@ test(
         optionId: question.snapshot.options.find((option) => option.isCorrect)
           .id,
       });
-      clock.forward(1000);
-      await clock.newWorker().advanceDue();
       clock.forward(100);
       await clock.newWorker().advanceDue();
     }
@@ -404,10 +408,7 @@ test(
     clock.forward(100);
     await engine.advanceDue();
     const state = await engine.get(actor, cancelled);
-    await engine.answer(actor, cancelled, state.round.id, {
-      requestId: id(),
-      optionId: state.round.question.options[0].id,
-    });
+    assert.equal(state.round.phase, "QUESTION_ACTIVE");
     await engine.change(actor, cancelled, "cancel", id());
     clock.forward(1000);
     await clock.newWorker().advanceDue();
@@ -438,7 +439,7 @@ test(
         body,
       });
     const matchConfig = config({
-      answerMs: 3500,
+      answerMs: 10_000,
       categoryIds: [child.id],
       revealMs: 5000,
     });
@@ -459,13 +460,22 @@ test(
     const creation = await call(left, users.editor, "", {
       requestId: id(),
       config: matchConfig,
+      invitees: [users.player.id],
     });
     assert.equal(creation.status, 201, creation.code);
     const matchId = creation.data.matchId;
     const path = "/" + matchId;
     assert.equal(
-      (await call(right, users.player, path + "/result")).status,
+      (await call(right, users.admin, path + "/result")).status,
       404,
+    );
+    assert.equal(
+      (await call(right, users.player, path + "/join", { requestId: id() })).status,
+      201,
+    );
+    assert.equal(
+      (await call(right, users.player, path + "/ready", { requestId: id() })).status,
+      201,
     );
     assert.equal(
       (await call(left, users.editor, path + "/ready", { requestId: id() }))
@@ -529,14 +539,14 @@ test(
       ),
       false,
     );
-    await until(
-      async () => (await call(right, users.editor, path)).data?.scoring?.round,
-      10000,
-    );
+    assert.equal((await call(right, users.player, answer, { requestId: id(), optionId })).status, 201);
+    const settled = (await call(left, users.editor, path)).data;
+    assert.equal(settled.round.phase, "RESOLVED");
+    assert.equal(settled.round.resolution.correctOptionId, optionId);
     const eventRows = await db.gameEvent.count({
       where: { matchId, type: "ROUND_SCORE_CALCULATED" },
     });
-    assert.equal(eventRows, 1);
-    assert.equal(await db.playerAnswer.count({ where: { matchId } }), 1);
+    assert.equal(eventRows, 2);
+    assert.equal(await db.playerAnswer.count({ where: { matchId } }), 2);
   },
 );

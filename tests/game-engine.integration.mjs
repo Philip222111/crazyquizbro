@@ -270,8 +270,9 @@ test(
         );
         assert.equal(
           guestOptions.find((entry) => entry.status === "rejected").reason.code,
-          "GAME_ANSWER_SUBMITTED",
+          "GAME_WINDOW_CLOSED",
         );
+        assert.equal((await worker.get(host, matchId)).round.phase, "RESOLVED");
       }
       clock.forward(1);
       if (index === 3) {
@@ -494,15 +495,8 @@ test(
     clock.forward(100);
     await engine.advanceDue();
     const round = (await engine.get(host, matchId)).round;
-    await engine.answer(
-      host,
-      matchId,
-      round.id,
-      attempt(round.question.options[0].id),
-    );
-    clock.forward(1000);
-
-    // An isolated database trigger deliberately interrupts the event insert at commit.
+    const answer = attempt(round.question.options[0].id);
+    // An isolated database trigger interrupts the immediate resolution transaction.
     await db.$executeRaw`CREATE FUNCTION reject_game_test_event() RETURNS TRIGGER LANGUAGE plpgsql AS $$
     BEGIN
       IF NEW.type = 'ROUND_RESOLVED' THEN RAISE EXCEPTION 'Isolated fixture failure'; END IF;
@@ -510,18 +504,14 @@ test(
     END $$`;
     await db.$executeRaw`CREATE TRIGGER reject_game_test_event BEFORE INSERT ON "GameEvent"
     FOR EACH ROW EXECUTE FUNCTION reject_game_test_event()`;
-    await assert.rejects(clock.newWorker().advanceDue());
+    await assert.rejects(engine.answer(host, matchId, round.id, answer));
     assert.equal(
       (await engine.get(host, matchId)).round.phase,
       "QUESTION_ACTIVE",
     );
-    assert.equal(
-      (await db.playerAnswer.findFirstOrThrow({ where: { matchId } }))
-        .gameOutcome,
-      "PENDING",
-    );
+    assert.equal(await db.playerAnswer.count({ where: { matchId } }), 0);
     await db.$executeRaw`DROP TRIGGER reject_game_test_event ON "GameEvent"`;
-    assert.equal(await clock.newWorker().advanceDue(), 1);
+    await clock.newWorker().answer(host, matchId, round.id, answer);
     assert.equal((await engine.get(host, matchId)).round.phase, "RESOLVED");
     assert.equal(
       await db.gameEvent.count({ where: { matchId, type: "ROUND_RESOLVED" } }),

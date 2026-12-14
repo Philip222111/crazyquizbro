@@ -14,6 +14,8 @@ Der [Auftrag für die lokale Anwendung ohne Admin-Panel](TASK_ADMIN_UI_REMOVAL.m
 
 Der [Auftrag zum Gasttraining](TASK_GUEST_TRAINING.md) vom 14. Dezember 2026 ergänzt den Spieleinstieg um eine Gastsitzung für Bot-Runden.
 
+Der [Auftrag zum sofortigen Einloggen von Antworten](TASK_ROUND_ANSWER_LOCK.md) vom 14. Dezember 2026 legt den Zeitpunkt der Rundenauflösung im Training und online fest.
+
 Die Folgeentscheidung [MC-009-R2](TASK_MC_009_R2.md) vom 11. Dezember 2026 aktualisiert die projektweite visuelle Richtung.
 
 Der [Final-Green-Auftrag 19.2-F](sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt) vom 10. Dezember 2026 konsolidiert den aktuellen Pflichtumfang bis Task 19. Seine Abschnittsnummern bezeichnen die ergänzenden Anforderungen. [Einzelentscheidungen](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md)
@@ -107,3 +109,4 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 | 12. Dezember 2026 | CORE-16–CORE-19 | Die Pyramide wird zur Quizshow über 15 Stufen. Die Produktentscheidung stellt Geld und kosmetische Systeme zurück. | [Quizshow-Auftrag](sources/PYRAMID_QUIZSHOW_WORK_ORDER.md) |
 | 14. Dezember 2026 | LOCAL-ADMIN-01–LOCAL-ADMIN-03 | Das Admin-Panel entfällt im lokalen Betrieb. Die Kontoeinstellungen übernehmen die Zwei-Faktor-Verwaltung. | [Folgeauftrag im Chat](TASK_ADMIN_UI_REMOVAL.md) |
 | 14. Dezember 2026 | GUEST-01–GUEST-03 | Eine Gastsitzung öffnet Bot-Training im Spieleinstieg und aus dem Wissensuniversum. | [Folgeauftrag im Chat](TASK_GUEST_TRAINING.md) |
+| 14. Dezember 2026 | ROUND-01–ROUND-03 | Nach dem Einloggen endet der persönliche Countdown. Der Server wertet aus, sobald die letzte erforderliche Antwort vorliegt oder die Frist abläuft. | [Folgeauftrag im Chat](TASK_ROUND_ANSWER_LOCK.md) |

@@ -23,7 +23,7 @@ import { lockUser } from "../auth/sessions.js";
 import type { PrismaService } from "../database/prisma.service.js";
 import { ApiException } from "../common/errors.js";
 import { moveMatch, roundIsOpen, stateConflict } from "./domain.js";
-import { abortGame, advanceGame, beginGame, startCreatedMatch } from "./lifecycle.js";
+import { abortGame, advanceGame, beginGame, resolveAfterAnswer, startCreatedMatch } from "./lifecycle.js";
 import { canUsePinnedQuestion, trainingAvailability } from "./questions.js";
 import { eventPage, snapshot, summary } from "./reads.js";
 import {
@@ -32,7 +32,6 @@ import {
   loadRound,
   lockMatch,
   ownParticipant,
-  plus,
   readMatch,
   gameNotFound,
   storedConfig,
@@ -337,18 +336,7 @@ export class GameEngine {
           throw new ApiException("GAME_WINDOW_CLOSED", 409);
         const now = await this.clock(tx);
         await acceptAnswer(tx, match, own, round, optionId, now);
-        const config = storedConfig(match);
-        const relaxed =
-          config.mode === "TRAINING" && config.trainingMode === "SOLO_RELAXED";
-        const due = relaxed ? plus(now, 1) : undefined;
-        if (due)
-          await tx.matchRound.update({
-            where: { id: round.id },
-            data: { deadlineAt: due },
-          });
-        return record(tx, match, now, due ? { gameDueAt: due } : {}, [
-          { type: "ANSWER_ACCEPTED", roundId },
-        ]);
+        return resolveAfterAnswer(tx, match, round, now);
       },
     );
   }
