@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import type { Locale } from "@mindclash/shared";
 import type { PublicShow } from "@mindclash/shared/quizshow";
 import { Button, Card } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { errorLabel, uncertain } from "../match/api";
 import { ApiClientError } from "../api-client";
 import { coreApi } from "../app/core-api";
+import { QuestionLanguageField, useQuestionLanguage } from "../app/QuestionLanguage";
 import { showApi } from "./api";
 
 export function PyramidEntry({
@@ -16,6 +18,8 @@ export function PyramidEntry({
   initialCode: string | null;
 }) {
   const { t, label } = useI18n();
+  const questions = useQuestionLanguage(account, "pyramid");
+  const { language } = questions;
   const navigate = useNavigate();
   const [code, setCode] = useState(initialCode ?? "");
   const [busy, setBusy] = useState(false);
@@ -26,7 +30,7 @@ export function PyramidEntry({
   }>();
   const [reload, setReload] = useState(0);
   const pending = useRef<AbortController>(undefined);
-  const requestId = useRef<string>(undefined);
+  const request = useRef<{ id: string; language: Locale }>(undefined);
   useEffect(() => () => pending.current?.abort(), []);
   useEffect(() => {
     const controller = new AbortController();
@@ -39,6 +43,10 @@ export function PyramidEntry({
   }, [account, reload]);
   async function enter(target?: { code: string } | { id: string }) {
     if (pending.current) return;
+    const requestId = request.current?.language === language
+      ? request.current.id
+      : crypto.randomUUID();
+    if (!target) request.current = { id: requestId, language };
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
@@ -48,12 +56,13 @@ export function PyramidEntry({
         ? await showApi.join(account, target, controller.signal)
         : await showApi.create(
             account,
-            (requestId.current ??= crypto.randomUUID()),
+            requestId,
             controller.signal,
+            language,
           );
       if (!controller.signal.aborted) void navigate("/quizshow/" + room.roomId);
     } catch (failure) {
-      if (!uncertain(failure)) requestId.current = undefined;
+      if (!uncertain(failure)) request.current = undefined;
       if (controller.signal.aborted) return;
       if (
         target &&
@@ -91,8 +100,11 @@ export function PyramidEntry({
           "Beantworte jede Frage für dich. Sichere deine Stufe oder spiele weiter um den Jackpot.",
         )}
       </p>
+      <fieldset className="core-form" disabled={busy}>
+        <QuestionLanguageField selection={questions} />
+      </fieldset>
       <div className="ds-actions">
-        <Button disabled={busy} onClick={() => void enter()}>
+        <Button disabled={busy || questions.checking} onClick={() => void enter()}>
           {t("Lobby erstellen")}
         </Button>
         {directory?.resume && (

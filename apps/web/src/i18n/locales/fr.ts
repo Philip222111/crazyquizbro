@@ -894,6 +894,7 @@ export default {
   "Wir entfernen deine Kontaktdaten, Beschreibung, Einstellungen und ausgewählten Themen und beenden alle Sitzungen. Historische Spielergebnisse behalten eine anonymisierte Referenz. Diese Aktion lässt sich nicht rückgängig machen.":
     "Nous supprimerons tes coordonnées, ta description, tes paramètres et les thèmes sélectionnés et fermerons toutes les sessions. Les résultats des anciens matchs conserveront une référence anonymisée. Cette action est irréversible.",
   "Wird geladen …": "Chargement…",
+  "Fragensprache": "Langue des questions",
   "Wird gespeichert …": "Enregistrement…",
   "Wissens-DNA": "ADN du savoir",
   "Wissens-Kompass": "Boussole du savoir",

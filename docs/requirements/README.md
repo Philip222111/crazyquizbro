@@ -6,6 +6,8 @@ Der [Auftrag zur Koop-Pyramide und zu Teamformaten](TASK_CORE_PYRAMID_AND_TEAMS.
 
 Der [Online-Quizshow-Auftrag](TASK_CORE_PYRAMID_QUIZSHOW.md) ersetzt die Regeln der Koop-Pyramide durch einen individuellen Wettlauf über 15 Stufen.
 
+Der [Auftrag für die vier spielbaren Einstiege](TASK_CORE_PLAYABLE_MODES.md) vom 14. Dezember 2026 ergänzt die Fragensprache für den vorhandenen lokalen Bestand.
+
 Die Folgeentscheidung [MC-009-R2](TASK_MC_009_R2.md) vom 11. Dezember 2026 aktualisiert die projektweite visuelle Richtung.
 
 Der [Final-Green-Auftrag 19.2-F](sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt) vom 10. Dezember 2026 konsolidiert den aktuellen Pflichtumfang bis Task 19. Seine Abschnittsnummern bezeichnen die ergänzenden Anforderungen. [Einzelentscheidungen](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md)

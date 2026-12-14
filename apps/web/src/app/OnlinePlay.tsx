@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Timer } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import type { Locale } from "@mindclash/shared";
 import { teamCapacities, type QueueState } from "@mindclash/shared/game";
 import { Button, Card } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
+import { nativeNames } from "../i18n/messages";
 import { errorLabel, uncertain } from "../match/api";
 import { coreApi } from "./core-api";
+import { QuestionLanguageField, useQuestionLanguage } from "./QuestionLanguage";
 
 export function OnlinePlay({
   account,
@@ -19,6 +22,8 @@ export function OnlinePlay({
   format: string | null;
 }) {
   const { t, label } = useI18n();
+  const questions = useQuestionLanguage(account, "online");
+  const { language } = questions;
   const navigate = useNavigate();
   const [capacity, setCapacity] = useState<number>(
     () => teamCapacities.find((value) => String(value / 2) === format) ?? 2,
@@ -30,7 +35,7 @@ export function OnlinePlay({
   const action = useRef<AbortController | undefined>(undefined);
   const revision = useRef(0);
   const lobbyRequest = useRef<
-    { capacity: number; requestId: string } | undefined
+    { capacity: number; language: Locale; requestId: string } | undefined
   >(undefined);
   useEffect(() => () => action.current?.abort(), []);
   useEffect(() => {
@@ -107,6 +112,7 @@ export function OnlinePlay({
           <p role="status">
             {queue.mode === "RANKED" ? t("Ranked") : t("Unranked")} ·{" "}
             {`${queue.capacity / 2}v${queue.capacity / 2}`} ·{" "}
+            <span lang={queue.language}>{nativeNames[queue.language]}</span> ·{" "}
             {t("Mitspieler werden gesucht …")}
           </p>
           <Button
@@ -122,6 +128,7 @@ export function OnlinePlay({
       ) : (
         <>
           <fieldset className="core-form" disabled={busy}>
+            <QuestionLanguageField selection={questions} />
             <label>
               {t("Teamformat")}
               <select
@@ -138,7 +145,7 @@ export function OnlinePlay({
           </fieldset>
           <div className="ds-actions">
             <Button
-              disabled={busy}
+              disabled={busy || questions.checking}
               onClick={() =>
                 void run(
                   (signal) =>
@@ -147,6 +154,7 @@ export function OnlinePlay({
                       mode === "ranked" ? "RANKED" : "UNRANKED",
                       capacity,
                       signal,
+                      language,
                     ),
                   setQueue,
                 )
@@ -157,11 +165,15 @@ export function OnlinePlay({
             {mode !== "ranked" && (
               <Button
                 variant="outline"
-                disabled={busy}
+                disabled={busy || questions.checking}
                 onClick={() => {
-                  if (lobbyRequest.current?.capacity !== capacity)
+                  if (
+                    lobbyRequest.current?.capacity !== capacity ||
+                    lobbyRequest.current.language !== language
+                  )
                     lobbyRequest.current = {
                       capacity,
+                      language,
                       requestId: crypto.randomUUID(),
                     };
                   const request = lobbyRequest.current;
@@ -173,6 +185,7 @@ export function OnlinePlay({
                         request.requestId,
                         signal,
                         "UNRANKED",
+                        request.language,
                       ),
                     go,
                     true,

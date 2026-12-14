@@ -1,6 +1,8 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { Injectable } from "@nestjs/common";
+import { asLocale, type Locale } from "@mindclash/shared";
 import {
+  coreMatchRules,
   onlineGameConfigSchema,
   gameLimits,
   initialRating,
@@ -72,9 +74,7 @@ function onlineConfig(
     capacity,
     lobby,
     teams: true,
-    questionCount: 10,
-    answerMs: 15_000,
-    difficulties: ["EASY", "MEDIUM"],
+    ...coreMatchRules,
   });
 }
 function pyramidConfig() {
@@ -179,6 +179,7 @@ export class CoreOnline {
         status: "waiting",
         mode: row.mode,
         capacity: row.capacity,
+        language: asLocale(row.language),
         expiresAt: row.expiresAt.toISOString(),
       };
     return idle;
@@ -200,13 +201,13 @@ export class CoreOnline {
     });
   }
 
-  enqueue(actor: GameActor, mode: OnlineGameConfig["mode"], capacity: number) {
+  enqueue(actor: GameActor, mode: OnlineGameConfig["mode"], capacity: number, requestedLanguage?: Locale) {
     return this.write(actor, async (tx, now, id): Promise<QueueState> => {
       const own = await this.queueState(tx, now, id);
       if (own.status === "matched") return own;
-      let config = onlineConfig(mode, capacity);
-      const language = await gameLanguage(tx, config, id);
-      config = { ...config, language };
+      const rules = onlineConfig(mode, capacity);
+      const language = requestedLanguage ?? await gameLanguage(tx, rules, id);
+      const config = { ...rules, language };
       if ((await activeMemberships(tx, id)) >= gameLimits.activePerCreator)
         throw matchLimit();
       if (!(await trainingAvailability(tx, config, now, id)).canStart)
@@ -233,7 +234,8 @@ export class CoreOnline {
           ...data,
           ...(own.status === "waiting" &&
           own.mode === mode &&
-          own.capacity === config.capacity
+          own.capacity === config.capacity &&
+          own.language === language
             ? {}
             : { queuedAt: now }),
         },
@@ -246,22 +248,7 @@ export class CoreOnline {
           language,
           matchId: null,
           expiresAt: { gt: now },
-          user: {
-            ...activePlayer,
-            settings: {
-              is: {
-                OR: [
-                  { language: { equals: language, mode: "insensitive" } },
-                  {
-                    language: {
-                      startsWith: language + "-",
-                      mode: "insensitive",
-                    },
-                  },
-                ],
-              },
-            },
-          },
+          user: activePlayer,
           ...(mode === "RANKED"
             ? { rating: { gte: rating - rankedGap, lte: rating + rankedGap } }
             : {}),
@@ -301,6 +288,7 @@ export class CoreOnline {
           status: "waiting",
           mode,
           capacity: config.capacity,
+          language,
           expiresAt: expiresAt.toISOString(),
         };
 
@@ -320,12 +308,14 @@ export class CoreOnline {
     capacity: number,
     requestId: string,
     mode: LobbyMode,
+    language?: Locale,
   ) {
     return this.write(actor, async (tx, now, id) => {
       const key = { actorId_requestId: { actorId: id, requestId } };
       const digest = createHash("sha256")
         .update(
-          (mode === "PYRAMID" ? "pyramid-lobby:" : "core-lobby:") + capacity,
+          (mode === "PYRAMID" ? "pyramid-lobby:" : "core-lobby:") + capacity +
+            (language ? ":" + language : ""),
         )
         .digest("hex");
       const previous = await tx.gameCommand.findUnique({ where: key });
@@ -338,14 +328,10 @@ export class CoreOnline {
         return lobbyView(lobby);
       }
       if (await activeOnlineMatch(tx, id)) throw stateConflict();
-      const ack = await this.create(
-        tx,
-        now,
-        id,
-        mode === "PYRAMID"
-          ? pyramidConfig()
-          : onlineConfig("UNRANKED", capacity, true),
-      );
+      const rules = mode === "PYRAMID"
+        ? pyramidConfig()
+        : onlineConfig("UNRANKED", capacity, true);
+      const ack = await this.create(tx, now, id, { ...rules, language });
       const lobby = await tx.coreLobby.create({
         data: {
           matchId: ack.matchId,

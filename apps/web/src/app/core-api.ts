@@ -1,9 +1,11 @@
+import type { Locale } from "@mindclash/shared";
 import {
   CORE_PATH,
   type CoreLeaderboard,
   type CoreLobby,
   type CorePlayer,
   type CoreProgress,
+  type CoreQuestionLanguages,
   type CoreSocial,
   type LobbyMode,
   type OnlineGameConfig,
@@ -25,6 +27,12 @@ export const coreApi = {
       data<{ training: boolean; online: boolean }>,
       access(undefined, signal),
     ),
+  questionLanguages: (id: string, signal: AbortSignal) =>
+    api.get(
+      CORE_PATH + "/question-languages",
+      data<CoreQuestionLanguages>,
+      access(id, signal),
+    ),
   progress: (id: string, signal: AbortSignal) =>
     api.get(CORE_PATH + "/progress", data<CoreProgress>, access(id, signal)),
   leaderboard: (signal: AbortSignal) =>
@@ -40,10 +48,11 @@ export const coreApi = {
     mode: OnlineGameConfig["mode"],
     capacity: number,
     signal: AbortSignal,
+    language?: Locale,
   ) =>
     api.post(
       CORE_PATH + "/queue",
-      { mode, capacity },
+      { mode, capacity, language },
       data<QueueState>,
       access(id, signal),
     ),
@@ -60,10 +69,11 @@ export const coreApi = {
     requestId: string,
     signal: AbortSignal,
     mode: LobbyMode,
+    language?: Locale,
   ) =>
     api.post(
       CORE_PATH + "/lobbies",
-      { mode, capacity, requestId },
+      { mode, capacity, requestId, language },
       data<CoreLobby>,
       access(id, signal),
     ),

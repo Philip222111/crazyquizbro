@@ -1,3 +1,4 @@
+import type { Locale } from "@mindclash/shared";
 import {
   QUIZSHOW_PATH,
   type PublicShow,
@@ -22,10 +23,10 @@ export const showApi = {
       data<{ resume: string | null; rooms: PublicShow[] }>,
       access(account, signal),
     ),
-  create: (account: string, requestId: string, signal: AbortSignal) =>
+  create: (account: string, requestId: string, signal: AbortSignal, language?: Locale) =>
     api.post(
       QUIZSHOW_PATH + "/rooms",
-      { requestId },
+      { requestId, language },
       data<{ roomId: string }>,
       access(account, signal),
     ),

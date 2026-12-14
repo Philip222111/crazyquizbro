@@ -1,0 +1,68 @@
+import { useEffect, useState } from "react";
+import { isLocale, type Locale } from "@mindclash/shared";
+import type { CoreQuestionLanguages } from "@mindclash/shared/game";
+import { Button } from "../components/ui";
+import { useI18n } from "../i18n/LanguageProvider";
+import { nativeNames } from "../i18n/messages";
+import { coreApi } from "./core-api";
+
+export function useQuestionLanguage(account: string, mode: keyof CoreQuestionLanguages) {
+  const { locale } = useI18n();
+  const [chosen, setChosen] = useState<Locale>();
+  const [result, setResult] = useState<CoreQuestionLanguages | null>();
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    void coreApi.questionLanguages(account, controller.signal).then(
+      (languages) => {
+        if (!controller.signal.aborted) setResult(languages);
+      },
+      () => {
+        if (!controller.signal.aborted) setResult(null);
+      },
+    );
+    return () => controller.abort();
+  }, [account, attempt]);
+
+  const available = result?.[mode];
+  const languages = available?.length ? available : [locale];
+  const preference = chosen ?? locale;
+  return {
+    language: languages.includes(preference) ? preference : (languages[0] ?? locale),
+    languages,
+    checking: result === undefined,
+    failed: result === null,
+    setChosen,
+    retry() {
+      setResult(undefined);
+      setAttempt((value) => value + 1);
+    },
+  };
+}
+
+export function QuestionLanguageField({ selection }: { selection: ReturnType<typeof useQuestionLanguage> }) {
+  const { t } = useI18n();
+  return (
+    <div>
+      <label>
+        {t("Fragensprache")}
+        <select
+          value={selection.language}
+          disabled={selection.checking}
+          onChange={({ target: { value } }) => {
+            if (isLocale(value)) selection.setChosen(value);
+          }}
+        >
+          {selection.languages.map((code) => (
+            <option key={code} value={code} lang={code}>{nativeNames[code]}</option>
+          ))}
+        </select>
+      </label>
+      {selection.failed && (
+        <Button variant="outline" onClick={selection.retry}>
+          {t("Erneut laden")}
+        </Button>
+      )}
+    </div>
+  );
+}

@@ -42,8 +42,11 @@ test(
       return result.data;
     }
     const requestId = randomUUID();
-    const { roomId } = await good(host, "/rooms", { requestId });
-    assert.equal((await good(host, "/rooms", { requestId })).roomId, roomId);
+    await db.userSettings.update({ where: { userId: host.id }, data: { language: "en" } });
+    const germanRoom = { requestId, language: "de" };
+    const { roomId } = await good(host, "/rooms", germanRoom);
+    assert.equal((await good(host, "/rooms", germanRoom)).roomId, roomId);
+    assert.equal((await api(host, "/rooms", { ...germanRoom, language: "en" })).code, "GAME_REQUEST_CONFLICT");
     const path = `/${roomId}`;
     const act = (actor, action) => good(actor, path, { action });
     const can = (actor, action) => api(actor, path, { action });
@@ -122,6 +125,7 @@ test(
     const bank = (await dbState()).state.questions.flatMap(
       ({ primary, spare }) => [primary.id, spare.id],
     );
+    assert.equal((await dbState()).language, "de");
     assert.equal(new Set(bank).size, 30);
     assert.equal((await act(host, { kind: "pause" })).paused, true);
     assert.equal(
@@ -220,6 +224,8 @@ test(
       [5, 15],
     );
 
+    assert.equal((await db.userSettings.findUniqueOrThrow({ where: { userId: host.id } })).language, "en");
+    await db.userSettings.update({ where: { userId: host.id }, data: { language: "de" } });
     const timed = (await good(host, "/rooms", { requestId: randomUUID() }))
       .roomId;
     const timedPath = `/${timed}`;

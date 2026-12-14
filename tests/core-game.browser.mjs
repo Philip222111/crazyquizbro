@@ -213,10 +213,13 @@ test(
         .isChecked(),
       false,
     );
+    await db.userSettings.update({ where: { userId: player.id }, data: { language: "en" } });
     await playerPage.goto(origin + "/play?modus=training");
-    await playerPage.getByLabel("Anzahl Computergegner").selectOption("3");
-    await playerPage.getByLabel("Stärke der Bots").selectOption("EXPERT");
-    await playerPage.getByRole("button", { name: "Spiel starten" }).click();
+    await playerPage.getByLabel("Question language").locator('option[value="de"]').waitFor({ state: "attached" });
+    assert.equal(await playerPage.getByLabel("Question language").inputValue(), "de");
+    await playerPage.getByLabel("Computer opponents").selectOption("3");
+    await playerPage.getByLabel("Bot difficulty").selectOption("EXPERT");
+    await playerPage.getByRole("button", { name: "Start game" }).click();
     await playerPage.waitForURL("**/match/*");
     const match = await db.match.findFirstOrThrow({
       where: { creatorId: player.id, mode: "TRAINING" },
@@ -224,11 +227,13 @@ test(
       include: { participants: true },
     });
     assert.equal(match.gameConfig.trainingMode, "BOT_ARENA");
+    assert.equal(match.gameConfig.language, "de");
     assert.equal(
       match.participants.filter(({ kind }) => kind === "BOT").length,
       3,
     );
     assert.equal(match.gameConfig.bots[0].difficulty, "EXPERT");
+    await db.userSettings.update({ where: { userId: player.id }, data: { language: "de" } });
 
     await playerPage.goto(origin + "/friends");
     await playerPage
@@ -281,15 +286,20 @@ test(
       assert.equal(await format.inputValue(), "8");
       await format.selectOption("2");
     }
-    await playerPage
-      .getByRole("button", { name: "Private Lobby erstellen" })
-      .click();
+    await db.userSettings.update({ where: { userId: player.id }, data: { language: "en" } });
+    await playerPage.goto(origin + "/play?modus=unranked");
+    await playerPage.getByLabel("Question language").locator('option[value="de"]').waitFor({ state: "attached" });
+    await playerPage.getByRole("button", { name: "Create private lobby" }).click();
     await playerPage.waitForURL("**/match/*");
+    await db.userSettings.update({ where: { userId: player.id }, data: { language: "de" } });
+    await playerPage.reload();
     await playerPage.getByRole("heading", { name: "Private Lobby" }).waitFor();
     const lobbyId = new URL(playerPage.url()).pathname.split("/").at(-1);
     const lobby = await db.coreLobby.findUniqueOrThrow({
       where: { matchId: lobbyId },
+      include: { match: true },
     });
+    assert.equal(lobby.match.gameConfig.language, "de");
     await playerPage.getByText(lobby.code, { exact: true }).waitFor();
     await playerPage.getByLabel("Freund einladen").selectOption(editor.id);
     await playerPage
@@ -314,16 +324,17 @@ test(
       201,
     );
 
+    await publishQuizshowQuestions(db, editor, admin, child.id);
     const formats = {
-      en: ["Pyramid", "Create lobby"],
-      de: ["Pyramide", "Lobby erstellen"],
-      fr: ["Pyramide", "Créer un salon"],
-      it: ["Piramide", "Crea lobby"],
-      es: ["Pirámide", "Crear sala"],
-      pt: ["Pirâmide", "Criar sala"],
+      en: ["Pyramid", "Create lobby", "Question language"],
+      de: ["Pyramide", "Lobby erstellen", "Fragensprache"],
+      fr: ["Pyramide", "Créer un salon", "Langue des questions"],
+      it: ["Piramide", "Crea lobby", "Lingua delle domande"],
+      es: ["Pirámide", "Crear sala", "Idioma de las preguntas"],
+      pt: ["Pirâmide", "Criar sala", "Idioma das perguntas"],
     };
     await editorPage.setViewportSize({ width: 320, height: 740 });
-    for (const [locale, [name, create]] of Object.entries(formats)) {
+    for (const [locale, [name, create, questionLanguage]] of Object.entries(formats)) {
       await db.userSettings.update({
         where: { userId: editor.id },
         data: { language: locale },
@@ -340,6 +351,9 @@ test(
       await editorPage
         .getByRole("button", { name: create, exact: true })
         .waitFor();
+      const selector = editorPage.getByLabel(questionLanguage);
+      await selector.locator('option[value="de"]').waitFor({ state: "attached" });
+      assert.equal(await selector.inputValue(), "de");
       assert.ok(
         await editorPage.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -351,7 +365,6 @@ test(
       data: { language: "de" },
     });
     await editorPage.setViewportSize({ width: 390, height: 844 });
-    await publishQuizshowQuestions(db, editor, admin, child.id);
 
     await playerPage.goto(origin + "/play?modus=pyramid");
     await playerPage.getByText("15 Stufen · 1 bis 10 Spieler").waitFor();

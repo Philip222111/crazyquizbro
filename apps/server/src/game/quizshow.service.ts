@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import type { QuizshowRoom, QuizshowSeat } from "@prisma/client";
-import { asLocale, profileCatalog, profileDefaults } from "@mindclash/shared";
+import { asLocale, profileCatalog, profileDefaults, type Locale } from "@mindclash/shared";
 import {
   defaultShowSettings,
   showPhases,
@@ -158,7 +158,7 @@ function own(room: Room, actor: GameActor) {
 export class QuizshowService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(actor: GameActor, requestId: string) {
+  create(actor: GameActor, requestId: string, language?: Locale) {
     return this.prisma.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${actor.user.id}::uuid FOR UPDATE`;
       const now = await databaseClock(tx);
@@ -169,6 +169,8 @@ export class QuizshowService {
       });
       if (existing) {
         if (existing.hostSeat !== own(existing, actor).id) throw unavailable();
+        if (language && existing.language !== language)
+          throw new ApiException("GAME_REQUEST_CONFLICT", 409);
         return { roomId: existing.id };
       }
       const current = await tx.quizshowSeat.findMany({
@@ -186,7 +188,7 @@ export class QuizshowService {
         throw new ApiException("GAME_LIMIT_REACHED", 409);
       const hostSeat = randomUUID();
       const player = await profileSeat(tx, actor.user.id);
-      const settings = await tx.userSettings.findUnique({
+      const settings = language ? undefined : await tx.userSettings.findUnique({
         where: { userId: actor.user.id },
         select: { language: true },
       });
@@ -195,7 +197,7 @@ export class QuizshowService {
           id: requestId,
           code: randomBytes(5).toString("hex").toUpperCase(),
           hostSeat,
-          language: asLocale(settings?.language.toLowerCase().split("-")[0]),
+          language: language ?? asLocale(settings?.language.toLowerCase().split("-")[0]),
           phase: "LOBBY",
           expiresAt: new Date(+now + lobbyMs),
           state: initialShow(defaultShowSettings),

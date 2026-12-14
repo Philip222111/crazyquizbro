@@ -11,6 +11,7 @@ import {
 } from "@nestjs/common";
 import type { Request } from "express";
 import { z } from "zod";
+import { supportedLocales, type Locale } from "@mindclash/shared";
 import {
   CORE_PATH,
   lobbyModes,
@@ -34,6 +35,7 @@ import {
   type SocialAction,
 } from "./core-social.js";
 import { leaderboard, progress } from "./core-rating.js";
+import { coreQuestionLanguages } from "./questions.js";
 import { gameNotFound } from "./store.js";
 
 const id = z.uuid().transform((value) => value.toLowerCase());
@@ -42,9 +44,11 @@ class QueueInput {
   static schema = z.strictObject({
     mode: z.enum(["RANKED", "UNRANKED"]),
     capacity,
+    language: z.enum(supportedLocales).optional(),
   });
   declare mode: "RANKED" | "UNRANKED";
   declare capacity: number;
+  declare language?: Locale;
 }
 class LobbyInput {
   static schema = z
@@ -52,6 +56,7 @@ class LobbyInput {
       mode: z.enum(lobbyModes).default("UNRANKED"),
       capacity: z.union([capacity, z.literal(pyramidRules.maxPlayers)]),
       requestId: id,
+      language: z.enum(supportedLocales).optional(),
     })
     .refine(
       ({ mode, capacity }) =>
@@ -60,6 +65,7 @@ class LobbyInput {
   declare mode: LobbyMode;
   declare capacity: number;
   declare requestId: string;
+  declare language?: Locale;
 }
 class CodeInput {
   static schema = z.strictObject({
@@ -109,6 +115,12 @@ export class CoreController {
     };
   }
 
+  @Get("question-languages")
+  @UseGuards(AuthOriginGuard, AuthGuard)
+  questionLanguages(@Req() request: Request) {
+    return this.online.read(this.actor(request, false), coreQuestionLanguages);
+  }
+
   private actor(request: Request, online = true) {
     if (
       !(online
@@ -155,6 +167,7 @@ export class CoreController {
       await this.limit(request, "queue"),
       input.mode,
       input.capacity,
+      input.language,
     );
   }
   @Post("queue/cancel")
@@ -170,6 +183,7 @@ export class CoreController {
       input.capacity,
       input.requestId,
       input.mode,
+      input.language,
     );
   }
   @Post("lobbies/join")

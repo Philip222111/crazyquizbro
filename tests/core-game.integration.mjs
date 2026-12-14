@@ -60,6 +60,12 @@ test(
       );
       return result.data;
     }
+    assert.equal((await core(undefined, "/question-languages")).status, 401);
+    assert.deepEqual(await good(player, "/question-languages"), {
+      training: ["en", "de"],
+      online: ["en", "de"],
+      pyramid: [],
+    });
     async function tick(matchId) {
       const match = await db.match.findUniqueOrThrow({
         where: { id: matchId },
@@ -236,21 +242,19 @@ test(
       data: { language: "en" },
     });
     const queue = { mode: "RANKED", capacity: 2 };
-    assert.equal((await good(player, "/queue", queue)).status, "waiting");
-    assert.equal((await good(editor, "/queue", queue)).status, "waiting");
+    assert.equal((await good(player, "/queue", queue)).language, "de");
+    assert.equal((await good(editor, "/queue", queue)).language, "en");
     assert.equal((await good(editor, "/queue/cancel", {})).status, "idle");
-    await db.userSettings.update({
-      where: { userId: editor.id },
-      data: { language: "de" },
-    });
+    assert.equal((await core(editor, "/queue", { ...queue, language: "fr" })).code, "GAME_POOL_INSUFFICIENT");
+    const germanQueue = { ...queue, language: "de" };
     await db.coreRating.create({ data: { userId: editor.id, value: 1400 } });
-    assert.equal((await good(editor, "/queue", queue)).status, "waiting");
+    assert.equal((await good(editor, "/queue", germanQueue)).status, "waiting");
     assert.equal((await good(editor, "/queue/cancel", {})).status, "idle");
     await db.coreRating.update({
       where: { userId: editor.id },
       data: { value: 1000 },
     });
-    const duel = await good(editor, "/queue", queue);
+    const duel = await good(editor, "/queue", germanQueue);
     assert.equal(duel.status, "matched");
     assert.deepEqual(await good(player, "/queue"), duel);
     const row = await db.match.findUniqueOrThrow({
@@ -258,6 +262,7 @@ test(
     });
     assert.equal(row.ranked, true);
     assert.equal(row.gameConfig.language, "de");
+    assert.equal((await db.userSettings.findUniqueOrThrow({ where: { userId: editor.id } })).language, "en");
     assert.equal(row.gameConfig.answerMs, 15_000);
     await finish(duel.matchId, actors.slice(0, 2));
     assert.equal(
@@ -327,7 +332,7 @@ test(
       "waiting",
     );
     assert.equal(
-      (await good(editor, "/queue", { mode: "UNRANKED", capacity: 2 })).status,
+      (await good(editor, "/queue", { mode: "UNRANKED", capacity: 2, language: "de" })).status,
       "matched",
     );
     const removed = await editorialRequest(

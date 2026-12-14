@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { supportedLocales } from "./locales.js";
+import { supportedLocales, type Locale } from "./locales.js";
 import { API_V1 } from "./api.js";
 import { questionDifficulties } from "./questions.js";
 import type {
@@ -20,6 +20,16 @@ export const GAME_PATH = API_V1 + "/matches";
 export const CORE_PATH = API_V1 + "/play";
 export const initialRating = 1000;
 export const teamCapacities = [2, 4, 6, 8] as const;
+export const coreMatchRules = {
+  questionCount: 10,
+  answerMs: 15_000,
+  difficulties: ["EASY", "MEDIUM"],
+} as const;
+export type CoreQuestionLanguages = {
+  training: Locale[];
+  online: Locale[];
+  pyramid: Locale[];
+};
 export const lobbyModes = ["UNRANKED", "PYRAMID"] as const;
 export type LobbyMode = (typeof lobbyModes)[number];
 export const pyramidRules = {
@@ -42,7 +52,7 @@ export type PyramidProgress = {
 export type MatchTeam = "A" | "B";
 export type QueueState =
   | { status: "idle" }
-  | { status: "waiting"; mode: OnlineGameConfig["mode"]; capacity: number; expiresAt: string }
+  | { status: "waiting"; mode: OnlineGameConfig["mode"]; capacity: number; language: Locale; expiresAt: string }
   | { status: "matched"; matchId: string };
 export type CorePlayer = { id: string; username: string; displayName: string };
 export type CoreLobby = { matchId: string; code: string };

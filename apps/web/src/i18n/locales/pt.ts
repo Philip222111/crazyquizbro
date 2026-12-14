@@ -897,6 +897,7 @@ export default {
   "Wir entfernen deine Kontaktdaten, Beschreibung, Einstellungen und ausgewählten Themen und beenden alle Sitzungen. Historische Spielergebnisse behalten eine anonymisierte Referenz. Diese Aktion lässt sich nicht rückgängig machen.":
     "Eliminaremos os teus dados de contacto, descrição, definições e temas selecionados e encerraremos todas as sessões. Os resultados históricos manterão uma referência anonimizada. Esta ação é irreversível.",
   "Wird geladen …": "A carregar…",
+  "Fragensprache": "Idioma das perguntas",
   "Wird gespeichert …": "A guardar…",
   "Wissens-DNA": "ADN do conhecimento",
   "Wissens-Kompass": "Bússola do conhecimento",

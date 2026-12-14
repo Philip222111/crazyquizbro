@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import type { Request, Response } from "express";
+import { supportedLocales, type Locale } from "@mindclash/shared";
 import {
   QUIZSHOW_PATH,
   showActionSchema,
@@ -34,8 +35,9 @@ class ShowRoom {
   declare id: string;
 }
 class CreateShow {
-  static schema = z.strictObject({ requestId: id });
+  static schema = z.strictObject({ requestId: id, language: z.enum(supportedLocales).optional() });
   declare requestId: string;
+  declare language?: Locale;
 }
 class JoinShow {
   static schema = z.union([
@@ -80,7 +82,7 @@ export class QuizshowController {
 
   @Post("rooms")
   @Envelope()
-  async create(@Req() request: Request, @Body() { requestId }: CreateShow) {
+  async create(@Req() request: Request, @Body() { requestId, language }: CreateShow) {
     const actor = this.actor(request);
     await this.security.limit(
       "quizshow-create",
@@ -88,7 +90,7 @@ export class QuizshowController {
       actor.user.id,
       12,
     );
-    return this.game.create(actor, requestId);
+    return this.game.create(actor, requestId, language);
   }
 
   @Post("join")

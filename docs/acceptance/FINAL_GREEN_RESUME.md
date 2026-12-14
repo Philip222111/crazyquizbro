@@ -6,6 +6,8 @@ Der Folgeauftrag vom 12. Dezember 2026 aktualisiert die aktiven Core-Spielmodi. 
 
 Die aktuelle Pyramide folgt dem späteren Quizshow-Auftrag mit 15 individuellen Stufen und eigenen Lobbyregeln. [CORE-16 bis CORE-19](CORE_PYRAMID_QUIZSHOW.md)
 
+Die vier aktiven Moduseinstiege bieten mit CORE-20 und CORE-21 eine eigene Fragensprache an. Für den regulären lokalen Bestand ist Deutsch verfügbar. [Lokale Spielbarkeit und Prüfnachweise](CORE_PLAYABLE_MODES.md)
+
 ## Reproduzierbarer Einstieg
 
 1. Produkt- und privaten Arbeitsbranch aus [Gerätewechsel](../CROSS_DEVICE_DEVELOPMENT.md) verwenden. Die Cloud-Datenbank wurde eigens angelegt. Sie enthält weder das persönliche Konto noch die Matchstatistik des Projektinhabers.

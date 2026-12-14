@@ -881,6 +881,7 @@ export default {
   "Wir entfernen deine Kontaktdaten, Beschreibung, Einstellungen und ausgewählten Themen und beenden alle Sitzungen. Historische Spielergebnisse behalten eine anonymisierte Referenz. Diese Aktion lässt sich nicht rückgängig machen.":
     "We will remove your contact details, description, settings and selected topics and end all sessions. Historical match results retain an anonymised reference. This action cannot be undone.",
   "Wird geladen …": "Loading ...",
+  "Fragensprache": "Question language",
   "Wird gespeichert …": "Saving…",
   "Wissens-DNA": "Knowledge DNA",
   "Wissens-Kompass": "Knowledge compass",

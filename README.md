@@ -6,6 +6,8 @@ Die lokale Gesamtabnahme der Tasks 01–19 läuft auf einem gemeinsamen Entwickl
 
 Unter `/play` führen vier Einstiege zur Quizshow-Pyramide, zum Bot-Training, zu Unranked und zu Ranked. In der Pyramide treten ein bis zehn Personen über 15 Stufen an. Ranked und Unranked verwenden Teamformate von 1v1 bis 4v4. [Pyramide starten und prüfen](docs/acceptance/CORE_PYRAMID_QUIZSHOW.md)
 
+Unter **Fragensprache** stehen die für den Modus verfügbaren veröffentlichten Sprachbestände zur Auswahl. Fehlt der nötige Bestand für die Oberflächensprache, schlägt der Einstieg eine verfügbare Sprache vor. [Lokale Spielbarkeit](docs/acceptance/CORE_PLAYABLE_MODES.md)
+
 ## Trainingszentrum und Quiz-Bots
 
 Unter /training lassen sich Solo-Training, Themen- und Schwierigkeitsübungen, Bot-Duelle und die Bot-Arena konfigurieren. Training nutzt veröffentlichte Fragen und die bestehende Matchoberfläche. [Lokal starten und prüfen](docs/TRAINING_TESTING.md) · [Trainingsmodi](docs/TRAINING_MODE.md)

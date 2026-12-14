@@ -892,6 +892,7 @@ export default {
   "Wir entfernen deine Kontaktdaten, Beschreibung, Einstellungen und ausgewählten Themen und beenden alle Sitzungen. Historische Spielergebnisse behalten eine anonymisierte Referenz. Diese Aktion lässt sich nicht rückgängig machen.":
     "Elimineremo i tuoi recapiti, la descrizione, le impostazioni e gli argomenti selezionati e chiuderemo tutte le sessioni. I risultati storici delle partite manterranno un riferimento anonimizzato. L’operazione è irreversibile.",
   "Wird geladen …": "Caricamento…",
+  "Fragensprache": "Lingua delle domande",
   "Wird gespeichert …": "Salvataggio…",
   "Wissens-DNA": "DNA del sapere",
   "Wissens-Kompass": "Bussola del sapere",

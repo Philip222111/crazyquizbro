@@ -968,3 +968,5 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | CORE-17 | 15 Serverstufen, persönliche Antworten und Ausscheiden, Sicherheitsstufen, Ausstieg und Jackpot. [Serverprüfung](../../tests/quizshow.integration.mjs) |
 | CORE-18 | Vier persönliche Joker und serverseitige Freigabe von Zeit, Antworten und Resultaten. [Serverprüfung](../../tests/quizshow.integration.mjs) |
 | CORE-19 | Quizstudio, Gewinnleiter, Teilnehmer und Siegerehrung in sechs Oberflächensprachen. [Browserprüfung](../../tests/core-game.browser.mjs) · [Abnahme](../acceptance/CORE_PYRAMID_QUIZSHOW.md) |
+| CORE-20 | Vier Einstiege mit wählbarer Fragensprache und veröffentlichten Fragen. [Anforderung](TASK_CORE_PLAYABLE_MODES.md) · [Abnahme](../acceptance/CORE_PLAYABLE_MODES.md) |
+| CORE-21 | Sprachgebundene Spielanlage, Team-Suche und Lobby. [Anforderung](TASK_CORE_PLAYABLE_MODES.md) · [Abnahme](../acceptance/CORE_PLAYABLE_MODES.md) |

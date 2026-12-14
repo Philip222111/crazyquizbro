@@ -894,6 +894,7 @@ export default {
   "Wir entfernen deine Kontaktdaten, Beschreibung, Einstellungen und ausgewählten Themen und beenden alle Sitzungen. Historische Spielergebnisse behalten eine anonymisierte Referenz. Diese Aktion lässt sich nicht rückgängig machen.":
     "Wir entfernen deine Kontaktdaten, Beschreibung, Einstellungen und ausgewählten Themen und beenden alle Sitzungen. Historische Spielergebnisse behalten eine anonymisierte Referenz. Diese Aktion lässt sich nicht rückgängig machen.",
   "Wird geladen …": "Wird geladen …",
+  "Fragensprache": "Fragensprache",
   "Wird gespeichert …": "Wird gespeichert …",
   "Wissens-DNA": "Wissens-DNA",
   "Wissens-Kompass": "Wissens-Kompass",

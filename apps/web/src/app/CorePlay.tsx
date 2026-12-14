@@ -20,6 +20,7 @@ import { trainingApi } from "../training/api";
 import { useCoreWorlds, flattenWorlds } from "./CoreWorlds";
 import { useCoreFeatures } from "./CoreFeatures";
 import { OnlinePlay } from "./OnlinePlay";
+import { QuestionLanguageField, useQuestionLanguage } from "./QuestionLanguage";
 import { PyramidEntry } from "../quizshow/PyramidEntry";
 import "../dashboard/dashboard.css";
 import "../dashboard/modes.css";
@@ -118,7 +119,9 @@ function LocalPlay({
   account: string;
   requestedTopic: string | null;
 }) {
-  const { t, label, locale } = useI18n();
+  const { t, label } = useI18n();
+  const questions = useQuestionLanguage(account, "training");
+  const { language } = questions;
   const navigate = useNavigate();
   const worlds = useCoreWorlds();
   const [selection, setSelection] = useState(() => {
@@ -153,7 +156,7 @@ function LocalPlay({
   const topic = topics.find(({ id }) => id === selection.topic);
   const bots = selection.bots;
   const selectionKey = JSON.stringify([
-    locale,
+    language,
     selection.count,
     selection.level,
     topic?.id,
@@ -162,7 +165,7 @@ function LocalPlay({
     selection.opponent,
   ]);
   const poolKey = JSON.stringify([
-    locale,
+    language,
     selection.level,
     topic?.id,
     topic?.parentId,
@@ -172,7 +175,7 @@ function LocalPlay({
     trainingMode: bots === 1 ? "BOT_DUEL" : "BOT_ARENA",
     answerMs: 15_000,
     questionCount: selection.count,
-    language: locale,
+    language,
     difficulties: difficulty.find(([id]) => id === selection.level)?.[2],
     rootIds: topic && !topic.parentId ? [topic.id] : [],
     categoryIds: topic?.parentId ? [topic.id] : [],
@@ -183,7 +186,7 @@ function LocalPlay({
   });
   const configRef = useRef(config);
   configRef.current = config;
-  const ready = !selection.topic || !!worlds.nodes;
+  const ready = !questions.checking && (!selection.topic || !!worlds.nodes);
   useEffect(() => {
     if (!ready) return;
     const controller = new AbortController();
@@ -249,6 +252,7 @@ function LocalPlay({
         </p>
       </div>
       <fieldset className="core-form" disabled={busy}>
+        <QuestionLanguageField selection={questions} />
         <label>
           {t("Fragenanzahl")}
           <select

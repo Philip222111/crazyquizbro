@@ -1,10 +1,10 @@
 import { Prisma } from "@prisma/client";
-import { gameLimits, pyramidRules } from "@mindclash/shared/game";
+import { coreMatchRules, gameLimits, pyramidRules, type CoreQuestionLanguages } from "@mindclash/shared/game";
 import { questionDifficulties } from "@mindclash/shared/questions";
 import { gameConfigSchema } from "@mindclash/shared/game";
 import { showLevels, type ShowSettings } from "@mindclash/shared/quizshow";
 import { randomBytes, randomInt } from "node:crypto";
-import { asLocale, supportedLocales } from "@mindclash/shared";
+import { asLocale, supportedLocales, type Locale } from "@mindclash/shared";
 import type { EngineConfig } from "./store.js";
 import { ApiException } from "../common/errors.js";
 import { publishedRevisionJoin } from "../modules/questions/question-read-model.js";
@@ -140,6 +140,56 @@ export async function playableCoverage(
       language,
       count: rows.find((r) => r.language === language)?.count ?? 0,
     })),
+  };
+}
+
+export async function coreQuestionLanguages(
+  tx: Prisma.TransactionClient,
+  date: Date,
+): Promise<CoreQuestionLanguages> {
+  const rows = await tx.$queryRaw<{
+    language: Locale;
+    normal: number;
+    hard: number;
+    pyramid: Record<string, number>;
+  }[]>`
+    ${categories}, releases AS (
+      SELECT q.id, ${canonicalRelease} AS canonical,
+        split_part(lower(release.content->>'language'),'-',1) AS language,
+        release.content->>'difficulty' AS difficulty,
+        jsonb_array_length(qopts.options) AS options
+      ${eligibleReleases(date, "MULTIPLE_CHOICE")}
+    ), pool AS (
+      SELECT language,
+        count(DISTINCT canonical) FILTER (WHERE difficulty IN (${Prisma.join(coreMatchRules.difficulties)}))::int AS normal,
+        count(DISTINCT canonical) FILTER (WHERE difficulty IN ('HARD','EXPERT'))::int AS hard
+      FROM releases GROUP BY language
+    ), show_variants AS (
+      SELECT DISTINCT ON (language,canonical) language, difficulty
+      FROM releases WHERE options = 4 ORDER BY language,canonical,id
+    ), show_counts AS (
+      SELECT language, difficulty, count(*)::int AS total
+      FROM show_variants GROUP BY language,difficulty
+    ), show_pool AS (
+      SELECT language,jsonb_object_agg(difficulty,total) AS tiers
+      FROM show_counts GROUP BY language
+    )
+    SELECT pool.*, coalesce(show_pool.tiers,'{}'::jsonb) AS pyramid
+    FROM pool LEFT JOIN show_pool USING (language)`;
+  const byLanguage = new Map(rows.map((row) => [row.language, row]));
+  const eligible = (test: (row: (typeof rows)[number]) => boolean) =>
+    supportedLocales.filter((language) => {
+      const row = byLanguage.get(language);
+      return row && test(row);
+    });
+  return {
+    training: eligible(({ normal, hard }) => Math.max(normal, hard) >= 5),
+    online: eligible(({ normal }) => normal >= coreMatchRules.questionCount),
+    pyramid: eligible(({ pyramid }) =>
+      questionDifficulties.every((difficulty) =>
+        (pyramid[difficulty] ?? 0) >= 2 * showLevels.filter((level) => level === difficulty).length,
+      ),
+    ),
   };
 }
 
