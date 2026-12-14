@@ -620,3 +620,6 @@
   from { transform: translateY(4%) rotate(-4deg); }
   to { transform: translateY(-5%) rotate(3deg); }
 }
+
+.core-question-credit { display: block; margin-block-start: .35rem; color: var(--muted); }
+.core-question-credit a { text-decoration: underline; text-underline-offset: .2em; }

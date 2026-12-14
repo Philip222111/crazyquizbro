@@ -2,6 +2,8 @@
 
 [MC-009-R3](TASK_ARENA_VISUAL.md) vom 14. Dezember 2026 aktualisiert Schrift, Farben, Einstiege und die Darstellung der Spielrunde auf Wunsch des Projektinhabers.
 
+[Open Trivia DB](TASK_OPENTDB.md) vom 14. Dezember 2026 ergänzt den englischen Spielbestand und die Themen.
+
 Das [reduzierte Spielkonzept V1.0](TASK_CORE_GAME_V1.md) ist die Produktentscheidung vom 11. Dezember 2026. Historische Aufträge und Nachweise bleiben versioniert.
 
 Der [Auftrag zur Koop-Pyramide und zu Teamformaten](TASK_CORE_PYRAMID_AND_TEAMS.md) vom 12. Dezember 2026 aktualisiert die Spielmodi.

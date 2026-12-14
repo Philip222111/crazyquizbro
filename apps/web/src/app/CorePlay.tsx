@@ -17,6 +17,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { useAuthAction } from "../auth/AuthFields";
 import { authApi } from "../auth/auth-api";
 import { Button, Card } from "../components/ui";
+import { openTriviaCategory } from "../i18n/categories/opentdb";
 import { useI18n } from "../i18n/LanguageProvider";
 import { errorLabel, uncertain } from "../match/api";
 import { trainingApi } from "../training/api";
@@ -129,8 +130,6 @@ function LocalPlay({
   requestedTopic: string | null;
 }) {
   const { t, label } = useI18n();
-  const questions = useQuestionLanguage(account, "training");
-  const { language } = questions;
   const navigate = useNavigate();
   const worlds = useCoreWorlds();
   const [selection, setSelection] = useState(() => {
@@ -165,6 +164,10 @@ function LocalPlay({
   }, [account, selection]);
   const topics = flattenWorlds(worlds.nodes ?? []);
   const topic = topics.find(({ id }) => id === selection.topic);
+  const questions = useQuestionLanguage(
+    account, "training", topic && openTriviaCategory(topic.slug, "en") ? "en" : undefined,
+  );
+  const { language } = questions;
   const bots = selection.bots;
   const selectionKey = JSON.stringify([
     language,

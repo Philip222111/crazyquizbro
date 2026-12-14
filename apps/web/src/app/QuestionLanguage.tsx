@@ -6,7 +6,9 @@ import { useI18n } from "../i18n/LanguageProvider";
 import { nativeNames } from "../i18n/messages";
 import { coreApi } from "./core-api";
 
-export function useQuestionLanguage(account: string, mode: keyof CoreQuestionLanguages) {
+const openTriviaCredit = { source: "Open Trivia DB", license: "CC BY-SA 4.0" };
+
+export function useQuestionLanguage(account: string, mode: keyof CoreQuestionLanguages, fixedLocale?: Locale) {
   const { locale } = useI18n();
   const [chosen, setChosen] = useState<Locale>();
   const [result, setResult] = useState<CoreQuestionLanguages | null>();
@@ -25,7 +27,7 @@ export function useQuestionLanguage(account: string, mode: keyof CoreQuestionLan
   }, [account, attempt]);
 
   const available = result?.[mode];
-  const languages = available?.length ? available : [locale];
+  const languages = fixedLocale ? [fixedLocale] : available?.length ? available : [locale];
   const preference = chosen ?? locale;
   return {
     language: languages.includes(preference) ? preference : (languages[0] ?? locale),
@@ -58,6 +60,12 @@ export function QuestionLanguageField({ selection }: { selection: ReturnType<typ
           ))}
         </select>
       </label>
+      {selection.language === "en" && !selection.checking && (
+        <small className="core-question-credit">
+          <a href="https://opentdb.com/">{openTriviaCredit.source}</a> ?{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/">{openTriviaCredit.license}</a>
+        </small>
+      )}
       {selection.failed && (
         <Button variant="outline" onClick={selection.retry}>
           {t("Erneut laden")}

@@ -5,6 +5,7 @@ import fr from "./fr";
 import it from "./it";
 import es from "./es";
 import pt from "./pt";
+import { openTriviaCategory } from "./opentdb";
 
 type Slug = keyof typeof de;
 const names: Record<Locale, Record<Slug, string>> = { en, de, fr, it, es, pt };
@@ -13,6 +14,8 @@ function known(slug: string): slug is Slug {
 }
 
 export function categoryName(slug: string, locale: Locale, fallback?: string) {
+  const importedName = openTriviaCategory(slug, locale, fallback);
+  if (importedName) return importedName;
   if (!known(slug) || (fallback !== undefined && fallback !== de[slug]))
     return fallback ?? slug;
   return names[locale][slug];
@@ -31,6 +34,8 @@ export function localizeCategory<T extends PublicCategory>(
   node: T,
   locale: Locale,
 ): T {
+  const importedName = openTriviaCategory(node.slug, locale, node.name);
+  if (importedName) return { ...node, name: importedName, description: "Open Trivia DB" };
   if (locale === "de" || !known(node.slug)) return node;
   const slug = node.slug;
   let parent: string = slug;

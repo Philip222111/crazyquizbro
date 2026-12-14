@@ -999,6 +999,12 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | GUEST-02 | [Gastsitzung](../../apps/server/src/auth/sessions.ts) · [API-Prüfung](../../tests/core-game.integration.mjs) |
 | GUEST-03 | [Prüfbericht](../acceptance/GUEST_TRAINING.md) |
 
+## Open Trivia DB
+
+| Kennung | Nachweis |
+| --- | --- |
+| [OTDB-01 bis OTDB-04](TASK_OPENTDB.md) | [Bestand, lokaler Import und Spielprüfung](../acceptance/OPENTDB.md) · [Integrationstest](../../tests/opentdb.integration.mjs) |
+
 ## Gestaltung der Spieleroberfläche
 
 | Kennung | Nachweis |

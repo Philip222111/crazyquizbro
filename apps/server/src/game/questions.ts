@@ -143,6 +143,8 @@ export async function playableCoverage(
   };
 }
 
+const openTriviaRelease = Prisma.sql`coalesce(release.content->>'contentKey', '') LIKE 'en.opentdb.%'`;
+
 export async function coreQuestionLanguages(
   tx: Prisma.TransactionClient,
   date: Date,
@@ -151,13 +153,14 @@ export async function coreQuestionLanguages(
     language: Locale;
     normal: number;
     hard: number;
+    "showOpenTriviaHard": number | null;
     pyramid: Record<string, number>;
   }[]>`
     ${categories}, releases AS (
       SELECT q.id, ${canonicalRelease} AS canonical,
         split_part(lower(release.content->>'language'),'-',1) AS language,
         release.content->>'difficulty' AS difficulty,
-        jsonb_array_length(qopts.options) AS options
+        jsonb_array_length(qopts.options) AS options, ${openTriviaRelease} AS opentdb
       ${eligibleReleases(date, "MULTIPLE_CHOICE")}
     ), pool AS (
       SELECT language,
@@ -165,16 +168,17 @@ export async function coreQuestionLanguages(
         count(DISTINCT canonical) FILTER (WHERE difficulty IN ('HARD','EXPERT'))::int AS hard
       FROM releases GROUP BY language
     ), show_variants AS (
-      SELECT DISTINCT ON (language,canonical) language, difficulty
+      SELECT DISTINCT ON (language,canonical) language, difficulty, opentdb
       FROM releases WHERE options = 4 ORDER BY language,canonical,id
     ), show_counts AS (
-      SELECT language, difficulty, count(*)::int AS total
+      SELECT language, difficulty, count(*)::int AS total,
+        count(*) FILTER (WHERE opentdb AND difficulty='HARD')::int AS opentdb_hard
       FROM show_variants GROUP BY language,difficulty
     ), show_pool AS (
-      SELECT language,jsonb_object_agg(difficulty,total) AS tiers
+      SELECT language,jsonb_object_agg(difficulty,total) AS tiers, sum(opentdb_hard)::int AS "showOpenTriviaHard"
       FROM show_counts GROUP BY language
     )
-    SELECT pool.*, coalesce(show_pool.tiers,'{}'::jsonb) AS pyramid
+    SELECT pool.*, coalesce(show_pool.tiers,'{}'::jsonb) AS pyramid, show_pool."showOpenTriviaHard"
     FROM pool LEFT JOIN show_pool USING (language)`;
   const byLanguage = new Map(rows.map((row) => [row.language, row]));
   const eligible = (test: (row: (typeof rows)[number]) => boolean) =>
@@ -185,11 +189,12 @@ export async function coreQuestionLanguages(
   return {
     training: eligible(({ normal, hard }) => Math.max(normal, hard) >= 5),
     online: eligible(({ normal }) => normal >= coreMatchRules.questionCount),
-    pyramid: eligible(({ pyramid }) =>
-      questionDifficulties.every((difficulty) =>
-        (pyramid[difficulty] ?? 0) >= 2 * showLevels.filter((level) => level === difficulty).length,
-      ),
-    ),
+    pyramid: eligible(({ pyramid, showOpenTriviaHard }) => {
+      const missingFinals = Math.max(0, 2 - (pyramid.EXPERT ?? 0));
+      return (pyramid.EASY ?? 0) >= 10 && (pyramid.MEDIUM ?? 0) >= 10 &&
+        (pyramid.HARD ?? 0) >= 8 + missingFinals &&
+        (showOpenTriviaHard ?? 0) >= missingFinals;
+    }),
   };
 }
 
@@ -329,28 +334,47 @@ export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: 
   const config = gameConfigSchema.parse({ language, rootIds: settings.roots });
   const filters = await questionFilters(tx, config, date, "");
   const salt = randomBytes(16).toString("hex");
-  const rows = await tx.$queryRaw<{ difficulty: (typeof showLevels)[number]; snapshot: unknown }[]>`
+  const rows = await tx.$queryRaw<{
+    difficulty: (typeof showLevels)[number];
+    snapshot: unknown;
+    opentdb: boolean;
+  }[]>`
     ${categories}, variants AS (
       SELECT DISTINCT ON (${canonicalRelease}) q.id, ${canonicalRelease} AS canonical,
-        release.content->>'difficulty' AS difficulty,
+        release.content->>'difficulty' AS difficulty, ${openTriviaRelease} AS opentdb,
         release.content || jsonb_build_object('options', qopts.options) AS snapshot
       ${filters} AND jsonb_array_length(qopts.options) = 4
       ORDER BY ${canonicalRelease}, q.id
     ), ordered AS (
-      SELECT *, row_number() OVER (PARTITION BY difficulty ORDER BY md5(${salt} || canonical), id) AS position
+      SELECT *,
+        row_number() OVER (PARTITION BY difficulty ORDER BY md5(${salt} || canonical), id) AS position,
+        row_number() OVER (PARTITION BY difficulty, opentdb ORDER BY md5(${salt} || canonical), id) AS source_position
       FROM variants
-    ) SELECT difficulty, snapshot FROM ordered WHERE position <= 10 ORDER BY difficulty, position`;
+    )
+    SELECT difficulty, snapshot, opentdb FROM ordered
+    WHERE position <= 10 OR (difficulty = 'HARD' AND opentdb AND source_position <= 2)
+    ORDER BY difficulty, position`;
   const bank = new Map(questionDifficulties.map((difficulty) => [difficulty, rows
     .filter((row) => row.difficulty === difficulty)
-    .flatMap(({ snapshot }) => {
+    .flatMap(({ snapshot, opentdb }) => {
       const parsed = questionHandlers.MULTIPLE_CHOICE.parse.safeParse(snapshot);
-      return parsed.success ? [{ ...parsed.data, options: shuffle(parsed.data.options, randomInt) }] : [];
+      return parsed.success ? [{ opentdb, question: { ...parsed.data, options: shuffle(parsed.data.options, randomInt) } }] : [];
     })]));
+  // OpenTDB has three difficulty bands. Reserve its hardest four-option
+  // questions for the final only when a native expert question is missing.
+  const experts = bank.get("EXPERT")!;
+  const hard = bank.get("HARD")!;
+  const finalSize = settings.jokers ? 2 : 1;
+  while (experts.length < finalSize) {
+    const index = hard.findIndex(({ opentdb }) => opentdb);
+    if (index < 0) break;
+    experts.push(...hard.splice(index, 1));
+  }
   return showLevels.map((difficulty) => {
     const pool = bank.get(difficulty)!;
     const primary = pool.shift();
     const spare = settings.jokers ? pool.shift() : undefined;
     if (!primary || (settings.jokers && !spare)) throw new ApiException("GAME_POOL_INSUFFICIENT", 409);
-    return { primary, spare: spare ?? null };
+    return { primary: primary.question, spare: spare?.question ?? null };
   });
 }
