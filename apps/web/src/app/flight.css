@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: clamp(26rem, 36vw, 32rem);
+  min-height: clamp(26rem, 39vw, 34rem);
   overflow: hidden;
   border-radius: 1.45rem;
   background: #101333;
@@ -42,6 +42,7 @@
 .launch-site[data-shape="pyramid"] {
   --pad: #db94ff;
 }
+.bay-frame,
 .sky,
 .launch-site:after {
   width: 100%;
@@ -49,12 +50,55 @@
   position: absolute;
   inset: 0;
 }
+.sky {
+  height: 85%;
+  scale: 1.06;
+}
+.bay-frame {
+  height: 101%;
+}
+.bay-floor {
+  position: absolute;
+  inset: 65% 0 0;
+  overflow: hidden;
+  perspective: 360px;
+  perspective-origin: 72% 0;
+  background:
+    radial-gradient(ellipse at 72% 0, #8185d5, transparent 48%),
+    linear-gradient(#353969, #090f25);
+  border-top: 2px solid #8d98e7;
+}
+.bay-floor div {
+  height: 180%;
+  transform-origin: 72% top;
+  transform: rotateX(61deg);
+  background:
+    linear-gradient(
+      90deg,
+      transparent 55%,
+      #98eaff 55% 55.5%,
+      transparent 55.5% 89%,
+      #98eaff 89% 89.5%,
+      transparent 89.5%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #090f2a 0 2px,
+      #92a0da 2px 3px,
+      transparent 3px 9%
+    ),
+    repeating-linear-gradient(
+      #090f2a 0 3px,
+      #8691cc 3px 5px,
+      transparent 5px 26%
+    );
+}
 .launch-site:after {
   content: "";
   background: linear-gradient(
     90deg,
     #0b0d2ff7 0%,
-    #0b0b31cb 31%,
+    #0b0b31dc 37%,
     #14103d00 65%
   );
 }
@@ -66,33 +110,27 @@
   transform: rotate(28deg);
   filter: drop-shadow(0 0 13px #ffb2ab80);
 }
-.landing-pad,
 .pilot,
 .locker {
   position: absolute;
   left: 72%;
   translate: -50% 0;
 }
-.landing-pad {
-  bottom: 12%;
-  height: 13%;
-  width: 44%;
-  border-radius: 50%;
-  border: 3px solid var(--pad);
-  background: radial-gradient(ellipse, #131835 22%, #524880 61%, #101336 62%);
-  box-shadow:
-    0 0 24px var(--pad),
-    inset 0 0 12px var(--pad),
-    0 9px #131530,
-    0 11px #7268ae;
-  transition:
-    border-color 0.25s,
-    box-shadow 0.25s;
+.dais {
+  width: 47%;
+  height: 23%;
+  position: absolute;
+  left: 72%;
+  top: 81%;
+  translate: -50% -41.54%;
+  filter: drop-shadow(
+    0 5px 10px color-mix(in srgb, var(--pad) 50%, transparent)
+  );
 }
 .pilot {
-  height: 69%;
+  height: 75%;
   width: 54%;
-  bottom: 13%;
+  bottom: 13.4%;
   z-index: 1;
   filter: drop-shadow(0 8px 5px #03032560);
 }
@@ -103,6 +141,7 @@
   justify-items: start;
   gap: 1.15rem;
   overflow-wrap: anywhere;
+  text-shadow: 0 1px 5px #090c22;
 }
 .flight-account {
   display: flex;
@@ -237,6 +276,14 @@
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: no-preference) {
+  [data-motion-level="full"][data-background="full"] .sky {
+    translate: var(--drift, 0px) 0;
+    transition: translate 0.45s ease-out;
+  }
+  [data-motion-level="full"][data-background="full"] .bay-frame {
+    translate: calc(var(--drift, 0px) * -0.45) 0;
+    transition: translate 0.45s ease-out;
+  }
   [data-motion-level="full"][data-background="full"] .lobby-rocket {
     animation: lift 9s linear infinite;
   }
@@ -340,7 +387,6 @@
   .flight .ds-button--primary svg {
     flex: none;
   }
-  .landing-pad,
   .pilot,
   .locker {
     left: 74%;
@@ -350,9 +396,10 @@
     width: 50%;
     bottom: 18%;
   }
-  .landing-pad {
-    bottom: 18%;
-    height: 8%;
+  .dais {
+    left: 74%;
+    top: 78%;
+    height: 16%;
   }
   .lobby-rocket {
     width: 14%;
@@ -413,8 +460,10 @@
 }
 @media (forced-colors: active) {
   .sky,
+  .bay-frame,
+  .bay-floor,
+  .dais,
   .lobby-rocket,
-  .landing-pad,
   .launch-site:after {
     display: none;
   }

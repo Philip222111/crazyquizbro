@@ -32,6 +32,7 @@ export function Pilot({
         (focus && crop[focus]) ??
         (extra ? "-174 -51 348 408" : "-146 -8 292 368")
       }
+      preserveAspectRatio={focus ? "xMidYMid meet" : "xMidYMax meet"}
       style={colors(outfit)}
       className="pilot"
       aria-hidden="true"
@@ -41,18 +42,19 @@ export function Pilot({
       strokeWidth="4"
     >
       <defs>
-        <linearGradient id={uid + "shell"} x2=".85" y2=".55">
+        <radialGradient id={uid + "shell"} cx=".34" cy=".2" r=".82">
           <stop stopColor="#fff" />
           <stop offset=".48" stopColor="var(--armor)" />
           <stop
-            offset=".49"
+            offset=".73"
             stopColor="color-mix(in srgb,var(--armor) 72%,#5660aa)"
           />
           <stop
-            offset="1"
+            offset=".94"
             stopColor="color-mix(in srgb,var(--armor) 45%,#212452)"
           />
-        </linearGradient>
+          <stop offset="1" stopColor="#8bcfff" />
+        </radialGradient>
         <linearGradient id={uid + "trim"} x2=".25" y2="1">
           <stop stopColor="var(--bright)" />
           <stop offset=".55" stopColor="var(--suit)" />

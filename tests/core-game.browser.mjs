@@ -151,6 +151,14 @@ test(
       "Freunde",
     ]);
     await playerPage.locator(".flight .pilot").waitFor();
+    await playerPage.locator(".flight .bay-frame").waitFor();
+    const floor = playerPage.locator(".flight .bay-floor div");
+    assert.match(await floor.evaluate(node => getComputedStyle(node).transform), /^matrix3d/);
+    const platform = await playerPage.locator(".flight .dais").boundingBox();
+    const pilot = await playerPage.locator(".flight .pilot").boundingBox();
+    assert.ok(platform && pilot);
+    assert.ok(Math.abs(platform.x + platform.width / 2 - pilot.x - pilot.width / 2) < 2);
+    assert.ok(pilot.y + pilot.height > platform.y && pilot.y + pilot.height < platform.y + platform.height);
     await playerPage.locator(".flight .core-progress").waitFor();
     const nextSuit=playerPage.getByRole("button",{name:"Nächster Anzug"});
     await nextSuit.focus();

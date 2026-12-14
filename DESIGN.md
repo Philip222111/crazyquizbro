@@ -1,5 +1,7 @@
 # MINDCLASH gestalten
 
+[MC-009-R7](docs/requirements/TASK_LOBBY_3D.md) ergänzt R6 um den perspektivischen Hangar. Plattform und Pilot teilen eine Mittelachse. Reduzierte Bewegung stoppt auch die Mausparallaxe.
+
 [MC-009-R6](docs/requirements/TASK_LOBBY.md) ersetzt auf der Startseite die Linienform durch eine animierte Raumbasis mit eigenem Anzug und Spielerwerten. Modusfokus färbt die Plattform. Die Spielauswahl behält die Liniengrafik.
 
 Seit [MC-009-R5](docs/requirements/TASK_KINETIC.md) verwenden Startseite und Spielauswahl eine mit Canvas gezeichnete Liniengrafik. Ein Fokus- oder Zeigerwechsel über den Modus ändert die Form. Das Themenregister nutzt die bestehenden Symbole und Themenfarben. Die Vorgaben zur Bewegung gelten auch für Canvas.

@@ -1,3 +1,4 @@
+import { Hangar } from "./Hangar";
 import type { OrbitMode } from "./Orbit";
 import { Pilot } from "./Pilot";
 import type { Outfit } from "@mindclash/shared/game";
@@ -57,7 +58,7 @@ export function LaunchSite({
         </defs>
         <path fill="url(#night)" d="M0 0H800V500H0Z" />
         <path fill="url(#stars)" d="M0 0H800V315H0Z" />
-        <g transform="translate(710 143) rotate(-24)">
+        <g transform="translate(685 176) rotate(-24)">
           <ellipse
             rx="139"
             ry="24"
@@ -80,33 +81,8 @@ export function LaunchSite({
           />
         </g>
         <path
-          fill="#6847ad"
-          d="M0 327L106 211 198 292 269 241 349 310 422 274 540 324 661 260 727 295 800 237V500H0Z"
-        />
-        <path
-          fill="#3c3789"
-          d="M0 372L110 310 132 320 237 266 342 345 390 308 448 339 577 294 635 322 728 279 800 324V500H0Z"
-        />
-        <path
-          fill="#b7a8fa"
-          d="M180 296L237 266 279 298 233 280 218 299 219 288ZM652 314L728 279 759 298 732 290 723 302 717 293Z"
-        />
-        <path
-          fill="#201c59"
-          d="M0 370L159 326 184 344 260 313 310 351 450 367 633 333 677 348 800 310V500H0Z"
-        />
-        <path fill="#101335" d="M0 377H800V500H0Z" />
-        <path
-          stroke="#726aca"
-          strokeWidth="1.5"
-          opacity=".45"
-          d="M0 379H800M0 392H800M0 416H800M0 465H800M500 378L15 500M525 378L300 500M560 378L590 500M600 378L800 500"
-        />
-        <path
-          stroke="#a5faff"
-          strokeWidth="3"
-          strokeDasharray="14 18"
-          d="M0 378H800"
+          fill="#7054a3"
+          d="M0 336L355 257 462 337 564 270 648 315 723 265 800 305V500H0Z"
         />
       </svg>
       <svg viewBox="-50 0 100 250" className="lobby-rocket">
@@ -126,7 +102,7 @@ export function LaunchSite({
           <circle cy="46" r="9" fill="#5ad9ff" />
         </g>
       </svg>
-      <div className="landing-pad" />
+      <Hangar />
       <Pilot suit={suit} outfit={outfit ?? {}} />
     </div>
   );

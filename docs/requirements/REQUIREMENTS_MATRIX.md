@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[MC-009-R7.1 bis R7.3](TASK_LOBBY_3D.md) · [Hangar, Shopstatus, Analyse und Prüfnachweise](../acceptance/LOBBY_3D.md)
+
 Die endgültige lokale Einzelentscheidung zu jeder rekonstruierten Kennung und jedem ausdrücklich nummerierten Original-Abnahmekriterium steht im entsprechenden Taskbericht. Der [aktuelle Prüfstand 19.2-F](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) verlinkt alle 19 Einzelberichte. Die folgenden Zuordnungen dokumentieren ihre jeweilige historische Prüfbasis.
 
 **Prüfbasis:** konsolidierter Produktstand `405ffe5` im [Integrationsentwurf #18](https://github.com/Philip222111/crazyquizbro/pull/18), `main` bei `b890180`. Koordinaten beziehen sich auf versionierte Quelltexte und die vorhandenen Abnahme-/Testberichte. Dieser Dokumentationsauftrag führte keine Spiel- oder Produktprüfungen neu aus.

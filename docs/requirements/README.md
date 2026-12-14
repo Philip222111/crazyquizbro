@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[MC-009-R7](TASK_LOBBY_3D.md) · 14. Dezember 2026. Räumliche Startlobby und Statusabgleich.
+
 [SHOP-01 bis SHOP-04](TASK_SHOP.md) · 14. Dezember 2026. Itemshop zur persönlichen Lobby mit erspielten Coins.
 
 [MC-009-R6](TASK_LOBBY.md) · 14. Dezember 2026. Persönliche Startlobby als Weiterentwicklung von R5.

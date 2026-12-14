@@ -57,6 +57,17 @@ export function FlightDeck({
       className="flight"
       style={colors(shop?.outfit ?? {})}
       data-suit={suit}
+      onPointerMove={({ currentTarget, clientX, pointerType }) => {
+        if (pointerType !== "mouse") return;
+        const { left, width } = currentTarget.getBoundingClientRect();
+        currentTarget.style.setProperty(
+          "--drift",
+          Math.round((0.5 - (clientX - left) / width) * 16) + "px",
+        );
+      }}
+      onPointerLeave={({ currentTarget }) =>
+        currentTarget.style.removeProperty("--drift")
+      }
       aria-labelledby="core-hero"
     >
       <LaunchSite mode={mode} suit={suit} outfit={shop?.outfit ?? {}} />
