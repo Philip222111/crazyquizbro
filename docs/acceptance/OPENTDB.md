@@ -1,4 +1,4 @@
-# Open Trivia DB · OTDB-01 bis OTDB-04
+# Open Trivia DB · OTDB-01 bis OTDB-04 · ABGESCHLOSSEN
 
 14. Dezember 2026 · [Auftrag](../requirements/TASK_OPENTDB.md) · [Bisheriger Bestand](WORLD_QUESTION_BANK.md)
 
@@ -23,7 +23,7 @@ Die Lösungspakete liegen im privaten Content-Repository unter `opentdb-verified
 
 [Download](../../scripts/content-importers/opentdb/fetch.mjs) und [Builder](../../scripts/content-importers/opentdb/build.mjs) schreiben einen vollständigen Snapshot. Die [lokale Übernahme](../../scripts/content-importers/opentdb/install.mjs) prüft die Spielstruktur und speichert Fragen, Optionen, Quelle, Prüfspur und Veröffentlichung in derselben Transaktion. Die [Migration](../../apps/server/prisma/migrations/202612140004_opentdb_publication/migration.sql) begrenzt die Freigabe aus der externen Quelle auf die lokale Entwicklungsdatenbank und isolierte Testschemas. Ein wiederholter Echtimport erkannte alle 5’299 Fragen und fügte keine zweite Kopie hinzu. Vor der Migration wurde eine lokale Datenbanksicherung erstellt. Die Daten ändern weder bestehende Kategorien noch ihre IDs und enthalten keine persönlichen Konten. Keine Antworten werden mit einer aktiven Frage freigegeben.
 
-Web-Build, Server-Build, ESLint und alle 63 Unit-Tests bestanden. Die Integration prüfte Import, Sprache, literale HTML-Antworten, Veröffentlichungsschutz, echte Trainingsauswahl und das vollständige 15-Stufen-Quizshow-Deck ohne doppelte Fragen. Bestehende Content-API, Quizshow-Integration und Chromium-Core-Abläufe bestanden. Im regulären lokalen Chromium prüfte ein Gast bei 390 Pixeln Breite und reduzierter Bewegung die Liste mit 383 Geografiefragen, startete auf Deutsch mit englischen Fragen und erhielt nach der Abgabe die Auflösung. Die Prüfung bewertet die technische Spielbarkeit und Zuordnung. Eine erneute fachliche Einzelprüfung aller verifizierten OpenTDB-Antworten gehörte zum Import nicht. GitHub Actions blieben ausgesetzt.
+Web-Build, Server-Build, ESLint und alle 63 Unit-Tests bestanden. Die Integration prüfte Import, Sprache, literale HTML-Antworten, Veröffentlichungsschutz, echte Trainingsauswahl und das vollständige 15-Stufen-Quizshow-Deck ohne doppelte Fragen. Bestehende Content-API, Quizshow-Integration und Chromium-Core-Abläufe bestanden. Im regulären lokalen Chromium prüfte ein Gast bei 390 Pixeln Breite und reduzierter Bewegung die Liste mit 383 Geografiefragen, startete auf Deutsch mit englischen Fragen und erhielt nach der Abgabe die Auflösung. Bei 320 Pixeln funktionierte der Weg vom lokalisierten Unterthema bis zur Gastauswahl in allen sechs Oberflächensprachen mit der Tastatur ohne horizontales Scrollen. Für die fachlichen Antworten übernimmt der Import die Verifikation von OpenTDB. GitHub Actions blieben ausgesetzt.
 
 ## Lokal reproduzieren
 
