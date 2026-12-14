@@ -1007,6 +1007,8 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 
 ## Gestaltung der Spieleroberfläche
 
+[MC-009-R4-01 und MC-009-R4-02](TASK_PLAY_ART.md) · [Prüfung der bildgeführten Auswahl](../acceptance/PLAY_ART.md)
+
 | Kennung | Nachweis |
 | --- | --- |
 | [MC-009-R3-01 bis MC-009-R3-03](TASK_ARENA_VISUAL.md) | [Gestaltung, Spielfluss und Grenzen](../acceptance/ARENA_VISUAL.md) · [Browserprüfung](../../tests/core-game.browser.mjs) |

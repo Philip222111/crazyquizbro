@@ -29,6 +29,7 @@ import { PyramidEntry } from "../quizshow/PyramidEntry";
 import "../dashboard/dashboard.css";
 import "../dashboard/modes.css";
 import "./core.css";
+import "./play-art.css";
 
 const modes = [
   ["pyramid", "Pyramide", "Die Quizshow über 15 Stufen.", Pyramid],
@@ -424,8 +425,7 @@ export default function CorePlay() {
   }, [mode, usable, trainingReady]);
   return (
     <article className="core-page core-play">
-      <header className="dash-hero core-play-hero">
-        <div className="sky-flight" aria-hidden="true" />
+      <header className="play-title">
         <h1>{t("Spielen")}</h1>
       </header>
       <div className="core-play-layout" data-configured={Boolean(usable)}>
@@ -443,7 +443,7 @@ export default function CorePlay() {
             </p>
           )}
         {usable && (
-          <div className="core-configuration" tabIndex={-1} ref={panel}>
+          <div className="core-configuration" data-game={mode} tabIndex={-1} ref={panel}>
             {state.status === "initializing" ? (
               <p role="status">{t("Sitzung wird geprüft.")}</p>
             ) : mode === "training" && trainingPlayer ? (
@@ -453,7 +453,8 @@ export default function CorePlay() {
                 requestedTopic={topic}
               />
             ) : state.status !== "authenticated" ? (
-              <Card className="core-panel core-setup">
+              <Card className="core-panel core-setup mode-entry">
+                <div className="entry-art" aria-hidden="true" />
                 <h2>
                   {label(modes.find(([id]) => id === mode)?.[1] ?? "Spielen")}
                 </h2>

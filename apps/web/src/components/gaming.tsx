@@ -13,7 +13,7 @@ import {
   Zap,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { worldStyle, worldTheme } from "../design-system/themes";
+import { worldArtwork, worldStyle, worldTheme } from "../design-system/themes";
 import {
   Avatar,
   Button,
@@ -215,9 +215,11 @@ export function CategoryCard({
   description?: string;
 }) {
   const { icon: Icon } = worldTheme(slug);
+  const illustration = worldArtwork(slug);
   return (
     <Card className="ds-world" style={worldStyle(slug)}>
       <span className="ds-world-icon">
+        {illustration && <span className="world-art" style={illustration} aria-hidden="true" />}
         <Icon size={22} aria-hidden="true" />
       </span>
       <div>

@@ -17,6 +17,7 @@ import { useCoreFeatures } from "./CoreFeatures";
 import "../dashboard/dashboard.css";
 import "../universe/universe.css";
 import "./core.css";
+import "./play-art.css";
 
 export function flattenWorlds(nodes: CategoryNode[]): CategoryNode[] {
   return nodes.flatMap((node) => [node, ...flattenWorlds(node.children)]);

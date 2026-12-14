@@ -147,10 +147,14 @@ test(
       await playerPage
         .locator(".dash-hero")
         .evaluate((node) => getComputedStyle(node, "::before").backgroundImage),
-      /horizon\.svg/,
+      /launch\.webp/,
     );
     assert.equal(await playerPage.getByText("Backend bereit").count(), 0);
     assert.equal(await playerPage.locator(".core-modes a").count(), 4);
+    const modeImages = await playerPage.locator(".core-modes .mode-icon").evaluateAll(
+      (icons) => icons.map((icon) => getComputedStyle(icon).backgroundPosition),
+    );
+    assert.equal(new Set(modeImages).size, 4);
     const arena = await playerPage.locator(".dash-hero").boundingBox();
     const launchers = await playerPage
       .locator(".core-home-modes")
