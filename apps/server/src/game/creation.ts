@@ -32,7 +32,13 @@ export async function createMatch(
     tx.playerProfile.count({
       where: {
         userId: { in: members },
-        user: { status: "ACTIVE", emailVerified: true },
+        user: {
+          status: "ACTIVE",
+          OR: [
+            { emailVerified: true, guest: false },
+            ...(config.mode === "TRAINING" ? [{ id: creatorId, guest: true }] : []),
+          ],
+        },
       },
     }),
     tx.match.count({ where: { creatorId, ...active } }),

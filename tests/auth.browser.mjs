@@ -78,8 +78,12 @@ test(
     otherPage.setDefaultTimeout(10000);
     const user = credentials();
     const other = credentials();
+    const accountName = (view, who) =>
+      view.locator("details.guest summary").getByText(who.username, { exact: true });
     await page.goto(origin);
-    await page.getByRole("heading", { name: "Dashboard", exact: true }).waitFor();
+    await page
+      .getByRole("heading", { name: "Wie viel weisst du wirklich?", exact: true })
+      .waitFor();
     await page.goto(origin + "/register");
     await page
       .getByRole("heading", { name: "Registrieren", exact: true })
@@ -140,9 +144,8 @@ test(
     await page.getByRole("checkbox", { name: "Angemeldet bleiben" }).check();
     await loginButton(page).focus();
     await page.keyboard.press("Enter");
-    await page
-      .getByRole("heading", { name: new RegExp(user.username), level: 1 })
-      .waitFor();
+    await page.waitForURL(origin + "/");
+    await accountName(page, user).waitFor();
     assert.equal(new URL(page.url()).pathname, "/");
     assert.ok(
       (await a.cookies()).some(
@@ -160,9 +163,7 @@ test(
       .waitFor();
     await screenshot(page, "profilmenue-1920x1080");
     await page.reload();
-    await page
-      .getByRole("heading", { name: new RegExp(user.username), level: 1 })
-      .waitFor();
+    await accountName(page, user).waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
     assert.ok(
       await page.evaluate(
@@ -176,15 +177,8 @@ test(
     await otherPage.goto(origin + "/login");
     await fillCredentials(otherPage, other);
     await loginButton(otherPage).click();
-    await otherPage
-      .getByRole("heading", { name: new RegExp(other.username), level: 1 })
-      .waitFor();
-    assert.equal(
-      await otherPage
-        .getByRole("heading", { name: new RegExp(user.username), level: 1 })
-        .count(),
-      0,
-    );
+    await accountName(otherPage, other).waitFor();
+    assert.equal(await accountName(otherPage, user).count(), 0);
     await page.goto(origin + "/settings?bereich=Konto");
     await page.getByText("Diese Sitzung", { exact: true }).waitFor();
     await screenshot(page, "sitzungsuebersicht-1920x1080");
@@ -225,12 +219,8 @@ test(
     await page.getByRole("alert").filter({ hasText: "ungültig" }).waitFor();
     await fillCredentials(page, user, newer);
     await loginButton(page).click();
-    await page
-      .getByRole("heading", { name: new RegExp(user.username), level: 1 })
-      .waitFor();
+    await accountName(page, user).waitFor();
     await otherPage.reload();
-    await otherPage
-      .getByRole("heading", { name: new RegExp(other.username), level: 1 })
-      .waitFor();
+    await accountName(otherPage, other).waitFor();
   },
 );

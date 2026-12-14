@@ -57,8 +57,14 @@ export class GameEngine {
     private readonly modes: readonly EngineMode[] = ["REFERENCE", "TRAINING"],
   ) {}
 
-  private ensureMode(mode: string) {
-    if (!this.modes.some((allowed) => allowed === mode)) throw gameNotFound();
+  private modesFor(actor: GameActor) {
+    return actor.user.guest
+      ? this.modes.filter((mode) => mode === "TRAINING")
+      : this.modes;
+  }
+
+  private ensureMode(mode: string, actor: GameActor) {
+    if (!this.modesFor(actor).some((allowed) => allowed === mode)) throw gameNotFound();
   }
 
   private async command(
@@ -75,7 +81,7 @@ export class GameEngine {
       async (tx) => {
         await lockUser(tx, actorId);
         const now = await this.clock(tx);
-        const role = await account(tx, actor, now);
+        const role = await account(tx, actor, now, true);
         const key = { actorId_requestId: { actorId, requestId } };
         const previous = await tx.gameCommand.findUnique({ where: key });
         if (previous) {
@@ -94,7 +100,7 @@ export class GameEngine {
   }
 
   create(actor: GameActor, input: GameCreate) {
-    this.ensureMode("REFERENCE");
+    this.ensureMode("REFERENCE", actor);
     const parsed = gameCreateSchema.safeParse(input);
     if (!parsed.success) throw invalid();
     const { requestId, config, invitees } = parsed.data;
@@ -120,7 +126,7 @@ export class GameEngine {
   }
 
   createTraining(actor: GameActor, input: unknown) {
-    this.ensureMode("TRAINING");
+    this.ensureMode("TRAINING", actor);
     const parsed = trainingCreateSchema.safeParse(input);
     if (!parsed.success) throw invalid();
     const { requestId, config } = parsed.data;
@@ -136,7 +142,7 @@ export class GameEngine {
   }
 
   repeatTraining(actor: GameActor, previousId: string, requestId: string) {
-    this.ensureMode("TRAINING");
+    this.ensureMode("TRAINING", actor);
     return this.command(
       actor,
       requestId,
@@ -160,7 +166,7 @@ export class GameEngine {
   }
 
   trainingAvailability(actor: GameActor, input: unknown) {
-    this.ensureMode("TRAINING");
+    this.ensureMode("TRAINING", actor);
     const config = trainingConfigSchema.safeParse(input);
     if (!config.success) throw invalid();
     return this.read(actor, (tx, now) =>
@@ -169,7 +175,7 @@ export class GameEngine {
   }
 
   statistics(actor: GameActor) {
-    this.ensureMode("TRAINING");
+    this.ensureMode("TRAINING", actor);
     return this.read(actor, (tx) => trainingStatistics(tx, actor.user.id));
   }
 
@@ -186,7 +192,7 @@ export class GameEngine {
       [kind, matchId],
       async (tx, _now, role) => {
         const match = await lockMatch(tx, matchId);
-        this.ensureMode(match.mode);
+        this.ensureMode(match.mode, actor);
         const now = await this.clock(tx);
         if (kind === "cancel" && role === "ADMIN") {
           const ack = await abortGame(
@@ -311,7 +317,7 @@ export class GameEngine {
       ["answer", matchId, roundId, optionId],
       async (tx) => {
         const match = await lockMatch(tx, matchId);
-        this.ensureMode(match.mode);
+        this.ensureMode(match.mode, actor);
         const own = await ownParticipant(tx, matchId, actor.user.id);
         const observedAt = await this.clock(tx);
         if (match.gamePhase !== "IN_PROGRESS" || own.gamePhase !== "ACTIVE")
@@ -349,24 +355,24 @@ export class GameEngine {
 
   get(actor: GameActor, matchId: string) {
     return this.read(actor, (tx, now) =>
-      snapshot(tx, matchId, actor.user.id, now, this.modes),
+      snapshot(tx, matchId, actor.user.id, now, this.modesFor(actor)),
     );
   }
   result(actor: GameActor, matchId: string) {
     return this.read(actor, (tx) =>
-      summary(tx, matchId, actor.user.id, this.modes),
+      summary(tx, matchId, actor.user.id, this.modesFor(actor)),
     );
   }
   events(actor: GameActor, matchId: string, after: number) {
     return this.read(actor, (tx) =>
-      eventPage(tx, matchId, actor.user.id, after, this.modes),
+      eventPage(tx, matchId, actor.user.id, after, this.modesFor(actor)),
     );
   }
   private read<T>(actor: GameActor, action: (tx: Tx, now: Date) => Promise<T>) {
     return this.db.db.$transaction(
       async (tx) => {
         const now = await this.clock(tx);
-        await account(tx, actor, now);
+        await account(tx, actor, now, true);
         return action(tx, now);
       },
       { isolationLevel: "RepeatableRead" },

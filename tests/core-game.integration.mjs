@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { authEnvironment } from "./auth-fixture.mjs";
+import { authEnvironment, request } from "./auth-fixture.mjs";
 import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
 import {
   actorFor,
@@ -66,6 +66,26 @@ test(
       online: ["en", "de"],
       pyramid: [],
     });
+    assert.equal((await request(server, "guest", { body: {}, csrf: false })).status, 403);
+    assert.equal((await request(server, "guest", { body: {}, cookie: player.cookie })).status, 409);
+    const guest = await request(server, "guest", { body: {} });
+    assert.equal(guest.status, 200);
+    assert.equal(guest.data.guest, true);
+    assert.equal(guest.data.role, "PLAYER");
+    assert.ok(guest.cookie);
+    assert.equal((await request(server, "guest", { body: {}, cookie: guest.cookie })).data.id, guest.data.id);
+    assert.equal((await request(server, "me", { cookie: guest.cookie })).data.id, guest.data.id);
+    assert.deepEqual((await good(guest, "/question-languages")).training, ["en", "de"]);
+    assert.equal((await core(guest, "/queue", { mode: "RANKED", capacity: 2, language: "de" })).status, 403);
+    assert.equal((await request(server, "sessions", { cookie: guest.cookie })).status, 403);
+    const anonymousPlayer = await db.user.findUniqueOrThrow({ where: { id: guest.data.id } });
+    assert.equal(anonymousPlayer.emailVerified, false);
+    assert.equal(anonymousPlayer.passwordHash, null);
+    await db.authenticationSession.updateMany({
+      where: { userId: guest.data.id },
+      data: { expiresAt: new Date(0) },
+    });
+    assert.equal((await request(server, "me", { cookie: guest.cookie })).status, 401);
     async function tick(matchId) {
       const match = await db.match.findUniqueOrThrow({
         where: { id: matchId },

@@ -120,6 +120,8 @@ function MatchAccess({
   const { state, refresh } = useAuth();
   const location = useLocation();
   if (state.status === "authenticated") return children(state.user.id);
+  if (state.status === "guest" && state.trainingPlayer)
+    return children(state.trainingPlayer.id);
   return (
     <main className="match-shell">
       <section className="match-stage match-standalone">

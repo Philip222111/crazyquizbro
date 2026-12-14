@@ -1568,6 +1568,7 @@ export default {
   "Fragenbestand wird geprüft …": "Checking available questions…",
   "Spiel starten": "Start game",
   "Melde dich an, um zu spielen.": "Sign in to play.",
+  "Als Gast spielen": "Play as guest",
   "Favorit: {name}": "Favourite: {name}",
   "Thema spielen": "Play topic",
   "Thema suchen": "Find a topic",

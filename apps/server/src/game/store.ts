@@ -11,7 +11,7 @@ import {
   type MatchPhase,
 } from "@mindclash/shared/game";
 import { trainingConfigSchema } from "@mindclash/shared/training";
-import type { Identity } from "../auth/sessions.js";
+import { idleFor, type Identity } from "../auth/sessions.js";
 import type { GameConfig } from "@mindclash/shared/game";
 import type { TrainingConfig } from "@mindclash/shared/training";
 import { ApiException } from "../common/errors.js";
@@ -20,7 +20,7 @@ import { stateConflict } from "./domain.js";
 export type Tx = Prisma.TransactionClient;
 export type GameActor = {
   sessionId: string;
-  user: Pick<Identity["user"], "id">;
+  user: Pick<Identity["user"], "id" | "guest">;
 };
 export type GameClock = (tx: Tx) => Promise<Date>;
 export const databaseClock: GameClock = async (tx) => {
@@ -58,7 +58,7 @@ export function ownParticipant(tx: Tx, matchId: string, userId: string) {
       return participant;
     });
 }
-export async function account(tx: Tx, actor: GameActor, now: Date) {
+export async function account(tx: Tx, actor: GameActor, now: Date, allowGuest = false) {
   const [session, control] = await Promise.all([
     tx.authenticationSession.findFirst({
       where: {
@@ -69,7 +69,8 @@ export async function account(tx: Tx, actor: GameActor, now: Date) {
       select: {
         verifiedRole: true,
         factorVerifiedAt:true,
-        user: { select: { status: true, emailVerified: true, role: true } },
+        lastSeenAt: true,
+        user: { select: { status: true, emailVerified: true, role: true, guest: true } },
       },
     }),
     tx.platformControl.findUnique({
@@ -80,7 +81,10 @@ export async function account(tx: Tx, actor: GameActor, now: Date) {
   if (
     !session ||
     session.user.status !== "ACTIVE" ||
-    !session.user.emailVerified
+    session.user.guest !== Boolean(actor.user.guest) ||
+    !(session.user.emailVerified || (
+      session.user.guest && allowGuest && +session.lastSeenAt + idleFor(false) > +now
+    ))
   )
     throw new ApiException("UNAUTHENTICATED", 401);
   if (control?.maintenance) throw new ApiException("SERVICE_UNAVAILABLE", 503);

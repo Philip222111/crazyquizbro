@@ -20,6 +20,7 @@ import {
   type TrainingConfig,
 } from "@mindclash/shared/training";
 import {
+  AllowGuest,
   AuthGuard,
   AuthOriginGuard,
   requestIdentity,
@@ -49,6 +50,7 @@ class Repeat {
 }
 
 @Controller(TRAINING_PATH)
+@AllowGuest()
 @UseGuards(AuthOriginGuard, AuthGuard)
 @Envelope()
 export class TrainingController {

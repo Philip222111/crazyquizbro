@@ -27,6 +27,7 @@ import {
 } from "@mindclash/shared/game";
 import { AuthModule } from "../auth/auth.module.js";
 import {
+  AllowGuest,
   AuthGuard,
   AuthOriginGuard,
   requestIdentity,
@@ -117,10 +118,12 @@ class GameController {
     return this.engine.create(actor, input);
   }
   @Get(":matchId")
+  @AllowGuest()
   get(@Req() request: Request, @Param() { matchId }: MatchId) {
     return this.engine.get(requestIdentity(request), matchId);
   }
   @Post(":matchId/join")
+  @AllowGuest()
   join(
     @Req() request: Request,
     @Param() { matchId }: MatchId,
@@ -134,6 +137,7 @@ class GameController {
     );
   }
   @Post(":matchId/ready")
+  @AllowGuest()
   ready(
     @Req() request: Request,
     @Param() { matchId }: MatchId,
@@ -147,6 +151,7 @@ class GameController {
     );
   }
   @Post(":matchId/start")
+  @AllowGuest()
   start(
     @Req() request: Request,
     @Param() { matchId }: MatchId,
@@ -160,6 +165,7 @@ class GameController {
     );
   }
   @Post(":matchId/rounds/:roundId/answer")
+  @AllowGuest()
   answer(
     @Req() request: Request,
     @Param() { matchId, roundId }: RoundId,
@@ -173,6 +179,7 @@ class GameController {
     );
   }
   @Post(":matchId/cancel")
+  @AllowGuest()
   cancel(
     @Req() request: Request,
     @Param() { matchId }: MatchId,
@@ -186,10 +193,12 @@ class GameController {
     );
   }
   @Get(":matchId/result")
+  @AllowGuest()
   result(@Req() request: Request, @Param() { matchId }: MatchId) {
     return this.engine.result(requestIdentity(request), matchId);
   }
   @Get(":matchId/events")
+  @AllowGuest()
   events(
     @Req() request: Request,
     @Param() { matchId }: MatchId,

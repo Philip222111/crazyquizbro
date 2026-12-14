@@ -28,6 +28,7 @@ function user(value: unknown): AuthUser {
     username: item.username,
     displayName: item.displayName,
     role,
+    ...(item.guest === true ? { guest: true } : {}),
   };
 }
 
@@ -55,6 +56,7 @@ export const authApi = {
     api.get(AUTH_PATH + "/me", user, { ...options, signal }),
   login: (input: { identity: string; password: string; remember: boolean }) =>
     api.post(AUTH_PATH + "/login", input, user, options),
+  guest: () => api.post(AUTH_PATH + "/guest", {}, user, options),
   action: (name: string, body: Record<string, unknown> = {}) =>
     api.post(AUTH_PATH + "/" + name, body, data, options),
   changeIdentity: (expectedAccount: string, body: Record<string, unknown>) =>

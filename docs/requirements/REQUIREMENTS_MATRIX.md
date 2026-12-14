@@ -990,3 +990,11 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | LOCAL-ADMIN-01 | Menüeintrag, Ansichten und Frontend-Routen entfernt. Browser prüft die 404-Seite als Gast und als angemeldeter Administrator. [Abnahme](../acceptance/LOCAL_ADMIN_REMOVAL.md) |
 | LOCAL-ADMIN-02 | Einrichtung, Bestätigung und Wiederherstellung in den Kontoeinstellungen im Browser geprüft. [Abnahme](../acceptance/LOCAL_ADMIN_REMOVAL.md) |
 | LOCAL-ADMIN-03 | Rollenschutz, 2FA, transaktionales Audit und Wiederholungsschutz in isolierten Serverprüfungen nachgewiesen. [Abnahme](../acceptance/LOCAL_ADMIN_REMOVAL.md) |
+
+## Gasttraining
+
+| Kennung | Nachweis |
+| --- | --- |
+| GUEST-01 | [Spielstart](../../apps/web/src/app/CorePlay.tsx) · [Browserprüfung](../../tests/core-game.browser.mjs) |
+| GUEST-02 | [Gastsitzung](../../apps/server/src/auth/sessions.ts) · [API-Prüfung](../../tests/core-game.integration.mjs) |
+| GUEST-03 | [Prüfbericht](../acceptance/GUEST_TRAINING.md) |

@@ -115,11 +115,12 @@ export class CoreOnline {
   read<T>(
     actor: GameActor,
     action: (tx: Tx, now: Date, id: string) => Promise<T>,
+    allowGuest = false,
   ) {
     return this.prisma.db.$transaction(
       async (tx) => {
         const now = await databaseClock(tx);
-        await account(tx, actor, now);
+        await account(tx, actor, now, allowGuest);
         return action(tx, now, actor.user.id);
       },
       { isolationLevel: "RepeatableRead" },

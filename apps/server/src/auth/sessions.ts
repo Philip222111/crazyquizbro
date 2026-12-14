@@ -16,6 +16,7 @@ const userSelection = {
   role: true,
   status: true,
   emailVerified: true,
+  guest: true,
   profile: { select: { displayName: true } },
 } as const satisfies Prisma.UserSelect;
 
@@ -27,6 +28,7 @@ export function publicUser(
     username: user.username,
     role: user.role,
     displayName: user.profile?.displayName ?? user.username,
+    ...(user.guest ? { guest: true } : {}),
   };
 }
 
@@ -118,6 +120,7 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
         ).toLowerCase() !== loginIdentity ||
         user.passwordHash !== verifiedHash ||
         user.status !== "ACTIVE" ||
+        user.guest ||
         !user.emailVerified
       )
         throw new ApiException("INVALID_CREDENTIALS", 401);
@@ -136,6 +139,28 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
       return publicUser(user);
     });
     return { secret, user: result };
+  }
+
+  async createGuest() {
+    const secret = newSecret();
+    const username = "guest_" + digest(secret).slice(0, 26);
+    const user = await this.prisma.db.user.create({
+      data: {
+        username,
+        email: username + "@accounts.invalid",
+        guest: true,
+        profile: { create: { displayName: "Guest" } },
+        sessions: {
+          create: {
+            tokenHash: digest(secret),
+            remembered: false,
+            expiresAt: new Date(Date.now() + 12 * hour),
+          },
+        },
+      },
+      select: userSelection,
+    });
+    return { secret, user: publicUser(user) };
   }
 
   async identifySocket(secret: string | undefined, touch = true) {
@@ -170,7 +195,7 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
       +session.expiresAt <= now ||
       +session.lastSeenAt + idleFor(session.remembered) <= now ||
       session.user.status !== "ACTIVE" ||
-      !session.user.emailVerified
+      !(session.user.emailVerified || session.user.guest)
     )
       return null;
     if (touch && now - +session.lastSeenAt > minute)

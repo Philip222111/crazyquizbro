@@ -1593,6 +1593,7 @@ export default {
   "Fragenbestand wird geprüft …": "Fragenbestand wird geprüft …",
   "Spiel starten": "Spiel starten",
   "Melde dich an, um zu spielen.": "Melde dich an, um zu spielen.",
+  "Als Gast spielen": "Als Gast spielen",
   "Favorit: {name}": "Favorit: {name}",
   "Thema spielen": "Thema spielen",
   "Thema suchen": "Thema suchen",

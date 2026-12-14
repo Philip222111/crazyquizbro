@@ -12,6 +12,8 @@ Der [Auftrag für alle Wissenswelten](TASK_WORLD_QUESTION_BANK.md) vom 14. Dezem
 
 Der [Auftrag für die lokale Anwendung ohne Admin-Panel](TASK_ADMIN_UI_REMOVAL.md) vom 14. Dezember 2026 ersetzt die Verwaltungsoberfläche durch einen Betrieb mit geschützter Server-API und Kontosicherheit in den Spielereinstellungen.
 
+Der [Auftrag zum Gasttraining](TASK_GUEST_TRAINING.md) vom 14. Dezember 2026 ergänzt den Spieleinstieg um eine Gastsitzung für Bot-Runden.
+
 Die Folgeentscheidung [MC-009-R2](TASK_MC_009_R2.md) vom 11. Dezember 2026 aktualisiert die projektweite visuelle Richtung.
 
 Der [Final-Green-Auftrag 19.2-F](sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt) vom 10. Dezember 2026 konsolidiert den aktuellen Pflichtumfang bis Task 19. Seine Abschnittsnummern bezeichnen die ergänzenden Anforderungen. [Einzelentscheidungen](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md)
@@ -104,3 +106,4 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 | 12. Dezember 2026 | CORE-12–CORE-15 | Pyramide ersetzt Solo. Ranked und Unranked erhalten vier Teamformate. | [Spielerauftrag](sources/CORE_PYRAMID_AND_TEAMS_WORK_ORDER.md) |
 | 12. Dezember 2026 | CORE-16–CORE-19 | Die Pyramide wird zur Quizshow über 15 Stufen. Die Produktentscheidung stellt Geld und kosmetische Systeme zurück. | [Quizshow-Auftrag](sources/PYRAMID_QUIZSHOW_WORK_ORDER.md) |
 | 14. Dezember 2026 | LOCAL-ADMIN-01–LOCAL-ADMIN-03 | Das Admin-Panel entfällt im lokalen Betrieb. Die Kontoeinstellungen übernehmen die Zwei-Faktor-Verwaltung. | [Folgeauftrag im Chat](TASK_ADMIN_UI_REMOVAL.md) |
+| 14. Dezember 2026 | GUEST-01–GUEST-03 | Eine Gastsitzung öffnet Bot-Training im Spieleinstieg und aus dem Wissensuniversum. | [Folgeauftrag im Chat](TASK_GUEST_TRAINING.md) |

@@ -14,6 +14,8 @@ import {
   type TrainingAvailability,
 } from "@mindclash/shared/training";
 import { useAuth } from "../auth/AuthProvider";
+import { useAuthAction } from "../auth/AuthFields";
+import { authApi } from "../auth/auth-api";
 import { Button, Card } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { errorLabel, uncertain } from "../match/api";
@@ -71,9 +73,14 @@ function savedOptions(account: string, mode: string) {
   }
 }
 
-export function CoreModeCards({ home = false }: { home?: boolean }) {
+export function CoreModeCards({
+  home = false,
+  selected,
+}: {
+  home?: boolean;
+  selected?: (typeof modes)[number][0];
+}) {
   const { label } = useI18n();
-  const [params] = useSearchParams();
   const features = useCoreFeatures();
   return (
     <div className="core-modes">
@@ -95,7 +102,7 @@ export function CoreModeCards({ home = false }: { home?: boolean }) {
             key={id}
             to={"/play?modus=" + id}
             aria-current={
-              !home && params.get("modus") === id ? "true" : undefined
+              !home && selected === id ? "true" : undefined
             }
           >
             <span className="mode-art" aria-hidden="true">
@@ -385,7 +392,9 @@ export default function CorePlay() {
   const { t, label } = useI18n();
   const [params] = useSearchParams();
   const features = useCoreFeatures();
-  const { state } = useAuth();
+  const { state, authenticated, refresh } = useAuth();
+  const guestStart = useAuthAction();
+  const guest = state.status === "guest" ? state.trainingPlayer : undefined;
   const requested = params.get("modus");
   const topic = params.get("welt");
   const mode =
@@ -393,7 +402,8 @@ export default function CorePlay() {
       ? topic
         ? "training"
         : "pyramid"
-      : modes.find(([id]) => id === requested)?.[0];
+      : modes.find(([id]) => id === requested)?.[0] ??
+        (state.status === "guest" && features.training ? "training" : undefined);
   const code = params.get("code");
   const format = params.get("format");
   const next = new URLSearchParams();
@@ -403,17 +413,19 @@ export default function CorePlay() {
   if (format) next.set("format", format);
   const online = mode !== "training";
   const usable = mode && (online ? features.online : features.training);
+  const trainingPlayer = state.status === "authenticated" ? state.user : guest;
+  const trainingReady = mode === "training" && !!trainingPlayer;
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (mode && usable) panel.current?.focus();
-  }, [mode, usable]);
+  }, [mode, usable, trainingReady]);
   return (
     <article className="core-page core-play">
       <header className="dash-hero core-play-hero">
         <h1>{t("Spielen")}</h1>
       </header>
       <div className="core-play-layout" data-configured={Boolean(usable)}>
-        {(features.online || features.training) && <CoreModeCards />}
+        {(features.online || features.training) && <CoreModeCards selected={mode} />}
         {features.checking && <p role="status">{t("Wird geladen …")}</p>}
         {features.failed && (
           <p role="alert">{t("Die Spielmodi konnten nicht geladen werden.")}</p>
@@ -430,18 +442,52 @@ export default function CorePlay() {
           <div className="core-configuration" tabIndex={-1} ref={panel}>
             {state.status === "initializing" ? (
               <p role="status">{t("Sitzung wird geprüft.")}</p>
+            ) : mode === "training" && trainingPlayer ? (
+              <LocalPlay
+                key={trainingPlayer.id + (topic ?? "")}
+                account={trainingPlayer.id}
+                requestedTopic={topic}
+              />
             ) : state.status !== "authenticated" ? (
               <Card className="core-panel core-setup">
                 <h2>
                   {label(modes.find(([id]) => id === mode)?.[1] ?? "Spielen")}
                 </h2>
-                <p>{t("Melde dich an, um zu spielen.")}</p>
-                <Link
-                  className="ds-button ds-button--primary"
-                  to={"/login?weiter=" + encodeURIComponent("/play?" + next)}
-                >
-                  {t("Anmelden")}
-                </Link>
+                {state.status === "error" ? (
+                  <>
+                    <p role="alert">{t("Die Sitzung konnte nicht geprüft werden.")}</p>
+                    <Button onClick={() => void refresh()}>{t("Erneut prüfen")}</Button>
+                  </>
+                ) : (
+                  <>
+                    {online && <p>{t("Melde dich an, um zu spielen.")}</p>}
+                    <div className="ds-actions">
+                      {mode === "training" && (
+                        <Button
+                          loading={guestStart.pending}
+                          onClick={() =>
+                            void guestStart.run(async () => {
+                              authenticated(await authApi.guest());
+                            })
+                          }
+                        >
+                          {guestStart.pending ? t("Wird geladen …") : t("Als Gast spielen")}
+                        </Button>
+                      )}
+                      <Link
+                        className={
+                          mode === "training"
+                            ? "ds-button ds-button--outline"
+                            : "ds-button ds-button--primary"
+                        }
+                        to={"/login?weiter=" + encodeURIComponent("/play?" + next)}
+                      >
+                        {t("Anmelden")}
+                      </Link>
+                    </div>
+                  </>
+                )}
+                {guestStart.error && mode === "training" && <p role="alert">{guestStart.error}</p>}
               </Card>
             ) : mode === "pyramid" ? (
               <PyramidEntry key={state.user.id + (code ?? "")} account={state.user.id} initialCode={code} />
@@ -453,13 +499,7 @@ export default function CorePlay() {
                 code={code}
                 format={format}
               />
-            ) : (
-              <LocalPlay
-                key={state.user.id + mode + (topic ?? "")}
-                account={state.user.id}
-                requestedTopic={topic}
-              />
-            )}
+            ) : null}
           </div>
         )}
       </div>

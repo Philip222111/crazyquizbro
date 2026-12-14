@@ -14,6 +14,7 @@ import { Sessions, type Identity } from "./sessions.js";
 
 const identityKey = Symbol("identity");
 const rolesKey = Symbol("roles");
+const guestKey = Symbol("allowGuest");
 type AuthRequest = Request & { [identityKey]?: Identity };
 
 @Injectable()
@@ -21,6 +22,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly sessions: Sessions,
     private readonly security: AuthSecurity,
+    private readonly reflector: Reflector,
   ) {}
   async canActivate(context: ExecutionContext) {
     const request = context.switchToHttp().getRequest<AuthRequest>();
@@ -28,6 +30,14 @@ export class AuthGuard implements CanActivate {
       this.security.cookie(request.headers.cookie),
     );
     if (!identity) throw new ApiException("UNAUTHENTICATED", 401);
+    if (
+      identity.user.guest &&
+      !this.reflector.getAllAndOverride<boolean>(guestKey, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    )
+      throw new ApiException("FORBIDDEN", 403);
     const expectedOwner = request.headers["x-mindclash-account"];
     if (expectedOwner !== undefined && expectedOwner !== identity.user.id)
       throw new ApiException("PROFILE_CHANGED", 409);
@@ -48,6 +58,7 @@ export const CurrentUser = createParamDecorator(
 );
 
 export const Roles = (...roles: AuthRole[]) => SetMetadata(rolesKey, roles);
+export const AllowGuest = () => SetMetadata(guestKey, true);
 
 @Injectable()
 export class RoleGuard implements CanActivate {

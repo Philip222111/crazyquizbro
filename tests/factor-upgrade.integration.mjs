@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { cp, mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -37,16 +38,18 @@ for (const last of [
         0,
       );
       const db = database.db;
-      const { id } = await db.user.create({
-        data: {
-          username: "migration_admin",
-          email: "fixture@example.test",
-          role: "ADMIN",
-          emailVerified: true,
-          profile: { create: { displayName: "Migration" } },
-        },
-        select: { id: true },
-      });
+      const id = randomUUID();
+      // Seed the historical schema using only columns it had at the time.
+      await db.$transaction([
+        db.$executeRaw`
+          INSERT INTO "User" (id, username, email, role, "emailVerified", "updatedAt")
+          VALUES (${id}::uuid, 'migration_admin', 'fixture@example.test', 'ADMIN', true, CURRENT_TIMESTAMP)
+        `,
+        db.$executeRaw`
+          INSERT INTO "PlayerProfile" ("userId", "displayName", "updatedAt")
+          VALUES (${id}::uuid, 'Migration', CURRENT_TIMESTAMP)
+        `,
+      ]);
       const hash = "a".repeat(64);
       const saved = await db.authenticationSession.create({
         data: {
@@ -75,15 +78,12 @@ for (const last of [
         }),
         1,
       );
-      assert.equal(
-        (
-          await db.user.findUniqueOrThrow({
-            where: { id },
-            include: { profile: true },
-          })
-        ).profile.displayName,
-        "Migration",
-      );
+      const account = await db.user.findUniqueOrThrow({
+        where: { id },
+        include: { profile: true },
+      });
+      assert.equal(account.profile.displayName, "Migration");
+      assert.equal(account.guest, false);
       const session = await db.authenticationSession.findUniqueOrThrow({
         where: { id: saved.id },
       });

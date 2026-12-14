@@ -20,6 +20,7 @@ import {
   type LobbyMode,
 } from "@mindclash/shared/game";
 import {
+  AllowGuest,
   AuthGuard,
   AuthOriginGuard,
   requestIdentity,
@@ -116,9 +117,10 @@ export class CoreController {
   }
 
   @Get("question-languages")
+  @AllowGuest()
   @UseGuards(AuthOriginGuard, AuthGuard)
   questionLanguages(@Req() request: Request) {
-    return this.online.read(this.actor(request, false), coreQuestionLanguages);
+    return this.online.read(this.actor(request, false), coreQuestionLanguages, true);
   }
 
   private actor(request: Request, online = true) {

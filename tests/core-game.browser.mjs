@@ -56,6 +56,50 @@ test(
     t.after(() => vite.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
+    const guestContext = await germanContext(browser, {
+      viewport: { width: 390, height: 844 },
+      reducedMotion: "reduce",
+    });
+    const guestPage = await guestContext.newPage();
+    guestPage.setDefaultTimeout(15_000);
+    await guestPage.goto(origin + "/play");
+    const guestEntry = guestPage.getByRole("button", { name: "Als Gast spielen" });
+    await guestEntry.waitFor();
+    assert.equal(await guestPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await guestPage.goto(origin + "/universe");
+    await guestPage.getByRole("link", { name: /Redaktionstest/ }).click();
+    await guestPage.getByRole("link", { name: "Thema spielen" }).click();
+    await guestEntry.focus();
+    await guestEntry.press("Enter");
+    await guestPage.getByLabel("Fragensprache").waitFor();
+    assert.equal(await guestPage.getByLabel("Fragenanzahl").inputValue(), "5");
+    await guestPage.getByRole("button", { name: "Spiel starten" }).click();
+    await guestPage.waitForURL("**/match/*");
+    const guestMatchUrl = guestPage.url();
+    const guestMatchId = new URL(guestMatchUrl).pathname.split("/").at(-1);
+    assert.equal(
+      (await editorialRequest(env.server, GAME_PATH + "/" + guestMatchId, {
+        origin,
+        cookie: player.cookie,
+      })).status,
+      404,
+    );
+    await guestPage.locator('.match-answer[aria-disabled="false"]').first().waitFor();
+    await guestPage.reload();
+    await guestPage.locator('.match-answer[aria-disabled="false"]').first().waitFor();
+    const guestAnswer = guestPage.waitForResponse((response) =>
+      response.request().method() === "POST" && response.url().endsWith("/answer"),
+    );
+    await guestPage.locator('.match-answer[aria-disabled="false"]').first().click();
+    assert.ok((await guestAnswer).ok());
+    await guestPage.goto(origin + "/play?modus=ranked");
+    await guestPage.locator(".core-configuration").getByRole("link", { name: "Anmelden" }).waitFor();
+    const outsider = await browser.newPage();
+    await outsider.goto(guestMatchUrl);
+    await outsider.getByRole("link", { name: "Sign in" }).waitFor();
+    await outsider.close();
+    await guestContext.close();
+
     async function visit(who, viewport) {
       const context = await germanContext(browser, {
         viewport,

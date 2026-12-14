@@ -13,7 +13,7 @@ import { authApi } from "./auth-api";
 
 type AuthState =
   | { status: "initializing" }
-  | { status: "guest" }
+  | { status: "guest"; trainingPlayer?: AuthUser }
   | { status: "error" }
   | { status: "authenticated"; user: AuthUser };
 type AuthContext = {
@@ -24,6 +24,12 @@ type AuthContext = {
   logout: () => Promise<void>;
 };
 const context = createContext<AuthContext | null>(null);
+
+function sessionState(user: AuthUser): AuthState {
+  return user.guest
+    ? { status: "guest", trainingPlayer: user }
+    : { status: "authenticated", user };
+}
 
 export function AuthProvider({
   children,
@@ -45,7 +51,7 @@ export function AuthProvider({
     try {
       const user = await authApi.me(controller.signal);
       if (!controller.signal.aborted)
-        setState({ status: "authenticated", user });
+        setState(sessionState(user));
     } catch (error) {
       if (controller.signal.aborted) return;
       setState((current) => {
@@ -53,7 +59,8 @@ export function AuthProvider({
           return { status: "guest" };
         if (
           keepSessionOnNetworkError &&
-          current.status === "authenticated" &&
+          (current.status === "authenticated" ||
+            (current.status === "guest" && current.trainingPlayer)) &&
           error instanceof ApiClientError &&
           (error.kind === "timeout" ||
             error.kind === "network" ||
@@ -83,7 +90,7 @@ export function AuthProvider({
       value={{
         state,
         refresh,
-        authenticated: (user) => change({ status: "authenticated", user }),
+        authenticated: (user) => change(sessionState(user)),
         signedOut,
         logout: async () => {
           await authApi.action("logout");

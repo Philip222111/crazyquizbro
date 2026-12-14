@@ -1591,6 +1591,7 @@ export default {
   "Fragenbestand wird geprüft …": "Verifica delle domande disponibili…",
   "Spiel starten": "Inizia la partita",
   "Melde dich an, um zu spielen.": "Accedi per giocare.",
+  "Als Gast spielen": "Gioca come ospite",
   "Favorit: {name}": "Preferito: {name}",
   "Thema spielen": "Gioca su questo argomento",
   "Thema suchen": "Cerca un argomento",

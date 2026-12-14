@@ -1598,6 +1598,7 @@ export default {
   "Fragenbestand wird geprüft …": "A verificar as perguntas disponíveis…",
   "Spiel starten": "Iniciar partida",
   "Melde dich an, um zu spielen.": "Inicia sessão para jogar.",
+  "Als Gast spielen": "Jogar como visitante",
   "Favorit: {name}": "Favorito: {name}",
   "Thema spielen": "Jogar este tema",
   "Thema suchen": "Procurar um tema",

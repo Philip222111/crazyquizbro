@@ -1598,6 +1598,7 @@ export default {
   "Fragenbestand wird geprüft …": "Vérification des questions disponibles…",
   "Spiel starten": "Lancer la partie",
   "Melde dich an, um zu spielen.": "Connecte-toi pour jouer.",
+  "Als Gast spielen": "Jouer en tant qu’invité",
   "Favorit: {name}": "Favori : {name}",
   "Thema spielen": "Jouer sur ce thème",
   "Thema suchen": "Rechercher un thème",
