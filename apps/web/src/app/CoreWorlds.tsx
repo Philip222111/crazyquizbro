@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronRight, Play, Search, Star } from "lucide-react";
-import type { CategoryNode } from "@mindclash/shared";
+import { nativeNames } from "../i18n/messages";
+import { isLocale, type Locale, type CategoryNode } from "@mindclash/shared";
 import { CategoryCard } from "../components/gaming";
 import { Button, Card } from "../components/ui";
 import { useAuth } from "../auth/AuthProvider";
@@ -70,7 +71,7 @@ function WorldCard({
   favorite: boolean;
   toggle: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <div className="core-world">
       <Link to={path}>
@@ -78,7 +79,7 @@ function WorldCard({
           slug={rootSlug}
           title={node.name}
           heading="h2"
-          description={[context, topicSummary(node, t("In Vorbereitung"))].filter(Boolean).join(" · ")}
+          description={[context, topicSummary(node, t("In Vorbereitung"), locale)].filter(Boolean).join(" · ")}
         />
       </Link>
       <Button
@@ -116,6 +117,10 @@ export default function CoreWorlds() {
   const playableTopic = current && topicLanguages(current)?.length === 0
     ? parent?.node
     : current;
+  const [choice, setChoice] = useState<{id:string; code:Locale}>();
+  const languages = playableTopic && topicLanguages(playableTopic);
+  const preference = choice && choice.id === playableTopic?.id ? choice.code : locale;
+  const language = languages?.includes(preference) ? preference : languages?.[0];
   const visible = filterCatalog(
     entries,
     { ...initialFilter, query: search, favorites: favoritesOnly,
@@ -159,14 +164,29 @@ export default function CoreWorlds() {
           )}
           <h1>{current?.name ?? t("Wissenswelten")}</h1>
           {current && <p>{current.description}</p>}
-          {current?.trainingCounts && <p>{topicSummary(current, t("In Vorbereitung"))}</p>}
+          {current && playableTopic && languages && language && features.training && (
+            <label className="world-language">
+              {t("Fragensprache")}
+              <select value={language} onChange={event => {
+                const code = event.target.value;
+                if (isLocale(code)) setChoice({id: playableTopic.id, code});
+              }}>
+                {languages.map(code => (
+                  <option key={code} value={code} lang={code}>
+                    {nativeNames[code]} · {playableTopic.trainingCounts?.[code]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {current?.trainingCounts && !language && <p>{t("In Vorbereitung")}</p>}
         </div>
         {current && (
           <div className="ds-actions core-world-actions">
             {features.training && playableTopic && topicLanguages(playableTopic)?.length !== 0 && (
               <Link
                 className="ds-button ds-button--primary"
-                to={"/play?modus=training&welt=" + encodeURIComponent(playableTopic.id)}
+                to={"/play?modus=training&welt=" + encodeURIComponent(playableTopic.id) + (language ? "&sprache=" + language : "")}
               >
                 <Play size={16} aria-hidden="true" />
                 {playableTopic !== current && playableTopic.name + " · "}{t("Thema spielen")}

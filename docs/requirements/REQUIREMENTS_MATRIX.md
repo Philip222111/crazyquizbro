@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[UX-01 bis UX-03](TASK_LOBBY_UX.md) · [Bedienung, Freischaltungen, Umfang der Testdaten und offene Freigaben](../acceptance/LOBBY_UX.md)
+
 [MC-009-R7.1 bis R7.3](TASK_LOBBY_3D.md) · [Hangar, Shopstatus, Analyse und Prüfnachweise](../acceptance/LOBBY_3D.md)
 
 Die endgültige lokale Einzelentscheidung zu jeder rekonstruierten Kennung und jedem ausdrücklich nummerierten Original-Abnahmekriterium steht im entsprechenden Taskbericht. Der [aktuelle Prüfstand 19.2-F](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) verlinkt alle 19 Einzelberichte. Die folgenden Zuordnungen dokumentieren ihre jeweilige historische Prüfbasis.

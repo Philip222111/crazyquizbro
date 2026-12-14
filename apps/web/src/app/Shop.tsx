@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   Check,
@@ -9,10 +9,9 @@ import {
   Trophy,
   Plus,
   Clock3,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import {
+  selectedVariant,
   cosmetics,
   slots,
   cosmeticById,
@@ -22,16 +21,12 @@ import {
 import { useAuth } from "../auth/AuthProvider";
 import { useI18n } from "../i18n/LanguageProvider";
 import { Pilot } from "./Pilot";
-import {
-  initialSuit,
-  suits,
-  useInventory,
-  useShopAccount,
-} from "./useInventory";
+import { suits, useInventory, useShopAccount } from "./useInventory";
 import "./flight.css";
 import "./shop.css";
 
 const categories = {
+  suit: "Anzug",
   paint: "Lackierung",
   shell: "Panzerung",
   helmet: "Helm",
@@ -60,40 +55,44 @@ function Wardrobe({ id }: { id: string }) {
   const { state } = useAuth();
   const { t, locale } = useI18n();
   const { shop, pending, change, error, reload } = useInventory(id);
-  const [tab, setTab] = useState<Tab>("shop");
-  const [selected, select] = useState<Cosmetic>(() => first("helmet"));
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("tab");
+  const tab =
+    requested === "locker" || requested === "coins" ? requested : "shop";
+  const [choice, select] = useState<{ view: Tab; item: Cosmetic }>();
   const [confirm, ask] = useState(false);
   const [saved, setSaved] = useState(false);
-  const key =
-    "mindclash.suit." + (state.status === "authenticated" ? id : "guest");
-  const [suit, setSuit] = useState(() => initialSuit(key));
-  function cycle(step: number) {
-    const next = (suit + step + suits.length) % suits.length;
-    setSuit(next);
-    try {
-      localStorage.setItem(key, suits[next]!);
-    } catch {
-      /* Only this visit. */
-    }
-  }
-  const { slot, price } = selected;
   const outfit = shop?.outfit ?? {};
+  const selected =
+    choice?.view === tab
+      ? choice.item
+      : tab === "locker"
+        ? (cosmeticById.get(outfit.suit ?? "") ?? classic("suit"))
+        : first("suit");
+  const { slot, price } = selected;
   const owned = (item: Cosmetic) =>
     !item.price || shop?.owned.includes(item.id);
   const equipped = (item: Cosmetic) =>
     item.id === (outfit[item.slot] ?? classic(item.slot).id);
   const preview = { ...outfit, [slot]: selected.id };
-  function pick(item: Cosmetic) {
-    select(item);
+  const suit = selectedVariant(preview, "suit");
+  function pick(item: Cosmetic, view: Tab = tab) {
+    select({ view, item });
     ask(false);
     setSaved(false);
   }
-  function choose(category: Slot, view = tab) {
+  function choose(category: Slot, view: Tab = tab) {
     const active = cosmeticById.get(outfit[category] ?? "");
-    pick(view === "locker" ? (active ?? classic(category)) : first(category));
+    pick(
+      view === "locker" ? (active ?? classic(category)) : first(category),
+      view,
+    );
   }
   function open(view: Tab) {
-    setTab(view);
+    setParams(view === "shop" ? {} : { tab: view }, {
+      replace: true,
+      preventScrollReset: true,
+    });
     choose(slot, view);
   }
   const items = cosmetics.filter(
@@ -194,7 +193,9 @@ function Wardrobe({ id }: { id: string }) {
                     />
                   ))}
                 </div>
-                <strong>{format.format(amount)} {t("Coins")}</strong>
+                <strong>
+                  {format.format(amount)} {t("Coins")}
+                </strong>
                 <span>
                   <Clock3 size={16} />
                   {t("In Arbeit")}
@@ -215,19 +216,7 @@ function Wardrobe({ id }: { id: string }) {
               <div className="display-pad" />
               <Pilot suit={suit} outfit={preview} />
               <div className="suit-switch">
-                <button
-                  onClick={() => cycle(-1)}
-                  aria-label={t("Vorheriger Anzug")}
-                >
-                  <ChevronLeft />
-                </button>
                 <strong>{suits[suit]}</strong>
-                <button
-                  onClick={() => cycle(1)}
-                  aria-label={t("Nächster Anzug")}
-                >
-                  <ChevronRight />
-                </button>
               </div>
             </div>
             <div className="buy-panel">
@@ -301,7 +290,7 @@ function Wardrobe({ id }: { id: string }) {
                   type="button"
                   className="item-tile"
                   data-item={item.id}
-                  data-suit={suit}
+                  data-suit={slot === "suit" ? item.variant : suit}
                   key={item.id}
                   disabled={pending}
                   aria-pressed={item.id === selected.id}
@@ -310,7 +299,7 @@ function Wardrobe({ id }: { id: string }) {
                   <span className="tile-art" data-tone={item.variant % 5}>
                     <Pilot
                       focus={item.price ? slot : undefined}
-                      suit={suit}
+                      suit={slot === "suit" ? item.variant : suit}
                       outfit={{ ...outfit, [slot]: item.id }}
                     />
                   </span>

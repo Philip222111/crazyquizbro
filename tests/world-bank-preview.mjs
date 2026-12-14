@@ -10,7 +10,7 @@ const { createServer } = await import(
   pathToFileURL(require.resolve("vite")).href
 );
 const port = Number(process.env.WORLD_PREVIEW_PORT ?? 5175);
-assert.ok(Number.isInteger(port) && port>=1024 && port<=65535);
+assert.ok(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const origin = "http://127.0.0.1:" + port;
 const teardown = [];
 const lifecycle = {
@@ -25,7 +25,8 @@ const stopped = new Promise((resolve) => {
   process.once("SIGTERM", resolve);
 });
 try {
-  const { env, localizedQuestions, publishTestQuestion } =
+  const full = process.env.WORLD_PREVIEW_FULL === "1";
+  const { env, localizedQuestions, publishTestQuestion, seedPreview } =
     await worldBankTestFixture(lifecycle, root, "en", origin, {
       TRAINING_ENABLED: "true",
       RATE_LIMIT_MAX: "1200",
@@ -39,6 +40,12 @@ try {
         ({ identity }) => identity.world === world,
       );
       assert.ok(pool.length >= 5, world);
+      if (full) {
+        for (let i = 0; i < pool.length; i += 500)
+          await seedPreview(pool.slice(i, i + 500));
+        console.log(language, world, pool.length);
+        continue;
+      }
       for (let i = 0; i < 5; i++)
         await publishTestQuestion(
           pool[Math.floor(((pool.length - 1) * i) / 4)],
@@ -63,7 +70,8 @@ try {
                   "background:#462766;color:#fff;padding:.4rem;text-align:center;font:600 14px system-ui",
               },
               children:
-                "TEST · Drafts / Entwürfe / Brouillons / Bozze / Borradores / Rascunhos · 5 × 24 × 6",
+                "TEST · Drafts / Entwürfe / Brouillons / Bozze / Borradores / Rascunhos · " +
+                (full ? "24 × 6" : "5 × 24 × 6"),
               injectTo: "body-prepend",
             },
           ];

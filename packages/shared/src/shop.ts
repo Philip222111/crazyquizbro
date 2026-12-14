@@ -2,6 +2,7 @@ import { z } from "zod";
 
 // Codes form part of the purchase ledger. Keep item keys stable when extending a collection.
 const collections = {
+  suit: "Classic Ion Lynx",
   paint:
     "Classic Ember Mango Solar Lime Jade Mint Lagoon Arctic Azure Cobalt Iris Orchid Candy Rose Cherry Copper Onyx Frost Sand",
   shell:

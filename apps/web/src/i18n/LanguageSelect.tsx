@@ -1,14 +1,20 @@
-import { Globe } from "lucide-react";
+import { ChevronDown, Globe } from "lucide-react";
 import { isLocale, supportedLocales } from "@mindclash/shared";
 import { nativeNames } from "./messages";
 import { useI18n } from "./LanguageProvider";
 
-export function LanguageSelect() {
+export function LanguageSelect({ compact = false }: { compact?: boolean }) {
   const { locale, t, busy, error, changeLanguage } = useI18n();
   return (
-    <div className="locale-control">
-      <label className="locale-select">
+    <div className={compact ? "top-language" : "locale-control"}>
+      <label className={compact ? "language-trigger" : "locale-select"}>
         <Globe size={17} aria-hidden="true" />
+        {compact && (
+          <>
+            <strong aria-hidden="true">{locale.toUpperCase()}</strong>
+            <ChevronDown size={14} aria-hidden="true" />
+          </>
+        )}
         <select
           aria-label={t("Sprachauswahl")}
           value={locale}

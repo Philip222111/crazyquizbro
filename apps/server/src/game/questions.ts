@@ -7,7 +7,7 @@ import { randomBytes, randomInt } from "node:crypto";
 import { asLocale, supportedLocales, type Locale } from "@mindclash/shared";
 import type { EngineConfig } from "./store.js";
 import { ApiException } from "../common/errors.js";
-import { publishedRevisionJoin } from "../modules/questions/question-read-model.js";
+
 import {
   eligibilityDay,
   questionHandlers,
@@ -37,8 +37,29 @@ const uuidList = (ids: string[]) =>
   Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`));
 const inList = (ids: string[], column: Prisma.Sql) =>
   ids.length ? Prisma.sql`AND ${column} IN (${uuidList(ids)})` : Prisma.empty;
+// Keep the live row and the last published snapshot separate. Converting every
+// complete question (including editorial sources) to JSON for each filter is
+// prohibitively expensive for a multilingual bank.
+const releaseFields = Prisma.sql`
+  LEFT JOIN "QuestionRevision" r ON r."questionId" = q.id AND r.version = q."publishedVersion"
+  CROSS JOIN LATERAL (SELECT
+    CASE WHEN q.version=q."publishedVersion" THEN q.language ELSE r.snapshot->>'language' END AS language,
+    CASE WHEN q.version=q."publishedVersion" THEN q.difficulty::text ELSE r.snapshot->>'difficulty' END AS difficulty,
+    CASE WHEN q.version=q."publishedVersion" THEN q."categoryId" ELSE (r.snapshot->>'categoryId')::uuid END AS category,
+    CASE WHEN q.version=q."publishedVersion" THEN q.type::text ELSE r.snapshot->>'type' END AS type,
+    CASE WHEN q.version=q."publishedVersion" THEN q.explanation ELSE r.snapshot->>'explanation' END AS explanation,
+    CASE WHEN q.version=q."publishedVersion" THEN q."contentKey" ELSE r.snapshot->>'contentKey' END AS source,
+    CASE WHEN q.version=q."publishedVersion" THEN q."originalId"::text ELSE r.snapshot->>'originalId' END AS original,
+    CASE WHEN q.version=q."publishedVersion" THEN q.editorial ELSE r.snapshot->'editorial' END AS editorial
+  ) release`;
+const gameSnapshot = Prisma.sql`CASE WHEN q.version=q."publishedVersion" THEN
+  jsonb_build_object('id', q.id, 'categoryId', q."categoryId", 'difficulty', q.difficulty,
+    'type', q.type, 'text', q.text, 'explanation', q.explanation,
+    'options', (SELECT jsonb_agg(jsonb_build_object('id',o.id,'text',o.text,'isCorrect',o."isCorrect") ORDER BY o.position)
+    FROM "QuestionOption" o WHERE o."questionId"=q.id))
+  ELSE r.snapshot END`;
 const canonicalRelease = Prisma.sql`coalesce(alias."canonicalId"::text,
-  release.content->'editorial'->'international'->>'canonicalId',release.content->>'originalId',q.id::text)`;
+  release.editorial->'international'->>'canonicalId',release.original,q.id::text)`;
 
 export async function gameLanguage(
   tx: Prisma.TransactionClient,
@@ -78,7 +99,7 @@ async function questionFilters(
   const topics =
     config.mode === "TRAINING" && config.rootIds.length
       ? Prisma.sql`AND (a.root IN (${uuidList(config.rootIds)})
-          OR release.content->>'contentKey' IN (
+          OR release.source IN (
             SELECT source FROM (${topicLinks}) linked WHERE root IN (${uuidList(config.rootIds)})
           )
           ${config.categoryIds.length ? Prisma.sql`OR a.id IN (${uuidList(config.categoryIds)})` : Prisma.empty})`
@@ -94,8 +115,8 @@ async function questionFilters(
       )`
       : Prisma.empty;
   return Prisma.sql`${eligibleReleases(date, config.format)}
-    AND split_part(lower(release.content->>'language'), '-', 1) = ${language}
-    AND release.content->>'difficulty' IN (${Prisma.join(config.difficulties)})
+    AND split_part(lower(release.language), '-', 1) = ${language}
+    AND release.difficulty IN (${Prisma.join(config.difficulties)})
     ${topics} ${mistakes}`;
 }
 
@@ -103,23 +124,27 @@ function eligibleReleases(date: Date, format: EngineConfig["format"]) {
   const day = eligibilityDay(date);
   return Prisma.sql`
     FROM "Question" q
-    ${publishedRevisionJoin}
+    ${releaseFields}
     LEFT JOIN "QuestionCanonicalAlias" alias ON alias."questionId"=q.id AND alias.version=q."publishedVersion"
-    JOIN active_categories a ON a.id = (release.content->>'categoryId')::uuid AND a.depth > 1
+    JOIN active_categories a ON a.id = release.category AND a.depth > 1
     CROSS JOIN LATERAL (
-      SELECT CASE WHEN q.version = q."publishedVersion" THEN
-        (SELECT jsonb_agg(jsonb_build_object('id', o.id, 'text', o.text, 'isCorrect', o."isCorrect") ORDER BY o.position)
-         FROM "QuestionOption" o WHERE o."questionId" = q.id)
-        ELSE release.content->'options' END AS options
+      SELECT count(*) AS total, count(*) FILTER (WHERE answer.correct) AS correct
+      FROM (
+        SELECT o."isCorrect" AS correct FROM "QuestionOption" o
+        WHERE q.version=q."publishedVersion" AND o."questionId"=q.id
+        UNION ALL
+        SELECT opt->'isCorrect' = 'true' FROM jsonb_array_elements(r.snapshot->'options') opt
+        WHERE q.version<>q."publishedVersion"
+      ) answer
     ) qopts
     WHERE q."publishedVersion" IS NOT NULL
       AND q."developmentKey" IS NULL AND q.status NOT IN ('ARCHIVED','REJECTED')
-      AND release.content->>'type' = ${format} AND btrim(release.content->>'explanation') <> ''
-      AND release.content->'editorial'->'sources' @> '[{"status":"CHECKED"}]'::jsonb
-      AND coalesce(release.content->'editorial'->'currency'->>'validUntil', '9999-12-31') >= ${day}
-      AND coalesce(release.content->'editorial'->'currency'->>'nextReview', '9999-12-31') >= ${day}
-      AND jsonb_array_length(qopts.options) BETWEEN 2 AND 6
-      AND (SELECT count(*) FROM jsonb_array_elements(qopts.options) o WHERE o->'isCorrect' = 'true') = 1`;
+      AND release.type = ${format} AND btrim(release.explanation) <> ''
+      AND release.editorial->'sources' @> '[{"status":"CHECKED"}]'::jsonb
+      AND coalesce(release.editorial->'currency'->>'validUntil', '9999-12-31') >= ${day}
+      AND coalesce(release.editorial->'currency'->>'nextReview', '9999-12-31') >= ${day}
+      AND qopts.total BETWEEN 2 AND 6
+      AND qopts.correct = 1`;
 }
 
 export async function playableQuestions(
@@ -136,8 +161,8 @@ export async function playableQuestions(
 export async function trainingInventory(tx: Prisma.TransactionClient, date: Date) {
   const rows = await tx.$queryRaw<{ topic: string; language: Locale; count: number }[]>`
     ${categories}, links AS MATERIALIZED (${topicLinks}), pool AS MATERIALIZED (
-      SELECT a.root, a.id, release.content->>'contentKey' AS source,
-        split_part(lower(release.content->>'language'),'-',1) AS language,
+      SELECT a.root, a.id, release.source AS source,
+        split_part(lower(release.language),'-',1) AS language,
         ${canonicalRelease} AS canonical
       ${eligibleReleases(date, "MULTIPLE_CHOICE")}
     )
@@ -158,7 +183,7 @@ export async function playableCoverage(
 ) {
   const rows = await tx.$queryRaw<{ language: string | null; count: number }[]>`
     ${categories}, pool AS (
-      SELECT split_part(lower(release.content->>'language'),'-',1) AS language,
+      SELECT split_part(lower(release.language),'-',1) AS language,
         ${canonicalRelease} AS canonical
       ${eligibleReleases(date, "MULTIPLE_CHOICE")})
     SELECT language,count(DISTINCT canonical)::int AS count FROM pool
@@ -173,7 +198,7 @@ export async function playableCoverage(
   };
 }
 
-const openTriviaRelease = Prisma.sql`coalesce(release.content->>'contentKey', '') LIKE 'en.opentdb.%'`;
+const openTriviaRelease = Prisma.sql`coalesce(release.source, '') LIKE 'en.opentdb.%'`;
 
 export async function coreQuestionLanguages(
   tx: Prisma.TransactionClient,
@@ -188,9 +213,9 @@ export async function coreQuestionLanguages(
   }[]>`
     ${categories}, releases AS (
       SELECT q.id, ${canonicalRelease} AS canonical,
-        split_part(lower(release.content->>'language'),'-',1) AS language,
-        release.content->>'difficulty' AS difficulty,
-        jsonb_array_length(qopts.options) AS options, ${openTriviaRelease} AS opentdb
+        split_part(lower(release.language),'-',1) AS language,
+        release.difficulty AS difficulty,
+        qopts.total AS options, ${openTriviaRelease} AS opentdb
       ${eligibleReleases(date, "MULTIPLE_CHOICE")}
     ), pool AS (
       SELECT language,
@@ -303,9 +328,9 @@ export async function selectGameQuestions(
   >`
     ${categories}, versions AS (
       SELECT q.id, q."publishedVersion" AS version, a.id AS "categoryId",
-             release.content->>'difficulty' AS difficulty, ${canonicalRelease} AS canonical,
+             release.difficulty AS difficulty, ${canonicalRelease} AS canonical,
              alias."questionId" IS NOT NULL AS legacy_alias, ${recentQuestion} AS recent,
-             release.content || jsonb_build_object('options', qopts.options) AS snapshot
+             ${gameSnapshot} AS snapshot
       ${filters}
     ), choices AS (
       SELECT DISTINCT ON (canonical) id,version,"categoryId",difficulty,snapshot,canonical,
@@ -371,9 +396,9 @@ export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: 
   }[]>`
     ${categories}, variants AS (
       SELECT DISTINCT ON (${canonicalRelease}) q.id, ${canonicalRelease} AS canonical,
-        release.content->>'difficulty' AS difficulty, ${openTriviaRelease} AS opentdb,
-        release.content || jsonb_build_object('options', qopts.options) AS snapshot
-      ${filters} AND jsonb_array_length(qopts.options) = 4
+        release.difficulty AS difficulty, ${openTriviaRelease} AS opentdb,
+        ${gameSnapshot} AS snapshot
+      ${filters} AND qopts.total = 4
       ORDER BY ${canonicalRelease}, q.id
     ), ordered AS (
       SELECT *,

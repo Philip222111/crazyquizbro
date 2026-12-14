@@ -12,13 +12,6 @@ export function useShopAccount() {
       : "";
 }
 export const suits = ["Nova", "Ion", "Lynx"];
-export function initialSuit(key: string) {
-  try {
-    return Math.max(0, suits.indexOf(localStorage.getItem(key) ?? ""));
-  } catch {
-    return 0;
-  }
-}
 export function useInventory(id: string) {
   const [current, setCurrent] = useState<{
     id: string;

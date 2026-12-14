@@ -31,7 +31,6 @@ export default function CoreHome() {
       <div className="core-home-top" data-modes={online || training}>
         <FlightDeck
           key={account}
-          account={account}
           name={name}
           mode={preview}
         />

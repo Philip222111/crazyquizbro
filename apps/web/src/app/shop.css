@@ -218,22 +218,16 @@
   background: #0b0c28ed;
   border: 1px solid #7479ae;
 }
-.suit-switch button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  border-radius: 50%;
-}
+
 .suit-switch strong {
   white-space: nowrap;
   overflow-wrap: normal;
 }
 .suit-switch {
+  padding: 0.5rem 1rem;
   width: max-content;
 }
-.suit-switch button:hover {
-  background: #5a43c4;
-}
+
 .buy-panel {
   display: grid;
   gap: 0.65rem;
@@ -539,9 +533,7 @@
   .coin-store > div {
     grid-template-columns: 1fr;
   }
-  .suit-switch button {
-    width: 40px;
-  }
+
   .display-case {
     min-height: 12rem;
   }

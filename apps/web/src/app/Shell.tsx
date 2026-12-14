@@ -15,7 +15,8 @@ import {
   useMatches,
   useNavigation,
 } from "react-router-dom";
-import { ChevronDown, UserRound } from "lucide-react";
+import { LanguageSelect } from "../i18n/LanguageSelect";
+import { ChevronDown, ShoppingBag, UserRound } from "lucide-react";
 import { Toast } from "../components/ui";
 import { getHealth } from "../system-data";
 import { PlatformNotice, usePlatform } from "./PlatformNotice";
@@ -232,85 +233,93 @@ function ApplicationShell() {
             />
           </Link>
           <MainNavigation />
-          <details
-            className="guest"
-            key={pathname}
-            ref={accountMenu}
-            onBlur={(event) => {
-              if (
-                event.relatedTarget &&
-                !event.currentTarget.contains(event.relatedTarget)
-              ) {
-                event.currentTarget.open = false;
-              }
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && event.currentTarget.open) {
-                event.preventDefault();
-                event.currentTarget.open = false;
-                accountTrigger.current?.focus();
-              }
-            }}
-          >
-            <summary ref={accountTrigger}>
-              {profile ? (
-                <Suspense fallback={<UserRound size={16} aria-hidden="true" />}>
-                  <ProfileAvatar avatar={profile.avatar} size={24} />
-                </Suspense>
-              ) : (
-                <UserRound size={16} aria-hidden="true" />
-              )}{" "}
-              <span className="account-name">
-                {auth.state.status === "authenticated"
-                  ? (profile?.displayName ?? auth.state.user.displayName)
-                  : t("Gast")}
-              </span>
-              <ChevronDown
-                className="account-chevron"
-                size={15}
-                aria-hidden="true"
-              />
-            </summary>
-            <div>
-              {(
-                [
-                  ["/profile", "Profil"],
-                  ["/shop", "Kosmetischer Shop"],
-                  ["/settings", "Einstellungen"],
-                  ...(auth.state.status === "authenticated"
-                    ? ([
-                        ["/settings?bereich=Konto", "Kontoeinstellungen"],
-                        ["/profile?bearbeiten=1", "Profil bearbeiten"],
-                      ] as const)
-                    : ([
-                        ["/login", "Anmelden"],
-                        ["/register", "Registrieren"],
-                      ] as const)),
-                ] as const
-              ).map(([url, name]) => (
-                <Link
-                  key={url}
-                  to={url}
-                  onClick={() => {
-                    if (accountMenu.current) accountMenu.current.open = false;
-                  }}
-                >
-                  {label(name)}
-                </Link>
-              ))}
-              {auth.state.status === "authenticated" && (
-                <button
-                  type="button"
-                  className="ds-button ds-button--outline"
-                  disabled={logout.pending}
-                  onClick={() => void logout.run(auth.logout)}
-                >
-                  {t("Abmelden")}
-                </button>
-              )}
-              {logout.error && <p role="alert">{label(logout.error)}</p>}
-            </div>
-          </details>
+          <div className="top-actions">
+            <NavLink className="shop-tab" to="/shop" aria-label={t("Itemshop")}>
+              <ShoppingBag size={18} aria-hidden="true" />
+              <span>{t("Itemshop")}</span>
+            </NavLink>
+            <LanguageSelect compact />
+            <details
+              className="guest"
+              key={pathname}
+              ref={accountMenu}
+              onBlur={(event) => {
+                if (
+                  event.relatedTarget &&
+                  !event.currentTarget.contains(event.relatedTarget)
+                ) {
+                  event.currentTarget.open = false;
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && event.currentTarget.open) {
+                  event.preventDefault();
+                  event.currentTarget.open = false;
+                  accountTrigger.current?.focus();
+                }
+              }}
+            >
+              <summary ref={accountTrigger}>
+                {profile ? (
+                  <Suspense
+                    fallback={<UserRound size={16} aria-hidden="true" />}
+                  >
+                    <ProfileAvatar avatar={profile.avatar} size={24} />
+                  </Suspense>
+                ) : (
+                  <UserRound size={16} aria-hidden="true" />
+                )}{" "}
+                <span className="account-name">
+                  {auth.state.status === "authenticated"
+                    ? (profile?.displayName ?? auth.state.user.displayName)
+                    : t("Gast")}
+                </span>
+                <ChevronDown
+                  className="account-chevron"
+                  size={15}
+                  aria-hidden="true"
+                />
+              </summary>
+              <div>
+                {(
+                  [
+                    ["/profile", "Profil"],
+                    ["/settings", "Einstellungen"],
+                    ...(auth.state.status === "authenticated"
+                      ? ([
+                          ["/settings?bereich=Konto", "Kontoeinstellungen"],
+                          ["/profile?bearbeiten=1", "Profil bearbeiten"],
+                        ] as const)
+                      : ([
+                          ["/login", "Anmelden"],
+                          ["/register", "Registrieren"],
+                        ] as const)),
+                  ] as const
+                ).map(([url, name]) => (
+                  <Link
+                    key={url}
+                    to={url}
+                    onClick={() => {
+                      if (accountMenu.current) accountMenu.current.open = false;
+                    }}
+                  >
+                    {label(name)}
+                  </Link>
+                ))}
+                {auth.state.status === "authenticated" && (
+                  <button
+                    type="button"
+                    className="ds-button ds-button--outline"
+                    disabled={logout.pending}
+                    onClick={() => void logout.run(auth.logout)}
+                  >
+                    {t("Abmelden")}
+                  </button>
+                )}
+                {logout.error && <p role="alert">{label(logout.error)}</p>}
+              </div>
+            </details>
+          </div>
         </div>
         <div className="route-progress" role="status">
           {busy && (

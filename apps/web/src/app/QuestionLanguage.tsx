@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { isLocale, type Locale } from "@mindclash/shared";
 import type { CoreQuestionLanguages } from "@mindclash/shared/game";
@@ -10,7 +11,9 @@ const openTriviaCredit = { source: "Open Trivia DB", license: "CC BY-SA 4.0" };
 
 export function useQuestionLanguage(account: string, mode: keyof CoreQuestionLanguages, topicLocales?: Locale[]) {
   const { locale } = useI18n();
-  const [chosen, setChosen] = useState<Locale>();
+  const [params] = useSearchParams();
+  const initial = mode === "training" && params.has("welt") ? params.get("sprache") : null;
+  const [chosen, setChosen] = useState<Locale | undefined>(() => initial && isLocale(initial) ? initial : undefined);
   const [result, setResult] = useState<CoreQuestionLanguages | null>();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {

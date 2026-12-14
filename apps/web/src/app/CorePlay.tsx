@@ -432,6 +432,7 @@ export default function CorePlay() {
   const next = new URLSearchParams();
   if (mode) next.set("modus", mode);
   if (topic) next.set("welt", topic);
+  if (topic && params.has("sprache")) next.set("sprache", params.get("sprache") ?? "");
   if (code) next.set("code", code);
   if (format) next.set("format", format);
   const online = mode !== "training";

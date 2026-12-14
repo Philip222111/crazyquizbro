@@ -1,5 +1,7 @@
 # MINDCLASH gestalten
 
+[UX-01/02](docs/requirements/TASK_LOBBY_UX.md) verankert Shop und Sprachauswahl in der Kopfzeile. Die Lobby zeigt die ausgerüstete Figur mit Inventarzugang. Alle starten mit Nova.
+
 [MC-009-R7](docs/requirements/TASK_LOBBY_3D.md) ergänzt R6 um den perspektivischen Hangar. Plattform und Pilot teilen eine Mittelachse. Reduzierte Bewegung stoppt auch die Mausparallaxe.
 
 [MC-009-R6](docs/requirements/TASK_LOBBY.md) ersetzt auf der Startseite die Linienform durch eine animierte Raumbasis mit eigenem Anzug und Spielerwerten. Modusfokus färbt die Plattform. Die Spielauswahl behält die Liniengrafik.

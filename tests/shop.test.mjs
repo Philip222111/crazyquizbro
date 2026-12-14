@@ -11,8 +11,8 @@ import {
 
 test("The wardrobe catalog keeps a free default per slot and unique stable purchase references", () => {
   assert.equal(cosmetics.length, cosmeticById.size);
-  assert.equal(slots.length, 9);
-  assert.equal(cosmetics.filter((item) => item.price > 0).length, 98);
+  assert.equal(slots.length, 10);
+  assert.equal(cosmetics.filter((item) => item.price > 0).length, 100);
   for (const slot of slots) {
     const collection = cosmetics.filter((i) => i.slot === slot);
     assert.deepEqual(

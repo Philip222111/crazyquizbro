@@ -75,11 +75,14 @@ test(
     const guestWorld = guestPage.getByRole("link", { name: /Redaktionstest/ });
     assert.match(await guestWorld.innerText(), /Deutsch/);
     await guestWorld.click();
+    await guestPage.locator(".world-language select").waitFor();
+    assert.equal(await guestPage.locator(".world-language select").inputValue(), "de");
     await guestPage.getByRole("link", { name: "Thema spielen" }).click();
     await guestPage.locator(".core-configuration:focus").waitFor();
     await guestEntry.focus();
     await guestEntry.press("Enter");
     await guestPage.getByLabel("Fragensprache").waitFor();
+    assert.equal(await guestPage.getByLabel("Fragensprache").inputValue(), "de");
     assert.equal(await guestPage.getByLabel("Fragenanzahl").inputValue(), "5");
     await guestPage.getByRole("button", { name: "Spiel starten" }).click();
     await guestPage.waitForURL("**/match/*");
@@ -143,7 +146,7 @@ test(
       .waitFor();
     const nav = playerPage.getByRole("navigation", { name: "Hauptnavigation" });
     await nav.getByRole("link", { name: "Rangliste" }).waitFor();
-    assert.deepEqual(await nav.getByRole("link").allTextContents(), [
+    assert.deepEqual(await nav.evaluate(node => Array.from(node.querySelectorAll("a"), a => a.textContent)), [
       "Start",
       "Wissenswelten",
       "Spielen",
@@ -160,12 +163,11 @@ test(
     assert.ok(Math.abs(platform.x + platform.width / 2 - pilot.x - pilot.width / 2) < 2);
     assert.ok(pilot.y + pilot.height > platform.y && pilot.y + pilot.height < platform.y + platform.height);
     await playerPage.locator(".flight .core-progress").waitFor();
-    const nextSuit=playerPage.getByRole("button",{name:"Nächster Anzug"});
-    await nextSuit.focus();
-    await nextSuit.press("Enter");
-    await playerPage.locator('.flight[data-suit="1"]').waitFor();
-    await playerPage.reload();
-    await playerPage.locator('.flight[data-suit="1"]').waitFor();
+    await playerPage.locator('.flight[data-suit="0"] .locker').waitFor();
+    await playerPage.locator(".shop-tab").press("Enter");
+    await playerPage.locator('[data-item="suit.ion"]').waitFor();
+    await playerPage.locator(".shop-top a").click();
+    await playerPage.locator('.flight[data-suit="0"]').waitFor();
     assert.equal(await playerPage.getByText("Backend bereit").count(), 0);
     assert.equal(await playerPage.locator(".core-modes a").count(), 4);
     for (const mode of ["pyramid", "training", "unranked", "ranked"]) {

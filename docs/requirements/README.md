@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[UX-01 bis UX-03](TASK_LOBBY_UX.md) · 14. Dezember 2026. Sprach-Dropdowns, Shopzugang, Startanzug und vollständige Testvorschau.
+
 [MC-009-R7](TASK_LOBBY_3D.md) · 14. Dezember 2026. Räumliche Startlobby und Statusabgleich.
 
 [SHOP-01 bis SHOP-04](TASK_SHOP.md) · 14. Dezember 2026. Itemshop zur persönlichen Lobby mit erspielten Coins.

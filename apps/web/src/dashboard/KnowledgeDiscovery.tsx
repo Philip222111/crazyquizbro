@@ -118,7 +118,7 @@ export function KnowledgeDiscovery({
                   <CategoryCard
                     slug={node.slug}
                     title={node.name}
-                    description={compact ? topicSummary(node, t("In Vorbereitung")) : node.description}
+                    description={compact ? topicSummary(node, t("In Vorbereitung"), locale) : node.description}
                   />
                 </Link>
               ))}

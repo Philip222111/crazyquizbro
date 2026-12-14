@@ -26,6 +26,7 @@ test(
       .filter({ hasText: "TEST · Drafts" })
       .first()
       .waitFor();
+    await p.locator('.flight[data-suit="0"] .locker').waitFor();
     await p.locator(".flight button.ds-button").click();
     await p.locator(".core-setup select").nth(1).selectOption("5");
     await p.locator(".core-setup > button").last().click();
@@ -71,9 +72,9 @@ test(
         count++;
       }
     }
-    assert.equal(count, 98);
-    await p.locator(".filters button").nth(2).click();
-    await p.locator('[data-item="helmet.crown"]').click();
+    assert.equal(count, 100);
+    await p.locator(".filters button").nth(slots.indexOf("suit")).click();
+    await p.locator('[data-item="suit.ion"]').click();
     const buy = p.locator("button.shop-buy");
     await buy.click();
     await p.locator(".withdraw").click();
@@ -92,10 +93,10 @@ test(
     await p.locator(".wearing").waitFor();
     await p.locator(".market-tabs button").nth(1).click();
     assert.equal(await p.locator(".item-tile").count(), 2);
-    await p.locator('[data-item="helmet.classic"]').click();
+    await p.locator('[data-item="suit.classic"]').click();
     await buy.click();
     await p.locator(".purchase-saved").waitFor();
-    await p.locator('[data-item="helmet.crown"]').click();
+    await p.locator('[data-item="suit.ion"]').click();
     await buy.click();
     await p.locator(".purchase-saved").waitFor();
     assert.equal(
@@ -109,7 +110,7 @@ test(
       0,
     );
     await p.locator(".shop-top a").click();
-    await p.locator('.flight .pilot-head path[fill="#ffca4c"]').waitFor();
+    await p.locator('.flight[data-suit="1"] .pilot').waitFor();
     assert.deepEqual(errors, []);
   },
 );

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import {
   planContentImport,
@@ -111,7 +112,90 @@ export async function worldBankTestFixture(t, root, language, origin, options) {
     });
   }
 
+  // High-volume sandbox only. Same test identities, checks and transaction boundary
+  // as the single-row fixture. No production database or externally supplied client.
+  async function seedPreview(batch) {
+    assert.ok(batch.length > 0 && batch.length <= 500);
+    const questions = batch.map(({ checked: draft }) => {
+      assert.equal(draft.solution.format, "MULTIPLE_CHOICE");
+      return {
+        id: randomUUID(),
+        type: draft.solution.format,
+        categoryId: draft.categoryId,
+        difficulty: draft.difficulty,
+        language: draft.language,
+        text: draft.text,
+        explanation: draft.explanation,
+        editorial: draft,
+        editorId: editor.id,
+        authorId: editor.id,
+        origin: "IMPORTED",
+      };
+    });
+    const where = { id: { in: questions.map((q) => q.id) } };
+    await db.$transaction(
+      async (tx) => {
+        const [target] =
+          await tx.$queryRaw`SELECT current_database() AS db, current_schema() AS schema`;
+        assert.equal(target.db, "mindclash_test");
+        assert.equal(target.schema, env.database.schema);
+        assert.match(target.schema, /^test_[a-f0-9]{32}$/);
+        await tx.question.createMany({ data: questions });
+        await tx.questionOption.createMany({
+          data: questions.flatMap((q) =>
+            q.editorial.solution.options.map(({ text, correct }, position) => ({
+              questionId: q.id,
+              position,
+              text,
+              isCorrect: correct,
+            })),
+          ),
+        });
+        await tx.questionSource.createMany({
+          data: questions.flatMap((q) =>
+            q.editorial.sources.map((source) => ({
+              questionId: q.id,
+              name: source.title,
+              reference: source.url,
+            })),
+          ),
+        });
+        await tx.question.updateMany({ where, data: { status: "IN_REVIEW" } });
+        const reviewedAt = new Date();
+        await tx.questionReview.createMany({
+          data: questions.map((q) => ({
+            questionId: q.id,
+            version: 1,
+            reviewedAt,
+            reviewerId: admin.id,
+            status: "APPROVED",
+            comment: reason,
+          })),
+        });
+        await tx.question.updateMany({
+          where,
+          data: { status: "APPROVED", reviewedAt },
+        });
+        await tx.question.updateMany({
+          where,
+          data: { status: "PUBLISHED", publishedVersion: 1 },
+        });
+        await tx.adminAuditEvent.createMany({
+          data: questions.map((q) => ({
+            actorId: admin.id,
+            action: "world-bank-test-publication",
+            resource: "question",
+            resourceId: q.id,
+            reason,
+          })),
+        });
+      },
+      { timeout: 30000 },
+    );
+  }
+
   return {
+    seedPreview,
     env,
     db,
     player,

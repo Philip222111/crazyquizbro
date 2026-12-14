@@ -1,12 +1,5 @@
-import { useState } from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Play,
-  UserRound,
-  ShoppingBag,
-  Coins,
-} from "lucide-react";
+import { selectedVariant } from "@mindclash/shared/game";
+import { Shirt, Play, UserRound, Coins } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { useAuthAction } from "../auth/AuthFields";
@@ -18,40 +11,17 @@ import { LaunchSite } from "./LaunchSite";
 import type { OrbitMode } from "./Orbit";
 import "./flight.css";
 
-import {
-  useInventory,
-  useShopAccount,
-  initialSuit,
-  suits,
-} from "./useInventory";
+import { useInventory, useShopAccount, suits } from "./useInventory";
 import { colors } from "./Gear";
 
-export function FlightDeck({
-  mode,
-  account,
-  name,
-}: {
-  mode: OrbitMode;
-  account: string;
-  name: string;
-}) {
+export function FlightDeck({ mode, name }: { mode: OrbitMode; name: string }) {
   const { t } = useI18n();
   const { state, authenticated } = useAuth();
   const { training, online } = useCoreFeatures();
   const navigate = useNavigate();
   const guest = useAuthAction();
   const { shop } = useInventory(useShopAccount());
-  const key = "mindclash.suit." + account;
-  const [suit, setSuit] = useState(() => initialSuit(key));
-  function cycle(step: number) {
-    const next = (suit + step + suits.length) % suits.length;
-    setSuit(next);
-    try {
-      localStorage.setItem(key, suits[next]!);
-    } catch {
-      /* Keep this visit usable without storage. */
-    }
-  }
+  const suit = selectedVariant(shop?.outfit ?? {}, "suit");
   return (
     <section
       className="flight"
@@ -77,16 +47,12 @@ export function FlightDeck({
             <UserRound size={16} aria-hidden="true" />
             <bdi>{name}</bdi>
           </div>
-          <Link className="shop-entry" to="/shop">
-            <ShoppingBag size={16} aria-hidden="true" />
-            {t("Itemshop")}
-            {shop && (
-              <>
-                <Coins aria-hidden="true" size={16} />
-                {shop.balance}
-              </>
-            )}
-          </Link>
+          {shop && (
+            <Link className="shop-entry" to="/shop">
+              <Coins aria-hidden="true" size={16} />
+              {shop.balance} {t("Coins")}
+            </Link>
+          )}
         </div>
         <h1 id="core-hero">{t("Wie viel weisst du wirklich?")}</h1>
         {state.status === "authenticated" ? (
@@ -125,26 +91,14 @@ export function FlightDeck({
         )}
         {guest.error && <p role="alert">{guest.error}</p>}
       </div>
-      <div className="locker" role="group" aria-label={t("Anzug")}>
-        <button
-          type="button"
-          onClick={() => cycle(-1)}
-          aria-label={t("Vorheriger Anzug")}
-        >
-          <ChevronLeft />
-        </button>
-        <span aria-live="polite">
-          <i />
-          {suits[suit]}
-        </span>
-        <button
-          type="button"
-          onClick={() => cycle(1)}
-          aria-label={t("Nächster Anzug")}
-        >
-          <ChevronRight />
-        </button>
-      </div>
+      <Link
+        className="locker"
+        to="/shop?tab=locker"
+        aria-label={t("Anzug") + " · " + suits[suit] + " · " + t("Inventar")}
+      >
+        <Shirt size={17} aria-hidden="true" />
+        <span>{suits[suit]}</span>
+      </Link>
     </section>
   );
 }

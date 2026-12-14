@@ -566,3 +566,22 @@
 }
 .core-question-credit { display: block; margin-block-start: .35rem; color: var(--muted); }
 .core-question-credit a { text-decoration: underline; text-underline-offset: .2em; }
+.world-language {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.65rem;
+  font-size:.95rem;
+  margin-block:.75rem;
+}
+.world-language select {
+  min-height:44px;
+  max-width:100%;
+  padding-inline:.8rem;
+  border:1px solid var(--border);
+  border-radius:.7rem;
+  color:var(--text);
+  background:var(--card);
+  font:inherit;
+  cursor:pointer;
+}
