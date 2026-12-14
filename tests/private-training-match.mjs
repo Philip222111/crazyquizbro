@@ -84,7 +84,7 @@ export async function playTraining(page, db, mode, count) {
     if (!omit) {
       const choice = q.snapshot.options.find((o) => o.isCorrect === right);
       await open
-        .filter({ has: page.getByText(choice.text, { exact: true }) })
+        .and(page.getByRole("button", { name: choice.text, exact: true }))
         .click();
       if (i === 0 && mode === "SOLO_STANDARD") {
         await page
