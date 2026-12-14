@@ -38,6 +38,18 @@ Pro Quellenaufnahme liegt ein eigener Paketordner im privaten Content-Repository
 
 `node scripts/content.mjs validate <Paketordner>` prüft das Manifest. `dry-run` und `import` verwenden dieselben Eingabedateien sowie die vorhandene autorisierte lokale Redaktionssitzung. Für den isolierten Gesamttest bezeichnet `CONTENT_TEST_ROOT` den ersten Paketordner. Weitere Paketpfade stehen durch `|` getrennt in `CONTENT_TEST_EXTRA_ROOTS`. `node --env-file=.env --test --test-name-pattern="local editorial packages" tests/question-content.integration.mjs` prüft Vorschau, Import, sauberen Wiederholungslauf, Sprachabdeckung und den Erhalt der Entwicklungsfixtures. [Quellenregister](content/CONTENT_SOURCES.md) · [Sprachrevisionen](QUESTION_TRANSLATION_WORKFLOW.md)
 
+## Eine Datei pro Wissenswelt
+
+Die private Sammlung `world-bank` enthält `worlds/<welt>.json` für jede Wissenswelt. Eine Datei enthält alle sechs Fassungen pro kanonischer Frage. Jede Fassung behält ihre eigene Herkunft, Kategorie, Kennung und Versionsnummer. `manifest.json` bindet jede Datei über SHA-256. Mehrsprachige Folgerevisionen liegen in den bereits versionierten Revisionspaketen.
+
+```powershell
+node --experimental-strip-types scripts/build-world-bank.mjs ../mindclash-content/international ../mindclash-content/world-bank
+node --experimental-strip-types scripts/content.mjs validate ../mindclash-content/world-bank
+node --experimental-strip-types scripts/content.mjs dry-run ../mindclash-content/world-bank handwerk
+```
+
+Der erste Befehl bündelt die Basispakete in eine vollständige Kategorieausgabe. Ein identischer Durchlauf bestätigt den vorhandenen Bestand. Für eine abweichende Ausgabe einen neuen privaten Zielordner angeben. Der Importer akzeptiert die Sammlung als Alternative zu den entsprechenden Basispaketen und löst die Unterkategorien gegen das Zielsystem auf. Der Dry Run und der anschliessende Import benötigen eine gültige lokale Redaktionssitzung. Der Spielserver lädt die freigegebenen Revisionen aus PostgreSQL. [Abnahme der Weltdateien](acceptance/WORLD_QUESTION_BANK.md)
+
 ### Sprachgebundener Solo-Katalog mit Folgefassungen
 
 Für ein internationales Basispaket kann die lokale Redaktion zusätzlich einen zugehörigen, versionierten Revisionsordner angeben. Beide Pfade sind relativ zum privaten Checkout. Der erste Ordner liefert die Basis, der optionale zweite die unmittelbar folgenden Versionen. Die Vorbereitung prüft die Manifeste und die revisionsgebundenen Einzelbelege beider Ordner. Bei korrigierten Fragen ist der Beleg für die neue Sprachfassung massgeblich. Eine Folgefassung ohne eigenen Beleg bleibt als Entwurf importierbar. Die persönliche Quellenbestätigung und die getrennte Publikationsentscheidung finden in der lokalen Solo-Redaktion statt.

@@ -198,6 +198,7 @@ export default {
     "Perguntas respondidas incorretamente antes",
   Wissenswelten: "Mundos do conhecimento",
   "Alle Wissenswelten": "Todos os mundos do conhecimento",
+  "Alle Schwierigkeitsstufen": "Todos os níveis de dificuldade",
   "Favoriten übernehmen": "Usar favoritos",
   "Themen-Loadout übernehmen": "Usar os temas guardados",
   "Bis zu zwölf aktive Themen": "Até doze temas ativos",

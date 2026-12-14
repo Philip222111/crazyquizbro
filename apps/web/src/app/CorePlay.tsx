@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
+  coreTrainingDifficulties,
   trainingConfigSchema,
   type TrainingAvailability,
 } from "@mindclash/shared/training";
@@ -33,9 +34,10 @@ const modes = [
   ["ranked", "Ranked", "Tritt im Team um deinen Rang an.", Trophy],
 ] as const;
 const difficulty = [
-  ["easy", "Einfach", ["EASY"]],
-  ["normal", "Normal", ["EASY", "MEDIUM"]],
-  ["hard", "Schwierig", ["HARD", "EXPERT"]],
+  ["all", "Alle Schwierigkeitsstufen"],
+  ["easy", "Einfach"],
+  ["normal", "Normal"],
+  ["hard", "Schwierig"],
 ] as const;
 const botLevels = [
   ["ROOKIE", "Einfach"],
@@ -126,6 +128,8 @@ function LocalPlay({
   const worlds = useCoreWorlds();
   const [selection, setSelection] = useState(() => {
     const last = savedOptions(account, "training");
+    if (requestedTopic && requestedTopic !== last.topic)
+      return { ...last, topic: requestedTopic, count: 5 as const, level: "all" as const };
     return { ...last, topic: requestedTopic ?? last.topic };
   });
   const [available, setAvailable] = useState<{
@@ -176,7 +180,7 @@ function LocalPlay({
     answerMs: 15_000,
     questionCount: selection.count,
     language,
-    difficulties: difficulty.find(([id]) => id === selection.level)?.[2],
+    difficulties: coreTrainingDifficulties[selection.level],
     rootIds: topic && !topic.parentId ? [topic.id] : [],
     categoryIds: topic?.parentId ? [topic.id] : [],
     bots: Array.from({ length: bots }, () => ({

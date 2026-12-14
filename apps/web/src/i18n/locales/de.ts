@@ -196,6 +196,7 @@ export default {
   "Früher falsch beantwortete Fragen": "Früher falsch beantwortete Fragen",
   Wissenswelten: "Wissenswelten",
   "Alle Wissenswelten": "Alle Wissenswelten",
+  "Alle Schwierigkeitsstufen": "Alle Schwierigkeitsstufen",
   "Favoriten übernehmen": "Favoriten übernehmen",
   "Themen-Loadout übernehmen": "Themen-Loadout übernehmen",
   "Bis zu zwölf aktive Themen": "Bis zu zwölf aktive Themen",

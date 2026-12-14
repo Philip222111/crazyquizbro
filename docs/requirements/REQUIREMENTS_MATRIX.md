@@ -970,3 +970,11 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | CORE-19 | Quizstudio, Gewinnleiter, Teilnehmer und Siegerehrung in sechs Oberflächensprachen. [Browserprüfung](../../tests/core-game.browser.mjs) · [Abnahme](../acceptance/CORE_PYRAMID_QUIZSHOW.md) |
 | CORE-20 | Vier Einstiege mit wählbarer Fragensprache und veröffentlichten Fragen. [Anforderung](TASK_CORE_PLAYABLE_MODES.md) · [Abnahme](../acceptance/CORE_PLAYABLE_MODES.md) |
 | CORE-21 | Sprachgebundene Spielanlage, Team-Suche und Lobby. [Anforderung](TASK_CORE_PLAYABLE_MODES.md) · [Abnahme](../acceptance/CORE_PLAYABLE_MODES.md) |
+
+## Fragenbestand für alle Wissenswelten
+
+| Kennung | Nachweis und Stand |
+| --- | --- |
+| POOL-01 | 24 private Weltdateien mit sechs lokalisierten Fassungen je Frage. Der bestehende Importer validiert und lädt die Dateien. [Abnahme](../acceptance/WORLD_QUESTION_BANK.md) |
+| POOL-02 | Teilweise. Die erste Ausgabe enthält 2’764 kanonische IDs, darunter 176 neue quellengebundene Fragen. Rund 1’000 eigenständige Fragen je Welt bleiben offen. [Anforderungen](TASK_WORLD_QUESTION_BANK.md) · [Abnahme](../acceptance/WORLD_QUESTION_BANK.md) |
+| POOL-03 | Teilweise. Die lokale Testvorschau stellt alle Welten bereit. Der reguläre Bestand erfordert die autorisierte, fachlich bestätigte Veröffentlichung weiterer Sprachfassungen. [Abnahme](../acceptance/WORLD_QUESTION_BANK.md) |

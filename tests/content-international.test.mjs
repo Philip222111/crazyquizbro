@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { readLiteralRows } from "../scripts/content-importers/open-quiz-bank/source.mjs";
@@ -10,7 +10,7 @@ import {
 } from "../scripts/content-importers/open-quiz-bank/adapt.mjs";
 import { groupCapitals } from "../scripts/content-importers/open-quiz-bank/capitals.mjs";
 import { writePackages } from "../scripts/content-importers/packages.mjs";
-import { inspectContent } from "../scripts/question-content.mjs";
+import { inspectContent, worldFileSchemaVersion } from "../scripts/question-content.mjs";
 
 // Synthetic data only. The package fixtures explicitly differ from the private selection.
 const sample = (fields = {}) => ({
@@ -135,4 +135,31 @@ test("international package validator detects divergent correct identities, miss
       (i) => i.code === "INCOMPLETE_LANGUAGES",
     ),
   );
+});
+
+test("one world file preserves language identities and is bound to its manifest", async (t) => {
+  const temp = await mkdtemp(join(tmpdir(), "mindclash-world-file-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  await mkdir(join(temp, "worlds"));
+  const filename = join(temp, "worlds", "mathematik.json");
+  const pkg = {
+    schemaVersion: worldFileSchemaVersion,
+    packageVersion: "1.0.0",
+    world: "mathematik",
+    questions: data(),
+  };
+  await writeFile(filename, JSON.stringify(pkg));
+  const original = await inspectContent(temp, { checkManifest: false });
+  assert.deepEqual(original.issues, []);
+  assert.equal(original.manifest.canonicalCount, 1);
+  assert.equal(original.manifest.questionCount, 6);
+  assert.deepEqual(original.manifest.languages, ["en", "de", "fr", "it", "es", "pt"]);
+  assert.equal(original.manifest.packages[0].file, "worlds/mathematik.json");
+  await writeFile(join(temp, "manifest.json"), JSON.stringify(original.manifest));
+  assert.deepEqual((await inspectContent(temp)).issues, []);
+  pkg.questions.pop();
+  await writeFile(filename, JSON.stringify(pkg));
+  const modified = await inspectContent(temp);
+  assert.ok(modified.issues.some((issue) => issue.code === "MANIFEST"));
+  assert.ok(modified.issues.some((issue) => issue.code === "INCOMPLETE_LANGUAGES"));
 });

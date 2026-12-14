@@ -159,6 +159,8 @@ test(
     await playerPage.getByRole("link", { name: "Thema spielen" }).click();
     const configuration = playerPage.locator(".core-configuration");
     await configuration.getByLabel("Fragenanzahl").waitFor();
+    assert.equal(await configuration.getByLabel("Fragenanzahl").inputValue(), "5");
+    assert.equal(await configuration.getByLabel("Frageschwierigkeit").inputValue(), "all");
     const configBox = await configuration.boundingBox();
     const selectorBox = await playerPage.locator(".core-modes").boundingBox();
     assert.ok(
@@ -168,7 +170,7 @@ test(
     );
     await playerPage.getByLabel("Fragenanzahl").selectOption("20");
     await playerPage
-      .getByText("12 Fragen für diese Auswahl verfügbar.")
+      .getByText("16 Fragen für diese Auswahl verfügbar.")
       .waitFor();
     assert.ok(
       await playerPage

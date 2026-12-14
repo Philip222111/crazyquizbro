@@ -195,6 +195,7 @@ export default {
   "Früher falsch beantwortete Fragen": "Previously missed questions",
   Wissenswelten: "Knowledge worlds",
   "Alle Wissenswelten": "All knowledge worlds",
+  "Alle Schwierigkeitsstufen": "All difficulty levels",
   "Favoriten übernehmen": "Use favourites",
   "Themen-Loadout übernehmen": "Use saved topics",
   "Bis zu zwölf aktive Themen": "Up to twelve active topics",

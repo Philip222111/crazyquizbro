@@ -203,7 +203,7 @@ export function selectFact(entity, prop) {
     referenceCount: claim.references?.length || 0,
   };
 }
-async function collect(key, dir) {
+async function collect(key, dir, page) {
   const [kind, prop, , , pattern] = topics[key];
   const core = pattern ?? "?s wdt:P31 wd:" + kind + "; wdt:" + prop + " ?v.";
   const search = searchQueries[key];
@@ -246,12 +246,14 @@ async function collect(key, dir) {
       srsearch: query,
       srnamespace: "0",
       srlimit: "130",
+      ...(page ? { sroffset: String(page * 130) } : {}),
       srprop: "",
       format: "json",
     });
     const found = await get("https://www.wikidata.org/w/api.php?" + params);
     ids = found.query.search.map((e) => e.title);
   } else if (!byTitle) {
+    if (page) throw Error("Additional pages require a Wikidata search query");
     const list = await get(
       "https://query.wikidata.org/sparql?format=json&query=" +
         encodeURIComponent(query),
@@ -301,6 +303,7 @@ async function collect(key, dir) {
     license: "CC0-1.0",
     fetched: new Date().toISOString(),
     query,
+    ...(page ? { searchOffset: page * 130 } : {}),
     examined: ids.length,
     rows,
     answers,
@@ -318,11 +321,19 @@ if (
 ) {
   const dir = resolve(process.argv[2]);
   await mkdir(dir, { recursive: true });
-  const selected = process.argv.slice(3);
+  const args = process.argv.slice(3);
+  const pageArg = args.find((value) => value.startsWith("--page="));
+  const page = Number(pageArg?.slice("--page=".length) ?? 0);
+  const selected = args.filter((value) => value !== pageArg);
+  if (!Number.isSafeInteger(page) || page < 0 || page > 8 || (page && !selected.length))
+    throw Error("Select known topics and a search page from 0 to 8");
+  if (selected.some((key) => !Object.hasOwn(topics, key))) throw Error("Unknown topic");
   for (const key of selected.length ? selected : Object.keys(topics)) {
     try {
       const prev = JSON.parse(await readFile(join(dir, key + ".json")));
       if (Array.isArray(prev.rows)) {
+        if ((prev.searchOffset ?? 0) !== page * 130)
+          throw Error("Use a separate snapshot directory for each search page");
         console.log(key, "cached");
         continue;
       }
@@ -330,7 +341,7 @@ if (
       if (err.code !== "ENOENT") throw err;
     }
     try {
-      await collect(key, dir);
+      await collect(key, dir, page);
     } catch (e) {
       console.error(key, e.message);
       process.exitCode = 1;

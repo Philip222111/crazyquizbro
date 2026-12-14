@@ -196,6 +196,7 @@ export default {
   "Früher falsch beantwortete Fragen": "Preguntas falladas anteriormente",
   Wissenswelten: "Mundos del saber",
   "Alle Wissenswelten": "Todos los mundos del saber",
+  "Alle Schwierigkeitsstufen": "Todos los niveles de dificultad",
   "Favoriten übernehmen": "Usar favoritos",
   "Themen-Loadout übernehmen": "Usar los temas guardados",
   "Bis zu zwölf aktive Themen": "Hasta doce temas activos",

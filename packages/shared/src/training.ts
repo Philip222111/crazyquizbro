@@ -1,9 +1,16 @@
 import { z } from "zod";
 import { API_V1 } from "./api.js";
 import { gameConfigSchema } from "./game.js";
+import { questionDifficulties } from "./questions.js";
 import type { MatchPlacement } from "./scoring.js";
 
 export const TRAINING_PATH = API_V1 + "/training";
+export const coreTrainingDifficulties = {
+  all: questionDifficulties,
+  easy: ["EASY"],
+  normal: ["EASY", "MEDIUM"],
+  hard: ["HARD", "EXPERT"],
+} as const;
 export const trainingModes = [
   "SOLO_STANDARD",
   "SOLO_RELAXED",
@@ -122,7 +129,9 @@ export const trainingConfigSchema = gameConfigSchema
       config.answerMs !== 15_000 || config.preparationMs !== 3000 || config.revealMs !== 4000 ||
       ![5, 10, 20].includes(config.questionCount) || config.scoringStrategy !== "STANDARD" ||
       config.rootIds.length + config.categoryIds.length > 1 || config.ascending || config.reviewMistakes ||
-      !["EASY", "EASY,MEDIUM", "EXPERT,HARD"].includes([...config.difficulties].sort().join(",")) ||
+      !Object.values(coreTrainingDifficulties).some((levels) =>
+        levels.length === config.difficulties.length && levels.every((level) => config.difficulties.includes(level)),
+      ) ||
       config.bots.some(({ personality, difficulty }) =>
         personality !== null || !["ROOKIE", "CASUAL", "EXPERT"].includes(difficulty) ||
         difficulty !== config.bots[0]?.difficulty)

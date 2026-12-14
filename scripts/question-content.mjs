@@ -19,6 +19,7 @@ export const worlds = new Map(
   ]),
 );
 const schemaVersion = 1;
+export const worldFileSchemaVersion = 2;
 const language = "de-ch";
 export const contentLocales = ["en", "de", "fr", "it", "es", "pt"];
 const origins = {
@@ -233,13 +234,13 @@ export async function inspectContent(
           "Nicht unterstütztes Sprachverzeichnis.",
         );
     }
-    for (const locale of contentLocales) {
-      const dir = directories.find((item) => item.name === locale);
+    for (const folder of [...contentLocales, "worlds"]) {
+      const dir = directories.find((item) => item.name === folder);
       if (!dir) continue;
-      const directory = await lstat(join(root, locale));
+      const directory = await lstat(join(root, folder));
       if (directory.isSymbolicLink() || !directory.isDirectory())
         throw new Error();
-      const listing = await readdir(join(root, locale), {
+      const listing = await readdir(join(root, folder), {
         withFileTypes: true,
       });
       files.push(
@@ -248,7 +249,7 @@ export async function inspectContent(
             .sort((a, b) => a.name.localeCompare(b.name, "en"))
             .filter((entry) => entry.name.endsWith(".json"))
             .map(async (entry) => {
-              const file = locale + "/" + entry.name;
+              const file = folder + "/" + entry.name;
               try {
                 // On Windows a OneDrive reparse point can yield a symlink Dirent for a regular file.
                 const path = join(root, file);
@@ -261,7 +262,7 @@ export async function inspectContent(
                   throw new Error();
                 const raw = await readFile(path);
                 if (raw.length > maxBytes) throw new Error();
-                return { file, raw, locale };
+                return { file, raw, folder };
               } catch {
                 issue(
                   "error",
@@ -287,7 +288,8 @@ export async function inspectContent(
   const validateStart = performance.now();
   for (const entry of files) {
     if (!entry) continue;
-    const { file, raw, locale } = entry;
+    const { file, raw, folder } = entry;
+    const worldFile = folder === "worlds";
     let data;
     try {
       data = JSON.parse(raw.toString("utf8"));
@@ -295,26 +297,19 @@ export async function inspectContent(
       issue("error", "PACKAGE_JSON", { file }, "Ungültiges JSON.");
       continue;
     }
+    const header = ["schemaVersion", "packageVersion", "world", "questions"];
+    const validHeader = worldFile
+      ? keys(data, header) && data.schemaVersion === worldFileSchemaVersion
+      : keys(data, [...header, "language", "origin"]) &&
+        data.schemaVersion === schemaVersion &&
+        Object.hasOwn(origins, data.origin) &&
+        (data.language === folder ||
+          (folder === "de" && data.language === language && data.origin === "CODEX"));
     if (
-      !keys(data, [
-        "schemaVersion",
-        "packageVersion",
-        "world",
-        "language",
-        "origin",
-        "questions",
-      ]) ||
-      data.schemaVersion !== schemaVersion ||
-      !(
-        data.language === locale ||
-        (locale === "de" &&
-          data.language === language &&
-          data.origin === "CODEX")
-      ) ||
-      !Object.hasOwn(origins, data.origin) ||
+      !validHeader ||
       !/^\d+\.\d+\.\d+$/.test(data.packageVersion ?? "") ||
       typeof data.packageVersion !== "string" ||
-      file !== locale + "/" + data.world + ".json" ||
+      file !== folder + "/" + data.world + ".json" ||
       !worlds.has(data.world) ||
       !Array.isArray(data.questions) ||
       !data.questions.length
@@ -371,12 +366,15 @@ export async function inspectContent(
           );
         continue;
       }
-      if (
-        draft.data.language !== data.language ||
-        !identity.data.key.startsWith(locale + ".") ||
-        (draft.data.international &&
-          draft.data.international.provenance.source !== origins[data.origin])
-      ) {
+      const validLanguage = worldFile
+        ? contentLocales.includes(draft.data.language) &&
+          identity.data.key.startsWith(draft.data.language + ".") &&
+          !!draft.data.international
+        : draft.data.language === data.language &&
+          identity.data.key.startsWith(folder + ".") &&
+          (!draft.data.international ||
+            draft.data.international.provenance.source === origins[data.origin]);
+      if (!validLanguage) {
         issue(
           "error",
           "PACKAGE_LANGUAGE_OR_SOURCE",
@@ -388,13 +386,15 @@ export async function inspectContent(
       valid.push({ ...row, identity: identity.data, draft: draft.data });
     }
     rows.push(...valid);
+    const fileLanguages = new Set(valid.map(({ draft }) => draft.language));
     packages.push({
       file,
-      id: locale + "." + data.world,
+      id: (worldFile ? "world" : folder) + "." + data.world,
       packageVersion: data.packageVersion,
-      schemaVersion,
-      language: data.language,
-      origin: data.origin,
+      schemaVersion: data.schemaVersion,
+      ...(worldFile
+        ? { languages: contentLocales.filter((code) => fileLanguages.has(code)) }
+        : { language: data.language, origin: data.origin }),
       review: "PENDING",
       questionCount: valid.length,
       sha256: digest(raw),
@@ -461,13 +461,12 @@ export async function inspectContent(
   timingMs.duplicates = performance.now() - duplicatesStart;
   const reportStart = performance.now();
   const statistics = coverage(rows);
+  const presentLanguages = new Set(rows.map(({ draft }) => draft.language));
   const manifest = {
     schemaVersion,
     ...(canonical.size
       ? {
-          languages: contentLocales.filter((code) =>
-            packages.some((p) => p.language === code),
-          ),
+          languages: contentLocales.filter((code) => presentLanguages.has(code)),
           canonicalCount: canonical.size,
         }
       : { language }),

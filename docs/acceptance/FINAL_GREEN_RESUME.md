@@ -8,6 +8,8 @@ Die aktuelle Pyramide folgt dem späteren Quizshow-Auftrag mit 15 individuellen 
 
 Die vier aktiven Moduseinstiege bieten mit CORE-20 und CORE-21 eine eigene Fragensprache an. Für den regulären lokalen Bestand ist Deutsch verfügbar. [Lokale Spielbarkeit und Prüfnachweise](CORE_PLAYABLE_MODES.md)
 
+POOL-01 bündelt internationale Fragen in 24 privaten Weltdateien. POOL-02 und POOL-03 dokumentieren den noch offenen Ausbau sowie die Freigabe im regulären Bestand. [Weltdateien und isolierte Spieltests](WORLD_QUESTION_BANK.md)
+
 ## Reproduzierbarer Einstieg
 
 1. Produkt- und privaten Arbeitsbranch aus [Gerätewechsel](../CROSS_DEVICE_DEVELOPMENT.md) verwenden. Die Cloud-Datenbank wurde eigens angelegt. Sie enthält weder das persönliche Konto noch die Matchstatistik des Projektinhabers.

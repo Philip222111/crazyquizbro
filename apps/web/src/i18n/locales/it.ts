@@ -196,6 +196,7 @@ export default {
   "Früher falsch beantwortete Fragen": "Domande già sbagliate",
   Wissenswelten: "Mondi del sapere",
   "Alle Wissenswelten": "Tutti i mondi del sapere",
+  "Alle Schwierigkeitsstufen": "Tutti i livelli di difficoltà",
   "Favoriten übernehmen": "Usa i preferiti",
   "Themen-Loadout übernehmen": "Usa gli argomenti salvati",
   "Bis zu zwölf aktive Themen": "Fino a dodici argomenti attivi",

@@ -196,6 +196,7 @@ export default {
   "Früher falsch beantwortete Fragen": "Questions précédemment ratées",
   Wissenswelten: "Mondes du savoir",
   "Alle Wissenswelten": "Tous les mondes du savoir",
+  "Alle Schwierigkeitsstufen": "Tous les niveaux de difficulté",
   "Favoriten übernehmen": "Utiliser les favoris",
   "Themen-Loadout übernehmen": "Utiliser les thèmes enregistrés",
   "Bis zu zwölf aktive Themen": "Jusqu’à douze thèmes actifs",
