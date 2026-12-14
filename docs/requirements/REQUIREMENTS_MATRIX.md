@@ -1022,3 +1022,4 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | ROUND-01 | Sofortige Auswertung im Training mit ursprünglich geplanter Bot-Reaktionszeit. [Trainingstest](../../tests/training.integration.mjs) · [Browser](../../tests/core-game.browser.mjs) |
 | ROUND-02 | Auflösung nach letzter Antwort oder Ablauf der Frist. [Onlineprüfung](../../tests/core-game.integration.mjs) · [Pyramide](../../tests/quizshow.integration.mjs) |
 | ROUND-03 | Gleichzeitige Abgaben, Idempotenz, Transaktionsabbruch und geheime Lösungen bis zur Auflösung. [Game-Engine-Prüfung](../../tests/game-engine.integration.mjs) · [Abnahme](../acceptance/ROUND_ANSWER_LOCK.md) |
+| QA-01 | [Gesamtprüfung](TASK_APP_AUDIT.md) · [Befunde und Testnachweise](../acceptance/APP_AUDIT_2026_12_14.md) · Vollständig grüner Testlauf durch Schemaerwartung blockiert. |
