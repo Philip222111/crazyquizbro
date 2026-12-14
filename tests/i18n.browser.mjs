@@ -99,6 +99,18 @@ test("six languages switch without navigation, persist for guests, and follow th
     languages,
   );
   assert.equal(await header.inputValue(), "en");
+  const picker = guest.locator(".top-language select");
+  if (await guest.evaluate(() => CSS.supports("appearance", "base-select"))) {
+    await picker.click();
+    await picker.locator("option").first().waitFor();
+    const flags = await picker.locator("option").evaluateAll(options => options.map(option =>
+      getComputedStyle(option, "::before").backgroundImage.includes("/flags/" + option.value + ".svg")
+      && option.getBoundingClientRect().height >= 44
+    ));
+    assert.deepEqual(flags, languages.map(() => true));
+    await guest.keyboard.press("Escape");
+    assert.equal(await picker.evaluate(select => select.matches(":open")), false);
+  }
   await guest.evaluate(() => {
     window.localeTestDocument = true;
   });
@@ -118,6 +130,7 @@ test("six languages switch without navigation, persist for guests, and follow th
     );
     assert.equal(await guest.locator("h1").textContent(), headings[i]);
     assert.equal(await guest.locator(".auth-card select").inputValue(), locale);
+    assert.equal(await guest.locator(".top-language .language-flag").getAttribute("data-flag"), locale);
     assert.equal(await guest.evaluate(() => window.localeTestDocument), true);
     assert.ok(
       await guest.evaluate(

@@ -12,6 +12,7 @@ import { matchCategory, matchPresentation } from "./presentation.js";
 import { pyramidProgress } from "./pyramid.js";
 import { storedScoreResult } from "./scoring/persistence.js";
 import { questionHandlers, stateConflict } from "./domain.js";
+import { duelDisplay } from "./duel-languages.js";
 import { canUsePinnedQuestion } from "./questions.js";
 import {
   loadRound,
@@ -96,7 +97,13 @@ export async function snapshot(
 
   const rules = questionHandlers.MULTIPLE_CHOICE;
   const pinned = rules.parse.parse(question.snapshot);
+  const display = config.mode === "RANKED" || config.mode === "UNRANKED"
+    ? await duelDisplay(tx, question.id, participant.id) : undefined;
   view.question = rules.project(pinned);
+  if (display) {
+    view.question.text = display.text;
+    view.question.options = display.options;
+  }
   if (config.mode === "TRAINING" && config.bots.length) {
     const sent = await tx.botTurn.findMany({
       where: {
@@ -129,7 +136,7 @@ export async function snapshot(
       result.scoring.round = roundScoreSchema.parse(answer.scoreBreakdown);
     view.resolution = {
       correctOptionId: rules.correctOption(pinned),
-      explanation: pinned.explanation,
+      explanation: display?.explanation ?? pinned.explanation,
       outcome: answer.gameOutcome,
       selectedOptionId: view.myOptionId,
       responseTimeMs: view.submitted ? answer.responseTimeMs : null,

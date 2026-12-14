@@ -485,6 +485,7 @@ model Question {
   sources        QuestionSource[]
   reviews        QuestionReview[]
   matchQuestions MatchQuestion[]
+  duelTranslations DuelTranslation[]
   revisions QuestionRevision[]
 
   @@index([categoryId, language, status, difficulty])
@@ -606,6 +607,7 @@ model MatchParticipant {
   kind          ParticipantKind @default(HUMAN)
   botSpec       Json?
   botTurns      BotTurn[]
+  duelTranslations DuelTranslation[]
   team          String?       @db.VarChar(40)
   score         Int           @default(0)
   correctCount  Int           @default(0)
@@ -670,10 +672,26 @@ model MatchQuestion {
   answers         PlayerAnswer[]
 
   botTurns        BotTurn[]
+  duelTranslations DuelTranslation[]
 
   @@unique([roundId, position])
   @@unique([matchId, id])
   @@index([questionId, questionVersion])
+}
+
+model DuelTranslation {
+  matchId         String @db.Uuid
+  matchQuestionId String @db.Uuid
+  participantId   String @db.Uuid
+  questionId      String @db.Uuid
+  questionVersion Int
+  language        String @db.VarChar(2)
+  display         Json
+  question        Question @relation(fields: [questionId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  matchQuestion   MatchQuestion @relation(fields: [matchId, matchQuestionId], references: [matchId, id], onDelete: Restrict, onUpdate: NoAction)
+  participant     MatchParticipant @relation(fields: [matchId, participantId], references: [matchId, id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([matchQuestionId, participantId])
 }
 
 model BotTurn {

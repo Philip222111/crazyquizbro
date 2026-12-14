@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronRight, Play, Search, Star } from "lucide-react";
-import { nativeNames } from "../i18n/messages";
+import { LanguageOption } from "../i18n/LanguageOption";
 import { isLocale, type Locale, type CategoryNode } from "@mindclash/shared";
 import { CategoryCard } from "../components/gaming";
 import { Button, Card } from "../components/ui";
@@ -167,14 +167,17 @@ export default function CoreWorlds() {
           {current && playableTopic && languages && language && features.training && (
             <label className="world-language">
               {t("Fragensprache")}
-              <select value={language} onChange={event => {
-                const code = event.target.value;
-                if (isLocale(code)) setChoice({id: playableTopic.id, code});
-              }}>
+              <select
+                className="language-picker"
+                data-flag={language}
+                value={language}
+                onChange={event => {
+                  const code = event.target.value;
+                  if (isLocale(code)) setChoice({id: playableTopic.id, code});
+                }}
+              >
                 {languages.map(code => (
-                  <option key={code} value={code} lang={code}>
-                    {nativeNames[code]} · {playableTopic.trainingCounts?.[code]}
-                  </option>
+                  <LanguageOption key={code} code={code} count={playableTopic.trainingCounts?.[code]} />
                 ))}
               </select>
             </label>

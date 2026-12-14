@@ -569,6 +569,9 @@
   gap: 0.32rem;
 }
 .language-trigger select {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
   position: absolute;
   inset: 0;
   width: 100%;

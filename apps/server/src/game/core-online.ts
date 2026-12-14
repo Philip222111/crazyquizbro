@@ -20,7 +20,7 @@ import { PrismaService } from "../database/prisma.service.js";
 import { activeMemberships, createMatch, matchLimit } from "./creation.js";
 import { stateConflict } from "./domain.js";
 import { startCreatedMatch } from "./lifecycle.js";
-import { gameLanguage, trainingAvailability } from "./questions.js";
+import { gameLanguage, sharedDuelPool, trainingAvailability } from "./questions.js";
 import {
   account,
   databaseClock,
@@ -158,6 +158,8 @@ export class CoreOnline {
     host: string,
     config: OnlineGameConfig | PyramidGameConfig,
     invited: string[] = [],
+    choices?: Map<string, Locale>,
+    facts?: string[],
   ) {
     return createMatch(
       tx,
@@ -167,6 +169,8 @@ export class CoreOnline {
       invited,
       randomBytes(24).toString("hex"),
       randomInt,
+      choices,
+      facts,
     );
   }
 
@@ -255,7 +259,6 @@ export class CoreOnline {
           userId: { not: id },
           mode,
           capacity: config.capacity,
-          language,
           matchId: null,
           expiresAt: { gt: now },
           user: activePlayer,
@@ -265,16 +268,20 @@ export class CoreOnline {
         },
         orderBy: [{ queuedAt: "asc" }, { userId: "asc" }],
         take: 64,
-        select: { userId: true, rating: true },
+        select: { userId: true, rating: true, language: true },
       });
       const blocked = await blockedPairs(tx, [
         id,
         ...pool.map((row) => row.userId),
       ]);
       const members = [id];
+      const choices = new Map<string, Locale>([[id, language]]);
+      const availableLanguages = new Set([language, ...pool.map(row => asLocale(row.language))]);
+      const shared = availableLanguages.size > 1 ? await sharedDuelPool(tx, now, [...availableLanguages]) : null;
+      let facts: string[] | undefined;
       let lowest = rating;
       let highest = rating;
-      for (const { userId, rating: candidate } of pool) {
+      for (const { userId, rating: candidate, language: preference } of pool) {
         if (members.some((other) => blocked.has(friendKey(other, userId))))
           continue;
         if (
@@ -288,7 +295,15 @@ export class CoreOnline {
           gameLimits.activePerParticipant
         )
           continue;
+        const code = asLocale(preference);
+        const languages = new Set(choices.values());
+        if (!languages.has(code) && shared) {
+          const common = shared(languages.add(code));
+          if (common.length < config.questionCount) continue;
+          facts = common;
+        }
         members.push(userId);
+        choices.set(userId, code);
         lowest = Math.min(lowest, candidate);
         highest = Math.max(highest, candidate);
         if (members.length === config.capacity) break;
@@ -302,7 +317,7 @@ export class CoreOnline {
           expiresAt: expiresAt.toISOString(),
         };
 
-      const created = await this.create(tx, now, id, config, members.slice(1));
+      const created = await this.create(tx, now, id, config, members.slice(1), choices, facts);
       const match = await readMatch(tx, created.matchId);
       await startCreatedMatch(tx, match, now);
       await tx.coreQueue.updateMany({

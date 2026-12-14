@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[FAIR-01 bis FAIR-04](TASK_FAIR_POOL.md) · [Bestand, Spieltests und offene Freigaben](../acceptance/FAIR_POOL.md)
+
 [PLAY-01 bis PLAY-04](TASK_PLAYER_JOURNEY.md) · [Spieleranalyse, Einzelprüfungen und Einschränkungen](../acceptance/PLAYER_JOURNEY.md)
 
 [UX-01 bis UX-03](TASK_LOBBY_UX.md) · [Bedienung, Freischaltungen, Umfang der Testdaten und offene Freigaben](../acceptance/LOBBY_UX.md)

@@ -4,7 +4,7 @@ import { isLocale, type Locale } from "@mindclash/shared";
 import type { CoreQuestionLanguages } from "@mindclash/shared/game";
 import { Button } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
-import { nativeNames } from "../i18n/messages";
+import { LanguageOption } from "../i18n/LanguageOption";
 import { coreApi } from "./core-api";
 
 const openTriviaCredit = { source: "Open Trivia DB", license: "CC BY-SA 4.0" };
@@ -52,6 +52,8 @@ export function QuestionLanguageField({ selection }: { selection: ReturnType<typ
       <label>
         {t("Fragensprache")}
         <select
+          className="language-picker"
+          data-flag={selection.language}
           value={selection.language}
           disabled={selection.checking}
           onChange={({ target: { value } }) => {
@@ -59,7 +61,7 @@ export function QuestionLanguageField({ selection }: { selection: ReturnType<typ
           }}
         >
           {selection.languages.map((code) => (
-            <option key={code} value={code} lang={code}>{nativeNames[code]}</option>
+            <LanguageOption key={code} code={code} />
           ))}
         </select>
       </label>

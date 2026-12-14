@@ -1,5 +1,7 @@
 # MINDCLASH gestalten
 
+[FAIR-04](docs/requirements/TASK_FAIR_POOL.md) ergänzt die Sprachbezeichnungen mit kleinen dekorativen Flaggen. Die Namen bleiben in der jeweiligen Sprache lesbar.
+
 [PLAY-01 bis PLAY-04](docs/requirements/TASK_PLAYER_JOURNEY.md) trennen das schnelle Bot-Duell von der Konfiguration, zeigen die Antwortbestätigung direkt bei der Frage und platzieren den aufklappbaren Rückblick nach der Spielstatistik.
 
 [UX-01/02](docs/requirements/TASK_LOBBY_UX.md) verankert Shop und Sprachauswahl in der Kopfzeile. Die Lobby zeigt die ausgerüstete Figur mit Inventarzugang. Alle starten mit Nova.

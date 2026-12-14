@@ -24,7 +24,7 @@ export const teamCapacities = [2, 4, 6, 8] as const;
 export const coreMatchRules = {
   questionCount: 10,
   answerMs: 15_000,
-  difficulties: ["EASY", "MEDIUM"],
+  difficulties: ["EASY", "MEDIUM", "HARD", "EXPERT"],
 } as const;
 export type CoreQuestionLanguages = {
   training: Locale[];

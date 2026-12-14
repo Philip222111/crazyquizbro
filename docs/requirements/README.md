@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[FAIR-01 bis FAIR-04](TASK_FAIR_POOL.md) · 14. Dezember 2026. Verteilung der Fragen, Wiederholungen, gemeinsame Duelle und Flaggen.
+
 [PLAY-01 bis PLAY-04](TASK_PLAYER_JOURNEY.md) · 14. Dezember 2026. Aus Spielersicht priorisierte User Stories für Einstieg, Einladungen, Antworten und Rückblick.
 
 [UX-01 bis UX-03](TASK_LOBBY_UX.md) · 14. Dezember 2026. Sprach-Dropdowns, Shopzugang, Startanzug und vollständige Testvorschau.

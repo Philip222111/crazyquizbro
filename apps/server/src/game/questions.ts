@@ -24,7 +24,7 @@ const topicLinks = Prisma.sql`
   CROSS JOIN LATERAL jsonb_array_elements_text(topic.sources) AS key(value)
   WHERE c.active AND c."archivedAt" IS NULL`;
 
-const categories = Prisma.sql`
+export const categories = Prisma.sql`
  WITH RECURSIVE active_categories AS (
    SELECT id, id AS root, 1 AS depth FROM "Category"
      WHERE active AND "archivedAt" IS NULL AND "parentId" IS NULL
@@ -40,7 +40,7 @@ const inList = (ids: string[], column: Prisma.Sql) =>
 // Keep the live row and the last published snapshot separate. Converting every
 // complete question (including editorial sources) to JSON for each filter is
 // prohibitively expensive for a multilingual bank.
-const releaseFields = Prisma.sql`
+export const releaseFields = Prisma.sql`
   LEFT JOIN "QuestionRevision" r ON r."questionId" = q.id AND r.version = q."publishedVersion"
   CROSS JOIN LATERAL (SELECT
     CASE WHEN q.version=q."publishedVersion" THEN q.language ELSE r.snapshot->>'language' END AS language,
@@ -120,7 +120,7 @@ async function questionFilters(
     ${topics} ${mistakes}`;
 }
 
-function eligibleReleases(date: Date, format: EngineConfig["format"]) {
+export function eligibleReleases(date: Date, format: EngineConfig["format"]) {
   const day = eligibilityDay(date);
   return Prisma.sql`
     FROM "Question" q
@@ -145,6 +145,26 @@ function eligibleReleases(date: Date, format: EngineConfig["format"]) {
       AND coalesce(release.editorial->'currency'->>'nextReview', '9999-12-31') >= ${day}
       AND qopts.total BETWEEN 2 AND 6
       AND qopts.correct = 1`;
+}
+
+// Cross-language matches only use explicit translations. Aliases, originalId
+// links and language-specific riddles are insufficient evidence of parity.
+export async function sharedDuelPool(tx: Prisma.TransactionClient, now: Date, languages: Locale[]) {
+  const groups = await tx.$queryRaw<{ locales: Locale[]; facts: string[] }[]>`
+    ${categories}, shared AS (
+      SELECT release.editorial->'international'->>'canonicalId' AS fact,
+        array_agg(DISTINCT release.language ORDER BY release.language) AS locales
+      ${eligibleReleases(now,"MULTIPLE_CHOICE")}
+        AND release.language IN (${Prisma.join(languages)})
+        AND release.difficulty IN (${Prisma.join(coreMatchRules.difficulties)})
+        AND release.editorial->'international'->'languageSpecific' = 'false'::jsonb
+      GROUP BY fact,release.category,release.difficulty
+      HAVING count(DISTINCT release.language) > 1
+    )
+    SELECT locales,array_agg(fact) AS facts FROM shared GROUP BY locales`;
+  return (required: Set<Locale>) => groups
+    .filter(group => [...required].every(code => group.locales.includes(code)))
+    .flatMap(group => group.facts);
 }
 
 export async function playableQuestions(
@@ -206,6 +226,7 @@ export async function coreQuestionLanguages(
 ): Promise<CoreQuestionLanguages> {
   const rows = await tx.$queryRaw<{
     language: Locale;
+    online: number;
     normal: number;
     hard: number;
     "showOpenTriviaHard": number | null;
@@ -219,7 +240,8 @@ export async function coreQuestionLanguages(
       ${eligibleReleases(date, "MULTIPLE_CHOICE")}
     ), pool AS (
       SELECT language,
-        count(DISTINCT canonical) FILTER (WHERE difficulty IN (${Prisma.join(coreMatchRules.difficulties)}))::int AS normal,
+        count(DISTINCT canonical) FILTER (WHERE difficulty IN (${Prisma.join(coreMatchRules.difficulties)}))::int AS online,
+        count(DISTINCT canonical) FILTER (WHERE difficulty IN ('EASY','MEDIUM'))::int AS normal,
         count(DISTINCT canonical) FILTER (WHERE difficulty IN ('HARD','EXPERT'))::int AS hard
       FROM releases GROUP BY language
     ), show_variants AS (
@@ -243,7 +265,7 @@ export async function coreQuestionLanguages(
     });
   return {
     training: eligible(({ normal, hard }) => Math.max(normal, hard) >= 5),
-    online: eligible(({ normal }) => normal >= coreMatchRules.questionCount),
+    online: eligible(({ online }) => online >= coreMatchRules.questionCount),
     pyramid: eligible(({ pyramid, showOpenTriviaHard }) => {
       const missingFinals = Math.max(0, 2 - (pyramid.EXPERT ?? 0));
       return (pyramid.EASY ?? 0) >= 10 && (pyramid.MEDIUM ?? 0) >= 10 &&
@@ -277,44 +299,31 @@ export async function selectGameQuestions(
   salt: string,
   pickIndex: (max: number) => number,
   playerId = "",
+  members: string[] = playerId ? [playerId] : [],
+  sharedFacts?: string[],
 ) {
   const filters = await questionFilters(tx, config, date, playerId);
-  const recent =
-    config.mode === "TRAINING"
-      ? await tx.match.findMany({
-          where: {
-            creatorId: playerId,
-            mode: "TRAINING",
-            gamePhase: "COMPLETED",
-          },
-          orderBy: { endedAt: "desc" },
-          take: 3,
-          select: {
-            rounds: { select: { questions: { select: { questionId: true } } } },
-          },
-        })
-      : [];
-  const ids = [
-    ...new Set(
-      recent.flatMap((match) =>
-        match.rounds.flatMap((round) =>
-          round.questions.map((q) => q.questionId),
-        ),
-      ),
-    ),
-  ];
-  const recentQuestion = ids.length
-    ? Prisma.sql`q.id IN (${uuidList(ids)})`
-    : Prisma.sql`false`;
-  const order = Prisma.sql`c.recent,md5(${salt} || c.canonical),c.id`;
+  // Only rounds actually opened count. A translation, a new revision and a
+  // legacy alias are the same fact. Unseen by everyone first, then oldest.
+  const history = members.length && config.mode !== "REFERENCE"
+    ? Prisma.sql`SELECT coalesce(qa."canonicalId"::text,mq.snapshot->>'canonicalId',
+          old."originalId"::text,mq."questionId"::text) AS canonical, max(mr."startedAt") AS seen
+        FROM "MatchParticipant" p
+        JOIN "MatchRound" mr ON mr."matchId"=p."matchId" AND mr."startedAt" IS NOT NULL
+        JOIN "MatchQuestion" mq ON mq."roundId"=mr.id
+        JOIN "Question" old ON old.id=mq."questionId"
+        LEFT JOIN "QuestionCanonicalAlias" qa ON qa."questionId"=mq."questionId" AND qa.version=mq."questionVersion"
+        WHERE p."playerId" IN (${uuidList(members)}) AND p."joinedAt" IS NOT NULL GROUP BY 1`
+    : Prisma.sql`SELECT NULL::text AS canonical, NULL::timestamptz AS seen WHERE false`;
+  const order = Prisma.sql`c.seen NULLS FIRST, c.world_slot, c.draw, c.id`;
   const picker = config.mode === "PYRAMID"
     ? Prisma.sql`, selection AS (
         SELECT c.*, row_number() OVER (PARTITION BY c.difficulty ORDER BY ${order}) AS position
         FROM choices c
-      ) SELECT c.id,c.version,c."categoryId",c.difficulty,c.snapshot FROM selection c
+      ) SELECT c.id,c.version,c."categoryId",c.difficulty FROM selection c
       JOIN "Question" q ON q.id=c.id AND q."publishedVersion"=c.version
       WHERE c.position <= ${pyramidRules.questionsPerTier}`
-    : Prisma.sql`SELECT c.id,c.version,c."categoryId",c.difficulty,c.snapshot FROM choices c
+    : Prisma.sql`SELECT c.id,c.version,c."categoryId",c.difficulty FROM choices c
       JOIN "Question" q ON q.id=c.id AND q."publishedVersion"=c.version
       ORDER BY ${order} LIMIT ${config.questionCount}`;
   const rows = await tx.$queryRaw<
@@ -323,19 +332,28 @@ export async function selectGameQuestions(
       version: number;
       categoryId: string;
       difficulty: (typeof config.difficulties)[number];
-      snapshot: unknown;
     }[]
   >`
-    ${categories}, versions AS (
-      SELECT q.id, q."publishedVersion" AS version, a.id AS "categoryId",
+    ${categories}, history AS (${history}), versions AS (
+      SELECT q.id, q."publishedVersion" AS version, a.root, a.id AS "categoryId",
              release.difficulty AS difficulty, ${canonicalRelease} AS canonical,
-             alias."questionId" IS NOT NULL AS legacy_alias, ${recentQuestion} AS recent,
-             ${gameSnapshot} AS snapshot
+             alias."questionId" IS NOT NULL AS legacy_alias
       ${filters}
-    ), choices AS (
-      SELECT DISTINCT ON (canonical) id,version,"categoryId",difficulty,snapshot,canonical,
-        bool_or(recent) OVER (PARTITION BY canonical) AS recent
+      ${sharedFacts ? Prisma.sql`AND (release.editorial->'international'->>'canonicalId' IN (
+          SELECT unnest(${sharedFacts}::text[])
+        )) IS TRUE AND release.editorial->'international'->'languageSpecific' = 'false'::jsonb` : Prisma.empty}
+    ), unique_facts AS (
+      SELECT DISTINCT ON (canonical) id,version,root,"categoryId",difficulty,canonical
       FROM versions ORDER BY canonical,legacy_alias,id
+    ), shuffled AS (
+      SELECT f.*,seen,md5(${salt} || f.canonical) AS draw
+      FROM unique_facts f LEFT JOIN history USING (canonical)
+    ), topics AS (
+      SELECT *,row_number() OVER (PARTITION BY "categoryId" ORDER BY seen NULLS FIRST,draw) AS topic_slot
+      FROM shuffled
+    ), choices AS (
+      SELECT *,row_number() OVER (PARTITION BY root ORDER BY seen NULLS FIRST,topic_slot,draw) AS world_slot
+      FROM topics
     )
     ${picker}
     FOR SHARE OF q`;
@@ -347,8 +365,13 @@ export async function selectGameQuestions(
   if (rows.length !== config.questionCount)
     throw new ApiException("GAME_POOL_INSUFFICIENT", 409);
 
-  return rows.map(({ id, version, categoryId, difficulty, snapshot }) => {
-    const parsed = questionHandlers.MULTIPLE_CHOICE.parse.safeParse(snapshot);
+  // Materialise answer data only for the locked sample.
+  const snapshots = await tx.$queryRaw<{ id: string; snapshot: unknown }[]>`
+    SELECT q.id,${gameSnapshot} AS snapshot FROM "Question" q ${releaseFields}
+    WHERE q.id IN (${uuidList(rows.map(row => row.id))})`;
+  const byId = new Map(snapshots.map(row => [row.id, row.snapshot]));
+  return rows.map(({ id, version, categoryId, difficulty }) => {
+    const parsed = questionHandlers.MULTIPLE_CHOICE.parse.safeParse(byId.get(id));
     if (!parsed.success) throw new ApiException("GAME_POOL_INSUFFICIENT", 409);
     return {
       id,
@@ -365,7 +388,7 @@ export async function selectGameQuestions(
 
 export async function canUsePinnedQuestion(
   tx: Prisma.TransactionClient,
-  question: { questionId: string; snapshot: unknown },
+  question: { id?: string; questionId: string; snapshot: unknown },
   now: Date,
   lock = false,
 ) {
@@ -382,7 +405,15 @@ export async function canUsePinnedQuestion(
       AND q."publishedVersion" IS NOT NULL
       AND q.status NOT IN ('ARCHIVED','REJECTED')
     ${lock ? Prisma.sql`FOR SHARE OF q` : Prisma.empty}`;
-  return rows.length === 1;
+  if (rows.length !== 1 || !question.id) return rows.length === 1;
+  const translations = await tx.$queryRaw<{ valid: boolean }[]>`
+    SELECT q."publishedVersion" IS NOT NULL AND q.status NOT IN ('ARCHIVED','REJECTED')
+      AND coalesce(d.display->'currency'->>'validUntil','9999-12-31') >= ${eligibilityDay(now)}
+      AND coalesce(d.display->'currency'->>'nextReview','9999-12-31') >= ${eligibilityDay(now)} AS valid
+    FROM "DuelTranslation" d JOIN "Question" q ON q.id=d."questionId"
+    WHERE d."matchQuestionId"=${question.id}::uuid
+    ${lock ? Prisma.sql`FOR SHARE OF q` : Prisma.empty}`;
+  return translations.every(row => row.valid);
 }
 
 export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: ShowSettings, language: (typeof supportedLocales)[number], date: Date) {

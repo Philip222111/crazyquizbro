@@ -7,7 +7,7 @@ import {
   type TrainingConfig,
 } from "@mindclash/shared/training";
 import { acceptAnswer } from "./answer.js";
-import { activeMemberships, createMatch, matchLimit } from "./creation.js";
+import { activeMemberships, createMatch, matchLimit, preparePrivateDuel } from "./creation.js";
 import { trainingStatistics } from "./training-statistics.js";
 import {
   gameAnswerSchema,
@@ -267,6 +267,8 @@ export class GameEngine {
           const config = storedConfig(match);
           const belowMinimum = config.mode === "UNRANKED" && config.lobby &&
             (await tx.matchParticipant.count({ where: { matchId } })) < config.capacity;
+          if (!outstanding && !belowMinimum && config.mode === "UNRANKED" && config.lobby)
+            await preparePrivateDuel(tx, matchId, match.creatorId, config, now, this.salt(), this.pickIndex);
           return outstanding || belowMinimum || config.mode === "PYRAMID"
             ? record(tx, match, now, {}, [{ type: "PARTICIPANT_READY" }])
             : record(
