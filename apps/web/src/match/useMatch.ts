@@ -1,3 +1,4 @@
+import {releasedAnswer,type ReviewEntry} from "./AnswerReview";
 import { useEffect, useRef, useState } from "react";
 import type {
   GameAnswer,
@@ -37,6 +38,7 @@ type Action = {
 
 export function useMatch(account: string, id: string) {
   const [frame, setFrame] = useState<Frame>();
+  const [review, setReview] = useState<ReviewEntry[]>([]);
   const [result, setResult] = useState<GameResult>();
   const [error, setError] = useState<string>();
   const [resultError, setResultError] = useState<string>();
@@ -100,6 +102,10 @@ export function useMatch(account: string, id: string) {
         };
         current.current = fresh;
         setFrame(fresh);
+        // MatchArena is keyed by account and match. Retain only already released
+        // text in that instance, never the option bank or a persistent cache.
+        const entry = releasedAnswer(next.round);
+        if (entry) setReview(old=>old.some(item=>item.number===entry.number)?old:[...old,entry]);
         setError(undefined);
         lastResync = false;
         setLink(realtime ? "live" : "http");
@@ -305,6 +311,7 @@ export function useMatch(account: string, id: string) {
   }
   return {
     frame,
+    review,
     result,
     resultError,
     error,

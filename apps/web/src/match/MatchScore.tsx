@@ -6,7 +6,10 @@ import type { RoundScoreBreakdown } from "@mindclash/shared/scoring";
 
 export function usePoints() {
   const { locale } = useI18n();
-  return useMemo(() => new Intl.NumberFormat(locale).format, [locale]);
+  return useMemo(() => {
+    const format = new Intl.NumberFormat(locale);
+    return (value: number) => format.format(value === 0 ? 0 : value);
+  }, [locale]);
 }
 export function ScoreCounter({
   total,
@@ -30,7 +33,7 @@ export function ScoreCounter({
     const started = performance.now();
     let frame = 0;
     function animate(now: number) {
-      const amount = Math.min(1, (now - started) / 420);
+      const amount = Math.max(0, Math.min(1, (now - started) / 420));
       setShown(
         amount === 1 ? total : Math.round(from + (total - from) * amount),
       );

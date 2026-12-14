@@ -1,9 +1,8 @@
 import { selectedVariant } from "@mindclash/shared/game";
 import { Shirt, Play, UserRound, Coins } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
-import { useAuthAction } from "../auth/AuthFields";
-import { authApi } from "../auth/auth-api";
+import { QuickPlay } from "./QuickPlay";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useCoreFeatures } from "./CoreFeatures";
 import { CoreProgress, GuestResult } from "./CoreOnlinePages";
@@ -16,10 +15,8 @@ import { colors } from "./Gear";
 
 export function FlightDeck({ mode, name }: { mode: OrbitMode; name: string }) {
   const { t } = useI18n();
-  const { state, authenticated } = useAuth();
+  const { state } = useAuth();
   const { training, online } = useCoreFeatures();
-  const navigate = useNavigate();
-  const guest = useAuthAction();
   const { shop } = useInventory(useShopAccount());
   const suit = selectedVariant(shop?.outfit ?? {}, "suit");
   return (
@@ -63,33 +60,16 @@ export function FlightDeck({ mode, name }: { mode: OrbitMode; name: string }) {
             account={state.trainingPlayer?.id ?? ""}
           />
         ) : null}
-        {training && state.status === "guest" && !state.trainingPlayer ? (
-          <button
-            type="button"
-            className="ds-button ds-button--primary"
-            disabled={guest.pending}
-            onClick={() =>
-              void guest.run(async () => {
-                authenticated(await authApi.guest());
-                navigate("/play?modus=training");
-              })
-            }
-          >
-            <Play size={18} aria-hidden="true" />
-            {guest.pending ? t("Wird geladen …") : t("Als Gast spielen")}
-          </button>
+        {training ? (
+          <QuickPlay />
         ) : (
-          (training || online) && (
-            <Link
-              className="ds-button ds-button--primary"
-              to={training ? "/play?modus=training" : "/play"}
-            >
+          online && (
+            <Link className="ds-button ds-button--primary" to="/play">
               <Play size={18} aria-hidden="true" />
-              {training ? t("Training") : t("Spielen")}
+              {t("Spielen")}
             </Link>
           )
         )}
-        {guest.error && <p role="alert">{guest.error}</p>}
       </div>
       <Link
         className="locker"

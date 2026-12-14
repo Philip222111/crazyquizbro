@@ -10,6 +10,27 @@ import { errorLabel, uncertain } from "../match/api";
 import { coreApi } from "./core-api";
 import { QuestionLanguageField, useQuestionLanguage } from "./QuestionLanguage";
 
+function invitationCode(input: string) {
+  const value = input.trim();
+  const valid = (code: string) =>
+    /^[a-f0-9]{10}$/i.test(code) ? code.toUpperCase() : "";
+  const plain = valid(value.replace(/[\s-]/g, ""));
+  if (plain) return plain;
+  try {
+    const url = new URL(value);
+    if (
+      url.origin !== window.location.origin ||
+      url.pathname !== "/play" ||
+      url.searchParams.get("modus") !== "unranked" ||
+      url.searchParams.getAll("code").length !== 1
+    )
+      return "";
+    return valid(url.searchParams.get("code") ?? "");
+  } catch {
+    return "";
+  }
+}
+
 export function OnlinePlay({
   account,
   mode,
@@ -29,6 +50,7 @@ export function OnlinePlay({
     () => teamCapacities.find((value) => String(value / 2) === format) ?? 2,
   );
   const [invite, setInvite] = useState(() => code?.trim().toUpperCase() ?? "");
+  const [invalidInvite, setInvalidInvite] = useState(false);
   const [queue, setQueue] = useState<QueueState>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -127,6 +149,52 @@ export function OnlinePlay({
         </>
       ) : (
         <>
+          {mode === "unranked" && (
+            <form
+              className="core-filter join-lobby"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const value = invitationCode(invite);
+                if (!value) {
+                  setInvalidInvite(true);
+                  return;
+                }
+                void run((signal) => coreApi.join(account, value, signal), go);
+              }}
+            >
+              <label>
+                {t("Lobby-Code oder Einladungslink")}
+                <input
+                  value={invite}
+                  onChange={(event) => {
+                    const text = event.currentTarget.value;
+                    setInvalidInvite(false);
+                    setInvite(invitationCode(text) || text);
+                  }}
+                  disabled={busy}
+                  aria-invalid={invalidInvite}
+                  aria-describedby={invalidInvite ? "invite-error" : undefined}
+                  autoComplete="off"
+                  spellCheck={false}
+                  dir="ltr"
+                />
+              </label>
+              <Button
+                variant={code ? "primary" : "outline"}
+                type="submit"
+                disabled={busy || !invite.trim()}
+              >
+                {t("Lobby beitreten")}
+              </Button>
+              {invalidInvite && (
+                <p role="alert" id="invite-error">
+                  {t(
+                    "Gib den zehnstelligen Code (0–9, A–F) oder den Link dieser Unranked-Lobby ein.",
+                  )}
+                </p>
+              )}
+            </form>
+          )}
           <fieldset className="core-form" disabled={busy}>
             <QuestionLanguageField selection={questions} />
             <label>
@@ -196,33 +264,6 @@ export function OnlinePlay({
               </Button>
             )}
           </div>
-          {mode !== "ranked" && (
-            <form
-              className="core-filter"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void run((signal) => coreApi.join(account, invite, signal), go);
-              }}
-            >
-              <label>
-                {t("Lobby-Code")}
-                <input
-                  value={invite}
-                  onChange={(event) =>
-                    setInvite(event.target.value.toUpperCase())
-                  }
-                  pattern="[A-F0-9]{10}"
-                  maxLength={10}
-                  required
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-              </label>
-              <Button variant="outline" type="submit" disabled={busy}>
-                {t("Lobby beitreten")}
-              </Button>
-            </form>
-          )}
         </>
       )}
       {error && <p role="alert">{label(error)}</p>}

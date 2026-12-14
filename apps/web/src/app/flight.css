@@ -451,3 +451,26 @@
     forced-color-adjust: auto;
   }
 }
+.quick-play {
+  display:grid;
+  justify-items:start;
+  gap:.45rem;
+  font-size:.92rem;
+  color:#e2e5ff;
+}
+.quick-play a {
+  color:inherit;
+  display:flex;
+  gap:.45rem;
+  align-items:center;
+  min-height:44px;
+  text-decoration:underline;
+  text-underline-offset:.25em;
+}
+.quick-play svg {flex:none}
+.quick-play p {margin:0}
+@media (max-width:680px) {
+  .flight-info:has(.quick-play) {gap:.5rem;padding-block:.6rem}
+  .quick-play {gap:.25rem;font-size:.76rem}
+  .quick-play a {gap:.25rem}
+}

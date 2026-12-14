@@ -1,0 +1,85 @@
+import { useEffect, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Play, SlidersHorizontal } from "lucide-react";
+import {
+  coreTrainingDifficulties,
+  trainingConfigSchema,
+} from "@mindclash/shared/training";
+import { useAuth } from "../auth/AuthProvider";
+import { useAuthAction } from "../auth/AuthFields";
+import { authApi } from "../auth/auth-api";
+import { useI18n } from "../i18n/LanguageProvider";
+import { nativeNames } from "../i18n/messages";
+import { trainingApi } from "../training/api";
+import { uncertain } from "../match/api";
+
+export function QuickPlay() {
+  const { state, authenticated } = useAuth();
+  const { locale, t, busy } = useI18n();
+  const navigate = useNavigate();
+  const action = useAuthAction();
+  const active = useRef<AbortController | null>(null);
+  const request = useRef<{ key: string; id: string } | null>(null);
+  useEffect(() => () => active.current?.abort(), []);
+  const player =
+    state.status === "authenticated"
+      ? state.user
+      : state.status === "guest"
+        ? state.trainingPlayer
+        : null;
+
+  async function start() {
+    if (player === null) return;
+    const controller = new AbortController();
+    active.current = controller;
+    const user = player ?? (await authApi.guest());
+    if (!player) authenticated(user);
+    if (controller.signal.aborted) return;
+    const key = user.id + "/" + locale;
+    if (request.current?.key !== key)
+      request.current = { key, id: crypto.randomUUID() };
+    try {
+      const match = await trainingApi.start(
+        user.id,
+        trainingConfigSchema.parse({
+          autoStart: true,
+          trainingMode: "BOT_DUEL",
+          questionCount: 5,
+          language: locale,
+          answerMs: 15000,
+          difficulties: coreTrainingDifficulties.normal,
+          bots: [{ personality: null, difficulty: "ROOKIE" }],
+        }),
+        request.current.id,
+        controller.signal,
+      );
+      if (!controller.signal.aborted) void navigate("/match/" + match.matchId);
+    } catch (error) {
+      if (!uncertain(error)) request.current = null;
+      throw error;
+    }
+  }
+  return (
+    <div className="quick-play">
+      <span id="quick-rules">
+        {t("Bot-Duell")} · <bdi lang={locale}>{nativeNames[locale]}</bdi> · 15{" "}
+        {t("s")}
+      </span>
+      <button
+        type="button"
+        className="ds-button ds-button--primary"
+        aria-describedby="quick-rules"
+        disabled={busy || action.pending || player === null}
+        onClick={() => void action.run(start)}
+      >
+        <Play size={18} aria-hidden="true" />
+        {action.pending ? t("Wird geladen …") : t("5 Fragen spielen")}
+      </button>
+      {action.error && <p role="alert">{action.error}</p>}
+      <Link to="/play?modus=training">
+        <SlidersHorizontal size={15} aria-hidden="true" />
+        {t("Training anpassen")}
+      </Link>
+    </div>
+  );
+}

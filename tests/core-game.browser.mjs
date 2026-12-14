@@ -144,6 +144,7 @@ test(
     await playerPage
       .getByRole("heading", { name: "Wie viel weisst du wirklich?" })
       .waitFor();
+    await playerPage.locator(".flight .core-progress").waitFor();
     const nav = playerPage.getByRole("navigation", { name: "Hauptnavigation" });
     await nav.getByRole("link", { name: "Rangliste" }).waitFor();
     assert.deepEqual(await nav.evaluate(node => Array.from(node.querySelectorAll("a"), a => a.textContent)), [
@@ -162,7 +163,6 @@ test(
     assert.ok(platform && pilot);
     assert.ok(Math.abs(platform.x + platform.width / 2 - pilot.x - pilot.width / 2) < 2);
     assert.ok(pilot.y + pilot.height > platform.y && pilot.y + pilot.height < platform.y + platform.height);
-    await playerPage.locator(".flight .core-progress").waitFor();
     await playerPage.locator('.flight[data-suit="0"] .locker').waitFor();
     await playerPage.locator(".shop-tab").press("Enter");
     await playerPage.locator('[data-item="suit.ion"]').waitFor();
@@ -371,13 +371,31 @@ test(
     });
     assert.equal(lobby.match.gameConfig.language, "de");
     await playerPage.getByText(lobby.code, { exact: true }).waitFor();
+    await playerPage.evaluate(() => Object.defineProperty(navigator,"clipboard",{value:undefined,configurable:true}));
+    await playerPage.getByRole("button",{name:"Link kopieren"}).click();
+    const manual = await playerPage.locator(".manual-invite input").inputValue();
+    assert.equal(manual, origin+"/play?modus=unranked&code="+lobby.code);
     await playerPage.getByLabel("Freund einladen").selectOption(editor.id);
     await playerPage
       .getByRole("button", { name: "Einladen", exact: true })
       .click();
     await playerPage.getByText("Einladung gesendet.").waitFor();
+    await editorPage.getByRole("button", { name: "Lobby beitreten" }).waitFor();
+    await editorPage.goto(origin+"/play?modus=unranked");
+    const input = editorPage.locator(".join-lobby input");
+    let joins = 0;
+    editorPage.on("request", r=>{if(r.url().endsWith("/lobbies/join") && r.method()==="POST") joins++});
+    await input.fill("https://example.org/play?modus=unranked&code="+lobby.code);
+    await input.press("Enter");
+    await editorPage.locator("#invite-error").waitFor();
+    assert.equal(joins,0);
+    await input.fill(lobby.code.toLowerCase());
+    assert.equal(await input.inputValue(),lobby.code);
+    await input.fill(manual);
+    assert.equal(await input.inputValue(),lobby.code);
     await editorPage.getByRole("button", { name: "Lobby beitreten" }).click();
     await editorPage.waitForURL(playerPage.url());
+    assert.equal(joins,1);
     await editorPage.getByRole("button", { name: "Bereit melden" }).click();
     await playerPage.getByRole("button", { name: "Bereit melden" }).click();
     await playerPage.getByRole("button", { name: "Match starten" }).click();
@@ -385,10 +403,15 @@ test(
     await editorPage.getByText("Team A", { exact: true }).first().waitFor();
     await playerPage.locator('.match-answer[aria-disabled="false"]').first().click();
     await playerPage.getByText("Antwort gespeichert. Warte auf die Auflösung.").waitFor();
+    await playerPage.locator(".match-wait").waitFor();
+    assert.equal(await playerPage.locator(".answer-reveal, .match-answer[data-state=correct]").count(),0);
+    assert.equal(await editorPage.locator(".answer-reveal").count(),0);
     assert.equal(await playerPage.getByRole("timer").count(), 0);
     assert.equal(await editorPage.getByRole("region", { name: "Rundenauflösung" }).count(), 0);
     await editorPage.getByRole("timer").waitFor();
     await editorPage.locator('.match-answer[aria-disabled="false"]').first().click();
+    await editorPage.locator(".answer-reveal").waitFor();
+    assert.ok(await editorPage.locator(".answer-reveal").evaluate(node=>node.getBoundingClientRect().bottom<innerHeight));
     await playerPage.getByRole("region", { name: "Rundenauflösung" }).waitFor({ timeout: 4500 });
     assert.equal(
       (

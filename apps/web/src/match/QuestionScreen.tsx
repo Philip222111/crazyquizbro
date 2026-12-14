@@ -79,6 +79,9 @@ function SingleChoice(view: AnswerProps) {
   return (
     <div
       className="match-answers"
+      data-compact={view.question.options.every(
+        ({ text }) => text.length <= 12,
+      )}
       aria-label={t("Antwortmöglichkeiten")}
       role="group"
     >
@@ -128,6 +131,7 @@ export function QuestionScreen({
   overlay,
   shortcuts,
   sound,
+  online,
 }: {
   round: RoundView;
   score: GameSnapshot["scoring"];
@@ -137,6 +141,7 @@ export function QuestionScreen({
   overlay: boolean;
   shortcuts: boolean;
   sound: boolean;
+  online: boolean;
 }) {
   const { t, label, locale } = useI18n();
   const [expiryTick, setExpiryTick] = useState(0);
@@ -156,8 +161,18 @@ export function QuestionScreen({
     if (active && !overlay && !focused.current) {
       focused.current = true;
       title.current?.focus({ preventScroll: true });
-      if (title.current && title.current.getBoundingClientRect().top < 0)
-        title.current.scrollIntoView({ block: "start", behavior: "instant" });
+      const stage = title.current?.closest(".match-question");
+      const answers = stage?.querySelector(".match-answers");
+      if (stage && answers) {
+        const top = stage.getBoundingClientRect().top - 8;
+        const overflow =
+          answers.getBoundingClientRect().bottom + 8 - innerHeight;
+        if (top < 0 || overflow > 0)
+          window.scrollBy({
+            top: Math.min(top, Math.max(0, overflow)),
+            behavior: "instant",
+          });
+      }
     }
   }, [active, overlay]);
 
@@ -212,6 +227,9 @@ export function QuestionScreen({
       : resolution?.outcome === "INCORRECT"
         ? X
         : Clock3;
+  const solution =
+    resolution &&
+    question.options.find((option) => option.id === resolution.correctOptionId);
   const StatusIcon = active ? LockKeyhole : ResolutionIcon;
   return (
     <section
@@ -254,23 +272,12 @@ export function QuestionScreen({
         <h1 ref={title} tabIndex={-1}>
           {question.text}
         </h1>
-        {active && !locked && !closed && (
+        {active && !locked && !closed && !pending && !action?.message && (
           <p className="match-answer-hint">
             {t("Wähle eine Antwort. Deine Auswahl wird direkt abgegeben.")}
           </p>
         )}
       </div>
-      <Renderer
-        question={question}
-        selected={selected}
-        correct={resolution?.correctOptionId ?? null}
-        closed={blocked}
-        busy={pending}
-        submitted={locked}
-        timedOut={resolution?.outcome === "TIMEOUT"}
-        choose={session.choose}
-        shortcuts={shortcuts}
-      />
       {active && (
         <div className="match-submission">
           <p role="status">
@@ -282,6 +289,13 @@ export function QuestionScreen({
                   ? t("Antwortzeit abgelaufen. Warte auf die Auswertung.")
                   : ""}
           </p>
+          {locked && !pending && online && (
+            <p className="match-wait">
+              {t(
+                "Sobald alle geantwortet haben oder die Zeit abläuft, siehst du die Lösung.",
+              )}
+            </p>
+          )}
           {action?.message && (
             <p role="alert">
               {action.ambiguous ? t("Antwortstatus unklar. ") : ""}
@@ -299,6 +313,27 @@ export function QuestionScreen({
           )}
         </div>
       )}
+      {!active && resolution && solution && (
+        <div className="answer-reveal" role="status">
+          <strong>{label(outcomeLabels[resolution.outcome])}</strong>
+          {resolution.outcome !== "CORRECT" && (
+            <span>
+              {t("Richtige Antwort")} · <bdi>{solution.text}</bdi>
+            </span>
+          )}
+        </div>
+      )}
+      <Renderer
+        question={question}
+        selected={selected}
+        correct={resolution?.correctOptionId ?? null}
+        closed={blocked}
+        busy={pending}
+        submitted={locked}
+        timedOut={resolution?.outcome === "TIMEOUT"}
+        choose={session.choose}
+        shortcuts={shortcuts}
+      />
       {!active && resolution && (
         <section className="match-resolution" aria-label={t("Rundenauflösung")}>
           <div className="match-explanation">
@@ -306,9 +341,6 @@ export function QuestionScreen({
               <ResolutionIcon size={22} aria-hidden="true" />{" "}
               {label(outcomeLabels[resolution.outcome])}
             </h2>
-            <p className="match-sr" role="status">
-              {label(outcomeLabels[resolution.outcome])}
-            </p>
             {resolution.explanation && <p>{resolution.explanation}</p>}
           </div>
           {score?.round?.roundId === round.id && (

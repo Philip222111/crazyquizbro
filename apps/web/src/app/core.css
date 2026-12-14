@@ -432,7 +432,6 @@
 
 @media (max-width: 43rem) {
 
-
   .core-page .core-modes .mode-card {
     grid-template-columns: auto minmax(0, 1fr);
     align-content: start;
@@ -483,7 +482,6 @@
     height: 1.1rem;
   }
 }
-
 
 .core-page .dash-hero::before { background: none; }
 .core-page .dash-hero h1, .core-page .ku-hero h1 {
@@ -585,3 +583,10 @@
   font:inherit;
   cursor:pointer;
 }
+.join-lobby {
+  padding-bottom:1rem;
+  border-bottom:1px solid var(--border);
+}
+.join-lobby label {flex:1 1 14rem}
+.join-lobby [role=alert] {flex-basis:100%;margin:0}
+.join-lobby input {min-height:44px;font:inherit}

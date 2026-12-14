@@ -143,7 +143,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const locale = owner
     ? pending?.owner === owner
       ? pending.locale
-      : asLocale(profile?.settings.language)
+      : profile ? asLocale(profile.settings.language) : guest
     : guest;
 
   async function changeLanguage(next: Locale) {

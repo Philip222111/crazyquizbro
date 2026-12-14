@@ -28,6 +28,7 @@ export function LobbyControls({
   const [friends, setFriends] = useState<CorePlayer[]>([]);
   const [selected, setSelected] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [manualLink, setManualLink] = useState("");
   const [loadError, setLoadError] = useState("");
   const [attempt, retry] = useState(0);
   useEffect(() => {
@@ -65,18 +66,33 @@ export function LobbyControls({
             variant="outline"
             onClick={() =>
               void action.run(async () => {
-                await navigator.clipboard.writeText(
-                  window.location.origin +
-                    "/play?modus=" + (pyramid ? "pyramid" : "unranked") + "&code=" +
-                    lobby.code,
-                );
-                setFeedback("Einladungslink kopiert.");
+                const url = new URL("/play", window.location.origin);
+                url.searchParams.set("modus", pyramid ? "pyramid" : "unranked");
+                url.searchParams.set("code", lobby.code);
+                setFeedback("");
+                try {
+                  await navigator.clipboard.writeText(url.href);
+                  setManualLink("");
+                  setFeedback("Einladungslink kopiert.");
+                } catch {
+                  setManualLink(url.href);
+                }
               })
             }
           >
             {t("Link kopieren")}
           </Button>
         </div>
+      )}
+      {host && manualLink && (
+        <label className="manual-invite" role="status">
+          {t("Link zum manuellen Kopieren")}
+          <input
+            readOnly
+            value={manualLink}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+        </label>
       )}
       {host && !!friends.length && players < capacity && (
         <form

@@ -29,6 +29,7 @@ try {
   const { env, localizedQuestions, publishTestQuestion, seedPreview } =
     await worldBankTestFixture(lifecycle, root, "en", origin, {
       TRAINING_ENABLED: "true",
+      CORE_MULTIPLAYER_ENABLED: process.env.WORLD_PREVIEW_ONLINE === "1" ? "true" : "false",
       RATE_LIMIT_MAX: "1200",
     });
   // The editorial fixture creates this empty category for unrelated authoring tests.

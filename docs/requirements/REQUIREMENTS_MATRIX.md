@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[PLAY-01 bis PLAY-04](TASK_PLAYER_JOURNEY.md) · [Spieleranalyse, Einzelprüfungen und Einschränkungen](../acceptance/PLAYER_JOURNEY.md)
+
 [UX-01 bis UX-03](TASK_LOBBY_UX.md) · [Bedienung, Freischaltungen, Umfang der Testdaten und offene Freigaben](../acceptance/LOBBY_UX.md)
 
 [MC-009-R7.1 bis R7.3](TASK_LOBBY_3D.md) · [Hangar, Shopstatus, Analyse und Prüfnachweise](../acceptance/LOBBY_3D.md)

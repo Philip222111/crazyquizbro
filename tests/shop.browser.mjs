@@ -27,9 +27,17 @@ test(
       .first()
       .waitFor();
     await p.locator('.flight[data-suit="0"] .locker').waitFor();
-    await p.locator(".flight button.ds-button").click();
-    await p.locator(".core-setup select").nth(1).selectOption("5");
-    await p.locator(".core-setup > button").last().click();
+    const starts = [];
+    p.on("request", request => {
+      if (request.method() === "POST" && request.url().endsWith("/training/matches"))
+        starts.push(request.postDataJSON().config);
+    });
+    await p.locator(".quick-play button").press("Enter");
+    await p.waitForURL("**/match/*");
+    assert.equal(starts.length, 1);
+    assert.equal(starts[0].questionCount, 5);
+    assert.equal(starts[0].language, "en");
+    assert.equal(starts[0].bots.length, 1);
     for (let i = 0; i < 5; i++) {
       const choice = p.locator('.match-answer[aria-disabled="false"]').first();
       await choice.click();
@@ -40,6 +48,9 @@ test(
     const [right, wrong] = (await stats.allTextContents()).map(Number);
     const total = right * 10 + wrong * 4;
     assert.equal(right + wrong, 5);
+    await p.locator(".answer-review summary").click();
+    assert.equal(await p.locator(".answer-review li").count(),5);
+    assert.equal(await p.locator('.answer-review li[data-result="CORRECT"]').count(),right);
     await p.locator('.match-finish a[href="/shop"]').click();
     await p
       .locator(".wallet .credits")
@@ -92,6 +103,7 @@ test(
     await p.reload();
     await p.locator(".wearing").waitFor();
     await p.locator(".market-tabs button").nth(1).click();
+    await p.locator('[data-item="suit.classic"]').waitFor();
     assert.equal(await p.locator(".item-tile").count(), 2);
     await p.locator('[data-item="suit.classic"]').click();
     await buy.click();
@@ -104,6 +116,7 @@ test(
       String(total - 20),
     );
     await p.locator(".wallet").click();
+    await p.locator(".coin-store").waitFor();
     assert.equal(await p.locator(".coin-store .pack").count(), 4);
     assert.equal(
       await p.locator(".coin-store :is(button,a,input,form)").count(),

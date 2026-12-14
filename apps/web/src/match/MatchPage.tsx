@@ -1,3 +1,4 @@
+import { AnswerReview } from "./AnswerReview";
 import { useI18n } from "../i18n/LanguageProvider";
 import { PlayerProvider } from "../profiles/PlayerProvider";
 import { LanguageProvider } from "../i18n/LanguageProvider";
@@ -306,12 +307,15 @@ function MatchArena({ account, id }: { account: string; id: string }) {
               <div className="match-primary">
                 {pyramid ? <PyramidBoard progress={pyramid} round={snapshot.round?.number} /> : <RoundProgress snapshot={snapshot} />}
                 {completed ? (
-                  <MatchCompletion
-                    snapshot={snapshot}
-                    result={result}
-                    resultError={resultError}
-                    refresh={session.refresh}
-                  />
+                  <>
+                    <MatchCompletion
+                      snapshot={snapshot}
+                      result={result}
+                      resultError={resultError}
+                      refresh={session.refresh}
+                    />
+                    {snapshot.phase === "COMPLETED" && result && <AnswerReview entries={session.review} total={snapshot.totalRounds} />}
+                  </>
                 ) : snapshot.phase === "WAITING_FOR_PLAYERS" ||
                   snapshot.phase === "READY" ? (
                   <Preparation snapshot={snapshot} session={session} />
@@ -342,6 +346,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                   <QuestionScreen
                     key={snapshot.round.id}
                     round={snapshot.round}
+                    online={gameMode === "RANKED" || gameMode === "UNRANKED"}
                     score={pyramid ? null : snapshot.scoring}
                     clock={frame.clock}
                     session={session}

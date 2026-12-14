@@ -200,9 +200,15 @@ test(
       preparationMs: 3100,
       revealMs: 5500,
       answerMs: 13000,
-    });
+    }, [users.admin.id]);
     const matchURL = origin + "/match/" + id;
     const host = "/" + id;
+    // A single participant resolves immediately. Use a real second fixture
+    // participant to test the locked state and the deadline separately.
+    for (const command of ["join", "ready"]) {
+      const receipt = await call(server, users.admin, host + "/" + command, { requestId: randomUUID() });
+      assert.equal(receipt.status, 201, receipt.code);
+    }
     const developerSocket = io(other.base + AUTH_SOCKET_NAMESPACE, {
       path: REALTIME_PATH,
       transports: ["websocket"],
@@ -262,7 +268,7 @@ test(
           .count(),
         0,
       );
-      assert.equal(await page.locator(".match-resolution").count(), 0);
+      assert.equal(await page.locator(".match-resolution, .answer-review").count(), 0);
     }
     function pick(page, correct) {
       return page.locator(".match-answer").filter({
@@ -274,6 +280,14 @@ test(
       });
     }
     async function result(outcome) {
+      if (outcome !== "Zeit abgelaufen") {
+        const {round} = (await call(other, users.admin, host)).data;
+        assert.equal(round.resolution, null);
+        const receipt = await call(other, users.admin, host + "/rounds/" + round.id + "/answer", {
+          requestId: randomUUID(), optionId: round.question.options[0].id
+        });
+        assert.equal(receipt.status, 201, receipt.code);
+      }
       await page
         .locator(".match-explanation h2")
         .filter({ hasText: new RegExp("^\\s*" + outcome + "\\s*$") })
@@ -530,6 +544,20 @@ test(
       ),
     );
 
+    const review = page.locator(".answer-review");
+    await review.locator("summary").press("Enter");
+    assert.equal(await review.locator("li").count(),4);
+    await review.getByRole("checkbox").check();
+    assert.equal(await review.locator("li").count(),2);
+    assert.equal(await review.locator('[data-result="TIMEOUT"] dd').first().innerText(),"Keine Antwort");
+    for (const row of await review.locator("li").all()){
+      const index = questionText.indexOf(await row.locator("h2").textContent());
+      assert.equal(await row.locator("dd").last().innerText(),choices[index][0]);
+      assert.equal(await row.locator("p").textContent(),explanations[index]);
+    }
+    await review.getByRole("checkbox").uncheck();
+    await page.setViewportSize(reduced);
+    await layout(page, "answer review");
     const a11y = await new AxeBuilder({ page })
       .include(".match-shell")
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
