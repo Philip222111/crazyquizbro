@@ -16,7 +16,7 @@
   z-index: var(--layer-popover);
   padding: 0;
   border-block-end: 1px solid var(--border);
-  background: linear-gradient(180deg, var(--surface), var(--background));
+  background: color-mix(in srgb, var(--background) 94%, var(--surface));
 }
 .app-top-inner {
   display: grid;
@@ -101,7 +101,7 @@
   padding: 0.35rem 0.4rem;
   border-radius: 0.62rem;
   color: var(--muted);
-  font: 800 clamp(0.94rem, 1.2vw, 1.08rem) / 1.04 var(--font-display);
+  font: 750 clamp(0.8rem, 1.1vw, 0.94rem) / 1.2 var(--font-body);
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -145,14 +145,7 @@
   z-index: -1;
   inset: 0;
   background: var(--launch);
-  clip-path: polygon(
-    9px 0,
-    100% 0,
-    100% calc(100% - 9px),
-    calc(100% - 9px) 100%,
-    0 100%,
-    0 9px
-  );
+  border-radius: 2rem;
   transition: background-color var(--duration-fast);
 }
 .app-nav-play:is(:hover, [aria-current="page"])::before {
@@ -373,6 +366,7 @@
   min-height: var(--touch-target);
 }
 .skip {
+  top: 0;
   position: fixed;
   transform: translateY(-130%);
   z-index: 9;
@@ -439,7 +433,7 @@
     flex-direction: column;
     gap: 0.25rem;
     padding: 0.28rem 0.1rem 0.38rem;
-    font-size: clamp(0.76rem, 3.1vw, 0.95rem);
+    font-size: clamp(0.64rem, 2.8vw, 0.85rem);
     hyphens: auto;
   }
   .app-body {
@@ -508,4 +502,19 @@
 }
 .app-page[data-layout="full"] {
   max-width: none;
+}
+
+@media (min-width: 801px) and (min-height: 511px) {
+  .app-nav {
+    border: none;
+    background: none;
+    box-shadow: none;
+    inline-size: clamp(30rem, 60vw, 47rem);
+  }
+  .app-nav::before, .app-nav::after { display: none; }
+  .app-nav > a[aria-current="page"]:not(.app-nav-play) {
+    background: transparent;
+    box-shadow: none;
+  }
+  .app-nav > .app-nav-play[aria-current]::after { display: none; }
 }

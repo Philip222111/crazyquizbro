@@ -422,6 +422,7 @@ export default function CorePlay() {
   return (
     <article className="core-page core-play">
       <header className="dash-hero core-play-hero">
+        <div className="sky-flight" aria-hidden="true" />
         <h1>{t("Spielen")}</h1>
       </header>
       <div className="core-play-layout" data-configured={Boolean(usable)}>
@@ -453,6 +454,7 @@ export default function CorePlay() {
                 <h2>
                   {label(modes.find(([id]) => id === mode)?.[1] ?? "Spielen")}
                 </h2>
+                <p>{label(modes.find(([id]) => id === mode)?.[2] ?? "Spielen")}</p>
                 {state.status === "error" ? (
                   <>
                     <p role="alert">{t("Die Sitzung konnte nicht geprüft werden.")}</p>

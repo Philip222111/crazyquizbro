@@ -212,6 +212,7 @@ export function QuestionScreen({
       : resolution?.outcome === "INCORRECT"
         ? X
         : Clock3;
+  const StatusIcon = active ? LockKeyhole : ResolutionIcon;
   return (
     <section
       className="match-stage match-question"
@@ -230,6 +231,11 @@ export function QuestionScreen({
           }}
         />
       )}
+      {(locked || resolution) && (
+        <div className="round-seal" aria-hidden="true">
+          <StatusIcon size={32} strokeWidth={2.6} />
+        </div>
+      )}
       <div className="match-question-heading">
         <div className="match-question-meta">
           {round.category && (
@@ -243,7 +249,7 @@ export function QuestionScreen({
             </span>
           )}
           <span>{label(difficultyLabels[question.difficulty])}</span>
-          <span>{phaseLabel}</span>
+          <span>{label(phaseLabel)}</span>
         </div>
         <h1 ref={title} tabIndex={-1}>
           {question.text}

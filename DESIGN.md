@@ -15,7 +15,7 @@
 
 Die Standardpalette verbindet tiefe Indigotöne, helle Schrift und klar abgestufte Arbeitsflächen. Hell und Systemeinstellung stehen in der Darstellungsauswahl zur Verfügung. Karten für Spieleinstiege zeigen Modussymbole und eigene Akzente. Die Arena verwendet Themenfarben für Timer und Auswahl und getrennte Signale für bestätigte Ergebnisse. Redaktion und Kontofunktionen erhalten kontrastreiche, ruhige Formulare und Tabellen. Grosse Bilder gehören an Einstiege. Bei ausgeschalteten Hintergründen oder niedriger Grafikqualität treten einfarbige Flächen an ihre Stelle.
 
-Barlow Condensed gehört zu Überschriften, Moduskarten und kurzen Anzeigen. Die WOFF2-Datei wird mit der Anwendung ausgeliefert. Fliesstext und Formularwerte verwenden die UI-Schrift mit lokalen System-Fallbacks. Zahlen in Timern, Ergebnissen und Vergleichen verwenden tabellarische Ziffern. Begrenze die Lesebreite einer Frage unabhängig von der Breite des Spielfelds.
+Seit [MC-009-R3](docs/requirements/TASK_ARENA_VISUAL.md) verwenden Überschriften, Moduskarten und kurze Anzeigen Space Grotesk. Fliesstext und Formularwerte verwenden Manrope mit System-Fallbacks. Beide variablen Schriften werden lokal als WOFF2 ausgeliefert. Zahlen in Timern, Ergebnissen und Vergleichen verwenden tabellarische Ziffern. Begrenze die Lesebreite einer Frage unabhängig von der Breite des Spielfelds.
 
 ## Wiedererkennbare Spielinformation
 

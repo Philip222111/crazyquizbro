@@ -1,6 +1,6 @@
 import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
-import { Clock3 } from "lucide-react";
+import { TimeDial } from "./TimeDial";
 import { audio } from "../audio/AudioService";
 import { remaining, timerTone, type ClockSample } from "./state";
 
@@ -73,9 +73,7 @@ export function MatchClock({
   return (
     <div className="match-clock" data-tone={tone}>
       <div className="match-clock-line">
-        <span>
-          <Clock3 size={17} aria-hidden="true" /> {t("Antwortzeit")}
-        </span>
+        <TimeDial fraction={ms / duration} />
         <strong
           role="timer"
           aria-live="off"
@@ -85,11 +83,7 @@ export function MatchClock({
           <small> {t("s")}</small>
         </strong>
       </div>
-      <div className="match-clock-track" aria-hidden="true">
-        <span
-          style={{ transform: "scaleX(" + Math.min(1, ms / duration) + ")" }}
-        />
-      </div>
+      <span className="match-sr">{t("Antwortzeit")}</span>
       <span className="match-sr" role="status">
         {announcement}
       </span>

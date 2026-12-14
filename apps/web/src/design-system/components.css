@@ -686,3 +686,22 @@ fieldset.ds-stack legend {
   outline: 2px solid var(--secondary);
   outline-offset: 3px;
 }
+
+.show-clock, .match-clock-line {
+  display: grid;
+  place-items: center;
+  width: clamp(3.75rem, 7vw, 5rem);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+:is(.show-clock, .match-clock-line) > * { grid-area: 1 / 1; }
+.time-dial {
+  width: 100%;
+  fill: none;
+  stroke-width: 5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.match-shell[data-motion-level=full], .show-studio[data-motion=full]) .time-dial circle {
+    transition: stroke-dashoffset .105s linear;
+  }
+}

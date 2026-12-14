@@ -2,9 +2,7 @@ import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
 import {
   Check,
-  Circle,
   Clock3,
-  Crosshair,
   Flag,
   Radio,
   Swords,
@@ -69,7 +67,7 @@ export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
   return (
     <section className="match-progress" aria-label={t("Rundenfortschritt")}>
       <div>
-        <span>{t("Rundenfortschritt")}</span>
+        <span>{t("Runde")}</span>
         <strong>
           {snapshot.round?.number ?? 0} / {snapshot.totalRounds}
         </strong>
@@ -78,7 +76,7 @@ export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
         style={{
           gridTemplateColumns:
             "repeat(" +
-            Math.min(snapshot.totalRounds, 15) +
+            (snapshot.totalRounds > 15 ? 10 : snapshot.totalRounds) +
             ", minmax(0, 1fr))",
         }}
       >
@@ -91,18 +89,14 @@ export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
               ? Check
               : outcome === "INCORRECT"
                 ? X
-                : outcome === "TIMEOUT"
-                  ? Clock3
-                  : active
-                    ? Crosshair
-                    : Circle;
+                : Clock3;
           return (
             <li
               key={n}
               data-outcome={outcome ?? (active ? "current" : "pending")}
               aria-current={active ? "step" : undefined}
             >
-              <Icon size={12} aria-hidden="true" />
+              {outcome ? <Icon size={15} aria-hidden="true" /> : <b aria-hidden="true">{n}</b>}
               <span className="match-sr">
                 {t("Runde")} {n},{" "}
                 {outcome

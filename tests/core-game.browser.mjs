@@ -69,6 +69,7 @@ test(
     await guestPage.goto(origin + "/universe");
     await guestPage.getByRole("link", { name: /Redaktionstest/ }).click();
     await guestPage.getByRole("link", { name: "Thema spielen" }).click();
+    await guestPage.locator(".core-configuration:focus").waitFor();
     await guestEntry.focus();
     await guestEntry.press("Enter");
     await guestPage.getByLabel("Fragensprache").waitFor();
@@ -90,10 +91,13 @@ test(
     const guestAnswer = guestPage.waitForResponse((response) =>
       response.request().method() === "POST" && response.url().endsWith("/answer"),
     );
+    await guestPage.locator(".match-clock .time-dial").waitFor();
+    await guestPage.locator(".match-progress li[aria-current=step]").waitFor();
     await guestPage.locator('.match-answer[aria-disabled="false"]').first().click();
     assert.ok((await guestAnswer).ok());
     await guestPage.getByRole("region", { name: "Rundenauflösung" }).waitFor({ timeout: 4500 });
     assert.equal(await guestPage.getByRole("timer").count(), 0);
+    assert.equal(await guestPage.locator(".match-progress li[data-outcome=current]").count(), 0);
     await guestPage.goto(origin + "/play?modus=ranked");
     await guestPage.locator(".core-configuration").getByRole("link", { name: "Anmelden" }).waitFor();
     const outsider = await browser.newPage();
@@ -143,7 +147,7 @@ test(
       await playerPage
         .locator(".dash-hero")
         .evaluate((node) => getComputedStyle(node, "::before").backgroundImage),
-      /orbital-arena\.jpg/,
+      /horizon\.svg/,
     );
     assert.equal(await playerPage.getByText("Backend bereit").count(), 0);
     assert.equal(await playerPage.locator(".core-modes a").count(), 4);

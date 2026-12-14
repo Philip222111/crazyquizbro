@@ -999,6 +999,12 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | GUEST-02 | [Gastsitzung](../../apps/server/src/auth/sessions.ts) · [API-Prüfung](../../tests/core-game.integration.mjs) |
 | GUEST-03 | [Prüfbericht](../acceptance/GUEST_TRAINING.md) |
 
+## Gestaltung der Spieleroberfläche
+
+| Kennung | Nachweis |
+| --- | --- |
+| [MC-009-R3-01 bis MC-009-R3-03](TASK_ARENA_VISUAL.md) | [Gestaltung, Spielfluss und Grenzen](../acceptance/ARENA_VISUAL.md) · [Browserprüfung](../../tests/core-game.browser.mjs) |
+
 ## Antwortschluss pro Runde
 
 | Kennung | Nachweis |

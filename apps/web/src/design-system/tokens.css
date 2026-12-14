@@ -1,4 +1,16 @@
 @font-face {
+  font-family: Manrope;
+  src: url("/fonts/manrope-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
   font-family: "Barlow Condensed";
   src: url("/fonts/barlow-condensed-800.woff2") format("woff2");
   font-weight: 800;
@@ -7,11 +19,11 @@
 
 :root {
   color-scheme: dark;
-  --background: light-dark(#edf0fb, #0b0c1b);
-  --surface: light-dark(#ffffff, #15172b);
-  --card: light-dark(#f7f7ff, #1b1e36);
-  --raised: light-dark(#e5e8f7, #252943);
-  --border: light-dark(#c7cce3, #343a59);
+  --background: light-dark(#f3f4fc, #090b16);
+  --surface: light-dark(#ffffff, #131726);
+  --card: light-dark(#f8f9ff, #1c2034);
+  --raised: light-dark(#eaebfa, #282e46);
+  --border: light-dark(#d5d9eb, #2a3046);
   --control-border: light-dark(#6d7390, #7a83ac);
   --primary: light-dark(#5240af, #a395ff);
   --secondary: light-dark(#3b4ba2, #a8c0ff);
@@ -19,7 +31,7 @@
   --primary-solid: #5a43c4;
   --primary-hover: #4931a8;
   --primary-light: light-dark(#463298, #c9c0ff);
-  --launch: #ff9b82;
+  --launch: #ff906e;
   --launch-hover: #ffb29e;
   --launch-ink: #221227;
   --text: light-dark(#171b36, #f4f3ff);
@@ -34,8 +46,8 @@
   --ally: light-dark(#006c60, #99e1d3);
   --neutral: light-dark(#4a536b, #c2c7e0);
   --legendary: light-dark(#795518, #ffd397);
-  --font-body: Inter, "Segoe UI", system-ui, sans-serif;
-  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+  --font-body: Manrope, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Space Grotesk", Manrope, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -56,9 +68,9 @@
   --space-8: 2rem;
   --space-12: 3rem;
   --stroke: 1px;
-  --radius-sm: 8px;
-  --radius: 12px;
-  --radius-lg: 18px;
+  --radius-sm: 12px;
+  --radius: 16px;
+  --radius-lg: 24px;
   --shadow: 0 12px 35px #08091a48;
   --glow: none;
   --overlay: #060810c9;

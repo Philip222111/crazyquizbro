@@ -1,3 +1,4 @@
+import { TimeDial } from "../match/TimeDial";
 import { useEffect, useRef } from "react";
 import {
   Check,
@@ -171,15 +172,9 @@ function ShowClock({ frame, seconds }: { frame: ShowFrame; seconds: number }) {
         role="timer"
         aria-label={t("{count} Sekunden verbleibend", { count: seconds })}
       >
-        <Clock3 size={18} aria-hidden="true" /> {seconds} {t("s")}
+        {seconds} {t("s")}
       </span>
-      <div aria-hidden="true">
-        <i
-          style={{
-            transform: `scaleX(${Math.min(1, (seconds * 1000) / frame.timer.total)})`,
-          }}
-        />
-      </div>
+      <TimeDial fraction={(seconds * 1000) / frame.timer.total} />
     </div>
   );
 }

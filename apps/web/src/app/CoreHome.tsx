@@ -19,6 +19,7 @@ export default function CoreHome() {
     <article className="dashboard core-page core-home">
       <div className="core-home-top" data-modes={online || training}>
         <section className="dash-hero" aria-labelledby="core-hero">
+          <div className="sky-flight" aria-hidden="true" />
           <div className="dash-hero-copy">
             <h1 id="core-hero">{t("Wie viel weisst du wirklich?")}</h1>
             <p>{t("Beantworte Quizfragen und entdecke neue Wissenswelten.")}</p>

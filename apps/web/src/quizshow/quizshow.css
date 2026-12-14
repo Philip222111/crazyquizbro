@@ -110,29 +110,9 @@
   gap: 0.35rem;
 }
 .show-clock {
-  min-width: 8rem;
   color: var(--primary-light);
-}
-.show-clock span {
-  display: flex;
-  gap: 0.38rem;
-  align-items: center;
-  justify-content: end;
-  font-weight: 700;
-}
-.show-clock div {
-  height: 4px;
-  margin-top: 0.2rem;
-  border-radius: 999px;
-  background: var(--raised);
-}
-.show-clock i {
-  display: block;
-  height: inherit;
-  background: currentColor;
-  border-radius: inherit;
-  transform-origin: left;
-  transition: transform 0.5s linear;
+  font: 700 1.2rem var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 .show-clock[data-low="true"] {
   color: var(--danger);

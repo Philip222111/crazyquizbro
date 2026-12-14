@@ -175,6 +175,7 @@ function ApplicationShell() {
   useEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
+    if (content.current?.querySelector(".core-configuration:focus")) return;
     content.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [pathname]);

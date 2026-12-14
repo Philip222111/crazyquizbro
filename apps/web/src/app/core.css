@@ -33,28 +33,22 @@
 }
 .core-home-modes h2,
 .core-page .dash-section-head h2 {
-  font: 800 clamp(1.55rem, 2.7vw, 2.1rem) / 1 var(--font-display);
-  text-transform: uppercase;
+  text-transform: none;
+  font: 800 clamp(1.35rem, 2vw, 1.65rem) / 1 var(--font-display);
+  letter-spacing: -0.045em;
 }
 .core-home .dash-hero {
   min-block-size: clamp(14rem, 24vw, 22rem);
   padding: clamp(1rem, 3.5vw, 2.55rem);
   align-items: center;
-  border-color: #7777af;
+  border-color: #514481;
   box-shadow: var(--shadow);
 }
-.core-home .dash-hero::before {
-  background-image:
-    linear-gradient(90deg, #090d1ef5 6%, #0c1125d9 39%, #10152e25 78%),
-    url("/art/orbital-arena.jpg");
-  background-position:
-    center,
-    right 47%;
-}
+
 .core-home .dash-hero h1 {
-  max-inline-size: 19ch;
+  max-inline-size: 12ch;
   margin: 0;
-  font-size: clamp(2.3rem, 4.8vw, 4.45rem);
+  font-size: clamp(2rem, 4.55vw, 4.15rem);
 }
 .core-home .dash-hero-copy > p {
   margin-block-start: 0.7rem;
@@ -77,7 +71,7 @@
   align-items: center;
   align-content: center;
   gap: 0.65rem;
-  min-block-size: 4.65rem;
+  min-block-size: 5.6rem;
   padding: 0.65rem 0.72rem;
   border-inline-start: 2px solid
     color-mix(in srgb, var(--mode-accent) 68%, var(--border));
@@ -127,7 +121,7 @@
 .core-modes h2,
 .core-modes h3 {
   margin: 0 0 0.2rem;
-  font: 800 clamp(1.38rem, 1.9vw, 1.75rem) / 1 var(--font-display);
+  font: 800 clamp(1.1rem, 1.55vw, 1.35rem) / 1 var(--font-display);
 }
 .core-panel {
   max-inline-size: 58rem;
@@ -137,7 +131,7 @@
   font: 800 clamp(1.5rem, 2.5vw, 2rem) / 1.1 var(--font-display);
 }
 .core-play .core-play-hero {
-  min-block-size: 7.25rem;
+  min-block-size: clamp(9rem, 15vw, 13rem);
   padding: clamp(0.9rem, 2.5vw, 1.65rem);
 }
 .core-play-hero h1,
@@ -254,7 +248,7 @@
   gap: 0.55rem;
 }
 .core-page .dash-worlds .ds-world {
-  min-block-size: 4.15rem;
+  min-block-size: 5.3rem;
   gap: 0.65rem;
   padding: 0.7rem;
   border-radius: var(--radius);
@@ -447,14 +441,7 @@
 }
 
 @media (max-width: 43rem) {
-  .core-home .dash-hero::before {
-    background-image:
-      linear-gradient(90deg, #090d1ef5 4%, #0c1125c9 66%, #10152e36),
-      url("/art/orbital-arena.jpg");
-    background-position:
-      center,
-      72% 42%;
-  }
+
   .core-play .core-play-hero {
     align-items: center;
     min-block-size: 5.5rem;
@@ -510,26 +497,126 @@
   }
 }
 
-@media (max-width: 23rem) {
-  :is(.core-home-modes, .core-play-layout[data-configured="false"]) .mode-copy {
-    display: contents;
+
+.core-page .dash-hero::before {
+  background: linear-gradient(90deg, #100f30 1%, #161446dc 30%, #15113300 72%),
+    url("/art/horizon.svg") right center / cover;
+}
+.core-page .dash-hero h1, .core-page .ku-hero h1 {
+  text-transform: none;
+  letter-spacing: -.055em;
+  line-height: 1.02;
+}
+.core-home .dash-hero-actions .ds-button, .core-setup .ds-button--primary {
+  padding-inline: 1.65rem;
+  border-radius: 2rem;
+  font-weight: 800;
+  box-shadow: 0 6px 24px #ff815126;
+}
+.sky-flight {
+  position: absolute;
+  z-index: -1;
+  right: 12%;
+  top: 15%;
+  width: 29%;
+  height: 64%;
+  background: url("/art/shuttle.svg") center / contain no-repeat;
+}
+.core-play .sky-flight { right: 17%; height: 88%; top: 5%; }
+.core-play .dash-hero::before { background-position: center, right 52%; }
+.core-page .core-modes .mode-card {
+  border: 1px solid var(--border);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--mode-accent) 12%, var(--surface)), var(--surface) 80%);
+}
+.core-modes .mode-art { overflow: visible; }
+.core-modes .mode-icon {
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mode-accent) 15%, transparent);
+}
+.core-modes .mode-copy > span { font-size: .83rem; }
+.core-page .dash-worlds .ds-world {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: radial-gradient(ellipse at 0 100%, color-mix(in srgb, var(--world-primary) 16%, var(--surface)), var(--surface) 90%);
+}
+.core-page .ds-world::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 9rem;
+  height: 9rem;
+  right: -4.5rem;
+  bottom: -7rem;
+  border: 1px solid currentColor;
+  color: color-mix(in srgb, var(--world-primary) 21%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 9px var(--surface), 0 0 0 10px currentColor, 0 0 0 20px var(--surface), 0 0 0 21px currentColor;
+  opacity: .65;
+}
+.core-page .dash-worlds .ds-world:hover { border-color: var(--world-primary); }
+.core-page .ds-world h3 { font: 700 1rem/1.25 var(--font-display); }
+.core-world > button {
+  top: 50%;
+  transform: translateY(-50%);
+  border-color: transparent;
+  border-radius: 50%;
+  background: transparent;
+}
+.core-world > button:hover { background: var(--raised); }
+.core-world > button[aria-pressed=true] svg { fill: currentColor; }
+.core-page .core-configuration .core-setup {
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, var(--card), var(--surface) 70%);
+  padding: clamp(1rem, 3vw, 2.2rem);
+}
+.core-configuration:focus:not(:focus-visible) { outline: none; }
+.core-setup > h2 + p { margin-block: .75rem 1.35rem; color: var(--muted); }
+.core-setup > .ds-actions { gap: .8rem; }
+@media(min-width: 44rem) {
+  .core-modes .mode-icon, .core-page .ds-world-icon { width: 3.2rem; height: 3.2rem; }
+  .core-page .core-modes .mode-card { gap: 1rem; padding: 1rem; }
+  .core-page .core-modes, .core-page .dash-worlds { gap: .85rem; }
+  .core-home-top, .core-play-layout { gap: 1.6rem; }
+  .core-page .dash-worlds .ds-world { padding-inline-start: 1.2rem; gap: 1rem; }
+  .core-play-layout[data-configured=true] .core-setup:has(> h2 + p) {
+    min-height: 18rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: start;
   }
-  :is(.core-home-modes, .core-play-layout[data-configured="false"])
-    .mode-copy
-    :is(h2, h3) {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    margin: 0;
+}
+@media(max-width: 43rem) {
+  .core-home .dash-hero-copy > p { font-size: .85rem; max-width: 63%; }
+  .core-home .dash-hero { padding: 1.1rem; }
+  .core-home .dash-hero-copy { text-shadow: 0 1px 6px #0b0a29; }
+  .core-home .dash-hero-actions { text-shadow: none; }
+  .core-home .dash-hero::before { background-image: linear-gradient(90deg,#110e32 0%, #110e32b8 55%, transparent 95%),url('/art/horizon.svg'); }
+  .core-page .dash-hero::before { background-position: center, 74% center; }
+  .sky-flight { right: 1%; width: 35%; }
+  .core-page .core-modes .mode-card { min-block-size: 0; }
+  .core-home .core-modes .mode-card, .core-play-layout[data-configured=false] .core-modes .mode-card { grid-template-columns: minmax(0,1fr); gap: .3rem; }
+  .core-home .mode-art, .core-play-layout[data-configured=false] .mode-art { justify-self: start; }
+  .core-home .mode-copy > span { font-size: .75rem; }
+  .core-home .ds-world h3 { font-size: .86rem; }
+  .core-home .dash-worlds .ds-world { flex-direction: column; align-items: start; justify-content: center; }
+  .core-play .mode-copy h2 { font-size: .94rem; }
+}
+:is([data-background=off], [data-quality=low]) .core-page .dash-hero::before,
+:is([data-background=off], [data-quality=low]) .sky-flight { display: none; }
+@media(prefers-reduced-motion: no-preference) {
+  [data-motion-level=full][data-quality]:not([data-quality=low])[data-background=full] .sky-flight {
+    animation: flight 5s ease-in-out infinite alternate;
+    transition: translate .65s var(--ease);
   }
-  :is(.core-home-modes, .core-play-layout[data-configured="false"]) .mode-art {
-    grid-row: 2;
-  }
-  :is(.core-home-modes, .core-play-layout[data-configured="false"])
-    .mode-copy > span {
-    grid-row: 2;
-    grid-column: 2;
-  }
-  .core-play-layout[data-configured="true"] .mode-copy h2 {
-    font-size: 1.15rem;
-  }
+  .app-frame[data-motion-level=full] .dash-hero:has(a:hover,a:focus-visible) .sky-flight { translate: 15% -15%; }
+  [data-motion-level=full] :is(.mode-icon,.ds-world-icon) { transition: transform .24s var(--ease); }
+  [data-motion-level=full] :is(a:hover,a:focus-visible) :is(.mode-icon,.ds-world-icon) { transform: rotate(-12deg) scale(1.1); }
+}
+@keyframes flight {
+  from { transform: translateY(4%) rotate(-4deg); }
+  to { transform: translateY(-5%) rotate(3deg); }
 }
