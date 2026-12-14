@@ -13,6 +13,7 @@ import {
 } from "../../question-content.mjs";
 import { writePackages } from "../packages.mjs";
 import { endpoint } from "./qlever-snapshot.mjs";
+import { statementQuery, wdqs } from "./statement-snapshot.mjs";
 import { families } from "./world-families.mjs";
 import { explanations, prompts } from "./world-wording.mjs";
 
@@ -46,7 +47,7 @@ function chooseOptions(fact, pool, family) {
   const label = (option, locale) => option.labels?.[locale] ?? option.key;
   const seed = fact.subject + ":" + fact.property;
   if (family.value === "year") {
-    for (const [position, distance] of [2, 5, 12, 3, 7].entries()) {
+    for (const [position, distance] of [2, 5, 12, 3, 7, 1, 4].entries()) {
       const sign = index(`${seed}:${position}`, 2) ? 1 : -1;
       const year = fact.answer + sign * distance;
       const alternative =
@@ -176,11 +177,22 @@ export function localizedDrafts(fact, pool, family, day) {
   return rows;
 }
 
-export async function buildQleverWorlds(
+export function singleAnswerSubjects(rows) {
+  const seen = new Map();
+  for (const { subject, answer } of rows) {
+    if (!seen.has(subject)) seen.set(subject, answer);
+    else if (seen.get(subject) !== answer) seen.set(subject, null);
+  }
+  return new Set(
+    [...seen].filter(([, answer]) => answer != null).map(([id]) => id),
+  );
+}
+
+export async function selectWorldAdditions(
   snapshots,
   previous,
-  target,
   goal = 1000,
+  excluded = new Set(),
 ) {
   const oldIds = new Set(),
     claims = new Set(),
@@ -192,7 +204,7 @@ export async function buildQleverWorlds(
   for (const { draft, identity } of prior.rows) {
     const meta = draft.international;
     if (!meta) continue;
-    if (!oldIds.has(meta.canonicalId))
+    if (!oldIds.has(meta.canonicalId) && !excluded.has(meta.canonicalId))
       counts.set(identity.world, counts.get(identity.world) + 1);
     oldIds.add(meta.canonicalId);
     claims.add(normalizedClaim(meta.provenance.reference));
@@ -200,7 +212,11 @@ export async function buildQleverWorlds(
   }
 
   const groups = new Map([...worlds.keys()].map((world) => [world, []]));
-  for (const file of (await readdir(snapshots)).sort()) {
+  const sources = [];
+  for (const directory of [snapshots].flat())
+    for (const file of (await readdir(directory)).sort())
+      sources.push({ file, directory });
+  for (const { file, directory } of sources) {
     const familyKey = file.replace(/\.json$/, "");
     const family = families[familyKey];
     if (!family || !file.endsWith(".json")) continue;
@@ -210,9 +226,10 @@ export async function buildQleverWorlds(
       rows,
       query,
       family: storedFamily,
-    } = JSON.parse(await readFile(join(snapshots, file), "utf8"));
+    } = JSON.parse(await readFile(join(directory, file), "utf8"));
     if (
-      source !== endpoint ||
+      (source !== endpoint &&
+        (source !== wdqs || query !== statementQuery(family))) ||
       storedFamily !== familyKey ||
       !Array.isArray(rows)
     )
@@ -230,6 +247,9 @@ export async function buildQleverWorlds(
         ))
     )
       continue;
+    // A snapshot can still contain multiple best-rank values per subject.
+    // Reject all such answers before drawing options or choosing a canonical ID.
+    const single = singleAnswerSubjects(rows);
     const labelOwners = new Map();
     const ambiguous = new Set();
     for (const fact of rows) {
@@ -242,6 +262,7 @@ export async function buildQleverWorlds(
     }
     const eligible = rows.filter(
       (row) =>
+        single.has(row.subject) &&
         row.property === family.property &&
         !contentLocales.some((locale) =>
           ambiguous.has(keyFor(locale, row.labels[locale])),
@@ -255,15 +276,13 @@ export async function buildQleverWorlds(
         ]),
       ).values(),
     ];
-    groups
-      .get(family.world)
-      .push({
-        family,
-        day: fetched.slice(0, 10),
-        facts: eligible,
-        pool,
-        cursor: 0,
-      });
+    groups.get(family.world).push({
+      family,
+      day: fetched.slice(0, 10),
+      facts: eligible,
+      pool,
+      cursor: 0,
+    });
   }
 
   const additions = [];
@@ -305,6 +324,16 @@ export async function buildQleverWorlds(
     }
     console.log(world, initial, total - initial, total);
   }
+  return additions;
+}
+
+export async function buildQleverWorlds(
+  snapshots,
+  previous,
+  target,
+  goal = 1000,
+) {
+  const additions = await selectWorldAdditions(snapshots, previous, goal);
   if (!additions.length) throw Error("Keine zusätzlich belegten Fragen.");
   const result = await writePackages(target, additions, "WIKIDATA");
   console.log(

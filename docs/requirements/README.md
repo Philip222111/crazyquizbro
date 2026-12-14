@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[QA-03 bis QA-17](TASK_ORDERED_IMPROVEMENTS.md) · 14. Dezember 2026. Die verbleibenden Verbesserungen werden in der Reihenfolge des Audits bearbeitet.
+
 [QA-02](TASK_WORLD_PLAY.md) ergänzt am 14. Dezember 2026 die Trainingsauswahl nach der [Gesamtprüfung](TASK_APP_AUDIT.md).
 
 [MC-009-R5](TASK_KINETIC.md) ersetzt am 14. Dezember 2026 die Illustrationen von R4 durch interaktive Liniengrafik und Symbole.
