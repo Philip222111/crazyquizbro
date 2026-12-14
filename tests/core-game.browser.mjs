@@ -67,7 +67,14 @@ test(
     await guestEntry.waitFor();
     assert.equal(await guestPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await guestPage.goto(origin + "/universe");
-    await guestPage.getByRole("link", { name: /Redaktionstest/ }).click();
+    const playableFilter = guestPage.getByRole("button", { name: "Nur spielbar" });
+    await playableFilter.click();
+    assert.equal(await playableFilter.getAttribute("aria-pressed"), "true");
+    assert.equal(await guestPage.locator(".core-world").filter({ hasText: "In Vorbereitung" }).count(), 0);
+    await playableFilter.click();
+    const guestWorld = guestPage.getByRole("link", { name: /Redaktionstest/ });
+    assert.match(await guestWorld.innerText(), /Deutsch/);
+    await guestWorld.click();
     await guestPage.getByRole("link", { name: "Thema spielen" }).click();
     await guestPage.locator(".core-configuration:focus").waitFor();
     await guestEntry.focus();

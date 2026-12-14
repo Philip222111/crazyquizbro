@@ -67,6 +67,7 @@ export interface PublicCategory {
   sortOrder: number;
 }
 export interface CategoryNode extends PublicCategory {
+  trainingCounts?: Partial<Record<import("./locales.js").Locale, number>>;
   children: CategoryNode[];
 }
 export interface CategoryQuery {

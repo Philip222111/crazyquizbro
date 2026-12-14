@@ -1,6 +1,7 @@
 import {
   API,
   defaultLocale,
+  isLocale,
   type Locale,
   CATEGORY_PATH,
   CATEGORY_TREE_MAX_DEPTH,
@@ -99,7 +100,14 @@ function categoryTree(value: unknown): CategoryNode[] {
     depth: number,
   ): CategoryNode {
     const node = category(value);
-    const { children } = object(value);
+    const { children, trainingCounts } = object(value);
+    const counts: CategoryNode["trainingCounts"] = {};
+    if (trainingCounts !== undefined) {
+      for (const [code, count] of Object.entries(object(trainingCounts))) {
+        if (!isLocale(code)) throw new ApiClientError("invalid");
+        counts[code] = integer(count);
+      }
+    }
     if (
       node.parentId !== parent ||
       seen.has(node.id) ||
@@ -111,6 +119,7 @@ function categoryTree(value: unknown): CategoryNode[] {
     seen.add(node.id);
     return {
       ...node,
+      ...(trainingCounts !== undefined && { trainingCounts: counts }),
       children: children.map((child) => decode(child, node.id, depth + 1)),
     };
   }
@@ -143,8 +152,8 @@ export async function getFeaturedCategories(
   favorites: readonly string[] = [],
   locale: Locale = defaultLocale,
 ) {
+  const roots = await getCategoryTree(signal, true, locale);
   if (favorites.length) {
-    const roots = await getCategoryTree(signal, true, locale);
     const ids = new Set(favorites);
     const preferred = (node: CategoryNode): boolean =>
       ids.has(node.id) || node.children.some(preferred);
@@ -155,16 +164,8 @@ export async function getFeaturedCategories(
       preferred: favored.length > 0,
     };
   }
-  const page = await api.get(
-    CATEGORY_PATH + "?level=root&sort=order&limit=6",
-    categoryPage,
-    { signal },
-  );
   return {
-    items: page.data
-      .filter(({ parentId }) => parentId === null)
-      .slice(0, 6)
-      .map((node) => localizeCategory(node, locale)),
+    items: roots.slice(0, 6),
     preferred: false,
   };
 }

@@ -15,6 +15,15 @@ import {
   withinCurrency,
 } from "./domain.js";
 
+import { trainingTopics } from "./training-topics.js";
+
+const topicLinks = Prisma.sql`
+  SELECT c.id AS root, key.value AS source
+  FROM jsonb_each(${JSON.stringify(trainingTopics)}::jsonb) AS topic(slug, sources)
+  JOIN "Category" c ON c.slug = topic.slug AND c."parentId" IS NULL
+  CROSS JOIN LATERAL jsonb_array_elements_text(topic.sources) AS key(value)
+  WHERE c.active AND c."archivedAt" IS NULL`;
+
 const categories = Prisma.sql`
  WITH RECURSIVE active_categories AS (
    SELECT id, id AS root, 1 AS depth FROM "Category"
@@ -67,10 +76,12 @@ async function questionFilters(
   }
   const language = await gameLanguage(tx, config, playerId);
   const topics =
-    config.mode === "TRAINING" &&
-    config.rootIds.length &&
-    config.categoryIds.length
-      ? Prisma.sql`AND (a.root IN (${uuidList(config.rootIds)}) OR a.id IN (${uuidList(config.categoryIds)}))`
+    config.mode === "TRAINING" && config.rootIds.length
+      ? Prisma.sql`AND (a.root IN (${uuidList(config.rootIds)})
+          OR release.content->>'contentKey' IN (
+            SELECT source FROM (${topicLinks}) linked WHERE root IN (${uuidList(config.rootIds)})
+          )
+          ${config.categoryIds.length ? Prisma.sql`OR a.id IN (${uuidList(config.categoryIds)})` : Prisma.empty})`
       : Prisma.sql`${inList(config.rootIds, Prisma.sql`a.root`)} ${inList(config.categoryIds, Prisma.sql`a.id`)}`;
   const mistakes =
     config.mode === "TRAINING" && config.reviewMistakes
@@ -120,6 +131,25 @@ export async function playableQuestions(
     ${categories} SELECT q.id ${eligibleReleases(date, "MULTIPLE_CHOICE")}
       AND q.id IN (${uuidList(ids)})`;
   return new Set(rows.map((row) => row.id));
+}
+
+export async function trainingInventory(tx: Prisma.TransactionClient, date: Date) {
+  const rows = await tx.$queryRaw<{ topic: string; language: Locale; count: number }[]>`
+    ${categories}, links AS MATERIALIZED (${topicLinks}), pool AS MATERIALIZED (
+      SELECT a.root, a.id, release.content->>'contentKey' AS source,
+        split_part(lower(release.content->>'language'),'-',1) AS language,
+        ${canonicalRelease} AS canonical
+      ${eligibleReleases(date, "MULTIPLE_CHOICE")}
+    )
+    SELECT topic, language, count(DISTINCT canonical)::int AS count
+    FROM pool LEFT JOIN links ON links.source = pool.source
+    CROSS JOIN LATERAL unnest(ARRAY[pool.root,pool.id,links.root]) AS topics(topic)
+    WHERE topic IS NOT NULL AND language IN (${Prisma.join([...supportedLocales])})
+    GROUP BY topic, language`;
+  const totals = new Map<string, Partial<Record<Locale, number>>>();
+  for (const { topic, language, count } of rows)
+    totals.set(topic, { ...totals.get(topic), [language]: count });
+  return totals;
 }
 
 export async function playableCoverage(

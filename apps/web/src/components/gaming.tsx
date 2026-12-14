@@ -206,10 +206,12 @@ export function RoundIndicator({
   );
 }
 export function CategoryCard({
+  heading: Heading = "h3",
   slug,
   title,
   description,
 }: {
+  heading?: "h2" | "h3";
   slug: string;
   title: string;
   description?: string;
@@ -221,7 +223,7 @@ export function CategoryCard({
         <Icon size={22} aria-hidden="true" />
       </span>
       <div>
-        <h3>{title}</h3>
+        <Heading>{title}</Heading>
         {description && <p>{description}</p>}
       </div>
     </Card>

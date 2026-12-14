@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[QA-02](TASK_WORLD_PLAY.md) ergänzt am 14. Dezember 2026 die Trainingsauswahl nach der [Gesamtprüfung](TASK_APP_AUDIT.md).
+
 [MC-009-R5](TASK_KINETIC.md) ersetzt am 14. Dezember 2026 die Illustrationen von R4 durch interaktive Liniengrafik und Symbole.
 
 [MC-009-R4](TASK_PLAY_ART.md) vom 14. Dezember 2026 ergänzt die bildgeführte Modus- und Themenwahl.

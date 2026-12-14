@@ -518,7 +518,7 @@
 }
 
 .core-page .dash-worlds .ds-world:hover { border-color: var(--world-primary); }
-.core-page .ds-world h3 { font: 700 1rem/1.25 var(--font-display); }
+.core-page .ds-world :is(h2,h3) { font: 700 1rem/1.25 var(--font-display); margin: 0; overflow-wrap: anywhere; }
 .core-world > button {
   top: 50%;
   transform: translateY(-50%);

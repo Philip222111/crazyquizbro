@@ -18,7 +18,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { useAuthAction } from "../auth/AuthFields";
 import { authApi } from "../auth/auth-api";
 import { Button, Card } from "../components/ui";
-import { openTriviaCategory } from "../i18n/categories/opentdb";
+import { topicLanguages } from "./topicAvailability";
 import { useI18n } from "../i18n/LanguageProvider";
 import { errorLabel, uncertain } from "../match/api";
 import { trainingApi } from "../training/api";
@@ -142,7 +142,7 @@ function LocalPlay({
   const worlds = useCoreWorlds();
   const [selection, setSelection] = useState(() => {
     const last = savedOptions(account, "training");
-    if (requestedTopic && requestedTopic !== last.topic)
+    if (requestedTopic)
       return { ...last, topic: requestedTopic, count: 5 as const, level: "all" as const };
     return { ...last, topic: requestedTopic ?? last.topic };
   });
@@ -173,7 +173,7 @@ function LocalPlay({
   const topics = flattenWorlds(worlds.nodes ?? []);
   const topic = topics.find(({ id }) => id === selection.topic);
   const questions = useQuestionLanguage(
-    account, "training", topic && openTriviaCategory(topic.slug, "en") ? "en" : undefined,
+    account, "training", topic && topicLanguages(topic),
   );
   const { language } = questions;
   const bots = selection.bots;
@@ -208,7 +208,7 @@ function LocalPlay({
   });
   const configRef = useRef(config);
   configRef.current = config;
-  const ready = !questions.checking && (!selection.topic || !!worlds.nodes);
+  const ready = !questions.checking && (!selection.topic || !!topic);
   useEffect(() => {
     if (!ready) return;
     const controller = new AbortController();
@@ -287,7 +287,7 @@ function LocalPlay({
             }}
           >
             {counts.map((item) => (
-              <option key={item}>{item}</option>
+              <option key={item} disabled={!!checked && checked.available < item}>{item}</option>
             ))}
           </select>
         </label>
@@ -314,12 +314,12 @@ function LocalPlay({
           <select
             value={topic?.id ?? ""}
             onChange={(event) =>
-              setSelection({ ...selection, topic: event.target.value })
+              setSelection({ ...selection, topic: event.target.value, count: 5, level: "all" })
             }
           >
             <option value="">{t("Alle Wissenswelten")}</option>
             {topics.map((item) => (
-              <option key={item.id} value={item.id}>
+              <option key={item.id} value={item.id} disabled={topicLanguages(item)?.length === 0}>
                 {item.parentId ? "↳ " : ""}
                 {item.name}
               </option>
@@ -369,7 +369,9 @@ function LocalPlay({
           </Button>
         </p>
       )}
-      {checkError?.key === poolKey ? (
+      {selection.topic && worlds.nodes && !topic ? (
+        <p role="alert">{t("Diese Seite ist nicht verfügbar.")}</p>
+      ) : checkError?.key === poolKey ? (
         <p role="alert">
           {label(checkError.message)}{" "}
           <Button
@@ -390,6 +392,16 @@ function LocalPlay({
               })
             : t("Fragenbestand wird geprüft …")}
         </p>
+      )}
+      {checked && checked.available < selection.count && (
+        <Button variant="outline" onClick={() => setSelection({
+          ...selection,
+          topic: topic && topicLanguages(topic)?.length === 0 ? "" : selection.topic,
+          count: 5,
+          level: "all",
+        })}>
+          {topic && topicLanguages(topic)?.length === 0 ? t("Alle Wissenswelten") : t("5 Fragen · Alle Stufen")}
+        </Button>
       )}
       {notice && <p role="alert">{label(notice)}</p>}
       <Button disabled={busy || !canStart} onClick={() => void launch()}>

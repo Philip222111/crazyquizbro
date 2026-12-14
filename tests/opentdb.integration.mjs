@@ -6,6 +6,8 @@ import { coreQuestionLanguages, playableQuestions, quizshowQuestions } from "../
 import { defaultShowSettings } from "../packages/shared/dist/quizshow.js";
 import { trainingConfigSchema } from "../packages/shared/dist/training.js";
 import { digest } from "../scripts/content-importers/opentdb/catalog.mjs";
+import { trainingTopics } from "../apps/server/dist/game/training-topics.js";
+import { trainingInventory } from "../apps/server/dist/game/questions.js";
 import { installCatalog } from "../scripts/content-importers/opentdb/install.mjs";
 import { authEnvironment } from "./auth-fixture.mjs";
 import { actorFor, getPinned } from "./game-engine-fixture.mjs";
@@ -21,7 +23,7 @@ test("OpenTDB imports audited English rounds, preserves literal options and can 
     description: "Test", iconRef: "cpu", themeColor: "#7382af",
   } });
   const rows = Array.from({ length: 5 }, (_, n) => ({
-    key: "en.opentdb." + digest("fixture " + n),
+    key: trainingTopics.handwerk[n],
     category: 18, difficulty: "EASY",
     type: n === 0 ? "boolean" : "multiple", question: "Fixture question " + n + "?",
     correct: n === 0 ? "True" : "<section>",
@@ -73,6 +75,19 @@ test("OpenTDB imports audited English rounds, preserves literal options and can 
     trainingMode: "BOT_DUEL", questionCount: 5, autoStart: true,
     bots: [{ difficulty: "CASUAL", personality: null }],
   });
+  const linked = await db.category.create({ data: {
+    name: "Crafts fixture", slug: "handwerk", description: "Test", iconRef: "cpu", themeColor: "#7382af",
+  } });
+  const inventory = await trainingInventory(db, new Date());
+  assert.deepEqual(inventory.get(linked.id), { en: 5 });
+  assert.deepEqual(inventory.get(world.id), { en: 5 });
+  assert.equal((await engine.trainingAvailability(actor, { ...config, rootIds: [] })).available, 5);
+  const linkedGame = await engine.createTraining(actor, {
+    config: { ...config, rootIds: [linked.id] }, requestId: randomUUID(),
+  });
+  assert.deepEqual(new Set((await getPinned(db, linkedGame.matchId)).map((q) => q.questionId)),
+    new Set(releases.map((q) => q.id)));
+  await engine.change(actor, linkedGame.matchId, "cancel", randomUUID());
   assert.equal((await engine.trainingAvailability(actor, config)).available, 5);
   assert.equal((await engine.trainingAvailability(actor, { ...config, language: "de" })).available, 0);
   const { matchId } = await engine.createTraining(actor, { config, requestId: randomUUID() });

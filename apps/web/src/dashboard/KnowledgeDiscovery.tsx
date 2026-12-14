@@ -2,7 +2,8 @@ import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import type { PublicCategory } from "@mindclash/shared";
+import type { CategoryNode } from "@mindclash/shared";
+import { topicSummary } from "../app/topicAvailability";
 import { CategoryCard } from "../components/gaming";
 import { Button, Card, Skeleton } from "../components/ui";
 import { getFeaturedCategories } from "../system-data";
@@ -25,7 +26,7 @@ export function KnowledgeDiscovery({
   const heading = useRef<HTMLHeadingElement>(null);
   const [request, setRequest] = useState(0);
   const [result, setResult] = useState<
-    WidgetData<PublicCategory> & { preferred?: boolean }
+    WidgetData<CategoryNode> & { preferred?: boolean }
   >({
     state: "loading",
   });
@@ -112,12 +113,12 @@ export function KnowledgeDiscovery({
               </p>
             )}
             <div className="dash-worlds">
-              {result.items.map(({ id, slug, name, description }) => (
-                <Link key={id} to={categoryPath(slug)}>
+              {result.items.map((node) => (
+                <Link key={node.id} to={categoryPath(node.slug)}>
                   <CategoryCard
-                    slug={slug}
-                    title={name}
-                    description={compact ? undefined : description}
+                    slug={node.slug}
+                    title={node.name}
+                    description={compact ? topicSummary(node, t("In Vorbereitung")) : node.description}
                   />
                 </Link>
               ))}

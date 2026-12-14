@@ -8,7 +8,7 @@ import { coreApi } from "./core-api";
 
 const openTriviaCredit = { source: "Open Trivia DB", license: "CC BY-SA 4.0" };
 
-export function useQuestionLanguage(account: string, mode: keyof CoreQuestionLanguages, fixedLocale?: Locale) {
+export function useQuestionLanguage(account: string, mode: keyof CoreQuestionLanguages, topicLocales?: Locale[]) {
   const { locale } = useI18n();
   const [chosen, setChosen] = useState<Locale>();
   const [result, setResult] = useState<CoreQuestionLanguages | null>();
@@ -27,7 +27,7 @@ export function useQuestionLanguage(account: string, mode: keyof CoreQuestionLan
   }, [account, attempt]);
 
   const available = result?.[mode];
-  const languages = fixedLocale ? [fixedLocale] : available?.length ? available : [locale];
+  const languages = topicLocales?.length ? topicLocales : available?.length ? available : [locale];
   const preference = chosen ?? locale;
   return {
     language: languages.includes(preference) ? preference : (languages[0] ?? locale),
@@ -62,7 +62,7 @@ export function QuestionLanguageField({ selection }: { selection: ReturnType<typ
       </label>
       {selection.language === "en" && !selection.checking && (
         <small className="core-question-credit">
-          <a href="https://opentdb.com/">{openTriviaCredit.source}</a> ?{" "}
+          <a href="https://opentdb.com/">{openTriviaCredit.source}</a> ·{" "}
           <a href="https://creativecommons.org/licenses/by-sa/4.0/">{openTriviaCredit.license}</a>
         </small>
       )}

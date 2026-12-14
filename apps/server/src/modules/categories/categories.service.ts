@@ -1,5 +1,6 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
+import { trainingInventory } from "../../game/questions.js";
 import {
   CATEGORY_TREE_MAX_DEPTH,
   CATEGORY_TREE_MAX_NODES,
@@ -92,6 +93,20 @@ export class CategoriesService {
       });
   }
 
+  // Discovery only. Both the availability endpoint and match creation recheck live releases.
+  private inventory?: { expires: number; request: ReturnType<typeof trainingInventory> };
+
+  private topicCounts() {
+    const now = Date.now();
+    if (this.inventory && this.inventory.expires > now) return this.inventory.request;
+    const request = trainingInventory(this.prisma.db, new Date(now));
+    this.inventory = { expires: now + 10_000, request };
+    void request.catch(() => {
+      if (this.inventory?.request === request) this.inventory = undefined;
+    });
+    return request;
+  }
+
   async tree(depth = CATEGORY_TREE_MAX_DEPTH) {
     const rows = await this.prisma.db.$queryRaw<PublicCategory[]>`
       WITH RECURSIVE tree AS (
@@ -108,10 +123,14 @@ export class CategoriesService {
       ORDER BY bounded.depth,c."sortOrder",c.slug`;
     if (rows.length > CATEGORY_TREE_MAX_NODES)
       throw new ApiException("SERVICE_UNAVAILABLE", 503);
+    const inventory = this.config.training
+      ? await this.topicCounts()
+      : undefined;
     const roots: CategoryNode[] = [];
     const nodes = new Map<string, CategoryNode>();
     for (const row of rows) {
       const node: CategoryNode = { ...row, children: [] };
+      if (inventory) node.trainingCounts = inventory.get(row.id) ?? {};
       if (row.parentId === null) roots.push(node);
       else nodes.get(row.parentId)?.children.push(node);
       nodes.set(row.id, node);

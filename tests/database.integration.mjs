@@ -2,6 +2,8 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+const { Prisma } = createRequire(new URL("../apps/server/package.json", import.meta.url))("@prisma/client");
 import { API, CATEGORY_PATH } from "../packages/shared/dist/index.js";
 import { startApi } from "./system-fixture.mjs";
 import { scratchDatabase } from "./database-fixture.mjs";
@@ -81,9 +83,9 @@ test("PostgreSQL connection, migration ledger, UTC timestamps and all models", a
   );
   const tables =
     await db.$queryRaw`SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()`;
-  assert.equal(
-    tables.filter((r) => r.table_name !== "_prisma_migrations").length,
-    33,
+  assert.deepEqual(
+    tables.map((row) => row.table_name).filter((name) => name !== "_prisma_migrations").sort(),
+    Prisma.dmmf.datamodel.models.map((model) => model.dbName ?? model.name).sort(),
   );
   for (const table of [
     "CanonicalAnswerSet",
