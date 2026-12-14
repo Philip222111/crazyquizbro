@@ -11,9 +11,7 @@
   z-index: -1;
   inset: 0;
   content: "";
-  background:
-    linear-gradient(180deg, #0b0c1b75, #0b0c1b 88%),
-    url("/art/orbital-arena.jpg") center / cover;
+  background: radial-gradient(ellipse at top, #302452, transparent 70%);
 }
 .show-studio[data-background="off"]::before {
   display: none;

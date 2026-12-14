@@ -1,3 +1,4 @@
+import { Orbit, type OrbitMode } from "./Orbit";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -77,9 +78,11 @@ function savedOptions(account: string, mode: string) {
 
 export function CoreModeCards({
   home = false,
+  onPreview,
   selected,
 }: {
   home?: boolean;
+  onPreview?: (mode: OrbitMode) => void;
   selected?: (typeof modes)[number][0];
 }) {
   const { label } = useI18n();
@@ -93,6 +96,10 @@ export function CoreModeCards({
         .map(([id, title, description, Icon]) => (
           <Link
             className="mode-card"
+            onPointerEnter={() => onPreview?.(id)}
+            onPointerLeave={() => onPreview?.("idle")}
+            onFocus={() => onPreview?.(id)}
+            onBlur={() => onPreview?.("idle")}
             data-mode={
               {
                 pyramid: "casual",
@@ -454,7 +461,7 @@ export default function CorePlay() {
               />
             ) : state.status !== "authenticated" ? (
               <Card className="core-panel core-setup mode-entry">
-                <div className="entry-art" aria-hidden="true" />
+                <Orbit mode={mode} />
                 <h2>
                   {label(modes.find(([id]) => id === mode)?.[1] ?? "Spielen")}
                 </h2>

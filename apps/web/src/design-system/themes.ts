@@ -61,20 +61,6 @@ export const worlds = {
   mystery: { primary: "#776bb4", accent: "#c9bff1", icon: MoonStar },
 } satisfies Record<string, WorldTheme>;
 
-// Coordinates in the six-column world illustration sheet.
-const artwork = [
-  "geografie", "geschichte", "wissenschaft", "mathematik", "sport", "film-serien",
-  "musik", "technologie", "weltraum", "natur-tiere", "literatur", "sprachen",
-  "gaming", "wirtschaft", "politik", "psychologie", "essen-trinken", "kunst-kultur",
-  "medizin", "logik-raetsel", "aktualitaet", "handwerk", "kuriositaeten", "mystery",
-] satisfies (keyof typeof worlds)[];
-
-export function worldArtwork(slug: string) {
-  const slot = artwork.findIndex((key) => key === slug);
-  if (slot < 0) return undefined;
-  return { backgroundPosition: (slot % 6) * 20 + "% " + Math.floor(slot / 6) * 100 / 3 + "%" };
-}
-
 const fallback = { primary: "#65748b", accent: "#c2cddd", icon: Shapes };
 export function worldTheme(slug: string): WorldTheme {
   return Object.hasOwn(worlds, slug)

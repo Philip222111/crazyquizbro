@@ -1,5 +1,7 @@
 # MINDCLASH gestalten
 
+Seit [MC-009-R5](docs/requirements/TASK_KINETIC.md) verwenden Startseite und Spielauswahl eine mit Canvas gezeichnete Liniengrafik. Ein Fokus- oder Zeigerwechsel über den Modus ändert die Form. Das Themenregister nutzt die bestehenden Symbole und Themenfarben. Die Vorgaben zur Bewegung gelten auch für Canvas.
+
 **Verbindlich ab 11. Dezember 2026.** MINDCLASH öffnet mit einer futuristischen Quiz-Arena. Bildgeführte Einstiege helfen bei der Wahl von Modus und Thema. Während einer Frage zählen verbleibende Zeit, Frage und Antwort. Nach der Auflösung erhalten Ergebnis und Herleitung Platz. [Gestaltungsrevision MC-009-R2](docs/requirements/TASK_MC_009_R2.md)
 
 ## Eine neue Seite oder Aktion entwerfen

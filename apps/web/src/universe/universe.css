@@ -44,8 +44,7 @@
   border: 1px solid #66689d;
   border-radius: var(--radius-lg);
   color: var(--text);
-  background: linear-gradient(90deg, #0b0e20f5, #13142dd4 43%, #11132628),
-    url("/art/orbital-atlas.jpg") center right / cover;
+  background: var(--surface);
 }
 [data-quality="low"] .ku-hero { background: var(--surface); }
 

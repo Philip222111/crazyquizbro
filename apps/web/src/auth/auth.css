@@ -26,7 +26,7 @@
     height: 100%;
     border-radius: var(--radius-lg);
     border: 1px solid var(--border);
-    background: url("/art/orbital-arena.jpg") 85% center / cover;
+    background: repeating-radial-gradient(ellipse at 85% 45%, transparent 0 12px, #aa93ff66 13px, transparent 14px), var(--surface);
   }
   :is([data-background="off"], [data-quality="low"]) .app-page[data-layout="auth"] {
     max-width: 42rem;

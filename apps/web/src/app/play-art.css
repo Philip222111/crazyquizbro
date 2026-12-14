@@ -1,4 +1,3 @@
-.world-art { display: none; }
 .core-page .play-title {
   padding: 0;
   border: 0;
@@ -7,106 +6,6 @@
   font: 700 clamp(1.8rem, 4vw, 2.9rem)/1.12 var(--font-display);
   letter-spacing: -.045em;
 }
-.core-configuration[data-game=pyramid], .mode-card[data-mode=casual] { --scene: 0% 0%; }
-.core-configuration[data-game=training], .mode-card[data-mode=bots] { --scene: 100% 0%; }
-.core-configuration[data-game=unranked], .mode-card[data-mode=private] { --scene: 0% 100%; }
-.core-configuration[data-game=ranked], .mode-card[data-mode=duel] { --scene: 100% 100%; }
-
-.app-frame:not([data-background=off], [data-quality=low]) {
-  .core-modes .mode-icon, .entry-art {
-    background: url("/art/modes.webp") var(--scene) / 200% 200% no-repeat;
-    border-radius: inherit;
-  }
-  .core-modes .mode-icon svg, .ds-world-icon:has(.world-art) svg { display: none; }
-  .core-modes .mode-art, .ds-world-icon {
-    overflow: hidden;
-    border-radius: var(--radius-sm);
-  }
-  .core-page .world-art {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background-image: url("/art/worlds.webp");
-    background-size: 600% 400%;
-    transform: scale(1.045);
-  }
-  .core-page .ds-world::before { display: none; }
-  .core-page .dash-worlds .ds-world {
-    background: var(--surface);
-    gap: .85rem;
-    padding-inline-start: .65rem;
-    min-block-size: 4.8rem;
-  }
-  .core-page .dash-worlds .ds-world:hover { background: var(--card); }
-  .core-page .core-modes .mode-card {
-    padding: .6rem .95rem .6rem .6rem;
-    align-items: center;
-    background: var(--surface);
-  }
-  .core-modes .mode-icon {
-    width: clamp(3.7rem, 5.3vw, 4.6rem);
-    height: auto;
-    aspect-ratio: 1;
-  }
-  .core-modes .mode-card:is([aria-current], :hover, :focus-visible) {
-    background: linear-gradient(110deg, color-mix(in srgb, var(--mode-accent) 16%, var(--surface)), var(--surface));
-    border-color: var(--mode-accent);
-  }
-  .core-modes .mode-card[aria-current] .mode-arrow { transform: rotate(45deg); }
-  .mode-entry { position: relative; isolation: isolate; overflow: hidden; }
-  .entry-art {
-    position: absolute;
-    height: 115%;
-    aspect-ratio: 1;
-    right: -2%;
-    top: -7%;
-    z-index: -1;
-    mask-image: linear-gradient(90deg, transparent, black 55%);
-  }
-  .core-page .core-configuration .mode-entry { padding-right: 43%; }
-  @media (max-width: 66.99rem) {
-    .core-modes .mode-icon { width: 3rem; }
-    .entry-art { height: auto; width: 44%; top: 50%; translate: 0 -50%; }
-  }
-  @media (max-width: 43rem) {
-    .core-page .core-modes .mode-card { padding: .5rem; }
-    .core-page .core-modes .mode-icon { width: 2.4rem; }
-    .core-play-layout[data-configured=true] .mode-icon { width: 1.95rem; }
-    .core-page .core-configuration .mode-entry { padding: 1.25rem; }
-    .entry-art {
-      width: 5rem;
-      top: .8rem;
-      right: .8rem;
-      translate: none;
-      mask-image: none;
-      border-radius: var(--radius);
-    }
-    .mode-entry > h2, .mode-entry > h2 + p { padding-right: 5rem; }
-    .mode-entry > h2 + p { min-height: 3rem; }
-    .core-page .ds-world-icon { width: 3rem; }
-    .core-home .dash-worlds .ds-world { gap: .5rem; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    &[data-motion-level=full] {
-      .core-page :is(.mode-icon, .world-art) { transition: transform .38s var(--ease); }
-      .core-page a:is(:hover, :focus-visible) :is(.mode-icon, .world-art) { transform: scale(1.13); }
-      .core-page .ds-world-icon { transform: none; }
-      .core-page .mode-art::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(115deg, transparent 30%, #ffffff5c 50%, transparent 70%);
-        transform: translateX(-110%);
-      }
-      .mode-card:is(:hover,:focus-visible) .mode-art::after { animation: mode-glint .6s ease-out; }
-      .core-configuration > .core-panel { animation: reveal-setup .26s var(--ease); }
-      .core-world button[aria-pressed=true] svg { animation: favorite-star .36s var(--ease); }
-    }
-  }
-}
-@keyframes mode-glint { to { transform: translateX(110%); } }
-@keyframes reveal-setup { from { opacity: .6; transform: translateY(.5rem); } }
-@keyframes favorite-star { 50% { transform: rotate(25deg) scale(1.45); } }
 .core-worlds .core-world-filter { width: 100%; }
 .core-world-filter label { flex: 1 1 12rem; }
 .core-world-filter .core-search { width: 100%; }
@@ -115,3 +14,143 @@
 .core-setup .core-form label { font-weight: 650; font-size: .9rem; }
 .core-setup .core-form select { font-weight: 500; font-size: 1rem; }
 .core-setup:has(.core-setup-head) > .ds-button--primary { width: 100%; min-height: 3.1rem; }
+
+.core-home .dash-hero, .core-configuration .mode-entry {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #101127;
+  color: #f8f8ff;
+  border: 1px solid #353654;
+  box-shadow: none;
+}
+.core-home .dash-hero::before, .core-page .mode-entry::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: radial-gradient(#adb6ff4d 1px, transparent 1.15px) center / 20px 20px;
+  mask-image: linear-gradient(90deg, transparent 12%, black 95%);
+}
+.orbit-art {
+  position: absolute;
+  width: 51%;
+  height: auto;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: -1;
+}
+.core-home .dash-hero-copy {
+  max-width: 55%;
+}
+.core-home .dash-hero h1 {
+  font-size: clamp(2rem,4.25vw,4rem);
+  letter-spacing: -.065em;
+}
+.core-home .dash-hero-copy > p {
+  max-width: 32ch;
+  color: #c3c4dd;
+}
+.core-home .dash-hero-actions .ds-button {
+  box-shadow: none;
+  padding-inline: 1.9rem;
+  gap: .8rem;
+}
+.core-page .core-configuration .mode-entry {
+  background: #101127;
+  padding-right: 42%;
+  color-scheme: dark;
+}
+.mode-entry .orbit-art { width: 39%; right: 1%; }
+.core-page .core-modes .mode-card {
+  background: var(--surface);
+  border-color: var(--border);
+  border-radius: var(--radius);
+}
+.core-page .core-modes .mode-card:is(:hover,:focus-visible,[aria-current]) {
+  border-color: var(--mode-accent);
+  background: color-mix(in srgb, var(--mode-accent) 8%, var(--surface));
+}
+.core-modes .mode-icon {
+  position: relative;
+  border-radius: 32%;
+  background: color-mix(in srgb, var(--mode-accent) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mode-accent) 30%, transparent);
+}
+.core-modes .mode-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid currentColor;
+  border-radius: inherit;
+  rotate: -10deg;
+  opacity: .5;
+}
+.core-modes .mode-arrow { color: var(--mode-accent); }
+.core-page .dash-worlds .ds-world {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  min-block-size: 4.6rem;
+}
+.core-page .dash-worlds .ds-world-icon {
+  width: 2.65rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--world-primary) 12%, var(--surface));
+}
+.core-page .dash-worlds a:is(:hover,:focus-visible) .ds-world {
+  background: color-mix(in srgb, var(--world-primary) 8%, var(--surface));
+  border-color: var(--world-primary);
+}
+.core-page.core-worlds .core-world-hero {
+  color-scheme: inherit;
+  background: none;
+  border: 0;
+  min-block-size: 0;
+  padding: .6rem 0;
+  overflow: visible;
+}
+.core-page .core-world-hero h1 { font-size: clamp(1.85rem, 4vw, 3rem); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion-level=full] .mode-icon::after,
+  [data-motion-level=full] :is(.mode-arrow, .ds-world-icon) {
+    transition: transform .3s var(--ease);
+  }
+  [data-motion-level=full] .mode-card:is(:hover,:focus-visible) .mode-icon::after {
+    transform: rotate(24deg) scale(1.12);
+  }
+  [data-motion-level=full] .mode-card:is(:hover,:focus-visible) .mode-arrow {
+    transform: translate(2px,-2px);
+  }
+  [data-motion-level=full] .dash-worlds a:is(:hover,:focus-visible) .ds-world-icon {
+    transform: rotate(-10deg) scale(1.1);
+  }
+  [data-motion-level=full] .core-world button[aria-pressed=true] svg {
+    animation: star-pop .32s var(--ease);
+  }
+}
+@keyframes star-pop { 50% { transform: rotate(20deg) scale(1.4); } }
+
+@media (max-width: 43rem) {
+  .core-home .dash-hero-copy { max-width: 100%; }
+  .core-home .dash-hero h1 { max-width: 70%; font-size: clamp(1.7rem,6.5vw,2.4rem); }
+  .core-home .dash-hero-copy > p { max-width: 57%; }
+  .core-home .orbit-art { right: -4%; width: 49%; top: 58%; }
+  .core-page .core-configuration .mode-entry { padding: 1.25rem; }
+  .mode-entry .orbit-art { width: 32%; top: .75rem; translate: none; max-width: 7rem; }
+  .mode-entry > h2, .mode-entry > h2 + p { max-width: 66%; }
+  .mode-entry > h2 + p { min-height: 3rem; }
+  .core-home .mode-icon { margin: .25rem; }
+  .core-page .core-modes .mode-card { padding: .65rem; }
+  .core-play .core-modes .mode-card { gap: .5rem; }
+  .core-home .dash-worlds .ds-world { flex-direction: row; align-items: center; justify-content: start; }
+  .core-home .dash-worlds .ds-world-icon { width: 2rem; }
+}
+@media (max-width: 23rem) {
+  .core-home .dash-worlds .ds-world { flex-direction: column; align-items: start; }
+}
+.app-frame:is([data-quality=low], [data-background=off]) {
+  .orbit-art, .mode-entry::before, .dash-hero::before { display: none; }
+  .core-home .dash-hero-copy { max-width: 100%; }
+  .core-page .core-configuration .mode-entry { padding-right: 1.25rem; }
+}

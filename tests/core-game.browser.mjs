@@ -143,18 +143,14 @@ test(
       "Rangliste",
       "Freunde",
     ]);
-    assert.match(
-      await playerPage
-        .locator(".dash-hero")
-        .evaluate((node) => getComputedStyle(node, "::before").backgroundImage),
-      /launch\.webp/,
-    );
+    const orbit = playerPage.locator(".dash-hero .orbit-art");
+    await orbit.waitFor();
     assert.equal(await playerPage.getByText("Backend bereit").count(), 0);
     assert.equal(await playerPage.locator(".core-modes a").count(), 4);
-    const modeImages = await playerPage.locator(".core-modes .mode-icon").evaluateAll(
-      (icons) => icons.map((icon) => getComputedStyle(icon).backgroundPosition),
-    );
-    assert.equal(new Set(modeImages).size, 4);
+    for (const mode of ["pyramid", "training", "unranked", "ranked"]) {
+      await playerPage.locator('.core-modes a[href="/play?modus=' + mode + '"]').focus();
+      await playerPage.locator('.orbit-art[data-shape="' + mode + '"]').waitFor();
+    }
     const arena = await playerPage.locator(".dash-hero").boundingBox();
     const launchers = await playerPage
       .locator(".core-home-modes")
@@ -204,12 +200,7 @@ test(
       .getByRole("button", { name: "Favoriten", exact: true })
       .click();
     await world.click();
-    assert.match(
-      await playerPage
-        .locator(".ku-hero")
-        .evaluate((node) => getComputedStyle(node).backgroundImage),
-      /orbital-atlas\.jpg/,
-    );
+    await playerPage.locator(".ku-hero h1").waitFor();
     await playerPage.getByRole("link", { name: "Thema spielen" }).click();
     const configuration = playerPage.locator(".core-configuration");
     await configuration.getByLabel("Fragenanzahl").waitFor();

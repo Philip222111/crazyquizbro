@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Orbit, type OrbitMode } from "./Orbit";
 import { Play } from "lucide-react";
 import { Link, useOutletContext } from "react-router-dom";
 import { usePlayer } from "../profiles/PlayerProvider";
@@ -11,6 +13,7 @@ import "../dashboard/dashboard.css";
 import "./core.css";
 
 export default function CoreHome() {
+  const [preview, setPreview] = useState<OrbitMode>("idle");
   const { t } = useI18n();
   const { profile } = usePlayer();
   const { network } = useOutletContext<ShellContext>();
@@ -19,7 +22,7 @@ export default function CoreHome() {
     <article className="dashboard core-page core-home">
       <div className="core-home-top" data-modes={online || training}>
         <section className="dash-hero" aria-labelledby="core-hero">
-          <div className="sky-flight" aria-hidden="true" />
+          <Orbit mode={preview} />
           <div className="dash-hero-copy">
             <h1 id="core-hero">{t("Wie viel weisst du wirklich?")}</h1>
             <p>{t("Beantworte Quizfragen und entdecke neue Wissenswelten.")}</p>
@@ -36,7 +39,7 @@ export default function CoreHome() {
             aria-labelledby="core-mode-title"
           >
             <h2 id="core-mode-title">{t("Spielmodi")}</h2>
-            <CoreModeCards home />
+            <CoreModeCards home onPreview={setPreview} />
           </section>
         )}
       </div>

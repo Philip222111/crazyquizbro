@@ -485,9 +485,7 @@
 }
 
 
-.core-page .dash-hero::before {
-  background: linear-gradient(90deg, #0a0b29aa, transparent 75%), url("/art/launch.webp") right center / cover;
-}
+.core-page .dash-hero::before { background: none; }
 .core-page .dash-hero h1, .core-page .ku-hero h1 {
   text-transform: none;
   letter-spacing: -.055em;
@@ -499,17 +497,7 @@
   font-weight: 800;
   box-shadow: 0 6px 24px #ff815126;
 }
-.sky-flight {
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  left: 70%;
-  width: 6rem;
-  height: 2px;
-  background: linear-gradient(90deg, white, transparent);
-  opacity: 0;
-  rotate: -34deg;
-}
+
 .core-page .core-modes .mode-card {
   border: 1px solid var(--border);
   background: linear-gradient(105deg, color-mix(in srgb, var(--mode-accent) 12%, var(--surface)), var(--surface) 80%);
@@ -528,20 +516,7 @@
   border: 1px solid var(--border);
   background: radial-gradient(ellipse at 0 100%, color-mix(in srgb, var(--world-primary) 16%, var(--surface)), var(--surface) 90%);
 }
-.core-page .ds-world::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 9rem;
-  height: 9rem;
-  right: -4.5rem;
-  bottom: -7rem;
-  border: 1px solid currentColor;
-  color: color-mix(in srgb, var(--world-primary) 21%, transparent);
-  border-radius: 50%;
-  box-shadow: 0 0 0 9px var(--surface), 0 0 0 10px currentColor, 0 0 0 20px var(--surface), 0 0 0 21px currentColor;
-  opacity: .65;
-}
+
 .core-page .dash-worlds .ds-world:hover { border-color: var(--world-primary); }
 .core-page .ds-world h3 { font: 700 1rem/1.25 var(--font-display); }
 .core-world > button {
@@ -580,10 +555,7 @@
   .core-home .dash-hero { padding: 1.1rem; }
   .core-home .dash-hero-copy { text-shadow: 0 1px 6px #0b0a29; }
   .core-home .dash-hero-actions { text-shadow: none; }
-  .core-home .dash-hero::before {
-    background-image: linear-gradient(90deg, #080921fa 5%, #080921bc 54%, transparent 94%), url("/art/launch.webp");
-    background-position: center, 93% center;
-  }
+
   .core-page .core-modes .mode-card { min-block-size: 0; }
   .core-home .core-modes .mode-card, .core-play-layout[data-configured=false] .core-modes .mode-card { grid-template-columns: minmax(0,1fr); gap: .3rem; }
   .core-home .mode-art, .core-play-layout[data-configured=false] .mode-art { justify-self: start; }
@@ -592,22 +564,5 @@
   .core-home .dash-worlds .ds-world { flex-direction: column; align-items: start; justify-content: center; }
   .core-play .mode-copy h2 { font-size: .94rem; }
 }
-:is([data-background=off], [data-quality=low]) .core-page .dash-hero::before,
-:is([data-background=off], [data-quality=low]) .sky-flight { display: none; }
-@media(prefers-reduced-motion: no-preference) {
-  [data-motion-level=full][data-background=full]:not([data-quality=low],[data-particles=false]) .sky-flight {
-    animation: flight 6s ease-in infinite;
-  }
-  [data-motion-level=full] .dash-hero::before { transition: transform .8s var(--ease); }
-  [data-motion-level=full] .dash-hero:has(a:hover,a:focus-visible)::before { transform: scale(1.04); }
-  [data-motion-level=full] :is(.mode-icon,.ds-world-icon) { transition: transform .24s var(--ease); }
-  [data-motion-level=full] :is(a:hover,a:focus-visible) :is(.mode-icon,.ds-world-icon) { transform: rotate(-12deg) scale(1.1); }
-}
-@keyframes flight {
-  0% { transform: translateX(0); opacity: 0; }
-  5% { opacity: .85; }
-  15%, 100% { transform: translateX(-19rem); opacity: 0; }
-}
-
 .core-question-credit { display: block; margin-block-start: .35rem; color: var(--muted); }
 .core-question-credit a { text-decoration: underline; text-underline-offset: .2em; }
