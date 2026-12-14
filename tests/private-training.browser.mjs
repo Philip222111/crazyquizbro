@@ -1,4 +1,9 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { join } from "node:path";
+import { runImport } from "../scripts/content.mjs";
+import { inspectContent } from "../scripts/question-content.mjs";
+import { soloDecisionLimit } from "../packages/shared/dist/question-exchange.js";
 import { execFile } from "node:child_process";
 import { createRequire } from "node:module";
 import { test } from "node:test";
@@ -29,13 +34,13 @@ async function web(port, api) {
   const vite = await createServer({
     root: fileURLToPath(root),
     define: { "import.meta.env.VITE_API_URL": JSON.stringify(api) },
-    server: { host: "127.0.0.1", port, strictPort: true, hmr:false },
+    server: { host: "127.0.0.1", port, strictPort: true, hmr: false },
   });
   await vite.listen();
   return vite;
 }
 
-async function publish(t, env, browser, port) {
+async function publish(t, env) {
   const db = env.database.db;
   await seedDevelopmentData(db);
   const admin = credentials();
@@ -53,11 +58,17 @@ async function publish(t, env, browser, port) {
   const cookie = await loginCookie(env.server, admin, env.origin);
   const verified = await enroll(env.server, admin, cookie, env.origin);
   const dir = await testCatalogDirectory(t);
-  const { stdout } = await promisify(execFile)(process.execPath, [
-    "scripts/prepare-solo-editorial.mjs",
-    process.env.CONTENT_TEST_ROOT,
-    env.server.base,
-  ], { env: { ...process.env, MINDCLASH_PRIVATE_CATALOG_DIR: dir } });
+  const { stdout } = await promisify(execFile)(
+    process.execPath,
+    [
+      "--disable-warning=ExperimentalWarning",
+      "--experimental-strip-types",
+      "scripts/prepare-solo-editorial.mjs",
+      process.env.CONTENT_TEST_ROOT,
+      env.server.base,
+    ],
+    { env: { ...process.env, MINDCLASH_PRIVATE_CATALOG_DIR: dir } },
+  );
   const { digest, questions, candidates } = JSON.parse(stdout);
   assert.deepEqual([questions, candidates], [352, 105]);
   assert.notEqual(digest, process.env.LOCAL_SOLO_CATALOG);
@@ -69,99 +80,82 @@ async function publish(t, env, browser, port) {
     LOCAL_SOLO_CATALOG: digest,
     TRAINING_ENABLED: "false",
   });
-  const vite = await web(port, api.base);
-  const page = await germanPage(browser);
-  page.on("response", async (response) => {
-    const path = new URL(response.url()).pathname;
-    if (path !== "/api/v1/admin/local-editorial/decision") return;
-    const envelope = await response.json().catch(() => ({}));
-    const items = envelope.data?.results ?? [];
-    report({
-      soloDecisionStatus: response.status(),
-      processed: items.length,
-      excluded: items.filter((item) => item.status === "excluded").length,
+  const importConfig = {
+    api: api.base,
+    cookie: verified.cookie,
+    origin: env.origin,
+    confirm: true,
+  };
+  for (const dir of [
+    process.env.CONTENT_TEST_ROOT,
+    join(process.env.CONTENT_TEST_ROOT, "revisions", "19.2-c"),
+  ]) {
+    const { rows } = await inspectContent(dir);
+    assert.equal((await runImport(rows, importConfig)).itemCount, rows.length);
+    assert.equal((await runImport(rows, importConfig)).itemCount, 0);
+  }
+  const endpoint = "/api/v1/admin/local-editorial";
+  for (const action of ["approve", "publish"]) {
+    const workspace = await editorialRequest(api, endpoint, {
+      cookie: verified.cookie,
+      origin: env.origin,
     });
-  });
-  try {
-    const [name, value] = verified.cookie.split("=");
-    await page
-      .context()
-      .addCookies([{ name, value, url: api.base, httpOnly: true }]);
-    await page.goto(env.origin + "/admin/questions/local");
-    await page.getByRole("button", { name: "Importvorschau öffnen" }).click();
-    await page
-      .getByRole("button", { name: "Basis und Folgerevisionen importieren" })
-      .click();
-    await page
-      .getByText(/Beide Wiederholungen ohne weitere Schreibvorgänge/)
-      .waitFor({ timeout: 120000 });
-    for (const action of ["approve", "publish"]) {
-      await page
-        .getByRole("button", {
-          name: "Alle 105 geeigneten Revisionen auswählen",
-        })
-        .click();
-      await page
-        .getByLabel("Begründung", { exact: true })
-        .fill(
-          "Simulierte Entscheidung für die isolierte technische Spielabnahme",
-        );
-      await page
-        .getByLabel(
-          action === "approve"
-            ? /Ich habe die angegebenen/
-            : /Ich bestätige die lokale Veröffentlichung/,
-        )
-        .check();
-      await page
-        .getByRole("button", {
-          name:
-            action === "approve"
-              ? "Ausgewählte Revisionen lokal freigeben"
-              : "Ausgewählte Revisionen veröffentlichen",
-        })
-        .click();
-      await page
-        .getByText(
-          action === "approve"
-            ? /105 zur Veröffentlichung/
-            : /105 lokal veröffentlicht/,
-        )
-        .first()
-        .waitFor({ timeout: 90000 });
-      assert.equal(
-        await db.adminAuditEvent.count({
-          where: { actorId: id, action: "local-solo-" + action },
-        }),
-        105,
+    assert.equal(workspace.status, 200, workspace.code);
+    const ready = workspace.data.rows.filter((r) => r.action === action);
+    assert.equal(ready.length, candidates);
+    for (let start = 0; start < ready.length; start += soloDecisionLimit) {
+      const entries = ready
+        .slice(start, start + soloDecisionLimit)
+        .map(({ id, version }) => ({ id, version }));
+      const reply = await editorialRequest(api, endpoint + "/decision", {
+        cookie: verified.cookie,
+        origin: env.origin,
+        body: {
+          entries,
+          action,
+          batchId: randomUUID(),
+          confirmed: true,
+          catalog: digest,
+          reason:
+            "Simulierte Entscheidung für die isolierte technische Spielabnahme",
+        },
+      });
+      assert.equal(reply.status, 201, reply.code);
+      assert.equal(reply.data.results.length, entries.length);
+      const expectedStatus = action === "approve" ? "APPROVED" : "PUBLISHED";
+      assert.ok(
+        reply.data.results.every((item) => item.status === expectedStatus),
       );
     }
     assert.equal(
-      await db.question.count({ where: { contentKey: { not: null } } }),
-      352,
-    );
-    assert.equal(
-      await db.question.count({
-        where: { contentKey: { not: null }, status: "PUBLISHED" },
+      await db.adminAuditEvent.count({
+        where: { actorId: id, action: "local-solo-" + action },
       }),
-      105,
+      candidates,
     );
-    assert.equal(
-      await db.question.count({
-        where: { developmentKey: { not: null }, status: "DRAFT" },
-      }),
-      120,
-    );
-    report({
-      isolated: true,
-      imported: 352,
-      published: 105,
-      technicalDrafts: 120,
-    });
-  } finally {
-    await page.close();
-    await vite.close();
   }
+  assert.equal(
+    await db.question.count({ where: { contentKey: { not: null } } }),
+    352,
+  );
+  assert.equal(
+    await db.question.count({
+      where: { contentKey: { not: null }, status: "PUBLISHED" },
+    }),
+    105,
+  );
+  assert.equal(
+    await db.question.count({
+      where: { developmentKey: { not: null }, status: "DRAFT" },
+    }),
+    120,
+  );
+  report({
+    isolated: true,
+    imported: 352,
+    published: 105,
+    technicalDrafts: 120,
+  });
 }
 
 test(
@@ -176,7 +170,7 @@ test(
     const env = await authEnvironment(t, origin);
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    await publish(t, env, browser, port);
+    await publish(t, env);
     const server = await env.node({ TRAINING_ENABLED: "true" });
     const vite = await web(port, server.base);
     t.after(() => vite.close());
@@ -184,7 +178,7 @@ test(
     await registerVerified(server, { ...player, language: "de" }, origin);
     const page = await germanPage(browser, { reducedMotion: "reduce" });
     page.setDefaultTimeout(25000);
-    await page.goto(origin + "/login");
+    await page.goto(origin + "/login?weiter=%2Fprofile");
     await page.locator("main .locale-select select").selectOption("de");
     await page.waitForFunction(() => document.documentElement.lang === "de");
     await page
@@ -192,10 +186,9 @@ test(
       .fill(player.username);
     await page.getByLabel("Passwort", { exact: true }).fill(player.password);
     await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-    await page
-      .getByRole("heading", { name: new RegExp(player.username), level: 1 })
-      .waitFor();
-    await page.goto(origin + "/training");
+    await page.waitForURL(origin + "/profile");
+    const training = origin + "/dev/training";
+    await page.goto(training);
     await page.getByText("Noch keine abgeschlossenen Trainings.").waitFor();
     const db = env.database.db;
     let matches = 0;
@@ -208,7 +201,7 @@ test(
       ["Schnelltraining", "SOLO_STANDARD"],
     ]) {
       await t.test(label, async () => {
-        await page.goto(origin + "/training");
+        await page.goto(training);
         const quick = mode === "SOLO_STANDARD";
         if (quick) {
           await page
@@ -245,7 +238,9 @@ test(
             await page.getByLabel("Schwierig", { exact: true }).check();
           }
           if (mode === "CATEGORY_TRAINING") {
-            await page.getByRole("button", { name: /^Wissenswelten/, expanded: false }).click();
+            await page
+              .getByRole("button", { name: /^Wissenswelten/, expanded: false })
+              .click();
             await page.getByLabel("Mathematik", { exact: true }).check();
           }
           await page
@@ -288,7 +283,9 @@ test(
             );
           }
         }
-        await page.getByRole("link", { name: "Zum Trainingszentrum" }).click();
+        const returnToPlay = page.locator(".match-return");
+        assert.equal(await returnToPlay.getAttribute("href"), "/play");
+        await page.goto(training);
         await page.getByRole("link", { name: /Letztes Ergebnis/ }).waitFor();
         assert.equal(
           await page

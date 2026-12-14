@@ -34,6 +34,12 @@ async function verifiedPackage(path) {
 }
 
 export async function buildWorldBank(inputs, destination) {
+  const rows = [];
+  for (const input of inputs) rows.push(...(await verifiedPackage(input)).rows);
+  return writeWorldFiles(rows, destination);
+}
+
+export async function writeWorldFiles(rows, destination) {
   const outputName = basename(resolve(destination));
   const parent = await realpath(dirname(resolve(destination)));
   const target = join(parent, outputName);
@@ -48,15 +54,12 @@ export async function buildWorldBank(inputs, destination) {
     );
 
   const byWorld = new Map([...worlds.keys()].map((world) => [world, []]));
-  for (const input of inputs) {
-    const { rows } = await verifiedPackage(input);
-    for (const { identity, draft } of rows) {
-      if (!draft.international || identity.revision !== 1)
-        throw new Error(
-          "Weltdateien bündeln internationale Erstfassungen. Folgerevisionen separat importieren.",
-        );
-      byWorld.get(identity.world).push({ identity, draft });
-    }
+  for (const { identity, draft } of rows) {
+    if (!draft.international || identity.revision !== 1)
+      throw new Error(
+        "Weltdateien bündeln internationale Erstfassungen. Folgerevisionen separat importieren.",
+      );
+    byWorld.get(identity.world).push({ identity, draft });
   }
   for (const [world, questions] of byWorld)
     if (!questions.length)

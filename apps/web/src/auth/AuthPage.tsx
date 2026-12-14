@@ -55,7 +55,6 @@ function AuthForm({ title, path }: { title: string; path: string }) {
   const next =
     destination === account ||
     destination === "/profile" ||
-    destination === "/admin" ||
     destination === "/dev/match-ui" ||
     destination === "/training" ||
     destination === "/friends" ||

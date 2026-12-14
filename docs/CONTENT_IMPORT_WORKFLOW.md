@@ -24,11 +24,11 @@ Der Welt-Slug ist optional. Der Dry Run prüft alle ausgewählten Batches und sc
 
 Bei abweichender oder übersprungener Content-Revision, einer neueren manuellen Arbeitsversion, gesperrtem redaktionellen Status oder fehlendem Bearbeitungsrecht meldet die Vorschau einen Konflikt. Gültige Content-Änderungen durchlaufen dieselbe Versionierung wie der Frageneditor. Bereits freigegebene Versionen bleiben geschützt.
 
-Die normale JSON-/CSV-Oberfläche bleibt für den bisherigen Dateiaustausch verfügbar. Die Pakete nutzen dafür dieselben administrativen Vorschau- und Bestätigungsrouten mit erweiterten Importmetadaten. Der CLI-Modus ist auf lokale Ziele beschränkt. [Bestehender Dateiaustausch](QUESTION_IMPORT_EXPORT.md)
+Die Pakete nutzen die administrativen Vorschau- und Bestätigungsrouten mit erweiterten Importmetadaten. Der CLI-Modus ist auf lokale Ziele beschränkt. [Bestehender Dateiaustausch über die API](QUESTION_IMPORT_EXPORT.md)
 
 ## Lokaler Import in der eigenen Adminsitzung
 
-Auf dem eingerichteten Gerät in der lokalen Solo-Redaktion **Importvorschau öffnen** und nach Prüfung **Basis und Folgerevisionen importieren** wählen. Die Oberfläche verarbeitet die Basis vor den Folgerevisionen, prüft nach beiden Stufen auf eine leere Änderungsmenge und meldet Konflikte mit den betroffenen Kennungen. Ein bereits vollständig importierter Stand lässt sich erneut prüfen. [Lokale Solo-Redaktion](http://localhost:5173/admin/questions/local)
+Mit dem CLI zuerst das Basispaket und danach optionale Folgerevisionen jeweils als Dry Run prüfen und anschliessend importieren. Die erneute Vorschau zeigt bei einem vollständig angewendeten Paket nur noch `skip`. Die geschützte Redaktions-API liefert nach dem Import die zulässigen Entscheidungen pro Fragenrevision. [Redaktions-API und Sitzungsvoraussetzungen](ADMIN_API.md)
 
 Für einen neuen lokalen Checkout die Entwicklungsdienste mit den vorgesehenen Migrationen und Kategorien starten. Aus dem Produktcheckout `node scripts/prepare-solo-editorial.mjs ../mindclash-content http://localhost:3000` ausführen. Das Werkzeug prüft die privaten, versionierten Paket- und Nachweisdateien und schreibt eine prüfsummengebundene Datei unter `~/.mindclash/private/`. Nur für die vorgesehene Loopback-Entwicklung in der privaten `.env` ausdrücklich `NODE_ENV=development`, `LOCAL_SOLO_EDITORIAL=true` und `LOCAL_SOLO_CATALOG=<ausgegebener SHA-256>` setzen. Backend mit der Konfiguration neu starten. Für eine abweichende Ablage das private Verzeichnis ausserhalb des Produktrepositorys anlegen und seinen absoluten Pfad als `MINDCLASH_PRIVATE_CATALOG_DIR` für das Vorbereitungsskript und den Backend-Prozess setzen. Beide Prozesse müssen denselben Katalog lesen können. Die persönliche Adminsitzung autorisiert anschliessend alle Import- und Redaktionsvorgänge. [Freigabe, Veröffentlichung und Trainingsaktivierung](acceptance/TASK_19_2_C_1.md)
 
@@ -40,19 +40,19 @@ Pro Quellenaufnahme liegt ein eigener Paketordner im privaten Content-Repository
 
 ## Eine Datei pro Wissenswelt
 
-Die private Sammlung `world-bank` enthält `worlds/<welt>.json` für jede Wissenswelt. Eine Datei enthält alle sechs Fassungen pro kanonischer Frage. Jede Fassung behält ihre eigene Herkunft, Kategorie, Kennung und Versionsnummer. `manifest.json` bindet jede Datei über SHA-256. Mehrsprachige Folgerevisionen liegen in den bereits versionierten Revisionspaketen.
+Die erweiterte private Sammlung `world-bank-expanded` enthält `worlds/<welt>.json` für jede Wissenswelt. Eine Datei enthält alle sechs Fassungen pro kanonischer Frage. Jede Fassung behält ihre eigene Herkunft, Kategorie, Kennung und Versionsnummer. `manifest.json` bindet jede Datei über SHA-256. Mehrsprachige Folgerevisionen liegen in den bereits versionierten Revisionspaketen.
 
 ```powershell
-node --experimental-strip-types scripts/build-world-bank.mjs ../mindclash-content/international ../mindclash-content/world-bank
-node --experimental-strip-types scripts/content.mjs validate ../mindclash-content/world-bank
-node --experimental-strip-types scripts/content.mjs dry-run ../mindclash-content/world-bank handwerk
+node --experimental-strip-types scripts/build-world-bank.mjs ../mindclash-content/international ../mindclash-content/world-bank-expanded
+node --experimental-strip-types scripts/content.mjs validate ../mindclash-content/world-bank-expanded
+node --experimental-strip-types scripts/content.mjs dry-run ../mindclash-content/world-bank-expanded handwerk
 ```
 
 Der erste Befehl bündelt die Basispakete in eine vollständige Kategorieausgabe. Ein identischer Durchlauf bestätigt den vorhandenen Bestand. Für eine abweichende Ausgabe einen neuen privaten Zielordner angeben. Der Importer akzeptiert die Sammlung als Alternative zu den entsprechenden Basispaketen und löst die Unterkategorien gegen das Zielsystem auf. Der Dry Run und der anschliessende Import benötigen eine gültige lokale Redaktionssitzung. Der Spielserver lädt die freigegebenen Revisionen aus PostgreSQL. [Abnahme der Weltdateien](acceptance/WORLD_QUESTION_BANK.md)
 
 ### Sprachgebundener Solo-Katalog mit Folgefassungen
 
-Für ein internationales Basispaket kann die lokale Redaktion zusätzlich einen zugehörigen, versionierten Revisionsordner angeben. Beide Pfade sind relativ zum privaten Checkout. Der erste Ordner liefert die Basis, der optionale zweite die unmittelbar folgenden Versionen. Die Vorbereitung prüft die Manifeste und die revisionsgebundenen Einzelbelege beider Ordner. Bei korrigierten Fragen ist der Beleg für die neue Sprachfassung massgeblich. Eine Folgefassung ohne eigenen Beleg bleibt als Entwurf importierbar. Die persönliche Quellenbestätigung und die getrennte Publikationsentscheidung finden in der lokalen Solo-Redaktion statt.
+Für ein internationales Basispaket kann die lokale Redaktion zusätzlich einen zugehörigen, versionierten Revisionsordner angeben. Beide Pfade sind relativ zum privaten Checkout. Der erste Ordner liefert die Basis, der optionale zweite die unmittelbar folgenden Versionen. Die Vorbereitung prüft die Manifeste und die revisionsgebundenen Einzelbelege beider Ordner. Bei korrigierten Fragen ist der Beleg für die neue Sprachfassung massgeblich. Eine Folgefassung ohne eigenen Beleg bleibt als Entwurf importierbar. Die Quellenbestätigung und die anschliessende Publikationsentscheidung erfolgen in einer autorisierten Admin-Sitzung über `/api/v1/admin/local-editorial/decision`.
 
 ```sh
 node scripts/prepare-solo-editorial.mjs ../mindclash-content http://localhost:3000 --international international/open-quiz-bank revisions/final-green-training-capital

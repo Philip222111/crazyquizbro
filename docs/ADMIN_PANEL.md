@@ -1,5 +1,5 @@
-# Administrationspanel
+# Lokale Administration
 
-Der getrennt geladene Bereich `/admin` verwendet dieselbe React-Anwendung und die NestJS-API. Das Platform Control Center zeigt Kontostatus, Anmeldungen pro UTC-Tag, Kategorie- und Fragenzahlen, Meldungen sowie den aktuellen Plattformzustand. Die Detailseiten verwenden serverseitige Abfragen und lokale Formulare mit Bestätigung. Unter 800 px wechselt die Navigation in ein Raster. Breite Tabellen können in ihrem eigenen Bereich gescrollt werden.
+Seit dem 14. Dezember 2026 ist das Admin-Panel aus der App entfernt. Frühere Adressen unter `/admin` zeigen die allgemeine 404-Seite. Privilegierte Konten verwalten ihren zweiten Faktor unter Einstellungen → Konto → Zwei-Faktor-Sicherheit verwalten.
 
-[Schnittstelle](ADMIN_API.md) · [Berechtigungen](ADMIN_PERMISSIONS.md) · [Prüfungen](ADMIN_TESTING.md)
+Für autorisierte lokale Redaktion stehen die geschützte Server-API und der Importbefehl zur Verfügung. Sie verwenden die bestehenden Rollen-, Sitzungs- und 2FA-Prüfungen und protokollieren Änderungen im Audit. [Schnittstelle](ADMIN_API.md) · [Berechtigungen](ADMIN_PERMISSIONS.md) · [Importablauf](CONTENT_IMPORT_WORKFLOW.md)

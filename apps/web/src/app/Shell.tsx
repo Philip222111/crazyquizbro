@@ -18,7 +18,6 @@ import {
 import { ChevronDown, UserRound } from "lucide-react";
 import { Toast } from "../components/ui";
 import { getHealth } from "../system-data";
-import { allowed } from "@mindclash/shared";
 import { PlatformNotice, usePlatform } from "./PlatformNotice";
 import { coreNavigation } from "./catalog";
 import { CoreFeatureProvider, useCoreFeatures } from "./CoreFeatures";
@@ -297,10 +296,6 @@ function ApplicationShell() {
                   {label(name)}
                 </Link>
               ))}
-              {auth.state.status === "authenticated" &&
-                allowed(auth.state.user.role, "admin.dashboard.read") && (
-                  <Link to="/admin">{t("Administration")}</Link>
-                )}
               {auth.state.status === "authenticated" && (
                 <button
                   type="button"

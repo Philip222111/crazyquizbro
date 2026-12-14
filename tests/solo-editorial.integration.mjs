@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID, createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createRequire } from "node:module";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { testCatalogDirectory } from "./test-catalog-directory.mjs";
 import { privateCatalogDirectory } from "../apps/server/dist/admin/questions/solo-catalog.js";
@@ -15,7 +14,6 @@ import {
   draftFor,
 } from "./question-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
-import { launchBrowser, germanPage } from "./browser-fixture.mjs";
 import { loginCookie } from "./profile-fixture.mjs";
 import { PrismaService } from "../apps/server/dist/database/prisma.service.js";
 import { proxy, until } from "./realtime-fixture.mjs";
@@ -239,71 +237,13 @@ test(
       400,
     );
 
-    const root = new URL("../apps/web/", import.meta.url);
-    const require = createRequire(new URL("package.json", root));
-    const { createServer } = await import(
-      pathToFileURL(require.resolve("vite")).href
-    );
-    const prev = process.env.VITE_API_URL;
-    process.env.VITE_API_URL = server.base;
-    t.after(() => {
-      if (prev === undefined) delete process.env.VITE_API_URL;
-      else process.env.VITE_API_URL = prev;
-    });
-    const vite = await createServer({
-      root: fileURLToPath(root),
-      server: { host: "127.0.0.1", port, strictPort: true },
-    });
-    await vite.listen();
-    t.after(() => vite.close());
-    const browser = await launchBrowser();
-    t.after(() => browser.close());
-    const page = await germanPage(browser);
-    page.setDefaultTimeout(12000);
-    // This session belongs exclusively to the test stack created above.
-    const [name, value] = admin.cookie.split("=");
-    await page
-      .context()
-      .addCookies([{ name, value, url: origin, httpOnly: true }]);
-    // Let the real API commit the first batch. Substitute a gateway error only
-    // on the reply to the browser, then inspect the server's actual retry result.
-    async function interruptFirstReply(path) {
-      const calls = [];
-      await page.route("**/api/v1/admin/" + path, async (route) => {
-        const req = route.request();
-        if (req.method() !== "POST" || calls.length >= 2)
-          return route.continue();
-        const response = await route.fetch();
-        const payload = await response.json();
-        calls.push({
-          body: req.postData(),
-          owner: await req.headerValue("x-mindclash-account"),
-          status: response.status(),
-          data: payload.data,
-        });
-        if (calls.length === 1) {
-          return route.fulfill({
-            response,
-            status: 503,
-            json: { success: false, error: { code: "SERVICE_UNAVAILABLE" } },
-          });
-        }
-        return route.fulfill({ response });
-      });
-      return calls;
-    }
-    async function verifyReplay(calls, auditAction) {
-      assert.equal(calls.length, 2);
-      const [saved, retry] = calls;
-      assert.equal(retry.body, saved.body);
-      assert.equal(saved.owner, admin.id);
-      assert.equal(retry.owner, admin.id);
-      assert.equal(saved.status, 201);
-      assert.equal(retry.status, 201);
+    async function verifyReplay(path, body, auditAction) {
+      const saved = await api(server, admin, path, body);
+      const retry = await api(server, admin, path, body);
+      assert.equal(saved.status, 201, saved.code);
+      assert.equal(retry.status, 201, retry.code);
       assert.equal(saved.data.replayed, false);
       assert.deepEqual(retry.data, { ...saved.data, replayed: true });
-      const body = JSON.parse(saved.body);
-      assert.ok(body.batchId);
       assert.equal(
         await db.adminAuditEvent.count({
           where: {
@@ -314,57 +254,27 @@ test(
         }),
         1,
       );
-      return body;
+      return saved.data;
     }
-    const importAttempts = await interruptFirstReply(
-      "questions/import/confirm",
-    );
-    const decisionAttempts = await interruptFirstReply(
-      "local-editorial/decision",
-    );
-    await page.goto(origin + "/admin/questions/local");
-    const confirmImport = page.getByRole("button", {
-      name: "Basis und Folgerevisionen importieren",
-    });
-    const importPath = "**/api/v1/admin/questions/import/confirm";
-    for (const [status, code] of [
-      [403, "FORBIDDEN"],
-      [409, "CONFLICT"],
-      [429, "RATE_LIMITED"],
-    ]) {
-      let attempts = 0;
-      const rejectImport = async (route) => {
-        attempts++;
-        await route.fulfill({
-          status,
-          headers: {
-            "Access-Control-Allow-Origin": origin,
-            "Access-Control-Allow-Credentials": "true",
-          },
-          json: { success: false, error: { code } },
-        });
-      };
-      await page.route(importPath, rejectImport);
-      await page.getByRole("button", { name: "Importvorschau öffnen" }).click();
-      await confirmImport.click();
-      await page.getByRole("alert").waitFor();
-      assert.equal(
-        attempts,
-        1,
-        "Unexpected automatic retry after HTTP " + status,
-      );
-      await page.unroute(importPath, rejectImport);
-    }
-    await page.getByRole("button", { name: "Importvorschau öffnen" }).click();
-    await page
-      .getByRole("button", { name: "Basis und Folgerevisionen importieren" })
-      .click();
-    const select = page.getByRole("button", {
-      name: "Alle 1 geeigneten Revisionen auswählen",
-    });
-    await select.waitFor();
-    await verifyReplay(importAttempts, "question-import");
+    const importPath = apiRoot + "/questions/import";
     let ws = (await api(server, admin, url)).data;
+    const expectedBatches = [...ws.base, ...ws.revisions];
+    for (const batch of expectedBatches) {
+      const preview = await api(server, admin, importPath + "/preview", batch);
+      assert.equal(preview.status, 201, preview.code);
+      assert.equal(preview.data.rows.length, batch.content.length);
+      assert.ok(preview.data.rows.every((r) => r.valid));
+      const applied = await verifyReplay(
+        importPath + "/confirm",
+        { ...batch, reason, batchId: randomUUID() },
+        "question-import",
+      );
+      assert.equal(applied.items.length, batch.content.length);
+      const repeat = await api(server, admin, importPath + "/preview", batch);
+      assert.ok(repeat.data.rows.every((r) => r.action === "skip"));
+    }
+
+    ws = (await api(server, admin, url)).data;
     const one = ws.rows.find((r) => r.action === "approve"),
       other = ws.rows.find((r) => r.key === identity("offen", 1).key);
     assert.ok(one);
@@ -373,22 +283,14 @@ test(
       { id: other.id, version: other.version },
       { id: one.id, version: one.version - 1 },
     ]);
+    const rejected = await api(server, admin, url + "/decision", invalid);
     assert.deepEqual(
-      (await api(server, admin, url + "/decision", invalid)).data.results.map(
-        (r) => r.status,
-      ),
+      rejected.data.results.map((r) => r.status),
       ["excluded", "excluded"],
     );
-    await select.click();
-    await page
-      .getByLabel("Begründung", { exact: true })
-      .fill("Isolierten Einzelnachweis persönlich geprüft");
-    await page.getByLabel(/Ich habe die angegebenen/).check();
-    await page
-      .getByRole("button", { name: "Ausgewählte Revisionen lokal freigeben" })
-      .click();
-    await page.getByText(/1 Versionen bearbeitet/).waitFor();
-    const approved = await verifyReplay(decisionAttempts, "local-solo-batch");
+
+    const approved = decision([{ id: one.id, version: one.version }]);
+    await verifyReplay(url + "/decision", approved, "local-solo-batch");
     assert.equal(
       (
         await api(server, admin, url + "/decision", {
@@ -415,15 +317,14 @@ test(
       ).status,
       403,
     );
-    await select.click();
-    await page
-      .getByLabel("Begründung", { exact: true })
-      .fill("Ausgewählte Testrevision lokal veröffentlichen");
-    await page.getByLabel(/Ich bestätige die lokale Veröffentlichung/).check();
-    await page
-      .getByRole("button", { name: "Ausgewählte Revisionen veröffentlichen" })
-      .click();
-    await page.getByText(/1 lokal veröffentlicht/).waitFor();
+    const publishedLocal = await api(
+      server,
+      admin,
+      url + "/decision",
+      decision([{ id: one.id, version: release.version }], "publish"),
+    );
+    assert.equal(publishedLocal.status, 201, publishedLocal.code);
+    assert.equal(publishedLocal.data.results[0].status, "PUBLISHED");
     assert.equal(await recovering.status(), "unavailable");
     assert.throws(() => recovering.db, /readiness check/);
     const productionCheck = new PrismaService(
@@ -468,13 +369,6 @@ test(
         1,
       );
     assert.equal(await db.question.count(), 2);
-    await page.getByRole("button", { name: "Importvorschau öffnen" }).click();
-    await page
-      .getByRole("button", { name: "Basis und Folgerevisionen importieren" })
-      .click();
-    await page
-      .getByText(/Beide Wiederholungen ohne weitere Schreibvorgänge/)
-      .waitFor();
     assert.equal(await db.questionImportBatch.count(), 2);
     // The second account authors the standard question. The admin who used the
     // local workflow above inspects the source, reviews and publishes this revision.

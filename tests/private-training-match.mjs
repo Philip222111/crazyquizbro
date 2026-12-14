@@ -107,7 +107,10 @@ export async function playTraining(page, db, mode, count) {
       .waitFor({ timeout: 40000 });
     await page.getByRole("region", { name: "Punkteaufschlüsselung" }).waitFor();
     if (combo === 2 && mode !== "SOLO_RELAXED")
-      await page.getByText("2 in Folge", { exact: true }).waitFor();
+      await page
+        .locator(".match-combo")
+        .filter({ hasText: "Combo ×2" })
+        .waitFor();
   }
   await page.getByRole("heading", { name: "Match abgeschlossen" }).waitFor();
   await page.getByText(new RegExp("Längste Combo " + longest + "$")).waitFor();

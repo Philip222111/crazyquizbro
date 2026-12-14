@@ -94,3 +94,11 @@
 .auth-session-list li {
   padding-block: 0.45rem;
 }
+.factor-panel {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.factor-panel form {
+  margin-block: 1rem;
+}

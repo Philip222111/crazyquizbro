@@ -10,7 +10,74 @@ import {
 } from "../scripts/content-importers/open-quiz-bank/adapt.mjs";
 import { groupCapitals } from "../scripts/content-importers/open-quiz-bank/capitals.mjs";
 import { writePackages } from "../scripts/content-importers/packages.mjs";
-import { inspectContent, worldFileSchemaVersion } from "../scripts/question-content.mjs";
+import {
+  factQuery,
+  readSnapshotRow,
+} from "../scripts/content-importers/wikidata/qlever-snapshot.mjs";
+import { localizedDrafts } from "../scripts/content-importers/wikidata/qlever-build.mjs";
+import { families } from "../scripts/content-importers/wikidata/world-families.mjs";
+import {
+  contentLocales,
+  inspectContent,
+  worldFileSchemaVersion,
+} from "../scripts/question-content.mjs";
+
+test("Wikidata imports bind type filters and attribute each answer to its exact source revision", () => {
+  const country = factQuery(families.tennisPlayer, 100);
+  assert.ok(country.includes("?subject wdt:P106 wd:Q10833314."));
+  assert.match(country, /FILTER\(\?subject != \?value\)/);
+  const dates = factQuery(families.novelYear, 100);
+  assert.ok(dates.includes("?subject wdt:P7937 wd:Q8261."));
+  assert.ok(dates.includes("FILTER(?precision >= 9"));
+  assert.doesNotMatch(dates, /FILTER\(\?subject != \?value\)/);
+
+  const bindings = {
+    subject: { value: "http://www.wikidata.org/entity/Q900001" },
+    statement: {
+      value:
+        "http://www.wikidata.org/entity/statement/Q900001-00000000-0000-4000-8000-000000000123",
+    },
+    revision: { value: "101" },
+    links: { value: "70" },
+    year: { value: "1834" },
+    ...Object.fromEntries(
+      contentLocales.map((locale) => [
+        "s" + locale,
+        { value: "Test Novel " + locale },
+      ]),
+    ),
+  };
+  const fact = readSnapshotRow(bindings, families.novelYear);
+  assert.ok(fact);
+  const mismatched = {
+    ...bindings,
+    subject: { value: "http://www.wikidata.org/entity/Q900002" },
+  };
+  assert.equal(readSnapshotRow(mismatched, families.novelYear), undefined);
+  const drafts = localizedDrafts(fact, [], families.novelYear, "2026-12-14");
+  assert.deepEqual(
+    drafts.map(({ draft }) => draft.language),
+    contentLocales,
+  );
+  const { canonicalId, answerIds } = drafts[0].draft.international;
+  for (const { draft } of drafts) {
+    assert.equal(draft.international.canonicalId, canonicalId);
+    assert.deepEqual(draft.international.answerIds, answerIds);
+    assert.equal(draft.international.provenance.version, "101");
+    assert.equal(draft.international.provenance.reference, fact.statement);
+    assert.deepEqual(
+      draft.solution.options
+        .filter(({ correct }) => correct)
+        .map(({ text }) => text),
+      ["1834"],
+    );
+    assert.equal(
+      new Set(draft.solution.options.map(({ text }) => text)).size,
+      4,
+    );
+    assert.ok(!draft.text.includes("1834"));
+  }
+});
 
 // Synthetic data only. The package fixtures explicitly differ from the private selection.
 const sample = (fields = {}) => ({
@@ -153,13 +220,25 @@ test("one world file preserves language identities and is bound to its manifest"
   assert.deepEqual(original.issues, []);
   assert.equal(original.manifest.canonicalCount, 1);
   assert.equal(original.manifest.questionCount, 6);
-  assert.deepEqual(original.manifest.languages, ["en", "de", "fr", "it", "es", "pt"]);
+  assert.deepEqual(original.manifest.languages, [
+    "en",
+    "de",
+    "fr",
+    "it",
+    "es",
+    "pt",
+  ]);
   assert.equal(original.manifest.packages[0].file, "worlds/mathematik.json");
-  await writeFile(join(temp, "manifest.json"), JSON.stringify(original.manifest));
+  await writeFile(
+    join(temp, "manifest.json"),
+    JSON.stringify(original.manifest),
+  );
   assert.deepEqual((await inspectContent(temp)).issues, []);
   pkg.questions.pop();
   await writeFile(filename, JSON.stringify(pkg));
   const modified = await inspectContent(temp);
   assert.ok(modified.issues.some((issue) => issue.code === "MANIFEST"));
-  assert.ok(modified.issues.some((issue) => issue.code === "INCOMPLETE_LANGUAGES"));
+  assert.ok(
+    modified.issues.some((issue) => issue.code === "INCOMPLETE_LANGUAGES"),
+  );
 });

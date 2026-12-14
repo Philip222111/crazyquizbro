@@ -1,18 +1,19 @@
 import { useI18n } from "../i18n/LanguageProvider";
 import { useState } from "react";
-import { Dialog } from "../components/ui";
-import { Link } from "react-router-dom";
+import { Button, Dialog } from "../components/ui";
 import { validUsername, type OwnProfile } from "@mindclash/shared";
 import { useAuth } from "./AuthProvider";
 import { authApi } from "./auth-api";
 import { usePlayer } from "../profiles/PlayerProvider";
 import { formValues, useAuthAction } from "./AuthFields";
+import { FactorSettings } from "./FactorSettings";
 
 export function IdentitySettings({ profile }: { profile: OwnProfile }) {
   const { label: localizedMessage, t, label: localized } = useI18n();
   const auth = useAuth();
   const player = usePlayer();
   const [open, setOpen] = useState(false);
+  const [factorOpen, setFactorOpen] = useState(false);
   const [mode, setMode] = useState("username");
   const [message, setMessage] = useState("");
   const action = useAuthAction();
@@ -29,9 +30,23 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
       )}
       {auth.state.status === "authenticated" &&
         auth.state.user.role !== "PLAYER" && (
-          <p>
-            <Link to="/admin">{t("Zwei-Faktor-Sicherheit verwalten")}</Link>
-          </p>
+          <>
+            <Button variant="outline" onClick={() => setFactorOpen(true)}>
+              {t("Zwei-Faktor-Sicherheit verwalten")}
+            </Button>
+            <Dialog
+              open={factorOpen}
+              title={t("Zwei-Faktor-Sicherheit")}
+              close={() => setFactorOpen(false)}
+            >
+              {factorOpen && (
+                <FactorSettings
+                  key={auth.state.user.id}
+                  owner={auth.state.user.id}
+                />
+              )}
+            </Dialog>
+          </>
         )}
       <button
         type="button"

@@ -87,7 +87,7 @@ test(
     );
     assert.doesNotMatch(
       JSON.stringify((await request(editor, "")).data),
-      /isCorrect|Erste Option|editorial/,
+      /"isCorrect"\s*:|"editorial"\s*:|Erste Option/,
     );
     const quality = await request(editor, "validate", { draft, reason });
     assert.equal(quality.data.candidates[0].exact, true);
@@ -172,7 +172,7 @@ test(
     );
     assert.doesNotMatch(
       JSON.stringify(released.data),
-      /isCorrect|Erste Option|editorial/,
+      /"isCorrect"\s*:|"editorial"\s*:|Erste Option/,
     );
     const drafts = await request(
       editor,
@@ -183,7 +183,8 @@ test(
     assert.deepEqual(drafts.data.items[0].category, {
       id: draftCategory.id,
       name: draftCategory.name,
-      parent: { id: category.id, name: category.name },
+      slug: draftCategory.slug,
+      parent: { id: category.id, name: category.name, slug: category.slug },
     });
     const dashboard = await getDashboard();
     assert.equal(dashboard.data.publishedQuestions, 1);

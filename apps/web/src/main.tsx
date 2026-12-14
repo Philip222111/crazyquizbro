@@ -107,11 +107,6 @@ const router = createBrowserRouter([
       ]
     : []),
   {
-    path: "/admin/*",
-    HydrateFallback: PageLoading,
-    lazy: async () => ({ Component: (await import("./admin/Admin")).default }),
-  },
-  {
     Component: Shell,
     errorElement: (
       <main>

@@ -2,28 +2,34 @@
 
 14. Dezember 2026 · [POOL-01 bis POOL-03](../requirements/TASK_WORLD_QUESTION_BANK.md)
 
-**POOL-01 abgeschlossen. POOL-02 und die reguläre Veröffentlichung aus POOL-03 offen.** Die isolierte lokale Vorschau läuft mit Testfreigaben für alle 24 Wissenswelten auf Deutsch und Englisch. Die reguläre Entwicklungsdatenbank enthält ihren bisherigen freigegebenen Bestand von 105 deutschen Fragen. Ihr Ausbau erfordert fachlich bestätigte Sprachrevisionen und die autorisierte Redaktionssitzung.
+**POOL-01 abgeschlossen. POOL-02 und POOL-03 teilweise erfüllt.** Der erweiterte Bestand enthält 11’032 kanonische Fragen. Acht der 24 Wissenswelten erreichen 1’000 Fragen. Die isolierte lokale Vorschau läuft mit Testfreigaben für alle 24 Welten auf Deutsch und Englisch. In der regulären Entwicklungsdatenbank wurden weiterhin 105 veröffentlichte deutsche Fragen gemessen. Die weiteren Sprachrevisionen benötigen fachliche Bestätigung und eine autorisierte Veröffentlichung über die Server-API. [Lokale Administration](../ADMIN_PANEL.md)
 
 ## Bestand und Dateien
 
-Der private Entwicklungsbranch `feat/world-question-bank` enthält unter `world-bank/worlds/` genau eine JSON-Datei je Wissenswelt. Die Ausgabe umfasst 2’764 kanonische IDs und 16’584 Sprachfassungen in Englisch, Deutsch, Französisch, Italienisch, Spanisch und Portugiesisch. 176 kanonische Fragen mit 1’056 Sprachfassungen stammen aus der neuen Wikidata-Aufnahme. Die Quellenrevisionen und Aussagekennungen sind im privaten Checkout archiviert. Das Ziel von rund 1’000 eigenständigen Fragen je Welt entspricht ungefähr 24’000. Gegenüber diesem Ziel fehlen mindestens 21’236 Fragen. Die Zählung der IDs ist ein technischer Bestandsnachweis. [Wikidata-Lizenzregeln](https://www.wikidata.org/wiki/Wikidata:Licensing)
+Der private Entwicklungsbranch `feat/world-question-bank` enthält ab Commit `c653614` unter `world-bank-expanded/worlds/` genau eine JSON-Datei je Wissenswelt. Die Ausgabe erweitert die erste Ausgabe von 2’764 um 8’268 kanonische Fragen auf 11’032. Die 66’192 Sprachfassungen decken Englisch, Deutsch, Französisch, Italienisch, Spanisch und Portugiesisch ab. Die neuen Fragen wurden aus belegten Wikidata-Aussagen erzeugt. Quellenrevision, Aussagekennung und Abfrage sind privat archiviert. Gegenüber dem Richtwert von 24’000 fehlen 12’968 kanonische Fragen. Die Zählung der IDs und die technischen Prüfungen ersetzen keine fachliche Prüfung der einzelnen Entwürfe. [Wikidata-Lizenzregeln](https://www.wikidata.org/wiki/Wikidata:Licensing) · [Wikidata-Abfrageendpunkte](https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/Alternative_endpoints)
 
 | Wissenswelt | IDs | Wissenswelt | IDs |
 | --- | ---: | --- | ---: |
-| Aktualität | 90 | Literatur | 244 |
+| Aktualität | 90 | Literatur | 1’000 |
 | Essen & Trinken | 68 | Logik & Rätsel | 22 |
-| Film & Serien | 87 | Mathematik | 66 |
-| Gaming | 147 | Medizin | 102 |
-| Geografie | 81 | Musik | 83 |
-| Geschichte | 159 | Mystery | 69 |
-| Handwerk | 23 | Natur & Tiere | 313 |
-| Kunst & Kultur | 165 | Politik | 102 |
+| Film & Serien | 1’000 | Mathematik | 69 |
+| Gaming | 1’000 | Medizin | 692 |
+| Geografie | 1’000 | Musik | 371 |
+| Geschichte | 327 | Mystery | 69 |
+| Handwerk | 23 | Natur & Tiere | 338 |
+| Kunst & Kultur | 165 | Politik | 208 |
 | Kuriositäten | 28 | Psychologie | 20 |
-| Sport | 109 | Sprachen | 123 |
-| Technologie | 247 | Weltraum | 87 |
-| Wirtschaft | 183 | Wissenschaft | 146 |
+| Sport | 1’000 | Sprachen | 152 |
+| Technologie | 390 | Weltraum | 1’000 |
+| Wirtschaft | 1’000 | Wissenschaft | 1’000 |
 
 [Der Builder](../../scripts/build-world-bank.mjs) erzeugt den privaten Bestand aus den bestehenden internationalen Paketen. [Der Validator](../../scripts/question-content.mjs) prüft Dateihashes, Themen, Lösungen, Herkunft und Sprachbindungen. Bestehende Sprachordner und Folgerevisionen behalten ihr Format. Der geschützte Import schreibt Entwürfe über den bestehenden Serverweg. Die Engine liest veröffentlichte Revisionen aus PostgreSQL und gibt die Lösung nach der Freigabe der Antwortauflösung aus. Ein neuer Themeneinstieg startet mit fünf Fragen über alle Schwierigkeitsstufen, sodass vorhandene schwere Fragen für den Direkteinstieg nutzbar sind. [Serververtrag](../../packages/shared/src/training.ts) · [Spieleinstieg](../../apps/web/src/app/CorePlay.tsx) · [Importanleitung](../CONTENT_IMPORT_WORKFLOW.md#eine-datei-pro-wissenswelt)
+
+## Erweiterungsprüfung
+
+- Die 24 erweiterten Weltdateien bestanden die Manifest- und Schemaprüfung. Der Validator meldete 35’289 Warnungen, vor allem ähnliche Formulierungen und wiederkehrende Antwortsätze. 51 Quellenabfragen sind archiviert. Weitere Abfragen erhielten HTTP 429 oder lieferten keine geeigneten Datensätze. Der Entwurfsbestand wurde bei 1’000 IDs pro Welt gedeckelt. [Aufnahme](../../scripts/content-importers/wikidata/qlever-snapshot.mjs) · [Builder](../../scripts/content-importers/wikidata/qlever-build.mjs)
+- `world-starter-2026-12-14` enthält fünf Fragen je Welt, insgesamt 120 kanonische Fragen und 720 Sprachfassungen. Für 240 englische und deutsche Fassungen prüft der Builder die revisionsgebundenen Berechnungs- oder Quellenbelege. Das Vorbereitungsskript erzeugte daraus einen Katalog mit 240 Freigabekandidaten. Dieser Schritt schreibt eine private Katalogdatei. Beide Spieltests starteten fünf Fragen in jeder der 24 Welten über den regulären Spielvertrag in ihrer isolierten Datenbank. [Starter-Builder](../../scripts/build-world-starter.mjs) · [Spieltest](../../tests/world-bank.integration.mjs)
+- Die reguläre Instanz erhielt keinen Import und keine neue Freigabe. Die ältere isolierte [Testvorschau](http://127.0.0.1:5174/universe) verwendet ihren vorhandenen Testbestand.
 
 ## Prüfungen und lokaler Start
 

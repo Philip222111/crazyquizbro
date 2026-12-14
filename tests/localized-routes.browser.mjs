@@ -33,30 +33,26 @@ async function catalog(locale, folder = "locales") {
   read(tree);
   return result;
 }
-async function signIn(page, origin, account, admin) {
-  await page.goto(
-    origin + "/login?weiter=" + (admin ? "%2Fadmin" : "%2Fprofile"),
-  );
+async function signIn(page, origin, account) {
+  await page.goto(origin + "/login?weiter=%2Fprofile");
   await page.locator('input[name="identity"]').fill(account.username);
   await page.locator('input[name="password"]').fill(account.password);
   await page.locator("form button.ds-button--primary").click();
-  await page.waitForURL(origin + (admin ? "/admin" : "/profile"));
-  if (admin) {
-    const factor = page.locator('input[autocomplete="one-time-code"]');
-    await factor.fill(account.recoveryCodes[0]);
-    await factor.locator("xpath=ancestor::form").locator("button").click();
-    await page.locator(".admin-sidebar").waitFor();
-  }
+  await page.waitForURL(origin + "/profile");
 }
 
 for (const locale of locales)
   test(
-    "two-factor administration and localized deep routes in " + locale,
+    "localized player routes in " + locale,
     { timeout: 120000 },
     async (t) => {
       const port = await freePort();
       const origin = "http://127.0.0.1:" + port;
-      const env = await authEnvironment(t, origin, { TRAINING_ENABLED: "true", CORE_MULTIPLAYER_ENABLED: "true", RATE_LIMIT_MAX: "350" });
+      const env = await authEnvironment(t, origin, {
+        TRAINING_ENABLED: "true",
+        CORE_MULTIPLAYER_ENABLED: "true",
+        RATE_LIMIT_MAX: "350",
+      });
       await seedDevelopmentData(env.database.db);
       const { admin } = await editorialFixture(env, origin, "en");
       const previous = process.env.VITE_API_URL;
@@ -81,7 +77,7 @@ for (const locale of locales)
       });
       const page = await device.newPage();
       page.setDefaultTimeout(10000);
-      await signIn(page, origin, admin, true);
+      await signIn(page, origin, admin);
       const routes = [
         ["/", "h1", "Wie viel weisst du wirklich?"],
         ["/universe", ".ku-hero h1", "Wissenswelten"],
@@ -94,21 +90,7 @@ for (const locale of locales)
         ["/offline", "#page", "Keine Internetverbindung"],
         ["/error", "#page", "Ansicht fehlgeschlagen"],
         ["/system", "#connection", "Backend-Verbindung"],
-        ["/admin", ".admin-stats", "Aktive Kategorien"],
-        ["/admin/categories", ".admin-content", "Kategoriehierarchie"],
-        ["/admin/questions", ".admin-content", "Question Management Center"],
-        ["/admin/questions/new", ".question-editor", "Fragetext"],
-        [
-          "/admin/questions/import",
-          ".admin-content",
-          "Importvorschau erstellen",
-        ],
-        ["/admin/questions/coverage", ".admin-table", "Wissenswelt"],
-        ["/admin/questions/quality", ".admin-stats", "Veröffentlicht"],
-        ["/admin/content-health", ".admin-content", "Inhaltsqualität"],
-        ["/admin/announcements", ".admin-content", "Ankündigung erstellen"],
-        ["/admin/users", ".admin-content", "Ergebnistabelle"],
-        ["/admin/system", ".admin-content", "Status prüfen"],
+        ["/admin/questions/local", "h1", "Seite nicht gefunden"],
       ];
       const german = {
         ...(await catalog("de")),
@@ -178,59 +160,8 @@ for (const locale of locales)
                   (await surface.innerText()).slice(0, 300),
               );
             });
-          if (path === "/admin/announcements") {
-            await page
-              .getByRole("button", {
-                name: labels["Ankündigung erstellen"],
-                exact: true,
-              })
-              .click();
-            assert.equal(
-              await page
-                .locator('select[name="status"] option:checked')
-                .textContent(),
-              labels["Entwurf"],
-            );
-          }
-          if (path === "/admin/users") {
-            assert.equal(
-              await page
-                .locator('select[name="role"] option[value="PLAYER"]')
-                .textContent(),
-              labels["Spieler"],
-            );
-          }
           if (path === "/system")
             await page.locator(".category-panel li").first().waitFor();
-          if (path === "/admin/questions")
-            await page.locator(".admin-table tbody tr").first().waitFor();
-          if (path === "/admin/questions/new") {
-            assert.equal(
-              await page
-                .locator(".question-editor select:has(> option[value=pt])")
-                .inputValue(),
-              locale,
-            );
-            await page
-              .getByLabel(labels["Antworttext {n}"].replace("{n}", "1"), {
-                exact: true,
-              })
-              .waitFor();
-            const formats = page.locator(
-              "select:has(> option[value=MULTIPLE_CHOICE])",
-            );
-            assert.equal(
-              await formats.locator("option:checked").textContent(),
-              labels["Eine richtige Antwort"],
-            );
-            await formats.selectOption("ORDER");
-            await page
-              .getByLabel(labels["Element {n}"].replace("{n}", "1"), {
-                exact: true,
-              })
-              .waitFor();
-            await formats.selectOption("MULTIPLE_CHOICE");
-          }
           if (locale !== "de") {
             const leaks = await page.evaluate((keys) => {
               const unlocalized = new Set(keys),
@@ -275,11 +206,27 @@ for (const locale of locales)
               findings.add(locale + " " + path + ": " + leak);
           }
         }
-        t.diagnostic(locale + " · " + routes.length + " deep routes");
+        await page.goto(origin + "/settings?bereich=Konto");
+        await page
+          .getByRole("button", {
+            name: labels["Zwei-Faktor-Sicherheit verwalten"],
+          })
+          .click();
+        const factor = page.getByRole("dialog", {
+          name: labels["Zwei-Faktor-Sicherheit"],
+        });
+        await factor
+          .getByLabel(labels["Authenticator- oder Wiederherstellungscode"])
+          .waitFor();
+        await page.keyboard.press("Escape");
+        await factor.waitFor({ state: "hidden" });
+        t.diagnostic(
+          locale + " · " + routes.length + " deep routes and account security",
+        );
       }
       const second = await browser.newContext();
       const secondPage = await second.newPage();
-      await signIn(secondPage, origin, admin, false);
+      await signIn(secondPage, origin, admin);
       await secondPage.waitForFunction(
         (l) => document.documentElement.lang === l,
         locale,

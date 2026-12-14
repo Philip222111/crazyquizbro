@@ -251,11 +251,13 @@ Rekonstruktion und offene Quellen stehen in der verlinkten Task-Datei. «Nachgew
 
 ## Task 13 · Administrationspanel und Plattformverwaltung
 
+Die ursprünglichen UI-Nachweise dokumentieren den damaligen Prüfstand. Die lokale App folgt seit dem 14. Dezember 2026 der [Folgeentscheidung zur Entfernung des Admin-Panels](TASK_ADMIN_UI_REMOVAL.md).
+
 Rekonstruktion und offene Quellen stehen in der verlinkten Task-Datei. «Nachgewiesen» bestätigt hier keine ursprüngliche Anforderung.
 
 | Kennung | Anforderung oder Originalkriterium | Herkunft | Tatsächliche Implementierung oder Bezug | Tests und bisheriger Nachweis | Aktueller Status |
 | --- | --- | --- | --- | --- | --- |
-| <a id="matrix-t13-001"></a>[T13-001](TASK_13.md#t13-001) | Separaten administrativen Arbeitsbereich mit Navigation zu erlaubten Funktionen anbieten. | Rekonstruiert · Bestätigung ausstehend | [Admin.tsx](../../apps/web/src/admin/Admin.tsx), [admin-security.ts](../../apps/server/src/admin/admin-security.ts) | [admin.browser.mjs](../../tests/admin.browser.mjs), [admin.integration.mjs](../../tests/admin.integration.mjs) | Nachgewiesen im angegebenen Umfang |
+| <a id="matrix-t13-001"></a>[T13-001](TASK_13.md#t13-001) | Separaten administrativen Arbeitsbereich mit Navigation zu erlaubten Funktionen anbieten. | Rekonstruiert | [Folgeentscheidung LOCAL-ADMIN-01](TASK_ADMIN_UI_REMOVAL.md), [admin-security.ts](../../apps/server/src/admin/admin-security.ts) | [Admin-Routenprüfung](../../tests/admin.browser.mjs) | Für den lokalen Stand durch LOCAL-ADMIN-01 ersetzt |
 | <a id="matrix-t13-002"></a>[T13-002](TASK_13.md#t13-002) | Einzelberechtigungen pro administrativer Aktion durchsetzen. | Rekonstruiert · Bestätigung ausstehend | [admin.ts](../../packages/shared/src/admin.ts), [admin-security.ts](../../apps/server/src/admin/admin-security.ts) | [admin.integration.mjs](../../tests/admin.integration.mjs), [admin.browser.mjs](../../tests/admin.browser.mjs) | Nachgewiesen im angegebenen Umfang |
 | <a id="matrix-t13-003"></a>[T13-003](TASK_13.md#t13-003) | Konten suchen, Rollen und Status erlaubter Konten verwalten und Sitzungen widerrufen. | Rekonstruiert · Bestätigung ausstehend | [user-admin.ts](../../apps/server/src/admin/user-admin.ts), [AdminPeople.tsx](../../apps/web/src/admin/AdminPeople.tsx) | [admin.integration.mjs](../../tests/admin.integration.mjs), [admin.browser.mjs](../../tests/admin.browser.mjs) | Nachgewiesen im angegebenen Umfang |
 | <a id="matrix-t13-004"></a>[T13-004](TASK_13.md#t13-004) | Den letzten Administrator und gleichzeitige Rollentransitionen schützen. | Rekonstruiert · Bestätigung ausstehend | [user-admin.ts](../../apps/server/src/admin/user-admin.ts) | [admin.integration.mjs](../../tests/admin.integration.mjs) | Nachgewiesen im angegebenen Umfang |
@@ -268,6 +270,8 @@ Rekonstruktion und offene Quellen stehen in der verlinkten Task-Datei. «Nachgew
 <a id="task-14"></a>
 
 ## Task 14 · Redaktionelle Fragenverwaltung
+
+Die UI-Verweise in dieser Tabelle beziehen sich auf den damaligen Prüfstand. Die [lokale Redaktion](../ADMIN_PANEL.md) verwendet jetzt die geschützte Server-API.
 
 Rekonstruktion und offene Quellen stehen in der verlinkten Task-Datei. «Nachgewiesen» bestätigt hier keine ursprüngliche Anforderung.
 
@@ -976,5 +980,13 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | Kennung | Nachweis und Stand |
 | --- | --- |
 | POOL-01 | 24 private Weltdateien mit sechs lokalisierten Fassungen je Frage. Der bestehende Importer validiert und lädt die Dateien. [Abnahme](../acceptance/WORLD_QUESTION_BANK.md) |
-| POOL-02 | Teilweise. Die erste Ausgabe enthält 2’764 kanonische IDs, darunter 176 neue quellengebundene Fragen. Rund 1’000 eigenständige Fragen je Welt bleiben offen. [Anforderungen](TASK_WORLD_QUESTION_BANK.md) · [Abnahme](../acceptance/WORLD_QUESTION_BANK.md) |
+| POOL-02 | Teilweise. Der erweiterte Bestand enthält 11’032 kanonische IDs. Acht der 24 Welten erreichen 1’000. [Anforderungen](TASK_WORLD_QUESTION_BANK.md) · [Abnahme](../acceptance/WORLD_QUESTION_BANK.md) |
 | POOL-03 | Teilweise. Die lokale Testvorschau stellt alle Welten bereit. Der reguläre Bestand erfordert die autorisierte, fachlich bestätigte Veröffentlichung weiterer Sprachfassungen. [Abnahme](../acceptance/WORLD_QUESTION_BANK.md) |
+
+## Lokaler Betrieb ohne Admin-Panel
+
+| Kennung | Nachweis und Stand |
+| --- | --- |
+| LOCAL-ADMIN-01 | Menüeintrag, Ansichten und Frontend-Routen entfernt. Browser prüft die 404-Seite als Gast und als angemeldeter Administrator. [Abnahme](../acceptance/LOCAL_ADMIN_REMOVAL.md) |
+| LOCAL-ADMIN-02 | Einrichtung, Bestätigung und Wiederherstellung in den Kontoeinstellungen im Browser geprüft. [Abnahme](../acceptance/LOCAL_ADMIN_REMOVAL.md) |
+| LOCAL-ADMIN-03 | Rollenschutz, 2FA, transaktionales Audit und Wiederholungsschutz in isolierten Serverprüfungen nachgewiesen. [Abnahme](../acceptance/LOCAL_ADMIN_REMOVAL.md) |

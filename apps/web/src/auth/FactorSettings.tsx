@@ -1,24 +1,14 @@
 import { useI18n } from "../i18n/LanguageProvider";
-import {
-  useCallback,
-  useEffect,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, object } from "../api-client";
+import { Button } from "../components/ui";
+import "./auth.css";
 
 const path = "/api/v1/auth/factor";
 type Action = "setup" | "confirm" | "verify" | "renew";
 type Status = { enrolled: boolean; verified: boolean };
 const payload = (value: unknown) => object(object(value).data);
-export function FactorGate({
-  owner,
-  children,
-}: {
-  owner: string;
-  children: ReactNode;
-}) {
+export function FactorSettings({ owner }: { owner: string }) {
   const { label: localizedMessage, t } = useI18n();
   const [status, setStatus] = useState<Status>();
   const [manage, setManage] = useState(false);
@@ -111,8 +101,8 @@ export function FactorGate({
   }
   if (codes.length)
     return (
-      <main className="admin-content factor-panel">
-        <h1>{t("Wiederherstellungscodes sichern")}</h1>
+      <section className="factor-panel">
+        <h3>{t("Wiederherstellungscodes sichern")}</h3>
         <p>
           {t(
             "Bewahre diese zehn Einmalcodes getrennt vom Authenticator auf. Nach dem Schliessen kannst du sie nicht erneut anzeigen.",
@@ -125,33 +115,40 @@ export function FactorGate({
             </li>
           ))}
         </ul>
-        <button type="button" onClick={() => setCodes([])}>
-          {t("Codes gesichert")}
-        </button>
-      </main>
+        <Button onClick={() => setCodes([])}>{t("Codes gesichert")}</Button>
+      </section>
     );
   if (status?.verified && !manage)
     return (
-      <>
-        <button
-          className="factor-manage"
+      <div className="ds-actions">
+        <Button
+          variant="outline"
           onClick={() => {
             select("renew");
             setManage(true);
           }}
         >
-          {t("Zwei-Faktor-Sicherheit verwalten")}
-        </button>
-        {children}
-      </>
+          {t("Wiederherstellungscodes erneuern")}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => {
+            select("setup");
+            setManage(true);
+          }}
+        >
+          {t("Authenticator ersetzen")}
+        </Button>
+      </div>
     );
   return (
-    <main className="admin-content factor-panel">
-      <h1>{t("Zwei-Faktor-Sicherheit")}</h1>
+    <section className="factor-panel">
       {!status ? (
         <>
           {error ? (
-            <button onClick={() => void read()}>{t("Erneut laden")}</button>
+            <Button variant="outline" onClick={() => void read()}>
+              {t("Erneut laden")}
+            </Button>
           ) : (
             <p role="status">{t("Sicherheitsstatus wird geladen …")}</p>
           )}
@@ -159,24 +156,28 @@ export function FactorGate({
       ) : (
         <>
           {status.enrolled && action !== "confirm" && (
-            <nav aria-label={t("Sicherheitsaktion")}>
+            <div
+              aria-label={t("Sicherheitsaktion")}
+              className="ds-actions"
+              role="group"
+            >
               {!status.verified && (
-                <button onClick={() => select("verify")}>
+                <Button variant="outline" onClick={() => select("verify")}>
                   {t("Anmeldung bestätigen")}
-                </button>
+                </Button>
               )}
               {status.verified && (
-                <button onClick={() => select("renew")}>
+                <Button variant="outline" onClick={() => select("renew")}>
                   {t("Wiederherstellungscodes erneuern")}
-                </button>
+                </Button>
               )}
-              <button onClick={() => select("setup")}>
+              <Button variant="outline" onClick={() => select("setup")}>
                 {t("Authenticator ersetzen")}
-              </button>
-            </nav>
+              </Button>
+            </div>
           )}
-          <form onSubmit={submit}>
-            <h2>
+          <form className="auth-fields" onSubmit={submit}>
+            <h3>
               {action === "setup"
                 ? t("Authenticator einrichten")
                 : action === "confirm"
@@ -184,7 +185,7 @@ export function FactorGate({
                   : action === "renew"
                     ? t("Neue Wiederherstellungscodes")
                     : t("Zweiten Faktor bestätigen")}
-            </h2>
+            </h3>
             {secret && (
               <>
                 <p>
@@ -232,28 +233,29 @@ export function FactorGate({
                 )}
               </p>
             )}
-            <button disabled={busy}>
+            <Button type="submit" disabled={busy}>
               {busy
                 ? t("Wird geprüft …")
                 : action === "setup"
                   ? t("Einrichtung starten")
                   : t("Bestätigen")}
-            </button>
+            </Button>
           </form>
           {status.verified && (
-            <button
+            <Button
+              variant="ghost"
               disabled={busy}
               onClick={() => {
                 select("verify");
                 setManage(false);
               }}
             >
-              {t("Zur Verwaltung")}
-            </button>
+              {t("Abbrechen")}
+            </Button>
           )}
         </>
       )}
       {error && <p role="alert">{localizedMessage(error)}</p>}
-    </main>
+    </section>
   );
 }
