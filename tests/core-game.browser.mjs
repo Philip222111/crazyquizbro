@@ -150,15 +150,21 @@ test(
       "Rangliste",
       "Freunde",
     ]);
-    const orbit = playerPage.locator(".dash-hero .orbit-art");
-    await orbit.waitFor();
+    await playerPage.locator(".flight .pilot").waitFor();
+    await playerPage.locator(".flight .core-progress").waitFor();
+    const nextSuit=playerPage.getByRole("button",{name:"Nächster Anzug"});
+    await nextSuit.focus();
+    await nextSuit.press("Enter");
+    await playerPage.locator('.flight[data-suit="1"]').waitFor();
+    await playerPage.reload();
+    await playerPage.locator('.flight[data-suit="1"]').waitFor();
     assert.equal(await playerPage.getByText("Backend bereit").count(), 0);
     assert.equal(await playerPage.locator(".core-modes a").count(), 4);
     for (const mode of ["pyramid", "training", "unranked", "ranked"]) {
       await playerPage.locator('.core-modes a[href="/play?modus=' + mode + '"]').focus();
-      await playerPage.locator('.orbit-art[data-shape="' + mode + '"]').waitFor();
+      await playerPage.locator('.launch-site[data-shape="' + mode + '"]').waitFor();
     }
-    const arena = await playerPage.locator(".dash-hero").boundingBox();
+    const arena = await playerPage.locator(".flight").boundingBox();
     const launchers = await playerPage
       .locator(".core-home-modes")
       .boundingBox();

@@ -1,4 +1,8 @@
 export default {
+  "Anzug": "Tuta",
+  "Vorheriger Anzug": "Tuta precedente",
+  "Nächster Anzug": "Tuta successiva",
+  "Melde dich für deine Spielstatistik an.": "Accedi per seguire le tue statistiche.",
   Sprache: "Lingua",
   Sprachauswahl: "Scegli la lingua",
   "Die Sprache konnte nicht gespeichert werden.":

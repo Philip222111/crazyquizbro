@@ -1007,6 +1007,8 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 
 ## Gestaltung der Spieleroberfläche
 
+[MC-009-R6.1 bis R6.3](TASK_LOBBY.md) · [Startlobby, persönliche Statistik und Prüfungen](../acceptance/LOBBY.md)
+
 [MC-009-R5](TASK_KINETIC.md) · [Interaktive Grafik und Prüfungen](../acceptance/KINETIC.md)
 
 [MC-009-R4-01 und MC-009-R4-02](TASK_PLAY_ART.md) · [Prüfung der bildgeführten Auswahl](../acceptance/PLAY_ART.md)

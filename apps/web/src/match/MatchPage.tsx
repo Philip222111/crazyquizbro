@@ -161,9 +161,14 @@ function Brand() {
 }
 function MatchArena({ account, id }: { account: string; id: string }) {
   const { label, t } = useI18n();
+  const {state}=useAuth();
   const session = useMatch(account, id);
   const { frame, result, resultError, error, link } = session;
   const snapshot = frame?.snapshot;
+  useEffect(()=>{
+    if(state.status!=="guest" || state.trainingPlayer?.id!==account || !result || snapshot?.phase!=="COMPLETED") return;
+    try {sessionStorage.setItem("mindclash.guestResult."+account,id)}catch{/* Results remain visible on this page. */}
+  },[account,id,state,result,snapshot?.phase]);
   const [prefs, setPrefs] = useState(readDisplay);
   const [shortcuts, setShortcuts] = useState(readShortcuts);
   const [overlay, setOverlay] = useState<"settings" | "exit">();

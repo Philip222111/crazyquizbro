@@ -1,4 +1,8 @@
 export default {
+  "Anzug": "Suit",
+  "Vorheriger Anzug": "Previous suit",
+  "Nächster Anzug": "Next suit",
+  "Melde dich für deine Spielstatistik an.": "Sign in to track your stats.",
   Sprache: "Language",
   Sprachauswahl: "Choose language",
   "Die Sprache konnte nicht gespeichert werden.":

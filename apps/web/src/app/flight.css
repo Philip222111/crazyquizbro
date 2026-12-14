@@ -1,0 +1,394 @@
+.flight {
+  --bright: #ffdb85;
+  --suit: #ff6859;
+  --shade: #a32966;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: clamp(26rem, 36vw, 32rem);
+  overflow: hidden;
+  border-radius: 1.45rem;
+  background: #101333;
+  border: 1px solid #525996;
+  color: #fbfcff;
+}
+.flight[data-suit="1"] {
+  --bright: #ccfffd;
+  --suit: #2ee6cb;
+  --shade: #1267a0;
+}
+.flight[data-suit="2"] {
+  --bright: #ffeeb7;
+  --suit: #efa5ff;
+  --shade: #7631e7;
+}
+.launch-site {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  --pad: var(--suit);
+}
+.launch-site[data-shape="ranked"] {
+  --pad: #ffb45b;
+}
+.launch-site[data-shape="training"] {
+  --pad: #85ffcb;
+}
+.launch-site[data-shape="unranked"] {
+  --pad: #52d9ff;
+}
+.launch-site[data-shape="pyramid"] {
+  --pad: #db94ff;
+}
+.sky,
+.launch-site:after {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.launch-site:after {
+  content: "";
+  background: linear-gradient(
+    90deg,
+    #0b0d2ff7 0%,
+    #0b0b31cb 31%,
+    #14103d00 65%
+  );
+}
+.lobby-rocket {
+  position: absolute;
+  width: 10%;
+  left: 45%;
+  top: 8%;
+  transform: rotate(28deg);
+  filter: drop-shadow(0 0 13px #ffb2ab80);
+}
+.landing-pad,
+.pilot,
+.locker {
+  position: absolute;
+  left: 72%;
+  translate: -50% 0;
+}
+.landing-pad {
+  bottom: 12%;
+  height: 13%;
+  width: 44%;
+  border-radius: 50%;
+  border: 3px solid var(--pad);
+  background: radial-gradient(ellipse, #131835 22%, #524880 61%, #101336 62%);
+  box-shadow:
+    0 0 24px var(--pad),
+    inset 0 0 12px var(--pad),
+    0 9px #131530,
+    0 11px #7268ae;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+.pilot {
+  height: 69%;
+  width: 54%;
+  bottom: 13%;
+  z-index: 1;
+  filter: drop-shadow(0 8px 5px #03032560);
+}
+.flight-info {
+  width: 48%;
+  padding: 1.8rem 0 1.8rem clamp(1.15rem, 3vw, 3.2rem);
+  display: grid;
+  justify-items: start;
+  gap: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.flight .pilot-name {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  max-width: 100%;
+  background: #10122ccc;
+  border: 1px solid #797cba;
+  border-radius: 2rem;
+  padding: 0.35rem 0.85rem;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.pilot-name svg {
+  color: var(--bright);
+  flex: none;
+}
+.flight h1 {
+  margin: 0;
+  color: white;
+  font: 850 clamp(2rem, 3.4vw, 3.5rem)/1.02 var(--font-display);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.flight .flight-login {
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: #e2e5ff;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.flight .ds-button--primary {
+  background: var(--launch);
+  border-color: var(--launch);
+  color: var(--launch-ink);
+  border-radius: 2rem;
+  gap: 0.65rem;
+  min-height: 3.25rem;
+  padding-inline: 1.4rem;
+  font-weight: 850;
+  max-width: 100%;
+  white-space: normal;
+}
+.flight .ds-button--primary:not(:disabled):hover {
+  background: var(--launch-hover);
+  color: var(--launch-ink);
+}
+.flight .core-progress-card {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: white;
+  border: none;
+}
+.flight .core-progress-card h2 {
+  display: none;
+}
+.flight .core-progress {
+  gap: 0.65rem 1.15rem;
+}
+.flight .core-progress dt {
+  color: #dbdeff;
+}
+.flight .core-progress dd {
+  color: #fff;
+  font-size: 1.1rem;
+}
+.flight .locker {
+  bottom: 3%;
+  display: flex;
+  align-items: center;
+  background: #0a0c2bf2;
+  border: 1px solid #898ac5;
+  border-radius: 3rem;
+  color: white;
+}
+.locker span {
+  font: 750 1rem var(--font-display);
+  text-align: center;
+  min-width: 5rem;
+}
+.locker i {
+  display: inline-block;
+  border-radius: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.45rem;
+  background: var(--suit);
+}
+.locker button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  border-radius: 50%;
+}
+.locker button:hover {
+  background: #533c9f;
+}
+.flight :focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion-level="full"][data-background="full"] .lobby-rocket {
+    animation: lift 9s linear infinite;
+  }
+  [data-motion-level="full"] .pilot-head {
+    transform-origin: 0 130px;
+    animation: look 7s ease-in-out infinite;
+  }
+  [data-motion-level="full"] .pilot-body {
+    animation: breathe 3.4s ease-in-out infinite;
+  }
+  [data-motion-level="full"] .pilot-eyes {
+    transform-origin: 0 92px;
+    animation: blink 5s ease-in-out infinite;
+  }
+  [data-motion-level="full"] .exhaust {
+    animation: burn 0.35s ease-in-out infinite alternate;
+    transform-origin: 0 80px;
+  }
+}
+@keyframes lift {
+  0% {
+    opacity: 0;
+    transform: translate(-90%, 125%) rotate(26deg);
+  }
+  12%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(48%, -84%) rotate(26deg);
+  }
+}
+@keyframes look {
+  0%,
+  48%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  56%,
+  83% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes blink {
+  0%,
+  46%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.07);
+  }
+}
+@keyframes burn {
+  to {
+    transform: scaleY(0.7);
+  }
+}
+@media (max-width: 680px) {
+  .flight {
+    min-height: 18.5rem;
+    border-radius: 1rem;
+  }
+  .flight-info {
+    gap: 0.75rem;
+    padding: 1rem 0 1rem 0.8rem;
+    width: 51%;
+  }
+  .flight h1 {
+    font-size: clamp(1.18rem, 5vw, 2rem);
+  }
+  .flight .pilot-name,
+  .flight .flight-login,
+  .flight .core-progress dt {
+    font-size: 0.75rem;
+  }
+  .flight .core-progress dd {
+    font-size: 0.85rem;
+  }
+  .flight .core-progress {
+    gap: 0.35rem 0.6rem;
+  }
+  .flight .ds-button--primary {
+    font-size: 0.84rem;
+    min-height: 44px;
+    padding: 0.6rem;
+    gap: 0.35rem;
+  }
+  .flight .ds-button--primary svg {
+    flex: none;
+  }
+  .landing-pad,
+  .pilot,
+  .locker {
+    left: 74%;
+  }
+  .pilot {
+    height: 63%;
+    width: 50%;
+    bottom: 18%;
+  }
+  .landing-pad {
+    bottom: 18%;
+    height: 8%;
+  }
+  .lobby-rocket {
+    width: 14%;
+    left: 43%;
+  }
+  .locker span {
+    min-width: 3rem;
+    font-size: 0.78rem;
+  }
+  .locker i {
+    display: none;
+  }
+  .flight .locker {
+    bottom: 3%;
+  }
+  .flight .launch-site:after {
+    background: linear-gradient(
+      90deg,
+      #09092bf7 2%,
+      #0c0b37ca 43%,
+      transparent 72%
+    );
+  }
+  .core-page.core-home .core-modes .mode-card {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    gap: 0.5rem;
+    padding: 0.6rem;
+  }
+  .core-page.core-home .mode-copy > span {
+    display: none;
+  }
+  .core-page.core-home .mode-copy h3 {
+    font-size: 0.9rem;
+  }
+  .core-page.core-home .core-modes .mode-icon {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+  .core-page.core-home .mode-arrow {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .flight .locker {
+    left: auto;
+    right: 0.22rem;
+    translate: 0;
+  }
+  .flight .locker span {
+    min-width: 2.9rem;
+  }
+  .core-page.core-home .core-modes .mode-card {
+    gap: 0.25rem;
+    padding: 0.4rem;
+  }
+}
+@media (forced-colors: active) {
+  .sky,
+  .lobby-rocket,
+  .landing-pad,
+  .launch-site:after {
+    display: none;
+  }
+  .flight {
+    forced-color-adjust: auto;
+  }
+}

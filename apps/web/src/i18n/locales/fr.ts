@@ -1,4 +1,8 @@
 export default {
+  "Anzug": "Combinaison",
+  "Vorheriger Anzug": "Combinaison précédente",
+  "Nächster Anzug": "Combinaison suivante",
+  "Melde dich für deine Spielstatistik an.": "Connecte-toi pour suivre tes statistiques.",
   Sprache: "Langue",
   Sprachauswahl: "Choisir la langue",
   "Die Sprache konnte nicht gespeichert werden.":

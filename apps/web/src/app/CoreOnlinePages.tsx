@@ -12,7 +12,7 @@ import { useAuthAction } from "../auth/AuthFields";
 import { Button, Card } from "../components/ui";
 import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
-import { errorLabel } from "../match/api";
+import { errorLabel, matchApi } from "../match/api";
 import { ReportProfile } from "../profiles/ReportProfile";
 import { useCoreFeatures } from "./CoreFeatures";
 import { coreApi } from "./core-api";
@@ -94,6 +94,49 @@ function Metric({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+export function GuestResult({ account }: { account: string }) {
+  const { t, label } = useI18n();
+  const [id] = useState(() => {
+    try {
+      return (
+        (account &&
+          sessionStorage.getItem("mindclash.guestResult." + account)) ||
+        ""
+      );
+    } catch {
+      return "";
+    }
+  });
+  const result = useRead((signal) => matchApi.result(account, id, signal), id);
+  if (!id)
+    return (
+      <Link className="flight-login" to="/login">
+        {t("Melde dich für deine Spielstatistik an.")}
+      </Link>
+    );
+  if (result.error)
+    return (
+      <div role="alert">
+        {label(result.error)}{" "}
+        <Button onClick={result.reload}>{t("Erneut laden")}</Button>
+      </div>
+    );
+  const own = result.value?.own;
+  if (!own) return <p role="status">{t("Wird geladen …")}</p>;
+  return (
+    <div>
+      <Link className="flight-login" to={"/match/" + id}>
+        {t("Letzte Runde")}
+      </Link>
+      <dl className="core-progress">
+        <Metric title={t("Richtig")}>{own.correct}</Metric>
+        <Metric title={t("Falsch")}>{own.incorrect}</Metric>
+        <Metric title={t("Timeout")}>{own.timeout}</Metric>
+      </dl>
+    </div>
+  );
+}
+
 export function CoreProgress({
   compact = false,
   rankOnly = false,
@@ -111,14 +154,15 @@ export function CoreProgress({
   );
   const value = result.value;
   if (!account || !(features.online || features.training)) return null;
-  if (result.error && !compact)
+  if (result.error)
     return (
       <Card>
         <p role="alert">{label(result.error)}</p>
         <Button onClick={result.reload}>{t("Erneut laden")}</Button>
       </Card>
     );
-  if (!value || (compact && !value.matches)) return null;
+  if (!value)
+    return compact ? <p role="status">{t("Wird geladen …")}</p> : null;
   const format = new Intl.NumberFormat(locale);
   const percent = new Intl.NumberFormat(locale, { style: "percent" });
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
@@ -145,6 +189,9 @@ export function CoreProgress({
               <Metric title={t("Genauigkeit")}>
                 {percent.format(value.accuracy / 100)}
               </Metric>
+            )}
+            {compact && (
+              <Metric title={t("Siege")}>{format.format(value.wins)}</Metric>
             )}
             {!compact && (
               <>

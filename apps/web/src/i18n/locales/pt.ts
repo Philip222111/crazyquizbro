@@ -1,4 +1,8 @@
 export default {
+  "Anzug": "Fato",
+  "Vorheriger Anzug": "Fato anterior",
+  "Nächster Anzug": "Fato seguinte",
+  "Melde dich für deine Spielstatistik an.": "Inicia sessão para acompanhar as tuas estatísticas.",
   Sprache: "Idioma",
   Sprachauswahl: "Escolher idioma",
   "Die Sprache konnte nicht gespeichert werden.":
