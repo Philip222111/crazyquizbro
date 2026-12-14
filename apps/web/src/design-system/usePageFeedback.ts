@@ -73,8 +73,8 @@ export function usePageMotion(
     const duration = Number.parseFloat(css.getPropertyValue("--motion-page"));
     const animation = element.animate(
       [
-        { opacity: 0.86, transform: "translateY(4px)" },
-        { opacity: 1, transform: "translateY(0)" },
+        { opacity: 0.86 },
+        { opacity: 1 },
       ],
       {
         duration,

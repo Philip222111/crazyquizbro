@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Volume2, VolumeX } from "lucide-react";
 import type { ShowAction, ShowFrame } from "@mindclash/shared/quizshow";
 import { MatchAuth } from "../match/MatchPage";
+import { Environment } from "../environments/Environment";
 import { ApiClientError } from "../api-client";
 import { Button } from "../components/ui";
 import { errorLabel } from "../match/api";
@@ -150,6 +151,7 @@ function Studio({ account, id }: { account: string; id: string }) {
       data-motion={display.motion}
       data-background={display.background}
     >
+      <Environment prefs={display} game="pyramid" />
       <a className="skip" href="#show-main">
         {t("Zum Match")}
       </a>

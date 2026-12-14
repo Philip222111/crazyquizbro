@@ -1,5 +1,7 @@
 # MINDCLASH gestalten
 
+[ENV-01 bis ENV-04](docs/requirements/TASK_ENVIRONMENTS.md) verwenden die zehn gelieferten Illustrationen als durchgehende Kulissen. Eingaben, Navigation und Karten bleiben ortsfest. Bewegungen folgen dem jeweiligen Bildmotiv. Laufende Spiele, reduzierte Bewegung und reduzierte Hintergründe erhalten ein Standbild. Bei ausgeschalteten Hintergründen, niedriger Qualität und erzwungenen Systemfarben bleibt die bisherige Darstellung erhalten.
+
 [FAIR-04](docs/requirements/TASK_FAIR_POOL.md) ergänzt die Sprachbezeichnungen mit kleinen dekorativen Flaggen. Die Namen bleiben in der jeweiligen Sprache lesbar.
 
 [PLAY-01 bis PLAY-04](docs/requirements/TASK_PLAYER_JOURNEY.md) trennen das schnelle Bot-Duell von der Konfiguration, zeigen die Antwortbestätigung direkt bei der Frage und platzieren den aufklappbaren Rückblick nach der Spielstatistik.

@@ -1,0 +1,394 @@
+/* Keep the isolated preview's existing draft notice above the full viewport. */
+body > [role="status"]:first-child {
+  position: relative;
+  z-index: 1;
+}
+/* Fixed scenery lives in the frame's own stacking context, below all controls. */
+.app-frame,
+.match-shell {
+  isolation: isolate;
+}
+.environment,
+.env-plate,
+.env-image,
+.env-plate::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.environment {
+  position: fixed;
+  z-index: -1;
+  contain: strict;
+  container-type: size;
+  overflow: hidden;
+  user-select: none;
+  background: var(--background);
+}
+.env-plate {
+  overflow: hidden;
+}
+.env-plate[data-incoming="true"] {
+  animation: env-arrive var(--fade) ease-in-out both;
+}
+.env-framing {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: max(100%, calc(100dvh * 1672 / 941));
+  aspect-ratio: 1672/941;
+  translate: calc(var(--focus-x) - var(--focus)) -50%;
+  transform-origin: var(--focus) var(--fy);
+  transform: scale(var(--zoom));
+}
+.environment[data-animated="true"] .env-framing {
+  transition:
+    transform 1.6s ease-in-out,
+    translate 1.6s ease-in-out,
+    transform-origin 1.6s ease-in-out;
+}
+.env-image {
+  background: var(--plate) center / 100% 100% no-repeat;
+}
+.env-image[data-pan="true"] {
+  animation: env-pan var(--pan) ease-in-out alternate infinite;
+}
+.env-plate::after {
+  content: "";
+  background:
+    linear-gradient(
+      to bottom,
+      light-dark(#f5f5fc5c, #08091e3d),
+      transparent 36%,
+      light-dark(#f4f4fc3b, #06091c21) 80%,
+      light-dark(#f4f4fc61, #08091e4d)
+    ),
+    light-dark(rgb(246 247 255 / 0.76), rgb(7 9 30 / var(--shade)));
+}
+.environment[data-quiet="true"] .env-plate::after {
+  background: rgb(6 8 26 / 0.79);
+}
+.env-image i {
+  display: block;
+  position: absolute;
+  animation-duration: var(--period);
+  animation-delay: var(--delay);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.env-drift,
+.env-turn {
+  background-image: var(--plate);
+  background-repeat: no-repeat;
+  mask-image: radial-gradient(
+    ellipse closest-side,
+    black 58%,
+    transparent 100%
+  );
+  animation-name: env-drift;
+}
+.env-turn {
+  animation-name: env-turn;
+}
+.env-glow,
+.env-mist {
+  background: radial-gradient(ellipse closest-side, var(--tone), transparent);
+  animation-name: env-pulse;
+}
+.env-mist {
+  background:
+    radial-gradient(ellipse 42% 39% at 36% 55%, var(--tone), transparent),
+    radial-gradient(ellipse 33% 34% at 69% 45%, var(--tone), transparent);
+  animation-name: env-haze;
+}
+.env-beam {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--tone) 39%,
+    transparent 57%,
+    var(--tone) 78%,
+    transparent
+  );
+  clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%);
+  mask-image: linear-gradient(transparent, black 13%, #0009 65%, transparent);
+  transform-origin: 50% 0;
+  animation-name: env-beam;
+}
+.env-ring::before {
+  content: "";
+  position: absolute;
+  width: 10%;
+  height: 13%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse closest-side,
+    white,
+    var(--tint) 28%,
+    transparent
+  );
+  offset-path: ellipse(49% 48% at 50% 50%);
+  opacity: var(--gain);
+  animation: env-circuit var(--period) var(--delay) linear infinite;
+}
+.env-water,
+.env-scan {
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse closest-side, black 62%, transparent);
+  transform: skewX(calc(-1 * var(--angle)));
+}
+.env-scan::before,
+.env-water::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  opacity: var(--gain);
+  background: linear-gradient(
+    transparent 35%,
+    var(--tone) 49%,
+    white 50%,
+    transparent 52%
+  );
+  animation: env-sweep var(--period) var(--delay) ease-in-out infinite;
+}
+.env-water::before {
+  top: -100%;
+  background:
+    radial-gradient(ellipse 12% 25% at 64% 68%, white, transparent),
+    radial-gradient(ellipse 14% 26% at 35% 32%, #e3faff, transparent),
+    radial-gradient(ellipse 7% 19% at 48% 75%, white, transparent);
+  background-size: 100% 50%;
+  animation: env-flow var(--period) var(--delay) linear infinite;
+}
+.env-image .env-mote {
+  background: var(--tint);
+  border-radius: 50%;
+  box-shadow: 0 0 5px var(--tint);
+  animation-name: env-spark;
+  animation-direction: normal;
+}
+[data-hidden="true"] .environment *,
+[data-hidden="true"] .environment *::before {
+  animation-play-state: paused;
+}
+@keyframes env-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes env-pan {
+  from {
+    transform: scale(1.018) translateX(-0.7%);
+  }
+  to {
+    transform: scale(1.042) translateX(0.7%);
+  }
+}
+@keyframes env-drift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes env-turn {
+  to {
+    transform: rotate(var(--angle)) scale(1.034);
+  }
+}
+@keyframes env-pulse {
+  from {
+    opacity: calc(var(--gain) * 0.18);
+  }
+  to {
+    opacity: var(--gain);
+  }
+}
+@keyframes env-haze {
+  from {
+    transform: translateX(-11%);
+    opacity: calc(var(--gain) * 0.46);
+  }
+  to {
+    transform: translateX(12%);
+    opacity: var(--gain);
+  }
+}
+@keyframes env-beam {
+  from {
+    opacity: var(--gain);
+    transform: rotate(var(--angle));
+  }
+  to {
+    opacity: calc(var(--gain) * 0.54);
+    transform: rotate(calc(var(--angle) * -0.46));
+  }
+}
+@keyframes env-circuit {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes env-sweep {
+  0% {
+    transform: translateY(-70%);
+  }
+  68%,
+  100% {
+    transform: translateY(70%);
+  }
+}
+@keyframes env-flow {
+  to {
+    transform: translateY(50%);
+  }
+}
+@keyframes env-spark {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.76;
+  }
+  68% {
+    opacity: 0.35;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* Keep the same component geometry and let the illustration show through the
+   scene-facing surfaces. Only apply after the first successful decode. */
+.app-frame:has(> .environment) .app-top {
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+}
+.app-frame:has(> .environment) .flight {
+  background: linear-gradient(90deg, #0c102ace, transparent 76%);
+}
+.app-frame:has(> .environment) .flight :is(.sky, .lobby-rocket) {
+  display: none;
+}
+.app-frame:has(> .environment) .flight .bay-frame {
+  opacity: 0.34;
+}
+.app-frame:has(> .environment) .flight .bay-floor {
+  opacity: 0.55;
+}
+.app-frame:has(> .environment)
+  :is(
+    .core-modes .mode-card,
+    .ds-world,
+    .core-configuration .core-setup,
+    .ds-card,
+    .dressing,
+    .item-tile
+  ) {
+  background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+.app-frame:has(> .environment) .core-page .core-configuration .core-setup {
+  background: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--surface) 89%, transparent),
+    color-mix(in srgb, var(--surface) 72%, transparent)
+  );
+}
+.app-frame:has(> .environment) .core-page .core-configuration .mode-entry {
+  background: linear-gradient(
+    100deg,
+    #090c22cf,
+    #090d2685 40%,
+    #090d2630 64%,
+    #090b2069
+  );
+  text-shadow: 0 1px 6px #060618;
+}
+.app-frame:has(> .environment) .mode-entry::before {
+  opacity: 0.2;
+}
+.app-frame:has(> .environment) .mode-entry .orbit-art {
+  opacity: 0.4;
+}
+.app-frame:has(> .environment)
+  :is(.core-page, .market, .app-page)
+  > :is(h1, .shop-top, .dash-section-head, .core-filter) {
+  text-shadow:
+    0 1px 5px light-dark(#fff, #07091c),
+    0 1px 14px light-dark(#fff, #06071a);
+}
+.app-frame:has(> .environment)
+  .core-page
+  .core-modes
+  .mode-card:is(:hover, :focus-visible, [aria-current]) {
+  background: color-mix(in srgb, var(--mode-accent) 11%, var(--surface));
+}
+.app-frame:has(> .environment)
+  .app-page[data-layout="auth"]
+  > .ds-stack:has(> .auth-card)::after {
+  background: transparent;
+  border-color: transparent;
+}
+.app-frame:has(> .environment) .mode-entry > p {
+  color: #f0efff;
+}
+.app-frame:has(> .environment) .core-home .dash-section-head a,
+.app-frame:has(> .environment) .shop-top > a {
+  color: var(--text);
+}
+.app-frame:has(> .environment) .core-world-heading {
+  position: relative;
+  isolation: isolate;
+}
+.app-frame:has(> .environment) .core-world-heading::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -2.5rem 0 -2.5rem -10rem;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 9rem,
+    black 75%,
+    transparent
+  );
+  background: radial-gradient(
+    ellipse 100% 60% at 32% 50%,
+    color-mix(in srgb, var(--background) 82%, transparent) 32%,
+    transparent 84%
+  );
+}
+.app-frame:has(> .environment) .core-world-heading :is(p, a, label) {
+  color: var(--text);
+}
+@media (min-width: 64rem) {
+  .app-frame:has(> .environment)
+    :is(.core-friends > .ds-card:has(> a), .core-table:has(> p:not([role]))) {
+    background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--surface) 92%, transparent) 16rem,
+      color-mix(in srgb, var(--surface) 23%, transparent) 46%
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .environment *,
+  .environment *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .environment {
+    display: none;
+  }
+}

@@ -1,4 +1,5 @@
 import { Orbit, type OrbitMode } from "./Orbit";
+import { playMode } from "./playMode";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -418,15 +419,8 @@ export default function CorePlay() {
   const { state, authenticated, refresh } = useAuth();
   const guestStart = useAuthAction();
   const guest = state.status === "guest" ? state.trainingPlayer : undefined;
-  const requested = params.get("modus");
   const topic = params.get("welt");
-  const mode =
-    requested === "solo"
-      ? topic
-        ? "training"
-        : "pyramid"
-      : modes.find(([id]) => id === requested)?.[0] ??
-        (state.status === "guest" && features.training ? "training" : undefined);
+  const mode = playMode(params, state.status === "guest" && features.training);
   const code = params.get("code");
   const format = params.get("format");
   const next = new URLSearchParams();

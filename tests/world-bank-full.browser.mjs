@@ -63,6 +63,12 @@ test(
     await page.locator(".core-setup select").nth(1).selectOption("20");
     await page.locator(".core-setup > button").last().click();
     await page.locator(".match-answer").first().waitFor();
+    await page
+      .locator(
+        '.environment[data-quiet="true"][data-animated="false"] [data-scene="training"]',
+      )
+      .waitFor();
+    assert.equal(await page.locator(".environment i").count(), 0);
     assert.equal(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

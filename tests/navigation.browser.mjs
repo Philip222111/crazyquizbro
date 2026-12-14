@@ -22,6 +22,10 @@ test("deep links, history, guest navigation and persistent display settings", as
   const page = await germanPage(browser);
   page.setDefaultTimeout(5000);
   const base = "http://127.0.0.1:" + port;
+  // The standalone production preview has no session endpoint.
+  await page.route("**/api/v1/auth/me", (route) =>
+    route.fulfill({ status: 401, json: {} }),
+  );
   let online = true;
   await page.route("**/api/v1/play/features", (route) =>
     route.fulfill({
@@ -38,6 +42,7 @@ test("deep links, history, guest navigation and persistent display settings", as
     "/leaderboards",
     "/training",
     "/friends",
+    "/shop",
     "/profile",
     "/settings",
     "/login",
@@ -71,6 +76,7 @@ test("deep links, history, guest navigation and persistent display settings", as
   await page.goForward();
   await page.waitForURL("**/play?modus=ranked");
   await page.getByText("Melde dich an, um zu spielen.").waitFor();
+  await page.locator('[data-scene="ranked"][data-incoming="false"]').waitFor();
   await page.goto(base + "/settings?bereich=Allgemein");
   const colorScheme = () =>
     page.locator("html").evaluate((root) => getComputedStyle(root).colorScheme);
@@ -113,7 +119,8 @@ test("deep links, history, guest navigation and persistent display settings", as
   ]);
   online = true;
 
-  await page.goto(base + "/play");
+  // The play page focuses the selected training panel for guest entry.
+  await page.goto(base + "/");
   await navigation.getByRole("link", { name: "Rangliste" }).waitFor();
   await page.keyboard.press("Tab");
   assert.equal(
@@ -165,8 +172,11 @@ test("deep links, history, guest navigation and persistent display settings", as
     await page.goto(base + "/play");
     await page
       .getByRole("link", {
-        name: /^Training /,
+        name: /^Training(?: |$)/,
       })
+      .waitFor();
+    await page
+      .locator('[data-scene="training"][data-incoming="false"]')
       .waitFor();
     const playLink = navigation.getByRole("link", {
       name: "Spielen",
@@ -176,12 +186,15 @@ test("deep links, history, guest navigation and persistent display settings", as
     assert.equal(await playLink.getAttribute("aria-current"), "page");
     const dock = await navigation.boundingBox();
     const play = await playLink.boundingBox();
+    // The desktop header reserves space to the right for the shop and account.
+    assert.ok(dock && play);
     assert.ok(
-      dock && play && Math.abs(play.x + play.width / 2 - width / 2) < 2,
+      Math.abs(play.x + play.width / 2 - (dock.x + dock.width / 2)) < 2,
     );
-    if (width <= 844)
+    if (width <= 844) {
+      assert.ok(Math.abs(dock.x + dock.width / 2 - width / 2) < 2);
       assert.ok(dock.y > height / 2 && dock.y + dock.height <= height);
-    else assert.ok(dock.y < 28 && dock.y + dock.height <= 88);
+    } else assert.ok(dock.y < 28 && dock.y + dock.height <= 88);
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -220,7 +233,6 @@ test("deep links, history, guest navigation and persistent display settings", as
     "/events",
     "/achievements",
     "/inventory",
-    "/shop",
     "/laboratory",
   ]) {
     await page.goto(base + path);

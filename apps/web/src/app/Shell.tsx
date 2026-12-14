@@ -1,4 +1,5 @@
 import { LanguageProvider, useI18n } from "../i18n/LanguageProvider";
+import { Environment } from "../environments/Environment";
 import {
   lazy,
   Suspense,
@@ -153,6 +154,7 @@ function ApplicationShell() {
   const { t, label } = useI18n();
   const { profile } = usePlayer();
   const auth = useAuth();
+  const features = useCoreFeatures();
   const logout = useAuthAction();
   const [prefs, setPrefs] = useState(readDisplay);
   const network = useNetwork();
@@ -219,6 +221,10 @@ function ApplicationShell() {
       data-glow={prefs.glow}
       onClick={playControl}
     >
+      <Environment
+        prefs={prefs}
+        guestTraining={auth.state.status === "guest" && features.training}
+      />
       <a className="skip" href="#page">
         {t("Zum Inhalt")}
       </a>

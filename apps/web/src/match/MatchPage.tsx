@@ -1,4 +1,5 @@
 import { AnswerReview } from "./AnswerReview";
+import { Environment } from "../environments/Environment";
 import { useI18n } from "../i18n/LanguageProvider";
 import { PlayerProvider } from "../profiles/PlayerProvider";
 import { LanguageProvider } from "../i18n/LanguageProvider";
@@ -236,6 +237,16 @@ function MatchArena({ account, id }: { account: string; id: string }) {
         if (!event.repeat && event.key !== "Tab") activateSound();
       }}
     >
+      {gameMode && gameMode !== "REFERENCE" && (
+        <Environment
+          prefs={prefs}
+          game={
+            gameMode === "RANKED" ? "ranked" :
+            gameMode === "UNRANKED" ? "unranked" :
+            gameMode === "PYRAMID" ? "pyramid" : "training"
+          }
+        />
+      )}
       <a href="#match-main" className="skip">
         {t("Zum Match")}
       </a>
