@@ -1026,5 +1026,5 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | ROUND-03 | Gleichzeitige Abgaben, Idempotenz, Transaktionsabbruch und geheime Lösungen bis zur Auflösung. [Game-Engine-Prüfung](../../tests/game-engine.integration.mjs) · [Abnahme](../acceptance/ROUND_ANSWER_LOCK.md) |
 | QA-01 | [Gesamtprüfung](TASK_APP_AUDIT.md) · [Befunde und Testnachweise](../acceptance/APP_AUDIT_2026_12_14.md) · Schemaerwartung in QA-02 korrigiert. |
 | QA-02 | [Alle Hauptwelten spielbar](TASK_WORLD_PLAY.md) · [Abnahme und Grenzen](../acceptance/WORLD_PLAY.md) · 24 englische Welten im Training geprüft. |
-| QA-03 | [Internationaler Bestand](TASK_ORDERED_IMPROVEMENTS.md) · [Prüfbericht](../acceptance/ORDERED_BANK.md) · Sprachfreigaben offen. |
+| QA-03 | [Internationaler Bestand](TASK_ORDERED_IMPROVEMENTS.md) · [Erstprüfung](../acceptance/ORDERED_BANK.md) · [Zweite Auswahl](../acceptance/WORLD_REVIEW.md) · 18’671 Kandidaten, Umfang und Sprachfreigaben offen. |
 | QA-04 bis QA-17 | [Beauftragte Reihenfolge](TASK_ORDERED_IMPROVEMENTS.md) · Ausstehend. |

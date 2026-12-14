@@ -16,7 +16,8 @@ import {
 import { actorFor, getPinned } from "./game-engine-fixture.mjs";
 import { worldBankTestFixture } from "./world-bank-fixture.mjs";
 
-const root = process.env.ORDERED_BANK_TEST_ROOT;
+const review = process.env.REVIEW_BANK_TEST_ROOT;
+const root = review || process.env.ORDERED_BANK_TEST_ROOT;
 test(
   "Each world serves the same five canonical questions in all six locales",
   {
@@ -37,8 +38,16 @@ test(
     } = await worldBankTestFixture(t, root, "en", undefined, {
       TRAINING_ENABLED: "false",
     });
-    assert.equal(manifest.canonicalCount, 24000);
-    assert.equal(manifest.questionCount, 144000);
+    if (review) {
+      assert.ok(
+        manifest.canonicalCount >= 17778 && manifest.canonicalCount <= 24000,
+      );
+      assert.equal(manifest.questionCount, 6 * manifest.canonicalCount);
+      assert.equal(rows.length, manifest.questionCount);
+    } else {
+      assert.equal(manifest.canonicalCount, 24000);
+      assert.equal(manifest.questionCount, 144000);
+    }
     t.diagnostic(
       JSON.stringify(
         Object.fromEntries(
@@ -50,7 +59,12 @@ test(
     );
     assert.ok(
       manifest.packages.every(
-        (p) => p.questionCount === 6000 && p.languages.length === 6,
+        (p) =>
+          (review
+            ? p.questionCount >= 30 &&
+              p.questionCount <= 6000 &&
+              p.review === "PENDING"
+            : p.questionCount === 6000) && p.languages.length === 6,
       ),
     );
     let batchCount = 0;
@@ -64,7 +78,10 @@ test(
       );
       assert.equal(
         batches.reduce((n, batch) => n + batch.questions.length, 0),
-        6000,
+        review
+          ? manifest.packages.find((p) => p.id === "world." + world)
+              ?.questionCount
+          : 6000,
       );
       assert.ok(
         batches.every(
