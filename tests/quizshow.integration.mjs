@@ -219,6 +219,7 @@ test(
       { cookie: host.cookie },
     );
     assert.equal(exported.status, 200);
+    assert.deepEqual(exported.data.shop.entries.map(r=>r.amount),exported.data.quizshow[0].results.map(r=>r.correct*10));
     assert.deepEqual(
       exported.data.quizshow[0].results.map(({ secured }) => secured),
       [5, 15],

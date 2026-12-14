@@ -162,6 +162,7 @@ export async function summary(
     startedAt: match.startedAt.toISOString(),
     endedAt: match.endedAt.toISOString(),
     durationMs: match.gameDurationMs,
+    coins:(await tx.coinEntry.findUnique({where:{userId_reference:{userId,reference:"game:"+matchId}},select:{amount:true}}))?.amount??0,
     scoring: await storedScoreResult(tx, match, participant.id),
     ...(rating ?? {}),
     ...(match.mode === "PYRAMID" ? { pyramid: await pyramidProgress(tx, matchId, match.gameRound) } : {}),

@@ -60,6 +60,7 @@ test(
       );
       return result.data;
     }
+    assert.equal((await core(undefined, "/shop")).status,401);
     assert.equal((await core(undefined, "/question-languages")).status, 401);
     assert.deepEqual(await good(player, "/question-languages"), {
       training: ["en", "de"],
@@ -71,6 +72,10 @@ test(
     const guest = await request(server, "guest", { body: {} });
     assert.equal(guest.status, 200);
     assert.equal(guest.data.guest, true);
+    assert.deepEqual(await good(guest,"/shop"),{balance:0,owned:[],outfit:{}});
+    assert.equal((await core(guest,"/shop",{action:"buy",item:"paint.ember"})).status,409);
+    assert.equal((await core(guest,"/shop",{action:"equip",item:"paint.ember"})).status,409);
+    assert.equal((await core(guest,"/shop",{action:"buy",item:"paint.ember",amount:9999})).status,400);
     assert.equal(guest.data.role, "PLAYER");
     assert.ok(guest.cookie);
     assert.equal((await request(server, "guest", { body: {}, cookie: guest.cookie })).data.id, guest.data.id);
@@ -301,6 +306,18 @@ test(
         .matches,
       1,
     );
+    const buy=(item)=>good(player,"/shop",{action:"buy",item});
+    assert.equal((await good(player,"/shop")).balance,200);
+    assert.equal((await game(player,"/"+duel.matchId+"/result")).data.coins,100);
+    assert.equal((await game(editor,"/"+duel.matchId+"/result")).data.coins,40);
+    await Promise.all([buy("paint.ember"),buy("paint.ember")]);
+    assert.deepEqual(await good(player,"/shop"),{balance:180,owned:["paint.ember"],outfit:{paint:"paint.ember"}});
+    const concurrent=await Promise.all(["paint.jade","shell.marine"].map(item=>core(player,"/shop",{action:"buy",item})));
+    assert.equal(concurrent.filter(r=>r.status===409).length,1);
+    assert.equal((await good(player,"/shop")).balance,60);
+    assert.equal((await good(player,"/shop",{action:"equip",item:"paint.classic"})).outfit.paint,undefined);
+    assert.equal((await good(player,"/shop",{action:"equip",item:"paint.ember"})).balance,60);
+    assert.deepEqual((await good(editor,"/shop")).owned,[]);
     const progress = await good(player, "/progress");
     assert.equal(progress.matches, 2);
     assert.equal(progress.wins, 2);
@@ -319,6 +336,7 @@ test(
       { cookie: player.cookie },
     );
     assert.equal(exported.status, 200);
+    assert.equal(exported.data.shop.entries.length,4);
     assert.deepEqual(exported.data.multiplayer.rating, {
       value: 1016,
       matches: 1,

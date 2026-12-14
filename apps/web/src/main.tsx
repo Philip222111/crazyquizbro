@@ -120,6 +120,7 @@ const router = createBrowserRouter([
     ),
     HydrateFallback: PageLoading,
     children: [
+      {path:"/shop",handle:"Kosmetischer Shop",lazy:async()=>({Component:(await import("./app/Shop")).default})},
       ...entries.map(({ path, title }) => ({
         path: path === "/universe" ? "/universe/*" : path,
         handle: title,

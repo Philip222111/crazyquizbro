@@ -108,6 +108,15 @@ function activeOnlineMatch(tx: Tx, id: string) {
 export class CoreOnline {
   constructor(private readonly prisma: PrismaService) {}
 
+  async shopWrite<T>(actor:GameActor,change:(tx:Tx,id:string)=>Promise<T>){
+    return this.prisma.db.$transaction(async tx=>{
+      // Serialize purchases per account, without taking the matchmaking lock.
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${actor.user.id}::uuid FOR UPDATE`;
+      await account(tx,actor,await databaseClock(tx),true);
+      return change(tx,actor.user.id);
+    },{isolationLevel:"ReadCommitted"});
+  }
+
   publicLeaderboard<T>(read: (tx: Tx) => Promise<T>) {
     return this.prisma.db.$transaction(read);
   }

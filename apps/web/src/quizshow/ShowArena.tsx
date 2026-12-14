@@ -1,3 +1,5 @@
+import {Link as ShopLink} from "react-router-dom";
+import {gameCoins} from "@mindclash/shared/game";
 import { TimeDial } from "../match/TimeDial";
 import { useEffect, useRef } from "react";
 import {
@@ -365,6 +367,7 @@ export function ShowResults({
 }) {
   const { t, locale } = useI18n();
   const jackpot = frame.players.some(({ status }) => status === "JACKPOT");
+  const coins=gameCoins(frame.players.find(p=>p.id===frame.own)?.correct??0,0);
   const time = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   return (
     <section className="show-panel show-results" data-jackpot={jackpot}>
@@ -386,6 +389,7 @@ export function ShowResults({
               : "Siegerehrung",
         )}
       </h1>
+      {frame.phase==="RESULTS"&&coins>0&&<ShopLink className="ds-button ds-button--outline" to="/shop">+{coins} {t("Coins gesammelt")} · {t("Itemshop")}</ShopLink>}
       {frame.failure ? (
         <p role="alert">
           {t("Eine vorgesehene Frage ist nicht mehr verfügbar.")}

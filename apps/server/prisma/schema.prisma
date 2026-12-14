@@ -164,6 +164,8 @@ model User {
   assignedReports ProfileReport[] @relation("assignee")
   categoryPreferences PlayerCategoryPreference[]
   coreRating CoreRating?
+  coins CoinEntry[]
+  equipment Equipment[]
   coreQueue CoreQueue?
   coreRequests CoreFriendship[] @relation("CoreRequester")
   coreReceived CoreFriendship[] @relation("CoreRecipient")
@@ -173,6 +175,23 @@ model User {
   quizshowSeats QuizshowSeat[]
   @@index([status, suspendedUntil])
   @@index([createdAt, id])
+}
+
+model CoinEntry {
+  userId String @db.Uuid
+  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+  reference String @db.VarChar(96)
+  amount Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@id([userId,reference])
+}
+
+model Equipment {
+  userId String @db.Uuid
+  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+  slot String @db.VarChar(32)
+  item String @db.VarChar(64)
+  @@id([userId,slot])
 }
 
 model QuizshowRoom {

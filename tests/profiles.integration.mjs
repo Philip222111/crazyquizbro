@@ -368,7 +368,14 @@ test(
       200,
     );
 
+    // Isolated shop fixtures must belong only to the account being removed.
+    await database.db.coinEntry.createMany({data:[
+      {userId:original.id,reference:"game:profile-test",amount:20},
+      {userId:original.id,reference:"item:helmet.crown",amount:-20},
+    ]});
+    await database.db.equipment.create({data:{userId:original.id,slot:"helmet",item:"helmet.crown"}});
     const exported = await read("me/export", otherCookie);
+    assert.deepEqual(exported.data.shop,{entries:[],equipment:[]});
     assert.equal(exported.data.account.email, other.email);
     assert.ok(exported.data.activity.sessions.length > 0);
     assert.equal(exported.data.activity.status, "ACTIVE");
@@ -440,6 +447,8 @@ test(
       },
     });
     assert.equal(deleted.status, "ANONYMIZED");
+    assert.equal(await database.db.coinEntry.count({where:{userId:original.id}}),0);
+    assert.equal(await database.db.equipment.count({where:{userId:original.id}}),0);
     assert.equal(deleted.passwordHash, null);
     assert.equal(deleted.profile.displayName, "Ehemaliger Spieler");
     assert.equal(deleted.profile.bio, null);

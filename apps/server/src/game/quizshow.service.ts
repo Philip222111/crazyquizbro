@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import {grantCoins} from "./shop.js";
 import { Injectable } from "@nestjs/common";
 import type { QuizshowRoom, QuizshowSeat } from "@prisma/client";
 import { asLocale, profileCatalog, profileDefaults, type Locale } from "@mindclash/shared";
@@ -494,6 +495,10 @@ export class QuizshowService {
           used,
         }),
       );
+      await grantCoins(tx,"show:"+room.id+":"+state.run,rows.map(row=>({
+        userId:room.seats.find(seat=>seat.id===row.id)?.userId??null,
+        correct:row.correct,incorrect:0
+      })));
       await tx.quizshowResult.create({
         data: {
           roomId: room.id,

@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { launchBrowser } from "./browser-fixture.mjs";
+import { cosmetics, slots } from "../packages/shared/dist/game.js";
+import AxeBuilder from "@axe-core/playwright";
+const port = Number(process.env.WORLD_PREVIEW_PORT);
+test(
+  "Guest earns coins in five rounds, tries all cosmetics, buys and equips an item in the isolated preview",
+  { skip: !port, timeout: 180000 },
+  async (t) => {
+    assert.ok(Number.isInteger(port) && port >= 1024 && port <= 65535);
+    const base = "http://127.0.0.1:" + port;
+    const browser = await launchBrowser();
+    t.after(() => browser.close());
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 800 },
+      reducedMotion: "reduce",
+    });
+    const p = await context.newPage();
+    p.setDefaultTimeout(22000);
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(base);
+    await p
+      .locator("aside,div[role=status]")
+      .filter({ hasText: "TEST · Drafts" })
+      .first()
+      .waitFor();
+    await p.locator(".flight button.ds-button").click();
+    await p.locator(".core-setup select").nth(1).selectOption("5");
+    await p.locator(".core-setup > button").last().click();
+    for (let i = 0; i < 5; i++) {
+      const choice = p.locator('.match-answer[aria-disabled="false"]').first();
+      await choice.click();
+      await choice.waitFor({ state: "hidden" });
+    }
+    const stats = p.locator(".match-finish .match-rules dd");
+    await stats.first().waitFor();
+    const [right, wrong] = (await stats.allTextContents()).map(Number);
+    const total = right * 10 + wrong * 4;
+    assert.equal(right + wrong, 5);
+    await p.locator('.match-finish a[href="/shop"]').click();
+    await p
+      .locator(".wallet .credits")
+      .filter({ hasText: String(total) })
+      .waitFor();
+    assert.equal(
+      await p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      0,
+    );
+    const violations = (
+      await new AxeBuilder({ page: p })
+        .withTags(["wcag2a", "wcag2aa"])
+        .analyze()
+    ).violations;
+    assert.deepEqual(
+      violations.map((v) => v.id),
+      [],
+    );
+    let count = 0;
+    for (const [i, slot] of slots.entries()) {
+      await p.locator(".filters button").nth(i).click();
+      const tiles = await p.locator(".item-tile").all();
+      assert.equal(
+        tiles.length,
+        cosmetics.filter((c) => c.slot === slot && c.price > 0).length,
+      );
+      for (const tile of tiles) {
+        await tile.click();
+        assert.equal(await tile.getAttribute("aria-pressed"), "true");
+        count++;
+      }
+    }
+    assert.equal(count, 98);
+    await p.locator(".filters button").nth(2).click();
+    await p.locator('[data-item="helmet.crown"]').click();
+    const buy = p.locator("button.shop-buy");
+    await buy.click();
+    await p.locator(".withdraw").click();
+    assert.equal(
+      await p.locator(".wallet .credits").innerText(),
+      String(total),
+    );
+    await buy.click();
+    await buy.click();
+    await p.locator(".purchase-saved").waitFor();
+    assert.equal(
+      await p.locator(".wallet .credits").innerText(),
+      String(total - 20),
+    );
+    await p.reload();
+    await p.locator(".wearing").waitFor();
+    await p.locator(".market-tabs button").nth(1).click();
+    assert.equal(await p.locator(".item-tile").count(), 2);
+    await p.locator('[data-item="helmet.classic"]').click();
+    await buy.click();
+    await p.locator(".purchase-saved").waitFor();
+    await p.locator('[data-item="helmet.crown"]').click();
+    await buy.click();
+    await p.locator(".purchase-saved").waitFor();
+    assert.equal(
+      await p.locator(".wallet .credits").innerText(),
+      String(total - 20),
+    );
+    await p.locator(".wallet").click();
+    assert.equal(await p.locator(".coin-store .pack").count(), 4);
+    assert.equal(
+      await p.locator(".coin-store :is(button,a,input,form)").count(),
+      0,
+    );
+    await p.locator(".shop-top a").click();
+    await p.locator('.flight .pilot-head path[fill="#ffca4c"]').waitFor();
+    assert.deepEqual(errors, []);
+  },
+);

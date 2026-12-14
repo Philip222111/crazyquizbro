@@ -275,6 +275,7 @@ function ApplicationShell() {
               {(
                 [
                   ["/profile", "Profil"],
+                  ["/shop", "Kosmetischer Shop"],
                   ["/settings", "Einstellungen"],
                   ...(auth.state.status === "authenticated"
                     ? ([

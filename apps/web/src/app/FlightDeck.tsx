@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Play, UserRound } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Play,
+  UserRound,
+  ShoppingBag,
+  Coins,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { useAuthAction } from "../auth/AuthFields";
@@ -11,14 +18,14 @@ import { LaunchSite } from "./LaunchSite";
 import type { OrbitMode } from "./Orbit";
 import "./flight.css";
 
-const suits = ["Nova", "Ion", "Lynx"];
-function initialSuit(key: string) {
-  try {
-    return Math.max(0, suits.indexOf(localStorage.getItem(key) ?? ""));
-  } catch {
-    return 0;
-  }
-}
+import {
+  useInventory,
+  useShopAccount,
+  initialSuit,
+  suits,
+} from "./useInventory";
+import { colors } from "./Gear";
+
 export function FlightDeck({
   mode,
   account,
@@ -33,6 +40,7 @@ export function FlightDeck({
   const { training, online } = useCoreFeatures();
   const navigate = useNavigate();
   const guest = useAuthAction();
+  const { shop } = useInventory(useShopAccount());
   const key = "mindclash.suit." + account;
   const [suit, setSuit] = useState(() => initialSuit(key));
   function cycle(step: number) {
@@ -45,12 +53,29 @@ export function FlightDeck({
     }
   }
   return (
-    <section className="flight" data-suit={suit} aria-labelledby="core-hero">
-      <LaunchSite mode={mode} suit={suit} />
+    <section
+      className="flight"
+      style={colors(shop?.outfit ?? {})}
+      data-suit={suit}
+      aria-labelledby="core-hero"
+    >
+      <LaunchSite mode={mode} suit={suit} outfit={shop?.outfit ?? {}} />
       <div className="flight-info">
-        <div className="pilot-name">
-          <UserRound size={16} aria-hidden="true" />
-          <bdi>{name}</bdi>
+        <div className="flight-account">
+          <div className="pilot-name">
+            <UserRound size={16} aria-hidden="true" />
+            <bdi>{name}</bdi>
+          </div>
+          <Link className="shop-entry" to="/shop">
+            <ShoppingBag size={16} aria-hidden="true" />
+            {t("Itemshop")}
+            {shop && (
+              <>
+                <Coins aria-hidden="true" size={16} />
+                {shop.balance}
+              </>
+            )}
+          </Link>
         </div>
         <h1 id="core-hero">{t("Wie viel weisst du wirklich?")}</h1>
         {state.status === "authenticated" ? (

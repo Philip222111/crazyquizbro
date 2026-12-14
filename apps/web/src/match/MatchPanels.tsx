@@ -1,3 +1,4 @@
+import {Link as ShopLink} from "react-router-dom";
 import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
 import {
@@ -368,6 +369,7 @@ export function MatchCompletion({
               {points(own.total)} <span>{t("Punkte")}</span>
             </p>
           )}
+          {result.coins!==undefined&&result.coins>0&&<ShopLink className="ds-button ds-button--outline" to="/shop">+{result.coins} {t("Coins gesammelt")} · {t("Itemshop")}</ShopLink>}
           <dl className="match-rules">
             <div>
               <dt>{t("Richtig")}</dt>

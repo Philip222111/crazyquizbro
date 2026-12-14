@@ -1007,6 +1007,8 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 
 ## Gestaltung der Spieleroberfläche
 
+[SHOP-01 bis SHOP-04](TASK_SHOP.md) · [Anprobe, Coin-Journal, Kauf und Prüfergebnisse](../acceptance/SHOP.md). Im isolierten Stack bestanden. Regulärer API-Neustart offen.
+
 [MC-009-R6.1 bis R6.3](TASK_LOBBY.md) · [Startlobby, persönliche Statistik und Prüfungen](../acceptance/LOBBY.md)
 
 [MC-009-R5](TASK_KINETIC.md) · [Interaktive Grafik und Prüfungen](../acceptance/KINETIC.md)

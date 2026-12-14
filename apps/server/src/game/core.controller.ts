@@ -14,6 +14,8 @@ import { z } from "zod";
 import { supportedLocales, type Locale } from "@mindclash/shared";
 import {
   CORE_PATH,
+  shopCommand,
+  type ShopCommand,
   lobbyModes,
   pyramidRules,
   teamCapacities,
@@ -39,6 +41,13 @@ import { leaderboard, progress } from "./core-rating.js";
 import { coreQuestionLanguages } from "./questions.js";
 import { gameNotFound } from "./store.js";
 
+import {inventory,changeEquipment} from "./shop.js";
+
+class ShopInput {
+  static schema=shopCommand;
+  declare action: ShopCommand["action"];
+  declare item:string;
+}
 const id = z.uuid().transform((value) => value.toLowerCase());
 const capacity = z.literal(teamCapacities);
 class QueueInput {
@@ -141,6 +150,22 @@ export class CoreController {
       maximum,
     );
     return actor;
+  }
+
+  @Get("shop")
+  @AllowGuest()
+  @UseGuards(AuthOriginGuard, AuthGuard)
+  shop(@Req() request: Request){
+    return this.online.read(this.actor(request,false),(tx,_now,userId)=>inventory(tx,userId),true);
+  }
+
+  @Post("shop")
+  @AllowGuest()
+  @UseGuards(AuthOriginGuard, AuthGuard)
+  async purchase(@Req() request:Request,@Body() input:ShopInput){
+    const actor=this.actor(request,false);
+    await this.security.limit("core-shop",request.ip??"unknown",actor.user.id,60);
+    return this.online.shopWrite(actor,(tx,id)=>changeEquipment(tx,id,input));
   }
 
   @Get("progress")

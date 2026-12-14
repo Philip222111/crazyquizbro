@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import {awardMatch} from "./shop.js";
 import {
   gameLimits,
   type GameEndReason,
@@ -387,13 +388,14 @@ async function finishGame(tx: Tx, match: ManagedMatch, now: Date) {
   return completeGame(tx, match, now, match.startedAt, []);
 }
 
-function completeGame(
+async function completeGame(
   tx: Tx,
   match: ManagedMatch,
   now: Date,
   startedAt: Date,
   events: StateEvent[],
 ) {
+  await awardMatch(tx,match.id);
   return record(
     tx,
     match,

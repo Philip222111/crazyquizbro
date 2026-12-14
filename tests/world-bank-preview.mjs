@@ -9,7 +9,8 @@ const require = createRequire(new URL("package.json", web));
 const { createServer } = await import(
   pathToFileURL(require.resolve("vite")).href
 );
-const port = 5175;
+const port = Number(process.env.WORLD_PREVIEW_PORT ?? 5175);
+assert.ok(Number.isInteger(port) && port>=1024 && port<=65535);
 const origin = "http://127.0.0.1:" + port;
 const teardown = [];
 const lifecycle = {

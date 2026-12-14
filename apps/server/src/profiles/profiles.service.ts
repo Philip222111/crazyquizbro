@@ -305,6 +305,10 @@ export class ProfilesService {
           account,
           training,
           trainingStatistics: await trainingStatistics(tx, id),
+          shop: {
+            entries: await tx.coinEntry.findMany({where:{userId:id},orderBy:{createdAt:"asc"},select:{reference:true,amount:true,createdAt:true}}),
+            equipment: await tx.equipment.findMany({where:{userId:id},select:{slot:true,item:true}}),
+          },
           matches,
           quizshow: quizshow.map(({ id, roomId, name, avatar, room }) => ({
             roomId, name, avatar,
@@ -428,6 +432,8 @@ export class ProfilesService {
         },
       });
       await tx.gameCommand.deleteMany({ where: { actorId: id } });
+      await tx.coinEntry.deleteMany({where:{userId:id}});
+      await tx.equipment.deleteMany({where:{userId:id}});
       await tx.coreRating.deleteMany({ where: { userId: id } });
       await tx.coreQueue.deleteMany({ where: { userId: id } });
       await tx.coreBlock.deleteMany({ where: { OR: [{ userId: id }, { blockedId: id }] } });

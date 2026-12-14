@@ -1,4 +1,5 @@
 import { z } from "zod";
+export * from "./shop.js";
 import { supportedLocales, type Locale } from "./locales.js";
 import { API_V1 } from "./api.js";
 import { questionDifficulties } from "./questions.js";
@@ -323,6 +324,7 @@ export interface GameSnapshot {
   };
 }
 export interface GameResult {
+  coins?: number;
   matchId: string;
   version: number;
   startedAt: string;
