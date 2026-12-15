@@ -7,13 +7,12 @@ import { useI18n } from "../i18n/LanguageProvider";
 import { useCoreFeatures } from "./CoreFeatures";
 import { CoreProgress, GuestResult } from "./CoreOnlinePages";
 import { LaunchSite } from "./LaunchSite";
-import type { OrbitMode } from "./Orbit";
 import "./flight.css";
 
 import { useInventory, useShopAccount, suits } from "./useInventory";
 import { colors } from "./Gear";
 
-export function FlightDeck({ mode, name }: { mode: OrbitMode; name: string }) {
+export function FlightDeck({ name }: { name: string }) {
   const { t } = useI18n();
   const { state } = useAuth();
   const { training, online } = useCoreFeatures();
@@ -37,7 +36,7 @@ export function FlightDeck({ mode, name }: { mode: OrbitMode; name: string }) {
       }
       aria-labelledby="core-hero"
     >
-      <LaunchSite mode={mode} suit={suit} outfit={shop?.outfit ?? {}} />
+      <LaunchSite suit={suit} outfit={shop?.outfit ?? {}} />
       <div className="flight-info">
         <div className="flight-account">
           <div className="pilot-name">
@@ -51,7 +50,7 @@ export function FlightDeck({ mode, name }: { mode: OrbitMode; name: string }) {
             </Link>
           )}
         </div>
-        <h1 id="core-hero">{t("Wie viel weisst du wirklich?")}</h1>
+        <h1 id="core-hero">{t("Bereit zum Abheben?")}</h1>
         {state.status === "authenticated" ? (
           <CoreProgress compact />
         ) : state.status === "guest" ? (

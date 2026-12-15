@@ -1,19 +1,16 @@
 import { Hangar } from "./Hangar";
-import type { OrbitMode } from "./Orbit";
 import { Pilot } from "./Pilot";
 import type { Outfit } from "@mindclash/shared/game";
 
 export function LaunchSite({
-  mode,
   suit,
   outfit,
 }: {
-  mode: OrbitMode;
   suit: number;
   outfit?: Outfit;
 }) {
   return (
-    <div aria-hidden="true" className="launch-site" data-shape={mode}>
+    <div aria-hidden="true" className="launch-site">
       <svg
         viewBox="0 0 800 500"
         preserveAspectRatio="xMidYMid slice"

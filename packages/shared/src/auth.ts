@@ -1,6 +1,6 @@
 export const AUTH_PATH = "/api/v1/auth";
 export const AUTH_SOCKET_NAMESPACE = "/authenticated";
-export const passwordLimits = { min: 15, max: 128 } as const;
+export const passwordLimits = { min: 8, max: 128 } as const;
 export const usernamePattern = /^[a-z0-9_-]{3,24}$/;
 const reservedNames = new Set([
   "admin",

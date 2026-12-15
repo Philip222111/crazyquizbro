@@ -142,7 +142,7 @@ test(
 
     await playerPage.goto(origin);
     await playerPage
-      .getByRole("heading", { name: "Wie viel weisst du wirklich?" })
+      .getByRole("heading", { name: "Bereit zum Abheben?" })
       .waitFor();
     await playerPage.locator(".flight .core-progress").waitFor();
     const nav = playerPage.getByRole("navigation", { name: "Hauptnavigation" });
@@ -169,20 +169,8 @@ test(
     await playerPage.locator(".shop-top a").click();
     await playerPage.locator('.flight[data-suit="0"]').waitFor();
     assert.equal(await playerPage.getByText("Backend bereit").count(), 0);
-    assert.equal(await playerPage.locator(".core-modes a").count(), 4);
-    for (const mode of ["pyramid", "training", "unranked", "ranked"]) {
-      await playerPage.locator('.core-modes a[href="/play?modus=' + mode + '"]').focus();
-      await playerPage.locator('.launch-site[data-shape="' + mode + '"]').waitFor();
-    }
-    const arena = await playerPage.locator(".flight").boundingBox();
-    const launchers = await playerPage
-      .locator(".core-home-modes")
-      .boundingBox();
-    assert.ok(arena && launchers && launchers.x >= arena.x + arena.width);
-    const discovery = playerPage.locator(".dash-worlds a").first();
-    await discovery.waitFor();
-    const featuredWorld = await discovery.boundingBox();
-    assert.ok(featuredWorld && featuredWorld.y + featuredWorld.height <= 900);
+    assert.equal(await playerPage.locator(".core-modes, .dash-worlds").count(), 0);
+    await playerPage.locator(".flight .quick-play button").waitFor();
     assert.equal(
       (
         await new AxeBuilder({ page: playerPage })
@@ -194,12 +182,8 @@ test(
 
     await editorPage.setViewportSize({ width: 320, height: 740 });
     await editorPage.goto(origin);
-    const mobileModes = editorPage.locator(".core-modes a");
-    await mobileModes.last().waitFor();
-    const firstMode = await mobileModes.first().boundingBox();
-    const lastMode = await mobileModes.last().boundingBox();
-    assert.ok(firstMode && lastMode && lastMode.y > firstMode.y);
-    assert.ok(lastMode.y + lastMode.height < 680);
+    await editorPage.locator(".flight .quick-play button").waitFor();
+    assert.equal(await editorPage.locator(".core-modes, .dash-worlds").count(), 0);
     assert.ok(
       await editorPage.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -343,6 +327,9 @@ test(
     await playerPage.goto(origin + "/play?modus=unranked");
     for (const mode of ["ranked", "unranked"]) {
       await playerPage.goto(origin + "/play?modus=" + mode);
+      await playerPage.locator('.mode-summary[data-mode="' + mode + '"] dl').waitFor();
+      assert.equal(await playerPage.locator(".mode-summary dd").count(),3);
+      assert.equal(await playerPage.locator(".orbit-art").count(),0);
       const format = playerPage.getByLabel("Teamformat");
       await format.waitFor();
       assert.deepEqual(await format.locator("option").allTextContents(), [

@@ -4,6 +4,7 @@ import {
   pyramidRules,
   type CoreProgress,
   type CoreRank,
+  type ModeStats,
 } from "@mindclash/shared/game";
 import type { MatchPlacement } from "@mindclash/shared/scoring";
 import type { Tx } from "./store.js";
@@ -119,19 +120,14 @@ export async function progress(tx: Tx, id: string): Promise<CoreProgress> {
       CoreRank[]
     >`${ranking} SELECT value, matches, position FROM ranked WHERE id = ${id}::uuid`,
     tx.$queryRaw<
-      {
-        matches: number;
-        wins: number;
-        losses: number;
-        accuracy: number | null;
-      }[]
+      (ModeStats & { mode: string | null })[]
     >`
-      ${games} SELECT count(*)::int AS matches,
+      ${games} SELECT mode, count(*)::int AS matches,
         count(*) FILTER (WHERE outcome = 'WON')::int AS wins,
         count(*) FILTER (WHERE outcome = 'LOST')::int AS losses,
         round(100.0 * sum(("scoreSummary"->>'correct')::int) /
           nullif(sum(coalesce(("scoreSummary"->>'gradedRounds')::int, ("gameConfig"->>'questionCount')::int)), 0))::int AS accuracy
-      FROM own`,
+      FROM own GROUP BY GROUPING SETS ((), (mode))`,
     tx.$queryRaw<
       (Omit<CoreProgress["history"][number], "endedAt"> & { endedAt: Date })[]
     >`
@@ -154,8 +150,16 @@ export async function progress(tx: Tx, id: string): Promise<CoreProgress> {
       GROUP BY c.id HAVING count(*) FILTER (WHERE pa."gameOutcome" = 'CORRECT') > 0
       ORDER BY correct DESC, total ASC, c.id LIMIT 3`,
   ]);
+  function summary(mode: string | null): ModeStats {
+    const row = stats.find((item) => item.mode === mode);
+    return {
+      matches: row?.matches ?? 0, wins: row?.wins ?? 0,
+      losses: row?.losses ?? 0, accuracy: row?.accuracy ?? null,
+    };
+  }
   return {
-    ...stats[0]!,
+    ...summary(null),
+    byMode: { ranked: summary("RANKED"), unranked: summary("UNRANKED") },
     rank: ranks[0] ?? null,
     history: history.map((row) => ({
       ...row,

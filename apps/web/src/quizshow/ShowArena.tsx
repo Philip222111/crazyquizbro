@@ -1,3 +1,5 @@
+import { briefExplanation } from "../match/briefExplanation";
+import { PuzzleText } from "../components/PuzzleText";
 import {Link as ShopLink} from "react-router-dom";
 import {gameCoins} from "@mindclash/shared/game";
 import { TimeDial } from "../match/TimeDial";
@@ -198,6 +200,7 @@ export function ShowRound({
   const me = frame.players.find(({ id }) => id === frame.own);
   const title = useRef<HTMLHeadingElement>(null);
   const question = frame.question;
+  const solution = question?.options.find(option=>option.id===frame.reveal?.correct);
   const answering =
     frame.phase === "QUESTION" &&
     !frame.paused &&
@@ -233,7 +236,7 @@ export function ShowRound({
       </header>
       {frame.paused && <p role="status">{t("Spiel pausiert")}</p>}
       <h1 ref={title} tabIndex={-1}>
-        {question?.text ?? t("Frage wird geladen")}
+        <PuzzleText text={question?.text ?? t("Frage wird geladen")} />
       </h1>
       {me?.status !== "ACTIVE" && <p>{t("Du schaust zu.")}</p>}
       {frame.submitted && !frame.reveal && (
@@ -270,7 +273,7 @@ export function ShowRound({
               }
             >
               <strong>{String.fromCharCode(65 + index)}</strong>
-              <span>{hidden ? "—" : option.text}</span>
+              <span><PuzzleText text={hidden ? "—" : option.text} /></span>
               {correct ? (
                 <Check size={20} aria-label={t("Richtig")} />
               ) : frame.reveal && selected ? (
@@ -298,8 +301,8 @@ export function ShowRound({
           </ul>
         </section>
       )}
-      {frame.reveal && (
-        <p className="show-explanation">{frame.reveal.explanation}</p>
+      {frame.reveal && question && solution && (
+        <p role="status" className="show-explanation" lang={frame.reveal.language}><PuzzleText text={briefExplanation(frame.reveal.explanation,solution.text,frame.reveal.language ?? "en",question.text)} /></p>
       )}
       {frame.settings.jokers && me?.status === "ACTIVE" && (
         <fieldset

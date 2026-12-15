@@ -82,7 +82,7 @@ test(
       view.locator("details.guest summary").getByText(who.username, { exact: true });
     await page.goto(origin);
     await page
-      .getByRole("heading", { name: "Wie viel weisst du wirklich?", exact: true })
+      .getByRole("heading", { name: "Bereit zum Abheben?", exact: true })
       .waitFor();
     await page.goto(origin + "/register");
     await page
@@ -90,6 +90,7 @@ test(
       .waitFor();
     if (browser.browserType().name() === "chromium")
       await checkAccessibility(page);
+    assert.equal(await page.locator('input[type="password"][minlength="8"]').count(),2);
     await screenshot(page, "registrierung-390x844");
     await page.getByLabel("Benutzername", { exact: true }).fill(user.username);
     await page.getByLabel("E-Mail-Adresse", { exact: true }).fill(user.email);

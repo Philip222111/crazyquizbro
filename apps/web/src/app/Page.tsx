@@ -66,18 +66,12 @@ export default function Page() {
             {section === "Allgemein" ? (
               <div className="settings-options">
                 <LanguageSelect />
-                <DisplayOptions
-                  value={context.prefs}
-                  change={context.update}
-                  themeOnly
-                />
               </div>
             ) : section === "Gameplay" ? (
               <>
                 <DisplayOptions
                   value={context.prefs}
                   change={context.update}
-                  showTheme={false}
                 />
                 <Switch
                   label={t("Tastaturhinweise und Zifferntasten")}

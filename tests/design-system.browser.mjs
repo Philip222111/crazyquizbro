@@ -97,7 +97,8 @@ test(
       .waitFor();
     assert.equal(await page.locator("#welten .ds-world").count(), 25);
     const emblems = page.locator("#raenge .ds-card > svg");
-    assert.equal(await emblems.count(), 9);
+    assert.equal(await emblems.count(), 10);
+    assert.equal(await emblems.last().getAttribute("aria-label"), "Mindmaster");
     const silhouettes = await emblems.evaluateAll((nodes) =>
       nodes.map((node) =>
         Array.from(node.querySelectorAll("path"), (path) =>
@@ -105,7 +106,7 @@ test(
         ).join("|"),
       ),
     );
-    assert.equal(new Set(silhouettes).size, 9);
+    assert.equal(new Set(silhouettes).size, 10);
     assert.equal(await page.locator("#arena .ds-player").count(), 2);
     assert.equal(await page.getByRole("timer").textContent(), "00:26");
     assert.equal(

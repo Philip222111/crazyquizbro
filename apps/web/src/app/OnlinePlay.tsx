@@ -7,6 +7,7 @@ import { Button, Card } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { nativeNames } from "../i18n/messages";
 import { errorLabel, uncertain } from "../match/api";
+import { ModeSummary } from "./CoreOnlinePages";
 import { coreApi } from "./core-api";
 import { QuestionLanguageField, useQuestionLanguage } from "./QuestionLanguage";
 
@@ -120,6 +121,7 @@ export function OnlinePlay({
   };
   return (
     <Card className="core-panel core-setup">
+      <ModeSummary mode={mode} />
       <div className="core-setup-head">
         <h2>{mode === "ranked" ? t("Ranked") : t("Unranked")}</h2>
         <p>

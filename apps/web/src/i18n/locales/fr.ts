@@ -1,4 +1,9 @@
 export default {
+  "Gefülltes Feld": "Case pleine",
+  "Leeres Feld": "Case vide",
+  "Raute als Platzhalter": "Losange à remplacer",
+  "steht vor": "précède",
+  "Bereit zum Abheben?": "Prêt au décollage ?",
   "Antworten ansehen": "Revoir les réponses",
   "Nur Fehler und Zeitüberschreitungen": "Erreurs et temps écoulés uniquement",
   "Deine Antwort": "Ta réponse",

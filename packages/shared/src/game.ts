@@ -66,12 +66,15 @@ export type CoreSocial = {
 };
 export type CoreRank = { position: number; value: number; matches: number };
 export type CoreLeaderboard = (CoreRank & CorePlayer)[];
-export type CoreProgress = {
-  rank: CoreRank | null;
+export type ModeStats = {
   matches: number;
   wins: number;
   losses: number;
   accuracy: number | null;
+};
+export type CoreProgress = ModeStats & {
+  rank: CoreRank | null;
+  byMode: Record<"ranked" | "unranked", ModeStats>;
   history: {
     matchId: string;
     mode: OnlineGameConfig["mode"] | "SOLO" | "TRAINING" | "PYRAMID";
@@ -320,7 +323,7 @@ export interface GameSnapshot {
     myOptionId: string | null;
     resolution:
       | null
-      | (GameEvaluation & { correctOptionId: string; explanation: string });
+      | (GameEvaluation & { correctOptionId: string; explanation: string; language?: Locale });
   };
 }
 export interface GameResult {

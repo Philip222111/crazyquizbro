@@ -1,4 +1,9 @@
 export default {
+  "Gefülltes Feld": "Casella piena",
+  "Leeres Feld": "Casella vuota",
+  "Raute als Platzhalter": "Rombo da sostituire",
+  "steht vor": "precede",
+  "Bereit zum Abheben?": "Pronto al decollo?",
   "Antworten ansehen": "Rivedi le risposte",
   "Nur Fehler und Zeitüberschreitungen": "Solo errori e tempo scaduto",
   "Deine Antwort": "La tua risposta",

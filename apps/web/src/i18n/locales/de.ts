@@ -1,4 +1,9 @@
 export default {
+  "Gefülltes Feld": "Gefülltes Feld",
+  "Leeres Feld": "Leeres Feld",
+  "Raute als Platzhalter": "Raute als Platzhalter",
+  "steht vor": "steht vor",
+  "Bereit zum Abheben?": "Bereit zum Abheben?",
   "Antworten ansehen": "Antworten ansehen",
   "Nur Fehler und Zeitüberschreitungen": "Nur Fehler und Zeitüberschreitungen",
   "Deine Antwort": "Deine Antwort",

@@ -79,7 +79,7 @@ for (const locale of locales)
       page.setDefaultTimeout(10000);
       await signIn(page, origin, admin);
       const routes = [
-        ["/", "h1", "Wie viel weisst du wirklich?"],
+        ["/", "h1", "Bereit zum Abheben?"],
         ["/universe", ".ku-hero h1", "Wissenswelten"],
         ["/profile", "#page", "Spieleridentität"],
         ["/settings?bereich=Gameplay", "#page", "Grafikqualität"],

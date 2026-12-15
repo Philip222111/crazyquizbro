@@ -1,5 +1,5 @@
 export type DisplaySettings = {
-  theme: "dark" | "light" | "system";
+  theme: "dark";
   motion: "full" | "reduced" | "off";
   background: "full" | "reduced" | "off";
   quality: "low" | "medium" | "high";
@@ -25,8 +25,7 @@ export function readDisplay(): DisplaySettings {
     if (!saved || typeof saved !== "object") return { ...defaults };
     const value = saved as Record<string, unknown>;
     return {
-      theme:
-        value.theme === "light" || value.theme === "system" ? value.theme : "dark",
+      theme: "dark",
       motion:
         value.motion === "off" || value.motion === true
           ? "off"

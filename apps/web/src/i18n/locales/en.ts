@@ -1,4 +1,9 @@
 export default {
+  "Gefülltes Feld": "Filled cell",
+  "Leeres Feld": "Empty cell",
+  "Raute als Platzhalter": "Diamond placeholder",
+  "steht vor": "precedes",
+  "Bereit zum Abheben?": "Ready for liftoff?",
   "Antworten ansehen": "Review answers",
   "Nur Fehler und Zeitüberschreitungen": "Mistakes and timeouts only",
   "Deine Antwort": "Your answer",

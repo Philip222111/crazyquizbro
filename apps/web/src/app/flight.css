@@ -30,18 +30,6 @@
   z-index: -1;
   --pad: var(--suit);
 }
-.launch-site[data-shape="ranked"] {
-  --pad: #ffb45b;
-}
-.launch-site[data-shape="training"] {
-  --pad: #85ffcb;
-}
-.launch-site[data-shape="unranked"] {
-  --pad: #52d9ff;
-}
-.launch-site[data-shape="pyramid"] {
-  --pad: #db94ff;
-}
 .bay-frame,
 .sky,
 .launch-site:after {
@@ -408,34 +396,10 @@
       transparent 72%
     );
   }
-  .core-page.core-home .core-modes .mode-card {
-    display: flex;
-    align-items: center;
-    flex-direction: row;
-    gap: 0.5rem;
-    padding: 0.6rem;
-  }
-  .core-page.core-home .mode-copy > span {
-    display: none;
-  }
-  .core-page.core-home .mode-copy h3 {
-    font-size: 0.9rem;
-  }
-  .core-page.core-home .core-modes .mode-icon {
-    width: 1.8rem;
-    height: 1.8rem;
-  }
-  .core-page.core-home .mode-arrow {
-    display: none;
-  }
 }
 @media (max-width: 360px) {
   .flight .locker span {
     min-width: 2.9rem;
-  }
-  .core-page.core-home .core-modes .mode-card {
-    gap: 0.25rem;
-    padding: 0.4rem;
   }
 }
 @media (forced-colors: active) {
@@ -473,4 +437,51 @@
   .flight-info:has(.quick-play) {gap:.5rem;padding-block:.6rem}
   .quick-play {gap:.25rem;font-size:.76rem}
   .quick-play a {gap:.25rem}
+}
+/* The lobby shares a single horizon with the scene behind the header. */
+.core-home {
+  align-content: center;
+  min-height: calc(100svh - 8rem);
+  padding: 1rem clamp(.75rem, 3vw, 2.5rem);
+}
+.core-home .flight {
+  min-height: clamp(30rem, 72svh, 48rem);
+}
+.app-frame:has(> .environment) .core-home .flight {
+  border-color: transparent;
+  background: transparent;
+}
+.app-frame:has(> .environment) .core-home .launch-site {
+  mask-image: linear-gradient(transparent, black 16% 88%, transparent), linear-gradient(90deg, transparent, black 5% 94%, transparent);
+  mask-composite: intersect;
+}
+.app-frame:has(> .environment) .core-home .bay-frame { opacity: .14; }
+.app-frame:has(> .environment) .core-home .bay-floor { opacity: .32; }
+.app-frame:has(> .environment) .core-home .launch-site:after {
+  background: radial-gradient(ellipse 62% 73% at 20% 50%, #08091bf7 12%, #0b0b28c9 46%, transparent 82%);
+}
+.core-home .flight-info { padding-inline-start: clamp(1rem,4vw,4rem); }
+.core-home .flight h1 { font-size: clamp(2.4rem,5vw,4.9rem); max-width: 13ch; }
+.core-home .quick-play { gap: .75rem; }
+.core-home .quick-play button { min-height: 3.7rem; font-size: 1.15rem; padding-inline: 2rem; }
+.core-home .flight .locker { bottom: 2%; }
+.core-home .flight .core-progress-card { background: transparent; }
+@media (max-width: 680px) {
+  .core-home { min-height: calc(100svh - 10rem); padding: .5rem .75rem 1.5rem; }
+  .core-home .flight { display: grid; grid-template-columns: minmax(0,1fr); min-height: 0; text-align: center; }
+  .core-home .launch-site { height: clamp(15rem, 41svh, 22rem); position: relative; grid-row: 1; grid-column: 1; }
+  .core-home :is(.pilot,.dais,.locker) { left: 50%; }
+  .core-home .pilot { width: 82%; height: 77%; bottom: 17%; }
+  .core-home .dais { width: 79%; height: 24%; top: 78%; }
+  .core-home .flight .locker { position: relative; align-self: end; justify-self: center; left: auto; translate: none; grid-area: 1/1; bottom: 0; }
+  .core-home .flight-info { width: 100%; justify-items: center; gap: .65rem; padding: 1rem .5rem; }
+  .core-home .flight h1 { font-size: clamp(1.65rem,7.3vw,2.25rem); max-width: none; }
+  .core-home .flight-account, .core-home .core-progress { justify-content: center; }
+  .core-home .quick-play { justify-items: center; font-size: .92rem; gap: .55rem; }
+  .core-home .quick-play button { min-height: 3.3rem; }
+  .app-frame:has(> .environment) .core-home .flight-info {
+    background: radial-gradient(ellipse at center, #080921fa 28%, #080921cc 58%, transparent 90%);
+    box-shadow: 0 1.5rem 3rem #080921cc;
+  }
+  .app-frame:has(> .environment) .core-home .launch-site:after { background: none; }
 }

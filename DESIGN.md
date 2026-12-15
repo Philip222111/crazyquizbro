@@ -1,5 +1,7 @@
 # MINDCLASH gestalten
 
+[HUB-01 bis HUB-06](docs/requirements/TASK_LOBBY_FEEDBACK.md) präzisieren R5 bis R7 ab 15. Dezember 2026. Die Startlobby zeigt die eigene Figur, Fortschritt und Startaktionen. Die Kataloge bleiben über die Navigation erreichbar. Vor einem Duell steht das Modussymbol oder Rangwappen über den persönlichen Kennzahlen. In der Auflösung stehen Ergebnis, Lösung und eine kurze Begründung zusammen. Rätselzeichen haben gleich grosse Zellen und beschriftete Vektorgrafiken.
+
 [ENV-01 bis ENV-04](docs/requirements/TASK_ENVIRONMENTS.md) verwenden die zehn gelieferten Illustrationen als durchgehende Kulissen. Eingaben, Navigation und Karten bleiben ortsfest. Bewegungen folgen dem jeweiligen Bildmotiv. Laufende Spiele, reduzierte Bewegung und reduzierte Hintergründe erhalten ein Standbild. Bei ausgeschalteten Hintergründen, niedriger Qualität und erzwungenen Systemfarben bleibt die bisherige Darstellung erhalten.
 
 [FAIR-04](docs/requirements/TASK_FAIR_POOL.md) ergänzt die Sprachbezeichnungen mit kleinen dekorativen Flaggen. Die Namen bleiben in der jeweiligen Sprache lesbar.
@@ -27,7 +29,7 @@ Seit [MC-009-R5](docs/requirements/TASK_KINETIC.md) verwenden Startseite und Spi
 
 ## Formen, Farbe und Schrift
 
-Die Standardpalette verbindet tiefe Indigotöne, helle Schrift und klar abgestufte Arbeitsflächen. Hell und Systemeinstellung stehen in der Darstellungsauswahl zur Verfügung. Karten für Spieleinstiege zeigen Modussymbole und eigene Akzente. Die Arena verwendet Themenfarben für Timer und Auswahl und getrennte Signale für bestätigte Ergebnisse. Redaktion und Kontofunktionen erhalten kontrastreiche, ruhige Formulare und Tabellen. Grosse Bilder gehören an Einstiege. Bei ausgeschalteten Hintergründen oder niedriger Grafikqualität treten einfarbige Flächen an ihre Stelle.
+Die Standardpalette verbindet tiefe Indigotöne, helle Schrift und klar abgestufte Arbeitsflächen. Die App verwendet vorläufig nur die dunkle Darstellung. Karten für Spieleinstiege zeigen Modussymbole und eigene Akzente. Die Arena verwendet Themenfarben für Timer und Auswahl und getrennte Signale für bestätigte Ergebnisse. Redaktion und Kontofunktionen erhalten kontrastreiche, ruhige Formulare und Tabellen. Grosse Bilder gehören an Einstiege. Bei ausgeschalteten Hintergründen oder niedriger Grafikqualität treten einfarbige Flächen an ihre Stelle.
 
 Seit [MC-009-R3](docs/requirements/TASK_ARENA_VISUAL.md) verwenden Überschriften, Moduskarten und kurze Anzeigen Space Grotesk. Fliesstext und Formularwerte verwenden Manrope mit System-Fallbacks. Beide variablen Schriften werden lokal als WOFF2 ausgeliefert. Zahlen in Timern, Ergebnissen und Vergleichen verwenden tabellarische Ziffern. Begrenze die Lesebreite einer Frage unabhängig von der Breite des Spielfelds.
 

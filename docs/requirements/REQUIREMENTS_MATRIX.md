@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[HUB-01 bis HUB-06](TASK_LOBBY_FEEDBACK.md) · [Prüfung von Lobby, Konto, Rätseln und Auflösung](../acceptance/LOBBY_FEEDBACK.md)
+
 [ENV-01 bis ENV-04](TASK_ENVIRONMENTS.md) · [Bildzuordnung, Übergänge und Browserprüfung](../acceptance/ENVIRONMENTS.md)
 
 [BANK-01 bis BANK-04](TASK_BALANCED_BANK.md) · [Verteilung, Import und Spielprüfung](../acceptance/BALANCED_BANK.md) · Fachliche Abnahme und Freigaben offen.

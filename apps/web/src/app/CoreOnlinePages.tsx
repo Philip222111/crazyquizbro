@@ -7,6 +7,8 @@ import {
   type CoreRank,
   type CoreSocial,
 } from "@mindclash/shared/game";
+import { ShieldHalf, Swords } from "lucide-react";
+import { RankEmblem } from "../components/gaming";
 import { useAuth } from "../auth/AuthProvider";
 import { useAuthAction } from "../auth/AuthFields";
 import { Button, Card } from "../components/ui";
@@ -133,6 +135,72 @@ export function GuestResult({ account }: { account: string }) {
         <Metric title={t("Falsch")}>{own.incorrect}</Metric>
         <Metric title={t("Timeout")}>{own.timeout}</Metric>
       </dl>
+    </div>
+  );
+}
+
+export function ModeSummary({ mode }: { mode: "ranked" | "unranked" }) {
+  const { state } = useAuth();
+  const { t, locale, label } = useI18n();
+  const account = state.status === "authenticated" ? state.user.id : "";
+  const result = useRead(
+    (signal) => coreApi.progress(account, signal),
+    account,
+  );
+  const rank = result.value?.rank;
+  const stats = result.value?.byMode?.[mode];
+  const numbers = new Intl.NumberFormat(locale);
+  const percent = new Intl.NumberFormat(locale, { style: "percent" });
+  return (
+    <div className="mode-summary" data-mode={mode}>
+      {mode === "ranked" ? (
+        rank ? (
+          <RankEmblem rank={ratingTier(rank.value).name} size={88} />
+        ) : (
+          <ShieldHalf size={62} aria-hidden="true" />
+        )
+      ) : (
+        <Swords size={54} aria-hidden="true" />
+      )}
+      {account && (
+        <strong>
+          {mode === "unranked" ? (
+            t("Unranked")
+          ) : rank ? (
+            <>
+              <RankName rank={rank} /> · {numbers.format(rank.value)}
+            </>
+          ) : account && result.value ? (
+            t("Noch ohne Rang")
+          ) : (
+            t("Ranked")
+          )}
+        </strong>
+      )}
+      {!account ? (
+        <span>{t("Melde dich für deine Spielstatistik an.")}</span>
+      ) : result.error ? (
+        <div role="alert">
+          {label(result.error)}{" "}
+          <Button onClick={result.reload}>{t("Erneut laden")}</Button>
+        </div>
+      ) : !result.value ? (
+        <span role="status">{t("Wird geladen …")}</span>
+      ) : (
+        stats && (
+          <dl>
+            <Metric title={t("Matches")}>
+              {numbers.format(stats.matches)}
+            </Metric>
+            <Metric title={t("Siege")}>{numbers.format(stats.wins)}</Metric>
+            <Metric title={t("Genauigkeit")}>
+              {stats.accuracy === null
+                ? "–"
+                : percent.format(stats.accuracy / 100)}
+            </Metric>
+          </dl>
+        )
+      )}
     </div>
   );
 }

@@ -24,6 +24,8 @@ test(
     const { database, server, node, redis } = await authEnvironment(t);
     const b = await node();
     const user = credentials();
+    user.password = user.confirmPassword = randomBytes(6).toString("base64url");
+    assert.equal(user.password.length,8);
     const signIn = (
       server,
       identity = user.email,
@@ -53,7 +55,7 @@ test(
     for (const bad of [
       { username: "SUPPORT" },
       { email: "invalid" },
-      { password: "short" },
+      { password: "1234567", confirmPassword: "1234567" },
       { role: "ADMIN" },
       { confirmPassword: "different" },
     ])

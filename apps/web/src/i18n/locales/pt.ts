@@ -1,4 +1,9 @@
 export default {
+  "Gefülltes Feld": "Casa preenchida",
+  "Leeres Feld": "Casa vazia",
+  "Raute als Platzhalter": "Losango a substituir",
+  "steht vor": "precede",
+  "Bereit zum Abheben?": "Tudo pronto para decolar?",
   "Antworten ansehen": "Rever respostas",
   "Nur Fehler und Zeitüberschreitungen": "Só erros e tempo esgotado",
   "Deine Antwort": "A tua resposta",

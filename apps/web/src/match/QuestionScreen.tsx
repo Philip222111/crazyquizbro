@@ -1,3 +1,5 @@
+import { briefExplanation } from "./briefExplanation";
+import { PuzzleText } from "../components/PuzzleText";
 import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
@@ -80,7 +82,7 @@ function SingleChoice(view: AnswerProps) {
     <div
       className="match-answers"
       data-compact={view.question.options.every(
-        ({ text }) => text.length <= 12,
+        ({ text }) => text.length <= 12 && !/[□■]/u.test(text),
       )}
       aria-label={t("Antwortmöglichkeiten")}
       role="group"
@@ -107,7 +109,9 @@ function SingleChoice(view: AnswerProps) {
                 ? index + 1
                 : String.fromCharCode(65 + index)}
             </span>
-            <span className="match-option-text">{option.text}</span>
+            <span className="match-option-text">
+              <PuzzleText text={option.text} />
+            </span>
             {marker && (
               <span className="match-answer-mark">
                 <marker.icon size={18} aria-hidden="true" />
@@ -148,7 +152,10 @@ export function QuestionScreen({
   const title = useRef<HTMLHeadingElement>(null);
   const focused = useRef(false);
   const question = round.question;
-  const resolution = round.resolution;
+  const resolution =
+    round.phase === "RESOLVED" || round.phase === "COMPLETED"
+      ? round.resolution
+      : null;
   const active = round.phase === "QUESTION_ACTIVE";
   const closed =
     round.deadlineAt !== null &&
@@ -230,7 +237,7 @@ export function QuestionScreen({
   const solution =
     resolution &&
     question.options.find((option) => option.id === resolution.correctOptionId);
-  const StatusIcon = active ? LockKeyhole : ResolutionIcon;
+
   return (
     <section
       className="match-stage match-question"
@@ -249,9 +256,9 @@ export function QuestionScreen({
           }}
         />
       )}
-      {(locked || resolution) && (
+      {active && locked && (
         <div className="round-seal" aria-hidden="true">
-          <StatusIcon size={32} strokeWidth={2.6} />
+          <LockKeyhole size={32} strokeWidth={2.6} />
         </div>
       )}
       <div className="match-question-heading">
@@ -270,7 +277,7 @@ export function QuestionScreen({
           <span>{label(phaseLabel)}</span>
         </div>
         <h1 ref={title} tabIndex={-1}>
-          {question.text}
+          <PuzzleText text={question.text} />
         </h1>
         {active && !locked && !closed && !pending && !action?.message && (
           <p className="match-answer-hint">
@@ -314,14 +321,37 @@ export function QuestionScreen({
         </div>
       )}
       {!active && resolution && solution && (
-        <div className="answer-reveal" role="status">
-          <strong>{label(outcomeLabels[resolution.outcome])}</strong>
-          {resolution.outcome !== "CORRECT" && (
-            <span>
-              {t("Richtige Antwort")} · <bdi>{solution.text}</bdi>
-            </span>
-          )}
-        </div>
+        <section
+          className="answer-reveal match-resolution"
+          aria-label={t("Rundenauflösung")}
+        >
+          <div className="match-explanation" role="status" aria-atomic="true">
+            <header>
+              <h2>
+                <ResolutionIcon size={20} aria-hidden="true" />
+                {label(outcomeLabels[resolution.outcome])}
+              </h2>
+              <strong>
+                {resolution.outcome !== "CORRECT" && (
+                  <span>{t("Richtige Antwort")} </span>
+                )}
+                <bdi>
+                  <PuzzleText text={solution.text} />
+                </bdi>
+              </strong>
+            </header>
+            <p lang={resolution.language ?? locale}>
+              <PuzzleText
+                text={briefExplanation(
+                  resolution.explanation,
+                  solution.text,
+                  resolution.language ?? locale,
+                  question.text,
+                )}
+              />
+            </p>
+          </div>
+        </section>
       )}
       <Renderer
         question={question}
@@ -334,19 +364,8 @@ export function QuestionScreen({
         choose={session.choose}
         shortcuts={shortcuts}
       />
-      {!active && resolution && (
-        <section className="match-resolution" aria-label={t("Rundenauflösung")}>
-          <div className="match-explanation">
-            <h2>
-              <ResolutionIcon size={22} aria-hidden="true" />{" "}
-              {label(outcomeLabels[resolution.outcome])}
-            </h2>
-            {resolution.explanation && <p>{resolution.explanation}</p>}
-          </div>
-          {score?.round?.roundId === round.id && (
-            <ScoreBreakdown round={score.round} />
-          )}
-        </section>
+      {!active && resolution && score?.round?.roundId === round.id && (
+        <ScoreBreakdown round={score.round} />
       )}
     </section>
   );

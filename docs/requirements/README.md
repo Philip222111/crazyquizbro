@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[HUB-01 bis HUB-06](TASK_LOBBY_FEEDBACK.md) · 15. Dezember 2026. Persönliche Startlobby, Modusstatistik, Passwortlänge, dunkle Darstellung, Rätselzeichen und Auflösung.
+
 [ENV-01 bis ENV-04](TASK_ENVIRONMENTS.md) · 14. Dezember 2026. Zehn vom Auftraggeber gelieferte Szenen hinter der bestehenden Oberfläche, Übergänge und bewegungsarme Darstellung.
 
 [BANK-01 bis BANK-04](TASK_BALANCED_BANK.md) · 14. Dezember 2026. Für mehr Abwechslung hat der Auftraggeber eine ausgewogene Auswahl für alle Unterthemen und Stufen bestätigt.

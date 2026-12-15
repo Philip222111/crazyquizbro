@@ -1,3 +1,4 @@
+import { PuzzleText } from "../components/PuzzleText";
 import { useState } from "react";
 import { BookOpen, Check, ChevronDown, Clock3, X } from "lucide-react";
 import type { GameSnapshot } from "@mindclash/shared/game";
@@ -79,18 +80,18 @@ export function AnswerReview({
                 {t("Runde")} {item.number} ·{" "}
                 {label(outcomeLabels[item.outcome])}
               </div>
-              <h2>{item.question}</h2>
+              <h2><PuzzleText text={item.question} /></h2>
               <dl>
                 <dt>{t("Deine Antwort")}</dt>
-                <dd>{item.selected ?? t("Keine Antwort")}</dd>
+                <dd><PuzzleText text={item.selected ?? t("Keine Antwort")} /></dd>
                 {item.outcome !== "CORRECT" && (
                   <>
                     <dt>{t("Richtige Lösung")}</dt>
-                    <dd>{item.solution}</dd>
+                    <dd><PuzzleText text={item.solution} /></dd>
                   </>
                 )}
               </dl>
-              {item.explanation && <p>{item.explanation}</p>}
+              {item.explanation && <p><PuzzleText text={item.explanation} /></p>}
             </li>
           );
         })}

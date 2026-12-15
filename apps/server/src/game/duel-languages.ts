@@ -90,13 +90,14 @@ export async function pinTranslations(
 export async function duelDisplay(tx: Tx, slot: string, participant: string) {
   const [row] = await tx.$queryRaw<
     {
+      language: Locale;
       display: {
         text: string;
         explanation: string;
         options: { id: string; text: string }[];
       };
     }[]
-  >`SELECT display FROM "DuelTranslation"
+  >`SELECT display, language FROM "DuelTranslation"
     WHERE "matchQuestionId"=${slot}::uuid AND "participantId"=${participant}::uuid`;
-  return row?.display;
+  return row && { ...row.display, language: row.language };
 }

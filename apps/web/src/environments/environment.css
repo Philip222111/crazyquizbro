@@ -315,9 +315,6 @@ body > [role="status"]:first-child {
 .app-frame:has(> .environment) .mode-entry::before {
   opacity: 0.2;
 }
-.app-frame:has(> .environment) .mode-entry .orbit-art {
-  opacity: 0.4;
-}
 .app-frame:has(> .environment)
   :is(.core-page, .market, .app-page)
   > :is(h1, .shop-top, .dash-section-head, .core-filter) {

@@ -321,6 +321,9 @@ test(
     const progress = await good(player, "/progress");
     assert.equal(progress.matches, 2);
     assert.equal(progress.wins, 2);
+    for (const mode of ["ranked","unranked"]) {
+      assert.deepEqual(progress.byMode[mode], {matches:1, wins:1, losses:0, accuracy:100});
+    }
     assert.equal(progress.accuracy, 100);
     assert.deepEqual(progress.rank, { value: 1016, matches: 1, position: 1 });
     assert.equal(progress.categories[0].correct, 20);

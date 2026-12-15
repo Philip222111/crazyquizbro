@@ -21,11 +21,6 @@ const quality = [
   ["medium", "Mittel"],
   ["high", "Hoch"],
 ] as const;
-const themes = [
-  ["dark", "Dunkles Farbschema"],
-  ["light", "Helles Farbschema"],
-  ["system", "System übernehmen"],
-] as const;
 
 function SelectSetting<T extends string>({
   label,
@@ -64,27 +59,13 @@ function SelectSetting<T extends string>({
 export function DisplayOptions({
   value,
   change,
-  showTheme = true,
-  themeOnly = false,
 }: {
   value: DisplaySettings;
   change: (patch: Partial<DisplaySettings>) => void;
-  showTheme?: boolean;
-  themeOnly?: boolean;
 }) {
   const { t } = useI18n();
-  const theme = (
-    <SelectSetting
-      label={t("Farbschema")}
-      value={value.theme}
-      options={themes}
-      change={(theme) => change({ theme })}
-    />
-  );
-  if (themeOnly) return theme;
   return (
     <div className="settings-options">
-      {showTheme && theme}
       <SelectSetting
         label={t("Animationen")}
         value={value.motion}

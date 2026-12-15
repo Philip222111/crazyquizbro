@@ -140,6 +140,7 @@ function frame(
         ? {
             correct,
             explanation: question.explanation,
+            language: asLocale(room.language),
             ownCorrect: turn?.option ? turn.option === correct : null,
           }
         : null,

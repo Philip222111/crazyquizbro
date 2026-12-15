@@ -81,25 +81,14 @@ test("deep links, history, guest navigation and persistent display settings", as
   const colorScheme = () =>
     page.locator("html").evaluate((root) => getComputedStyle(root).colorScheme);
   assert.equal(await colorScheme(), "dark");
-  const theme = page.getByLabel("Farbschema", { exact: true });
-  await theme.selectOption("light");
-  await page.reload();
-  assert.equal(await theme.inputValue(), "light");
-  assert.equal(await colorScheme(), "light");
-  await theme.selectOption("system");
-  assert.equal(await colorScheme(), "light dark");
-  await theme.selectOption("dark");
-  await page.evaluate(() => {
-    const preferences = JSON.parse(
-      localStorage.getItem("mindclash.display") ?? "{}",
-    );
-    localStorage.setItem(
-      "mindclash.display",
-      JSON.stringify({ ...preferences, collapsed: true }),
-    );
-  });
-  await page.reload();
-  assert.equal(await theme.inputValue(), "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  for(const theme of ["light","system"]){
+    await page.evaluate(theme => localStorage.setItem("mindclash.display", JSON.stringify({theme, motion:"reduced",collapsed:true})),theme);
+    await page.reload();
+    await page.locator(".app-frame[data-motion-level=reduced]").waitFor();
+    assert.equal(await page.getByLabel("Farbschema",{exact:true}).count(),0);
+    assert.equal(await colorScheme(),"dark");
+  }
   assert.equal(
     await page.getByRole("button", { name: "Sidebar umschalten" }).count(),
     0,

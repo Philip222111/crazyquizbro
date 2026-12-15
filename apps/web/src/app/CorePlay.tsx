@@ -1,4 +1,4 @@
-import { Orbit, type OrbitMode } from "./Orbit";
+import { ModeSummary } from "./CoreOnlinePages";
 import { playMode } from "./playMode";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -78,12 +78,8 @@ function savedOptions(account: string, mode: string) {
 }
 
 export function CoreModeCards({
-  home = false,
-  onPreview,
   selected,
 }: {
-  home?: boolean;
-  onPreview?: (mode: OrbitMode) => void;
   selected?: (typeof modes)[number][0];
 }) {
   const { label } = useI18n();
@@ -97,10 +93,6 @@ export function CoreModeCards({
         .map(([id, title, description, Icon]) => (
           <Link
             className="mode-card"
-            onPointerEnter={() => onPreview?.(id)}
-            onPointerLeave={() => onPreview?.("idle")}
-            onFocus={() => onPreview?.(id)}
-            onBlur={() => onPreview?.("idle")}
             data-mode={
               {
                 pyramid: "casual",
@@ -112,7 +104,7 @@ export function CoreModeCards({
             key={id}
             to={"/play?modus=" + id}
             aria-current={
-              !home && selected === id ? "true" : undefined
+              selected === id ? "true" : undefined
             }
           >
             <span className="mode-art" aria-hidden="true">
@@ -121,7 +113,7 @@ export function CoreModeCards({
               </span>
             </span>
             <span className="mode-copy">
-              {home ? <h3>{label(title)}</h3> : <h2>{label(title)}</h2>}
+              <h2>{label(title)}</h2>
               <span>{label(description)}</span>
             </span>
             <ArrowUpRight className="mode-arrow" size={17} aria-hidden="true" />
@@ -468,7 +460,7 @@ export default function CorePlay() {
               />
             ) : state.status !== "authenticated" ? (
               <Card className="core-panel core-setup mode-entry">
-                <Orbit mode={mode} />
+                {(mode === "ranked" || mode === "unranked") && <ModeSummary mode={mode} />}
                 <h2>
                   {label(modes.find(([id]) => id === mode)?.[1] ?? "Spielen")}
                 </h2>

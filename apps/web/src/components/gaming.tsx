@@ -33,6 +33,7 @@ export const ranks = {
   Grandmaster: "#f2a8fd",
   Legend: "#ffc17e",
   "Mind God": "#b4fdff",
+  Mindmaster: "#ffde83",
 } as const;
 export type Rank = keyof typeof ranks;
 export function RankEmblem({ rank, size = 54 }: { rank: Rank; size?: number }) {
@@ -105,6 +106,16 @@ export function RankEmblem({ rank, size = 54 }: { rank: Rank; size?: number }) {
         <path
           fill="currentColor"
           d="M15 13h4v4h-4zm38 0h4v4h-4zM34 56h4v4h-4z"
+        />
+      )}
+      {rank === "Mindmaster" && (
+        <path
+          d="M22 18 19 6l10 6L36 2l7 10 10-6-3 12-14 5Z M9 48l8 12 10 5M63 48l-8 12-10 5"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          fill="currentColor"
+          fillOpacity=".28"
         />
       )}
       {tier === 8 && (

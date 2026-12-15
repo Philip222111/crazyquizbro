@@ -1,4 +1,9 @@
 export default {
+  "Gefülltes Feld": "Casilla llena",
+  "Leeres Feld": "Casilla vacía",
+  "Raute als Platzhalter": "Rombo que sustituir",
+  "steht vor": "precede a",
+  "Bereit zum Abheben?": "¿Todo listo para despegar?",
   "Antworten ansehen": "Revisar respuestas",
   "Nur Fehler und Zeitüberschreitungen": "Solo errores y tiempo agotado",
   "Deine Antwort": "Tu respuesta",

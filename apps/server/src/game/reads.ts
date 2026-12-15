@@ -137,6 +137,7 @@ export async function snapshot(
     view.resolution = {
       correctOptionId: rules.correctOption(pinned),
       explanation: display?.explanation ?? pinned.explanation,
+      language: display?.language ?? config.language,
       outcome: answer.gameOutcome,
       selectedOptionId: view.myOptionId,
       responseTimeMs: view.submitted ? answer.responseTimeMs : null,

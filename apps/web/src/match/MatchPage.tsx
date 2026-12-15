@@ -432,7 +432,6 @@ function MatchArena({ account, id }: { account: string; id: string }) {
           <DisplayOptions
             value={prefs}
             change={changeDisplay}
-            showTheme={false}
           />
           <Switch
             label={t("Tastaturhinweise und Zifferntasten")}

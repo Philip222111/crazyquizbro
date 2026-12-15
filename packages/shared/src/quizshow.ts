@@ -1,3 +1,4 @@
+import type { Locale } from "./locales.js";
 import { z } from "zod";
 import { CORE_PATH, type GameQuestion } from "./game.js";
 
@@ -117,6 +118,7 @@ export type ShowFrame = {
   reveal: {
     correct: string;
     explanation: string;
+    language?: Locale;
     ownCorrect: boolean | null;
   } | null;
   failure: "CONTENT_WITHDRAWN" | null;

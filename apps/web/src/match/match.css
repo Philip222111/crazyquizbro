@@ -345,14 +345,6 @@
 .match-submission :is([role="alert"], button) {
   margin-top: 0.45rem;
 }
-.match-resolution {
-  margin-top: 1.2rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(10rem, 0.55fr);
-  gap: 1rem;
-}
 .match-explanation h2 {
   font-size: 1.22rem;
   font-weight: var(--weight-bold);
@@ -879,25 +871,8 @@
   border: 2px solid currentColor;
   border-radius: 50%;
 }
-[data-resolution=CORRECT] .round-seal { color: var(--success); }
-[data-resolution=INCORRECT] .round-seal { color: var(--danger); }
-[data-resolution=TIMEOUT] .round-seal { color: var(--legendary); }
 @media (prefers-reduced-motion: no-preference) {
   .match-shell[data-motion-level=full] .round-seal { animation: pop-in .32s var(--ease); }
-  .match-shell[data-motion-level=full]:not([data-quality=low], [data-particles=false]) [data-resolution=CORRECT] .round-seal::after {
-    content: "";
-    position: absolute;
-    width: clamp(6rem, 11vw, 8rem);
-    aspect-ratio: 1;
-    background: repeating-conic-gradient(currentColor 0 3deg, transparent 3deg 30deg);
-    mask: radial-gradient(transparent 52%, black 54% 65%, transparent 67%);
-    animation: victory .58s var(--ease) both;
-    pointer-events: none;
-  }
-  @keyframes victory {
-    from { transform: scale(.7); }
-    to { transform: scale(1.3); opacity: 0; }
-  }
 }
 .manual-invite {display:grid;gap:.5rem;min-width:0;margin-block:.7rem}
 .manual-invite input {width:100%;min-width:0;min-height:44px}
@@ -911,25 +886,44 @@
 }
 .match-wait {color:var(--muted);font-size:.9rem}
 .answer-reveal {
-  display:flex;
-  flex-wrap:wrap;
-  align-items:baseline;
-  justify-content:center;
-  gap:.25rem .85rem;
-  padding:.65rem;
-  border-radius:var(--radius-sm);
-  background:var(--raised);
+  --signal: var(--success);
+  text-align: left;
+  position: relative;
+  background: linear-gradient(115deg, color-mix(in srgb,var(--signal) 10%,var(--surface)),var(--surface));
+  border: 1px solid color-mix(in srgb,var(--signal) 30%,var(--surface));
+  border-inline-start: 4px solid var(--signal);
+  padding: .95rem 1.15rem;
+  border-radius: var(--radius);
 }
-.answer-reveal strong {color:color-mix(in srgb,var(--success) 65%,white)}
-[data-resolution=INCORRECT] .answer-reveal strong {color:color-mix(in srgb,var(--danger) 55%,white)}
-[data-resolution=TIMEOUT] .answer-reveal strong {color:var(--legendary)}
-.answer-reveal bdi {font-weight:750}
+[data-resolution=INCORRECT] .answer-reveal { --signal: var(--danger); }
+[data-resolution=TIMEOUT] .answer-reveal { --signal: var(--legendary); }
+.match-question .match-explanation header { display:flex; flex-wrap:wrap; gap:.45rem 1rem; align-items:center; justify-content:flex-start; min-height:0; background:none; padding:0; border:none; margin:0; }
+.match-explanation header strong > span { font:500 .85rem var(--font-body, sans-serif); color:#e0e3f7; margin-inline-end:.35rem; }
+.match-explanation header h2 { margin:0; font-size: 1rem; }
+.match-explanation header strong { color:var(--text); font:700 1.2rem/1.3 var(--font-display); max-width:100%; }
+.match-explanation header svg { flex:none; }
+.match-explanation p { margin:.45rem 0 0; line-height:1.5; color:#e0e3f7; }
+.match-question > .match-breakdown {
+  display: flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.5rem 1rem;
+  justify-content:space-between;
+  background:none;
+  border:0;
+  padding:.75rem 0 0;
+}
+.match-question > .match-breakdown dl { display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin:0; }
+.match-question > .match-breakdown dd { margin:0; }
+.match-question > .match-breakdown-title strong { font-size:1.12rem; }
 @media (max-width:600px) {
   .match-question .match-question-heading {gap:.45rem;margin-block:.6rem}
   .match-question .match-question-meta {gap:.3rem}
   .match-question .round-seal {width:2.6rem}
   .match-question .round-seal svg {width:1.5rem}
-  .match-question .match-resolution {margin-top:.7rem;padding-top:.6rem}
+  .match-question .match-resolution {padding:.7rem .85rem}
+  .match-explanation header strong { font-size:1rem; }
+  .match-explanation p { font-size:.9rem; }
   .match-question .match-answers {gap:.4rem}
   .match-question .match-answer {min-height:48px;padding-block:.38rem}
   .match-question .match-question-heading h1 {font-size:clamp(1.22rem,5vw,1.55rem)}

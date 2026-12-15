@@ -83,14 +83,13 @@ test(
     await page.goto(base + "/");
     await scene(page, "home");
     await page.locator(".flight .pilot").waitFor();
-    await page
-      .locator('.core-home a[href="/universe/geografie"]')
-      .first()
-      .waitFor();
+    assert.equal(await page.locator(".core-home :is(.core-modes, .dash-worlds)").count(), 0);
     assert.deepEqual([...assets], ["/environments/home.webp"]);
     assert.ok((await page.locator(".env-water").count()) >= 2);
     const mark = page.locator(".app-mark");
     const start = await mark.boundingBox();
+    await page.locator('.app-nav a[href="/play"]').click();
+    await scene(page,"training");
     const ranked = page.locator('a[href="/play?modus=ranked"]');
     await ranked.focus();
     await ranked.press("Enter");
@@ -206,6 +205,7 @@ test(
     await scene(page, "worlds");
     await page.locator('.app-nav a[href="/"]').click();
     await scene(page, "home");
+    await page.locator('.app-nav a[href="/play"]').click();
     await page.locator('a[href="/play?modus=ranked"]').click();
     await scene(page, "ranked");
     assert.match(
