@@ -1,4 +1,5 @@
 export default {
+  "Öffentlicher Test · Fragen noch in Prüfung": "Öffentlicher Test · Fragen noch in Prüfung",
   "Kartograf": "Kartograf",
   "Konturlinien": "Konturlinien",
   "Chronistin": "Chronistin",

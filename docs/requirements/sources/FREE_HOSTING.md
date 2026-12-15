@@ -13,3 +13,15 @@ Frage im Chat
 Antwort des Auftraggebers
 
 > Ja, OpenTDB für den öffentlichen Test freigeben
+
+## Erweiterung am 15. Dezember 2026
+
+> behebe alle noch offenen fehler bei fragen/anforderungen an mich stelle diese einfach denke daRAN DAS wirklich alles 1 zu 1 so gehostet ist wie ich es hier lokal habe(Au alle sprachen online funktion und alles) da ich auf einem anderen gerät weiterarbeiten können muss
+
+Zum zusätzlichen lokalen Bestand von 24’000 Entwürfen in sechs Sprachen und 105 deutschsprachigen Fragen
+
+> Auch öffentlich als klar gekennzeichneter Testbestand, sofern die jeweiligen Rechte das erlauben
+
+Zum E-Mail-Versand
+
+> Noch nicht, kostenlosen Weg vorbereiten

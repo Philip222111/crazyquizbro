@@ -99,7 +99,9 @@ export function QuickPlay() {
         <SlidersHorizontal size={15} aria-hidden="true" />
         {t("Modus wechseln")}
       </Link>
-      {openTriviaOnly && <OpenTriviaCredit language={nativeNames.en} />}
+      {(openTriviaOnly || (import.meta.env.VITE_PUBLIC_TRIAL === "true" && language === "en")) && (
+        <OpenTriviaCredit language={nativeNames.en} />
+      )}
     </div>
   );
 }

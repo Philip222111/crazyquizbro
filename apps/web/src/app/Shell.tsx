@@ -334,6 +334,11 @@ function ApplicationShell() {
         </div>
       </header>
       <div className="app-body">
+        {import.meta.env.VITE_PUBLIC_TRIAL === "true" && (
+          <div className="trial-notice" role="status">
+            {t("Öffentlicher Test · Fragen noch in Prüfung")}
+          </div>
+        )}
         <main id="page" tabIndex={-1} ref={content} aria-busy={busy}>
           {platform?.maintenance &&
           !["/system", "/login", "/maintenance"].includes(pathname) ? (

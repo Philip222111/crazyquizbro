@@ -1,4 +1,5 @@
 export default {
+  "Öffentlicher Test · Fragen noch in Prüfung": "Test public · Questions en cours de vérification",
   "Kartograf": "Cartographe",
   "Konturlinien": "Courbes de niveau",
   "Chronistin": "Chroniqueuse",

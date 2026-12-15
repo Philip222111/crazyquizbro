@@ -32,7 +32,7 @@ test(
       if (request.method() === "POST" && request.url().endsWith("/training/matches"))
         starts.push(request.postDataJSON().config);
     });
-    await p.locator(".quick-play button").press("Enter");
+    await p.locator(".quick-play button").click();
     await p.waitForURL("**/match/*");
     assert.equal(starts.length, 1);
     assert.equal(starts[0].questionCount, 5);

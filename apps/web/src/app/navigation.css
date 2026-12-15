@@ -266,6 +266,14 @@
 .guest a:hover {
   background: var(--surface);
 }
+.trial-notice {
+  padding: 0.3rem 1rem;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
 .app-body {
   min-width: 0;
 }

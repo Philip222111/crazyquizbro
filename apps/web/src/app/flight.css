@@ -25,6 +25,7 @@
   --shade: #7631e7;
 }
 .launch-site {
+  pointer-events: none;
   position: absolute;
   inset: 0 0 3.15rem;
   z-index: -1;
@@ -294,6 +295,7 @@
   );
   background: transparent;
 }
+.app-body:has(> .trial-notice) .core-home .flight,
 body:has(> [role="status"]:first-child) .core-home .flight {
   min-height: calc(
     100svh - var(--chrome-height) - 6.5rem - var(--dock-clearance, 0px)

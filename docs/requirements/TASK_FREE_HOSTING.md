@@ -7,3 +7,7 @@ Die aktuelle Version mit Frontend, persistentem Spielserver, PostgreSQL und Redi
 ## HOST-02 · Öffentlicher Test mit OpenTDB
 
 15. Dezember 2026 · [Freigabe](sources/FREE_HOSTING.md). Der erste öffentliche Gasttest erhält ausschliesslich die 5’299 englischen Fragen aus dem verifizierten OpenTDB-Bestand. Quellenangabe, Lizenz, Bindung der Fragen und Antworten an den genehmigten Bestand sowie die transaktionale Prüfung je Version beibehalten. Privater und deutscher Bestand sind ausgeschlossen. Der lokale Import bleibt auf lokale Datenbanken beschränkt. Die neue Freigabe ersetzt keine persönliche Kontofreigabe.
+
+## HOST-03 · Mehrsprachiger Test und Gerätewechsel
+
+15. Dezember 2026 · [Erweiterter Auftrag](sources/FREE_HOSTING.md). Alle sechs Oberflächensprachen und den spielbaren Testbestand samt Online-Duellen bereitstellen. Entwürfe für den öffentlichen Test kennzeichnen und nach Rechten abgrenzen. Diese Freigabe erweitert HOST-02, ohne fachliche Prüfungen zu ersetzen. Den schnellen Einstieg mit der Maus prüfen. Die Weiterarbeit mit beiden Repositorys dokumentieren. Kostenlosen Versandweg vorbereiten, keine persönlichen Daten oder Geheimnisse übertragen.
