@@ -1,4 +1,19 @@
-# HOST-01 bis HOST-03 · Öffentlicher Spieltest
+# HOST-01 bis HOST-04 · Öffentlicher Spieltest
+
+## HOST-04 · Öffentliche Registrierung am 15. Dezember 2026
+
+[Auftrag](../requirements/TASK_FREE_HOSTING.md) · [SMTP-Einrichtung](../DEVICE_HANDOFF.md) · [API](../AUTH_API.md) · [Registrierungsseite](https://crazyquizbro-beryl.vercel.app/register)
+
+**BLOCKIERT für die echte Kontoerstellung bis zum Anschluss des Maildienstes.** Die Diagnose und die Anzeige vor der Eingabe sind auf Vercel und Render mit Stand dec0ced live. Die öffentliche Anfrage ergab vor der Änderung HTTP 503. Die E-Mail-Bestätigung bleibt erforderlich. Der Auftraggeber richtet den bestätigten Absender und die SMTP-Zugangsdaten in Render ein. Keine Daten aus dem Screenshot benutzt, kein persönliches Konto angelegt und keine externe Testnachricht gesendet.
+
+Server und Web-App prüfen vor der Registrierung die Verfügbarkeit der SMTP-Verbindung. Bei einem Ausfall kann man erneut prüfen oder ins Gasttraining wechseln. Passwortwiederherstellung und erneute Bestätigung berücksichtigen das Ergebnis ebenfalls. Das Öffnen eines vorhandenen Bestätigungslinks und der Login bleiben unabhängig. Der neue Statusendpunkt gibt nur einen booleschen Wert aus. Die Netzprüfung versendet keine Mail und sagt nichts über die tatsächliche Zustellung aus.
+
+- Ausgangsstand 48ffe94 mit origin abgeglichen. Fünf Prüfungen für Authentifizierung und öffentliche Seite bestanden. GitHub Actions blieben ausgesetzt.
+- Server-Build, Web-Build mit Typprüfung, zwei Web-Build-Tests und Lint bestanden. Neun Prüfungen mit auth.browser, auth.integration, free-hosting.integration und ui-locales bestanden. Fehlende Konfiguration und nicht erreichbarer SMTP-Server hinterliessen keine Benutzer oder Token. Die Wiederholung, Registrierung, Verifizierung, Anmeldung und Wiederherstellung mit einem isolierten Postfach funktionierten. Bestehende Prüfungen für Tastatur und Barrierefreiheit bestanden.
+- Öffentliche Browserprüfung mit Chromium, reduzierter Bewegung und 390 × 844 sowie 1440 × 900 Pixeln. Alle sechs Sprachfassungen des Hinweises erschienen ohne horizontales Überlaufen. Ohne Maildienst waren keine E-Mail- oder Passwortfelder auf der Registrierungsseite sichtbar. Die erneute Prüfung per Eingabetaste, der Gastzugang zum Training, die beiden Mailanforderungen und der Aufruf der Anmeldung funktionierten. Der Server meldete bei der Prüfung noch keine verfügbare Mailverbindung.
+- Nach Einrichtung auf Render den öffentlichen Status und die echte Zustellung mit einem autorisierten Testpostfach prüfen. Die öffentlichen Abläufe für Link, Login, erneute Bestätigung und Passwort-Reset bleiben bis dahin offen. Lokal mit der Testinfrastruktur und dem Befehl `node --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/auth.browser.mjs tests/auth.integration.mjs tests/free-hosting.integration.mjs tests/ui-locales.test.mjs` wiederholen.
+
+## Abnahmestand HOST-01 bis HOST-03
 
 15. Dezember 2026 · [Öffentlicher Test](https://crazyquizbro-beryl.vercel.app) · [Gerätewechsel und Mail-Einrichtung](../DEVICE_HANDOFF.md) · [Anforderungen](../requirements/TASK_FREE_HOSTING.md)
 
