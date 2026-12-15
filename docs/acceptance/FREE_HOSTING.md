@@ -1,4 +1,49 @@
-# HOST-01 · Gratisbetrieb
+# HOST-01 bis HOST-03 · Öffentlicher Spieltest
+
+15. Dezember 2026 · [Öffentlicher Test](https://crazyquizbro-beryl.vercel.app) · [Gerätewechsel und Mail-Einrichtung](../DEVICE_HANDOFF.md) · [Anforderungen](../requirements/TASK_FREE_HOSTING.md)
+
+**HOST-02 und HOST-03 sind für das Gastspiel und den Katalog abgenommen. HOST-01 bleibt für den vollständigen Kontobetrieb BLOCKIERT.** Der Absender muss noch beim Mailanbieter bestätigt und die SMTP-Verbindung in Render konfiguriert werden. Keine Bestätigung persönlicher Konten, kein Umgehen von Verifizierungen und keine Übernahme lokaler Sitzungen oder Spielergebnisse.
+
+## Aktuelle Bereitstellung
+
+- Vercel Hobby, Projekt crazyquizbro. Die öffentliche Domain zeigt die Testbereitstellung des Entwicklungsbranches mit Frontendstand 5547839. Der öffentliche Test ist eine bewusste Aktualisierung der bisherigen Domain. Die Web-Dateien, API-Funktion und Vercel-Konfiguration blieben bis f3f2b5c unverändert. Keine Integration in main und keine GitHub Actions.
+- Render Free, Dienst mindclash-quiz-api in Frankfurt. Manuelles Deployment f3f2b5c mit Training und Online-Modus aktiviert. Im tatsächlichen Dienst lädt Node die eigene geheime Umgebung aus /etc/secrets/mindclash.env. Der Blueprint ist eine Vorlage für die erste leere Installation. Die 33 Migrationen wurden separat auf dem direkten Neon-Anschluss angewandt. Vercel leitet /api über die eigene Domain weiter. Datenbank und Redis lieferten bei der öffentlichen Bereitschaftsprüfung beide verfügbar. Der Diagnosewert realtime betrifft das abgeschaltete WebSocket-Testlabor.
+- Separates Neon-Free-Projekt und Upstash Free, keine kostenpflichtige Bereitstellung. Die Datenbank belegte nach dem Import rund 649 MiB. Vor grossen weiteren Paketen Speicher und Kontingente prüfen. Keine Last- oder Langzeitmessung. Der erste Zugriff auf einen schlafenden Render-Dienst kann verzögert sein. Die Web-App wartet in der Testumgebung bis zu 60 Sekunden.
+- Privater Branch feat/world-question-bank im Repository mindclash-content. 0fa1630 enthält das reine deutsche Fragenpaket, 171e88a zusätzlich die zuvor unversionierten Arbeitsstände der Autoren. Keine privaten Lösungen im Produktrepository. Der Wechsel auf ein zweites physisches Gerät wurde nicht vor Ort erprobt.
+
+## Bestand und Schutz
+
+Der Stand umfasst 149’404 veröffentlichte Fassungen. 24’000 Gruppen mit je sechs Sprachen bilden 144’000 Testfassungen, hinzu kommen 5’299 englische Fragen von [Open Trivia DB](https://opentdb.com/) unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) und 105 zusätzliche Fragen aus den lokalen deutschen Veröffentlichungen. Die Schweizer Texte werden der Auswahl de zugeordnet und nicht als Übersetzungen behandelt. Kein exakter Texttreffer dieser 105 Fragen in den 24’000 deutschen Entwürfen. Regionale, sinngleiche oder ähnlich aufgebaute Fragen sind damit nicht ausgeschlossen.
+
+- HOST-02 nutzt einen festgelegten Manifest-Hash, Nachweise für jede Frage, die SQL-Prüfung in Migration 31 und eine einmalige Transaktion. Der Import veränderte keine lokalen Veröffentlichungen.
+- HOST-03 nutzt die privaten Weltdateien, das Manifest und die Herkunftsfelder. Die angegebenen Quellen sind eigene Texte und CC0-Daten, darunter [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing), [Open Quiz Bank](https://github.com/tamino-martinius/node-open-quiz-bank) und das [Tierdatenarchiv](https://api.figshare.com/v2/articles/3563457). Die Zusatzfragen basieren auf den bestehenden Projekttexten mit Verweisen auf das private Repository, NASA und RFC Editor. Dies ist eine Herkunftsprüfung, keine Einzelbegutachtung aller Inhalte oder Rechte.
+- Migrationen 32 und 33 binden die beiden Testpakete an feststehende Summen und Fingerabdrücke. Text, Erklärung, Stufe, Thema, Sprache, Termine, Antwortzuordnungen und kanonische IDs sind gebunden. Der Import verifiziert den Datenstand und protokolliert die Freigabe je Paket. Der Quellencheck betrifft das Manifest. Die fachliche Prüfung der Entwürfe bleibt offen und die Oberfläche kennzeichnet den Test in allen sechs Sprachen. Keine erfundenen menschlichen Prüfvermerke. Die bekannten Inhaltsgrenzen aus [BANK-04](BALANCED_BANK.md) gelten weiter.
+
+## Prüfungen und Fehlerbehebung am 15. Dezember
+
+Vor HOST-03 bestanden die drei Prüfungen für OpenTDB, sauberen Hostingstart und das Duell auf Englisch und Portugiesisch. Lint, Server-Build, Web-Build mit Typprüfung und beide Web-Build-Tests bestanden. Die isolierten Tests liefen gegen lokale Testdienste. Die grossen Tests erfordern das private Nachbarrepository.
+
+- OpenTDB 2/2 inklusive Transaktionsabbruch bei veränderter Antwort. Der Vollimport mit 33 Migrationen prüfte 144’000 plus 105 Testfassungen, die Ablehnung anderer Fingerabdrücke und geänderter Antworten, die Wiederholungssperre, die sechs Sprachen und den gemeinsamen Pool. Keine Spieler oder Scheinprüfungen im Importtest.
+- Gastspiel, Münzen, Shop und Weltwahl 2/2 im lokalen Browser. Die dekorative Bodenebene fing Mausklicks ab. Sie reagiert jetzt nicht mehr auf Zeigerereignisse. Der Shop-Test klickt auf den Schnellstart. Die Pyramide und das Teamspiel bestanden im Integrationstest. Die zwei Prüfungen für isolierte Verwaltung und lokale Freigabe bestanden.
+- Bei der öffentlichen Weltübersicht verursachte ein fester Datenbank-Socket-Timeout von zwei Sekunden HTTP 500. Der Socket folgt jetzt dem Anfragezeitlimit. Eine alternative Sammelabfrage wurde nach langsamer Ausführung im Test verworfen. Nur der eigene Test-Query wurde abgebrochen. Der Quizshow-Test stiess einmal auf eine Windows-Dateisperre. Nach Korrektur bestanden Vollimport, Quizshow und zweisprachiges Browserduell 3/3. In der Pyramide werden die Antworten erst für die ausgewählten Kandidaten materialisiert.
+- Authentifizierung und Hauptabläufe 5/5 einschliesslich lokaler E-Mail-Verifikation und Wiederherstellung. Der öffentliche Versand, die Registrierung mit echten E-Mails und ein öffentliches Duell zwischen zwei verifizierten Konten wurden mangels Mailzugang nicht abgenommen. Das isolierte Browserduell mit Englisch und Portugiesisch prüft das Warten auf die zweite Antwort und die lokalisierte Auflösung.
+- Öffentliche Domain in Chromium geprüft. Gastduelle mit deutschen und portugiesischen Fragen jeweils bis zur Auswertung von fünf Antworten, Shop nach dem portugiesischen Duell, Secure- und HttpOnly-Cookie, Tagesrätsel, Hintergrund und englischer Quellenhinweis. In der mobilen Ansicht bei 390 Pixeln alle sechs Sprachen und direkte Seitenaufrufe ohne horizontales Überlaufen geprüft. Bei 375 Pixeln eine Welt mit deutscher Oberfläche und französischen Fragen bis zur Trainingsauswahl geprüft. Der erneute öffentliche Test meldete 24 Welten und in jeder mindestens 1’000 Fragen je Sprache. Kein vollständiger Test sämtlicher Individualfragen, Browser oder Funktionen hinter der Kontoanmeldung.
+
+### Wiederholen
+
+```powershell
+corepack pnpm infra:test:up
+corepack pnpm build:base
+corepack pnpm lint
+corepack pnpm test:web-build
+$env:OPENTDB_HOST_TEST_ROOT=(Resolve-Path ../mindclash-content/opentdb-verified).Path
+$env:BALANCED_BANK_TEST_ROOT=(Resolve-Path ../mindclash-content/world-bank-balanced-2026-12-14).Path
+node --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/hosted-opentdb.integration.mjs tests/hosted-trial.integration.mjs tests/quizshow.integration.mjs tests/duel-languages.browser.mjs
+$env:MINDCLASH_PUBLIC_SMOKE="1"
+node --test tests/public-host.browser.mjs
+```
+
+## Historischer Zwischenstand vor der Freigabe von HOST-02 und HOST-03
 
 15. Dezember 2026 · [Auftrag](../requirements/TASK_FREE_HOSTING.md) · [Matrix](../requirements/REQUIREMENTS_MATRIX.md)
 
