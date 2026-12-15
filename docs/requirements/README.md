@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[HOST-04](TASK_FREE_HOSTING.md) · [Öffentliche Registrierung](../acceptance/FREE_HOSTING.md)
+
 [HOST-01 bis HOST-03](TASK_FREE_HOSTING.md) · 15. Dezember 2026. Kostenlose Testbereitstellung der Anwendung mit OpenTDB, mehrsprachigem Testbestand und Gerätewechsel.
 
 [TIP-01](TASK_LOBBY_TIPS.md) · 15. Dezember 2026. Zufällige Spieltipps mit Ladebalken in der Lobby.

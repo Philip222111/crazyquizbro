@@ -1,4 +1,6 @@
 export default {
+  "Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.": "L’envoi d’e-mails est indisponible pour le moment. Réessaie plus tard.",
+  "Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.": "Impossible de joindre le serveur. Vérifie ta connexion Internet.",
   "Öffentlicher Test · Fragen noch in Prüfung": "Test public · Questions en cours de vérification",
   "Kartograf": "Cartographe",
   "Konturlinien": "Courbes de niveau",

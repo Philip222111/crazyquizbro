@@ -10,6 +10,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { validUsername } from "@mindclash/shared";
+import { MailWarning, RefreshCw } from "lucide-react";
 import { PageLayout } from "../app/PageLayout";
 import { Card } from "../components/ui";
 import { useAuth } from "./AuthProvider";
@@ -51,6 +52,21 @@ function AuthForm({ title, path }: { title: string; path: string }) {
   const forgot = path === "/forgot-password";
   const wantsEmail = register || forgot || (!login && !verify && !reset);
   const pendingEmail = params.get("bestaetigung") === "1";
+  const [mail, setMail] = useState<"loading" | "ready" | "unavailable" | "offline">("loading");
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    if (!wantsEmail) return;
+    const controller = new AbortController();
+    void authApi.mailAvailable(controller.signal).then(
+      (ready) => {
+        if (!controller.signal.aborted) setMail(ready ? "ready" : "unavailable");
+      },
+      () => {
+        if (!controller.signal.aborted) setMail("offline");
+      },
+    );
+    return () => controller.abort();
+  }, [wantsEmail, attempt]);
   const destination = params.get("weiter");
   const next =
     destination === account ||
@@ -96,7 +112,36 @@ function AuthForm({ title, path }: { title: string; path: string }) {
             )}
           </p>
         )}
-        {finished ? (
+        {wantsEmail && mail !== "ready" ? (
+          mail === "loading" ? (
+            <p role="status">{t("Wird geladen …")}</p>
+          ) : (
+            <div className="auth-fields">
+              <p role="alert" className="auth-mail-notice">
+                <MailWarning aria-hidden="true" />
+                {mail === "unavailable"
+                  ? t("Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.")
+                  : t("Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.")}
+              </p>
+              <button
+                type="button"
+                className="ds-button ds-button--primary"
+                onClick={() => {
+                  setMail("loading");
+                  retry((previous) => previous + 1);
+                }}
+              >
+                <RefreshCw aria-hidden="true" />
+                {t("Erneut prüfen")}
+              </button>
+              {register && auth.state.status === "guest" && (
+                <Link className="ds-button ds-button--outline" to="/play?modus=training">
+                  {t("Als Gast spielen")}
+                </Link>
+              )}
+            </div>
+          )
+        ) : finished ? (
           <div role="status">
             <p>{label(finished)}</p>
             <Link to="/login">{t("Zur Anmeldung")}</Link>

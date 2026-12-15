@@ -11,3 +11,9 @@ Die aktuelle Version mit Frontend, persistentem Spielserver, PostgreSQL und Redi
 ## HOST-03 · Mehrsprachiger Test und Gerätewechsel
 
 15. Dezember 2026 · [Erweiterter Auftrag](sources/FREE_HOSTING.md). Alle sechs Oberflächensprachen und den spielbaren Testbestand samt Online-Duellen bereitstellen. Entwürfe für den öffentlichen Test kennzeichnen und nach Rechten abgrenzen. Diese Freigabe erweitert HOST-02, ohne fachliche Prüfungen zu ersetzen. Den schnellen Einstieg mit der Maus prüfen. Die Weiterarbeit mit beiden Repositorys dokumentieren. Kostenlosen Versandweg vorbereiten, keine persönlichen Daten oder Geheimnisse übertragen.
+
+## HOST-04 · Öffentliche Registrierung
+
+15. Dezember 2026 · [Fehlermeldung](sources/FREE_HOSTING.md). Die öffentliche Kontoregistrierung prüfen und die Ursache der Nichtverfügbarkeit beheben. Serverzustand vor dem Erfassen von Zugangsdaten anzeigen. Bestehende Konten, Faktoren und Bestätigungen schützen. Sprachfassungen, erfolgreiche und abgewiesene Registrierungen sowie Login prüfen.
+
+Die Entscheidung des Auftraggebers bestätigt T11-001. Der Auftraggeber verifiziert den Brevo-Absender und hinterlegt die SMTP-Daten in Render. Die Anwendung darf fehlenden Versand weder durch eine automatische Aktivierung ersetzen noch als erfolgreichen Versand ausgeben.

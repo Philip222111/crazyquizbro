@@ -67,6 +67,22 @@
   background: var(--card, #121723);
   color: inherit;
 }
+.auth-mail-notice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 1rem;
+  margin: 0 0 0.5rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  line-height: 1.5;
+}
+.auth-mail-notice svg {
+  flex: none;
+  color: var(--primary);
+}
 .auth-password {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

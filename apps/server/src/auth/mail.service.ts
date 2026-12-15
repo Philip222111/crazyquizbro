@@ -61,8 +61,31 @@ export class AuthMail {
     });
   }
 
-  checkConfigured() {
-    if (!this.transport) throw new ApiException("SERVICE_UNAVAILABLE", 503);
+  private probe?: Promise<boolean>;
+  private refreshAt = 0;
+
+  // Verify the connection and credentials without sending a message. Share
+  // the probe between callers so opening the form cannot flood the relay.
+  available(): Promise<boolean> {
+    if (!this.transport || this.pending >= 8) return Promise.resolve(false);
+    if (this.probe && Date.now() < this.refreshAt) return this.probe;
+    this.refreshAt = Infinity;
+    this.probe = this.transport.verify().then(
+      () => {
+        this.refreshAt = Date.now() + 60_000;
+        return true;
+      },
+      () => {
+        this.refreshAt = Date.now() + 10_000;
+        this.logger.event("WARN", "auth.mail_unavailable", { kind: "connection" });
+        return false;
+      },
+    );
+    return this.probe;
+  }
+
+  async checkConfigured() {
+    if (!(await this.available())) throw new ApiException("SERVICE_UNAVAILABLE", 503);
   }
 
   send(
@@ -96,9 +119,10 @@ export class AuthMail {
     this.pending++;
     void this.transport
       .sendMail({ from: this.from, to, subject, text })
-      .catch(() =>
-        this.logger.event("WARN", "auth.mail_delivery_failed", { kind }),
-      )
+      .catch(() => {
+        this.refreshAt = 0;
+        this.logger.event("WARN", "auth.mail_delivery_failed", { kind });
+      })
       .finally(() => {
         this.pending--;
       });

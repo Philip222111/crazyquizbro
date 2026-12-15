@@ -1,4 +1,6 @@
 export default {
+  "Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.": "L’invio di email non è al momento disponibile. Riprova più tardi.",
+  "Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.": "Impossibile raggiungere il server. Controlla la connessione a Internet.",
   "Öffentlicher Test · Fragen noch in Prüfung": "Test pubblico · Domande in fase di verifica",
   "Kartograf": "Cartografo",
   "Konturlinien": "Curve di livello",

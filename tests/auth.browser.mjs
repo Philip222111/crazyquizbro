@@ -84,7 +84,20 @@ test(
     await page
       .getByRole("heading", { name: "Bereit zum Abheben?", exact: true })
       .waitFor();
+    // Test the disconnected state before continuing through real Mailpit.
+    const statusRoute = "**/api/v1/auth/mail-status";
+    await page.route(statusRoute, (route) => route.fulfill({
+      json: { success: true, data: { available: false } },
+    }));
     await page.goto(origin + "/register");
+    await page.locator(".auth-mail-notice").waitFor();
+    assert.equal(await page.locator("input[type=password]").count(), 0);
+    assert.equal(await page.locator("input[type=email]").count(), 0);
+    if (browser.browserType().name() === "chromium")
+      await checkAccessibility(page);
+    await page.unroute(statusRoute);
+    await page.getByRole("button", {name: "Erneut prüfen"}).press("Enter");
+    await page.locator("#registration-username").waitFor();
     await page
       .getByRole("heading", { name: "Registrieren", exact: true })
       .waitFor();

@@ -25,3 +25,13 @@ Zum zusätzlichen lokalen Bestand von 24’000 Entwürfen in sechs Sprachen und 
 Zum E-Mail-Versand
 
 > Noch nicht, kostenlosen Weg vorbereiten
+
+## Meldung vom 15. Dezember 2026
+
+> account erstellen geht auch noch nicht
+
+Der beigefügte Screenshot zeigt die allgemeine Nichtverfügbarkeitsmeldung auf der öffentlichen Registrierungsseite. Private Eingaben sind nicht Teil des Nachweises.
+
+Antwort des Auftraggebers zur Registrierungsvariante
+
+> E-Mail-Bestätigung beibehalten. Ich richte einen kostenlosen Brevo-Absender ein und hinterlege die SMTP-Daten bei Render.

@@ -22,8 +22,12 @@ export class Accounts {
     private readonly mail: AuthMail,
   ) {}
 
+  async mailStatus() {
+    return { available: await this.mail.available() };
+  }
+
   async register(input: z.infer<typeof RegisterDto.schema>) {
-    this.mail.checkConfigured();
+    await this.mail.checkConfigured();
     const { username, email, password } = input;
     const passwordHash = await this.security.hashPassword(password);
     const token = newSecret();
@@ -109,8 +113,8 @@ export class Accounts {
     return session;
   }
 
-  request(email: string, purpose: AuthenticationTokenPurpose) {
-    this.mail.checkConfigured();
+  async request(email: string, purpose: AuthenticationTokenPurpose) {
+    await this.mail.checkConfigured();
     void this.issue(email, purpose).catch(() =>
       this.security.event("mail_request_failed"),
     );

@@ -52,6 +52,12 @@ function sessions(value: unknown): AuthSession[] {
 }
 
 export const authApi = {
+  mailAvailable: (signal: AbortSignal) =>
+    api.get(AUTH_PATH + "/mail-status", (value) => {
+      const { available } = object(data(value));
+      if (typeof available !== "boolean") throw new ApiClientError("invalid");
+      return available;
+    }, { ...options, signal }),
   me: (signal: AbortSignal) =>
     api.get(AUTH_PATH + "/me", user, { ...options, signal }),
   login: (input: { identity: string; password: string; remember: boolean }) =>

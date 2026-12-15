@@ -31,6 +31,10 @@ test("A clean hosted schema starts without local publications or enabled matches
   const { data } = await puzzle.json();
   assert.equal(data.options.length, 4);
   assert.equal("correct" in data, false);
+  const mail = await fetch(server.base + "/api/v1/auth/mail-status");
+  assert.equal(mail.status, 200);
+  assert.deepEqual((await mail.json()).data, { available: false });
+  assert.equal(mail.headers.get("cache-control"), "no-store");
   const me = await fetch(server.base + "/api/v1/auth/me");
   assert.equal(me.status, 401);
   assert.equal(await database.db.user.count(), 0);

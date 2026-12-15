@@ -1,4 +1,6 @@
 export default {
+  "Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.": "Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.",
+  "Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.": "Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.",
   "Öffentlicher Test · Fragen noch in Prüfung": "Öffentlicher Test · Fragen noch in Prüfung",
   "Kartograf": "Kartograf",
   "Konturlinien": "Konturlinien",

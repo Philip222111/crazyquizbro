@@ -62,7 +62,7 @@ export class AccountChanges {
     },
   ) {
     const userId = identity.user.id;
-    this.mail.checkConfigured();
+    await this.mail.checkConfigured();
     const token = newSecret();
     const result = await this.prisma.db.$transaction(async (tx) => {
       await lockUser(tx, userId);

@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[HOST-04](TASK_FREE_HOSTING.md) · [Öffentliche Registrierung](../acceptance/FREE_HOSTING.md)
+
 [HOST-01 bis HOST-03](TASK_FREE_HOSTING.md) · [Stand der kostenlosen Testbereitstellung](../acceptance/FREE_HOSTING.md)
 
 [TIP-01](TASK_LOBBY_TIPS.md) · [Spieltipps und automatischer Wechsel](../acceptance/LOBBY_TIPS.md)

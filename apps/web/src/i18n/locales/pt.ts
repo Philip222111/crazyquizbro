@@ -1,4 +1,6 @@
 export default {
+  "Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.": "O envio de e-mails está indisponível no momento. Tenta novamente mais tarde.",
+  "Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.": "Não foi possível contactar o servidor. Verifica a tua ligação à Internet.",
   "Öffentlicher Test · Fragen noch in Prüfung": "Teste público · Perguntas em revisão",
   "Kartograf": "Cartógrafo",
   "Konturlinien": "Curvas de nível",

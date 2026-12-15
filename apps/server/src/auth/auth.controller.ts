@@ -72,6 +72,11 @@ export class AuthController {
     return this.changes.confirm(input.token);
   }
 
+  @Get("mail-status")
+  mailStatus() {
+    return this.accounts.mailStatus();
+  }
+
   @Post("register")
   @HttpCode(202)
   async register(@Body() input: RegisterDto, @Req() request: Request) {

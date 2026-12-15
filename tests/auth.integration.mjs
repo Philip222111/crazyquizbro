@@ -402,3 +402,18 @@ test("production cookie policy uses host prefix and rejects malformed or ambiguo
     undefined,
   );
 });
+
+test("Unavailable SMTP prevents registration before writing player or token data", async t=>{
+  const {database,server,node}=await authEnvironment(t,undefined,{AUTH_SMTP_URL:""});
+  const bad=await node({AUTH_SMTP_URL:"smtp://127.0.0.1:1"});
+  for(const api of [server,bad]){
+    assert.deepEqual((await request(api,"mail-status")).data,{available:false});
+    const rejected=await request(api,"register",{body:credentials()});
+    assert.equal(rejected.status,503);
+    assert.equal(rejected.code,"SERVICE_UNAVAILABLE");
+  }
+  assert.equal(await database.db.user.count(),0);
+  assert.equal(await database.db.authenticationToken.count(),0);
+  const connected=await node();
+  assert.deepEqual((await request(connected,"mail-status")).data,{available:true});
+});
