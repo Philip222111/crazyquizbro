@@ -41,3 +41,7 @@ Antwort des Auftraggebers zur Registrierungsvariante
 > jetzt hab ich alles
 
 Nach Eintrag der Mailkonfiguration den öffentlichen Betrieb erneut prüfen. Keine Geheimnisse oder persönlichen Kontodaten in den Nachweisen.
+
+## Erneuter Test HOST-04 am 15. Dezember 2026
+
+> los jetzt soll es gehen

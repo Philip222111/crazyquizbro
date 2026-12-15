@@ -87,7 +87,22 @@ export class AuthMail {
               : code === "ETLS"
                 ? "tls"
                 : "connection";
-        this.logger.event("WARN", "auth.mail_unavailable", { kind });
+        // Relay messages can include private data. Log only SMTP status numbers.
+        const status =
+          error instanceof Error && "responseCode" in error
+            ? error.responseCode
+            : null;
+        const smtpStatus =
+          typeof status === "number" &&
+          Number.isInteger(status) &&
+          status >= 400 &&
+          status <= 599
+            ? status
+            : undefined;
+        this.logger.event("WARN", "auth.mail_unavailable", {
+          kind,
+          smtpStatus,
+        });
         return false;
       },
     );

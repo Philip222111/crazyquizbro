@@ -127,3 +127,34 @@ test("Separate Brevo credentials use only the fixed relay and fail closed", asyn
     /Invalid AUTH_WEB_ORIGIN/,
   );
 });
+
+test("SMTP diagnostics log only the failure type and numeric relay status", async () => {
+  const { AuthMail } = await import("../apps/server/dist/auth/mail.service.js");
+  const { JsonLogger } = await import("../apps/server/dist/common/logger.js");
+  for (const responseCode of [525, 535, "535 private", 535.1, 123456, null]) {
+    const lines = [];
+    const mail = new AuthMail(
+      { mail: { url: "smtp://127.0.0.1:1025" } },
+      new JsonLogger("WARN", (line) => lines.push(JSON.parse(line))),
+    );
+    mail.transport.verify = async () => {
+      throw Object.assign(new Error("private"), {
+        code: "EAUTH",
+        response: "private",
+        responseCode,
+      });
+    };
+    assert.equal(await mail.available(), false);
+    assert.equal(lines.length, 1);
+    const { timestamp, ...logged } = lines[0];
+    assert.ok(timestamp);
+    assert.deepEqual(logged, {
+      level: "WARN",
+      event: "auth.mail_unavailable",
+      kind: "authentication",
+      ...([525, 535].includes(responseCode)
+        ? { smtpStatus: responseCode }
+        : {}),
+    });
+  }
+});

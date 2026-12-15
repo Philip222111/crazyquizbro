@@ -21,3 +21,5 @@ Die Entscheidung des Auftraggebers bestätigt T11-001. Der Auftraggeber verifizi
 15. Dezember 2026 · Ergänzung zu HOST-04. Beim erneuten Start trat ein undifferenzierter Startfehler auf. Die Konfiguration des Mailversands prüfen, Eingabefehler sicher zuordnen und das Ergebnis bei Render sowie auf der Registrierungsseite kontrollieren. Die E-Mail-Bestätigung bleibt erforderlich.
 
 HOST-04 · Die Diagnose identifiziert AUTH_SMTP_URL. Für die Einrichtung dürfen Login und SMTP-Schlüssel getrennt und unkodiert im Serverdienst eingegeben werden. Bei einer fehlerhaften Transportadresse bleiben Registrierung und Mailversand gesperrt, während der öffentliche Gastbetrieb verfügbar bleibt. Keine Änderung an den Kontoanforderungen.
+
+HOST-04 · 15. Dezember 2026 · [Erneuter Test](sources/FREE_HOSTING.md). Nach dem Speichern die öffentliche Registrierung erneut prüfen. Bei Ablehnung der SMTP-Anmeldung den numerischen Antwortcode zur Eingrenzung serverseitig erfassen. Keine Antworttexte oder Anmeldedaten speichern.
