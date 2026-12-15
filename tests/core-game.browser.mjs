@@ -173,8 +173,10 @@ test(
     await playerPage.locator(".flight .quick-play button").waitFor();
     await playerPage.locator(".daily-grid button").first().press("Enter");
     await playerPage.locator(".daily-reason").waitFor();
-    await playerPage.locator(".tip-card button").nth(1).click();
-    assert.equal(await playerPage.locator(".tip-card button").nth(1).getAttribute("aria-pressed"),"true");
+    const tip = playerPage.locator(".tip-card p");
+    const firstTip = await tip.innerText();
+    await playerPage.getByRole("button", { name: "Nächster Tipp" }).press("Enter");
+    assert.notEqual(await tip.innerText(), firstTip);
     assert.equal(
       (
         await new AxeBuilder({ page: playerPage })

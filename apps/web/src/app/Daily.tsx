@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
-import { Brain, Lightbulb, Check, X } from "lucide-react";
+import { Brain, Check, X } from "lucide-react";
+import { GameTip } from "./GameTip";
 import type { DailyPuzzle, DailyReveal } from "@mindclash/shared/game";
 import { useI18n } from "../i18n/LanguageProvider";
 import { coreApi } from "./core-api";
@@ -11,11 +12,6 @@ const prompts = {
     "{a} Kristalle werden gleichmässig auf {b} Schiffe verteilt. Wie viele pro Schiff?",
   laps: "Nova braucht {a} Minuten pro Runde. Wie lange dauern {b} Runden mit einer Pause von 5 Minuten?",
 } as const;
-const tips = [
-  "Im Duell zählt neben Tempo auch Genauigkeit.",
-  "Wähle in den Wissenswelten ein Thema zum Üben.",
-  "In der Pyramide kannst du nach einer richtigen Antwort aussteigen.",
-] as const;
 
 function Puzzle({ account }: { account: string }) {
   const { t } = useI18n();
@@ -153,29 +149,10 @@ function Puzzle({ account }: { account: string }) {
 }
 
 export function Daily({ account }: { account: string }) {
-  const { t } = useI18n();
-  const [tip, select] = useState(0);
   return (
     <div className="flight-side">
       <Puzzle account={account} key={account} />
-      <section className="lounge-panel tip-card">
-        <h2>
-          <Lightbulb aria-hidden />
-          {t("Spieltipp")}
-        </h2>
-        <p aria-live="polite">{t(tips[tip]!)}</p>
-        <div>
-          {tips.map((msg, i) => (
-            <button
-              key={msg}
-              type="button"
-              aria-label={t("Tipp") + " " + (i + 1)}
-              aria-pressed={tip === i}
-              onClick={() => select(i)}
-            />
-          ))}
-        </div>
-      </section>
+      <GameTip />
     </div>
   );
 }

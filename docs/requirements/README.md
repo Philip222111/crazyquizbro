@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[TIP-01](TASK_LOBBY_TIPS.md) · 15. Dezember 2026. Zufällige Spieltipps mit Ladebalken in der Lobby.
+
 [ASC-01 bis ASC-03](TASK_ASCENT.md) · 15. Dezember 2026. Animierte Pyramide, Startlobby und individuelles Profil nach den zwei Bildreferenzen.
 
 [HUB-01 bis HUB-06](TASK_LOBBY_FEEDBACK.md) · 15. Dezember 2026. Persönliche Startlobby, Modusstatistik, Passwortlänge, dunkle Darstellung, Rätselzeichen und Auflösung.

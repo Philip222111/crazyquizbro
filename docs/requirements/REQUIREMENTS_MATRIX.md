@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[TIP-01](TASK_LOBBY_TIPS.md) · [Spieltipps und automatischer Wechsel](../acceptance/LOBBY_TIPS.md)
+
 [ASC-01 bis ASC-03](TASK_ASCENT.md) · [Pyramide, Tagesrätsel, eigene Auszeichnungen und Profil](../acceptance/ASCENT.md)
 
 [HUB-01 bis HUB-06](TASK_LOBBY_FEEDBACK.md) · [Prüfung von Lobby, Konto, Rätseln und Auflösung](../acceptance/LOBBY_FEEDBACK.md)
