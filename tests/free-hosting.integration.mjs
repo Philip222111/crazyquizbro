@@ -40,3 +40,27 @@ test("A clean hosted schema starts without local publications or enabled matches
   assert.equal(await database.db.user.count(), 0);
   assert.equal(await database.db.question.count(), 0);
 });
+
+test("Mail configuration trims whitespace and only identifies the invalid field", async () => {
+  const { readConfig, MailConfigError } = await import(
+    "../apps/server/dist/config/runtime-config.js"
+  );
+  const setup = {
+    AUTH_MAIL_FROM: " tester@example.test ",
+    AUTH_SMTP_URL: " smtp://tester%40example.test:qa%23key@smtp-relay.brevo.com:2525 ",
+  };
+  const { mail } = readConfig(setup);
+  assert.equal(mail.from, setup.AUTH_MAIL_FROM.trim());
+  assert.equal(mail.url, setup.AUTH_SMTP_URL.trim());
+  for (const [field, value] of [
+    ["AUTH_SMTP_URL", "not-a-url-sensitive"],
+    ["AUTH_SMTP_URL", "smtp://test:bad%format@smtp-relay.brevo.com:2525"],
+    ["AUTH_MAIL_FROM", "not-an-address"],
+    ["AUTH_WEB_ORIGIN", "https://other.invalid"],
+  ]) {
+    assert.throws(
+      () => readConfig({ ...setup, [field]: value }),
+      (e) => e instanceof MailConfigError && e.field === field && e.message === "Invalid " + field,
+    );
+  }
+});

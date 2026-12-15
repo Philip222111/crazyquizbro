@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { readConfig } from "./config/runtime-config.js";
+import { MailConfigError, readConfig } from "./config/runtime-config.js";
 import { startApplication } from "./application.js";
 import { JsonLogger } from "./common/logger.js";
 
@@ -17,7 +17,10 @@ async function main() {
   }
 }
 
-void main().catch(() => {
-  new JsonLogger("ERROR").event("ERROR", "server.start_failed");
+void main().catch((error: unknown) => {
+  // Never pass exception text, connection URLs or stack traces to service logs.
+  new JsonLogger("ERROR").event("ERROR", "server.start_failed", {
+    field: error instanceof MailConfigError ? error.field : undefined,
+  });
   process.exitCode = 1;
 });

@@ -35,3 +35,9 @@ Der beigefügte Screenshot zeigt die allgemeine Nichtverfügbarkeitsmeldung auf 
 Antwort des Auftraggebers zur Registrierungsvariante
 
 > E-Mail-Bestätigung beibehalten. Ich richte einen kostenlosen Brevo-Absender ein und hinterlege die SMTP-Daten bei Render.
+
+## Fortsetzung HOST-04 am 15. Dezember 2026
+
+> jetzt hab ich alles
+
+Nach Eintrag der Mailkonfiguration den öffentlichen Betrieb erneut prüfen. Keine Geheimnisse oder persönlichen Kontodaten in den Nachweisen.

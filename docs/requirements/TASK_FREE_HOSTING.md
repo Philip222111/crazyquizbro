@@ -17,3 +17,5 @@ Die aktuelle Version mit Frontend, persistentem Spielserver, PostgreSQL und Redi
 15. Dezember 2026 · [Fehlermeldung](sources/FREE_HOSTING.md). Die öffentliche Kontoregistrierung prüfen und die Ursache der Nichtverfügbarkeit beheben. Serverzustand vor dem Erfassen von Zugangsdaten anzeigen. Bestehende Konten, Faktoren und Bestätigungen schützen. Sprachfassungen, erfolgreiche und abgewiesene Registrierungen sowie Login prüfen.
 
 Die Entscheidung des Auftraggebers bestätigt T11-001. Der Auftraggeber verifiziert den Brevo-Absender und hinterlegt die SMTP-Daten in Render. Die Anwendung darf fehlenden Versand weder durch eine automatische Aktivierung ersetzen noch als erfolgreichen Versand ausgeben.
+
+15. Dezember 2026 · Ergänzung zu HOST-04. Beim erneuten Start trat ein undifferenzierter Startfehler auf. Die Konfiguration des Mailversands prüfen, Eingabefehler sicher zuordnen und das Ergebnis bei Render sowie auf der Registrierungsseite kontrollieren. Die E-Mail-Bestätigung bleibt erforderlich.

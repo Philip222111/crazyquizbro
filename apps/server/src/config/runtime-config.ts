@@ -25,19 +25,33 @@ function readOrigins(env: NodeJS.ProcessEnv, environment: string) {
   );
 }
 
+export class MailConfigError extends Error {
+  constructor(readonly field: "AUTH_SMTP_URL" | "AUTH_MAIL_FROM" | "AUTH_WEB_ORIGIN") {
+    super("Invalid " + field);
+  }
+}
+
 function readMail(
   env: NodeJS.ProcessEnv,
   production: boolean,
   origins: readonly string[],
 ) {
   const raw =
-    env.AUTH_SMTP_URL ?? (production ? undefined : "smtp://127.0.0.1:1025");
-  const origin = env.AUTH_WEB_ORIGIN ?? origins[0];
+    env.AUTH_SMTP_URL?.trim() ?? (production ? undefined : "smtp://127.0.0.1:1025");
+  const origin = env.AUTH_WEB_ORIGIN?.trim() ?? origins[0];
   if (!origin || !origins.includes(origin))
-    throw new Error("AUTH_WEB_ORIGIN must match an allowed web origin");
+    throw new MailConfigError("AUTH_WEB_ORIGIN");
   let url: string | undefined;
   if (raw) {
-    const parsed = new URL(raw);
+    let parsed: URL;
+    try {
+      parsed = new URL(raw);
+      // Validate percent escapes before constructing the SMTP transport.
+      decodeURIComponent(parsed.username);
+      decodeURIComponent(parsed.password);
+    } catch {
+      throw new MailConfigError("AUTH_SMTP_URL");
+    }
     if (
       !["smtp:", "smtps:"].includes(parsed.protocol) ||
       !parsed.hostname ||
@@ -45,15 +59,15 @@ function readMail(
       parsed.hash ||
       (parsed.pathname && parsed.pathname !== "/")
     )
-      throw new Error("Invalid AUTH_SMTP_URL");
+      throw new MailConfigError("AUTH_SMTP_URL");
     url = parsed.href;
   }
-  const from = env.AUTH_MAIL_FROM ?? "no-reply@mindclash.test";
+  const from = env.AUTH_MAIL_FROM?.trim() ?? "no-reply@mindclash.test";
   if (
     !/^[a-z0-9._+%-]+@[a-z0-9.-]+$/i.test(from) ||
     (production && url && !env.AUTH_MAIL_FROM)
   )
-    throw new Error("Invalid AUTH_MAIL_FROM");
+    throw new MailConfigError("AUTH_MAIL_FROM");
   return { url, from, origin };
 }
 export function readConfig(env: NodeJS.ProcessEnv) {

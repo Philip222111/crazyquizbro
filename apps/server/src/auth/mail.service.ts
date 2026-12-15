@@ -75,9 +75,13 @@ export class AuthMail {
         this.refreshAt = Date.now() + 60_000;
         return true;
       },
-      () => {
+      (error: unknown) => {
         this.refreshAt = Date.now() + 10_000;
-        this.logger.event("WARN", "auth.mail_unavailable", { kind: "connection" });
+        const code = error instanceof Error && "code" in error ? error.code : null;
+        const kind = code === "EAUTH" ? "authentication"
+          : code === "ETIMEDOUT" ? "timeout"
+          : code === "ETLS" ? "tls" : "connection";
+        this.logger.event("WARN", "auth.mail_unavailable", { kind });
         return false;
       },
     );
