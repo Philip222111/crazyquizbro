@@ -1,4 +1,16 @@
-# HOST-01 bis HOST-04 · Öffentlicher Spieltest
+# Öffentlicher Spieltest
+
+## HOST-05 · Kontosystem · 15. Dezember 2026
+
+**ABGESCHLOSSEN für den geprüften Kontoablauf.** [Auftrag und Umfang](../requirements/TASK_FREE_HOSTING.md) · [Matrix](../requirements/REQUIREMENTS_MATRIX.md). Die historische Mailblockade aus HOST-04 ist in diesem Lauf behoben. Die Bestätigung bleibt verpflichtend.
+
+Vorprüfung für den Entwicklungsbranch ddd5df7 und den privaten Fragenstand 171e88a jeweils gegen GitHub. Der öffentliche Server 3aed187 unterscheidet sich vom damaligen Branch nur in Dokumenten. Datenbank und Redis bereit, SMTP verfügbar. Der erste lokale Lauf scheiterte bei der Hostingprüfung einmal an einer Windows-Dateisperre in Zod. Unverändert wiederholt bestanden alle zwölf lokalen Auth-, Hosting-, Browser- und Sprachtests. Befehle siehe HOST-04.
+
+Öffentlich über Vercel und Render mit einer isolierten, ausdrücklich freigegebenen Mail.tm-Adresse geprüft. Keine Verwendung persönlicher Konten. Registrierung HTTP 202, Bestätigungsmail im Testpostfach, Bestätigung auf der eigenen Domain HTTP 200, Login HTTP 200. Die erste Prüfung der Anzeige erwartete fälschlich Grossbuchstaben und den lokalen Cookie-Namen. Der wiederholte Browserlauf prüfte den normalisierten Benutzernamen und den produktiven Cookie __Host-mindclash mit Secure und HttpOnly. Die Sitzung bestand nach Neuladen, Abmeldung HTTP 200. Passwort vergessen HTTP 202, zweite Nachricht mit Reset-Link empfangen, Passwort über die Web-App geändert HTTP 200. Das bisherige Passwort wurde mit HTTP 401 abgewiesen, die Anmeldung mit dem neuen gelang mit HTTP 200.
+
+Die Tests erfolgten über die deutschsprachige Oberfläche mit einem mobilen und einem Desktop-Viewport. Weder Zustellung bei jedem Anbieter noch zukünftige Verfügbarkeit über andere Ausgangsadressen ist damit belegt. Keine Schlüssel, Links oder Adressen eingecheckt. Keine Änderung am produktiven Code. HOST-06 kann beginnen.
+
+## Frühere Prüfungen HOST-01 bis HOST-04
 
 ## HOST-04 · Öffentlicher SMTP-Test am 15. Dezember 2026
 

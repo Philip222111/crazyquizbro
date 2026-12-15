@@ -23,3 +23,14 @@ Die Entscheidung des Auftraggebers bestätigt T11-001. Der Auftraggeber verifizi
 HOST-04 · Die Diagnose identifiziert AUTH_SMTP_URL. Für die Einrichtung dürfen Login und SMTP-Schlüssel getrennt und unkodiert im Serverdienst eingegeben werden. Bei einer fehlerhaften Transportadresse bleiben Registrierung und Mailversand gesperrt, während der öffentliche Gastbetrieb verfügbar bleibt. Keine Änderung an den Kontoanforderungen.
 
 HOST-04 · 15. Dezember 2026 · [Erneuter Test](sources/FREE_HOSTING.md). Nach dem Speichern die öffentliche Registrierung erneut prüfen. Bei Ablehnung der SMTP-Anmeldung den numerischen Antwortcode zur Eingrenzung serverseitig erfassen. Keine Antworttexte oder Anmeldedaten speichern.
+
+## Geordnete Abnahme · 15. Dezember 2026
+
+[Auftrag und Testfreigabe](sources/FREE_HOSTING.md). Jede Stufe darf erst nach erfolgreichem Test und Abnahme ihrer Vorgänger beginnen. Nachweise getrennt im [Prüfbericht](../acceptance/FREE_HOSTING.md) führen. Keine Zugangsdaten, E-Mail-Adressen oder Links mit Token veröffentlichen.
+
+1. HOST-05 · Mit isoliertem Testkonto online registrieren, Zustellung und Bestätigungslink, Login, Reset per E-Mail und erneuten Login prüfen. Das alte Passwort muss ungültig sein.
+2. HOST-06 · Mit zwei verifizierten Testkonten und getrennten Geräten Online-Duell, mehrsprachige Darstellung, Ranked, Rangänderungen und Wiederverbindung prüfen.
+3. HOST-07 · Inhaltliche Varianten, Erklärungen und Übersetzungen gemäss BANK-04 prüfen und verbessern.
+4. HOST-08 · Last, Stabilität, Startverzögerung, Kontingente und wechselnde Ausgangsadressen prüfen. Keine Kosten auslösen.
+5. HOST-09 · Gerätewechsel mit beiden Repositories prüfen und den vereinbarten PR-Prozess beachten.
+6. HOST-10 · Sicherstellen, dass Echtgeldkäufe weiterhin deaktiviert sind.

@@ -45,3 +45,11 @@ Nach Eintrag der Mailkonfiguration den öffentlichen Betrieb erneut prüfen. Kei
 ## Erneuter Test HOST-04 am 15. Dezember 2026
 
 > los jetzt soll es gehen
+
+## Schrittweise Abnahme vom 15. Dezember 2026
+
+> geh diese liste schritt für schritt durch alles am stück aber mach immer erst mit dem nächsten schritt weiter wenn der vorherige getestet und zugelassen ist
+
+Die unmittelbar vorausgehende Liste betraf Kontosystem, Online-Multiplayer, Fragenqualität, Hosting und Stabilität, Gerätewechsel und zuletzt den absichtlich ausgesetzten Echtgeldkauf. Freigabe für zwei isolierte passwortgeschützte Postfächer ausschliesslich für markierte Testkonten, Bestätigungs- und Reset-Nachrichten. Keine persönlichen Kontodaten oder Adminrechte.
+
+> Ja, zwei isolierte Mail.tm-Testpostfächer erlauben
