@@ -2,6 +2,12 @@
 
 ## HOST-04 · Öffentlicher SMTP-Test am 15. Dezember 2026
 
+**SMTP-Anmeldung erfolgreich. Öffentliche Zustellung noch ungeprüft.** Nach Abgleich der einzelnen IP mit dem ausgehenden Adressbereich des Render-Dienstes hat der Auftraggeber die Freigabe in Brevo bestätigt. Am 15. Dezember um 13:37 UTC meldete `GET /api/v1/auth/mail-status` über Vercel bei unverändertem Render-Stand 3aed187 erstmals `available=true`. Der Dienst prüft die Verbindung über SMTP mit STARTTLS. Um 13:38:15 UTC war die erneute Prüfung nach Ablauf der 60 Sekunden Cachezeit ebenfalls erfolgreich. Ein erneutes Deployment war nicht erforderlich.
+
+Die [Registrierung](https://crazyquizbro-beryl.vercel.app/register) zeigte in Chromium in allen sechs Sprachen jeweils bei 390 und 1440 Pixeln Breite die Eingabefelder und eine bedienbare Schaltfläche zur Kontoerstellung. Alle zwölf Ansichten bestanden die Prüfung auf horizontales Überlaufen. Das Formular wurde nur auf Bedienbarkeit geprüft. Kein Konto angelegt und keine externe Nachricht versendet. Der öffentliche Ablauf bis zur Bestätigung per E-Mail und Anmeldung bleibt mit einem autorisierten Testpostfach zu prüfen. Bei erneutem SMTP 525 den [Adressabgleich](../DEVICE_HANDOFF.md) wiederholen.
+
+### Vor der IP-Freigabe
+
 **BLOCKIERT durch SMTP 525.** Die korrigierten Einstellungen bestanden beim Deployment 88f41ab die Formatprüfung. Der Brevo-Server lehnte die Anmeldung ab. Stand 3aed187 meldete um 13:25 UTC den [SMTP-Code 525](https://help.brevo.com/hc/de/articles/115000188150-Fehlerbehebung-Probleme-mit-Brevo-SMTP). Die ausgehende IP muss in Brevo geprüft und autorisiert werden. [Vorgehen](../DEVICE_HANDOFF.md). Die Gültigkeit des Schlüssels und die tatsächliche Zustellung sind damit noch offen.
 
 - GitHub-Branch und lokaler Stand vor dem Deployment identisch. Der erste lokale Durchlauf war durch eine Windows-Dateisperre in einer Testabhängigkeit unterbrochen. Unverändert wiederholt bestanden 11/11 Prüfungen.
