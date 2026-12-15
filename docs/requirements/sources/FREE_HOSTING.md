@@ -59,3 +59,7 @@ Die unmittelbar vorausgehende Liste betraf Kontosystem, Online-Multiplayer, Frag
 > Ja, getrennte Browser und isolierter Ranked-Test reichen
 
 Zwei getrennte Browser auf einem Rechner mit Desktop- und Mobilformat sind für die Duellprüfung zugelassen. Die öffentliche Rangliste soll durch den Test unverändert bleiben.
+
+## Abnahmekriterium HOST-07 am 15. Dezember 2026
+
+> Vollständige Prüfung beibehalten, vor Schritt 4 anhalten, falls noch offen

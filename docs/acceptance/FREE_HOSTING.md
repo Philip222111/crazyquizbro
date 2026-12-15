@@ -1,5 +1,30 @@
 # Öffentlicher Spieltest
 
+## HOST-07 · Qualität der sechs Sprachfassungen · 15. Dezember 2026
+
+**BLOCKIERT für die vollständige Abnahme.** [Auftrag](../requirements/TASK_FREE_HOSTING.md) · [Entscheidung des Auftraggebers](../requirements/sources/FREE_HOSTING.md) · [Kriterien BANK-01 bis BANK-04](../requirements/TASK_BALANCED_BANK.md). HOST-05 und HOST-06 bestanden im vereinbarten Umfang. Schritt 4 und alle folgenden Schritte bleiben bis zur vollständigen Prüfung ausgesetzt.
+
+### Bestand und Änderungen
+
+- Produkt ab 414d9cd, privater Fragenbestand ab 171e88a, beide vorab mit GitHub abgeglichen. Die ursprüngliche Auswertung und der isolierte Sechs-Sprachen-Test bestanden vor den Änderungen. Der [bisherige Bericht](BALANCED_BANK.md) beschreibt die Grenzen der Zählung.
+- Private Revision 040433f auf feat/world-question-bank. 1’050 bearbeitete Fragen in acht Welten mit 6’300 Sprachfassungen. 1’035 Folgeversionen, elf inhaltliche Ersetzungen sowie vier neue Kennungen wegen ausgetauschter Antwortoptionen. Die öffentlichen Testpakete, ihre Prüfsummen und sämtliche produktiven Freigaben bleiben unverändert.
+- Im Entwurf sind die 113 Treffer für eine pauschale englische Quellenformulierung entfernt. 94 englische Texte über 140 Zeichen verbleiben von ursprünglich 466. Ein separater Lösungsabgleich aus dem angezeigten Text bestätigt alle 5’130 Fassungen der 855 neu formulierten Übungen. Der Abgleich mit den beiden SIX-Listen und den Nobelpreisdaten bestätigt 147 Währungscodepaare, zwei Metallcodes sowie neun Zuordnungen von Jahr und Preisträger in sechs Sprachen. Das ist eine Teilprüfung der Fakten.
+- Der erste Import in das leere Testschema stoppte bei der ersten gezogenen Folgeversion. `tests/world-bank-fixture.mjs` prüft nun das Vorgängerpaket, Zuordnungen und unveränderte internationale Kennungen. Der Test importiert die erste Revision und danach die Änderung innerhalb derselben Transaktion. Die Prüfungen des Spielservers bleiben unverändert. Vier Gruppen mit geänderten Antwortkennungen wurden im privaten Entwurf separat angelegt.
+
+### Technische Prüfung und offene Abnahme
+
+Die Paketprüfung war fehlerfrei. Der Wiederholungslauf mit dem kombinierten Bestand bestand mit 144’000 Fassungen aus 24 Welten, 8’076 Importpaketen, 144 Trainingsstarts und isoliertem Duell. Geprüft wurden je Welt 1’000 IDs, die Aufteilung 334/333/333 und 250/400/250/100 sowie je fünf gezogene Fragen in sechs Sprachen. Die Ähnlichkeitsprüfung meldete 60’549 Text- und 30’707 Optionshinweise. Diese sind paarweise Treffer und keine Zahl unabhängiger Dubletten.
+
+1. 5’883 IDs gehören zu 193 Gruppen mit ähnlichen Texten oder gleichen Aufgabentypen. Bei einer Zählung je Gruppe verbleiben 18’310 Kandidaten. Die Differenz von 5’690 muss inhaltlich geklärt werden. Besonders Logik, Handwerk und Mathematik brauchen mehr eigenständige Lernziele.
+2. Weitere Hinweise betreffen 2’138 Gruppen mit Überschneidungen. 4’825 Sprachfassungen überschreiten 140 Zeichen und in 2’046 kommt der Lösungstext in der Frage vor. Das kann je nach Aufgabenstellung zulässig sein. Die Hinweise erfordern eine Einzelprüfung.
+3. Die unabhängige Prüfung von Quellen, Rechten, Fachlichkeit, Schwierigkeit, Erklärung und sprachlicher Gleichwertigkeit steht pro Revision aus. Keine redaktionelle Freigabe aus technischen Tests ableiten. Der private Prüfindex umfasst alle 144’000 Fassungen und verweist auf die jeweilige Paketprüfsumme.
+
+Der unveränderte Ausgangsbestand bestand mit der erweiterten Testlogik erneut alle 144 Starts und das Duell (1/1, 118,7 Sekunden). Die kombinierte Kopie bestand 1/1 in 121,2 Sekunden. Projektweiter Lint bestanden. Für HOST-07 wurden nur private Inhalte, Prüfwerkzeuge, eine Testhilfe und Dokumentation geändert. Der geprüfte Anwendungsbuild aus HOST-06 blieb unverändert.
+
+### Lokal wiederholen
+
+Bei laufender lokaler Testinfrastruktur `corepack pnpm build:base` ausführen. Zum regulären lokalen Start dient `corepack pnpm dev`. Die private Anleitung `sources/host-07/README.md` beschreibt die Reproduktion, die drei Quelldateien und die Erstellung der 24 Prüflisten. Die Dateien unter `revisions/host-07` enthalten nur die Änderungen. Für die kombinierte Testkopie `BALANCED_BANK_TEST_ROOT` auf die Ausgabe von `preview.mjs` setzen und `node --experimental-strip-types --env-file=.env --test tests/world-bank-six.integration.mjs` ausführen. Die Testdatenbank simuliert redaktionelle Zustände ausschliesslich für die technische Stichprobe. Keine persönlichen Konten, öffentlichen Ranglisten oder Freigaben verändert.
+
 ## HOST-06 · Online-Duell und Rangprüfung · 15. Dezember 2026
 
 [Umfang und Freigabe](../requirements/TASK_FREE_HOSTING.md). HOST-05 vorab bestanden. Zwei verifizierte, markierte Testkonten mit getrennten Postfächern. Öffentlich ausschliesslich private, ungewertete Lobby. Getrennte Browserprozesse auf einem Rechner gemäss bestätigter Änderung. Die reale Verbindung zweier physischer Geräte wurde nicht erprobt.

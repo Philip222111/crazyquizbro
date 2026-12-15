@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import {
   planContentImport,
@@ -23,6 +24,24 @@ export async function worldBankTestFixture(t, root, language, origin, options) {
     issues.filter(({ level }) => level === "error"),
     [],
   );
+  // An empty test schema must receive the original draft before its revision.
+  const originals = new Map();
+  if (rows.some(({ identity }) => identity.revision === 2)) {
+    const prior = await inspectContent(join(root, "previous"));
+    assert.equal(prior.issues.filter((i) => i.level === "error").length, 0);
+    for (const { identity, draft } of prior.rows) {
+      assert.equal(identity.revision, 1);
+      assert.ok(!originals.has(identity.key));
+      originals.set(identity.key, { identity, draft });
+    }
+    for (const { identity, draft } of rows) {
+      if (identity.revision !== 2) continue;
+      const original = originals.get(identity.key);
+      assert.ok(original, "Missing predecessor in " + identity.world);
+      assert.deepEqual(original.identity, { ...identity, revision: 1 });
+      assert.deepEqual(original.draft.international, draft.international);
+    }
+  }
   assert.equal(manifest.packages.length, worlds.size);
   const env = await authEnvironment(t, origin, options);
   const { db } = env.database;
@@ -65,10 +84,26 @@ export async function worldBankTestFixture(t, root, language, origin, options) {
 
   function publishTestQuestion({ identity, mapped, checked }) {
     return db.$transaction(async (tx) => {
+      if (identity.revision === 2) {
+        const previous = originals.get(identity.key);
+        const draft = { ...previous.draft, categoryId: mapped.categoryId };
+        const first = await planContentImport(
+          tx,
+          draft,
+          previous.identity,
+          importer,
+        );
+        assert.equal(
+          first.action,
+          "create",
+          "Invalid predecessor in " + identity.world,
+        );
+        await saveContentImport(tx, draft, previous.identity, editor.id, first);
+      }
       const plan = await planContentImport(tx, mapped, identity, importer);
       assert.equal(
         plan.action,
-        "create",
+        identity.revision === 2 ? "revise" : "create",
         `Import conflict in ${identity.world}`,
       );
       const { id } = await saveContentImport(
