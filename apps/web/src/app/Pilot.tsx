@@ -18,10 +18,12 @@ export function Pilot({
   suit,
   outfit = {},
   focus,
+  greeting = false,
 }: {
   suit: number;
   outfit?: Outfit;
   focus?: Slot;
+  greeting?: boolean;
 }) {
   const uid = useId();
   const item = (slot: Slot) => selectedVariant(outfit, slot);
@@ -136,7 +138,40 @@ export function Pilot({
           />
         )}
         <use href={"#" + uid + "arm"} />
-        <use href={"#" + uid + "arm"} transform="scale(-1 1)" />
+        {greeting ? (
+          <g className="pilot-wave">
+            <path
+              fill={"url(#" + uid + "shell)"}
+              d="M-40 156Q-56 132 -73 151L-87 161 -100 142 -126 161Q-100 216 -78 199L-48 179Z"
+            />
+            <path
+              fill={"url(#" + uid + "trim)"}
+              d="M-81 169 -88 181 -115 193 -125 173 -93 151Z"
+            />
+            <path
+              fill={"url(#" + uid + "shell)"}
+              d="M-128 172 -135 158 -103 138 -91 153Q-99 174 -128 172Z"
+            />
+            <path
+              fill="#373866"
+              d="M-135 153Q-154 140 -147 122L-138 116 -150 90Q-153 80 -143 78Q-135 77 -132 86L-121 110Q-108 105 -104 117Q-87 117 -95 139Q-111 164 -135 153Z"
+            />
+            <path
+              stroke="#898acd"
+              strokeWidth="5"
+              strokeLinecap="round"
+              d="M-141 87L-131 107M-138 132Q-129 118 -120 130M-111 119L-106 127"
+            />
+            <path
+              stroke="#ffdc75"
+              strokeWidth="6"
+              strokeLinecap="round"
+              d="M-137 57L-143 39M-119 63L-111 45M-156 69L-170 60"
+            />
+          </g>
+        ) : (
+          <use href={"#" + uid + "arm"} transform="scale(-1 1)" />
+        )}
         <path fill="#2c325c" d="M-42 190H43L47 227 0 241 -48 224Z" />
         <path
           fill={"url(#" + uid + "shell)"}
@@ -153,6 +188,7 @@ export function Pilot({
         {suit === 0 && (
           <path
             fill={"url(#" + uid + "trim)"}
+            className="pilot-scarf"
             d="M39 140Q72 116 90 132T137 122L116 151 129 160Q92 173 74 152L42 159Z"
           />
         )}

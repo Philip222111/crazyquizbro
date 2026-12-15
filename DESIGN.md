@@ -1,5 +1,7 @@
 # MINDCLASH gestalten
 
+[ASC-01 bis ASC-03](docs/requirements/TASK_ASCENT.md) ergänzen HUB-01 am 15. Dezember 2026. Die eigene Figur steht auf einer beleuchteten Plattform zwischen Duell und Tagesrätsel. In der Quizshow steigt sie auf der linken Pyramidenseite hoch oder fällt zurück. Die Stufen, gesicherten Werte und Ergebnisse bleiben ohne Bewegung verständlich. Das private Profil trennt Identität, Rang und persönliche Leistungen von der öffentlichen Vorschau.
+
 [HUB-01 bis HUB-06](docs/requirements/TASK_LOBBY_FEEDBACK.md) präzisieren R5 bis R7 ab 15. Dezember 2026. Die Startlobby zeigt die eigene Figur, Fortschritt und Startaktionen. Die Kataloge bleiben über die Navigation erreichbar. Vor einem Duell steht das Modussymbol oder Rangwappen über den persönlichen Kennzahlen. In der Auflösung stehen Ergebnis, Lösung und eine kurze Begründung zusammen. Rätselzeichen haben gleich grosse Zellen und beschriftete Vektorgrafiken.
 
 [ENV-01 bis ENV-04](docs/requirements/TASK_ENVIRONMENTS.md) verwenden die zehn gelieferten Illustrationen als durchgehende Kulissen. Eingaben, Navigation und Karten bleiben ortsfest. Bewegungen folgen dem jeweiligen Bildmotiv. Laufende Spiele, reduzierte Bewegung und reduzierte Hintergründe erhalten ein Standbild. Bei ausgeschalteten Hintergründen, niedriger Qualität und erzwungenen Systemfarben bleibt die bisherige Darstellung erhalten.

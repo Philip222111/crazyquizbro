@@ -7,7 +7,6 @@ import { useEffect, useRef } from "react";
 import {
   Check,
   Clock3,
-  Crown,
   Flag,
   Hourglass,
   RefreshCw,
@@ -17,7 +16,6 @@ import {
   X,
 } from "lucide-react";
 import {
-  safetyLevels,
   showJokers,
   showLevels,
   type ShowAction,
@@ -46,44 +44,6 @@ const jokerIcons = {
   swap: RefreshCw,
   time: Hourglass,
 } as const;
-
-export function ShowLadder({ frame }: { frame: ShowFrame }) {
-  const { t } = useI18n();
-  const me = frame.players.find(({ id }) => id === frame.own);
-  return (
-    <section className="show-panel show-ladder" aria-label={t("Gewinnstufen")}>
-      <h2>{t("Gewinnstufen")}</h2>
-      <ol reversed>
-        {showLevels
-          .map((_, index) => showLevels.length - index)
-          .map((level) => {
-            const safe =
-              frame.settings.safety &&
-              safetyLevels.some((value) => value === level);
-            return (
-              <li
-                key={level}
-                data-safe={safe}
-                aria-current={level === frame.round ? "step" : undefined}
-              >
-                <strong>{t("Stufe {level}", { level })}</strong>
-                {level === 15 ? (
-                  <span>
-                    <Crown size={15} aria-hidden="true" /> {t("Jackpot")}
-                  </span>
-                ) : safe ? (
-                  <span>{t("Sicherheitsstufe")}</span>
-                ) : null}
-                {me && me.reached >= level && (
-                  <Check size={16} aria-label={t("Erreicht")} />
-                )}
-              </li>
-            );
-          })}
-      </ol>
-    </section>
-  );
-}
 
 export function ShowPlayers({
   frame,

@@ -100,7 +100,19 @@ export function LaunchSite({
         </g>
       </svg>
       <Hangar />
-      <Pilot suit={suit} outfit={outfit ?? {}} />
+      <div className="stardust">
+        {Array.from({ length: 10 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: (i % 2 ? 77 + i * 1.8 : 21 - i * 1.8) + "%",
+              bottom: 26 + (i % 4) * 9 + "%",
+              animationDelay: -i * 0.69 + "s",
+            }}
+          />
+        ))}
+      </div>
+      <Pilot greeting suit={suit} outfit={outfit ?? {}} />
     </div>
   );
 }

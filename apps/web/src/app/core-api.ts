@@ -1,6 +1,7 @@
 import type { Locale } from "@mindclash/shared";
 import {
   CORE_PATH,
+  type DailyPuzzle, type DailyReveal,
   type ShopCommand,
   type ShopState,
   type CoreLeaderboard,
@@ -23,6 +24,8 @@ const access = (expectedAccount?: string, signal?: AbortSignal) => ({
   retry: false,
 });
 export const coreApi = {
+  daily: (signal:AbortSignal)=>api.get(CORE_PATH+"/daily",data<DailyPuzzle>,access(undefined,signal)),
+  solve:(day:number,choice:number,signal:AbortSignal)=>api.post(CORE_PATH+"/daily",{day,choice},data<DailyReveal & {right:boolean}>,access(undefined,signal)),
   shop:(id:string,signal:AbortSignal)=>api.get(CORE_PATH+"/shop",data<ShopState>,access(id,signal)),
   purchase:(id:string,command:ShopCommand,signal:AbortSignal)=>api.post(CORE_PATH+"/shop",command,data<ShopState>,access(id,signal)),
   features: (signal: AbortSignal) =>

@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   ratingTier,
+  type CoreProgress as Summary,
   type CoreLeaderboard,
   type CorePlayer,
   type CoreRank,
@@ -33,7 +34,7 @@ const gameLabel = {
   RANKED: "Ranked",
   UNRANKED: "Unranked",
 } as const;
-function useRead<T>(
+export function useRead<T>(
   read: (signal: AbortSignal) => Promise<T>,
   key: string,
   poll = 0,
@@ -77,7 +78,7 @@ function useRead<T>(
   };
 }
 
-function RankName({ rank }: { rank: CoreRank }) {
+export function RankName({ rank }: { rank: CoreRank }) {
   const { label } = useI18n();
   const tier = ratingTier(rank.value);
   return (
@@ -208,9 +209,11 @@ export function ModeSummary({ mode }: { mode: "ranked" | "unranked" }) {
 export function CoreProgress({
   compact = false,
   rankOnly = false,
+  supplied,
 }: {
   compact?: boolean;
   rankOnly?: boolean;
+  supplied?: Summary;
 }) {
   const { state } = useAuth();
   const { t, label, locale } = useI18n();
@@ -218,9 +221,9 @@ export function CoreProgress({
   const account = state.status === "authenticated" ? state.user.id : "";
   const result = useRead(
     (signal) => coreApi.progress(account, signal),
-    features.online || features.training ? account : "",
+    !supplied && (features.online || features.training) ? account : "",
   );
-  const value = result.value;
+  const value = supplied ?? result.value;
   if (!account || !(features.online || features.training)) return null;
   if (result.error)
     return (

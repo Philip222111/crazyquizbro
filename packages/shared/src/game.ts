@@ -64,6 +64,14 @@ export type CoreSocial = {
   blocked: CorePlayer[];
   invitations: { matchId: string; host: string }[];
 };
+export type DailyPuzzle = {
+  day: number;
+  kind: "collect" | "share" | "laps";
+  a:number;
+  b:number;
+  options:number[];
+};
+export type DailyReveal = {correct:number; equation:string};
 export type CoreRank = { position: number; value: number; matches: number };
 export type CoreLeaderboard = (CoreRank & CorePlayer)[];
 export type ModeStats = {
@@ -73,6 +81,7 @@ export type ModeStats = {
   accuracy: number | null;
 };
 export type CoreProgress = ModeStats & {
+  milestones: {correct:number; bestCombo:number; worlds:number; pyramid:number; xp:number; level:number; nextLevel:number};
   rank: CoreRank | null;
   byMode: Record<"ranked" | "unranked", ModeStats>;
   history: {

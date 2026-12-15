@@ -1,11 +1,12 @@
 import { selectedVariant } from "@mindclash/shared/game";
-import { Shirt, Play, UserRound, Coins } from "lucide-react";
+import { Shirt, Play, UserRound, Coins, Swords } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { QuickPlay } from "./QuickPlay";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useCoreFeatures } from "./CoreFeatures";
 import { CoreProgress, GuestResult } from "./CoreOnlinePages";
+import { Daily } from "./Daily";
 import { LaunchSite } from "./LaunchSite";
 import "./flight.css";
 
@@ -16,7 +17,8 @@ export function FlightDeck({ name }: { name: string }) {
   const { t } = useI18n();
   const { state } = useAuth();
   const { training, online } = useCoreFeatures();
-  const { shop } = useInventory(useShopAccount());
+  const account = useShopAccount();
+  const { shop } = useInventory(account);
   const suit = selectedVariant(shop?.outfit ?? {}, "suit");
   return (
     <section
@@ -36,48 +38,55 @@ export function FlightDeck({ name }: { name: string }) {
       }
       aria-labelledby="core-hero"
     >
-      <LaunchSite suit={suit} outfit={shop?.outfit ?? {}} />
-      <div className="flight-info">
-        <div className="flight-account">
-          <div className="pilot-name">
-            <UserRound size={16} aria-hidden="true" />
-            <bdi>{name}</bdi>
-          </div>
-          {shop && (
-            <Link className="shop-entry" to="/shop">
-              <Coins aria-hidden="true" size={16} />
-              {shop.balance} {t("Coins")}
-            </Link>
-          )}
+      <section className="flight-info lounge-panel">
+        <div className="duel-label">
+          <Swords aria-hidden />
+          {t("Schnellduell")}
         </div>
         <h1 id="core-hero">{t("Bereit zum Abheben?")}</h1>
-        {state.status === "authenticated" ? (
-          <CoreProgress compact />
-        ) : state.status === "guest" ? (
-          <GuestResult
-            key={state.trainingPlayer?.id ?? ""}
-            account={state.trainingPlayer?.id ?? ""}
-          />
-        ) : null}
         {training ? (
           <QuickPlay />
+        ) : online ? (
+          <Link className="ds-button ds-button--primary" to="/play">
+            <Play aria-hidden />
+            {t("Spielen")}
+          </Link>
         ) : (
-          online && (
-            <Link className="ds-button ds-button--primary" to="/play">
-              <Play size={18} aria-hidden="true" />
-              {t("Spielen")}
-            </Link>
-          )
+          <Link to="/universe">{t("Wissenswelten")}</Link>
         )}
+      </section>
+      <div className="flight-center">
+        <LaunchSite suit={suit} outfit={shop?.outfit ?? {}} />
+        <strong className="suit-name">{suits[suit]}</strong>
+        <Link
+          className="locker"
+          to="/shop?tab=locker"
+          aria-label={t("Anzug") + " · " + suits[suit] + " · " + t("Inventar")}
+        >
+          <Shirt size={19} aria-hidden />
+          <span>{t("Outfit anpassen")}</span>
+        </Link>
       </div>
-      <Link
-        className="locker"
-        to="/shop?tab=locker"
-        aria-label={t("Anzug") + " · " + suits[suit] + " · " + t("Inventar")}
-      >
-        <Shirt size={17} aria-hidden="true" />
-        <span>{suits[suit]}</span>
-      </Link>
+      <Daily account={state.status === "authenticated" ? account : "guest"} />
+      <footer className="flight-account">
+        {state.status === "authenticated" ? (
+          <>
+            <Link className="pilot-name" to="/profile">
+              <UserRound size={17} aria-hidden />
+              <bdi>{name}</bdi>
+            </Link>
+            <CoreProgress compact />
+          </>
+        ) : state.status === "guest" ? (
+          <GuestResult key={account} account={account} />
+        ) : null}
+        {shop && (
+          <Link className="shop-entry" to="/shop">
+            <Coins aria-hidden size={17} />
+            {shop.balance} {t("Coins")}
+          </Link>
+        )}
+      </footer>
     </section>
   );
 }

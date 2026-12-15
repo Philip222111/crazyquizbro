@@ -1,6 +1,12 @@
 import { useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Play, SlidersHorizontal } from "lucide-react";
+import {
+  ArrowRight,
+  SlidersHorizontal,
+  Layers,
+  Timer,
+  Bot,
+} from "lucide-react";
 import {
   coreTrainingDifficulties,
   trainingConfigSchema,
@@ -9,7 +15,6 @@ import { useAuth } from "../auth/AuthProvider";
 import { useAuthAction } from "../auth/AuthFields";
 import { authApi } from "../auth/auth-api";
 import { useI18n } from "../i18n/LanguageProvider";
-import { nativeNames } from "../i18n/messages";
 import { trainingApi } from "../training/api";
 import { uncertain } from "../match/api";
 
@@ -62,8 +67,17 @@ export function QuickPlay() {
   return (
     <div className="quick-play">
       <span id="quick-rules">
-        {t("Bot-Duell")} · <bdi lang={locale}>{nativeNames[locale]}</bdi> · 15{" "}
-        {t("s")}
+        <span>
+          <Layers />5 {t("Fragen")}
+        </span>
+        <span>
+          <Timer />
+          15 {t("s")}
+        </span>
+        <span>
+          <Bot />
+          {t("Bot-Duell")}
+        </span>
       </span>
       <button
         type="button"
@@ -72,13 +86,13 @@ export function QuickPlay() {
         disabled={busy || action.pending || player === null}
         onClick={() => void action.run(start)}
       >
-        <Play size={18} aria-hidden="true" />
-        {action.pending ? t("Wird geladen …") : t("5 Fragen spielen")}
+        {action.pending ? t("Wird geladen …") : t("Duell starten")}{" "}
+        <ArrowRight aria-hidden />
       </button>
       {action.error && <p role="alert">{action.error}</p>}
-      <Link to="/play?modus=training">
+      <Link to="/play">
         <SlidersHorizontal size={15} aria-hidden="true" />
-        {t("Training anpassen")}
+        {t("Modus wechseln")}
       </Link>
     </div>
   );

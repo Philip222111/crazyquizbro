@@ -213,6 +213,14 @@ test(
       ),
     );
     assert.equal(await db.quizshowResult.count({ where: { roomId } }), 2);
+    const progress = await editorialRequest(env.server, "/api/v1/play/progress", {
+      cookie: host.cookie,
+    });
+    assert.equal(progress.status, 200);
+    assert.deepEqual(progress.data.milestones, {
+      correct: 20, bestCombo: 15, pyramid: 15, worlds: 0,
+      xp: 200, level: 1, nextLevel: 250,
+    });
     const exported = await editorialRequest(
       env.server,
       "/api/v1/profiles/me/export",

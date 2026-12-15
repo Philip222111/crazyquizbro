@@ -60,6 +60,13 @@ test(
       );
       return result.data;
     }
+    const daily=await good(undefined,"/daily");
+    assert.deepEqual(Object.keys(daily).sort(),["a","b","day","kind","options"]);
+    assert.equal(new Set(daily.options).size,4);
+    const reveal=await good(undefined,"/daily",{day:daily.day,choice:0});
+    assert.equal(reveal.right,reveal.correct===0);
+    assert.equal((await core(undefined,"/daily",{day:daily.day,choice:4})).status,400);
+    assert.equal((await core(undefined,"/daily",{day:daily.day-1,choice:0})).status,404);
     assert.equal((await core(undefined, "/shop")).status,401);
     assert.equal((await core(undefined, "/question-languages")).status, 401);
     assert.deepEqual(await good(player, "/question-languages"), {
@@ -327,6 +334,7 @@ test(
     assert.equal(progress.accuracy, 100);
     assert.deepEqual(progress.rank, { value: 1016, matches: 1, position: 1 });
     assert.equal(progress.categories[0].correct, 20);
+    assert.deepEqual(progress.milestones,{correct:20, bestCombo:10, worlds:1,pyramid:0,xp:200,level:1,nextLevel:250});
     assert.deepEqual(await good(null, "/leaderboard"), []);
     await db.userSettings.update({
       where: { userId: player.id },

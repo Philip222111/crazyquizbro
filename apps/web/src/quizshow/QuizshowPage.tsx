@@ -12,7 +12,8 @@ import { readAudio } from "../audio/audio-settings";
 import { readDisplay } from "../settings/display";
 import { showApi } from "./api";
 import { ShowArenaAudio, ShowConnection } from "./ShowSignals";
-import { ShowLadder, ShowPlayers, ShowResults, ShowRound } from "./ShowArena";
+import { ShowLadder } from "./ShowLadder";
+import { ShowPlayers, ShowResults, ShowRound } from "./ShowArena";
 import { ShowLobby } from "./ShowLobby";
 import { showAudio } from "./show-audio";
 import "./quizshow.css";
@@ -198,7 +199,7 @@ function Studio({ account, id }: { account: string; id: string }) {
         {frame ? (
           <>
             <ShowArenaAudio frame={frame} sound={sound} seconds={seconds} />
-            <div className="show-layout">
+            <div className="show-layout" data-phase={frame.phase}>
               <div>
                 {frame.phase === "LOBBY" ? (
                   <ShowLobby

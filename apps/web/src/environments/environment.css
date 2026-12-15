@@ -272,9 +272,6 @@ body > [role="status"]:first-child {
 .app-frame:has(> .environment) .app-top {
   background: color-mix(in srgb, var(--background) 72%, transparent);
 }
-.app-frame:has(> .environment) .flight {
-  background: linear-gradient(90deg, #0c102ace, transparent 76%);
-}
 .app-frame:has(> .environment) .flight :is(.sky, .lobby-rocket) {
   display: none;
 }

@@ -7,15 +7,13 @@ import { PageLayout } from "../app/PageLayout";
 import { useAuth } from "../auth/AuthProvider";
 import { Card } from "../components/ui";
 import { profileApi } from "./profile-api";
-import {
-  PlayerIdentityCard,
-  ProfileBanner,
-} from "./ProfileArt";
+import { PlayerIdentityCard, ProfileBanner } from "./ProfileArt";
 import { ProfileEditor } from "./ProfileEditor";
 import { usePlayer } from "./PlayerProvider";
 import "./profiles.css";
 import { ReportProfile } from "./ReportProfile";
-import { CoreProgress } from "../app/CoreOnlinePages";
+import { PlayerShowcase } from "./PlayerShowcase";
+import { Pencil } from "lucide-react";
 
 function ProfileHero({ player }: { player: PublicPlayer }) {
   const { t, locale } = useI18n();
@@ -46,7 +44,6 @@ function ProfileHero({ player }: { player: PublicPlayer }) {
     </section>
   );
 }
-
 
 type PublicResult =
   | { kind: "loading" }
@@ -153,7 +150,21 @@ function OwnProfileView() {
   const preview = params.get("vorschau") === "1";
   const profile = player.profile;
   return (
-    <PageLayout title={t("Profil")} variant="detail">
+    <PageLayout
+      title={t("Profil")}
+      variant={profile && !editing && !preview ? "standard" : "detail"}
+      actions={
+        profile && !editing && !preview ? (
+          <button
+            className="ds-button ds-button--outline"
+            onClick={() => setParams({ bearbeiten: "1" })}
+          >
+            <Pencil size={17} aria-hidden />
+            {t("Profil bearbeiten")}
+          </button>
+        ) : undefined
+      }
+    >
       {state.status === "guest" ? (
         <Card>
           <p>{t("Melde dich an, um dein Spielerprofil zu öffnen.")}</p>
@@ -190,16 +201,12 @@ function OwnProfileView() {
         </>
       ) : (
         <>
-          <ProfileHero player={{ ...profile, bio: profile.edit.bio }} />
+          {editing ? (
+            <ProfileHero player={{ ...profile, bio: profile.edit.bio }} />
+          ) : (
+            <PlayerShowcase key={profile.id} profile={profile} />
+          )}
           <div className="ds-actions">
-            {!editing && (
-              <button
-                className="ds-button ds-button--primary"
-                onClick={() => setParams({ bearbeiten: "1" })}
-              >
-                {t("Profil bearbeiten")}
-              </button>
-            )}
             {!editing && (
               <button
                 className="ds-button ds-button--outline"
@@ -222,7 +229,6 @@ function OwnProfileView() {
               close={() => setParams({})}
             />
           )}
-          {!editing && <CoreProgress />}
         </>
       )}
     </PageLayout>

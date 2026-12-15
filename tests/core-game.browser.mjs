@@ -171,6 +171,10 @@ test(
     assert.equal(await playerPage.getByText("Backend bereit").count(), 0);
     assert.equal(await playerPage.locator(".core-modes, .dash-worlds").count(), 0);
     await playerPage.locator(".flight .quick-play button").waitFor();
+    await playerPage.locator(".daily-grid button").first().press("Enter");
+    await playerPage.locator(".daily-reason").waitFor();
+    await playerPage.locator(".tip-card button").nth(1).click();
+    assert.equal(await playerPage.locator(".tip-card button").nth(1).getAttribute("aria-pressed"),"true");
     assert.equal(
       (
         await new AxeBuilder({ page: playerPage })
@@ -385,6 +389,7 @@ test(
     assert.equal(joins,1);
     await editorPage.getByRole("button", { name: "Bereit melden" }).click();
     await playerPage.getByRole("button", { name: "Bereit melden" }).click();
+    await playerPage.emulateMedia({reducedMotion:"no-preference"});
     await playerPage.getByRole("button", { name: "Match starten" }).click();
     await editorPage.getByText(/^Isolierte Frage/).waitFor();
     await editorPage.getByText("Team A", { exact: true }).first().waitFor();
@@ -455,14 +460,14 @@ test(
 
     await playerPage.goto(origin + "/play?modus=pyramid");
     await playerPage.getByText("15 Stufen · 1 bis 10 Spieler").waitFor();
-    assert.equal(
+    await playerPage.getByRole("button", { name: "Lobby erstellen", exact:true }).waitFor();
+    assert.deepEqual(
       (
         await new AxeBuilder({ page: playerPage })
           .include(".core-configuration")
           .withTags(["wcag2a", "wcag2aa"])
           .analyze()
-      ).violations.length,
-      0,
+      ).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),[],
     );
     await playerPage
       .getByRole("button", { name: "Lobby erstellen", exact: true })
@@ -524,6 +529,17 @@ test(
       })
       .click();
     await editorPage.getByText("Du schaust zu.").waitFor();
+    await playerPage.locator('.show-ladder[data-action="climb"] .ascent-pilot').waitFor();
+    await editorPage.locator('.show-ladder[data-action="fall"] .ascent-pilot').waitFor();
+    assert.equal(await playerPage.locator('.ascent li[data-reached=true]').count(), 1);
+    assert.equal(await editorPage.locator('.ascent li[data-reached=true]').count(), 0);
+    const motionCount = (page) => page.locator('.ascent-track').evaluate(node=>node.getAnimations({subtree:true}).length);
+    assert.equal(await motionCount(editorPage),0);
+    assert.ok(await motionCount(playerPage)>0);
+    if (process.env.ASCENT_SCREENSHOTS) {
+      await playerPage.locator(".show-ladder").screenshot({path:process.env.ASCENT_SCREENSHOTS+"/climb.png"});
+      await editorPage.screenshot({path:process.env.ASCENT_SCREENSHOTS+"/fall.png"});
+    }
     playerPage.once("dialog", (dialog) => void dialog.accept());
     await playerPage
       .getByRole("button", { name: "Stufe sichern und aussteigen" })

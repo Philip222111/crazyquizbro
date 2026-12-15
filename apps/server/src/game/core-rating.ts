@@ -115,7 +115,7 @@ export async function progress(tx: Tx, id: string): Promise<CoreProgress> {
       WHERE p."playerId" = ${id}::uuid AND m."gamePhase" = 'COMPLETED'
         AND m.mode IN ('RANKED', 'UNRANKED', 'TRAINING', 'PYRAMID')
     )`;
-  const [ranks, stats, history, categories] = await Promise.all([
+  const [ranks, stats, history, categories, totals, shows] = await Promise.all([
     tx.$queryRaw<
       CoreRank[]
     >`${ranking} SELECT value, matches, position FROM ranked WHERE id = ${id}::uuid`,
@@ -145,10 +145,20 @@ export async function progress(tx: Tx, id: string): Promise<CoreProgress> {
       FROM own JOIN "PlayerAnswer" pa ON pa."participantId" = own.participant AND pa."matchId" = own.id
       JOIN "MatchQuestion" mq ON mq.id = pa."matchQuestionId"
       JOIN "MatchRound" r ON r.id = mq."roundId"
-      JOIN "Category" c ON c.id = r."categoryId"
+      JOIN "Category" topic ON topic.id = r."categoryId"
+      JOIN "Category" c ON c.id = coalesce(topic."parentId",topic.id)
       WHERE pa.attempt = 1 AND pa."gameOutcome" IN ('CORRECT', 'INCORRECT', 'TIMEOUT')
-      GROUP BY c.id HAVING count(*) FILTER (WHERE pa."gameOutcome" = 'CORRECT') > 0
-      ORDER BY correct DESC, total ASC, c.id LIMIT 3`,
+      GROUP BY c.id
+      ORDER BY count(*) FILTER (WHERE pa."gameOutcome" = 'CORRECT')::numeric / count(*) DESC, total DESC, c.id`,
+    tx.$queryRaw<{correct:number; best:number}[]>`
+      ${games} SELECT coalesce(sum(("scoreSummary"->>'correct')::int),0)::int AS correct,
+        coalesce(max(("scoreSummary"->>'longestCombo')::int),0) AS best FROM own`,
+    tx.$queryRaw<{correct:number; best:number}[]>`
+      SELECT coalesce(sum((entry->>'correct')::int),0)::int AS correct,
+        coalesce(max((entry->>'reached')::int),0) AS best
+      FROM "QuizshowSeat" s JOIN "QuizshowResult" qr ON qr."roomId"=s."roomId"
+      CROSS JOIN LATERAL jsonb_array_elements(qr.standings) entry
+      WHERE s."userId"=${id}::uuid AND entry->>'id'=s.id::text`,
   ]);
   function summary(mode: string | null): ModeStats {
     const row = stats.find((item) => item.mode === mode);
@@ -157,8 +167,13 @@ export async function progress(tx: Tx, id: string): Promise<CoreProgress> {
       losses: row?.losses ?? 0, accuracy: row?.accuracy ?? null,
     };
   }
+  const correct = totals[0]!.correct + shows[0]!.correct;
+  const xp = correct * 10;
+  const level = 1 + Math.floor(xp / 250);
   return {
     ...summary(null),
+    milestones:{correct, bestCombo:Math.max(totals[0]!.best, shows[0]!.best), worlds:categories.length,
+      pyramid:shows[0]!.best, xp,level,nextLevel:level*250},
     byMode: { ranked: summary("RANKED"), unranked: summary("UNRANKED") },
     rank: ranks[0] ?? null,
     history: history.map((row) => ({

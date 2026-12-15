@@ -42,6 +42,14 @@ import { coreQuestionLanguages } from "./questions.js";
 import { gameNotFound } from "./store.js";
 
 import {inventory,changeEquipment} from "./shop.js";
+import {dailyPuzzle} from "./daily-puzzle.js";
+
+class PuzzleAnswer {
+  static schema = z.strictObject({day:z.number().int(), choice:z.number().int().min(0).max(3)});
+  declare day:number;
+  declare choice:number;
+}
+
 
 class ShopInput {
   static schema=shopCommand;
@@ -123,6 +131,18 @@ export class CoreController {
       training: this.config.training && !!this.config.database,
       online: this.config.coreMultiplayer && !!this.config.database,
     };
+  }
+
+  @Get("daily")
+  puzzle(){
+    return dailyPuzzle().question;
+  }
+
+  @Post("daily")
+  answerPuzzle(@Body() answer:PuzzleAnswer){
+    const {question,reveal}=dailyPuzzle();
+    if(answer.day!==question.day) throw gameNotFound();
+    return {...reveal, right:answer.choice===reveal.correct};
   }
 
   @Get("question-languages")

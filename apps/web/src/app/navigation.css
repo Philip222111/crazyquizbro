@@ -642,3 +642,9 @@
     font-size: 0.75rem;
   }
 }
+@media (min-width: 1131px) {
+  .app-top-inner {max-inline-size: 98rem;}
+  .app-top .app-nav:has(> a:nth-child(5):last-child) {
+    grid-template-columns: minmax(0,.86fr) minmax(0,1.48fr) minmax(0,1.06fr) minmax(0,1.48fr) minmax(0,.86fr);
+  }
+}

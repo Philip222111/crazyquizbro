@@ -5,11 +5,14 @@ import {
   playerLimits,
   profileCatalog,
   profileDefaults,
+  profileAccents,
+  type ProfileAccent,
   type OwnProfile,
 } from "@mindclash/shared";
 import { Card, Dialog } from "../components/ui";
 import { useAuthAction } from "../auth/AuthFields";
 import { ProfileAvatar, ProfileBanner, PlayerIdentityCard } from "./ProfileArt";
+import { TopicPicker } from "./TopicPicker";
 import { usePlayer } from "./PlayerProvider";
 
 export function ProfileEditor({
@@ -22,14 +25,15 @@ export function ProfileEditor({
   const { label: localizedMessage, t } = useI18n();
   const player = usePlayer();
   const [draft, setDraft] = useState(profile.edit);
+  const [interests, setInterests] = useState(profile.knowledge.interests);
   const [revision, setRevision] = useState(profile.revision);
-  const [baseline, setBaseline] = useState(() =>
-    JSON.stringify(profile.edit),
-  );
+  const [baseline, setBaseline] = useState(() => JSON.stringify(profile.edit));
   const [picker, setPicker] = useState<"avatar" | "banner" | null>("avatar");
   const [saved, setSaved] = useState(false);
   const action = useAuthAction();
-  const dirty = baseline !== JSON.stringify(draft);
+  const dirty =
+    baseline !== JSON.stringify(draft) ||
+    JSON.stringify(interests) !== JSON.stringify(profile.knowledge.interests);
   const discarding = useRef(false);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -67,10 +71,12 @@ export function ProfileEditor({
             const next = await player.save({
               revision,
               edit: draft,
+              knowledge: { interests },
             });
             setBaseline(JSON.stringify(next.edit));
             setRevision(next.revision);
             setDraft(next.edit);
+            setInterests(next.knowledge.interests);
             setSaved(true);
           });
         }}
@@ -132,20 +138,20 @@ export function ProfileEditor({
                 }
               >
                 {profileCatalog.map(([id, avatar, banner]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={draft[picker] === id}
-                      onClick={() => setDraft({ ...draft, [picker]: id })}
-                    >
-                      {picker === "avatar" ? (
-                        <ProfileAvatar avatar={id} size={68} />
-                      ) : (
-                        <ProfileBanner banner={id} />
-                      )}
-                      <span>{picker === "avatar" ? avatar : banner}</span>
-                    </button>
-                  ))}
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={draft[picker] === id}
+                    onClick={() => setDraft({ ...draft, [picker]: id })}
+                  >
+                    {picker === "avatar" ? (
+                      <ProfileAvatar avatar={id} size={68} />
+                    ) : (
+                      <ProfileBanner banner={id} />
+                    )}
+                    <span>{t(picker === "avatar" ? avatar : banner)}</span>
+                  </button>
+                ))}
               </div>
               <button
                 type="button"
@@ -159,6 +165,27 @@ export function ProfileEditor({
             </>
           )}
         </fieldset>
+        <label>
+          {t("Profil-Akzentfarbe")}
+          <select
+            value={draft.accent}
+            onChange={(e) =>
+              setDraft({ ...draft, accent: e.target.value as ProfileAccent })
+            }
+          >
+            {Object.entries(profileAccents).map(([id, [name]]) => (
+              <option key={id} value={id}>
+                {t(name)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <TopicPicker
+          title={t("Persönliche Wissensinteressen")}
+          limit={playerLimits.interests}
+          selected={interests}
+          change={setInterests}
+        />
         {revision !== profile.revision && (
           <p role="status">
             {t(
@@ -184,6 +211,7 @@ export function ProfileEditor({
               className="ds-button ds-button--outline"
               onClick={() => {
                 setDraft(profile.edit);
+                setInterests(profile.knowledge.interests);
                 setRevision(profile.revision);
                 setBaseline(JSON.stringify(profile.edit));
                 setSaved(false);
