@@ -1,6 +1,14 @@
 # HOST-01 bis HOST-04 · Öffentlicher Spieltest
 
-## HOST-04 · Brevo-Anschluss am 15. Dezember 2026
+## HOST-04 · Öffentlicher SMTP-Test am 15. Dezember 2026
+
+**BLOCKIERT durch SMTP 525.** Die korrigierten Einstellungen bestanden beim Deployment 88f41ab die Formatprüfung. Der Brevo-Server lehnte die Anmeldung ab. Stand 3aed187 meldete um 13:25 UTC den [SMTP-Code 525](https://help.brevo.com/hc/de/articles/115000188150-Fehlerbehebung-Probleme-mit-Brevo-SMTP). Die ausgehende IP muss in Brevo geprüft und autorisiert werden. [Vorgehen](../DEVICE_HANDOFF.md). Die Gültigkeit des Schlüssels und die tatsächliche Zustellung sind damit noch offen.
+
+- GitHub-Branch und lokaler Stand vor dem Deployment identisch. Der erste lokale Durchlauf war durch eine Windows-Dateisperre in einer Testabhängigkeit unterbrochen. Unverändert wiederholt bestanden 11/11 Prüfungen.
+- Server-Build, Typprüfung und Lint erfolgreich. Nach Ergänzung der Fehlerdiagnose bestanden 12/12 Browser-, Integrations- und Sprachprüfungen mit dem unten dokumentierten Testbefehl. Der neue Test simuliert SMTP 525 und 535 und prüft, dass Antworttexte sowie ungültige Statuswerte nicht ausgegeben werden.
+- Render stellte 3aed187 bereit. Die Registrierung auf Vercel meldete in Chromium HTTP 200 mit available=false und zeigte in allen sechs Sprachen die erneute Prüfung. Bei wechselnden Breiten von 390 und 1440 Pixeln kein horizontaler Überlauf. Keine echte Registrierung übermittelt, keine externe Mail verschickt. Die E-Mail-Bestätigung bleibt erforderlich.
+
+### Früherer Stand · Brevo-Anschluss am 15. Dezember 2026
 
 [Auftrag](../requirements/TASK_FREE_HOSTING.md) · [Einrichtung auf Render](../DEVICE_HANDOFF.md) · [Registrierung](https://crazyquizbro-beryl.vercel.app/register)
 

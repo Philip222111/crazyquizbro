@@ -46,6 +46,10 @@ Die beiden Brevo-Werte haben Vorrang und sind fest an smtp-relay.brevo.com auf P
 
 Nach dem Speichern den geprüften Testbranch auf Render neu bereitstellen. `GET /api/v1/auth/mail-status` prüft die Verbindung ohne Versand. Bei Erfolg im autorisierten Testpostfach Zustellung, Registrierung, Verifizierung, Passwort-Reset und anschliessend mit zwei isolierten Konten ein sprachübergreifendes Duell testen.
 
+### Brevo meldet SMTP-Code 525
+
+Bei [Fehler 525](https://help.brevo.com/hc/de/articles/115000188150-Fehlerbehebung-Probleme-mit-Brevo-SMTP) hat Brevo die ausgehende IP gesperrt. In [Brevo](https://app.brevo.com/security/authorised_ips) die Zeit des eigenen SMTP-Versuchs mit dem Serverprotokoll abgleichen. In Render beim Dienst unter **Connect → Outbound** prüfen, ob die Adresse zum Dienst passt. Nur die eindeutig zugeordnete einzelne Adresse freigeben. Die [ausgehenden Adressbereiche bei Render](https://render.com/docs/outbound-ip-addresses) sind innerhalb der Region geteilt und die verwendete Adresse kann wechseln. Die IP-Sperre aktiviert lassen. Nach mindestens zehn Sekunden den Status erneut prüfen. Eine reine IP-Freigabe erfordert kein weiteres Deployment.
+
 ## Bereitstellung
 
 Frontend auf Vercel Hobby im Projekt crazyquizbro mit VITE_API_URL=same-origin, VITE_API_TIMEOUT_MS=60000, VITE_PUBLIC_TRIAL=true und MINDCLASH_RENDER_ORIGIN=https://mindclash-quiz-api.onrender.com. Preview-Builds sind geschützt. API auf Render Free in Frankfurt mit WEB_ORIGIN=https://crazyquizbro-beryl.vercel.app, Neon und Upstash. Auto-Deploy ist auf Render aus. Änderungen zuerst auf dem Entwicklungsbranch prüfen und über den vorgesehenen PR-Prozess integrieren. Die laufende Test-URL ist kein Nachweis einer Integration in main.
