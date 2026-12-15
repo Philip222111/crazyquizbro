@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { scratchDatabase } from "./database-fixture.mjs";
-import { provisionTrial } from "../scripts/content-importers/hosted-trial.mjs";
+import { join } from "node:path";
+import {
+  provisionGermanTrial,
+  provisionTrial,
+} from "../scripts/content-importers/hosted-trial.mjs";
 import {
   coreQuestionLanguages,
   sharedDuelPool,
@@ -30,6 +34,12 @@ test(
         await approvedSnapshot(process.env.OPENTDB_HOST_TEST_ROOT),
       );
     assert.equal(await provisionTrial(db, root, console.log), 144000);
+    const file = join(root, "../reviews/host-03-de-ch.json");
+    assert.equal(await provisionGermanTrial(db, file), 105);
+    await assert.rejects(
+      provisionGermanTrial(db, file),
+      /Expected base trial only/,
+    );
     const [proof] = await db.$queryRaw`
       SELECT host03_verified(q) AS original,
         host03_verified(jsonb_populate_record(q, '{"text":"modified prompt"}')) AS modified,

@@ -427,8 +427,7 @@ export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: 
   }[]>`
     ${categories}, variants AS (
       SELECT DISTINCT ON (${canonicalRelease}) q.id, ${canonicalRelease} AS canonical,
-        release.difficulty AS difficulty, ${openTriviaRelease} AS opentdb,
-        ${gameSnapshot} AS snapshot
+        release.difficulty AS difficulty, ${openTriviaRelease} AS opentdb
       ${filters} AND qopts.total = 4
       ORDER BY ${canonicalRelease}, q.id
     ), ordered AS (
@@ -437,9 +436,10 @@ export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: 
         row_number() OVER (PARTITION BY difficulty, opentdb ORDER BY md5(${salt} || canonical), id) AS source_position
       FROM variants
     )
-    SELECT difficulty, snapshot, opentdb FROM ordered
-    WHERE position <= 10 OR (difficulty = 'HARD' AND opentdb AND source_position <= 2)
-    ORDER BY difficulty, position`;
+    SELECT ordered.difficulty, ${gameSnapshot} AS snapshot, ordered.opentdb
+    FROM ordered JOIN "Question" q ON q.id=ordered.id ${releaseFields}
+    WHERE position <= 10 OR (ordered.difficulty = 'HARD' AND opentdb AND source_position <= 2)
+    ORDER BY ordered.difficulty, position`;
   const bank = new Map(questionDifficulties.map((difficulty) => [difficulty, rows
     .filter((row) => row.difficulty === difficulty)
     .flatMap(({ snapshot, opentdb }) => {

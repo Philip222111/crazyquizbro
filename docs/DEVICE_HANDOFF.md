@@ -1,0 +1,43 @@
+# HOST-03 · Weiterarbeiten auf einem zweiten Gerät
+
+[Öffentlicher Spieltest](https://crazyquizbro-beryl.vercel.app) · [Prüfstand](acceptance/FREE_HOSTING.md) · 15. Dezember 2026
+
+Zum Spielen genügt ein Browser. Die Sprachauswahl steht oben. Eine Gastsitzung ist an dieses Browserprofil gebunden. Der Spieltest enthält ungeprüfte Entwürfe. Ein Git-Klon überträgt weder Sitzungen noch persönliche Konten, Spielstände, E-Mail-Zugang oder Zwei-Faktor-Schlüssel.
+
+## Entwicklung
+
+Auf dem zweiten Gerät Git mit Zugriff auf das private Content-Repository, Node 22.14 oder eine neuere Version der 22er-Reihe mit Corepack und Docker Compose verwenden. In einem neuen Ordner die beiden **Entwicklungsbranches** nebeneinander auschecken. Die Codebasis verwendet pnpm 10.28.2. Die Fragen mit Lösungen bleiben im privaten Nachbarordner.
+
+```powershell
+git clone --branch feat/final-green-19-2-f https://github.com/Philip222111/crazyquizbro.git
+git clone --branch feat/world-question-bank https://github.com/Philip222111/mindclash-content.git
+Set-Location crazyquizbro
+corepack pnpm install --frozen-lockfile
+corepack pnpm env:init
+corepack pnpm infra:up
+corepack pnpm build:base
+corepack pnpm db:migrate
+node --experimental-strip-types --env-file=.env scripts/local-playtest.mjs
+```
+
+Die Ersteinrichtung erzeugt eigene lokale Schlüssel und benutzt ausschliesslich die neue lokale Entwicklungsdatenbank. Kein Entwicklungs-Seed vor dem Katalogimport. Der Import prüft den freigegebenen Bestand und legt keine Benutzer an. Für den Start in PowerShell diese Variablen in derselben Shell setzen. Vite liest sie beim Start.
+
+```powershell
+$env:TRAINING_ENABLED="true"
+$env:CORE_MULTIPLAYER_ENABLED="true"
+$env:VITE_PUBLIC_TRIAL="true"
+$env:VITE_API_TIMEOUT_MS="60000"
+corepack pnpm dev
+```
+
+[Lokales Spiel](http://localhost:5173) und [lokaler Posteingang für Testmails](http://localhost:8025). Bei einem späteren Start genügen Docker, `corepack pnpm infra:up` und der Startblock. Für isolierte Tests zusätzlich `corepack pnpm infra:test:up` ausführen. Die Cloud-Zugangsdaten gehören nicht in den lokalen Checkout.
+
+## E-Mail beim öffentlichen Test
+
+Das Backend verwendet bereits SMTP mit verpflichtendem STARTTLS bei Produktion über smtp. Der kostenlose [Brevo-Tarif](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan) benötigt einen bestätigten Absender. [Brevo SMTP](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP) und [Port 2525](https://help.brevo.com/hc/en-us/articles/10905415650322-Which-SMTP-port-should-I-use-Port-587-465-or-2525) sind für die Einrichtung vorgesehen. [Render Free](https://render.com/articles/can-i-send-email-over-smtp-from-render) sperrt die üblichen Ports 25, 465 und 587.
+
+Nach Absenderbestätigung im Render-Dienst mindclash-quiz-api die beiden geheimen Umgebungswerte AUTH_MAIL_FROM (bestätigte Adresse) und AUTH_SMTP_URL setzen. Das URL-Muster lautet `smtp://LOGIN:SMTP-SCHLUESSEL@smtp-relay.brevo.com:2525`. Beide Platzhalter durch einzeln URL-kodierte Werte ersetzen. Der SMTP-Schlüssel ist ein eigener Schlüssel. Niemals im Chat, im Frontend oder in Git hinterlegen. Den Dienst danach mit unverändertem Testbranch neu starten. Zur Abnahme mit zwei isolierten Testkonten echte Zustellung, Registrierung, Verifizierung, Passwort-Reset und ein sprachübergreifendes Duell testen.
+
+## Bereitstellung
+
+Frontend auf Vercel Hobby im Projekt crazyquizbro mit VITE_API_URL=same-origin, VITE_API_TIMEOUT_MS=60000, VITE_PUBLIC_TRIAL=true und MINDCLASH_RENDER_ORIGIN=https://mindclash-quiz-api.onrender.com. Preview-Builds sind geschützt. API auf Render Free in Frankfurt mit WEB_ORIGIN=https://crazyquizbro-beryl.vercel.app, Neon und Upstash. Auto-Deploy ist auf Render aus. Änderungen zuerst auf dem Entwicklungsbranch prüfen und über den vorgesehenen PR-Prozess integrieren. Die laufende Test-URL ist kein Nachweis einer Integration in main.

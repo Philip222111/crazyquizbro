@@ -26,8 +26,10 @@ export class PrismaService implements OnModuleInit, OnApplicationShutdown {
   ) {
     if (!config.database) return;
     const url = new URL(config.database);
-    for (const key of ["connect_timeout", "pool_timeout", "socket_timeout"])
+    for (const key of ["connect_timeout", "pool_timeout"])
       url.searchParams.set(key, "2");
+    // A full six-language catalogue scan can outlast the connection deadline.
+    url.searchParams.set("socket_timeout", String(Math.ceil((config.requestTimeoutMs ?? 8000) / 1000)));
     this.client = new PrismaClient({ datasourceUrl: url.toString() });
   }
 
