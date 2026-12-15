@@ -1,5 +1,16 @@
 # Öffentlicher Spieltest
 
+## HOST-06 · Online-Duell und Rangprüfung · 15. Dezember 2026
+
+[Umfang und Freigabe](../requirements/TASK_FREE_HOSTING.md). HOST-05 vorab bestanden. Zwei verifizierte, markierte Testkonten mit getrennten Postfächern. Öffentlich ausschliesslich private, ungewertete Lobby. Getrennte Browserprozesse auf einem Rechner gemäss bestätigter Änderung. Die reale Verbindung zweier physischer Geräte wurde nicht erprobt.
+
+- Erster Durchgang auf 3aed187. Mehrere HTTP 429 beim Abruf von Spielständen auf derselben Verbindung. Alle 20 Antworten kamen an, aber der Browser konnte die letzte Auflösung vor dem Endergebnis nicht mehr anzeigen. Eine Unterbrechung und der Wiedereinstieg in Runde drei gelangen.
+- Korrektur f8eb114. Nur GET und HEAD auf den Spielstand mit gültiger Match-ID haben am selben Netzwerkausgang ein separates Limit für bis zu acht Mitspieler. Jeder Spieler behält im selben Zeitfenster sein eigenes Abruflimit über seine Sitzungen und Matches hinweg. Die Zuordnung erfolgt serverseitig nach der Authentifizierung. Redis zählt je Spieler einen zusätzlichen Vorgang pro Abruf. Allgemeine Endpunkte, Antworten, Anmeldung und Healthchecks behalten ihre Grenzen.
+- Vor der Änderung 8/8 API- und Limitprüfungen sowie 4/4 Spieltests. Der neue Test verbrauchte zunächst durch die zusätzliche WebSocket-Laborprüfung beim Start beider Prozesse bereits zwei Anfragen. Das Testlabor ist im neuen Test wie im öffentlichen Betrieb deaktiviert. Danach Server-Build, Typprüfung, Lint, 9/9 API- und Limitprüfungen, 12/12 Konto-, Hosting- und Sprachprüfungen und 4/4 Spieltests bestanden. Rangänderungen von +16 und −16 sowie die einmalige Wertung und Teamwertung wurden isoliert geprüft.
+- Reproduktion nach dem Build mit `node --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/api.test.mjs tests/redis-http-rate.integration.mjs tests/core-game.integration.mjs tests/core-pyramid-teams.integration.mjs tests/core-game.browser.mjs tests/duel-languages.browser.mjs`. Die zwölf Kontoprüfungen sind unter HOST-05 dokumentiert.
+
+**ABGESCHLOSSEN im vereinbarten Umfang.** Öffentliche Wiederholung auf f8eb114 über die Vercel-Domain. Chromium mit Englisch bei 1440 × 844 und Firefox mit Portugiesisch bei 390 × 844. Die zwei getrennten Konten spielten über einen privaten Lobby-Code zehn Runden. Insgesamt 20 erfolgreiche Antwortanfragen, keine HTTP 429. In jeder Runde nach der ersten Antwort Wartezustand und keine vorzeitige Auflösung. Beide Sprachfassungen der Auswertung und beide Ergebnisübersichten sichtbar. In Runde drei wurde der Firefox-Kontext für 1,7 Sekunden offline gesetzt, wieder verbunden und die Seite neu geladen. Beide Browser setzten dieselbe Runde fort. Die SMTP-Prüfung nach dem Deployment war erfolgreich. Der Test auf einem zweiten physischen Gerät und ein öffentlich gewertetes Spiel waren gemäss Freigabe ausgenommen.
+
 ## HOST-05 · Kontosystem · 15. Dezember 2026
 
 **ABGESCHLOSSEN für den geprüften Kontoablauf.** [Auftrag und Umfang](../requirements/TASK_FREE_HOSTING.md) · [Matrix](../requirements/REQUIREMENTS_MATRIX.md). Die historische Mailblockade aus HOST-04 ist in diesem Lauf behoben. Die Bestätigung bleibt verpflichtend.
