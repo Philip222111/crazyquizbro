@@ -86,23 +86,44 @@ export async function rateMatch(
   return delta;
 }
 
-const ranking = Prisma.sql`
+const rankingFor = (source: Prisma.Sql) => Prisma.sql`
   WITH ranked AS (
     SELECT r."userId" AS id, value, matches, u.username, p."displayName",
       (s."profileVisibility" = 'PUBLIC') AS public,
       (rank() OVER (ORDER BY value DESC))::int AS position
-    FROM "CoreRating" r
+    FROM ${source} r
     JOIN "User" u ON u.id = r."userId"
     JOIN "PlayerProfile" p ON p."userId" = u.id
     LEFT JOIN "UserSettings" s ON s."userId" = u.id
     WHERE u.status = 'ACTIVE' AND u."emailVerified" AND r.matches > 0
   )`;
 
-export function leaderboard(tx: Tx) {
+const ranking = rankingFor(Prisma.sql`"CoreRating"`);
+
+// Quarter boundaries are UTC and based on settlement, not signup or match start.
+export async function seasonBoard(tx: Tx, now = new Date()) {
+  const month = Math.floor(now.getUTCMonth() / 3) * 3;
+  const start = new Date(Date.UTC(now.getUTCFullYear(), month, 1));
+  const end = new Date(Date.UTC(now.getUTCFullYear(), month + 3, 1));
+  const season = rankingFor(Prisma.sql`(
+    SELECT p."playerId" AS "userId", COUNT(*)::int AS matches,
+      (${initialRating} + SUM(mr."ratingDelta"))::int AS value
+    FROM "Match" m
+    JOIN "MatchResult" mr ON mr."matchId" = m.id
+    JOIN "MatchParticipant" p ON p.id = mr."participantId" AND p."matchId" = m.id
+    WHERE m.mode = 'RANKED' AND m.ranked AND m."gamePhase" = 'COMPLETED'
+      AND m."endedAt" >= ${start} AND m."endedAt" < ${end}
+      AND p."playerId" IS NOT NULL
+    GROUP BY p."playerId"
+  )`);
+  return { start: start.toISOString(), end: end.toISOString(), rows: await leaderboard(tx, season) };
+}
+
+export function leaderboard(tx: Tx, board = ranking) {
   return tx.$queryRaw<
     (CoreRank & { id: string; username: string; displayName: string })[]
   >`
-    ${ranking} SELECT id, username, "displayName", value, matches, position FROM ranked
+    ${board} SELECT id, username, "displayName", value, matches, position FROM ranked
     WHERE public ORDER BY position, username LIMIT 100`;
 }
 

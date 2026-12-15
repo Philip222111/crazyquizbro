@@ -110,6 +110,10 @@ export const botChoiceSchema = z.strictObject({
   personality: z.enum(botPersonalities).nullable(),
   difficulty: z.enum(botDifficulties),
 });
+export const soloPresets = {
+  sprint: { trainingMode: "SOLO_STANDARD", answerMs: 5000, revealMs: 4000, scoringStrategy: "STANDARD", questionCount: 5 },
+  relaxed: { trainingMode: "SOLO_RELAXED", answerMs: 120000, revealMs: 8000, scoringStrategy: "PURE_ACCURACY" },
+} as const;
 export const trainingConfigSchema = gameConfigSchema
   .omit({ mode: true })
   .extend({
@@ -124,10 +128,15 @@ export const trainingConfigSchema = gameConfigSchema
     const mode = trainingModeCatalog[config.trainingMode];
     const problem = (path: string, message: string) =>
       ctx.addIssue({ code: "custom", path: [path], message });
+    const standard = ["SOLO_STANDARD", "BOT_DUEL", "BOT_ARENA"].includes(config.trainingMode) &&
+      config.answerMs === 15_000 && config.revealMs === 4000 && config.scoringStrategy === "STANDARD";
+    const solo = Object.values(soloPresets).some(preset =>
+      preset.trainingMode === config.trainingMode && preset.answerMs === config.answerMs &&
+      preset.revealMs === config.revealMs && preset.scoringStrategy === config.scoringStrategy &&
+      (!("questionCount" in preset) || config.questionCount === preset.questionCount));
     if (config.autoStart && (
-      !["SOLO_STANDARD", "BOT_DUEL", "BOT_ARENA"].includes(config.trainingMode) ||
-      config.answerMs !== 15_000 || config.preparationMs !== 3000 || config.revealMs !== 4000 ||
-      ![5, 10, 20].includes(config.questionCount) || config.scoringStrategy !== "STANDARD" ||
+      (!standard && !solo) || config.preparationMs !== 3000 ||
+      ![5, 10, 20].includes(config.questionCount) ||
       config.rootIds.length + config.categoryIds.length > 1 || config.ascending || config.reviewMistakes ||
       !Object.values(coreTrainingDifficulties).some((levels) =>
         levels.length === config.difficulties.length && levels.every((level) => config.difficulties.includes(level)),

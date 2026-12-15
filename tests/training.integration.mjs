@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { authEnvironment } from "./auth-fixture.mjs";
+import { soloPresets } from "../packages/shared/dist/training.js";
 import { profileRequest } from "./profile-fixture.mjs";
 import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
 import {
@@ -30,6 +31,8 @@ test(
         difficulty,
       });
     const clock = await clockFixture(env.database);
+    // Keep the manually driven deadlines ahead of the HTTP fixture's live worker.
+    clock.forward(120_000);
     const engine = clock.engine;
     const actor = await actorFor(db, users.editor.id);
     const outsider = await actorFor(db, users.player.id);
@@ -76,8 +79,10 @@ test(
         }),
         config.bots.length,
       );
-      await engine.change(actor, matchId, "ready", id());
-      await engine.change(actor, matchId, "start", id());
+      if (!config.autoStart) {
+        await engine.change(actor, matchId, "ready", id());
+        await engine.change(actor, matchId, "start", id());
+      }
       for (const pinned of await getPinned(db, matchId)) {
         await next(matchId);
         const live = await engine.get(actor, matchId);
@@ -291,6 +296,10 @@ test(
       { available: 4, maximum: 4, canStart: true },
     );
 
+    await publishFixture(db, users.editor, users.admin, child.id, { difficulty: "EASY" });
+    for (const preset of Object.values(soloPresets)) {
+      await play({ questionCount: 5, bots: [], autoStart: true, categoryIds: [child.id], ...preset });
+    }
     const historicalParticipation = () => db.matchParticipant.findFirstOrThrow({
       where: { matchId: solo, playerId: actor.user.id },
       select: {
@@ -371,5 +380,6 @@ test(
       "GAME_POOL_INSUFFICIENT",
     );
     assert.equal((await route(users.player, "statistics")).data.matches, 0);
+
   },
 );

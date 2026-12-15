@@ -227,6 +227,15 @@ test(
         configBox.x >= selectorBox.x + selectorBox.width,
     );
     await playerPage.getByLabel("Fragenanzahl").selectOption("20");
+    const format = playerPage.getByLabel("Trainingsvariante");
+    await format.selectOption("sprint");
+    assert.equal(await playerPage.getByLabel("Fragenanzahl").inputValue(), "5");
+    assert.ok(await playerPage.getByLabel("Fragenanzahl").isDisabled());
+    assert.equal(await playerPage.getByLabel("Anzahl Computergegner").count(), 0);
+    await format.selectOption("relaxed");
+    assert.equal(await playerPage.getByLabel("Fragenanzahl").inputValue(), "20");
+    await playerPage.getByText(/Entspannt · 2 Minuten/).waitFor();
+    await format.selectOption("bots");
     await playerPage
       .getByText("16 Fragen für diese Auswahl verfügbar.")
       .waitFor();
@@ -357,7 +366,15 @@ test(
     await db.userSettings.update({ where: { userId: player.id }, data: { language: "de" } });
     await playerPage.reload();
     await playerPage.getByRole("heading", { name: "Private Lobby" }).waitFor();
-    const lobbyId = new URL(playerPage.url()).pathname.split("/").at(-1);
+    const lobbyUrl = playerPage.url();
+    const lobbyId = new URL(lobbyUrl).pathname.split("/").at(-1);
+    await playerPage.goto(origin + "/friends");
+    await playerPage.addInitScript(() => Object.defineProperty(navigator, "share", {
+      value: async ({url}) => { document.body.dataset.shared = url; }, configurable: true,
+    }));
+    await playerPage.getByRole("link", { name: "Zur laufenden Partie" }).click();
+    await playerPage.waitForURL(lobbyUrl);
+    await playerPage.reload();
     const lobby = await db.coreLobby.findUniqueOrThrow({
       where: { matchId: lobbyId },
       include: { match: true },
@@ -368,6 +385,8 @@ test(
     await playerPage.getByRole("button",{name:"Link kopieren"}).click();
     const manual = await playerPage.locator(".manual-invite input").inputValue();
     assert.equal(manual, origin+"/play?modus=unranked&code="+lobby.code);
+    await playerPage.getByRole("button", {name:"Einladungslink teilen"}).click();
+    assert.equal(await playerPage.locator("body").getAttribute("data-shared"),manual);
     await playerPage.getByLabel("Freund einladen").selectOption(editor.id);
     await playerPage
       .getByRole("button", { name: "Einladen", exact: true })

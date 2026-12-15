@@ -25,3 +25,17 @@ flight.css ergänzt einen einmaligen Scan in Anzugfarben bei Fokus oder Zeigerko
 Ab acht richtigen Antworten pro abgeschlossener Partie enthält die bestehende Buchung zehn zusätzliche Coins. Gemeinsame Berechnung in packages/shared/src/shop.ts für Server, Pyramidenleiter und Ergebnis. Inventar und Punktesystem bleiben getrennt. Shop und Ergebnis erläutern das Ziel in sechs Sprachen. Der erste Durchlauf erkannte eine alte Erwartung im Exporttest der Pyramide. Die volle Leiter bringt jetzt 160 Coins.
 
 Wiederholung von shop.test, core-game.integration und quizshow.integration bestanden (5 Tests mit erneuter Finalisierung, parallelen Käufen und Export). Web-Typprüfung bestanden.
+
+## QUAL-06 · Freunde und Gruppen
+
+CoreOnlinePages fragt die eigene Warteschlange ab und bietet den Wiedereinstieg oder den Einstieg in Unranked an. LobbyControls teilt den Link über das native Teilen-Menü auf unterstützten Geräten. Bei einem Fehler bleibt der manuelle Link. core-game.browser und core-game.integration bestanden mit zwei getrennten Sitzungen, einem Neuladen, Beitritt, privater Einladung, Match und Revanche. Der Browser simulierte die Betriebssystemfreigabe und prüfte die Zieladresse. Kein Versand an Kontakte. Web-Typprüfung bestanden.
+
+## QUAL-07 · Ranglisten
+
+core-rating und core.controller liefern die besten 100 öffentlichen Profile im UTC-Quartal über GET /api/v1/play/leaderboard/season. Die Saison beginnt rechnerisch bei 1’000 und addiert die verbuchten Änderungen aus abgeschlossenen Ranked-Partien. Massgeblich ist das Matchende. Dieselben Sichtbarkeitsregeln wie in der globalen Liste gelten. Die Dauerwertung wird nicht zurückgesetzt. core-api und CoreOnlinePages bieten den Wechsel zwischen den Listen. core-game.integration bestand mit privaten Profilen, Rangänderungen und Quartals- und Jahresgrenze. quality.browser bestand in allen sechs Sprachen mit simulierter leerer Saison auf schmalem Display. Web-Typprüfung bestanden.
+
+## QUAL-08 · Solo-Training
+
+training.ts definiert zwei serverseitig validierte Direktstarts für CorePlay. Blitz sperrt die Länge auf fünf Fragen mit je fünf Sekunden. Entspannt gewährt zwei Minuten und acht Sekunden Auflösung ohne Geschwindigkeitsbonus. Keine Änderung am Online-Zeitlimit. training.test und training.integration bestanden nach Korrektur der Testeinrichtung (manuelle Uhr vor dem Hintergrunddienst und Zusatzpartien im richtigen Testfall). Sechs Prüfungen einschliesslich echter Finalisierung beider Varianten und ungültiger Konfigurationen.
+
+core-game.browser und die Web-Typprüfung bestanden. Der Sprachtest erkannte die fehlende UTC-Kennung aus QUAL-07. Nach Übernahme in alle Kataloge bestanden ui-locales.test und quality.browser (4 Tests).

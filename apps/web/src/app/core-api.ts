@@ -42,6 +42,12 @@ export const coreApi = {
     ),
   progress: (id: string, signal: AbortSignal) =>
     api.get(CORE_PATH + "/progress", data<CoreProgress>, access(id, signal)),
+  season: (signal: AbortSignal) =>
+    api.get(
+      CORE_PATH + "/leaderboard/season",
+      data<{start: string; end: string; rows: CoreLeaderboard}>,
+      access(undefined, signal),
+    ),
   leaderboard: (signal: AbortSignal) =>
     api.get(
       CORE_PATH + "/leaderboard",

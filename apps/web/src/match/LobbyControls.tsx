@@ -51,6 +51,12 @@ export function LobbyControls({
     });
     return () => controller.abort();
   }, [account, matchId, host, attempt]);
+  function invitation(code: string) {
+    const url = new URL("/play", window.location.origin);
+    url.searchParams.set("modus", pyramid ? "pyramid" : "unranked");
+    url.searchParams.set("code", code);
+    return url.href;
+  }
   return (
     <section className="match-score-panel">
       <h2>{t("Private Lobby")}</h2>
@@ -66,22 +72,35 @@ export function LobbyControls({
             variant="outline"
             onClick={() =>
               void action.run(async () => {
-                const url = new URL("/play", window.location.origin);
-                url.searchParams.set("modus", pyramid ? "pyramid" : "unranked");
-                url.searchParams.set("code", lobby.code);
+                const url = invitation(lobby.code);
                 setFeedback("");
                 try {
-                  await navigator.clipboard.writeText(url.href);
+                  await navigator.clipboard.writeText(url);
                   setManualLink("");
                   setFeedback("Einladungslink kopiert.");
                 } catch {
-                  setManualLink(url.href);
+                  setManualLink(url);
                 }
               })
             }
           >
             {t("Link kopieren")}
           </Button>
+          {typeof navigator.share === "function" && (
+            <Button variant="outline" disabled={action.pending} onClick={() =>
+              void action.run(async () => {
+                const url = invitation(lobby.code);
+                setFeedback("");
+                setManualLink("");
+                try {
+                  await navigator.share({ title: "MINDCLASH", url });
+                } catch (error) {
+                  if (!(error instanceof DOMException && error.name === "AbortError"))
+                    setManualLink(url);
+                }
+              })
+            }>{t("Einladungslink teilen")}</Button>
+          )}
         </div>
       )}
       {host && manualLink && (

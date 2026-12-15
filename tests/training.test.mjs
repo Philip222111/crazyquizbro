@@ -103,3 +103,12 @@ test("bot decisions produce valid options, bounded timings, and measurable diffi
     JSON.stringify(totals),
   );
 });
+
+test("direct solo sessions reject altered timers, bot shortcuts and scoring", () => {
+  const sprint = {autoStart:true, trainingMode:"SOLO_STANDARD", questionCount:5, answerMs:5000};
+  assert.ok(trainingConfigSchema.safeParse(sprint).success);
+  for (const patch of [{questionCount:10}, {answerMs:10000}, {scoringStrategy:"PURE_ACCURACY"},
+    {trainingMode:"BOT_DUEL",bots:[{personality:null,difficulty:"CASUAL"}]},
+    {trainingMode:"SOLO_RELAXED",answerMs:120000,revealMs:8000}])
+    assert.equal(trainingConfigSchema.safeParse({...sprint,...patch}).success,false);
+});

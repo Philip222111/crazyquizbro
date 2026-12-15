@@ -325,19 +325,35 @@ export function CoreProgress({
 export function CoreRanking() {
   const { t, label, locale } = useI18n();
   const features = useCoreFeatures();
-  const result = useRead<CoreLeaderboard>(
-    coreApi.leaderboard,
-    features.online ? "leaderboard" : "",
+  const [season, setSeason] = useState(false);
+  const result = useRead<{start?: string; end?: string; rows: CoreLeaderboard}>(
+    async signal => season ? coreApi.season(signal) : {rows: await coreApi.leaderboard(signal)},
+    features.online ? (season ? "season" : "leaderboard") : "",
   );
+  const dates = new Intl.DateTimeFormat(locale, {dateStyle: "medium", timeZone: "UTC"});
   const format = new Intl.NumberFormat(locale);
   if (features.checking) return <p role="status">{t("Wird geladen …")}</p>;
   if (!features.online) return <Navigate replace to="/play" />;
   return (
     <article className="core-page core-standings">
       <h1>{t("Rangliste")}</h1>
-      <CoreProgress rankOnly />
+      <div className="ds-actions">
+        <Button variant={season ? "outline" : "primary"} aria-pressed={!season} onClick={() => setSeason(false)}>
+          {t("Globale Rangliste")}
+        </Button>
+        <Button variant={season ? "primary" : "outline"} aria-pressed={season} onClick={() => setSeason(true)}>
+          {t("Quartalssaison")}
+        </Button>
+      </div>
+      {!season && <CoreProgress rankOnly />}
       <Card className="core-table">
-        <h2>{t("Globale Rangliste")}</h2>
+        <h2>{season ? t("Quartalssaison") : t("Globale Rangliste")}</h2>
+        {season && result.value?.start && result.value.end && (
+          <p className="season-dates" role="status">
+            <strong>{dates.formatRange(new Date(result.value.start), new Date(Date.parse(result.value.end) - 1))} {t("UTC")}</strong>
+            {" · "}{t("Start bei 1’000 plus alle Rangänderungen im Quartal. Deine Gesamtwertung bleibt bestehen.")}
+          </p>
+        )}
         {result.error ? (
           <p role="alert">
             {label(result.error)}{" "}
@@ -345,7 +361,7 @@ export function CoreRanking() {
           </p>
         ) : !result.value ? (
           <p role="status">{t("Wird geladen …")}</p>
-        ) : !result.value.length ? (
+        ) : !result.value.rows.length ? (
           <p>
             {t("Für die öffentliche Rangliste gibt es noch keine Einträge.")}
           </p>
@@ -361,7 +377,7 @@ export function CoreRanking() {
               </tr>
             </thead>
             <tbody>
-              {result.value.map((row) => (
+              {result.value.rows.map((row) => (
                 <tr key={row.id}>
                   <td>{format.format(row.position)}</td>
                   <td>
@@ -419,6 +435,8 @@ function Friends({ account }: { account: string }) {
   const action = useAuthAction();
   const [term, setTerm] = useState("");
   const [query, setQuery] = useState("");
+  const queue = useRead((signal) => coreApi.queue(account, signal), account, 15_000);
+  const active = !queue.error && queue.value?.status === "matched" ? queue.value.matchId : undefined;
   const result = useRead<CoreSocial>(
     (signal) => coreApi.friends(account, signal),
     account,
@@ -469,6 +487,11 @@ function Friends({ account }: { account: string }) {
   );
   return (
     <>
+      <div className="ds-actions">
+        <Link className="ds-button ds-button--primary" to={active ? "/match/" + active : "/play?modus=unranked"}>
+          {active ? t("Zur laufenden Partie") : t("Mit Freunden spielen")}
+        </Link>
+      </div>
       {action.error && <p role="alert">{label(action.error)}</p>}
       {result.error && (
         <p role="alert">

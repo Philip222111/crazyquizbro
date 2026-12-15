@@ -37,7 +37,7 @@ import {
   social,
   type SocialAction,
 } from "./core-social.js";
-import { leaderboard, progress } from "./core-rating.js";
+import { leaderboard, progress, seasonBoard } from "./core-rating.js";
 import { coreQuestionLanguages } from "./questions.js";
 import { gameNotFound } from "./store.js";
 
@@ -194,6 +194,13 @@ export class CoreController {
     return this.online.read(this.actor(request, false), (tx, _now, userId) =>
       progress(tx, userId),
     );
+  }
+
+  @Get("leaderboard/season")
+  @UseGuards(AuthOriginGuard)
+  season() {
+    if (!this.features().online) throw gameNotFound();
+    return this.online.publicLeaderboard((tx) => seasonBoard(tx));
   }
 
   @Get("leaderboard")

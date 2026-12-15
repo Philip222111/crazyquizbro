@@ -12,6 +12,7 @@ import {
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   coreTrainingDifficulties,
+  soloPresets,
   trainingConfigSchema,
   type TrainingAvailability,
 } from "@mindclash/shared/training";
@@ -169,10 +170,18 @@ function LocalPlay({
     account, "training", topic && topicLanguages(topic),
   );
   const { language } = questions;
-  const bots = selection.bots;
+  const [format, setFormat] = useState<"bots" | keyof typeof soloPresets>("bots");
+  const bots = format === "bots" ? selection.bots : 0;
+  const count = format === "sprint" ? soloPresets.sprint.questionCount : selection.count;
+  const formats = {
+    bots: "15 Sekunden pro Frage · Standard-Punkte",
+    sprint: "Blitz · 5 Fragen, je 5 Sekunden",
+    relaxed: "Entspannt · 2 Minuten, nur richtige Antworten zählen",
+  } as const;
   const selectionKey = JSON.stringify([
     language,
-    selection.count,
+    format,
+    count,
     selection.level,
     topic?.id,
     topic?.parentId,
@@ -187,9 +196,8 @@ function LocalPlay({
   ]);
   const config = trainingConfigSchema.parse({
     autoStart: true,
-    trainingMode: bots === 1 ? "BOT_DUEL" : "BOT_ARENA",
-    answerMs: 15_000,
-    questionCount: selection.count,
+    questionCount: count,
+    ...(format === "bots" ? {trainingMode: bots === 1 ? "BOT_DUEL" : "BOT_ARENA", answerMs: 15_000} : soloPresets[format]),
     language,
     difficulties: coreTrainingDifficulties[selection.level],
     rootIds: topic && !topic.parentId ? [topic.id] : [],
@@ -229,7 +237,7 @@ function LocalPlay({
   const checked = available?.key === poolKey ? available.value : undefined;
   const canStart =
     ready &&
-    (checked?.available ?? 0) >= selection.count &&
+    (checked?.available ?? 0) >= count &&
     checkError?.key !== poolKey;
   async function launch() {
     if (!canStart || running.current) return;
@@ -263,15 +271,27 @@ function LocalPlay({
         <h2>{t("Training")}</h2>
         <p>
           <Timer size={16} aria-hidden="true" />{" "}
-          {t("15 Sekunden pro Frage · Standard-Punkte")}
+          {t(formats[format])}
         </p>
       </div>
       <fieldset className="core-form" disabled={busy}>
+        <label>
+          {t("Trainingsvariante")}
+          <select value={format} onChange={event => {
+            const value = event.target.value;
+            if (value === "bots" || value === "sprint" || value === "relaxed") setFormat(value);
+          }}>
+            <option value="bots">{t("Training mit Bots")}</option>
+            <option value="sprint">{t("Solo · Blitz")}</option>
+            <option value="relaxed">{t("Solo · Entspannt")}</option>
+          </select>
+        </label>
         <QuestionLanguageField selection={questions} />
         <label>
           {t("Fragenanzahl")}
           <select
-            value={selection.count}
+            value={count}
+            disabled={format === "sprint"}
             onChange={(event) => {
               const count = counts.find(
                 (item) => String(item) === event.target.value,
@@ -319,6 +339,7 @@ function LocalPlay({
             ))}
           </select>
         </label>
+        {format === "bots" && <>
         <label>
           {t("Anzahl Computergegner")}
           <select
@@ -353,6 +374,7 @@ function LocalPlay({
             ))}
           </select>
         </label>
+        </>}
       </fieldset>
       {worlds.failed && (
         <p role="alert">
@@ -386,7 +408,7 @@ function LocalPlay({
             : t("Fragenbestand wird geprüft …")}
         </p>
       )}
-      {checked && checked.available < selection.count && (
+      {checked && checked.available < count && (
         <Button variant="outline" onClick={() => setSelection({
           ...selection,
           topic: topic && topicLanguages(topic)?.length === 0 ? "" : selection.topic,

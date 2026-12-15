@@ -29,6 +29,10 @@ test("public lobby and play page during a cold start", async t => {
       await gate.promise;
       return route.fulfill({json:{data:{training:true,online:true}}});
     }
+    if (route.request().url().endsWith("/leaderboard/season"))
+      return route.fulfill({json:{data:{start:"2026-10-01T00:00:00Z",end:"2027-01-01T00:00:00Z",rows:[]}}});
+    if (route.request().url().endsWith("/leaderboard"))
+      return route.fulfill({json:{data:[]}});
     return route.fulfill({status:401,json:{}});
   });
   await page.clock.install();
@@ -71,6 +75,14 @@ test("public lobby and play page during a cold start", async t => {
     }
     await summary.press("Space");
     assert.equal(await page.locator(".play-guide[open]").count(),0);
+    await page.goto(origin + "/leaderboards");
+    const tabs = page.locator(".core-standings button[aria-pressed]");
+    await tabs.nth(1).click();
+    await page.locator(".season-dates").waitFor();
+    assert.match(await page.locator(".season-dates").innerText(), /2026.*UTC/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await tabs.first().click();
+    assert.equal(await page.locator(".season-dates").count(), 0);
   }
   assert.equal(labels.size,6);
 });
