@@ -39,8 +39,8 @@ Das Backend verwendet bereits SMTP mit verpflichtendem STARTTLS bei Produktion �
 Im Render-Dienst mindclash-quiz-api unter Environment die folgenden Werte ausschliesslich auf dem Server setzen. Keine Zugangsdaten in Chat, Git oder Frontend übertragen.
 
 - `AUTH_MAIL_FROM` enthält die bestätigte Absenderadresse.
-- `BREVO_SMTP_LOGIN` enthält den vollständigen SMTP-Login von Brevo inklusive @ und Domain.
-- `BREVO_SMTP_KEY` enthält den SMTP-Schlüssel. Beide SMTP-Werte unverändert und ohne URL-Kodierung eintragen.
+- `BREVO_SMTP_LOGIN` enthält die vollständige Anmeldeadresse inklusive @ und Domain aus den [SMTP-Einstellungen](https://app.brevo.com/settings/keys/smtp). Sie kann vom Absender abweichen.
+- `BREVO_SMTP_KEY` enthält den SMTP-Schlüssel. Beide SMTP-Werte unverändert und ohne URL-Kodierung eintragen. Bei Offenlegung des Schlüssels diesen [bei Brevo deaktivieren und ersetzen](https://help.brevo.com/hc/de/articles/7959631848850-SMTP-Schl%C3%BCssel-erstellen-und-verwalten).
 
 Die beiden Brevo-Werte haben Vorrang und sind fest an smtp-relay.brevo.com auf Port 2525 mit STARTTLS in Produktion gebunden. Die alte `AUTH_SMTP_URL` entfernen. Sie bleibt als Alternative für eine einzelne gültige SMTP-URL verfügbar, wenn beide Brevo-Felder leer sind. Ein unvollständiges Paar oder eine ungültige Transportadresse deaktiviert in Produktion den Mailversand und sperrt neue Registrierungen. Der Server protokolliert dazu nur den Feldnamen.
 

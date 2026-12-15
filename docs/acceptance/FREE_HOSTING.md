@@ -1,6 +1,18 @@
 # HOST-01 bis HOST-04 · Öffentlicher Spieltest
 
-## HOST-04 · Öffentliche Registrierung am 15. Dezember 2026
+## HOST-04 · Brevo-Anschluss am 15. Dezember 2026
+
+[Auftrag](../requirements/TASK_FREE_HOSTING.md) · [Einrichtung auf Render](../DEVICE_HANDOFF.md) · [Registrierung](https://crazyquizbro-beryl.vercel.app/register)
+
+**BLOCKIERT bei BREVO_SMTP_LOGIN.** Nach dem Wechsel auf getrennte Werte startete Render mit 8fc1043. Die lokale Formatprüfung der Serverkonfiguration meldete ein fehlendes oder ungültiges Login vor der Verbindung zu Brevo. Die öffentliche Webseite auf Vercel erhielt HTTP 200 mit available=false. Im Browser waren die Schaltflächen zum erneuten Prüfen in allen sechs Sprachen erreichbar. Bei 390 und 1440 Pixeln Breite gab es keinen horizontalen Überlauf. Eine echte Zustellung ist offen.
+
+- Vorgänger 8e86285 mit GitHub abgeglichen. Vor Änderungen waren 5/5 Prüfungen für Authentifizierung und Hosting lokal erfolgreich. Die öffentliche Seite meldete keinen verfügbaren Maildienst.
+- Der Start mit der zusammengesetzten SMTP-URL schlug vor der Anmeldung fehl. 87e2f53 identifizierte das Feld AUTH_SMTP_URL. Bei drei lokalen Fehlstarts protokollierte der Server nur die betroffene Variable. Der Fehlertext und der Inhalt wurden nicht ausgegeben.
+- 8fc1043 unterstützt die getrennten Servervariablen BREVO_SMTP_LOGIN und BREVO_SMTP_KEY. Der Transport ist damit an Brevo auf Port 2525 gebunden. Bei fehlerhaften Transportangaben bleiben die Registrierung und der Versand gesperrt, ohne dass das Gastspiel ausfällt. Die Bestätigung bleibt Pflicht. Absender und erlaubte Webadresse werden weiterhin validiert.
+- Server-Build mit Typprüfung und Lint erfolgreich. 7/7 Integrationsprüfungen inklusive Sonderzeichen, Zielserver und unvollständiger Zugangsdaten sowie 4/4 Browser- und Sprachprüfungen bestanden. Die Befehle stehen unten. Kein persönliches Konto angelegt, keine externe Nachricht versandt. GitHub Actions blieben ausgesetzt.
+- Zum Wiederholen bei laufender lokaler Testinfrastruktur erst `corepack pnpm --filter @mindclash/server build` und `corepack pnpm lint` ausführen. Die Tests nutzen die isolierte Datenbank und ein lokales Testpostfach.
+
+## HOST-04 · Ausgangslage vor dem Brevo-Anschluss
 
 [Auftrag](../requirements/TASK_FREE_HOSTING.md) · [SMTP-Einrichtung](../DEVICE_HANDOFF.md) · [API](../AUTH_API.md) · [Registrierungsseite](https://crazyquizbro-beryl.vercel.app/register)
 
