@@ -51,13 +51,13 @@ export default defineConfig(({ command, mode, isPreview }) => {
       VITE_API_URL && URL.canParse(VITE_API_URL)
         ? new URL(VITE_API_URL)
         : undefined;
-    if (
+    if (VITE_API_URL !== "same-origin" && (
       api?.protocol !== "https:" ||
       api.username ||
       api.password ||
       api.href !== api.origin + "/" ||
       /^(localhost|127\.|0\.|\[)/i.test(api.hostname)
-    ) {
+    )) {
       throw new Error(
         "Set VITE_API_URL to the public HTTPS origin of the MINDCLASH API.",
       );

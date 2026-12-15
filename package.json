@@ -13,7 +13,7 @@
     "typecheck": "corepack pnpm db:generate && corepack pnpm --filter @mindclash/shared build && corepack pnpm -r --if-present run check",
     "lint": "eslint .",
     "test": "corepack pnpm build && node --test tests/*.test.mjs",
-    "test:web-build": "node --test tests/web-build.mjs",
+    "test:web-build": "node --experimental-strip-types --test tests/web-build.mjs",
     "format": "prettier --write .",
     "db:generate": "node scripts/database.mjs generate",
     "db:migrate": "node --experimental-strip-types scripts/database.mjs migrate",

@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[HOST-01](TASK_FREE_HOSTING.md) · [Stand der kostenlosen Testbereitstellung](../acceptance/FREE_HOSTING.md)
+
 [TIP-01](TASK_LOBBY_TIPS.md) · [Spieltipps und automatischer Wechsel](../acceptance/LOBBY_TIPS.md)
 
 [ASC-01 bis ASC-03](TASK_ASCENT.md) · [Pyramide, Tagesrätsel, eigene Auszeichnungen und Profil](../acceptance/ASCENT.md)

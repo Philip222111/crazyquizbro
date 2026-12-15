@@ -6,10 +6,24 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 
 const root = new URL("../", import.meta.url);
-const deployment = JSON.parse(
-  await readFile(new URL("vercel.json", root), "utf8"),
-);
+const { config: deployment } = await import("../vercel.ts");
 const apiOrigin = "https://api.mindclash.example";
+
+test("Hosting routes only proxy API requests to a configured Render origin", async (t) => {
+  const previous = process.env.MINDCLASH_RENDER_ORIGIN;
+  t.after(() => {
+    if (previous === undefined) delete process.env.MINDCLASH_RENDER_ORIGIN;
+    else process.env.MINDCLASH_RENDER_ORIGIN = previous;
+  });
+  process.env.MINDCLASH_RENDER_ORIGIN = "https://example.onrender.com";
+  const { config } = await import("../vercel.ts?render");
+  assert.deepEqual(config.rewrites[0], {
+    source: "/api/:path*",
+    destination: "https://example.onrender.com/api/:path*",
+  });
+  process.env.MINDCLASH_RENDER_ORIGIN = "https://example.onrender.com.bad.invalid";
+  await assert.rejects(import("../vercel.ts?invalid"), /HTTPS Render origin/);
+});
 
 test("the Vercel build command builds the Shared dependency and an SPA bundle", async (t) => {
   const packages = new URL("content/questions/", root);
@@ -25,7 +39,7 @@ test("the Vercel build command builds the Shared dependency and an SPA bundle", 
   assert.ok(
     deployment.rewrites.some(
       ({ source, destination }) =>
-        source === "/(.*)" && destination === "/index.html",
+        source === "/((?!api/).*)" && destination === "/index.html",
     ),
   );
   const [, ...buildArgs] = deployment.buildCommand.split(" ");
