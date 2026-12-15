@@ -29,6 +29,7 @@ const turnSchema = z.object({
   audience: z.array(z.number()).nullable(),
 });
 const pinned = questionHandlers.MULTIPLE_CHOICE.parse;
+const recentLimit = showLevels.length * 6;
 export const showStateSchema = z.object({
   settings: showSettingsSchema,
   run: z.number().int(),
@@ -36,6 +37,7 @@ export const showStateSchema = z.object({
   players: z.record(z.string(), playerSchema),
   turns: z.record(z.string(), turnSchema),
   questions: z.array(z.object({ primary: pinned, spare: pinned.nullable() })),
+  recent: z.array(z.uuid()).max(recentLimit).default([]),
   opened: z.number(),
   paused: z.number().nullable(),
   revealAt: z.number().nullable(),
@@ -61,9 +63,11 @@ const emptyTurn = (): z.infer<typeof turnSchema> => ({
 export const initialShow = (
   settings: ShowState["settings"],
   run = 0,
+  recent: string[] = [],
 ): ShowState => ({
   settings,
   run,
+  recent,
   round: 0,
   players: {},
   turns: {},
@@ -100,8 +104,14 @@ export function nextShowDue(state: ShowState, phase: ShowPhase, now: number) {
     : Math.max(...deadlines.map((date) => date!));
 }
 
+function remember(state: ShowState, questionId: string) {
+  state.recent = [...state.recent.filter((id) => id !== questionId), questionId]
+    .slice(-recentLimit);
+}
+
 export function openShowRound(state: ShowState, now: number) {
   state.round++;
+  remember(state, state.questions[state.round - 1]!.primary.id);
   state.opened = now;
   state.revealAt = null;
   state.turns = Object.fromEntries(
@@ -231,6 +241,7 @@ export function playShowAction(
     case "swap":
       if (!state.questions[state.round - 1]?.spare) throw stateConflict();
       turn.swapped = true;
+      remember(state, state.questions[state.round - 1]!.spare!.id);
       turn.hidden = [];
       turn.audience = null;
       break;

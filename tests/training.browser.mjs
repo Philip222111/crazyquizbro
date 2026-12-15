@@ -63,7 +63,10 @@ test(
         ...(privateContentRoot ? { slug: "wissenschaft-chemie" } : {}),
       },
     });
-    const server = await env.node({ TRAINING_ENABLED: "true" });
+    const server = await env.node({
+      TRAINING_ENABLED: "true",
+      CORE_MULTIPLAYER_ENABLED: "true",
+    });
     const previous = process.env.VITE_API_URL;
     process.env.VITE_API_URL = server.base;
     t.after(() => {
@@ -109,12 +112,10 @@ test(
       .fill(player.username);
     await page.getByLabel("Passwort", { exact: true }).fill(player.password);
     await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-    await page
-      .getByRole("heading", { name: new RegExp(player.username), level: 1 })
-      .waitFor();
+    await page.locator(".flight .core-progress").waitFor();
 
     const languageSelector = page
-      .locator("header .locale-select select:visible")
+      .locator("header .language-picker:visible")
       .first();
     for (const language of ["en", "de"]) {
       await Promise.all([
@@ -155,7 +156,7 @@ test(
     await page.route(server.base + "/api/v1/training/catalog", (route) =>
       route.abort(),
     );
-    await page.goto(origin + "/training");
+    await page.goto(origin + "/dev/training");
     await page
       .getByText(/Das Trainingsangebot ist derzeit nicht verfügbar/)
       .waitFor();
@@ -168,9 +169,11 @@ test(
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       assert.equal(
-        await page.locator(".training-mode").evaluateAll((buttons) =>
-          buttons.every((button) => button.scrollWidth <= button.clientWidth),
-        ),
+        await page
+          .locator(".training-mode")
+          .evaluateAll((buttons) =>
+            buttons.every((button) => button.scrollWidth <= button.clientWidth),
+          ),
         true,
         "Mode names and descriptions fit the button at " + width + " px",
       );
@@ -260,28 +263,41 @@ test(
       .getByRole("button", { name: "Match abbrechen", exact: true })
       .click();
     await page.getByRole("heading", { name: "Match abgebrochen" }).waitFor();
-    await page.getByRole("link", { name: "Zum Trainingszentrum" }).click();
-
+    await page.locator(".match-return").click();
+    await page.waitForURL("**/play");
+    await page.goto(origin + "/training");
+    await page.waitForURL("**/play?modus=training");
+    await page.getByLabel("Fragenanzahl").waitFor();
     await page.goto(origin + "/universe/wissenschaft");
-    for (const name of ["Als Favorit merken", "Zur Themenauswahl"]) {
-      await Promise.all([
-        page.waitForResponse(
-          (response) =>
-            response.request().method() === "PATCH" &&
-            new URL(response.url()).pathname.endsWith("/me") &&
-            response.ok(),
-        ),
-        page.getByRole("button", { name, exact: true }).click(),
-      ]);
-    }
+    const favorite = page.getByRole("button", { name: "Favorit", exact: true });
+    await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.request().method() === "PATCH" &&
+          new URL(r.url()).pathname.endsWith("/me") &&
+          r.ok(),
+      ),
+      favorite.click(),
+    ]);
     await page.reload();
     await page
-      .getByRole("button", { name: "Favorit entfernen", exact: true })
+      .getByRole("button", { name: "Favorit", exact: true, pressed: true })
       .waitFor();
-    await page
-      .getByRole("button", { name: "Aus Themenauswahl entfernen", exact: true })
-      .waitFor();
-    await page.locator('a[href^="/training?welt="]').click();
+    // Direct fixture inserts do not invalidate the ten-second discovery cache.
+    const playWorld = page.getByRole("link", { name: "Thema spielen" });
+    for (let retry = 0; retry < 6; retry++) {
+      if (await playWorld.isVisible()) break;
+      try {
+        await playWorld.waitFor({ timeout: 2000 });
+        break;
+      } catch (e) {
+        if (e.name !== "TimeoutError") throw e;
+      }
+      await page.reload();
+    }
+    await playWorld.click();
+    await page.locator(".core-configuration").waitFor();
+    await page.goto(origin + "/dev/training?welt=" + user.category.id);
     await page
       .getByRole("checkbox", { name: childName, exact: true })
       .waitFor();
@@ -324,10 +340,8 @@ test(
       await secondPage
         .getByRole("button", { name: "Anmelden", exact: true })
         .click();
-      await secondPage
-        .getByRole("heading", { name: /Training Abnahme/, level: 1 })
-        .waitFor();
-      await secondPage.goto(origin + "/training");
+      await secondPage.locator(".flight .core-progress").waitFor();
+      await secondPage.goto(origin + "/dev/training");
       await secondPage
         .getByText("Meine Trainingsvorlagen", { exact: true })
         .click();
@@ -449,18 +463,15 @@ test(
         await page.setViewportSize(team);
       }
       if (index < questions.length - 1) {
+        assert.equal(await page.locator(".match-resolution").count(), 0);
         const answer = question.snapshot.options.find(
           (option) => option.isCorrect === (index !== 3),
         );
         await options
           .filter({ has: page.getByText(answer.text, { exact: true }) })
           .click();
-        await page
-          .getByText("Antwort gespeichert. Warte auf die Auflösung.", {
-            exact: true,
-          })
-          .waitFor();
-        assert.equal(await page.locator(".match-resolution").count(), 0);
+        // The bot resolves immediately when the human locks the answer.
+        await page.locator(".match-resolution").waitFor({ timeout: 5000 });
       }
       await page
         .getByRole("region", { name: "Punkteaufschlüsselung" })
@@ -502,13 +513,22 @@ test(
     );
     await page.getByRole("button", { name: "Noch einmal spielen" }).click();
     await page.getByRole("heading", { name: "Matchvorbereitung" }).waitFor();
-    assert.notEqual(page.url().split("/").at(-1), matchId);
+    const replayId = page.url().split("/").at(-1);
+    assert.notEqual(replayId, matchId);
+    const replay = await getPinned(env.database.db, replayId);
+    assert.equal(replay.length, 5);
+    assert.equal(
+      new Set([...questions, ...replay].map((q) => q.questionId)).size,
+      10,
+    );
     await page.getByRole("button", { name: "Match verlassen" }).click();
     await page
       .getByRole("button", { name: "Match abbrechen", exact: true })
       .click();
     await page.getByRole("heading", { name: "Match abgebrochen" }).waitFor();
-    await page.getByRole("link", { name: "Zum Trainingszentrum" }).click();
+    await page.locator(".match-return").click();
+    await page.waitForURL("**/play");
+    await page.goto(origin + "/dev/training");
     await page.getByRole("link", { name: /Letztes Ergebnis/ }).waitFor();
     await take(
       page,
@@ -532,8 +552,11 @@ test(
         ),
       );
     }
-    await page.goto(origin + "/");
-    await page.getByText("Training Abnahme", { exact: true }).first().waitFor();
+    await page.goto(origin + "/dev/training");
+    await page
+      .locator(".account-name")
+      .filter({ hasText: "Training Abnahme" })
+      .waitFor();
     await page
       .getByRole("heading", { name: "Deine Trainingsstatistik" })
       .waitFor();
@@ -543,14 +566,16 @@ test(
     await latest.click();
     await page.getByRole("heading", { name: "Match abgeschlossen" }).waitFor();
     await page.getByText(/Längste Combo 3/).waitFor();
-    await page.goto(origin + "/");
-    await page.getByRole("button", { name: "Noch einmal spielen" }).click();
+    await page.goto(origin + "/dev/training");
+    await page
+      .getByRole("button", { name: "Letztes Training wiederholen" })
+      .click();
     await page.getByRole("heading", { name: "Matchvorbereitung" }).waitFor();
     assert.notEqual(page.url().split("/").at(-1), matchId);
     await page.goto(origin + "/");
     await page.locator("details.guest > summary").click();
     await page.getByRole("button", { name: "Abmelden", exact: true }).click();
-    await page.goto(origin + "/training");
+    await page.goto(origin + "/dev/training");
     await page.getByRole("link", { name: "Anmelden", exact: true }).waitFor();
 
     console.log(

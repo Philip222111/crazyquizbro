@@ -16,6 +16,7 @@ import {
 } from "./domain.js";
 
 import { trainingTopics } from "./training-topics.js";
+import { diversityOrder } from "./question-diversity.js";
 
 const topicLinks = Prisma.sql`
   SELECT c.id AS root, key.value AS source
@@ -315,7 +316,7 @@ export async function selectGameQuestions(
         LEFT JOIN "QuestionCanonicalAlias" qa ON qa."questionId"=mq."questionId" AND qa.version=mq."questionVersion"
         WHERE p."playerId" IN (${uuidList(members)}) AND p."joinedAt" IS NOT NULL GROUP BY 1`
     : Prisma.sql`SELECT NULL::text AS canonical, NULL::timestamptz AS seen WHERE false`;
-  const order = Prisma.sql`c.seen NULLS FIRST, c.world_slot, c.draw, c.id`;
+  const order = Prisma.sql`c.seen NULLS FIRST, c.family_slot, c.world_slot, c.family_seen NULLS FIRST, c.draw, c.id`;
   const picker = config.mode === "PYRAMID"
     ? Prisma.sql`, selection AS (
         SELECT c.*, row_number() OVER (PARTITION BY c.difficulty ORDER BY ${order}) AS position
@@ -345,14 +346,14 @@ export async function selectGameQuestions(
     ), unique_facts AS (
       SELECT DISTINCT ON (canonical) id,version,root,"categoryId",difficulty,canonical
       FROM versions ORDER BY canonical,legacy_alias,id
-    ), shuffled AS (
-      SELECT f.*,seen,md5(${salt} || f.canonical) AS draw
+    ), candidates AS (
+      SELECT f.*,seen
       FROM unique_facts f LEFT JOIN history USING (canonical)
-    ), topics AS (
-      SELECT *,row_number() OVER (PARTITION BY "categoryId" ORDER BY seen NULLS FIRST,draw) AS topic_slot
-      FROM shuffled
+    ), ${diversityOrder(salt)}, topics AS (
+      SELECT *,row_number() OVER (PARTITION BY "categoryId" ORDER BY seen NULLS FIRST,family_slot,family_seen NULLS FIRST,draw) AS topic_slot
+      FROM diversified
     ), choices AS (
-      SELECT *,row_number() OVER (PARTITION BY root ORDER BY seen NULLS FIRST,topic_slot,draw) AS world_slot
+      SELECT *,row_number() OVER (PARTITION BY root ORDER BY seen NULLS FIRST,family_slot,topic_slot,family_seen NULLS FIRST,draw) AS world_slot
       FROM topics
     )
     ${picker}
@@ -416,7 +417,7 @@ export async function canUsePinnedQuestion(
   return translations.every(row => row.valid);
 }
 
-export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: ShowSettings, language: (typeof supportedLocales)[number], date: Date) {
+export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: ShowSettings, language: (typeof supportedLocales)[number], date: Date, recent: string[] = []) {
   const config = gameConfigSchema.parse({ language, rootIds: settings.roots });
   const filters = await questionFilters(tx, config, date, "");
   const salt = randomBytes(16).toString("hex");
@@ -425,16 +426,17 @@ export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: 
     snapshot: unknown;
     opentdb: boolean;
   }[]>`
-    ${categories}, variants AS (
+    ${categories}, candidates AS (
       SELECT DISTINCT ON (${canonicalRelease}) q.id, ${canonicalRelease} AS canonical,
+        array_position(${recent}::uuid[],q.id) AS seen,
         release.difficulty AS difficulty, ${openTriviaRelease} AS opentdb
       ${filters} AND qopts.total = 4
       ORDER BY ${canonicalRelease}, q.id
-    ), ordered AS (
+    ), ${diversityOrder(salt, true)}, ordered AS (
       SELECT *,
-        row_number() OVER (PARTITION BY difficulty ORDER BY md5(${salt} || canonical), id) AS position,
-        row_number() OVER (PARTITION BY difficulty, opentdb ORDER BY md5(${salt} || canonical), id) AS source_position
-      FROM variants
+        row_number() OVER (PARTITION BY difficulty ORDER BY seen NULLS FIRST, family_slot, family_seen NULLS FIRST, draw, id) AS position,
+        row_number() OVER (PARTITION BY difficulty, opentdb ORDER BY seen NULLS FIRST, family_slot, family_seen NULLS FIRST, draw, id) AS source_position
+      FROM diversified
     )
     SELECT ordered.difficulty, ${gameSnapshot} AS snapshot, ordered.opentdb
     FROM ordered JOIN "Question" q ON q.id=ordered.id ${releaseFields}
@@ -456,9 +458,11 @@ export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: 
     if (index < 0) break;
     experts.push(...hard.splice(index, 1));
   }
-  return showLevels.map((difficulty) => {
+  // Reserve the best draws for visible rounds before filling optional swaps.
+  const primaries = showLevels.map((level) => bank.get(level)!.shift());
+  return showLevels.map((difficulty, index) => {
     const pool = bank.get(difficulty)!;
-    const primary = pool.shift();
+    const primary = primaries[index];
     const spare = settings.jokers ? pool.shift() : undefined;
     if (!primary || (settings.jokers && !spare)) throw new ApiException("GAME_POOL_INSUFFICIENT", 409);
     return { primary: primary.question, spare: spare?.question ?? null };

@@ -390,6 +390,7 @@ export class QuizshowService {
                 state.settings,
                 asLocale(room.language),
                 now,
+                state.recent,
               );
               state.run++;
               state.players = Object.fromEntries(
@@ -401,7 +402,7 @@ export class QuizshowService {
             } else if (action.kind === "rematch") {
               if (phase !== "RESULTS" && phase !== "CANCELLED")
                 throw stateConflict();
-              state = initialShow(state.settings, state.run);
+              state = initialShow(state.settings, state.run, state.recent);
               phase = "LOBBY";
             } else if (action.kind === "kick") {
               if (

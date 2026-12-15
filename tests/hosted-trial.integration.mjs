@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { scratchDatabase } from "./database-fixture.mjs";
 import { join } from "node:path";
+import { readFileSync } from "node:fs";
+import { gameConfigSchema } from "../packages/shared/dist/game.js";
 import {
   provisionGermanTrial,
   provisionTrial,
@@ -10,6 +12,7 @@ import {
   coreQuestionLanguages,
   sharedDuelPool,
   trainingInventory,
+  selectGameQuestions,
 } from "../apps/server/dist/game/questions.js";
 import {
   approvedSnapshot,
@@ -59,6 +62,45 @@ test(
     console.log(size);
     const now = new Date("2026-12-15T12:00Z");
     const codes = ["de", "en", "es", "fr", "it", "pt"];
+    // Independently compare a draw against the private review queue. No
+    // canonical IDs, source texts or answers should appear in diagnostics.
+    const families = new Map();
+    const queue = readFileSync(
+      join(root, "../reviews/balanced-variants.jsonl"),
+      "utf8",
+    );
+    for (const [index, line] of queue.trim().split(/\r?\n/).entries()) {
+      for (const { id } of JSON.parse(line).items) families.set(id, index);
+    }
+    assert.equal(families.size, 5883);
+    for (const world of ["handwerk", "logik-raetsel", "mathematik"]) {
+      const { id } = await db.category.findFirstOrThrow({
+        where: { slug: world, parentId: null },
+      });
+      for (const language of codes) {
+        const config = gameConfigSchema.parse({ language, rootIds: [id] });
+        const slots = await selectGameQuestions(
+          db,
+          config,
+          now,
+          "trial",
+          () => 0,
+        );
+        const facts = await db.question.findMany({
+          where: { id: { in: slots.map((s) => s.id) } },
+          select: { editorial: true },
+        });
+        const keys = facts.map(
+          ({ editorial }) => editorial.international.canonicalId,
+        );
+        assert.equal(
+          new Set(keys.map((key) => families.get(key) ?? key)).size,
+          10,
+          world,
+        );
+        assert.equal(new Set(slots.map((s) => s.categoryId)).size, 3, world);
+      }
+    }
     for (const [name, work] of Object.entries({
       languages: async () => {
         const languages = await coreQuestionLanguages(db, now);

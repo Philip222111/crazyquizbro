@@ -1,5 +1,7 @@
 # Öffentlicher Spieltest
 
+Fortsetzung am 15. Dezember 2026 im [Prüfbericht QUAL-01](QUALITY_PHASES.md). Die private Vorschau und die Auswahl im Entwicklungsbranch wurden weiter geprüft. Die unabhängige Abnahme für HOST-07 steht aus.
+
 ## HOST-07 · Qualität der sechs Sprachfassungen · 15. Dezember 2026
 
 **BLOCKIERT für die vollständige Abnahme.** [Auftrag](../requirements/TASK_FREE_HOSTING.md) · [Entscheidung des Auftraggebers](../requirements/sources/FREE_HOSTING.md) · [Kriterien BANK-01 bis BANK-04](../requirements/TASK_BALANCED_BANK.md). HOST-05 und HOST-06 bestanden im vereinbarten Umfang. Schritt 4 und alle folgenden Schritte bleiben bis zur vollständigen Prüfung ausgesetzt.

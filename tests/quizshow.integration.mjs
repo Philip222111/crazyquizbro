@@ -42,11 +42,17 @@ test(
       return result.data;
     }
     const requestId = randomUUID();
-    await db.userSettings.update({ where: { userId: host.id }, data: { language: "en" } });
+    await db.userSettings.update({
+      where: { userId: host.id },
+      data: { language: "en" },
+    });
     const germanRoom = { requestId, language: "de" };
     const { roomId } = await good(host, "/rooms", germanRoom);
     assert.equal((await good(host, "/rooms", germanRoom)).roomId, roomId);
-    assert.equal((await api(host, "/rooms", { ...germanRoom, language: "en" })).code, "GAME_REQUEST_CONFLICT");
+    assert.equal(
+      (await api(host, "/rooms", { ...germanRoom, language: "en" })).code,
+      "GAME_REQUEST_CONFLICT",
+    );
     const path = `/${roomId}`;
     const act = (actor, action) => good(actor, path, { action });
     const can = (actor, action) => api(actor, path, { action });
@@ -127,6 +133,8 @@ test(
     );
     assert.equal((await dbState()).language, "de");
     assert.equal(new Set(bank).size, 30);
+    assert.deepEqual((await dbState()).state.recent, [bank[0]]);
+    assert.ok(!Object.hasOwn(opened, "recent"));
     assert.equal((await act(host, { kind: "pause" })).paused, true);
     assert.equal(
       (await can(guest, { kind: "joker", joker: "fifty", round: 1 })).status,
@@ -136,6 +144,7 @@ test(
     assert.equal(unpaused.paused, false);
     const swap = await act(guest, { kind: "joker", joker: "swap", round: 1 });
     assert.notEqual(swap.question.text, opened.question.text);
+    assert.deepEqual((await dbState()).state.recent, bank.slice(0, 2));
     assert.deepEqual((await good(host, path)).question, opened.question);
     assert.equal(
       (await act(guest, { kind: "joker", joker: "time", round: 1 })).timer
@@ -191,7 +200,10 @@ test(
     );
     assert.equal(await db.quizshowResult.count({ where: { roomId } }), 1);
 
+    const seen = (await dbState()).state.recent;
+    assert.equal(seen.length, 7);
     const rematch = await act(host, { kind: "rematch" });
+    assert.deepEqual((await dbState()).state.recent, seen);
     assert.equal(rematch.code, code);
     assert.equal(rematch.players.length, 2);
     await act(host, {
@@ -199,6 +211,14 @@ test(
       settings: { ...settings, seconds: settings.seconds.map(() => 0) },
     });
     assert.equal((await act(host, { kind: "start" })).timer, null);
+    const replay = (await dbState()).state.questions;
+    // Of ten easy questions six were displayed. Prioritise all four unseen
+    // ones as primary questions before reusing any, even with jokers enabled.
+    assert.ok(
+      replay.slice(0, 4).every(({ primary }) => !seen.includes(primary.id)),
+    );
+    assert.ok(seen.includes(replay[4].primary.id));
+    assert.ok(!seen.includes(replay[5].primary.id));
     for (let round = 1; round <= 15; round++) {
       await vote(host);
       await vote(guest);
@@ -213,13 +233,22 @@ test(
       ),
     );
     assert.equal(await db.quizshowResult.count({ where: { roomId } }), 2);
-    const progress = await editorialRequest(env.server, "/api/v1/play/progress", {
-      cookie: host.cookie,
-    });
+    const progress = await editorialRequest(
+      env.server,
+      "/api/v1/play/progress",
+      {
+        cookie: host.cookie,
+      },
+    );
     assert.equal(progress.status, 200);
     assert.deepEqual(progress.data.milestones, {
-      correct: 20, bestCombo: 15, pyramid: 15, worlds: 0,
-      xp: 200, level: 1, nextLevel: 250,
+      correct: 20,
+      bestCombo: 15,
+      pyramid: 15,
+      worlds: 0,
+      xp: 200,
+      level: 1,
+      nextLevel: 250,
     });
     const exported = await editorialRequest(
       env.server,
@@ -227,14 +256,24 @@ test(
       { cookie: host.cookie },
     );
     assert.equal(exported.status, 200);
-    assert.deepEqual(exported.data.shop.entries.map(r=>r.amount),exported.data.quizshow[0].results.map(r=>r.correct*10));
+    assert.deepEqual(
+      exported.data.shop.entries.map((r) => r.amount),
+      exported.data.quizshow[0].results.map((r) => r.correct * 10),
+    );
     assert.deepEqual(
       exported.data.quizshow[0].results.map(({ secured }) => secured),
       [5, 15],
     );
 
-    assert.equal((await db.userSettings.findUniqueOrThrow({ where: { userId: host.id } })).language, "en");
-    await db.userSettings.update({ where: { userId: host.id }, data: { language: "de" } });
+    assert.equal(
+      (await db.userSettings.findUniqueOrThrow({ where: { userId: host.id } }))
+        .language,
+      "en",
+    );
+    await db.userSettings.update({
+      where: { userId: host.id },
+      data: { language: "de" },
+    });
     const timed = (await good(host, "/rooms", { requestId: randomUUID() }))
       .roomId;
     const timedPath = `/${timed}`;
