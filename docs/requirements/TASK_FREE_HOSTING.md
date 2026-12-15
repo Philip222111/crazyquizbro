@@ -19,3 +19,5 @@ Die aktuelle Version mit Frontend, persistentem Spielserver, PostgreSQL und Redi
 Die Entscheidung des Auftraggebers bestätigt T11-001. Der Auftraggeber verifiziert den Brevo-Absender und hinterlegt die SMTP-Daten in Render. Die Anwendung darf fehlenden Versand weder durch eine automatische Aktivierung ersetzen noch als erfolgreichen Versand ausgeben.
 
 15. Dezember 2026 · Ergänzung zu HOST-04. Beim erneuten Start trat ein undifferenzierter Startfehler auf. Die Konfiguration des Mailversands prüfen, Eingabefehler sicher zuordnen und das Ergebnis bei Render sowie auf der Registrierungsseite kontrollieren. Die E-Mail-Bestätigung bleibt erforderlich.
+
+HOST-04 · Die Diagnose identifiziert AUTH_SMTP_URL. Für die Einrichtung dürfen Login und SMTP-Schlüssel getrennt und unkodiert im Serverdienst eingegeben werden. Bei einer fehlerhaften Transportadresse bleiben Registrierung und Mailversand gesperrt, während der öffentliche Gastbetrieb verfügbar bleibt. Keine Änderung an den Kontoanforderungen.

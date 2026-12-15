@@ -26,9 +26,32 @@ function readOrigins(env: NodeJS.ProcessEnv, environment: string) {
 }
 
 export class MailConfigError extends Error {
-  constructor(readonly field: "AUTH_SMTP_URL" | "AUTH_MAIL_FROM" | "AUTH_WEB_ORIGIN") {
+  constructor(
+    readonly field:
+      | "AUTH_SMTP_URL"
+      | "AUTH_MAIL_FROM"
+      | "AUTH_WEB_ORIGIN"
+      | "BREVO_SMTP_LOGIN"
+      | "BREVO_SMTP_KEY",
+  ) {
     super("Invalid " + field);
   }
+}
+
+function smtpUrl(env: NodeJS.ProcessEnv, production: boolean) {
+  const login = env.BREVO_SMTP_LOGIN?.trim();
+  const key = env.BREVO_SMTP_KEY?.trim();
+  if (login || key) {
+    if (!login || !/^[^\s@]+@[^\s@]+$/.test(login))
+      throw new MailConfigError("BREVO_SMTP_LOGIN");
+    if (!key || /\s/.test(key)) throw new MailConfigError("BREVO_SMTP_KEY");
+    // Separate credentials must only ever be sent to the fixed Brevo relay.
+    return `smtp://${encodeURIComponent(login)}:${encodeURIComponent(key)}@smtp-relay.brevo.com:2525`;
+  }
+  return (
+    env.AUTH_SMTP_URL?.trim() ??
+    (production ? undefined : "smtp://127.0.0.1:1025")
+  );
 }
 
 function readMail(
@@ -36,8 +59,7 @@ function readMail(
   production: boolean,
   origins: readonly string[],
 ) {
-  const raw =
-    env.AUTH_SMTP_URL?.trim() ?? (production ? undefined : "smtp://127.0.0.1:1025");
+  const raw = smtpUrl(env, production);
   const origin = env.AUTH_WEB_ORIGIN?.trim() ?? origins[0];
   if (!origin || !origins.includes(origin))
     throw new MailConfigError("AUTH_WEB_ORIGIN");
@@ -153,6 +175,29 @@ export function readConfig(env: NodeJS.ProcessEnv) {
   } as const;
 }
 export type RuntimeConfig = ReturnType<typeof readConfig>;
+
+// Keep guest play available on a bad transport setting. Never fall back to
+// another relay or relax validation of the verification origin or sender.
+export function readStartupConfig(env: NodeJS.ProcessEnv, logger: JsonLogger) {
+  try {
+    return readConfig(env);
+  } catch (error) {
+    if (
+      env.NODE_ENV !== "production" ||
+      !(error instanceof MailConfigError) ||
+      error.field === "AUTH_WEB_ORIGIN" ||
+      error.field === "AUTH_MAIL_FROM"
+    )
+      throw error;
+    logger.event("ERROR", "auth.mail_disabled", { field: error.field });
+    return readConfig({
+      ...env,
+      AUTH_SMTP_URL: "",
+      BREVO_SMTP_LOGIN: "",
+      BREVO_SMTP_KEY: "",
+    });
+  }
+}
 
 @Global()
 @Module({})

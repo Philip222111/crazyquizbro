@@ -1,10 +1,10 @@
 import "reflect-metadata";
-import { MailConfigError, readConfig } from "./config/runtime-config.js";
+import { MailConfigError, readStartupConfig } from "./config/runtime-config.js";
 import { startApplication } from "./application.js";
 import { JsonLogger } from "./common/logger.js";
 
 async function main() {
-  const config = readConfig(process.env);
+  const config = readStartupConfig(process.env, new JsonLogger("ERROR"));
   const logger = new JsonLogger(config.logLevel);
   const running = await startApplication(config, logger);
   for (const signal of ["SIGINT", "SIGTERM"] as const) {

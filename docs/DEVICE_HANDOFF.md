@@ -36,7 +36,15 @@ corepack pnpm dev
 
 Das Backend verwendet bereits SMTP mit verpflichtendem STARTTLS bei Produktion über smtp. Der kostenlose [Brevo-Tarif](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan) benötigt einen bestätigten Absender. [Brevo SMTP](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP) und [Port 2525](https://help.brevo.com/hc/en-us/articles/10905415650322-Which-SMTP-port-should-I-use-Port-587-465-or-2525) sind für die Einrichtung vorgesehen. [Render Free](https://render.com/articles/can-i-send-email-over-smtp-from-render) sperrt die üblichen Ports 25, 465 und 587.
 
-Nach Absenderbestätigung im Render-Dienst mindclash-quiz-api die beiden geheimen Umgebungswerte AUTH_MAIL_FROM (bestätigte Adresse) und AUTH_SMTP_URL setzen. Das URL-Muster lautet `smtp://LOGIN:SMTP-SCHLUESSEL@smtp-relay.brevo.com:2525`. Beide Platzhalter durch einzeln URL-kodierte Werte ersetzen. Der SMTP-Schlüssel ist ein eigener Schlüssel. Niemals im Chat, im Frontend oder in Git hinterlegen. Den Dienst danach mit unverändertem Testbranch neu starten. Zur Abnahme mit zwei isolierten Testkonten echte Zustellung, Registrierung, Verifizierung, Passwort-Reset und ein sprachübergreifendes Duell testen.
+Im Render-Dienst mindclash-quiz-api unter Environment die folgenden Werte ausschliesslich auf dem Server setzen. Keine Zugangsdaten in Chat, Git oder Frontend übertragen.
+
+- `AUTH_MAIL_FROM` enthält die bestätigte Absenderadresse.
+- `BREVO_SMTP_LOGIN` enthält den vollständigen SMTP-Login von Brevo inklusive @ und Domain.
+- `BREVO_SMTP_KEY` enthält den SMTP-Schlüssel. Beide SMTP-Werte unverändert und ohne URL-Kodierung eintragen.
+
+Die beiden Brevo-Werte haben Vorrang und sind fest an smtp-relay.brevo.com auf Port 2525 mit STARTTLS in Produktion gebunden. Die alte `AUTH_SMTP_URL` entfernen. Sie bleibt als Alternative für eine einzelne gültige SMTP-URL verfügbar, wenn beide Brevo-Felder leer sind. Ein unvollständiges Paar oder eine ungültige Transportadresse deaktiviert in Produktion den Mailversand und sperrt neue Registrierungen. Der Server protokolliert dazu nur den Feldnamen.
+
+Nach dem Speichern den geprüften Testbranch auf Render neu bereitstellen. `GET /api/v1/auth/mail-status` prüft die Verbindung ohne Versand. Bei Erfolg im autorisierten Testpostfach Zustellung, Registrierung, Verifizierung, Passwort-Reset und anschliessend mit zwei isolierten Konten ein sprachübergreifendes Duell testen.
 
 ## Bereitstellung
 

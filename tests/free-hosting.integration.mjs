@@ -26,7 +26,10 @@ test("A clean hosted schema starts without local publications or enabled matches
   assert.equal(ready.status, 200);
   assert.equal((await ready.json()).data.database, "available");
   const features = await fetch(server.base + "/api/v1/play/features");
-  assert.deepEqual((await features.json()).data, { training: false, online: false });
+  assert.deepEqual((await features.json()).data, {
+    training: false,
+    online: false,
+  });
   const puzzle = await fetch(server.base + "/api/v1/play/daily");
   const { data } = await puzzle.json();
   assert.equal(data.options.length, 4);
@@ -42,12 +45,12 @@ test("A clean hosted schema starts without local publications or enabled matches
 });
 
 test("Mail configuration trims whitespace and only identifies the invalid field", async () => {
-  const { readConfig, MailConfigError } = await import(
-    "../apps/server/dist/config/runtime-config.js"
-  );
+  const { readConfig, MailConfigError } =
+    await import("../apps/server/dist/config/runtime-config.js");
   const setup = {
     AUTH_MAIL_FROM: " tester@example.test ",
-    AUTH_SMTP_URL: " smtp://tester%40example.test:qa%23key@smtp-relay.brevo.com:2525 ",
+    AUTH_SMTP_URL:
+      " smtp://tester%40example.test:qa%23key@smtp-relay.brevo.com:2525 ",
   };
   const { mail } = readConfig(setup);
   assert.equal(mail.from, setup.AUTH_MAIL_FROM.trim());
@@ -60,7 +63,67 @@ test("Mail configuration trims whitespace and only identifies the invalid field"
   ]) {
     assert.throws(
       () => readConfig({ ...setup, [field]: value }),
-      (e) => e instanceof MailConfigError && e.field === field && e.message === "Invalid " + field,
+      (e) =>
+        e instanceof MailConfigError &&
+        e.field === field &&
+        e.message === "Invalid " + field,
     );
   }
+});
+
+test("Separate Brevo credentials use only the fixed relay and fail closed", async () => {
+  const { readStartupConfig } =
+    await import("../apps/server/dist/config/runtime-config.js");
+  const { JsonLogger } = await import("../apps/server/dist/common/logger.js");
+  const entries = [];
+  const logger = new JsonLogger("ERROR", (line) =>
+    entries.push(JSON.parse(line)),
+  );
+  const setup = {
+    NODE_ENV: "production",
+    DATABASE_URL: "postgresql://tester@localhost/test",
+    CORS_ORIGINS: "https://quiz.example.invalid",
+    WEBSOCKET_ALLOWED_ORIGINS: "https://quiz.example.invalid",
+    AUTH_MAIL_FROM: "test@example.test",
+    AUTH_SMTP_URL: "smtp://other.invalid:25",
+    BREVO_SMTP_LOGIN: "name+test@example.test",
+    BREVO_SMTP_KEY: "test#@:%32/?+!",
+  };
+  const url = new URL(readStartupConfig(setup, logger).mail.url);
+  assert.equal(url.host, "smtp-relay.brevo.com:2525");
+  assert.equal(url.protocol, "smtp:");
+  assert.equal(decodeURIComponent(url.username), setup.BREVO_SMTP_LOGIN);
+  assert.equal(decodeURIComponent(url.password), setup.BREVO_SMTP_KEY);
+  assert.equal(entries.length, 0);
+  for (const field of ["BREVO_SMTP_LOGIN", "BREVO_SMTP_KEY", "AUTH_SMTP_URL"]) {
+    const env =
+      field === "AUTH_SMTP_URL"
+        ? {
+            ...setup,
+            BREVO_SMTP_LOGIN: "",
+            BREVO_SMTP_KEY: "",
+            AUTH_SMTP_URL: "private value",
+          }
+        : { ...setup, [field]: "" };
+    assert.equal(readStartupConfig(env, logger).mail.url, undefined);
+    const { timestamp, ...logged } = entries.pop();
+    assert.ok(timestamp);
+    assert.deepEqual(logged, {
+      level: "ERROR",
+      event: "auth.mail_disabled",
+      field,
+    });
+  }
+  assert.throws(
+    () => readStartupConfig({ ...setup, AUTH_MAIL_FROM: "" }, logger),
+    /Invalid AUTH_MAIL_FROM/,
+  );
+  assert.throws(
+    () =>
+      readStartupConfig(
+        { ...setup, AUTH_WEB_ORIGIN: "https://other.invalid" },
+        logger,
+      ),
+    /Invalid AUTH_WEB_ORIGIN/,
+  );
 });

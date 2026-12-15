@@ -77,10 +77,16 @@ export class AuthMail {
       },
       (error: unknown) => {
         this.refreshAt = Date.now() + 10_000;
-        const code = error instanceof Error && "code" in error ? error.code : null;
-        const kind = code === "EAUTH" ? "authentication"
-          : code === "ETIMEDOUT" ? "timeout"
-          : code === "ETLS" ? "tls" : "connection";
+        const code =
+          error instanceof Error && "code" in error ? error.code : null;
+        const kind =
+          code === "EAUTH"
+            ? "authentication"
+            : code === "ETIMEDOUT"
+              ? "timeout"
+              : code === "ETLS"
+                ? "tls"
+                : "connection";
         this.logger.event("WARN", "auth.mail_unavailable", { kind });
         return false;
       },
@@ -89,7 +95,8 @@ export class AuthMail {
   }
 
   async checkConfigured() {
-    if (!(await this.available())) throw new ApiException("SERVICE_UNAVAILABLE", 503);
+    if (!(await this.available()))
+      throw new ApiException("SERVICE_UNAVAILABLE", 503);
   }
 
   send(
