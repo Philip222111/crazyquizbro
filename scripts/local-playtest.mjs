@@ -30,13 +30,12 @@ const root = fileURLToPath(
 try {
   const [target] =
     await db.$queryRaw`SELECT current_database() AS db, current_schema() AS schema`;
-  if (
-    target.db !== "mindclash_dev" ||
-    target.schema !== "public" ||
-    (await db.user.count())
-  )
+  if (target.db !== "mindclash_dev" || target.schema !== "public")
     throw Error("Expected empty local setup");
   const n = await db.question.count();
+  // Returning players can verify the catalogue without running an import.
+  if (n !== 149404 && (await db.user.count()))
+    throw Error("Refusing to seed a development database with accounts");
   if (!n)
     await provisionHosted(
       db,

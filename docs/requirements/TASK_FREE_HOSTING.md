@@ -42,3 +42,7 @@ HOST-06 · Fehlerbehebung vom 15. Dezember 2026. Im privaten Duell blockierten r
 HOST-07 · 15. Dezember 2026 · Ziel gemäss [BANK-01 bis BANK-04](TASK_BALANCED_BANK.md). Den Testbestand und alle sechs Sprachfassungen untersuchen, konkrete Fehlzuordnungen und unzureichende Erklärungen in einer separaten privaten Revision korrigieren. Die öffentlichen Prüfsummen und geschützten Publikationen nicht überschreiben. Offene fachliche und sprachliche Prüfungen ausdrücklich ausweisen.
 
 HOST-07 · Prüfumfang vom 15. Dezember 2026. Der erste Kandidatenlauf stoppte beim Import einer zweiten Revision in ein leeres Testschema. Für den Wiederholungstest die zugehörige erste Revision über denselben geprüften Importweg voranstellen. Bei geänderten Antwortkennungen eigenständige Entwürfe vorsehen. Kein Herabsetzen von Revisionsnummern und keine Änderung am produktiven Import.
+
+## HOST-03-R1 · Arbeitsstand nach QUAL-09
+
+[Auftrag vom 15. Dezember 2026](sources/FREE_HOSTING.md). Den Gerätewechsel mit beiden Entwicklungsbranches vereinfachen. Die frische Einrichtung mit isolierten lokalen Diensten, dem freigegebenen Testkatalog und dem Wiedereinstieg prüfen. Keine Übertragung persönlicher Daten, Sitzungsschlüssel oder Cloud-Zugänge. Bestehende Arbeitsverzeichnisse und Datenbanken beibehalten. Die Inhaltsfreigabe bleibt separat.

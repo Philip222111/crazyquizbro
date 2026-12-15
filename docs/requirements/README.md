@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[HOST-03-R1](TASK_FREE_HOSTING.md) · 15. Dezember 2026 · Automatischer lokaler Start auf einem zweiten Laptop.
+
 [QUAL-01 bis QUAL-09](TASK_QUALITY_PHASES.md) · 15. Dezember 2026 · Neun Qualitätsphasen mit sequenzieller Abnahme.
 
 [HOST-04](TASK_FREE_HOSTING.md) · [Öffentliche Registrierung](../acceptance/FREE_HOSTING.md)

@@ -63,3 +63,7 @@ Zwei getrennte Browser auf einem Rechner mit Desktop- und Mobilformat sind für 
 ## Abnahmekriterium HOST-07 am 15. Dezember 2026
 
 > Vollständige Prüfung beibehalten, vor Schritt 4 anhalten, falls noch offen
+
+## HOST-03-R1 · 15. Dezember 2026
+
+> mache es so ready edas ich morghen auf dem anderen laptop weiterarbeiten kann

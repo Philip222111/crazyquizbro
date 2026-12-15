@@ -4,7 +4,31 @@
 
 Zum Spielen genügt ein Browser. Die Sprachauswahl steht oben. Eine Gastsitzung ist an dieses Browserprofil gebunden. Der Spieltest enthält ungeprüfte Entwürfe. Ein Git-Klon überträgt weder Sitzungen noch persönliche Konten, Spielstände, E-Mail-Zugang oder Zwei-Faktor-Schlüssel.
 
-## Entwicklung
+## Schnellstart nach QUAL-09
+
+Für einen neuen Rechner Git mit Zugriff auf beide Repositories, Node.js 22 ab 22.14 mit Corepack und Docker Desktop im Linux-Modus installieren. Bei Docker Desktop warten, bis die Engine läuft. Für GitHub als berechtigter Benutzer anmelden. Alle folgenden Befehle in einem **neuen, leeren Arbeitsordner** ausserhalb von OneDrive ausführen. Der Standardbranch `main` enthält frühere Stände.
+
+```powershell
+git clone --branch feat/final-green-19-2-f https://github.com/Philip222111/crazyquizbro.git
+Set-Location crazyquizbro
+corepack pnpm laptop
+```
+
+In Windows PowerShell bei einer Skriptrichtlinie `corepack.cmd pnpm laptop` verwenden. Der erste Aufruf klont das private Repository neben den App-Ordner auf `feat/world-question-bank`, installiert die festgelegten Pakete, erzeugt frische lokale Schlüssel und startet ein eigenes Docker-Projekt. Danach folgen Migrationen und der Testkatalog mit 149’404 veröffentlichten Sprachfassungen. Der erste Import kann mehrere Minuten dauern. Die Fragen bleiben als Testbestand gekennzeichnet.
+
+Auf die Meldung **MINDCLASH bereit** warten. Die erste Vite-Adresse kann während des Starts bereits erscheinen. Dann [Spiel öffnen](http://localhost:5173/play), Training auswählen und als Gast starten. Bei einer lokalen Registrierung kommt die Bestätigung im [lokalen Testpostfach](http://localhost:8025) an. [Serverstatus](http://localhost:3000/api/health/ready). Für die reine Einrichtung ohne Entwicklungsserver `corepack pnpm laptop --setup` verwenden.
+
+**Weiterarbeiten** · In Codex den Ordner `crazyquizbro` öffnen. In einem neuen Chat kannst du diesen Auftrag einfügen.
+
+> Lies AGENTS.md, docs/DEVICE_HANDOFF.md und docs/acceptance/QUALITY_ROLLOUT.md. Vergleiche zuerst beide Entwicklungsbranches mit GitHub und erhalte lokale Änderungen. Prüfe den Start mit corepack pnpm laptop. Die technische Fortsetzung von QUAL-01 bis QUAL-09 ist auf dem Entwicklungsbranch. Die unabhängige Prüfung von 5’681 möglichen Varianten im privaten Vorschlag, BANK-04 und die öffentliche Abnahme bleiben offen. Keine automatischen Inhaltsfreigaben, Live-Deployments oder Änderungen an persönlichen Konten.
+
+**Späterer Start** · Im App-Ordner reicht `corepack pnpm laptop`. Das Kommando wechselt keinen bestehenden Branch und führt kein automatisches Pull aus. Für einen Gerätewechsel vorher eigene Änderungen committen und auf den Entwicklungsbranch pushen. Auf dem Zielrechner bei sauberen Arbeitsbäumen mit `git pull --ff-only` und `git -C ../mindclash-content pull --ff-only` aktualisieren. Vor dem Beenden mit Strg+C den Server stoppen. Mit `corepack pnpm infra:down` die lokalen Dienste beenden. Das Datenvolume und die dazugehörige `.env` behalten.
+
+**Wenn der Start anhält** · Eine alte `.env` oder ein anderer privater Branch wird absichtlich nicht überschrieben. In diesem Fall einen neuen gemeinsamen Arbeitsordner wählen. Unter Windows verwendet der Schnellstart einen lokalen Paketordner `.pnpm-store`. Bei einer Dateisperre den Vorgang nach Freigabe der Datei wiederholen. Die Ports 3000, 5173, 5432, 6379, 1025 und 8025 müssen lokal verfügbar sein. Für diesen Startweg ist kein Cloud-Schlüssel erforderlich. Keinen Seed vorab starten.
+
+[Prüfnachweis für den Gerätewechsel](acceptance/DEVICE_HANDOFF.md) · [Technische Abnahme der Spieländerungen](acceptance/QUALITY_ROLLOUT.md)
+
+## Alternative manuelle Ersteinrichtung in einem anderen frischen Klon
 
 Auf dem zweiten Gerät Git mit Zugriff auf das private Content-Repository, Node 22.14 oder eine neuere Version der 22er-Reihe mit Corepack und Docker Compose verwenden. In einem neuen Ordner die beiden **Entwicklungsbranches** nebeneinander auschecken. Die Codebasis verwendet pnpm 10.28.2. Die Fragen mit Lösungen bleiben im privaten Nachbarordner.
 

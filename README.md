@@ -1,5 +1,7 @@
 # MINDCLASH
 
+**Neuer Laptop** · [Schnellstart und aktueller Entwicklungsstand](docs/DEVICE_HANDOFF.md). Auf `feat/final-green-19-2-f` im frischen Klon mit laufendem Docker Desktop `corepack pnpm laptop` ausführen. Der private Fragenbestand wird separat ausgecheckt.
+
 Die lokale Gesamtabnahme der Tasks 01–19 läuft auf einem gemeinsamen Entwicklungsbranch. Der Prüfbericht weist Funktionsnachweise und offene Kriterien je Haupttask aus. [Gesamtabnahme](docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md)
 
 [Lokale Einrichtung](docs/LOCAL_DEVELOPMENT.md) · [Hosting vorbereiten](docs/DEPLOYMENT_PREPARATION.md) · [Projektstabilisierung nach Task 19](docs/PROJECT_STABILIZATION_TASK_19_1.md)
