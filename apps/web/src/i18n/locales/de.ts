@@ -1,4 +1,7 @@
 export default {
+  "Nur bezahlbare, neue Items": "Nur bezahlbare, neue Items",
+  "Kein neues Item in dieser Kategorie passt zu deinem Guthaben.": "Kein neues Item in dieser Kategorie passt zu deinem Guthaben.",
+  "Guthaben nach dem Kauf": "Guthaben nach dem Kauf",
   "UTC": "UTC",
   "Training mit Bots": "Training mit Bots",
   "Solo · Blitz": "Solo · Blitz",

@@ -1,4 +1,7 @@
 export default {
+  "Nur bezahlbare, neue Items": "Solo artículos nuevos a mi alcance",
+  "Kein neues Item in dieser Kategorie passt zu deinem Guthaben.": "No hay artículos nuevos en esta categoría dentro de tu presupuesto.",
+  "Guthaben nach dem Kauf": "Saldo después de la compra",
   "UTC": "UTC",
   "Training mit Bots": "Entrenamiento con bots",
   "Solo · Blitz": "Individual · Relámpago",

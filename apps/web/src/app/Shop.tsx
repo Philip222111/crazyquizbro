@@ -60,25 +60,36 @@ function Wardrobe({ id }: { id: string }) {
   const tab =
     requested === "locker" || requested === "coins" ? requested : "shop";
   const [choice, select] = useState<{ view: Tab; item: Cosmetic }>();
-  const [confirm, ask] = useState(false);
+  const [budget, setBudget] = useState(false);
+  const [confirmation, ask] = useState<string>();
   const [saved, setSaved] = useState(false);
   const outfit = shop?.outfit ?? {};
-  const selected =
+  const requestedItem =
     choice?.view === tab
       ? choice.item
       : tab === "locker"
         ? (cosmeticById.get(outfit.suit ?? "") ?? classic("suit"))
         : first("suit");
-  const { slot, price } = selected;
+  const { slot } = requestedItem;
   const owned = (item: Cosmetic) =>
     !item.price || shop?.owned.includes(item.id);
   const equipped = (item: Cosmetic) =>
     item.id === (outfit[item.slot] ?? classic(item.slot).id);
+  const filtered = tab === "shop" && budget && !!shop;
+  const items = cosmetics.filter(item => item.slot === slot && (
+    tab === "locker" ? owned(item) :
+    filtered ? !owned(item) && item.price <= shop.balance : item.price > 0
+  ));
+  const selected = filtered && !items.includes(requestedItem)
+    ? items[0] ?? cosmeticById.get(outfit[slot] ?? "") ?? classic(slot)
+    : requestedItem;
+  const { price } = selected;
+  const confirm = confirmation === selected.id;
   const preview = { ...outfit, [slot]: selected.id };
   const suit = selectedVariant(preview, "suit");
   function pick(item: Cosmetic, view: Tab = tab) {
     select({ view, item });
-    ask(false);
+    ask(undefined);
     setSaved(false);
   }
   function choose(category: Slot, view: Tab = tab) {
@@ -93,12 +104,9 @@ function Wardrobe({ id }: { id: string }) {
       replace: true,
       preventScrollReset: true,
     });
+    setBudget(false);
     choose(slot, view);
   }
-  const items = cosmetics.filter(
-    (item) =>
-      item.slot === slot && (tab === "locker" ? owned(item) : item.price > 0),
-  );
   const name = (item: Cosmetic) => (item.price ? item.name : t("Standard"));
   const format = new Intl.NumberFormat(locale);
   const shortfall = price - (shop?.balance ?? 0);
@@ -111,14 +119,18 @@ function Wardrobe({ id }: { id: string }) {
   );
   async function apply() {
     if (!owned(selected) && !confirm) {
-      ask(true);
+      ask(selected.id);
       return;
     }
     const ok = await change({
       action: owned(selected) ? "equip" : "buy",
       item: selected.id,
     });
-    ask(false);
+    ask(undefined);
+    if (ok) {
+      select({view: tab, item: selected});
+      setBudget(false);
+    }
     setSaved(ok);
   }
   return (
@@ -251,6 +263,11 @@ function Wardrobe({ id }: { id: string }) {
                 </>
               ) : (
                 <>
+                  {!owned(selected) && shop && (
+                    <span className="remaining-budget">
+                      {t("Guthaben nach dem Kauf")} {coin(shop.balance - price)}
+                    </span>
+                  )}
                   <button className="shop-buy" onClick={() => void apply()}>
                     {owned(selected)
                       ? t("Anlegen")
@@ -260,7 +277,7 @@ function Wardrobe({ id }: { id: string }) {
                     {!owned(selected) && coin(price)}
                   </button>
                   {confirm && (
-                    <button className="withdraw" onClick={() => ask(false)}>
+                    <button className="withdraw" onClick={() => ask(undefined)}>
                       {t("Abbrechen")}
                     </button>
                   )}
@@ -284,6 +301,20 @@ function Wardrobe({ id }: { id: string }) {
                 </button>
               ))}
             </div>
+            {tab === "shop" && shop && (
+              <label className="budget-filter">
+                <input type="checkbox" checked={budget} disabled={pending}
+                  onChange={event => {
+                    setBudget(event.currentTarget.checked);
+                    pick(selected);
+                  }} />
+                {t("Nur bezahlbare, neue Items")}
+                <span aria-live="polite">{items.length}</span>
+              </label>
+            )}
+            {filtered && !items.length && (
+              <p role="status">{t("Kein neues Item in dieser Kategorie passt zu deinem Guthaben.")}</p>
+            )}
             <div className="item-grid">
               {items.map((item) => (
                 <button

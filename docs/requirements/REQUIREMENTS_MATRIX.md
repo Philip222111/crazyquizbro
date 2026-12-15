@@ -1,6 +1,6 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
-[QUAL-01 bis QUAL-09](TASK_QUALITY_PHASES.md) · [Fragenqualität und Prüfnachweise](../acceptance/QUALITY_PHASES.md) · 15. Dezember 2026 · QUAL-01 bis zur unabhängigen Prüfung offen. [Technische Fortsetzung und Prüfungen](../acceptance/QUALITY_ROLLOUT.md).
+[QUAL-01 bis QUAL-09](TASK_QUALITY_PHASES.md) · [Fragenqualität und Prüfnachweise](../acceptance/QUALITY_PHASES.md) · 15. Dezember 2026 · QUAL-01 bis zur unabhängigen Prüfung offen. [Technische Fortsetzung und Prüfungen](../acceptance/QUALITY_ROLLOUT.md) · QUAL-02 bis QUAL-09 im Entwicklungsbranch technisch geprüft. Die öffentliche Abnahme bleibt getrennt.
 
 [HOST-05 bis HOST-10](TASK_FREE_HOSTING.md) · [Schrittweise Abnahme](../acceptance/FREE_HOSTING.md) · 15. Dezember 2026 · HOST-05 und HOST-06 bestanden. HOST-07 technisch geprüft, fachliche und sprachliche Freigabe gesperrt. HOST-08 bis HOST-10 warten auf BANK-04.
 

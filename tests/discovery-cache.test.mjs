@@ -3,13 +3,18 @@ import assert from "node:assert/strict";
 import { discoveryCache } from "../apps/server/src/common/discovery-cache.ts";
 
 test("a slow discovery read outlives TTL, then expires and recovers after rejection", async () => {
-  let now = 0, calls = 0;
+  let now = 0,
+    calls = 0;
   const gate = Promise.withResolvers();
-  const read = discoveryCache(async () => {
-    if (++calls === 1) return gate.promise;
-    if (calls === 2) throw new Error("offline");
-    return calls;
-  }, 10000, () => now);
+  const read = discoveryCache(
+    async () => {
+      if (++calls === 1) return gate.promise;
+      if (calls === 2) throw new Error("offline");
+      return calls;
+    },
+    10000,
+    () => now,
+  );
   const first = read();
   now = 45000;
   for (let i = 0; i < 50; i++) assert.equal(read(), first);

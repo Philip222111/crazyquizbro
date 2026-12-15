@@ -3,13 +3,18 @@ import test from "node:test";
 import { launchBrowser } from "./browser-fixture.mjs";
 import { cosmetics, slots } from "../packages/shared/dist/game.js";
 import AxeBuilder from "@axe-core/playwright";
-const port = Number(process.env.WORLD_PREVIEW_PORT);
+import { freePort } from "./system-fixture.mjs";
+import { guestTraining } from "./guest-training-fixture.mjs";
+
 test(
   "Guest earns coins in five rounds, tries all cosmetics, buys and equips an item in the isolated preview",
-  { skip: !port, timeout: 180000 },
+  { timeout: 180000 },
   async (t) => {
+    const external = process.env.WORLD_PREVIEW_PORT;
+    const port = external ? Number(external) : await freePort();
     assert.ok(Number.isInteger(port) && port >= 1024 && port <= 65535);
     const base = "http://127.0.0.1:" + port;
+    if (!external) await guestTraining(t, port, base);
     const browser = await launchBrowser();
     t.after(() => browser.close());
     const context = await browser.newContext({
@@ -21,7 +26,7 @@ test(
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     await p.goto(base);
-    await p
+    if (external) await p
       .locator("aside,div[role=status]")
       .filter({ hasText: "TEST · Drafts" })
       .first()
@@ -69,6 +74,12 @@ test(
       violations.map((v) => v.id),
       [],
     );
+    const budget = p.getByLabel("Only affordable new items");
+    await budget.check();
+    const affordable = cosmetics.filter(item => item.slot === "suit" && item.price > 0 && item.price <= total);
+    assert.equal(await p.locator(".item-tile").count(), affordable.length);
+    assert.equal(await p.locator(".remaining-budget .credits").innerText(), String(total - 20));
+    await budget.uncheck();
     let count = 0;
     for (const [i, slot] of slots.entries()) {
       await p.locator(".filters button").nth(i).click();
@@ -100,6 +111,10 @@ test(
       await p.locator(".wallet .credits").innerText(),
       String(total - 20),
     );
+    await budget.check();
+    assert.equal(await p.locator('[data-item="suit.ion"]').count(), 0);
+    await p.getByText("No new items in this category fit your budget.").waitFor();
+    await budget.uncheck();
     await p.reload();
     await p.locator(".wearing").waitFor();
     await p.locator(".market-tabs button").nth(1).click();

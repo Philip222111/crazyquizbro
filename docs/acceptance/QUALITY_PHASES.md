@@ -2,7 +2,7 @@
 
 15. Dezember 2026 · [Auftrag](../requirements/TASK_QUALITY_PHASES.md) · [Ausgangsprüfung](FREE_HOSTING.md) · [Kriterien](../requirements/TASK_BALANCED_BANK.md)
 
-**BLOCKIERT für die vollständige Abnahme.** Der technische Stand erweitert HOST-07. Die fachliche und sprachliche Prüfung ist weiterhin offen. QUAL-02 bis QUAL-09 sind zurückgestellt.
+**BLOCKIERT für die vollständige Abnahme.** Der technische Stand erweitert HOST-07. Die fachliche und sprachliche Prüfung ist weiterhin offen. Die damalige Zurückstellung von QUAL-02 bis QUAL-09 wurde mit dem [Folgeauftrag und den technischen Prüfungen](QUALITY_ROLLOUT.md) aufgehoben.
 
 ## Vorprüfung
 

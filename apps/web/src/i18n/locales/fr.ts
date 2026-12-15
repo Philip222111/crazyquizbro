@@ -1,4 +1,7 @@
 export default {
+  "Nur bezahlbare, neue Items": "Articles non possédés à ma portée",
+  "Kein neues Item in dieser Kategorie passt zu deinem Guthaben.": "Aucun nouvel article de cette catégorie ne correspond à ton budget.",
+  "Guthaben nach dem Kauf": "Solde après achat",
   "UTC": "UTC",
   "Training mit Bots": "Entraînement avec des bots",
   "Solo · Blitz": "Solo · Sprint",
