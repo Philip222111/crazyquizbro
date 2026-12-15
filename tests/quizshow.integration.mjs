@@ -258,7 +258,7 @@ test(
     assert.equal(exported.status, 200);
     assert.deepEqual(
       exported.data.shop.entries.map((r) => r.amount),
-      exported.data.quizshow[0].results.map((r) => r.correct * 10),
+      exported.data.quizshow[0].results.map((r) => r.correct * 10 + (r.correct >= 8 ? 10 : 0)),
     );
     assert.deepEqual(
       exported.data.quizshow[0].results.map(({ secured }) => secured),

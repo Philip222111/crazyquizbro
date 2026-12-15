@@ -314,16 +314,16 @@ test(
       1,
     );
     const buy=(item)=>good(player,"/shop",{action:"buy",item});
-    assert.equal((await good(player,"/shop")).balance,200);
-    assert.equal((await game(player,"/"+duel.matchId+"/result")).data.coins,100);
+    assert.equal((await good(player,"/shop")).balance,220);
+    assert.equal((await game(player,"/"+duel.matchId+"/result")).data.coins,110);
     assert.equal((await game(editor,"/"+duel.matchId+"/result")).data.coins,40);
     await Promise.all([buy("paint.ember"),buy("paint.ember")]);
-    assert.deepEqual(await good(player,"/shop"),{balance:180,owned:["paint.ember"],outfit:{paint:"paint.ember"}});
+    assert.deepEqual(await good(player,"/shop"),{balance:200,owned:["paint.ember"],outfit:{paint:"paint.ember"}});
     const concurrent=await Promise.all(["paint.jade","shell.marine"].map(item=>core(player,"/shop",{action:"buy",item})));
     assert.equal(concurrent.filter(r=>r.status===409).length,1);
-    assert.equal((await good(player,"/shop")).balance,60);
+    assert.equal((await good(player,"/shop")).balance,80);
     assert.equal((await good(player,"/shop",{action:"equip",item:"paint.classic"})).outfit.paint,undefined);
-    assert.equal((await good(player,"/shop",{action:"equip",item:"paint.ember"})).balance,60);
+    assert.equal((await good(player,"/shop",{action:"equip",item:"paint.ember"})).balance,80);
     assert.deepEqual((await good(editor,"/shop")).owned,[]);
     const progress = await good(player, "/progress");
     assert.equal(progress.matches, 2);

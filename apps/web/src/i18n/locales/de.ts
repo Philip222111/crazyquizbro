@@ -1,4 +1,9 @@
 export default {
+  "Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.": "Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.",
+  "Spielziel erreicht · 10 Bonus-Coins enthalten": "Spielziel erreicht · 10 Bonus-Coins enthalten",
+  "So spielst du": "So spielst du",
+  "Wähle Training für eine Runde als Gast oder melde dich für ein Duell an.": "Wähle Training für eine Runde als Gast oder melde dich für ein Duell an.",
+  "Im Duell zählt deine erste Antwort. Die Auflösung erscheint, sobald alle geantwortet haben oder die Zeit abläuft.": "Im Duell zählt deine erste Antwort. Die Auflösung erscheint, sobald alle geantwortet haben oder die Zeit abläuft.",
   "Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.": "Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.",
   "Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.": "Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.",
   "Öffentlicher Test · Fragen noch in Prüfung": "Öffentlicher Test · Fragen noch in Prüfung",

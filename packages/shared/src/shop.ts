@@ -55,6 +55,8 @@ export const shopCommand = z.strictObject({
 });
 export type ShopCommand = z.infer<typeof shopCommand>;
 export type ShopState = { balance: number; owned: string[]; outfit: Outfit };
+export const masteryGoal = 8;
+export const masteryBonus = 10;
 export function gameCoins(correct: number, incorrect: number) {
-  return correct * 10 + incorrect * 4;
+  return correct * 10 + incorrect * 4 + (correct >= masteryGoal ? masteryBonus : 0);
 }

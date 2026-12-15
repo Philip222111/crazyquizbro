@@ -329,6 +329,7 @@ function Wardrobe({ id }: { id: string }) {
         <Coins size={23} />
         <div>
           <strong>{t("Coins erspielen")}</strong>
+          <p>{t("Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.")}</p>
           <p>
             {t(
               "Nach Spielende bekommst du 10 Coins pro richtiger und 4 pro falscher Antwort. In der Pyramiden-Quizshow gibt es 10 pro geschaffter Stufe.",

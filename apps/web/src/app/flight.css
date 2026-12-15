@@ -799,3 +799,33 @@ body:has(> [role="status"]:first-child) .core-home .flight {
     width: 78%;
   }
 }
+
+/* A suit-coloured field rises from the platform when the locker has focus. */
+.flight-center:is(:hover, :focus-within) .launch-site::before {
+  content: "";
+  position: absolute;
+  inset: 3% 6% 13%;
+  background: radial-gradient(ellipse at 50% 74%, color-mix(in srgb, var(--bright) 38%, transparent), transparent 66%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion-level="full"] .flight-center:is(:hover, :focus-within) .launch-site::before {
+    translate: calc(var(--drift, 0px) * -2) 0;
+    transition: translate .3s ease-out;
+  }
+  [data-motion-level="full"] .flight-center:is(:hover, :focus-within) .launch-site::after {
+    content: "";
+    width: 78%;
+    height: 10%;
+    inset: 78% 11% auto;
+    border-radius: 50%;
+    border: 2px solid var(--bright);
+    box-shadow: 0 0 12px var(--suit), inset 0 -4px 12px var(--bright);
+    animation: suit-scan 2.6s ease-out both;
+  }
+}
+@keyframes suit-scan {
+  0% { opacity: 0; transform: scale(.78); }
+  18% { opacity: .8; }
+  78% { opacity: .42; }
+  100% { opacity: 0; transform: translateY(-740%) scale(.6); }
+}

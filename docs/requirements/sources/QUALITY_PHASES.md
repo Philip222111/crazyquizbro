@@ -19,3 +19,7 @@ Wortlaut des Projektinhabers im Chat, Tabellenabstände vereinheitlicht.
 > maach alles am stück aber immer wenn du was frtig hast testes du undf wenns klappt erst mit dem nächsten punkt weiter machen
 
 Die [Entscheidung zur vollständigen Inhaltsprüfung](FREE_HOSTING.md) bleibt für die Fragenqualität relevant.
+
+## Folgeauftrag vom 15. Dezember 2026 nach dem technischen Abschlussbericht zu QUAL-01
+
+> mache alle restlicxhen änderungen ohne unterbruch teste und prüfe einfachimmer befor du weiter machst

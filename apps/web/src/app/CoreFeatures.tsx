@@ -16,7 +16,7 @@ export function CoreFeatureProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let request: AbortController | undefined;
     const refresh = () => {
-      request?.abort();
+      if (request || document.hidden) return;
       const controller = new AbortController();
       request = controller;
       void coreApi.features(controller.signal).then(
@@ -28,14 +28,18 @@ export function CoreFeatureProvider({ children }: { children: ReactNode }) {
           if (!controller.signal.aborted)
             setState({ ...off, checking: false, failed: true });
         },
-      );
+      ).finally(() => {
+        request = undefined;
+      });
     };
     refresh();
     window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", refresh);
     const interval = setInterval(refresh, 30_000);
     return () => {
       request?.abort();
       window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", refresh);
       clearInterval(interval);
     };
   }, []);

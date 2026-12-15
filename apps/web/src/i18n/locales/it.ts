@@ -1,4 +1,9 @@
 export default {
+  "Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.": "Obiettivo · Con 8 risposte corrette in una partita ottieni 10 monete extra una volta per partita.",
+  "Spielziel erreicht · 10 Bonus-Coins enthalten": "Obiettivo raggiunto · 10 monete bonus incluse",
+  "So spielst du": "Come giocare",
+  "Wähle Training für eine Runde als Gast oder melde dich für ein Duell an.": "Scegli Allenamento per giocare come ospite o accedi per un duello.",
+  "Im Duell zählt deine erste Antwort. Die Auflösung erscheint, sobald alle geantwortet haben oder die Zeit abläuft.": "In un duello la prima risposta è definitiva. La soluzione appare quando tutti hanno risposto o allo scadere del tempo.",
   "Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.": "L’invio di email non è al momento disponibile. Riprova più tardi.",
   "Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.": "Impossibile raggiungere il server. Controlla la connessione a Internet.",
   "Öffentlicher Test · Fragen noch in Prüfung": "Test pubblico · Domande in fase di verifica",

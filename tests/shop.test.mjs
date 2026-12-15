@@ -44,3 +44,9 @@ test("No client-specified wallet, amount, payment or other account can be submit
   assert.equal(gameCoins(0, 5), 20);
   assert.equal(gameCoins(3, 2), 38);
 });
+
+test("the mastery reward is earned once per game at eight correct answers", () => {
+  assert.equal(gameCoins(7, 3), 82);
+  assert.equal(gameCoins(8, 2), 98);
+  assert.equal(gameCoins(15, 0), 160);
+});

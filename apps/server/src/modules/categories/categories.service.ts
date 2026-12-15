@@ -1,6 +1,7 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { trainingInventory } from "../../game/questions.js";
+import { discoveryCache } from "../../common/discovery-cache.js";
 import {
   CATEGORY_TREE_MAX_DEPTH,
   CATEGORY_TREE_MAX_NODES,
@@ -94,18 +95,9 @@ export class CategoriesService {
   }
 
   // Discovery only. Both the availability endpoint and match creation recheck live releases.
-  private inventory?: { expires: number; request: ReturnType<typeof trainingInventory> };
-
-  private topicCounts() {
-    const now = Date.now();
-    if (this.inventory && this.inventory.expires > now) return this.inventory.request;
-    const request = trainingInventory(this.prisma.db, new Date(now));
-    this.inventory = { expires: now + 10_000, request };
-    void request.catch(() => {
-      if (this.inventory?.request === request) this.inventory = undefined;
-    });
-    return request;
-  }
+  private readonly topicCounts = discoveryCache(
+    () => trainingInventory(this.prisma.db, new Date()), 10_000,
+  );
 
   async tree(depth = CATEGORY_TREE_MAX_DEPTH) {
     const rows = await this.prisma.db.$queryRaw<PublicCategory[]>`

@@ -1,4 +1,9 @@
 export default {
+  "Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.": "Match goal · Get 8 answers right in one game for 10 extra coins, once per game.",
+  "Spielziel erreicht · 10 Bonus-Coins enthalten": "Goal reached · Includes 10 bonus coins",
+  "So spielst du": "How to play",
+  "Wähle Training für eine Runde als Gast oder melde dich für ein Duell an.": "Choose Training to play as a guest or sign in for a duel.",
+  "Im Duell zählt deine erste Antwort. Die Auflösung erscheint, sobald alle geantwortet haben oder die Zeit abläuft.": "In a duel your first answer is final. The answer is revealed when everyone has answered or time runs out.",
   "Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.": "Email delivery is currently unavailable. Please try again later.",
   "Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.": "Couldn’t reach the server. Check your internet connection.",
   "Öffentlicher Test · Fragen noch in Prüfung": "Public test · Questions under review",

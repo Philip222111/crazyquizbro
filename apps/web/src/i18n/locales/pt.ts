@@ -1,4 +1,9 @@
 export default {
+  "Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.": "Objetivo · Acerta 8 respostas numa partida para ganhar 10 moedas extra uma vez por partida.",
+  "Spielziel erreicht · 10 Bonus-Coins enthalten": "Objetivo atingido · Inclui 10 moedas extra",
+  "So spielst du": "Como jogar",
+  "Wähle Training für eine Runde als Gast oder melde dich für ein Duell an.": "Escolhe Treino para jogar como convidado ou inicia sessão para um duelo.",
+  "Im Duell zählt deine erste Antwort. Die Auflösung erscheint, sobald alle geantwortet haben oder die Zeit abläuft.": "Num duelo, a primeira resposta é definitiva. A solução aparece quando todos tiverem respondido ou o tempo acabar.",
   "Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.": "O envio de e-mails está indisponível no momento. Tenta novamente mais tarde.",
   "Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.": "Não foi possível contactar o servidor. Verifica a tua ligação à Internet.",
   "Öffentlicher Test · Fragen noch in Prüfung": "Teste público · Perguntas em revisão",

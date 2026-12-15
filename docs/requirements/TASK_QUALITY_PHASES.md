@@ -1,5 +1,19 @@
 # QUAL-01 bis QUAL-09 · Qualitätsphasen
 
+Fortsetzung vom 15. Dezember 2026 auf [erneuten Auftrag](sources/QUALITY_PHASES.md) nach dem Zwischenstopp bei QUAL-01. Für die weitere Entwicklung zählt je Phase die bestandene technische Prüfung. Der unabhängige Nachweis für die Veröffentlichung, die ausstehende Fachprüfung und der separate Hostingauftrag werden dadurch nicht ersetzt. Keine Livezahlungen, kostenpflichtige Dienste, öffentlichen Lasttests oder Änderungen an persönlichen Ergebnissen.
+
+| Phase | Konkretisierung für den Entwicklungsbranch |
+| --- | --- |
+| QUAL-01 | Blinde Erstprüfung der sechs Fassungen aus dem privaten Prüfstand vorbereiten und auf Vollständigkeit prüfen. |
+| QUAL-02 | Bei langsamem Serverstart laufende Verfügbarkeitsabfragen schützen. Zeitgleiche Kataloganfragen zusammenfassen. Last und Ausfälle isoliert prüfen. |
+| QUAL-03 | Den Spieleinstieg mit einer kurzen, abrufbaren Erklärung der Modi und Regeln ergänzen. |
+| QUAL-04 | Die Startplattform mit interaktivem Licht und Bewegungsregeln weiterentwickeln. |
+| QUAL-05 | Wiederkehrende Ziele aus tatsächlich abgeschlossenen Partien belohnen. |
+| QUAL-06 | Gruppenbildung, Einladung und erneuten Beitritt in privaten Räumen vereinfachen. |
+| QUAL-07 | Eine zeitlich abgegrenzte Rangliste zusätzlich zur dauerhaften Wertung prüfen. |
+| QUAL-08 | Schnelle und entspannte Spielvarianten im Training anbieten. |
+| QUAL-09 | Das persönliche Budget im Shop mit dem kosmetischen Angebot verbinden. |
+
 15. Dezember 2026 · [Originalauftrag](sources/QUALITY_PHASES.md). Die Reihenfolge ist verbindlich. Pro Phase Änderungen prüfen, tatsächliches Ergebnis dokumentieren und erst nach bestandener Abnahme fortfahren. Die Beispiele aus der vorausgegangenen Ideensammlung sind Gestaltungsoptionen.
 
 | ID | Ziel und Prüfung |

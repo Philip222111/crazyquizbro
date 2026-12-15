@@ -1,4 +1,9 @@
 export default {
+  "Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.": "Objectif · Obtiens 8 bonnes réponses dans une partie pour gagner 10 pièces en plus, une fois par partie.",
+  "Spielziel erreicht · 10 Bonus-Coins enthalten": "Objectif atteint · 10 pièces bonus incluses",
+  "So spielst du": "Comment jouer",
+  "Wähle Training für eine Runde als Gast oder melde dich für ein Duell an.": "Choisis Entraînement pour jouer en invité ou connecte-toi pour un duel.",
+  "Im Duell zählt deine erste Antwort. Die Auflösung erscheint, sobald alle geantwortet haben oder die Zeit abläuft.": "En duel, ta première réponse est définitive. La solution apparaît quand tout le monde a répondu ou à la fin du temps imparti.",
   "Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.": "L’envoi d’e-mails est indisponible pour le moment. Réessaie plus tard.",
   "Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.": "Impossible de joindre le serveur. Vérifie ta connexion Internet.",
   "Öffentlicher Test · Fragen noch in Prüfung": "Test public · Questions en cours de vérification",

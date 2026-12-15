@@ -434,6 +434,19 @@ export default function CorePlay() {
       <header className="play-title">
         <h1>{t("Spielen")}</h1>
       </header>
+      <details className="play-guide">
+        <summary>{t("So spielst du")}</summary>
+        <p>{t("Wähle Training für eine Runde als Gast oder melde dich für ein Duell an.")}</p>
+        <ul>
+          {modes.map(([id, title, description, Icon]) => (
+            <li key={id}>
+              <Icon aria-hidden="true" size={18} />
+              <span><strong>{t(title)}</strong> · {t(description)}</span>
+            </li>
+          ))}
+        </ul>
+        <p>{t("Im Duell zählt deine erste Antwort. Die Auflösung erscheint, sobald alle geantwortet haben oder die Zeit abläuft.")}</p>
+      </details>
       <div className="core-play-layout" data-configured={Boolean(usable)}>
         {(features.online || features.training) && <CoreModeCards selected={mode} />}
         {features.checking && <p role="status">{t("Wird geladen …")}</p>}
