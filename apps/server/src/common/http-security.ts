@@ -1,6 +1,6 @@
 import express, { type Express, type RequestHandler } from "express";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import rateLimit, { MemoryStore } from "express-rate-limit";
+import rateLimit, { ipKeyGenerator, MemoryStore } from "express-rate-limit";
 import helmet from "helmet";
 import type { RuntimeConfig } from "../config/runtime-config.js";
 import { RedisService } from "../redis/redis.service.js";
@@ -9,7 +9,8 @@ import type { JsonLogger } from "./logger.js";
 import { trackRequests } from "./http-context.js";
 import { writeError } from "./errors.js";
 import { API, AUTH_PATH, PROFILE_PATH } from "@mindclash/shared";
-import { CORE_PATH, GAME_PATH } from "@mindclash/shared/game";
+import { CORE_PATH, GAME_PATH, teamCapacities } from "@mindclash/shared/game";
+import { uuid } from "./validation.js";
 import { TRAINING_PATH } from "@mindclash/shared/training";
 
 function parseJson(config: RuntimeConfig): RequestHandler {
@@ -82,7 +83,8 @@ export function setupHttp(
         (request.path === GAME_PATH ||
           request.path.startsWith(GAME_PATH + "/"))) ||
       (config.training && request.path.startsWith(TRAINING_PATH + "/")) ||
-      ((config.training || config.coreMultiplayer) && request.path.startsWith(CORE_PATH + "/"));
+      ((config.training || config.coreMultiplayer) &&
+        request.path.startsWith(CORE_PATH + "/"));
     callback(null, {
       origin: [...config.origins],
       methods: auth
@@ -124,8 +126,28 @@ export function setupHttp(
       skip: (request) => !isPublicStatus(request),
     }),
   );
+  // HTTP polling behind a common proxy must not consume the budget for
+  // submitting answers. Bound the shared read bucket to one full team match.
+  const matchPrefix = GAME_PATH + "/";
+  const sharedReaders = Math.max(...teamCapacities);
+  function isMatchRead(request: express.Request) {
+    if (request.method !== "GET" && request.method !== "HEAD") return false;
+    if (!config.coreMultiplayer && !config.training && !config.gameEngine)
+      return false;
+    const path = request.path.toLowerCase().replace(/\/$/, "");
+    return (
+      path.startsWith(matchPrefix) &&
+      uuid.safeParse(path.slice(matchPrefix.length)).success
+    );
+  }
   const limitApplication = rateLimit({
     ...window,
+    keyGenerator(request) {
+      const address = ipKeyGenerator(request.ip ?? "unknown");
+      return isMatchRead(request) ? "snapshot:" + address : address;
+    },
+    limit: (request) =>
+      isMatchRead(request) ? config.rateMax * sharedReaders : config.rateMax,
     store: applicationStore,
     skip: isPublicStatus,
   });

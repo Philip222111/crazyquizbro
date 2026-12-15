@@ -34,3 +34,7 @@ HOST-04 · 15. Dezember 2026 · [Erneuter Test](sources/FREE_HOSTING.md). Nach d
 4. HOST-08 · Last, Stabilität, Startverzögerung, Kontingente und wechselnde Ausgangsadressen prüfen. Keine Kosten auslösen.
 5. HOST-09 · Gerätewechsel mit beiden Repositories prüfen und den vereinbarten PR-Prozess beachten.
 6. HOST-10 · Sicherstellen, dass Echtgeldkäufe weiterhin deaktiviert sind.
+
+HOST-06 · [Änderung vom 15. Dezember 2026](sources/FREE_HOSTING.md). Statt zweier physischer Geräte zwei getrennte Browserprozesse mit eigenen Sitzungen verwenden. Das öffentliche Duell läuft privat und ungewertet. Die Rangprüfung erfolgt in der isolierten Testumgebung.
+
+HOST-06 · Fehlerbehebung vom 15. Dezember 2026. Im privaten Duell blockierten regelmässige Spielstandabrufe beider Teilnehmer nach mehrfachen HTTP 429 die Anzeige. Das allgemeine Limit und die Grenzen für Anmeldung und Antworten beibehalten. Für das Lesen des Spielstands getrennte, begrenzte Kapazität je Netzwerkadresse sowie eine Grenze je serverseitig identifiziertem Spieler vorsehen. Vor Freigabe Lastverteilung, isoliertes Ranked und das öffentliche Duell erneut prüfen.

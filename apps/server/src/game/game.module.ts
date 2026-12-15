@@ -119,8 +119,10 @@ class GameController {
   }
   @Get(":matchId")
   @AllowGuest()
-  get(@Req() request: Request, @Param() { matchId }: MatchId) {
-    return this.engine.get(requestIdentity(request), matchId);
+  async get(@Req() request: Request, @Param() { matchId }: MatchId) {
+    const actor = requestIdentity(request);
+    await this.security.limitMatchRead(actor.user.id);
+    return this.engine.get(actor, matchId);
   }
   @Post(":matchId/join")
   @AllowGuest()

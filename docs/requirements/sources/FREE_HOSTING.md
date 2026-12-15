@@ -53,3 +53,9 @@ Nach Eintrag der Mailkonfiguration den öffentlichen Betrieb erneut prüfen. Kei
 Die unmittelbar vorausgehende Liste betraf Kontosystem, Online-Multiplayer, Fragenqualität, Hosting und Stabilität, Gerätewechsel und zuletzt den absichtlich ausgesetzten Echtgeldkauf. Freigabe für zwei isolierte passwortgeschützte Postfächer ausschliesslich für markierte Testkonten, Bestätigungs- und Reset-Nachrichten. Keine persönlichen Kontodaten oder Adminrechte.
 
 > Ja, zwei isolierte Mail.tm-Testpostfächer erlauben
+
+## Präzisierung HOST-06 am 15. Dezember 2026
+
+> Ja, getrennte Browser und isolierter Ranked-Test reichen
+
+Zwei getrennte Browser auf einem Rechner mit Desktop- und Mobilformat sind für die Duellprüfung zugelassen. Die öffentliche Rangliste soll durch den Test unverändert bleiben.
