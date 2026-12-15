@@ -9,6 +9,16 @@ import { coreApi } from "./core-api";
 
 const openTriviaCredit = { source: "Open Trivia DB", license: "CC BY-SA 4.0" };
 
+export function OpenTriviaCredit({ language }: { language?: string }) {
+  return (
+    <small className="core-question-credit">
+      {language && <>{language} · </>}
+      <a href="https://opentdb.com/">{openTriviaCredit.source}</a> ·{" "}
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">{openTriviaCredit.license}</a>
+    </small>
+  );
+}
+
 export function useQuestionLanguage(account: string, mode: keyof CoreQuestionLanguages, topicLocales?: Locale[]) {
   const { locale } = useI18n();
   const [params] = useSearchParams();
@@ -66,10 +76,7 @@ export function QuestionLanguageField({ selection }: { selection: ReturnType<typ
         </select>
       </label>
       {selection.language === "en" && !selection.checking && (
-        <small className="core-question-credit">
-          <a href="https://opentdb.com/">{openTriviaCredit.source}</a> ·{" "}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/">{openTriviaCredit.license}</a>
-        </small>
+        <OpenTriviaCredit />
       )}
       {selection.failed && (
         <Button variant="outline" onClick={selection.retry}>

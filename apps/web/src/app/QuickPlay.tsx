@@ -17,10 +17,15 @@ import { authApi } from "../auth/auth-api";
 import { useI18n } from "../i18n/LanguageProvider";
 import { trainingApi } from "../training/api";
 import { uncertain } from "../match/api";
+import { nativeNames } from "../i18n/messages";
+import { OpenTriviaCredit } from "./QuestionLanguage";
+
+const openTriviaOnly = import.meta.env.VITE_OPENTDB_ONLY === "true";
 
 export function QuickPlay() {
   const { state, authenticated } = useAuth();
   const { locale, t, busy } = useI18n();
+  const language = openTriviaOnly ? "en" : locale;
   const navigate = useNavigate();
   const action = useAuthAction();
   const active = useRef<AbortController | null>(null);
@@ -40,7 +45,7 @@ export function QuickPlay() {
     const user = player ?? (await authApi.guest());
     if (!player) authenticated(user);
     if (controller.signal.aborted) return;
-    const key = user.id + "/" + locale;
+    const key = user.id + "/" + language;
     if (request.current?.key !== key)
       request.current = { key, id: crypto.randomUUID() };
     try {
@@ -50,7 +55,7 @@ export function QuickPlay() {
           autoStart: true,
           trainingMode: "BOT_DUEL",
           questionCount: 5,
-          language: locale,
+          language,
           answerMs: 15000,
           difficulties: coreTrainingDifficulties.normal,
           bots: [{ personality: null, difficulty: "ROOKIE" }],
@@ -94,6 +99,7 @@ export function QuickPlay() {
         <SlidersHorizontal size={15} aria-hidden="true" />
         {t("Modus wechseln")}
       </Link>
+      {openTriviaOnly && <OpenTriviaCredit language={nativeNames.en} />}
     </div>
   );
 }
