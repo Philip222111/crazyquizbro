@@ -385,7 +385,7 @@ function ApplicationShell() {
                 profile.visibilityChosen === false &&
                 !profile.privacy.publicProfile && (
                   <RankingVisibility
-                    key={profile.id}
+                    key={"visibility:" + profile.id}
                     profile={profile}
                     placement="intro"
                   />
@@ -395,7 +395,7 @@ function ApplicationShell() {
                 pathname !== "/friends" &&
                 !/^\/(?:match|quizshow)\//.test(pathname) && (
                   <PlayStatus
-                    key={profile.id}
+                    key={"status:" + profile.id}
                     account={profile.id}
                     duel={mode === "ranked" || mode === "unranked"}
                   />

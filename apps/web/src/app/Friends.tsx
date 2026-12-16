@@ -289,7 +289,7 @@ function Friends({ account }: { account: string }) {
         term={term}
         update={setTerm}
         submit={() => {
-          if (social) setAdd(true);
+          setAdd(true);
         }}
       />
       {social && (

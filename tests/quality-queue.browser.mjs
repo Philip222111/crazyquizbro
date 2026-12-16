@@ -50,7 +50,8 @@ test("Search recovers from polling faults, expires without requeue, honors a mat
     displayName: "Alex",
     role: "PLAYER",
   };
-  await page.route("**/api/**", (route) => {
+  const contacts = Promise.withResolvers();
+  await page.route("**/api/**", async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname.split("/").at(-1);
     if (path === "queue" && req.method() === "POST") {
@@ -62,6 +63,7 @@ test("Search recovers from polling faults, expires without requeue, honors a mat
     }
     if (path === "queue" && unavailable)
       return route.fulfill({ status: 503, json: {} });
+    if (path === "friends") await contacts.promise;
     const data = {
       features: { training: true, online: true },
       me: req.url().includes("/profiles/")
@@ -104,6 +106,14 @@ test("Search recovers from polling faults, expires without requeue, honors a mat
   });
   const wake = async () =>
     page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await page.goto(origin + "/friends");
+  const field = page.getByRole("searchbox");
+  await field.fill("@Luna");
+  const submitted = page.waitForRequest((r) => r.url().includes("/players?"));
+  await field.press("Enter");
+  contacts.resolve();
+  assert.equal(new URL((await submitted).url()).searchParams.get("q"), "@Luna");
+  await page.getByRole("dialog").getByText(/@Name/).waitFor();
   await page.goto(origin + "/play?modus=unranked");
   await page.locator("[data-queue-error]").waitFor();
   unavailable = false;
