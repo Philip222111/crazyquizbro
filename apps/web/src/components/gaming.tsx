@@ -241,7 +241,7 @@ export function CategoryCard({
   );
 }
 const difficulties = {
-  EASY: { label: "Leicht", icon: Circle, tone: "success" },
+  EASY: { label: "Einfach", icon: Circle, tone: "success" },
   MEDIUM: { label: "Mittel", icon: ChevronUp, tone: "info" },
   HARD: { label: "Schwer", icon: Diamond, tone: "warning" },
   EXPERT: { label: "Experte", icon: Zap, tone: "danger" },

@@ -1,3 +1,4 @@
+import { appliedFamilies } from "./applied-families.generated.js";
 import { Prisma } from "@prisma/client";
 import { questionFamilies } from "./question-families.generated.js";
 
@@ -6,7 +7,7 @@ import { questionFamilies } from "./question-families.generated.js";
 // A bucket changes only the draw order. It never decides eligibility or scoring.
 const groups = JSON.stringify(
   Object.fromEntries(
-    questionFamilies.flatMap((group, index) =>
+    [...questionFamilies, ...appliedFamilies].flatMap((group, index) =>
       group.split(" ").map((digest) => [digest, index]),
     ),
   ),

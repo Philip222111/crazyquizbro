@@ -212,3 +212,51 @@ test("nine shared facts and unlinked extras cannot form a bilingual ten-round ma
   assert.equal((await core.enqueue(en, "RANKED", 2, "en")).status, "waiting");
   assert.equal(await db.match.count(), 0);
 });
+
+test("mixed training uses BANK-02 slots and excludes inline diagrams from pool counts and draws", async (t) => {
+  const { selectGameQuestions, trainingAvailability } =
+    await import("../apps/server/dist/game/questions.js");
+  const { db, topics, editor, admin } = await setup(t, 0);
+  const levels = ["EASY", "MEDIUM", "HARD", "EXPERT"];
+  for (let i = 0; i < 32; i++)
+    await publishFixture(db, editor, admin, topics[0].id, {
+      language: "en",
+      difficulty: levels[i % 4],
+      text: "Training fixture " + i + "?",
+    });
+  for (const text of [
+    "Diagram ■□ / ■■?",
+    "Lights 10101010 / 10011001?",
+    "Mirror bpdqpb?",
+  ]) {
+    await publishFixture(db, editor, admin, topics[0].id, {
+      language: "en",
+      difficulty: "EASY",
+      text,
+    });
+  }
+  const config = {
+    mode: "TRAINING",
+    language: "en",
+    categoryIds: [topics[0].id],
+    rootIds: [],
+    format: "MULTIPLE_CHOICE",
+    questionCount: 20,
+    difficulties: levels,
+  };
+  const now = new Date();
+  assert.equal((await trainingAvailability(db, config, now, "")).available, 32);
+  const draw = await selectGameQuestions(db, config, now, "quota", () => 0);
+  assert.deepEqual(
+    levels.map((l) => draw.filter((q) => q.difficulty === l).length),
+    [5, 8, 5, 2],
+  );
+  const only = await selectGameQuestions(
+    db,
+    { ...config, difficulties: ["EASY"], questionCount: 8 },
+    now,
+    "one",
+    () => 0,
+  );
+  assert.ok(only.every((q) => q.difficulty === "EASY"));
+});

@@ -140,6 +140,9 @@ export function eligibleReleases(date: Date, format: EngineConfig["format"]) {
     ) qopts
     WHERE q."publishedVersion" IS NOT NULL
       AND q."developmentKey" IS NULL AND q.status NOT IN ('ARCHIVED','REJECTED')
+      -- Apply to the published revision, including older pinned trial catalogues.
+      AND (CASE WHEN q.version=q."publishedVersion" THEN q.text ELSE r.snapshot->>'text' END)
+        !~ '[■□◆⬛⬜◼◻]|[bpdq]{6}|[01]{7,}.*[01]{7,}'
       AND release.type = ${format} AND btrim(release.explanation) <> ''
       AND release.editorial->'sources' @> '[{"status":"CHECKED"}]'::jsonb
       AND coalesce(release.editorial->'currency'->>'validUntil', '9999-12-31') >= ${day}
@@ -324,9 +327,18 @@ export async function selectGameQuestions(
       ) SELECT c.id,c.version,c."categoryId",c.difficulty FROM selection c
       JOIN "Question" q ON q.id=c.id AND q."publishedVersion"=c.version
       WHERE c.position <= ${pyramidRules.questionsPerTier}`
-    : Prisma.sql`SELECT c.id,c.version,c."categoryId",c.difficulty FROM choices c
+    : Prisma.sql`, tier_draw AS (
+        SELECT c.*, row_number() OVER (PARTITION BY c.difficulty ORDER BY ${order}) AS tier_slot,
+          bool_or(c.has_range) OVER () AS can_balance
+        FROM choices c
+      ) SELECT c.id,c.version,c."categoryId",c.difficulty FROM tier_draw c
       JOIN "Question" q ON q.id=c.id AND q."publishedVersion"=c.version
-      ORDER BY ${order} LIMIT ${config.questionCount}`;
+      -- Interleave the centres of the BANK-02 quota slots. Missing tiers
+      -- automatically redistribute to the remaining eligible questions.
+      ORDER BY (c.seen IS NOT NULL),
+        CASE WHEN c.can_balance THEN (c.tier_slot - 0.5) / CASE c.difficulty
+          WHEN 'EASY' THEN 25 WHEN 'MEDIUM' THEN 40 WHEN 'HARD' THEN 25 ELSE 10 END END,
+        ${order} LIMIT ${config.questionCount}`;
   const rows = await tx.$queryRaw<
     {
       id: string;
@@ -353,7 +365,8 @@ export async function selectGameQuestions(
       SELECT *,row_number() OVER (PARTITION BY "categoryId" ORDER BY seen NULLS FIRST,family_slot,family_seen NULLS FIRST,draw) AS topic_slot
       FROM diversified
     ), choices AS (
-      SELECT *,row_number() OVER (PARTITION BY root ORDER BY seen NULLS FIRST,family_slot,topic_slot,family_seen NULLS FIRST,draw) AS world_slot
+      SELECT *, min(difficulty) OVER (PARTITION BY "categoryId") <> max(difficulty) OVER (PARTITION BY "categoryId") AS has_range,
+        row_number() OVER (PARTITION BY root ORDER BY seen NULLS FIRST,family_slot,topic_slot,family_seen NULLS FIRST,draw) AS world_slot
       FROM topics
     )
     ${picker}

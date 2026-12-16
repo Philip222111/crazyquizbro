@@ -87,13 +87,19 @@ export async function playTraining(page, db, mode, count) {
         .and(page.getByRole("button", { name: choice.text, exact: true }))
         .click();
       if (i === 0 && mode === "SOLO_STANDARD") {
-        await page
+        // Solo can already be resolved when the client receives the acknowledgement.
+        // Both states must survive a reload without reopening the answer controls.
+        const acknowledged = page
           .getByText("Antwort gespeichert. Warte auf die Auflösung.")
-          .waitFor();
+          .or(page.locator('.match-question[data-resolution="CORRECT"]'));
+        await acknowledged.waitFor();
+        const answers = () =>
+          db.playerAnswer.count({ where: { matchQuestionId: q.id } });
+        assert.equal(await answers(), 1);
         await page.reload();
-        await page
-          .getByText("Antwort gespeichert. Warte auf die Auflösung.")
-          .waitFor();
+        await progress.waitFor();
+        await acknowledged.waitFor();
+        assert.equal(await answers(), 1);
         assert.equal(await open.count(), 0);
       }
     }

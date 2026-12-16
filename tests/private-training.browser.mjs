@@ -193,12 +193,12 @@ test(
     const db = env.database.db;
     let matches = 0;
     for (const [label, mode] of [
+      ["Schnelltraining", "SOLO_STANDARD"],
       ["Individuelles Training", "DIFFICULTY_TRAINING"],
       ["Themenbezogenes Training", "CATEGORY_TRAINING"],
       ["Bot-Duell", "BOT_DUEL"],
       ["Bot-Arena", "BOT_ARENA"],
       ["Entspanntes Training", "SOLO_RELAXED"],
-      ["Schnelltraining", "SOLO_STANDARD"],
     ]) {
       await t.test(label, async () => {
         await page.goto(training);
@@ -227,15 +227,15 @@ test(
           if (mode === "DIFFICULTY_TRAINING") {
             await page.getByLabel("Einfach", { exact: true }).uncheck();
             await page.getByLabel("Mittel", { exact: true }).uncheck();
-            await page.getByLabel("Experte", { exact: true }).check();
+            await page.getByLabel("Extrem", { exact: true }).check();
             await page
               .getByRole("button", { name: "Fragenbestand prüfen" })
               .click();
             await page
               .getByText(/Zu wenige freigegebene Fragen. Maximal 3/)
               .waitFor();
-            await page.getByLabel("Experte", { exact: true }).uncheck();
-            await page.getByLabel("Schwierig", { exact: true }).check();
+            await page.getByLabel("Extrem", { exact: true }).uncheck();
+            await page.getByLabel("Schwer", { exact: true }).check();
           }
           if (mode === "CATEGORY_TRAINING") {
             await page

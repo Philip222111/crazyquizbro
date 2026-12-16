@@ -4,6 +4,8 @@
 
 ## QUAL-01 · Fragen
 
+[Fortsetzung vom 16. Dezember mit lesbaren Aufgaben und Schwierigkeitsverteilung](QUESTION_BALANCE.md)
+
 30’570 berechnete Fassungen erneut geprüft. Das private Werkzeug aus baf55e7 hat 24 × 6 Arbeitsblätter mit je 1’000 Einträgen für eine blinde Erstprüfung erzeugt. Keine Freigabeentscheidung geschrieben. 5’681 Kandidaten und die unabhängige Prüfung der Sprachrevisionen bleiben offen. HOST-07 und HOST-08 bleiben getrennte Abnahmen.
 
 ## QUAL-02 · Stabilität
