@@ -12,6 +12,7 @@ import {
   coreQuestionLanguages,
   sharedDuelPool,
   trainingInventory,
+  playableCoverage,
   selectGameQuestions,
 } from "../apps/server/dist/game/questions.js";
 import {
@@ -62,6 +63,15 @@ test(
     console.log(size);
     const now = new Date("2026-12-15T12:00Z");
     const codes = ["de", "en", "es", "fr", "it", "pt"];
+    // The signed HOST-03 data still contains 2,936 retired diagram exercises
+    // per language. The 5,299 English and 105 German extras have no peers.
+    const common = 24000 - 2936;
+    const coverage = await playableCoverage(db, now);
+    assert.equal(coverage.total, common);
+    assert.deepEqual(
+      coverage.languages.map((row) => row.count),
+      codes.map(() => common),
+    );
     // Independently compare a draw against the private review queue. No
     // canonical IDs, source texts or answers should appear in diagnostics.
     const families = new Map();
@@ -113,12 +123,28 @@ test(
       },
       worlds: async () => {
         const counts = await trainingInventory(db, now);
-        assert.equal(
-          [...counts.values()].filter((row) =>
-            codes.every((code) => row[code] >= 1000),
-          ).length,
-          24,
+        const roots = await db.category.findMany({
+          where: { parentId: null, active: true },
+          select: { id: true, slug: true },
+        });
+        const filtered = new Map(
+          Object.entries({
+            gaming: 929,
+            handwerk: 26,
+            kuriositaeten: 782,
+            "logik-raetsel": 348,
+            mathematik: 679,
+            mystery: 668,
+            psychologie: 777,
+            technologie: 855,
+          }),
         );
+        assert.equal(roots.length, 24);
+        for (const { id, slug } of roots) {
+          const expected = filtered.get(slug) ?? 1000;
+          for (const code of codes)
+            assert.equal(counts.get(id)?.[code], expected, slug + "/" + code);
+        }
       },
     })) {
       const before = Date.now();

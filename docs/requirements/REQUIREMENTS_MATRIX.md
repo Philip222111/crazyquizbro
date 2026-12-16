@@ -1086,3 +1086,7 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 ## PLAY-06 · Mehrspieler-Lobbys
 
 [Auftrag und Referenz](TASK_MULTIPLAYER_LOBBY.md) · [Prüfungen und Grenzen](../acceptance/MULTIPLAYER_LOBBY.md) · [Profile und Beitritt](../../tests/core-game.browser.mjs) · [Teams](../../tests/core-pyramid-teams.integration.mjs) · [Pyramide](../../tests/quizshow.integration.mjs)
+
+## ORIGINAL-01 · Gemeinsamer Fragenbestand
+
+[Auftrag](TASK_ORIGINAL_SIX.md) · [Prüfstand und Grenzen](../acceptance/ORIGINAL_SIX.md) · [Öffentlicher Katalog](../../tests/hosted-trial.integration.mjs) · [Sechs Sprachen](../../tests/world-bank-six.integration.mjs)

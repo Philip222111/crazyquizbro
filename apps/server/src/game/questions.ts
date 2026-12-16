@@ -122,6 +122,33 @@ async function questionFilters(
     ${topics} ${mistakes}`;
 }
 
+// The hosted catalogue also contains single-language supplements. Its signed
+// trial is complete in six languages. Reject partial groups if a revision expires,
+// is withdrawn or is filtered out, without changing snapshots in ongoing games.
+function sharedCatalogue(day: string) {
+  return Prisma.sql`(
+    NOT EXISTS (SELECT 1 FROM "TrialFingerprint")
+    OR (
+      release.editorial->'international'->'languageSpecific' = 'false'::jsonb
+      AND release.language = ANY(${[...supportedLocales]}::text[])
+      AND (release.editorial->'international'->>'canonicalId',release.category,release.difficulty)
+        IN (
+          SELECT release.editorial->'international'->>'canonicalId',release.category,release.difficulty
+          FROM "Question" q
+          ${releaseFields}
+          WHERE q."publishedVersion" IS NOT NULL AND q."developmentKey" IS NULL
+            AND q.status NOT IN ('ARCHIVED','REJECTED')
+            AND release.language = ANY(${[...supportedLocales]}::text[])
+            AND release.editorial->'international'->'languageSpecific' = 'false'::jsonb
+            AND ${usableRelease(day, "MULTIPLE_CHOICE")}
+          GROUP BY 1,2,3
+          HAVING count(*)=${supportedLocales.length}
+             AND count(DISTINCT release.language)=${supportedLocales.length}
+        )
+    )
+  )`;
+}
+
 export function eligibleReleases(date: Date, format: EngineConfig["format"]) {
   const day = eligibilityDay(date);
   return Prisma.sql`
@@ -141,15 +168,20 @@ export function eligibleReleases(date: Date, format: EngineConfig["format"]) {
     ) qopts
     WHERE q."publishedVersion" IS NOT NULL
       AND q."developmentKey" IS NULL AND q.status NOT IN ('ARCHIVED','REJECTED')
-      -- Apply to the published revision, including older pinned trial catalogues.
-      AND (CASE WHEN q.version=q."publishedVersion" THEN q.text ELSE r.snapshot->>'text' END)
+      AND ${sharedCatalogue(day)}
+      AND qopts.total BETWEEN 2 AND 6
+      AND qopts.correct = 1
+      AND ${usableRelease(day, format)}`;
+}
+
+function usableRelease(day: string, format: EngineConfig["format"]) {
+  return Prisma.sql`
+      (CASE WHEN q.version=q."publishedVersion" THEN q.text ELSE r.snapshot->>'text' END)
         !~ '[■□◆⬛⬜◼◻]|[bpdq]{6}|[01]{7,}.*[01]{7,}'
       AND release.type = ${format} AND btrim(release.explanation) <> ''
       AND release.editorial->'sources' @> '[{"status":"CHECKED"}]'::jsonb
       AND coalesce(release.editorial->'currency'->>'validUntil', '9999-12-31') >= ${day}
-      AND coalesce(release.editorial->'currency'->>'nextReview', '9999-12-31') >= ${day}
-      AND qopts.total BETWEEN 2 AND 6
-      AND qopts.correct = 1`;
+      AND coalesce(release.editorial->'currency'->>'nextReview', '9999-12-31') >= ${day}`;
 }
 
 // Cross-language matches only use explicit translations. Aliases, originalId
