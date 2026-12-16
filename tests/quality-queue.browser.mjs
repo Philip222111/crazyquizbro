@@ -1,0 +1,119 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createRequire } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+import { launchBrowser } from "./browser-fixture.mjs";
+import { freePort } from "./system-fixture.mjs";
+
+const web = new URL("../apps/web/", import.meta.url);
+const require = createRequire(new URL("package.json", web));
+const { createServer } = await import(
+  pathToFileURL(require.resolve("vite")).href
+);
+
+test("Search recovers from polling faults, expires without requeue, honors a match during cancellation", async (t) => {
+    const port = await freePort();
+    const origin = "http://127.0.0.1:" + port;
+    const vite = await createServer({
+      define: { "import.meta.env.VITE_API_URL": JSON.stringify(origin) },
+      root: fileURLToPath(web),
+      server: { host: "127.0.0.1", port, strictPort: true },
+    });
+    await vite.listen();
+    t.after(() => vite.close());
+    const browser = await launchBrowser();
+    t.after(() => browser.close());
+    const context = await browser.newContext({
+      reducedMotion: "reduce",
+      viewport: { width: 320, height: 660 },
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.setDefaultTimeout(10000);
+    const language = "en";
+    let unavailable = true;
+    let queue = {status: "waiting", language:"en", mode:"UNRANKED", capacity:2, expiresAt:new Date(Date.now()+90000).toISOString()};
+    let requests = 0;
+    let count = 1;
+    const id = '12345678-1234-4000-8000-123456789000';
+    const user = {
+      id: "fixture-account",
+      username: "fixture",
+      displayName: "Alex",
+      role: "PLAYER",
+    };
+    await page.route("**/api/**", (route) => {
+      const req = route.request();
+      const path = new URL(req.url()).pathname.split("/").at(-1);
+      if (path === "queue" && req.method() === "POST") {
+        requests++;
+        return route.fulfill({status:409, json:{error:{code:"STATE_CONFLICT"}}});
+      }
+      if (path === "queue" && unavailable) return route.fulfill({status:503,json:{}});
+      const data = {
+        features: { training: true, online: true },
+        me: req.url().includes("/profiles/")
+          ? {
+              ...user,
+              email: "test@example.invalid",
+              emailVerified: true,
+              interestTopics: [],
+              avatar: "weltraum",
+              banner: "weltraum",
+              accent: "violett",
+              revision: 1,
+              privacy: {},
+              edit: {},
+              knowledge: { favorites: [], loadout: [], interests: [] },
+              settings: { language, showInterestsOnDashboard: true },
+            }
+          : user,
+        friends: {friends:[], incoming:[], outgoing:[], blocked:[], invitations:[{matchId:id,host:"Luna"}]},
+        "invitation-count": {count},
+        cancel: {status:"matched",matchId:id},
+        queue,
+        "question-languages": { online: ["en", "de"] },
+        players: [],
+      }[path];
+
+      return route.fulfill({
+        status: data ? 200 : 404,
+        headers: { "Access-Control-Allow-Origin": "*" },
+        json: data
+          ? { success: true, data }
+          : { success: false, error: { code: "GAME_NOT_FOUND" } },
+      });
+    });
+    const wake = async () => page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await page.goto(origin + "/play?modus=unranked");
+    await page.locator("[data-queue-error]").waitFor();
+    unavailable = false;
+    await wake();
+    await page.getByRole("timer").waitFor();
+    assert.equal(await page.locator("[data-queue-error]").count(), 0);
+    const waiting = queue;
+    queue = {status:"idle"};
+    await wake();
+    await page.getByText("Search ended.", {exact:false}).waitFor();
+    assert.equal(requests,0);
+    await page.locator(".entry-buttons button").first().click();
+    await page.locator(".lobby-entry > p[role=alert]").waitFor();
+    const next = page.waitForResponse(r=>r.url().endsWith("/queue") && r.ok());
+    await wake();
+    await next;
+    assert.equal(await page.locator(".lobby-entry > p[role=alert]").count(),1);
+    assert.equal(requests,1);
+    queue = waiting;
+    await page.goto(origin + "/settings");
+    await page.locator(".play-status time").waitFor();
+    await page.getByRole("link",{name:"Invitations · 1"}).click();
+    await page.getByRole("tab",{selected:true,name:/Invitations/}).waitFor();
+    await page.getByText(/Luna/).waitFor();
+    count = 0;
+    await page.locator(".play-status a").click();
+    await page.getByRole("button",{name:/stop searching/i}).click();
+    await page.waitForURL("**/match/"+id);
+    assert.deepEqual(errors,[]);
+});

@@ -5,7 +5,7 @@
 .core-standings :is(.core-panel, .core-table) {
   max-width: none;
   max-inline-size: none;
-  background: color-mix(in srgb, var(--surface) 91%, transparent);
+  background: var(--surface);
 }
 .core-standings .core-progress {
   margin-top: 0.5rem;
@@ -21,8 +21,15 @@
   margin: 0;
   font: 800 var(--text-page) / 1.1 var(--font-display);
 }
+.core-standings > p {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
 .rank-explanation,
 .season-dates {
+  max-inline-size: 74ch;
+  line-height: var(--leading-body);
   margin: 0.5rem 0;
   color: var(--muted);
 }
@@ -33,7 +40,7 @@
 .ranking-table th {
   font-size: var(--text-sm);
 }
-.ranking-table :is(td, th):nth-last-child(-n+3) {
+.ranking-table :is(td, th):nth-last-child(-n + 3) {
   text-align: end;
 }
 .ranking-rate {
@@ -161,7 +168,8 @@
   .core-standings .core-table {
     padding: 0.9rem;
   }
-  .ranking-table, .ranking-table tbody {
+  .ranking-table,
+  .ranking-table tbody {
     display: block;
   }
   .ranking-table thead {
@@ -195,15 +203,26 @@
     min-height: 0;
     font-size: var(--text-sm);
   }
-  .ranking-tier svg { width: 24px; height: 24px; }
-  .ranking-table td:nth-child(2) { grid-area: player; }
-  .ranking-table td:nth-child(3) { grid-area: tier; }
-  .ranking-points { grid-area: points; }
+  .ranking-tier svg {
+    width: 24px;
+    height: 24px;
+  }
+  .ranking-table td:nth-child(2) {
+    grid-area: player;
+  }
+  .ranking-table td:nth-child(3) {
+    grid-area: tier;
+  }
+  .ranking-points {
+    grid-area: points;
+  }
   .ranking-table td.ranking-matches {
     grid-area: games;
     text-align: start;
   }
-  .ranking-rate { grid-area: rate; }
+  .ranking-rate {
+    grid-area: rate;
+  }
   .ranking-table :is(.ranking-matches, .ranking-rate) {
     align-self: end;
     font-size: var(--text-sm);
@@ -230,5 +249,17 @@
       "tier tier"
       "games rate";
   }
-  .ranking-place::before { content: "#"; }
+  .ranking-place::before {
+    content: "#";
+  }
+}
+.ranking-matches summary {
+  cursor: pointer;
+  min-block-size: var(--touch-target);
+  line-height: var(--touch-target);
+  color: var(--primary-light);
+}
+.ranking-matches details[open] {
+  max-inline-size: 12rem;
+  overflow-wrap: anywhere;
 }

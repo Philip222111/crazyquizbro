@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { profileAccents, type OwnProfile } from "@mindclash/shared";
 import {
   ratingTier,
+  categorySampleSize,
   selectedVariant,
   type CoreProgress as Summary,
 } from "@mindclash/shared/game";
@@ -26,7 +27,8 @@ import { useI18n } from "../i18n/LanguageProvider";
 import { categoryName } from "../i18n/categories";
 import { coreApi } from "../app/core-api";
 import { useCoreFeatures } from "../app/CoreFeatures";
-import { CoreProgress, RankName, useRead } from "../app/CoreOnlinePages";
+import { CoreProgress, RankName, QuizshowStats } from "../app/CoreOnlinePages";
+import { useRead } from "../app/useRead";
 import { useInventory } from "../app/useInventory";
 import { Pilot } from "../app/Pilot";
 import { ProfileAvatar, ProfileBanner, KnowledgePassport } from "./ProfileArt";
@@ -126,6 +128,9 @@ function Worlds({ value }: { value: Summary }) {
               <small>{t("Genauigkeit")}</small>
             </span>
           </Link>
+          {best.total < categorySampleSize && (
+            <p>{t("Vorläufig · weniger als 10 Antworten")}</p>
+          )}
           <h3>{t("Wissen nach Welt")}</h3>
           {value.categories.slice(0, 3).map((row) => (
             <div key={row.id} className="world-meter">
@@ -233,7 +238,13 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
           ) : (
             <>
               <ShieldHalf aria-hidden size={72} />
-              <strong>{value ? t("Noch ohne Rang") : t("Rang")}</strong>
+              <strong>
+                {value?.savedRating != null
+                  ? t("Privates Profil")
+                  : value
+                    ? t("Noch ohne Rang")
+                    : t("Rang")}
+              </strong>
             </>
           )}
         </div>
@@ -272,7 +283,7 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
             </div>
             <div>
               <dt>{t("Rating")}</dt>
-              <dd>{format(rank?.value)}</dd>
+              <dd>{format(rank?.value ?? value.savedRating ?? undefined)}</dd>
             </div>
           </dl>
           <div className="showcase-grid">
@@ -318,9 +329,7 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
               <p>
                 {t("Richtige Antworten")} · {format(stats.correct)}
               </p>
-              <p>
-                {t("Pyramide")} · {t("Stufe {level}", { level: stats.pyramid })}
-              </p>
+              <QuizshowStats value={value} />
               {(["ranked", "unranked"] as const).map((mode) => (
                 <p key={mode}>
                   <b>{t(mode === "ranked" ? "Ranked" : "Unranked")}</b> ·{" "}
@@ -332,6 +341,23 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
                 <div key={row.id}>
                   {categoryName(row.slug, locale, row.name)} · {row.correct}/
                   {row.total}
+                  {row.total < categorySampleSize && (
+                    <> · {t("Vorläufig · weniger als 10 Antworten")}</>
+                  )}
+                  {training && (
+                    <>
+                      {" "}
+                      ·{" "}
+                      <Link
+                        to={
+                          "/play?modus=training&welt=" +
+                          encodeURIComponent(row.id)
+                        }
+                      >
+                        {t("Training öffnen")}
+                      </Link>
+                    </>
+                  )}
                 </div>
               ))}
             </section>

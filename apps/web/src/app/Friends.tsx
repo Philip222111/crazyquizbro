@@ -1,6 +1,8 @@
 import { SignInActions } from "./SignInActions";
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { queueInterval, QueueNotice } from "./PlayStatus";
+import { ReportProfile } from "../profiles/ReportProfile";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Mail, Swords, UserPlus, UsersRound } from "lucide-react";
 import type {
   CoreFriend,
@@ -12,7 +14,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { Button, Dialog, Tabs } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useCoreFeatures } from "./CoreFeatures";
-import { useRead } from "./CoreOnlinePages";
+import { useRead } from "./useRead";
 import {
   AddFriend,
   Challenge,
@@ -50,7 +52,11 @@ function Friends({ account }: { account: string }) {
   const { t, label, locale } = useI18n();
   const navigate = useNavigate();
   const action = useAuthAction();
-  const [tab, setTab] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const tab = Math.max(0, ["friends","requests","invites","blocked"].indexOf(params.get("tab") ?? ""));
+  function setTab(index:number) {
+    setParams(index ? {tab:["friends","requests","invites","blocked"][index]!} : {}, {replace:true});
+  }
   const [term, setTerm] = useState("");
   const [add, setAdd] = useState(false);
   const result = useRead(
@@ -61,7 +67,7 @@ function Friends({ account }: { account: string }) {
   const queue = useRead(
     (signal) => coreApi.queue(account, signal),
     account,
-    15000,
+    queueInterval,
   );
   const active =
     !queue.error && queue.value?.status === "matched"
@@ -175,6 +181,7 @@ function Friends({ account }: { account: string }) {
                     ? t("Zurückziehen")
                     : t("Ablehnen")}
               </Button>
+              {kind === "blocked" && <ReportProfile id={player.id} social />}
               {kind === "incoming" && (
                 <More
                   player={player}
@@ -250,6 +257,7 @@ function Friends({ account }: { account: string }) {
           {t("Freund hinzufügen")}
         </Button>
       </header>
+      {queue.value?.status === "waiting" && <QueueNotice account={account} queue={queue.value} reload={queue.reload} />}
       <PlayerSearch
         term={term}
         update={setTerm}

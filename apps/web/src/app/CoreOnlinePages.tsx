@@ -1,7 +1,9 @@
-import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, Navigate } from "react-router-dom";
 import {
   ratingTier,
+  categorySampleSize,
+  type ProgressSummary,
   type CoreProgress as Summary,
   type CoreLeaderboard,
   type CoreRank,
@@ -12,11 +14,12 @@ import { useAuth } from "../auth/AuthProvider";
 import { Button, Card } from "../components/ui";
 import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
-import { errorLabel, matchApi } from "../match/api";
+import { matchApi } from "../match/api";
 import { useCoreFeatures } from "./CoreFeatures";
 import { coreApi } from "./core-api";
 import { usePlayer } from "../profiles/PlayerProvider";
 import { RankingVisibility } from "./RankingVisibility";
+import { useRead } from "./useRead";
 import "./core.css";
 
 const outcome = {
@@ -32,50 +35,6 @@ const gameLabel = {
   RANKED: "Ranked",
   UNRANKED: "Unranked",
 } as const;
-export function useRead<T>(
-  read: (signal: AbortSignal) => Promise<T>,
-  key: string,
-  poll = 0,
-) {
-  const fetchData = useEffectEvent(read);
-  const [state, setState] = useState<{
-    key: string;
-    value?: T;
-    error?: string;
-  }>();
-  const [attempt, retry] = useState(0);
-  useEffect(() => {
-    if (!key) return;
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
-    async function refresh() {
-      try {
-        const value = await fetchData(controller.signal);
-        if (!controller.signal.aborted) setState({ key, value });
-      } catch (error) {
-        if (!controller.signal.aborted)
-          setState((previous) => ({
-            key,
-            value: previous?.key === key ? previous.value : undefined,
-            error: errorLabel(error),
-          }));
-      } finally {
-        if (poll && !controller.signal.aborted)
-          timer = setTimeout(() => void refresh(), poll);
-      }
-    }
-    void refresh();
-    return () => {
-      controller.abort();
-      clearTimeout(timer);
-    };
-  }, [key, attempt, poll]);
-  return {
-    ...(state?.key === key ? state : undefined),
-    reload: () => retry((value) => value + 1),
-  };
-}
-
 export function RankName({ rank }: { rank: CoreRank }) {
   const { label } = useI18n();
   const tier = ratingTier(rank.value);
@@ -108,7 +67,10 @@ export function GuestResult({ account }: { account: string }) {
       return "";
     }
   });
-  const result = useRead((signal) => matchApi.result(account, id, signal), id);
+  const result = useRead(
+    (signal) => matchApi.result(account, id, signal),
+    id ? account + ":" + id : "",
+  );
   if (!id)
     return (
       <Link className="flight-login" to="/login">
@@ -129,6 +91,7 @@ export function GuestResult({ account }: { account: string }) {
       <Link className="flight-login" to={"/match/" + id}>
         {t("Letzte Runde")}
       </Link>
+      <p>{t("Der Link zur letzten Gastrunde bleibt beim Neuladen in diesem Tab erhalten. Mit einem Konto sammelst du ab der Anmeldung deine eigene Statistik.")}</p>
       <dl className="core-progress">
         <Metric title={t("Richtig")}>{own.correct}</Metric>
         <Metric title={t("Falsch")}>{own.incorrect}</Metric>
@@ -142,10 +105,7 @@ export function ModeSummary({ mode }: { mode: "ranked" | "unranked" }) {
   const { state } = useAuth();
   const { t, locale, label } = useI18n();
   const account = state.status === "authenticated" ? state.user.id : "";
-  const result = useRead(
-    (signal) => coreApi.progress(account, signal),
-    account,
-  );
+  const result = useRead((signal) => coreApi.summary(account, signal), account);
   const rank = result.value?.rank;
   const stats = result.value?.byMode?.[mode];
   const numbers = new Intl.NumberFormat(locale);
@@ -170,7 +130,11 @@ export function ModeSummary({ mode }: { mode: "ranked" | "unranked" }) {
               <RankName rank={rank} /> · {numbers.format(rank.value)}
             </>
           ) : account && result.value ? (
-            t("Noch ohne Rang")
+            result.value.savedRating != null ? (
+              t("Privates Profil")
+            ) : (
+              t("Noch ohne Rang")
+            )
           ) : (
             t("Ranked")
           )}
@@ -205,7 +169,14 @@ export function ModeSummary({ mode }: { mode: "ranked" | "unranked" }) {
 }
 
 function winRateFormatter(locale: string) {
-  return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+  return new Intl.NumberFormat(locale, {
+    style: "percent",
+    maximumFractionDigits: 1,
+  });
+}
+
+function hasDetails(value: ProgressSummary): value is Summary {
+  return "history" in value && "categories" in value;
 }
 
 export function CoreProgress({
@@ -221,9 +192,15 @@ export function CoreProgress({
   const { t, label, locale } = useI18n();
   const features = useCoreFeatures();
   const account = state.status === "authenticated" ? state.user.id : "";
-  const result = useRead(
-    (signal) => coreApi.progress(account, signal),
-    !supplied && (features.online || features.training) ? account : "",
+  const short = compact || rankOnly;
+  const result = useRead<Summary | ProgressSummary>(
+    (signal) =>
+      short
+        ? coreApi.summary(account, signal)
+        : coreApi.progress(account, signal),
+    !supplied && account && (features.online || features.training)
+      ? account + ":" + short
+      : "",
   );
   const value = supplied ?? result.value;
   if (!account || !(features.online || features.training)) return null;
@@ -246,18 +223,30 @@ export function CoreProgress({
       <dl className="core-progress">
         {features.online && (
           <Metric title={t("Rang")}>
-            {rank ? <RankName rank={rank} /> : t("Noch ohne Rang")}
+            {rank ? (
+              <RankName rank={rank} />
+            ) : value.savedRating != null ? (
+              t("Privates Profil")
+            ) : value.byMode?.ranked?.matches ? (
+              t("Aktuell nicht platziert")
+            ) : (
+              t("Noch ohne Rang")
+            )}
           </Metric>
         )}
         {rank && !compact && (
-          <Metric title={rankOnly ? t("Ranked-Punkte") : t("Rating")}>{format.format(rank.value)}</Metric>
+          <Metric title={rankOnly ? t("Ranked-Punkte") : t("Rating")}>
+            {format.format(rank.value)}
+          </Metric>
         )}
         {rank && rankOnly && (
           <>
             <Metric title={t("Platz")}>{format.format(rank.position)}</Metric>
             <Metric title={t("Siegquote")}>
               {value.byMode.ranked.matches
-                ? winRateFormatter(locale).format(value.byMode.ranked.wins / value.byMode.ranked.matches)
+                ? winRateFormatter(locale).format(
+                    value.byMode.ranked.wins / value.byMode.ranked.matches,
+                  )
                 : "—"}
             </Metric>
           </>
@@ -284,8 +273,17 @@ export function CoreProgress({
           </>
         )}
       </dl>
-      {!rankOnly && !compact && (
+      {!rank && value.savedRating != null && !compact && (
+        <p>
+          {t(
+            "Dein Profil ist privat. Deine Ranked-Punkte bleiben gespeichert.",
+          )}{" "}
+          {format.format(value.savedRating)} {t("Ranked-Punkte")}
+        </p>
+      )}
+      {!rankOnly && !compact && hasDetails(value) && (
         <>
+          <QuizshowStats value={value} />
           {!!value.categories.length && (
             <>
               <h3>{t("Beste Kategorien")}</h3>
@@ -294,6 +292,23 @@ export function CoreProgress({
                   <li key={row.id}>
                     {categoryName(row.slug, locale, row.name)} ·{" "}
                     {format.format(row.correct)}/{format.format(row.total)}
+                    {row.total < categorySampleSize && (
+                      <> · {t("Vorläufig · weniger als 10 Antworten")}</>
+                    )}
+                    {features.training && (
+                      <>
+                        {" "}
+                        ·{" "}
+                        <Link
+                          to={
+                            "/play?modus=training&welt=" +
+                            encodeURIComponent(row.id)
+                          }
+                        >
+                          {t("Training öffnen")}
+                        </Link>
+                      </>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -331,16 +346,92 @@ export function CoreProgress({
   );
 }
 
+export function QuizshowStats({ value }: { value: Summary }) {
+  const { t, locale } = useI18n();
+  const show = value.quizshow;
+  if (!show?.matches) return null;
+  const format = new Intl.NumberFormat(locale);
+  return (
+    <section>
+      <h3>{t("Pyramiden-Quizshow")}</h3>
+      <dl className="core-progress">
+        <Metric title={t("Matches")}>{format.format(show.matches)}</Metric>
+        <Metric title={t("Richtige Antworten")}>
+          {format.format(show.correct)}
+        </Metric>
+        <Metric title={t("XP")}>{format.format(show.correct * 10)}</Metric>
+        <Metric title={t("Höchste Stufe")}>
+          {format.format(show.reached)}
+        </Metric>
+        <Metric title={t("Gesicherte Stufe")}>
+          {format.format(show.secured)}
+        </Metric>
+      </dl>
+      <p>
+        {t(
+          "Die beste Trefferfolge zählt richtige Antworten in Folge ausserhalb der Quizshow.",
+        )}
+      </p>
+    </section>
+  );
+}
+
+function PersonalSeason({ row }: { row: CoreLeaderboard[number] | null }) {
+  const { t, locale } = useI18n();
+  const format = new Intl.NumberFormat(locale);
+  return (
+    <Card className="core-panel">
+      <h2>{t("Deine Platzierung")}</h2>
+      {row ? (
+        <dl className="core-progress">
+          <Metric title={t("Rang")}>
+            <RankName rank={row} />
+          </Metric>
+          <Metric title={t("Ranked-Punkte")}>{format.format(row.value)}</Metric>
+          <Metric title={t("Platz")}>{format.format(row.position)}</Metric>
+          <Metric title={t("Matches")}>{format.format(row.matches)}</Metric>
+          <Metric title={t("Siegquote")}>
+            {row.winRate === null
+              ? "—"
+              : winRateFormatter(locale).format(row.winRate)}
+          </Metric>
+        </dl>
+      ) : (
+        <p>
+          {t("In dieser Saison hast du noch kein Ranked-Match abgeschlossen.")}
+        </p>
+      )}
+    </Card>
+  );
+}
+
 export function CoreRanking() {
   const { t, label, locale } = useI18n();
   const features = useCoreFeatures();
   const { profile } = usePlayer();
   const [season, setSeason] = useState(false);
-  const result = useRead<{start?: string; end?: string; rows: CoreLeaderboard}>(
-    async signal => season ? coreApi.season(signal) : {rows: await coreApi.leaderboard(signal)},
-    features.online ? [season, profile?.id, profile?.privacy.publicProfile].join(":") : "",
+  const viewer =
+    profile?.emailVerified && profile.privacy.publicProfile
+      ? profile.id
+      : undefined;
+  const result = useRead<{
+    start?: string;
+    end?: string;
+    rows: CoreLeaderboard;
+    own?: CoreLeaderboard[number] | null;
+  }>(
+    async (signal) =>
+      season
+        ? coreApi.season(signal, viewer)
+        : { rows: await coreApi.leaderboard(signal) },
+    features.online
+      ? [season, profile?.id, profile?.privacy.publicProfile].join(":")
+      : "",
   );
-  const dates = new Intl.DateTimeFormat(locale, {dateStyle: "medium", timeZone: "UTC"});
+  const dates = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });
   const format = new Intl.NumberFormat(locale);
   const winRate = winRateFormatter(locale);
   if (features.checking) return <p role="status">{t("Wird geladen …")}</p>;
@@ -349,24 +440,69 @@ export function CoreRanking() {
     <article className="core-page core-standings">
       <div className="rank-heading">
         <h1>{t("Rangliste")}</h1>
-        {profile?.emailVerified && <RankingVisibility key={profile.id} profile={profile} />}
+        {profile?.emailVerified && (
+          <RankingVisibility key={profile.id} profile={profile} />
+        )}
       </div>
       <div className="ds-segments" role="group" aria-label={t("Rangliste")}>
-        <button type="button" aria-pressed={!season} onClick={() => setSeason(false)}>
+        <button
+          type="button"
+          aria-pressed={!season}
+          onClick={() => setSeason(false)}
+        >
           {t("Globale Rangliste")}
         </button>
-        <button type="button" aria-pressed={season} onClick={() => setSeason(true)}>
+        <button
+          type="button"
+          aria-pressed={season}
+          onClick={() => setSeason(true)}
+        >
           {t("Quartalssaison")}
         </button>
       </div>
-      {!season && profile?.privacy.publicProfile && <CoreProgress rankOnly />}
+      {!season && profile?.emailVerified && (
+        <CoreProgress key={String(profile.privacy.publicProfile)} rankOnly />
+      )}
+      {season && viewer && result.value?.own !== undefined && (
+        <PersonalSeason row={result.value.own} />
+      )}
+      {season && profile?.emailVerified && !viewer && (
+        <p>
+          {t(
+            "Dein Profil ist privat. Deine Ranked-Punkte bleiben gespeichert.",
+          )}
+        </p>
+      )}
       <Card className="core-table">
         <h2>{season ? t("Quartalssaison") : t("Globale Rangliste")}</h2>
-        <p className="rank-explanation">{t("Nur öffentliche Profile mit abgeschlossenen Ranked-Matches zählen. Spielpunkte und XP ändern deinen Rang nicht.")}</p>
+        <p className="rank-explanation">
+          {t(
+            "Nur öffentliche Profile mit abgeschlossenen Ranked-Matches zählen. Spielpunkte und XP ändern deinen Rang nicht.",
+          )}
+        </p>
+        <p className="rank-explanation">
+          {t(
+            "Wir zeigen bis zu 100 Profile. Bei gleicher Punktzahl teilen sich Spieler den Platz. Die feste Reihenfolge der Konto-IDs entscheidet, wer an der Grenze angezeigt wird.",
+          )}
+        </p>
+        <p className="rank-explanation">
+          {t(
+            "Die Siegquote teilt die Siege durch alle abgeschlossenen Ranked-Matches. Unentschieden zählen mit.",
+          )}
+        </p>
         {season && result.value?.start && result.value.end && (
           <p className="season-dates" role="status">
-            <strong>{dates.formatRange(new Date(result.value.start), new Date(Date.parse(result.value.end) - 1))} {t("UTC")}</strong>
-            {" · "}{t("Start bei 1’000 plus alle Rangänderungen im Quartal. Deine Gesamtwertung bleibt bestehen.")}
+            <strong>
+              {dates.formatRange(
+                new Date(result.value.start),
+                new Date(Date.parse(result.value.end) - 1),
+              )}{" "}
+              {t("UTC")}
+            </strong>
+            {" · "}
+            {t(
+              "Start bei 1’000 plus alle Rangänderungen im Quartal. Deine Gesamtwertung bleibt bestehen.",
+            )}
           </p>
         )}
         {result.error ? (
@@ -380,7 +516,10 @@ export function CoreRanking() {
           <div className="standings-empty">
             <Trophy size={36} aria-hidden />
             <p>{t("Noch keine öffentlichen Ranked-Wertungen.")}</p>
-            <Link className="ds-button ds-button--outline" to="/play?modus=ranked">
+            <Link
+              className="ds-button ds-button--outline"
+              to="/play?modus=ranked"
+            >
               <Swords size={18} aria-hidden /> {t("Ranked")}
             </Link>
           </div>
@@ -399,9 +538,14 @@ export function CoreRanking() {
             <tbody>
               {result.value.rows.map((row) => (
                 <tr key={row.id} data-place={row.position}>
-                  <td className="ranking-place">{format.format(row.position)}</td>
+                  <td className="ranking-place">
+                    {format.format(row.position)}
+                  </td>
                   <td>
-                    <Link className="ranking-player" to={"/profile/" + encodeURIComponent(row.username)}>
+                    <Link
+                      className="ranking-player"
+                      to={"/profile/" + encodeURIComponent(row.username)}
+                    >
                       <span>
                         <bdi>{row.displayName}</bdi>
                         <small>@{row.username}</small>
@@ -411,12 +555,51 @@ export function CoreRanking() {
                   </td>
                   <td>
                     <span className="ranking-tier">
-                      <span aria-hidden><RankEmblem rank={ratingTier(row.value).name} size={35} /></span>
+                      <span aria-hidden>
+                        <RankEmblem
+                          rank={ratingTier(row.value).name}
+                          size={35}
+                        />
+                      </span>
                       <RankName rank={row} />
                     </span>
                   </td>
-                  <td className="ranking-points" data-label={t("Ranked-Punkte")}>{format.format(row.value)}</td>
-                  <td className="ranking-matches" data-label={t("Matches")}>{format.format(row.matches)}</td>
+                  <td
+                    className="ranking-points"
+                    data-label={t("Ranked-Punkte")}
+                  >
+                    {format.format(row.value)}
+                  </td>
+                  <td className="ranking-matches" data-label={t("Matches")}>
+                    {row.outcomes ? (
+                      <details>
+                        <summary
+                          aria-label={
+                            t("Matches") +
+                            " · " +
+                            format.format(row.matches) +
+                            " · @" +
+                            row.username
+                          }
+                        >
+                          {format.format(row.matches)}
+                        </summary>
+                        <div>
+                          {t("Siege")} · {format.format(row.outcomes.wins)}
+                        </div>
+                        <div>
+                          {t("Unentschieden")} ·{" "}
+                          {format.format(row.outcomes.draws)}
+                        </div>
+                        <div>
+                          {t("Niederlagen")} ·{" "}
+                          {format.format(row.outcomes.losses)}
+                        </div>
+                      </details>
+                    ) : (
+                      format.format(row.matches)
+                    )}
+                  </td>
                   <td className="ranking-rate" data-label={t("Siegquote")}>
                     {row.winRate == null ? "—" : winRate.format(row.winRate)}
                   </td>

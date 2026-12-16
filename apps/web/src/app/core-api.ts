@@ -3,8 +3,12 @@ import {
   CORE_PATH,
   type DailyPuzzle, type DailyReveal,
   type ShopCommand,
-  type ShopState,
-  type CoreLeaderboard,
+  shopStateSchema,
+  playFeaturesSchema,
+  leaderboardSchema,
+  seasonSchema,
+  personalSeasonSchema,
+  progressSummarySchema,
   type CoreLobby,
   type CorePlayer,
   type CoreProgress,
@@ -13,7 +17,8 @@ import {
   type LobbyFriend,
   type LobbyKind,
   type OnlineGameConfig,
-  type QueueState,
+  invitationCountSchema,
+  queueStateSchema,
 } from "@mindclash/shared/game";
 import { api, object } from "../api-client";
 
@@ -27,30 +32,36 @@ const access = (expectedAccount?: string, signal?: AbortSignal) => ({
 export const coreApi = {
   daily: (signal:AbortSignal)=>api.get(CORE_PATH+"/daily",data<DailyPuzzle>,access(undefined,signal)),
   solve:(day:number,choice:number,signal:AbortSignal)=>api.post(CORE_PATH+"/daily",{day,choice},data<DailyReveal & {right:boolean}>,access(undefined,signal)),
-  shop:(id:string,signal:AbortSignal)=>api.get(CORE_PATH+"/shop",data<ShopState>,access(id,signal)),
-  purchase:(id:string,command:ShopCommand,signal:AbortSignal)=>api.post(CORE_PATH+"/shop",command,data<ShopState>,access(id,signal)),
+  shop:(id:string,signal:AbortSignal)=>api.get(CORE_PATH+"/shop",(body) => shopStateSchema.parse(object(body).data),access(id,signal)),
+  purchase:(id:string,command:ShopCommand,signal:AbortSignal)=>api.post(CORE_PATH+"/shop",command,(body) => shopStateSchema.parse(object(body).data),access(id,signal)),
   features: (signal: AbortSignal) =>
     api.get(
       CORE_PATH + "/features",
-      data<{ training: boolean; online: boolean }>,
+      (body) => playFeaturesSchema.parse(object(body).data),
       access(undefined, signal),
     ),
   progress: (id: string, signal: AbortSignal) =>
     api.get(CORE_PATH + "/progress", data<CoreProgress>, access(id, signal)),
-  season: (signal: AbortSignal) =>
+  summary: (id: string, signal: AbortSignal) =>
     api.get(
-      CORE_PATH + "/leaderboard/season",
-      data<{start: string; end: string; rows: CoreLeaderboard}>,
-      access(undefined, signal),
+      CORE_PATH + "/progress/summary",
+      (value) => progressSummarySchema.parse(object(value).data),
+      access(id, signal),
+    ),
+  season: (signal: AbortSignal, id?: string) =>
+    api.get(
+      CORE_PATH + (id ? "/leaderboard/season/me" : "/leaderboard/season"),
+      (value) => (id ? personalSeasonSchema : seasonSchema).parse(object(value).data),
+      access(id, signal),
     ),
   leaderboard: (signal: AbortSignal) =>
     api.get(
       CORE_PATH + "/leaderboard",
-      data<CoreLeaderboard>,
+      (value) => leaderboardSchema.parse(object(value).data),
       access(undefined, signal),
     ),
   queue: (id: string, signal: AbortSignal) =>
-    api.get(CORE_PATH + "/queue", data<QueueState>, access(id, signal)),
+    api.get(CORE_PATH + "/queue", (body) => queueStateSchema.parse(object(body).data), access(id, signal)),
   enqueue: (
     id: string,
     mode: OnlineGameConfig["mode"],
@@ -61,14 +72,14 @@ export const coreApi = {
     api.post(
       CORE_PATH + "/queue",
       { mode, capacity, language },
-      data<QueueState>,
+      (body) => queueStateSchema.parse(object(body).data),
       access(id, signal),
     ),
   cancel: (id: string, signal: AbortSignal) =>
     api.post(
       CORE_PATH + "/queue/cancel",
       {},
-      data<QueueState>,
+      (body) => queueStateSchema.parse(object(body).data),
       access(id, signal),
     ),
   createLobby: (
@@ -126,6 +137,8 @@ export const coreApi = {
       data<{ matchId: string }>,
       access(id, signal),
     ),
+  invitationCount: (id: string, signal: AbortSignal) =>
+    api.get(CORE_PATH + "/invitation-count", body=>invitationCountSchema.parse(object(body).data), access(id, signal)),
   friends: (id: string, signal: AbortSignal) =>
     api.get(CORE_PATH + "/friends", data<CoreSocial>, access(id, signal)),
   search: (id: string, q: string, signal: AbortSignal) =>
