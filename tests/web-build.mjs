@@ -9,7 +9,7 @@ const root = new URL("../", import.meta.url);
 const { config: deployment } = await import("../vercel.ts");
 const apiOrigin = "https://api.mindclash.example";
 
-test("Hosting routes only proxy API requests to a configured Render origin", async (t) => {
+test("Hosting routes proxy API and Socket.IO requests to the configured Render origin", async (t) => {
   const previous = process.env.MINDCLASH_RENDER_ORIGIN;
   t.after(() => {
     if (previous === undefined) delete process.env.MINDCLASH_RENDER_ORIGIN;
@@ -20,6 +20,10 @@ test("Hosting routes only proxy API requests to a configured Render origin", asy
   assert.deepEqual(config.rewrites[0], {
     source: "/api/:path*",
     destination: "https://example.onrender.com/api/:path*",
+  });
+  assert.deepEqual(config.rewrites[1], {
+    source: "/realtime/socket.io/:path*",
+    destination: "https://example.onrender.com/realtime/socket.io/:path*",
   });
   process.env.MINDCLASH_RENDER_ORIGIN = "https://example.onrender.com.bad.invalid";
   await assert.rejects(import("../vercel.ts?invalid"), /HTTPS Render origin/);

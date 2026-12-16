@@ -8,11 +8,18 @@ if (backend && !/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(backend)) {
 export const config = {
   framework: "vite",
   installCommand: "pnpm install --frozen-lockfile",
-  buildCommand: "pnpm --filter @mindclash/web build",
+  buildCommand: "pnpm run build:web-release",
   outputDirectory: "apps/web/dist",
   rewrites: [
     ...(backend
-      ? [{ source: "/api/:path*", destination: backend + "/api/:path*" }]
+      ? [
+          { source: "/api/:path*", destination: backend + "/api/:path*" },
+          // Socket.IO uses its own transport path outside the API namespace.
+          {
+            source: "/realtime/socket.io/:path*",
+            destination: backend + "/realtime/socket.io/:path*",
+          },
+        ]
       : []),
     { source: "/((?!api/).*)", destination: "/index.html" },
   ],

@@ -1,8 +1,8 @@
 # MINDCLASH
 
-**Neuer Laptop** · [Schnellstart und aktueller Entwicklungsstand](docs/DEVICE_HANDOFF.md). Auf `feat/final-green-19-2-f` im frischen Klon mit laufendem Docker Desktop `corepack pnpm laptop` ausführen. Der private Fragenbestand wird separat ausgecheckt.
+**Projektstand vom 16. Dezember 2026** · [Betrieb, Revisionen und offene Freigaben](docs/QUALITY_RELEASE.md) · [Neuer Laptop](docs/DEVICE_HANDOFF.md) · [Design](DESIGN.md) · [Qualitätsumbau](docs/acceptance/QUALITY_OVERHAUL.md)
 
-Die lokale Gesamtabnahme der Tasks 01–19 läuft auf einem gemeinsamen Entwicklungsbranch. Der Prüfbericht weist Funktionsnachweise und offene Kriterien je Haupttask aus. [Gesamtabnahme](docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md)
+`main` ist die Integrationsbasis. `feat/quality-overhaul` enthält die laufende technische Prüfung. Mit privatem Fragenbestand startet `corepack pnpm laptop` den lokalen Spieltest. Die folgenden Fachberichte dokumentieren auch frühere Stände.
 
 [Lokale Einrichtung](docs/LOCAL_DEVELOPMENT.md) · [Hosting vorbereiten](docs/DEPLOYMENT_PREPARATION.md) · [Projektstabilisierung nach Task 19](docs/PROJECT_STABILIZATION_TASK_19_1.md)
 
@@ -30,21 +30,15 @@ Task 16 stellt einen internen Referenzmatch mit serverseitigem Rundenfortschritt
 
 Task 15 stellt einen Validator und einen versionierten Import für redaktionelle Content-Pakete bereit. Der erste Bestand umfasst 238 Entwürfe. Informationen zu den getrennt verwahrten Paketen, zur Validierung und zum lokalen Dry Run stehen in der [Content-Dokumentation](docs/INITIAL_QUESTION_POOL.md).
 
-## Fragenverwaltung
+## Redaktion und Verwaltung
 
-Die Redaktion verwaltet Fragen unter `/admin/questions`. Hintergründe zu Quellen, Review, Versionen und Austauschformaten stehen im [Question Management Center](docs/QUESTION_MANAGEMENT.md).
-
-## Administration
-
-Die geschützte Plattformverwaltung steht unter `/admin`. Rollen, Test-Bootstrap und vorhandene Konfigurationen sind in der [Administrationsdokumentation](docs/ADMIN_PANEL.md) beschrieben.
+Im Spiel gibt es keine Admin-Oberfläche. Die geschützte Server-API bleibt bestehen. [Entscheidung zur Administration](docs/requirements/TASK_ADMIN_UI_REMOVAL.md)
 
 Angemeldete Spieler können unter `/profile` ihr Profil gestalten und die öffentliche Ansicht prüfen. Die Kontoeinstellungen enthalten Datenschutz, Datenexport, Kontolöschung und die geordnete Themenauswahl. [Spielerprofile](docs/PLAYER_PROFILES.md) · [Einstellungen](docs/PLAYER_SETTINGS.md)
 
 Nach `corepack pnpm infra:up` stellt der lokale Stack Mailpit bereit. Registrierungs- und Wiederherstellungsmails erscheinen unter [Mailpit](http://127.0.0.1:8025). [Authentifizierung](docs/AUTHENTICATION.md) · [Prüfanleitung](docs/AUTH_TESTING.md)
 
-MINDCLASH soll eine professionelle, futuristische und kompetitive Online-Multiplayer-Gaming-Plattform ohne Pay-to-Win werden. Dies ist die bereitgestellte Kurzbeschreibung; eine separate vollständige Projektspezifikation liegt nicht vor. Der aktuelle Stand bietet eine navigierbare Anwendung mit Gastzustand und eine PostgreSQL-Datenbasis, aber noch kein spielbares Produkt.
-
-## Lokal starten
+## Entwicklungsumgebung ohne Spielbestand starten
 
 Voraussetzungen: Node.js 22.14 oder neuer mit Corepack, pnpm 10.28.2. Getestet mit Node 22.14 unter Windows. Falls kein pnpm-Befehl vorhanden ist, in allen Beispielen `pnpm` durch `corepack pnpm` ersetzen (unter PowerShell bei gesperrten Skripten: `corepack.cmd pnpm`).
 
@@ -52,6 +46,7 @@ Voraussetzungen: Node.js 22.14 oder neuer mit Corepack, pnpm 10.28.2. Getestet m
 pnpm install --frozen-lockfile
 pnpm env:init
 pnpm infra:up
+pnpm build:base
 pnpm db:migrate
 pnpm db:seed
 pnpm dev
