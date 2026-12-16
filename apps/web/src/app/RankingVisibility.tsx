@@ -5,9 +5,13 @@ import type { OwnProfile } from "@mindclash/shared";
 import { useAuthAction } from "../auth/AuthFields";
 import { Button, Modal } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
+import "./rankings.css";
 import { usePlayer } from "../profiles/PlayerProvider";
 
-export function RankingVisibility({ profile }: { profile: OwnProfile }) {
+export function RankingVisibility({ profile, placement = "board" }: {
+  profile: OwnProfile;
+  placement?: "board" | "intro" | "ranked";
+}) {
   const { t } = useI18n();
   const player = usePlayer();
   const action = useAuthAction();
@@ -28,36 +32,42 @@ export function RankingVisibility({ profile }: { profile: OwnProfile }) {
 
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}>
-        {isPublic ? <Globe2 size={18} aria-hidden /> : <EyeOff size={18} aria-hidden />}
-        {t("Profil")} · {isPublic ? t("Öffentlich") : t("Anonym")}
-      </Button>
+      {placement === "ranked" ? (
+        <Button onClick={() => setOpen(true)}>
+          <Globe2 size={18} aria-hidden /> {t("Profil für Ranked freigeben")}
+        </Button>
+      ) : placement === "board" && (
+        <Button variant="outline" onClick={() => setOpen(true)}>
+          {isPublic ? <Globe2 size={18} aria-hidden /> : <EyeOff size={18} aria-hidden />}
+          {t("Profil")} · {isPublic ? t("Öffentlich") : t("Anonym")}
+        </Button>
+      )}
       <Modal open={open} close={() => !action.pending && setOpen(false)} title={t("Dein Profil in der Rangliste")}>
         <div className="ranking-visibility">
-          <p>{t("Platz, Rang, Ranked-Punkte und Anzahl der Ranked-Matches sind immer sichtbar.")}</p>
+          <p>{t("Für Ranked brauchst du ein öffentliches Profil.")}</p>
           <section>
             <Globe2 aria-hidden />
             <h4>{t("Öffentlich")}</h4>
-            <p>{t("Alle können dein Profil über die Rangliste öffnen und deinen Namen, @Benutzernamen, Avatar und Banner sehen.")}</p>
+            <p>{t("Du kannst alle Modi spielen. Nach dem ersten Ranked-Match sehen alle deinen Platz, Rang, deine Ranked-Punkte und Matchzahl. Dein Profil mit Name, @Benutzername, Avatar und Banner ist öffentlich verlinkt.")}</p>
           </section>
           <section>
             <EyeOff aria-hidden />
             <h4>{t("Anonym")}</h4>
-            <p>{t("Dein Profil bleibt privat. Die Rangliste zeigt weder deinen Namen noch dein Bild oder einen Profillink.")}</p>
+            <p>{t("Du kannst Pyramide, Training und Unranked spielen. Dein Profil bleibt privat und du erscheinst in keiner Rangliste. Deine Ranked-Punkte bleiben gespeichert. Mitspieler sehen weiterhin deinen Spielernamen.")}</p>
           </section>
           <p>{t("Deine E-Mail bleibt privat. Unter Datenschutz kannst du die Auswahl ändern und Bio, Interessen, Wissenssignatur und Beitrittsdatum einzeln freigeben.")}</p>
           <Link to="/settings?bereich=Datenschutz">
             <ShieldCheck size={17} aria-hidden /> {t("Datenschutz")}
           </Link>
-          {action.error && <p role="alert">{action.error}</p>}
-          <div className="ds-actions">
-            <Button disabled={player.busy || action.pending} onClick={() => choose(true)}>
-              {t("Öffentlich spielen")}
-            </Button>
-            <Button variant="outline" disabled={player.busy || action.pending} onClick={() => choose(false)}>
-              {t("Anonym spielen")}
-            </Button>
-          </div>
+        </div>
+        {action.error && <p role="alert">{action.error}</p>}
+        <div className="ds-actions ranking-options">
+          <Button disabled={player.busy || action.pending} onClick={() => choose(true)}>
+            {t("Öffentlich spielen")}
+          </Button>
+          <Button variant="outline" disabled={player.busy || action.pending} onClick={() => choose(false)}>
+            {t("Anonym spielen")}
+          </Button>
         </div>
       </Modal>
     </>

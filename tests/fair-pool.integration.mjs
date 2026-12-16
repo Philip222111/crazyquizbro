@@ -18,6 +18,10 @@ async function setup(t, size) {
   });
   const { db } = env.database;
   const { player, editor, admin, category } = await editorialFixture(env);
+  await db.userSettings.updateMany({
+    where: { userId: { in: [player.id, editor.id, admin.id] } },
+    data: { profileVisibility: "PUBLIC" },
+  });
   const topics = await Promise.all(
     ["a", "b"].map((slug) => subcategory(db, category.id, "test-" + slug)),
   );

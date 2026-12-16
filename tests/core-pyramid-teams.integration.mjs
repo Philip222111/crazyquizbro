@@ -202,6 +202,12 @@ test(
     assert.equal(await db.coreRating.count(), 0);
 
     for (const mode of ["UNRANKED", "RANKED"]) {
+      if (mode === "RANKED") {
+        await db.userSettings.updateMany({
+          where: { userId: { in: actors.map((actor) => actor.user.id) } },
+          data: { profileVisibility: "PUBLIC" },
+        });
+      }
       for (const capacity of [2, 4, 6, 8]) {
         const group = actors.slice(0, capacity);
         const different = capacity === 2 ? 4 : 2;

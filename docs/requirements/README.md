@@ -176,3 +176,5 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 [PLAY-08 vom 16. Dezember 2026](TASK_BUTTON_HIERARCHY.md) · Button-Hierarchie im gesamten Spiel. [Abnahme](../acceptance/BUTTON_HIERARCHY.md)
 
 [RANK-01 vom 16. Dezember 2026](TASK_RANKING_VISIBILITY.md) · Öffentliche Weltrangliste. [Abnahme](../acceptance/RANKING_VISIBILITY.md)
+
+[RANK-02 vom 16. Dezember 2026](TASK_PUBLIC_RANKED.md) · Ranked nur mit öffentlichem Profil. [Abnahme](../acceptance/PUBLIC_RANKED.md)

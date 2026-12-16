@@ -15,6 +15,7 @@ import { verifiedSessionRole } from "../auth/factor-session.js";
 import { AuthSecurity, digest } from "../auth/security.js";
 import { lockUser, type Identity } from "../auth/sessions.js";
 import { ApiException } from "../common/errors.js";
+import { lockMatchmaking } from "../database/matchmaking-lock.js";
 import { PrismaService } from "../database/prisma.service.js";
 import {
   ownProfile,
@@ -116,8 +117,15 @@ export class ProfilesService {
 
   update(identity: Identity, input: ProfileUpdate) {
     return this.prisma.db.$transaction(async (tx) => {
+      const hideProfile = input.privacy?.publicProfile === false;
+      if (hideProfile) await lockMatchmaking(tx);
       await this.validateSession(tx, identity);
       const userId = identity.user.id;
+      if (hideProfile) {
+        await tx.coreQueue.deleteMany({
+          where: { userId, mode: "RANKED", matchId: null },
+        });
+      }
       await tx.userSettings.upsert({
         where: { userId },
         update: {},

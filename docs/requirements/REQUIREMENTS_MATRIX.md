@@ -1102,3 +1102,7 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 ## RANK-01 · Öffentliche Weltrangliste
 
 [Auftrag](TASK_RANKING_VISIBILITY.md) · [Abnahme](../acceptance/RANKING_VISIBILITY.md) · [Ranked-Duell](../../tests/core-game.integration.mjs) · [Profilwahl](../../tests/core-game.browser.mjs) · [Sprachen](../../tests/quality.browser.mjs)
+
+## RANK-02 · Ranked nur mit öffentlichem Profil
+
+[Auftrag](TASK_PUBLIC_RANKED.md) · [Abnahme](../acceptance/PUBLIC_RANKED.md) · [Spielersuche und Ranglisten](../../tests/core-game.integration.mjs) · [Dialog und Widerruf](../../tests/core-game.browser.mjs)

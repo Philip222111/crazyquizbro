@@ -16,6 +16,7 @@ import {
   type QueueState,
 } from "@mindclash/shared/game";
 import { ApiException } from "../common/errors.js";
+import { lockMatchmaking } from "../database/matchmaking-lock.js";
 import { PrismaService } from "../database/prisma.service.js";
 import { activeMemberships, createMatch, matchLimit } from "./creation.js";
 import { stateConflict } from "./domain.js";
@@ -41,6 +42,11 @@ export const activePlayer = {
   status: "ACTIVE",
   emailVerified: true,
   profile: { isNot: null },
+} as const;
+const rankedPlayer = {
+  ...activePlayer,
+  guest: false,
+  settings: { profileVisibility: "PUBLIC" },
 } as const;
 export const friendKey = (one: string, other: string) =>
   [one, other].sort().join(":");
@@ -154,7 +160,7 @@ export class CoreOnline {
     // Pair selection, social blocks and private lobby membership are serialized.
     return this.prisma.db.$transaction(
       async (tx) => {
-        await tx.$queryRaw`SELECT 1::int FROM pg_advisory_xact_lock(439219, 1)`;
+        await lockMatchmaking(tx);
         const now = await databaseClock(tx);
         await account(tx, actor, now);
         return action(tx, now, actor.user.id);
@@ -198,7 +204,8 @@ export class CoreOnline {
       !row.matchId &&
       row.expiresAt > now &&
       teamCapacities.some((capacity) => capacity === row.capacity) &&
-      (row.mode === "RANKED" || row.mode === "UNRANKED")
+      (row.mode === "UNRANKED" || (row.mode === "RANKED" &&
+        await tx.user.count({ where: { ...rankedPlayer, id } }) > 0))
     )
       return {
         status: "waiting",
@@ -228,6 +235,8 @@ export class CoreOnline {
 
   enqueue(actor: GameActor, mode: OnlineGameConfig["mode"], capacity: number, requestedLanguage?: Locale) {
     return this.write(actor, async (tx, now, id): Promise<QueueState> => {
+      if (mode === "RANKED" && !(await tx.user.count({ where: { ...rankedPlayer, id } })))
+        throw new ApiException("RANKED_PUBLIC_REQUIRED", 403);
       const own = await this.queueState(tx, now, id);
       if (own.status === "matched") return own;
       const rules = onlineConfig(mode, capacity);
@@ -272,7 +281,7 @@ export class CoreOnline {
           capacity: config.capacity,
           matchId: null,
           expiresAt: { gt: now },
-          user: activePlayer,
+          user: mode === "RANKED" ? rankedPlayer : activePlayer,
           ...(mode === "RANKED"
             ? { rating: { gte: rating - rankedGap, lte: rating + rankedGap } }
             : {}),

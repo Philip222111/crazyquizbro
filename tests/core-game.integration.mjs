@@ -22,6 +22,7 @@ test(
   { timeout: 120_000 },
   async (t) => {
     const env = await authEnvironment(t, undefined, {
+      RATE_LIMIT_MAX: "600",
       CORE_MULTIPLAYER_ENABLED: "true",
       TRAINING_ENABLED: "true",
     });
@@ -337,7 +338,22 @@ test(
       data: { language: "en" },
     });
     const queue = { mode: "RANKED", capacity: 2 };
+    const rejected = await core(player, "/queue", queue);
+    assert.equal(rejected.status, 403);
+    assert.equal(rejected.code, "RANKED_PUBLIC_REQUIRED");
+    assert.equal(await db.coreQueue.count({ where: { userId: player.id } }), 0);
+    const visibility = (userId, profileVisibility) =>
+      db.userSettings.update({ where: { userId }, data: { profileVisibility } });
+    await visibility(editor.id, "PUBLIC");
+    await visibility(player.id, "PUBLIC");
     assert.equal((await good(player, "/queue", queue)).language, "de");
+    // Simulate a stale pre-upgrade queue row. Never select a hidden opponent.
+    await visibility(player.id, "PRIVATE");
+    assert.equal((await good(player, "/queue")).status, "idle");
+    assert.equal((await good(editor, "/queue", { ...queue, language: "de" })).status, "waiting");
+    await good(editor, "/queue/cancel", {});
+    await visibility(player.id, "PUBLIC");
+    await good(player, "/queue", queue);
     assert.equal((await good(editor, "/queue", queue)).language, "en");
     assert.equal((await good(editor, "/queue/cancel", {})).status, "idle");
     assert.equal((await core(editor, "/queue", { ...queue, language: "fr" })).code, "GAME_POOL_INSUFFICIENT");
@@ -396,22 +412,23 @@ test(
     assert.deepEqual(progress.rank, { value: 1016, matches: 1, position: 1 });
     assert.equal(progress.categories[0].correct, 20);
     assert.deepEqual(progress.milestones,{correct:20, bestCombo:10, worlds:1,pyramid:0,xp:200,level:1,nextLevel:250});
-    const hiddenRows = [
-      { position: 1, value: 1016, matches: 1, id: null, username: null, displayName: null },
-      { position: 2, value: 984, matches: 1, id: null, username: null, displayName: null },
-    ];
-    assert.deepEqual(await good(null, "/leaderboard"), hiddenRows);
-    assert.deepEqual((await good(null, "/leaderboard/season")).rows, hiddenRows);
-    await db.userSettings.update({
-      where: { userId: player.id },
-      data: { profileVisibility: "PUBLIC" },
-    });
+    assert.equal((await good(null, "/leaderboard")).length, 2);
+    await visibility(player.id, "PRIVATE");
+    assert.equal((await good(player, "/progress")).rank, null);
+    const onlyEditor = await good(null, "/leaderboard");
+    assert.equal(onlyEditor.length, 1);
+    assert.equal(onlyEditor[0].id, editor.id);
+    assert.equal(onlyEditor[0].position, 1);
+    assert.deepEqual((await good(null, "/leaderboard/season")).rows, onlyEditor);
+    await visibility(editor.id, "PRIVATE");
+    assert.deepEqual(await good(null, "/leaderboard"), []);
+    assert.deepEqual((await good(null, "/leaderboard/season")).rows, []);
+    await visibility(player.id, "PUBLIC");
     assert.equal((await good(null, "/leaderboard"))[0].value, 1016);
     const season = await good(null, "/leaderboard/season");
-    assert.equal(season.rows.length, 2);
+    assert.equal(season.rows.length, 1);
     assert.equal(season.rows[0].id, player.id);
     assert.equal(season.rows[0].username, player.username);
-    assert.deepEqual(season.rows[1], hiddenRows[1]);
     assert.deepEqual(await good(null, "/leaderboard"), season.rows);
     assert.equal(season.rows[0].value, 1016);
     assert.equal(season.rows[0].matches, 1);
