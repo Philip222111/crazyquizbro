@@ -1,4 +1,5 @@
 export default {
+  "Wähle deinen Spielmodus": "Choose your game mode",
   "Finde Freunde und fordere sie zum Duell heraus.": "Find friends and challenge them to a duel.",
   "Freund hinzufügen": "Add friend",
   "Nach Benutzername suchen …": "Search by username…",

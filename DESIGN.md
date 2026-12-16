@@ -45,6 +45,12 @@ Seit [MC-009-R3](docs/requirements/TASK_ARENA_VISUAL.md) verwenden Überschrifte
 
 [FRIENDS-01](docs/requirements/TASK_FRIENDS_LOUNGE.md) bündelt Freunde, Anfragen, Einladungen und Blockierungen in einer Liste mit Reitern. Die Suche filtert die aktuelle Ansicht. Mit der Eingabetaste oder „Freund hinzufügen“ beginnt die Spielersuche. Der aktive Reiter erhält eine korallfarbene Linie. Die wichtigste Aktion steht direkt beim Kontakt. Melden, Entfernen und Blockieren bleiben über die benannte Schaltfläche mit drei Punkten erreichbar. Statuspunkte tragen zusätzlich Text. Fehlende Angaben bei privaten Profilen dürfen weder als offline noch als Level 1 erscheinen. Auf schmalen Geräten wechseln Reiter und Zeilen in mehrere Reihen.
 
+## Auswahl eines Spielmodus
+
+[PLAY-05](docs/requirements/TASK_PLAY_GALLERY.md) zeigt für jeden freigeschalteten Modus eine illustrierte Karte. Die Reihenfolge bleibt Pyramide, Training, Unranked und Ranked. Motiv, Name und Kurzbeschreibung erklären gemeinsam die Wahl. Alle Texte bleiben übersetzbar. Die ganze Karte bildet genau einen Link mit sichtbarem Tastaturfokus. Die Spielaktionen einer Reihe stehen auf gleicher Höhe.
+
+Auf dem Desktop stehen bis zu vier Karten nebeneinander, auf schmalen Geräten zwei. Die Anleitung lässt sich im Seitenfluss öffnen. Nach der Wahl wechseln die Karten in eine kompakte Ansicht. Der Fokus folgt den Einstellungen. Bei neuen Modi sind Übersicht, Anleitung, Direktlink, Fokus und gesperrter Zustand zusammen zu prüfen.
+
 ## Freigabe einer UI-Änderung
 
 Pro Arbeitsbereich erhält eine primäre Aktion Gewicht. Links navigieren, Buttons führen Aktionen aus. Jede Icon-Aktion benötigt einen zugänglichen Namen. Formulare behalten sichtbare Labels, Feldfehler und notwendigen Schutz für Kontolöschung, Faktoren und Redaktion. Prüfe Normaltext auf 4,5:1 und grosse Schrift sowie relevante Bedienelemente auf 3:1. Die wichtigsten Touchziele sind mindestens 44 CSS-Pixel hoch. Tabellen dürfen innerhalb eines beschrifteten Bereichs scrollen. Die Dokumentbreite muss der Gerätebreite folgen.
