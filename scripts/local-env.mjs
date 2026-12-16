@@ -28,6 +28,20 @@ for (const [name, urlName, url] of [
       urlName + "=" + url.replace(":P@", ":" + password + "@"),
     );
 }
+config += "\nAUTH_TOTP_KEY=" + randomBytes(32).toString("base64") + "\n";
+if (process.argv.includes("--laptop")) {
+  config = config
+    .replace(/^TRAINING_ENABLED=false/m, "TRAINING_ENABLED=true")
+    .replace(
+      /^CORE_MULTIPLAYER_ENABLED=false/m,
+      "CORE_MULTIPLAYER_ENABLED=true",
+    )
+    .replace(/^VITE_API_TIMEOUT_MS=5000/m, "VITE_API_TIMEOUT_MS=60000");
+  config +=
+    "VITE_PUBLIC_TRIAL=true\nCOMPOSE_PROJECT_NAME=mindclash-laptop-" +
+    randomBytes(6).toString("hex") +
+    "\n";
+}
 writeFileSync(new URL("../.env", import.meta.url), config, {
   flag: "wx",
   mode: 0o600,

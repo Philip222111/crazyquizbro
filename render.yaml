@@ -1,0 +1,33 @@
+# One service on the free plan. Use a new, empty Neon database only.
+services:
+  - type: web
+    name: mindclash-quiz-api
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: feat/final-green-19-2-f
+    autoDeployTrigger: off
+    buildCommand: corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm build:base
+    startCommand: corepack pnpm --filter @mindclash/server exec prisma migrate deploy && node apps/server/dist/main.js
+    healthCheckPath: /api/health/ready
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: BIND_HOST
+        value: 0.0.0.0
+      - key: WEB_ORIGIN
+        value: https://crazyquizbro-beryl.vercel.app
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: AUTH_TOTP_KEY
+        sync: false
+      - key: REDIS_KEY_PREFIX
+        value: mindclash-quiz
+      - key: TRAINING_ENABLED
+        value: "false"
+      - key: CORE_MULTIPLAYER_ENABLED
+        value: "false"

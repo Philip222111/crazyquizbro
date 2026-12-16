@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   HttpCode,
+  Inject,
   Param,
   Post,
   Req,
@@ -16,6 +17,9 @@ import { AUTH_PATH } from "@mindclash/shared";
 import { ApiException } from "../common/errors.js";
 import { Envelope } from "../common/envelope.js";
 import { CommonErrors } from "../common/openapi.js";
+import { CONFIG, type RuntimeConfig } from "../config/runtime-config.js";
+import { AccountChanges } from "./account-changes.js";
+import { IdentityChangeDto } from "./auth.dto.js";
 import { Accounts } from "./accounts.js";
 import {
   RegisterDto,
@@ -27,7 +31,7 @@ import {
   SessionDto,
   EmptyDto,
 } from "./auth.dto.js";
-import { AuthGuard, AuthOriginGuard, CurrentUser } from "./auth.guard.js";
+import { AllowGuest, AuthGuard, AuthOriginGuard, CurrentUser } from "./auth.guard.js";
 import { AuthSecurity } from "./security.js";
 import { Sessions, type Identity } from "./sessions.js";
 
@@ -38,10 +42,40 @@ import { Sessions, type Identity } from "./sessions.js";
 @CommonErrors(400, 401, 403, 404, 409, 429, 503)
 export class AuthController {
   constructor(
+    @Inject(CONFIG) private readonly config: RuntimeConfig,
+    private readonly changes: AccountChanges,
     private readonly accounts: Accounts,
     private readonly sessions: Sessions,
     private readonly security: AuthSecurity,
   ) {}
+
+  @Post("change-identity")
+  @HttpCode(200)
+  @UseGuards(AuthGuard)
+  async changeIdentity(
+    @CurrentUser() identity: Identity,
+    @Body() input: IdentityChangeDto,
+    @Req() request: Request,
+  ) {
+    await this.security.limit(
+      "account-change",
+      this.ip(request),
+      identity.user.id,
+      8,
+    );
+    return this.changes.change(identity, input);
+  }
+  @Post("confirm-email-change")
+  @HttpCode(200)
+  async confirmChange(@Body() input: TokenDto, @Req() request: Request) {
+    await this.security.limit("email-confirm", this.ip(request));
+    return this.changes.confirm(input.token);
+  }
+
+  @Get("mail-status")
+  mailStatus() {
+    return this.accounts.mailStatus();
+  }
 
   @Post("register")
   @HttpCode(202)
@@ -66,7 +100,30 @@ export class AuthController {
     return result.user;
   }
 
+  @Post("guest")
+  @HttpCode(200)
+  async guest(
+    @Body() _body: EmptyDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    if (!this.config.training || !this.config.database)
+      throw new ApiException("GAME_NOT_FOUND", 404);
+    const current = await this.sessions.identify(
+      this.security.cookie(request.headers.cookie),
+    );
+    if (current) {
+      if (!current.user.guest) throw new ApiException("PROFILE_CHANGED", 409);
+      return current.user;
+    }
+    await this.security.limit("guest-session", this.ip(request));
+    const result = await this.sessions.createGuest();
+    this.security.setCookie(response, result.secret, false);
+    return result.user;
+  }
+
   @Get("me")
+  @AllowGuest()
   @UseGuards(AuthGuard)
   me(@CurrentUser() identity: Identity) {
     return identity.user;

@@ -28,6 +28,7 @@ function user(value: unknown): AuthUser {
     username: item.username,
     displayName: item.displayName,
     role,
+    ...(item.guest === true ? { guest: true } : {}),
   };
 }
 
@@ -51,12 +52,24 @@ function sessions(value: unknown): AuthSession[] {
 }
 
 export const authApi = {
+  mailAvailable: (signal: AbortSignal) =>
+    api.get(AUTH_PATH + "/mail-status", (value) => {
+      const { available } = object(data(value));
+      if (typeof available !== "boolean") throw new ApiClientError("invalid");
+      return available;
+    }, { ...options, signal }),
   me: (signal: AbortSignal) =>
     api.get(AUTH_PATH + "/me", user, { ...options, signal }),
   login: (input: { identity: string; password: string; remember: boolean }) =>
     api.post(AUTH_PATH + "/login", input, user, options),
+  guest: () => api.post(AUTH_PATH + "/guest", {}, user, options),
   action: (name: string, body: Record<string, unknown> = {}) =>
     api.post(AUTH_PATH + "/" + name, body, data, options),
+  changeIdentity: (expectedAccount: string, body: Record<string, unknown>) =>
+    api.post(AUTH_PATH + "/change-identity", body, data, {
+      ...options,
+      expectedAccount,
+    }),
   sessions: (signal: AbortSignal) =>
     api.get(AUTH_PATH + "/sessions", sessions, { ...options, signal }),
   revoke: (id: string) =>

@@ -1,3 +1,5 @@
+import { useI18n } from "../i18n/LanguageProvider";
+import { SlidingIndicator } from "../design-system/SlidingIndicator";
 import {
   useEffect,
   useId,
@@ -379,8 +381,9 @@ export function Avatar({ name, src }: { name: string; src?: string }) {
   );
 }
 export function AvatarGroup({ names }: { names: readonly string[] }) {
+  const { t } = useI18n();
   return (
-    <div className="ds-avatar-group" aria-label="Teilnehmende">
+    <div className="ds-avatar-group" aria-label={t("Teilnehmende")}>
       {names.map((name, index) => (
         <Avatar key={`${name}-${index}`} name={name} />
       ))}
@@ -394,13 +397,14 @@ export function Skeleton() {
   return <div className="ds-skeleton" aria-hidden="true" />;
 }
 export function Spinner({ decorative = false }: { decorative?: boolean }) {
+  const { t } = useI18n();
   return (
     <LoaderCircle
       className="ds-spinner"
       size={18}
       role={decorative ? undefined : "img"}
       aria-hidden={decorative || undefined}
-      aria-label={decorative ? undefined : "Wird geladen"}
+      aria-label={decorative ? undefined : t("Wird geladen")}
     />
   );
 }
@@ -420,6 +424,7 @@ export function Dialog({
   children: ReactNode;
   variant?: "dialog" | "modal" | "drawer";
 }) {
+  const { t } = useI18n();
   const node = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement>(null);
   const titleId = useId();
@@ -458,7 +463,7 @@ export function Dialog({
     >
       <div className="ds-dialog-heading">
         <h3 id={titleId}>{title}</h3>
-        <IconButton label="Schliessen" variant="ghost" onClick={close}>
+        <IconButton label={t("Schliessen")} variant="ghost" onClick={close}>
           <X size={18} />
         </IconButton>
       </div>
@@ -478,12 +483,13 @@ export function ConfirmationDialog({
   children,
   ...props
 }: OverlayProps & { confirm: () => void }) {
+  const { t } = useI18n();
   return (
     <Dialog {...props}>
       {children}
       <div className="ds-actions">
         <Button variant="outline" onClick={props.close}>
-          Abbrechen
+          {t("Abbrechen")}
         </Button>
         <Button
           variant="danger"
@@ -492,7 +498,7 @@ export function ConfirmationDialog({
             props.close();
           }}
         >
-          Bestätigen
+          {t("Bestätigen")}
         </Button>
       </div>
     </Dialog>
@@ -585,6 +591,7 @@ export function Tabs({
   return (
     <div className="ds-tabs">
       <div role="tablist" aria-label={label}>
+        <SlidingIndicator selector='[aria-selected="true"]' watch={selected} />
         {tabs.map((tab, position) => (
           <button
             type="button"
@@ -654,6 +661,7 @@ export function Toast({
   message?: string;
   dismiss: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="ds-toast-region">
       <div role="status">
@@ -666,7 +674,7 @@ export function Toast({
       </div>
       {message && (
         <IconButton
-          label="Meldung schliessen"
+          label={t("Meldung schliessen")}
           onClick={dismiss}
           variant="ghost"
         >

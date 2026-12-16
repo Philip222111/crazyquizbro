@@ -1,3 +1,6 @@
+import { SlidingIndicator } from "../design-system/SlidingIndicator";
+import { LanguageProvider, useI18n } from "../i18n/LanguageProvider";
+import { Environment } from "../environments/Environment";
 import {
   lazy,
   Suspense,
@@ -14,22 +17,13 @@ import {
   useMatches,
   useNavigation,
 } from "react-router-dom";
-import {
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  UserRound,
-  House,
-  Swords,
-  Globe,
-  Users,
-  Wifi,
-} from "lucide-react";
-import { Drawer, Toast } from "../components/ui";
+import { LanguageSelect } from "../i18n/LanguageSelect";
+import { ChevronDown, ShoppingBag, UserRound } from "lucide-react";
+import { Toast } from "../components/ui";
 import { getHealth } from "../system-data";
-import { allowed } from "@mindclash/shared";
 import { PlatformNotice, usePlatform } from "./PlatformNotice";
-import { groups } from "./catalog";
+import { coreNavigation } from "./catalog";
+import { CoreFeatureProvider, useCoreFeatures } from "./CoreFeatures";
 import { audio } from "../audio/AudioService";
 import { AuthProvider, useAuth } from "../auth/AuthProvider";
 import { PlayerProvider, usePlayer } from "../profiles/PlayerProvider";
@@ -64,34 +58,34 @@ export type ShellContext = {
   update: (patch: Partial<DisplaySettings>) => void;
   network: NetworkStatus;
 };
-function Links({
-  compact = false,
-  done,
-}: {
-  compact?: boolean;
-  done?: () => void;
-}) {
+function MainNavigation() {
+  const { pathname } = useLocation();
+  const { label, t } = useI18n();
+  const features = useCoreFeatures();
+  const { home, worlds, play, ranking, friends } = coreNavigation;
+  const items = features.online
+    ? [home, worlds, play, ranking, friends]
+    : [home, play, worlds];
   return (
-    <>
-      {groups.map(([group, items]) => (
-        <section key={group}>
-          <h2>{group}</h2>
-          {items.map(([url, title, Icon]) => (
-            <NavLink
-              key={url}
-              to={url}
-              end={url === "/"}
-              title={compact ? title : undefined}
-              aria-label={title}
-              onClick={done}
-            >
-              <Icon size={17} />
-              <span>{title}</span>
-            </NavLink>
-          ))}
-        </section>
+    <nav className="app-nav" aria-label={t("Hauptnavigation")}>
+      <SlidingIndicator
+        selector='[aria-current="page"]'
+        watch={pathname + items.length}
+      />
+      {items.map(([url, title, Icon]) => (
+        <NavLink
+          className={url === play[0] ? "app-nav-play" : undefined}
+          data-short-label={url === worlds[0] ? t("Welten") : undefined}
+          key={url}
+          to={url}
+          end={url === "/"}
+          aria-label={label(title)}
+        >
+          <Icon size={17} aria-hidden="true" />
+          <span>{label(title)}</span>
+        </NavLink>
       ))}
-    </>
+    </nav>
   );
 }
 function useNetwork() {
@@ -152,50 +146,66 @@ export default function Shell() {
   return (
     <AuthProvider>
       <PlayerProvider>
-        <ApplicationShell />
+        <LanguageProvider>
+          <CoreFeatureProvider>
+            <ApplicationShell />
+          </CoreFeatureProvider>
+        </LanguageProvider>
       </PlayerProvider>
     </AuthProvider>
   );
 }
 
 function ApplicationShell() {
+  const { t, label } = useI18n();
   const { profile } = usePlayer();
   const auth = useAuth();
+  const features = useCoreFeatures();
   const logout = useAuthAction();
   const [prefs, setPrefs] = useState(readDisplay);
   const network = useNetwork();
-  const [more, setMore] = useState(false);
   const [toast, setToast] = useState<string>();
   const { pathname } = useLocation();
   const platform = usePlatform();
   const busy = useNavigation().state === "loading";
   const matches = useMatches();
-  const title = String(matches.at(-1)?.handle || "Seite nicht gefunden");
+  const title = label(String(matches.at(-1)?.handle || "Seite nicht gefunden"));
   const content = useRef<HTMLElement>(null);
+  const previousPath = useRef(pathname);
   const frame = useRef<HTMLDivElement>(null);
-  const moreTrigger = useRef<HTMLButtonElement>(null);
-  const restoreMoreFocus = useRef(false);
+  const accountMenu = useRef<HTMLDetailsElement>(null);
+  const accountTrigger = useRef<HTMLElement>(null);
   useAudioPage(pathname, frame);
   usePageMotion(content, pathname, prefs.motion);
   useVisualViewport(frame);
   useEffect(() => {
     document.title = title + " | MINDCLASH";
+  }, [title]);
+  useEffect(() => {
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    if (content.current?.querySelector(".core-configuration:focus")) return;
     content.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, [pathname, title]);
+  }, [pathname]);
   useEffect(() => {
-    const media = matchMedia(
-      "(max-width: 800px), (max-width: 1024px) and (max-height: 510px) and (orientation: landscape)",
-    );
-    const closeOnDesktop = () => {
-      if (!media.matches) setMore(false);
-    };
-    media.addEventListener("change", closeOnDesktop);
-    return () => media.removeEventListener("change", closeOnDesktop);
+    function closeOutside(event: PointerEvent) {
+      const menu = accountMenu.current;
+      if (
+        menu?.open &&
+        event.target instanceof Node &&
+        !menu.contains(event.target)
+      ) {
+        menu.open = false;
+      }
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
   function update(patch: Partial<DisplaySettings>) {
     const next = { ...prefs, ...patch };
     setPrefs(next);
+    document.documentElement.dataset.colorScheme = next.theme;
     void audio.play("success");
     try {
       localStorage.setItem(displayKey, JSON.stringify(next));
@@ -204,16 +214,10 @@ function ApplicationShell() {
       setToast("Darstellung für diese Sitzung übernommen.");
     }
   }
-  function closeMore() {
-    void audio.play("menuClose");
-    restoreMoreFocus.current = true;
-    setMore(false);
-  }
   return (
     <div
       ref={frame}
       className="app-frame"
-      data-compact={prefs.collapsed}
       data-motion={prefs.motion === "off"}
       data-motion-level={prefs.motion}
       data-effects={prefs.background === "off"}
@@ -223,105 +227,124 @@ function ApplicationShell() {
       data-glow={prefs.glow}
       onClick={playControl}
     >
+      <Environment
+        prefs={prefs}
+        guestTraining={auth.state.status === "guest" && features.training}
+      />
       <a className="skip" href="#page">
-        Zum Inhalt
+        {t("Zum Inhalt")}
       </a>
-      <aside className="rail">
-        <Link to="/" aria-label="MINDCLASH Start">
-          <img
-            src={
-              prefs.collapsed
-                ? "/branding/mindclash-symbol.svg"
-                : "/branding/mindclash-horizontal.svg"
-            }
-            alt="MINDCLASH"
-          />
-        </Link>
-        <button
-          onClick={() => update({ collapsed: !prefs.collapsed })}
-          aria-label="Sidebar umschalten"
-          aria-expanded={!prefs.collapsed}
-        >
-          {prefs.collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-        </button>
-        <nav aria-label="Hauptnavigation">
-          <Links compact={prefs.collapsed} />
-        </nav>
-      </aside>
-      <div className="app-body">
-        <header className="app-top">
-          <Link className="mobile-mark" to="/">
-            <img src="/favicon.svg" alt="MINDCLASH Start" />
+      <header className="app-top">
+        <div className="app-top-inner">
+          <Link className="app-mark" to="/" aria-label={t("MINDCLASH Start")}>
+            <img
+              src="/branding/mindclash-horizontal.svg"
+              alt=""
+              width={148}
+              height={33}
+            />
           </Link>
-          <span>
-            {pathname.startsWith("/play/") && (
-              <>
-                <Link to="/play">Spielen</Link> /{" "}
-              </>
-            )}
-            {title}
-          </span>
-          <Link className="network" to="/system">
-            <Wifi size={15} aria-hidden="true" />
-            {networkLabels[network]}
-          </Link>
-          <details key={pathname} className="guest">
-            <summary>
-              {profile ? (
-                <Suspense fallback={<UserRound size={15} />}>
-                  <ProfileAvatar avatar={profile.avatar} size={24} />
-                </Suspense>
-              ) : (
-                <UserRound size={15} />
-              )}{" "}
-              <span className="account-name">
-                {auth.state.status === "authenticated"
-                  ? (profile?.displayName ?? auth.state.user.displayName)
-                  : "Gast"}
-              </span>
-            </summary>
-            <div>
-              {(
-                [
-                  ["/profile", "Profil"],
-                  ["/inventory", "Inventar"],
-                  ["/settings", "Einstellungen"],
-                  ...(auth.state.status === "authenticated"
-                    ? ([
-                        ["/settings?bereich=Konto", "Kontoeinstellungen"],
-                        ["/profile?bearbeiten=1", "Profil bearbeiten"],
-                      ] as const)
-                    : ([
-                        ["/login", "Anmelden"],
-                        ["/register", "Registrieren"],
-                      ] as const)),
-                ] as const
-              ).map(([url, name]) => (
-                <Link key={url} to={url}>
-                  {name}
-                </Link>
-              ))}
-              {auth.state.status === "authenticated" &&
-                allowed(auth.state.user.role, "admin.dashboard.read") && (
-                  <Link to="/admin">Administration</Link>
+          <MainNavigation />
+          <div className="top-actions">
+            <NavLink className="shop-tab" to="/shop" aria-label={t("Itemshop")}>
+              <ShoppingBag size={18} aria-hidden="true" />
+              <span>{t("Itemshop")}</span>
+            </NavLink>
+            <LanguageSelect compact />
+            <details
+              className="guest"
+              key={pathname}
+              ref={accountMenu}
+              onBlur={(event) => {
+                if (
+                  event.relatedTarget &&
+                  !event.currentTarget.contains(event.relatedTarget)
+                ) {
+                  event.currentTarget.open = false;
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && event.currentTarget.open) {
+                  event.preventDefault();
+                  event.currentTarget.open = false;
+                  accountTrigger.current?.focus();
+                }
+              }}
+            >
+              <summary ref={accountTrigger}>
+                {profile ? (
+                  <Suspense
+                    fallback={<UserRound size={16} aria-hidden="true" />}
+                  >
+                    <ProfileAvatar avatar={profile.avatar} size={24} />
+                  </Suspense>
+                ) : (
+                  <UserRound size={16} aria-hidden="true" />
+                )}{" "}
+                <span className="account-name">
+                  {auth.state.status === "authenticated"
+                    ? (profile?.displayName ?? auth.state.user.displayName)
+                    : t("Gast")}
+                </span>
+                <ChevronDown
+                  className="account-chevron"
+                  size={15}
+                  aria-hidden="true"
+                />
+              </summary>
+              <div>
+                {(
+                  [
+                    ["/profile", "Profil"],
+                    ["/settings", "Einstellungen"],
+                    ...(auth.state.status === "authenticated"
+                      ? ([
+                          ["/settings?bereich=Konto", "Kontoeinstellungen"],
+                          ["/profile?bearbeiten=1", "Profil bearbeiten"],
+                        ] as const)
+                      : ([
+                          ["/login", "Anmelden"],
+                          ["/register", "Registrieren"],
+                        ] as const)),
+                  ] as const
+                ).map(([url, name]) => (
+                  <Link
+                    key={url}
+                    to={url}
+                    onClick={() => {
+                      if (accountMenu.current) accountMenu.current.open = false;
+                    }}
+                  >
+                    {label(name)}
+                  </Link>
+                ))}
+                {auth.state.status === "authenticated" && (
+                  <button
+                    type="button"
+                    className="ds-button ds-button--outline"
+                    disabled={logout.pending}
+                    onClick={() => void logout.run(auth.logout)}
+                  >
+                    {t("Abmelden")}
+                  </button>
                 )}
-              {auth.state.status === "authenticated" && (
-                <button
-                  type="button"
-                  className="ds-button ds-button--outline"
-                  disabled={logout.pending}
-                  onClick={() => void logout.run(auth.logout)}
-                >
-                  Abmelden
-                </button>
-              )}
-              {logout.error && <p role="alert">{logout.error}</p>}
-            </div>
-          </details>
-        </header>
-        <div className="route-progress" role="status">
-          {busy && <span className="sr-only">Ansicht wird geladen …</span>}
+                {logout.error && <p role="alert">{label(logout.error)}</p>}
+              </div>
+            </details>
+          </div>
         </div>
+        <div className="route-progress" role="status">
+          {busy && (
+            <span className="sr-only">{t("Ansicht wird geladen …")}</span>
+          )}
+        </div>
+      </header>
+      <div className="app-body">
+        {import.meta.env.VITE_PUBLIC_TRIAL === "true" && (
+          <div className="trial-notice" role="status">
+            {t("Öffentlicher Test · Fragen noch in Prüfung")}
+          </div>
+        )}
         <main id="page" tabIndex={-1} ref={content} aria-busy={busy}>
           {platform?.maintenance &&
           !["/system", "/login", "/maintenance"].includes(pathname) ? (
@@ -341,48 +364,10 @@ function ApplicationShell() {
           )}
         </main>
       </div>
-      <nav className="bottom" aria-label="Mobile Navigation">
-        {(
-          [
-            ["/", "Start", House],
-            ["/play", "Spielen", Swords],
-            ["/universe", "Wissen", Globe],
-            ["/friends", "Freunde", Users],
-          ] as const
-        ).map(([url, name, Icon]) => (
-          <NavLink key={url} to={url} end={url === "/"}>
-            <Icon size={18} />
-            {name}
-          </NavLink>
-        ))}
-        <button
-          ref={moreTrigger}
-          data-sound="menuOpen"
-          aria-expanded={more}
-          onClick={(event) => {
-            event.currentTarget.focus();
-            setMore(true);
-          }}
-        >
-          <Menu size={18} />
-          Mehr
-        </button>
-      </nav>
-      <Drawer
-        open={more}
-        close={closeMore}
-        onClosed={() => {
-          if (restoreMoreFocus.current)
-            moreTrigger.current?.focus({ preventScroll: true });
-          restoreMoreFocus.current = false;
-        }}
-        title="Mehr"
-      >
-        <nav className="drawer-links">
-          <Links done={() => setMore(false)} />
-        </nav>
-      </Drawer>
-      <Toast message={toast} dismiss={() => setToast(undefined)} />
+      <Toast
+        message={toast && label(toast)}
+        dismiss={() => setToast(undefined)}
+      />
     </div>
   );
 }

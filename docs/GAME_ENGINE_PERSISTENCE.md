@@ -1,0 +1,7 @@
+# Persistenz und Parallelität
+
+Die additive Migration `202612090002_game_engine` erweitert `Match`, `MatchParticipant`, `MatchRound`, `MatchQuestion` und `PlayerAnswer`. Bestehende Matchdatensätze behalten ihr grobes Statusmodell. Engine-Zustände liegen in nullable typisierten Zusatzspalten. Die seit Task 14 verwendeten Fragenrevisionen bleiben die Grundlage der Matchfragen.
+
+`GameCommand` sichert erfolgreiche Mutationen durch den Schlüssel aus Benutzer und Anfrage-ID, einen Payload-Hash und die resultierende Matchversion. `GameEvent` enthält den transaktionalen Ereignisstrom mit einer eindeutigen Version pro Match. Der Answer-Constraint aus dem vorhandenen Datenmodell verhindert mehr als einen Eintrag je Teilnehmer, Frage und Versuch. Die Engine verwendet Versuch 1. Der Zustand `PENDING` unterscheidet eine gespeicherte, noch nicht ausgewertete Antwort von einer falschen Antwort. Nur bei `PENDING` und `TIMEOUT` bleibt die Korrektheit leer. Ältere Antwortdatensätze behalten ihre Pflicht zur Korrektheitsangabe.
+
+Mutationen sperren zunächst das Konto der handelnden Person, prüfen die aktuelle Sitzung und sperren danach den betroffenen Match. Der Scheduler nutzt `FOR UPDATE SKIP LOCKED` und prüft Termine nach dem Lock. Der Match-Write prüft zusätzlich die persistierte Version. Antworten, Zustandsübergänge, Resultate und Journal-Einträge gehören zur selben Transaktion. Die Teilnehmerzusammenfassung nutzt die vorhandenen Summenfelder und den neuen Timeout-Zähler. [Ereignisse](GAME_EVENTS.md)

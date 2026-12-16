@@ -1,0 +1,20 @@
+# Core Game · Spielbare Einstiege mit vorhandenem Fragenbestand
+
+[CORE-20 und CORE-21](../requirements/TASK_CORE_PLAYABLE_MODES.md) · 14. Dezember 2026
+
+**ABGESCHLOSSEN für die vier aktiven lokalen Einstiege.**
+
+Die reguläre lokale Datenbank enthält 105 spielbare deutsche Fragen. Die Engine zählt 23 leichte, 51 mittlere, 28 schwere und drei Expertenfragen. Die Quizshow-Auswahl liefert 15 Haupt- und 15 Ersatzfragen. In den übrigen fünf Sprachen enthält diese Datenbank aktuell keine spielbaren veröffentlichten Fragen. Die Messung verwendet die regulären Engine-Filter in einer lesenden Transaktion.
+
+Nach der Anmeldung unter [Spielen](http://localhost:5173/play) zeigt jeder der vier Einstiege seine Fragensprache an. Gibt es für die Oberflächensprache keinen ausreichenden Bestand, wählt die Konfiguration eine verfügbare Fragensprache. Training prüft weiterhin die gewählte Welt, Schwierigkeit und Fragenanzahl. Pyramiden- und Unranked-Lobbys binden die Fragensprache des Hosts. Die Teamsuche vergleicht den Modus, das Format und die für die Suche gewählte Sprache. Ranked prüft zusätzlich den Elo-Abstand. Die Oberfläche verwendet die Sprache aus den Kontoeinstellungen.
+
+Der [Fragenfilter](../../apps/server/src/game/questions.ts) liefert über den authentifizierten [Core-Endpunkt](../../apps/server/src/game/core.controller.ts) ausschliesslich verfügbare Sprachkennungen. [Teamsuche und Lobby](../../apps/server/src/game/core-online.ts), [Quizshow](../../apps/server/src/game/quizshow.service.ts) und [Startformulare](../../apps/web/src/app/QuestionLanguage.tsx) verwenden dieselben freigegebenen Bestände wie die Spielanlage. Der Server prüft den tatsächlichen Bestand erneut bei Spielstart. Der lokale Betrieb benötigt `TRAINING_ENABLED=true` und `CORE_MULTIPLAYER_ENABLED=true` sowie den normalen Entwicklungsstack. [Lokale Startanleitung](../LOCAL_DEVELOPMENT.md)
+
+## Prüfungen
+
+- Auf dem Vorgänger `f05ee4b` bestanden die Core-Integration, die Chromium-Spielerreise und die Teamprüfung. Eine Windows-Dateisperre in den synchronisierten Abhängigkeiten unterbrach die Quizshow-Prüfung vor dem Start. Der separate Wiederholungslauf bestand.
+- `corepack pnpm build`, die Typprüfung aller drei Workspaces, `corepack pnpm lint` und alle 61 Unit-Tests bestanden. Für PostgreSQL-Integrationstests lief der getrennte Docker-Teststack auf Port 45432, weil Windows den Standardport 55432 reserviert.
+- `corepack pnpm test:core` bestand 4/4. Chromium prüfte den Start eines Bot-Trainings und einer privaten Unranked-Lobby aus einem englischen Konto mit deutschen Fragen. Die Browserprüfung deckte Fragensprache und Layout in sechs Oberflächensprachen, reduzierte Bewegung und 320, 390 sowie 1366 Pixel Breite ab. Die Serverprüfungen deckten alle acht Kombinationen von Teamformat und Wertung, Sprachtrennung beim Matchmaking, gespeicherte Resultate und die komplette Quizshow mit Joker- und Zeitregeln ab. [Chromium](../../tests/core-game.browser.mjs) · [Matchmaking](../../tests/core-game.integration.mjs) · [Quizshow](../../tests/quizshow.integration.mjs)
+- Die Trainings-Integrationen deckten sechs technische Trainingskonfigurationen, Antworten, Timeout, Wiederverbindung, Abbruch und Wiederholung ab. Navigation und Sprachwechsel im Browser bestanden ebenfalls. Zwei Core-Prüfungen brauchten nach der Umstellung auf englische Testkonten explizit dieselbe Fragensprache bei späteren Aktionen und bestanden im Wiederholungslauf.
+- Die ältere Browserreise in `training.browser.mjs` wartet nach der Anmeldung auf die Überschrift des ehemaligen Dashboards. Die aktuelle Startseite zeigt an dieser Stelle die Arena-Überschrift. Der alte Test endete dort mit einem Timeout. Die aktuelle Core-Browserreise prüft den aktiven Einstieg unter `/play`.
+- Der lokale Webserver und die API-Bereitschaft antworteten mit HTTP 200. Alle schreibenden Prüfungen verwendeten isolierte Konten und Testschemata. Weitere lokale Fragensprachen benötigen redaktionell veröffentlichte Fassungen. Die Browserabnahme verwendet Chromium und virtuelle Viewports. GitHub Actions bleiben für diesen Auftrag ausgesetzt.

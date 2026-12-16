@@ -1,5 +1,71 @@
 # Bekannte Probleme und Grenzen
 
+## Offene Punkte im Final Green Update 2.0
+
+Der reguläre Cloud-Bestand enthält null veröffentlichte Spielrevisionen. Für die persönliche Redaktion sind zehn geprüfte Fassungen je Sprache vorbereitet. Ausserdem fehlen Nachweise auf weiteren Browsern und physischen Geräten sowie für manuelle assistive Bedienung. Zu betroffenen Kriterien und Zuständigkeiten siehe [Wiederaufnahme](docs/acceptance/FINAL_GREEN_RESUME.md). Ältere Einträge dokumentieren die darin bezeichneten Entwicklungsstände.
+
+## Task 19.2-D · Redaktion, Schwierigkeitsverteilung und Abnahme (Stand 9. Dezember 2026)
+
+Der internationale Paketbestand erfüllt die Mengen- und Sprachstrukturvorgaben. Schwierigkeitsstufen und Themen sind unterschiedlich stark besetzt. Automatische Sprach- und Identitätsprüfungen liefern keinen Nachweis, dass jede Formulierung fachlich eindeutig ist. Neue Pakete kommen als Entwürfe ins System. Die vorhandenen 105 lokalen Veröffentlichungen sind auf Deutsch spielbar. Der Gesamtimport mit einer regulären, 2FA-geschützten Testsitzung berücksichtigt die bestehende Administrationsgrenze von 35 Änderungen pro IP und 15 Minuten. Ein vollständiger Durchlauf über mehr als 15’000 Sprachfassungen dauert dadurch mehrere Stunden. [Einzelstatus](docs/acceptance/TASK_19_2_D.md) · [Wiederaufnahme](docs/acceptance/TASK_19_2_D_RESUME.md)
+
+## Task 19.2-C.1 · Ausstehende persönliche Veröffentlichung
+
+Die technische Abnahme aller sechs Modi mit privaten Originalfragen ist bestanden. Für das Spielen in `mindclash_dev` steht die persönliche Inhaltsentscheidung aus. Dort wurden 120 technische Entwürfe und null importierte oder veröffentlichte Inhaltsfragen gemessen. Die Trainingsaktivierung wartet auf den erforderlichen Pool. Der beim Test entdeckte Liveness-Fehler bei ausgefallener Produktionsdatenbank sowie die unbeabsichtigte Übernahme lokaler Redaktionseinstellungen durch allgemeine Testprozesse wurden korrigiert und erneut geprüft. [Abnahme und drei persönliche Schritte](docs/acceptance/TASK_19_2_C_1.md)
+
+## Aktueller Stand nach Task 19.1
+
+- Die historischen Einträge zu den ausstehenden lokalen Migrationen und CRLF bei neuen Checkouts sind durch 14/14 Migrationen und die LF-Regel für Shellskripte abgelöst. Bereits vorhandene Arbeitsbäume behalten ihre lokalen Dateien.
+- Der frühere Typauflösungsfehler aus Vercel ist mit einem eigenständigen lokalen Web-Build geprüft. Projektumstellung, externe SMTP-Zustellung, TLS und eine tatsächliche Hosting-Abnahme stehen aus.
+- Es fehlen 2'056 neue Entwürfe bis zum ursprünglichen Fragenziel. Alle 344 vorhandenen Inhaltsfragen warten auf Freigabe. Die vorhandenen Bundles sichern den privaten Bestand lokal. Für GitHub ist weiterhin ein autorisiertes privates Ziel erforderlich.
+- Ohne veröffentlichten Fragenbestand bleiben alle sechs Trainingsmodi in der regulären Entwicklungsdatenbank unstartbar. Produktions-2FA, Geräteprüfungen und Felddaten stehen aus.
+- HTTP-Anwendungslimits können bei mehreren Prozessen Redis gemeinsam nutzen. Die tatsächliche Proxy-Topologie, Match-Journal-Last und Regeln des Ingress sind gesondert abzunehmen.
+
+[Status je Review-Fund](docs/PROJECT_STABILIZATION_TASK_19_1.md)
+
+## Task 19 · Training und Bots
+
+- Produktionsfreigabe hängt an TRAINING_ENABLED und einem geeigneten redaktionell veröffentlichten Fragenbestand. Task 15 besteht aus 238 Entwürfen und 0 Veröffentlichungen.
+- Statistiken sind eine persönliche Trainingsübersicht. Benannte eigene Vorlagen und eine vollständige Matchhistorie sind spätere Erweiterungen.
+- Der Trainings-Draft baut auf dem offenen PR #16 auf. GitHub Actions werden wie gewünscht ausgelassen. [Abnahme](docs/ACCEPTANCE_TASK_19.md)
+
+## Task 18 · Interaktive Matchoberfläche
+
+- Der Referenzmodus setzt eine verifizierte Sitzung, den internen Feature-Schalter und freigegebene Single-Choice-Fragen voraus. Task 15 enthält weiterhin keine publizierten redaktionellen Fragen.
+- Match-Events verwenden das persistierte Journal und eine pro Socket begrenzte Abfrage. Produktionsskalierung und die vollständige Wiederverbindungsarchitektur folgen in späteren Aufgaben.
+- Die drei Vorgänger-PRs bleiben Merge-Abhängigkeiten. GitHub Actions sind auf Wunsch ausgelassen. [Abnahme](docs/ACCEPTANCE_TASK_18.md)
+
+## Task 17 · Scoring
+
+- Bewertungswerte stammen aus einem reproduzierbaren synthetischen Balancing-Test. Spielerdaten und Netzwerklatenz erfordern später eine eigene Kalibrierung.
+- Der Referenzmodus bleibt intern. Ranked-Wertung, Account-XP und Power-ups folgen in späteren Aufgaben.
+- Der offene Engine-PR #14 und dessen Vorgänger sind die Merge-Abhängigkeiten. GitHub Actions wurden auf Wunsch ausgelassen. [Abnahme](docs/ACCEPTANCE_TASK_17.md)
+
+## Task 16 · Serverseitige Game Engine
+
+- Der interne Referenzmodus verwendet Single Choice. Spielbare Oberfläche, dynamische Punkte, Verbindungsstatus und Socket.IO-Broadcast folgen in späteren Tasks.
+- Der Task-15-Pool enthält 238 Entwürfe. Ohne publizierte, gültige Single-Choice-Fragen in aktiven Unterkategorien meldet die Engine einen zu kleinen Pool.
+- Die Engine ist auf dem offenen Task-15-Branch aufgebaut. GitHub Actions wurden auf Wunsch ausgelassen. Die lokale Lastprüfung erfasst den Teststack mit kleinen Fragenpools. [Abnahme](docs/ACCEPTANCE_TASK_16.md)
+
+## Task 15 · Initialer Fragenpool
+
+- **Bestand und Redaktion:** 2'162 Entwürfe fehlen. Fünf Antworten wurden mit Originalquellen abgeglichen, zwölf formale Lösungsnachweise wurden berechnet. Vollständiger fachlicher Review und redaktionelle Freigabe sind offen.
+- **Externe Abhängigkeit:** Für die Lösungsdateien fehlt die Adresse eines privaten GitHub-Repositorys. Das öffentliche Repository sichert Infrastruktur, Tests und aggregierte Berichte.
+- **Laufzeitgrenzen:** Die Testdatenbank wurde mit 238 Entwürfen geprüft. Ein 2'400-Fragen-Lauf und die spätere Auswertung erweiterter Formate in Matches stehen aus.
+
+## Task 14.2-C/D · Technische Endabnahme
+
+Die technische Endabnahme ist erfolgreich. PR #11 wurde nach `main` gemergt (`b890180`); der GitHub-Acceptance-Lauf `48273423526` bestand alle 28 Schritte, und die lokale Baseline (`test:unit` 12/12, ESLint) war erfolgreich. Die folgenden Grenzen bleiben bewusst bestehen und wurden in diesem Arbeitspaket nicht eigenständig behoben:
+
+- **Inkrementeller TypeScript-Build:** Ein ausschliesslich manuell manipuliertes Dist-Artefakt ohne Quelländerung wird bei aktuellem `.tsbuildinfo` nicht zwingend neu erzeugt. Ein Quell-/Dist-Versatz nach einem Pull wird erkannt.
+- **Lokale Redis-Prüfung unter Windows/OneDrive:** CRLF-Zeilenenden im eingebundenen `infrastructure/redis-start.sh` verhindern den Containerstart lokal. Die Echtzeitprüfungen laufen in GitHub Actions.
+- **Externe SMTP-Zustellung:** Der Entwicklungsstack nutzt Mailpit; echte Zustellung und rechtliche Texte bleiben vor einer öffentlichen Bereitstellung zu prüfen.
+- **Produktionshosting und HTTPS:** Zielhosting, TLS und produktionsbezogene Konfiguration sind nicht Teil des lokalen Stacks.
+- **Pflicht-2FA und Recovery:** Lokal implementiert und mit isolierten Konten geprüft. Die persönliche Einschreibung des ersten lokalen Administrators und die Produktionsfreigabe stehen aus. [Abnahme 19.2-A](docs/acceptance/TASK_19_2_A.md)
+- **Individuelle Profilmedien:** Uploads sowie Namens- und E-Mail-Änderungen warten auf ihre vollständigen Speicher- und Sicherheitsabläufe.
+- **Manuelle Barrierefreiheitsprüfung:** Screenreader- und WCAG-2.2-AA-Abnahme stehen aus.
+- **Physische Geräteprüfungen:** iOS, Android und Safari auf macOS liegen ausserhalb der lokalen Windows-Prüfmatrix.
+- **Produktionsbezogene Performance- und Datenschutzabnahme:** Reale INP-Felddaten, Lastprofile und Datenschutzfreigaben stehen aus.
+
 ## Task 14.2-B · Rate-Limit-Test
 
 - **Behoben – veralteter Server-Dist:** `tests/api.test.mjs` · „rate limiting ignores caller-supplied forwarding headers“ schlug mit „erwartet 200, erhalten 429“ fehl, weil `apps/server/dist` noch vom Klonstand `be3608d` stammte. Dieser Stand verwendete einen gemeinsamen Zähler für Status- und Anwendungsanfragen. Nach dem Pull auf `c0cc08b` waren Test und Shared-Vertrag aktuell, der Server-Dist aber nicht. Der Fall wurde mit dem alten kompilierten `http-security.js` deterministisch reproduziert. `pnpm test:unit` baut jetzt vor dem Testlauf `build:base`; der Test meldet bei einem Fehlschlag Index und `RateLimit`-Header und weist auf einen veralteten Build hin.
@@ -14,7 +80,7 @@ Bild, Audio, Geografie und Hotspots sind als redaktionelle Datensätze vorbereit
 
 ## Task 13
 
-Für das Admin-Panel stehen manuelle Screenreader-Prüfung, physische Geräte, Speicherfristen, Pflicht-2FA und der Produktions-Bootstrap noch aus. [Prüfungen](docs/ADMIN_TESTING.md)
+Für das Admin-Panel stehen manuelle Screenreader-Prüfung, physische Geräte, Speicherfristen, die Produktivabnahme der 2FA und der Produktions-Bootstrap noch aus. [Prüfungen](docs/ADMIN_TESTING.md)
 
 ## Cloud-Abnahme ab 5. Dezember
 
@@ -69,3 +135,11 @@ Der frühere Prisma-403, die gemeinsame Readiness und die lokale Browserintegrat
 ## Stand nach Task 07
 
 Der Gastzustand hat keine serverseitige Sitzung. 27 benannte Seiten zeigen ihren Planungsstatus. Der jeweilige Browser speichert Anzeigepräferenzen lokal. Die erneute PostgreSQL-/Prisma-Abnahme sowie die gemeinsame Readiness mit Redis bleiben ausstehend. [Prüfblockaden](docs/BLOCKED_CHECKS.md)
+
+## Task 19.2-C · BLOCKED_EXTERNAL
+
+Für die Import-CLI fehlt eine eigene autorisierte Redaktionssitzung. In der regulären DB existiert ein bestätigter ADMIN mit eingerichtetem Faktor. Die unabhängige Review verbietet die eigene Freigabe als Autor oder letzter Bearbeiter. 0/6 reguläre Spielabnahmen, Ergebnis- und Statistiknachweise sowie Matchscreenshots ausstehend. Die technische Wiederholung der Basis- und Folgerevisionen bestand im isolierten Stack. [Auflösung und Nachweise](docs/acceptance/TASK_19_2_C.md)
+
+## Aktuelle Einordnung für Task 19.2-F
+
+Native Prisma-Generierung und Engine-Download werden im [Cloud-Bericht](docs/CLOUD_DEVELOPMENT.md) getrennt behandelt. Die 19.2-F-Umgebung kann den vollständigen Server mit lokal gebauten, versionsgeprüften Engines entwickeln. SMTP-Zeitüberschreitungen im lokalen Mailpit-Stack sowie die blockierte Trainingskonfiguration nach einem Sprachwechsel wurden reproduziert und korrigiert. Verbleibende offene Anforderungen und externe Voraussetzungen stehen in der [aktuellen Abnahme](docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md).

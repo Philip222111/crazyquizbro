@@ -17,3 +17,9 @@ Alle Endpunkte liegen unter `/api/v1/auth` und liefern die bestehende API-Hülle
 | POST /change-password                       | Gültige Sitzung, `currentPassword`, `password`, `confirmPassword`. Widerruft alle bestehenden Sitzungen.                            |
 
 Antworten enthalten Status oder öffentliche Kontodaten. Das Sitzungstoken wird im Cookie übertragen. Wiederherstellungs- und Verifizierungstokens werden ausschliesslich über E-Mail zugestellt.
+
+## HOST-04 · Verfügbarkeit des Mailversands
+
+`GET /api/v1/auth/mail-status` antwortet ohne Authentifizierung und mit `Cache-Control: no-store`. `data.available` ist ein boolescher Wert. Die Antwort enthält keine Kontoinformationen, keine Anbieterdaten und keine Fehlermeldungen des Mailservers. Die Anwendung prüft vor der Eingabe bei Registrierung, Passwortwiederherstellung und erneuter Bestätigung die Verbindung und, soweit konfiguriert, die SMTP-Anmeldung. Die Bestätigung über einen bereits erhaltenen Link und die normale Anmeldung sind vom Versand unabhängig.
+
+Parallele Anfragen verwenden dieselbe Prüfung. Der Server speichert erfolgreiche Ergebnisse 60 Sekunden, fehlgeschlagene zehn Sekunden. Ein Zustellfehler verwirft den zwischengespeicherten Erfolg. Die Registrierung kontrolliert die Verfügbarkeit auch serverseitig vor dem Anlegen eines Kontos. Eine erfolgreiche Verbindungsprüfung bestätigt weder den Absender beim Anbieter noch eine tatsächliche Zustellung. Die Kontoaktivierung verlangt den Bestätigungslink.

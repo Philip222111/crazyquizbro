@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext, germanPage } from "./browser-fixture.mjs";
 import { scratchDatabase } from "./database-fixture.mjs";
 import { startBackend } from "./realtime-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
@@ -116,7 +116,7 @@ test(
     const browser = await launchBrowser();
     t.after(() => browser.close());
     t.diagnostic(`${browser.browserType().name()} ${browser.version()}`);
-    const context = await browser.newContext({
+    const context = await germanContext(browser, {
       viewport: { width: 1440, height: 900 },
       reducedMotion: "reduce",
     });
@@ -125,7 +125,7 @@ test(
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const routes = [
-      ["/", "dashboard", /Dein Wissen/],
+      ["/", "dashboard", "Dashboard"],
       ["/play", "spielmodi", "Spielen"],
       ["/universe", "galaxie", "Wissensuniversum"],
       ["/universe/geografie", "kategorie", "Geografie"],
@@ -157,7 +157,7 @@ test(
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(origin);
     const more = page.getByRole("button", { name: "Mehr", exact: true });
-    await page.getByRole("heading", { name: /Dein Wissen/ }).waitFor();
+    await page.getByRole("heading", { name: "Dashboard", exact: true }).waitFor();
     await more.focus();
     await page.keyboard.press("Enter");
     await page.getByRole("dialog", { name: "Mehr" }).waitFor();
@@ -196,7 +196,7 @@ test(
     assert.equal(await page.getByLabel("Zoom").textContent(), "100 %");
 
     if (browser.browserType().name() === "chromium") {
-      const touch = await browser.newContext({
+      const touch = await germanContext(browser, {
         viewport: { width: 430, height: 932 },
         hasTouch: true,
         isMobile: true,
@@ -309,7 +309,7 @@ test(
     }
     assert.deepEqual(errors, []);
 
-    const scanContext = await browser.newContext({
+    const scanContext = await germanContext(browser, {
       viewport: { width: 1440, height: 900 },
       reducedMotion: "reduce",
     });
@@ -336,7 +336,7 @@ test(
     t.after(() => vite.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const context = await browser.newContext({
+    const context = await germanContext(browser, {
       viewport: { width: 1440, height: 900 },
       reducedMotion: "no-preference",
     });
@@ -485,7 +485,7 @@ test(
       .getByRole("navigation", { name: "Hauptnavigation" })
       .getByRole("link", { name: "Dashboard", exact: true })
       .click();
-    await page.getByRole("heading", { name: /Dein Wissen/ }).waitFor();
+    await page.getByRole("heading", { name: "Dashboard", exact: true }).waitFor();
     await page.waitForFunction(() => window.motionTrace.length > 0);
     const motions = await page.evaluate(() => window.motionTrace.length);
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -521,7 +521,7 @@ test(
       () => document.activeElement?.textContent === "Punktegewinn",
     );
 
-    const unsupported = await browser.newContext();
+    const unsupported = await germanContext(browser);
     await unsupported.addInitScript(() => {
       Object.defineProperty(window, "AudioContext", { value: undefined });
     });
@@ -545,7 +545,7 @@ test("motion and audio development fixtures are excluded from production", async
   t.after(() => new Promise((resolve) => server.httpServer.close(resolve)));
   const browser = await launchBrowser();
   t.after(() => browser.close());
-  const page = await browser.newPage();
+  const page = await germanPage(browser);
   await page.goto("http://127.0.0.1:" + port + "/dev/motion-audio");
   await page.getByRole("heading", { name: "404" }).waitFor();
   const assets = new URL("dist/assets/", web);

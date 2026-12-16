@@ -1,0 +1,576 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { test } from "node:test";
+import AxeBuilder from "@axe-core/playwright";
+import { authEnvironment } from "./auth-fixture.mjs";
+import { germanContext, launchBrowser } from "./browser-fixture.mjs";
+import { publishFixture, subcategory } from "./game-engine-fixture.mjs";
+import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
+import { freePort } from "./system-fixture.mjs";
+import { GAME_PATH } from "../packages/shared/dist/game.js";
+import { publishQuizshowQuestions } from "./quizshow-fixture.mjs";
+
+const web = new URL("../apps/web/", import.meta.url);
+const require = createRequire(new URL("package.json", web));
+const { createServer } = await import(
+  pathToFileURL(require.resolve("vite")).href
+);
+
+test(
+  "Core V1 navigation, worlds, settings, direct bot training and a friends lobby in Chromium",
+  { timeout: 150_000 },
+  async (t) => {
+    const port = await freePort();
+    const origin = "http://127.0.0.1:" + port;
+    const env = await authEnvironment(t, origin, {
+      CORE_MULTIPLAYER_ENABLED: "true",
+      TRAINING_ENABLED: "true",
+      RATE_LIMIT_MAX: "600",
+    });
+    const { player, editor, admin, category } = await editorialFixture(
+      env,
+      origin,
+      "de",
+    );
+    const { db } = env.database;
+    const child = await subcategory(db, category.id);
+    for (let i = 0; i < 10; i++)
+      await publishFixture(db, editor, admin, child.id);
+    for (const difficulty of ["MEDIUM", "HARD", "EXPERT"])
+      for (let i = 0; i < 2; i++)
+        await publishFixture(db, editor, admin, child.id, { difficulty });
+
+    const old = process.env.VITE_API_URL;
+    process.env.VITE_API_URL = env.server.base;
+    t.after(() => {
+      if (old === undefined) delete process.env.VITE_API_URL;
+      else process.env.VITE_API_URL = old;
+    });
+    const vite = await createServer({
+      root: fileURLToPath(web),
+      server: { host: "127.0.0.1", port, strictPort: true },
+    });
+    await vite.listen();
+    t.after(() => vite.close());
+    const browser = await launchBrowser();
+    t.after(() => browser.close());
+    const guestContext = await germanContext(browser, {
+      viewport: { width: 390, height: 844 },
+      reducedMotion: "reduce",
+    });
+    const guestPage = await guestContext.newPage();
+    guestPage.setDefaultTimeout(15_000);
+    await guestPage.goto(origin + "/play");
+    const guestEntry = guestPage.getByRole("button", { name: "Als Gast spielen" });
+    await guestEntry.waitFor();
+    assert.equal(await guestPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await guestPage.goto(origin + "/universe");
+    const playableFilter = guestPage.getByRole("button", { name: "Nur spielbar" });
+    await playableFilter.click();
+    assert.equal(await playableFilter.getAttribute("aria-pressed"), "true");
+    assert.equal(await guestPage.locator(".core-world").filter({ hasText: "In Vorbereitung" }).count(), 0);
+    await playableFilter.click();
+    const guestWorld = guestPage.getByRole("link", { name: /Redaktionstest/ });
+    assert.match(await guestWorld.innerText(), /Deutsch/);
+    await guestWorld.click();
+    await guestPage.locator(".world-language select").waitFor();
+    assert.equal(await guestPage.locator(".world-language select").inputValue(), "de");
+    await guestPage.getByRole("link", { name: "Thema spielen" }).click();
+    await guestPage.locator(".core-configuration:focus").waitFor();
+    await guestEntry.focus();
+    await guestEntry.press("Enter");
+    await guestPage.getByLabel("Fragensprache").waitFor();
+    assert.equal(await guestPage.getByLabel("Fragensprache").inputValue(), "de");
+    assert.equal(await guestPage.getByLabel("Fragenanzahl").inputValue(), "5");
+    await guestPage.getByRole("button", { name: "Spiel starten" }).click();
+    await guestPage.waitForURL("**/match/*");
+    const guestMatchUrl = guestPage.url();
+    const guestMatchId = new URL(guestMatchUrl).pathname.split("/").at(-1);
+    assert.equal(
+      (await editorialRequest(env.server, GAME_PATH + "/" + guestMatchId, {
+        origin,
+        cookie: player.cookie,
+      })).status,
+      404,
+    );
+    await guestPage.locator('.match-answer[aria-disabled="false"]').first().waitFor();
+    await guestPage.reload();
+    await guestPage.locator('.match-answer[aria-disabled="false"]').first().waitFor();
+    const guestAnswer = guestPage.waitForResponse((response) =>
+      response.request().method() === "POST" && response.url().endsWith("/answer"),
+    );
+    await guestPage.locator(".match-clock .time-dial").waitFor();
+    await guestPage.locator(".match-progress li[aria-current=step]").waitFor();
+    await guestPage.locator('.match-answer[aria-disabled="false"]').first().click();
+    assert.ok((await guestAnswer).ok());
+    await guestPage.getByRole("region", { name: "Rundenauflösung" }).waitFor({ timeout: 4500 });
+    assert.equal(await guestPage.getByRole("timer").count(), 0);
+    assert.equal(await guestPage.locator(".match-progress li[data-outcome=current]").count(), 0);
+    await guestPage.goto(origin + "/play?modus=ranked");
+    await guestPage.locator(".core-configuration").getByRole("link", { name: "Anmelden" }).waitFor();
+    const outsider = await browser.newPage();
+    await outsider.goto(guestMatchUrl);
+    await outsider.getByRole("link", { name: "Sign in" }).waitFor();
+    await outsider.close();
+    await guestContext.close();
+
+    async function visit(who, viewport) {
+      const context = await germanContext(browser, {
+        viewport,
+        reducedMotion: "reduce",
+      });
+      const index = who.cookie.indexOf("=");
+      await context.addCookies([
+        {
+          name: who.cookie.slice(0, index),
+          value: who.cookie.slice(index + 1),
+          url: env.server.base,
+          httpOnly: true,
+        },
+      ]);
+      const page = await context.newPage();
+      page.setDefaultTimeout(10000);
+      return page;
+    }
+    const playerPage = await visit(player, { width: 1366, height: 900 });
+    const editorPage = await visit(editor, { width: 390, height: 844 });
+    const errors = [];
+    for (const page of [playerPage, editorPage])
+      page.on("pageerror", (error) => errors.push(error.message));
+
+    await playerPage.goto(origin);
+    await playerPage
+      .getByRole("heading", { name: "Bereit zum Abheben?" })
+      .waitFor();
+    await playerPage.locator(".flight .core-progress").waitFor();
+    const nav = playerPage.getByRole("navigation", { name: "Hauptnavigation" });
+    await nav.getByRole("link", { name: "Rangliste" }).waitFor();
+    assert.deepEqual(await nav.evaluate(node => Array.from(node.querySelectorAll("a"), a => a.textContent)), [
+      "Start",
+      "Wissenswelten",
+      "Spielen",
+      "Rangliste",
+      "Freunde",
+    ]);
+    await playerPage.locator(".flight .pilot").waitFor();
+    await playerPage.locator(".flight .bay-frame").waitFor();
+    const floor = playerPage.locator(".flight .bay-floor div");
+    assert.match(await floor.evaluate(node => getComputedStyle(node).transform), /^matrix3d/);
+    const platform = await playerPage.locator(".flight .dais").boundingBox();
+    const pilot = await playerPage.locator(".flight .pilot").boundingBox();
+    assert.ok(platform && pilot);
+    assert.ok(Math.abs(platform.x + platform.width / 2 - pilot.x - pilot.width / 2) < 2);
+    assert.ok(pilot.y + pilot.height > platform.y && pilot.y + pilot.height < platform.y + platform.height);
+    await playerPage.locator('.flight[data-suit="0"] .locker').waitFor();
+    await playerPage.locator(".shop-tab").press("Enter");
+    await playerPage.locator('[data-item="suit.ion"]').waitFor();
+    await playerPage.locator(".shop-top a").click();
+    await playerPage.locator('.flight[data-suit="0"]').waitFor();
+    assert.equal(await playerPage.getByText("Backend bereit").count(), 0);
+    assert.equal(await playerPage.locator(".core-modes, .dash-worlds").count(), 0);
+    await playerPage.locator(".flight .quick-play button").waitFor();
+    await playerPage.locator(".daily-grid button").first().press("Enter");
+    await playerPage.locator(".daily-reason").waitFor();
+    const tip = playerPage.locator(".tip-card p");
+    const firstTip = await tip.innerText();
+    await playerPage.getByRole("button", { name: "Nächster Tipp" }).press("Enter");
+    assert.notEqual(await tip.innerText(), firstTip);
+    assert.equal(
+      (
+        await new AxeBuilder({ page: playerPage })
+          .withTags(["wcag2a", "wcag2aa"])
+          .analyze()
+      ).violations.length,
+      0,
+    );
+
+    await editorPage.setViewportSize({ width: 320, height: 740 });
+    await editorPage.goto(origin);
+    await editorPage.locator(".flight .quick-play button").waitFor();
+    assert.equal(await editorPage.locator(".core-modes, .dash-worlds").count(), 0);
+    assert.ok(
+      await editorPage.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await editorPage.setViewportSize({ width: 390, height: 844 });
+
+    await nav.getByRole("link", { name: "Wissenswelten" }).click();
+    const world = playerPage.getByRole("link", { name: /Redaktionstest/ });
+    await world.waitFor();
+    const searchWorld = playerPage.getByRole("searchbox", {
+      name: "Thema suchen",
+    });
+    await searchWorld.fill("unbekanntesthema");
+    await playerPage.getByText("Keine passenden Themen gefunden.").waitFor();
+    await searchWorld.fill("");
+    await playerPage
+      .getByRole("button", { name: "Favorit: Redaktionstest" })
+      .click();
+    await playerPage
+      .getByRole("button", { name: "Favoriten", exact: true })
+      .click();
+    await world.click();
+    await playerPage.locator(".ku-hero h1").waitFor();
+    await playerPage.getByRole("link", { name: "Thema spielen" }).click();
+    const configuration = playerPage.locator(".core-configuration");
+    await configuration.getByLabel("Fragenanzahl").waitFor();
+    assert.equal(await configuration.getByLabel("Fragenanzahl").inputValue(), "5");
+    assert.equal(await configuration.getByLabel("Frageschwierigkeit").inputValue(), "all");
+    const configBox = await configuration.boundingBox();
+    const selectorBox = await playerPage.locator(".core-modes").boundingBox();
+    assert.ok(
+      configBox &&
+        selectorBox &&
+        configBox.x >= selectorBox.x + selectorBox.width,
+    );
+    await playerPage.getByLabel("Fragenanzahl").selectOption("20");
+    const format = playerPage.getByLabel("Trainingsvariante");
+    await format.selectOption("sprint");
+    assert.equal(await playerPage.getByLabel("Fragenanzahl").inputValue(), "5");
+    assert.ok(await playerPage.getByLabel("Fragenanzahl").isDisabled());
+    assert.equal(await playerPage.getByLabel("Anzahl Computergegner").count(), 0);
+    await format.selectOption("relaxed");
+    assert.equal(await playerPage.getByLabel("Fragenanzahl").inputValue(), "20");
+    await playerPage.getByText(/Entspannt · 2 Minuten/).waitFor();
+    await format.selectOption("bots");
+    await playerPage
+      .getByText("16 Fragen für diese Auswahl verfügbar.")
+      .waitFor();
+    assert.ok(
+      await playerPage
+        .getByRole("button", { name: "Spiel starten" })
+        .isDisabled(),
+    );
+    await playerPage.getByLabel("Fragenanzahl").selectOption("5");
+    await playerPage.getByRole("button", { name: "Spiel starten" }).click();
+    await playerPage.waitForURL("**/match/*");
+    const training = await db.match.findFirstOrThrow({
+      where: { creatorId: player.id, mode: "TRAINING" },
+      orderBy: { createdAt: "desc" },
+    });
+    assert.equal(training.gameConfig.trainingMode, "BOT_DUEL");
+    assert.deepEqual(training.gameConfig.rootIds, [category.id]);
+    assert.equal(training.gameConfig.questionCount, 5);
+    assert.ok(["STARTING", "IN_PROGRESS"].includes(training.gamePhase));
+
+    await playerPage.goto(origin + "/play?modus=training");
+    assert.equal(await playerPage.getByLabel("Fragenanzahl").inputValue(), "5");
+    await playerPage.locator(".guest summary").click();
+    await playerPage
+      .locator(".guest")
+      .getByRole("link", { name: "Einstellungen", exact: true })
+      .click();
+    const sections = playerPage.locator(".settings-nav");
+    await sections.getByRole("link", { name: "Gameplay" }).click();
+    assert.deepEqual(await sections.getByRole("link").allTextContents(), [
+      "Allgemein",
+      "Gameplay",
+      "Audio",
+      "Konto",
+      "Datenschutz",
+    ]);
+    await playerPage
+      .getByRole("switch", { name: "Tastaturhinweise und Zifferntasten" })
+      .click();
+    await playerPage.reload();
+    assert.equal(
+      await playerPage
+        .getByRole("switch", { name: "Tastaturhinweise und Zifferntasten" })
+        .isChecked(),
+      false,
+    );
+    await db.userSettings.update({ where: { userId: player.id }, data: { language: "en" } });
+    await playerPage.goto(origin + "/play?modus=training");
+    await playerPage.getByLabel("Question language").locator('option[value="de"]').waitFor({ state: "attached" });
+    assert.equal(await playerPage.getByLabel("Question language").inputValue(), "de");
+    await playerPage.getByLabel("Computer opponents").selectOption("3");
+    await playerPage.getByLabel("Bot difficulty").selectOption("EXPERT");
+    await playerPage.getByRole("button", { name: "Start game" }).click();
+    await playerPage.waitForURL("**/match/*");
+    const match = await db.match.findFirstOrThrow({
+      where: { creatorId: player.id, mode: "TRAINING" },
+      orderBy: { createdAt: "desc" },
+      include: { participants: true },
+    });
+    assert.equal(match.gameConfig.trainingMode, "BOT_ARENA");
+    assert.equal(match.gameConfig.language, "de");
+    assert.equal(
+      match.participants.filter(({ kind }) => kind === "BOT").length,
+      3,
+    );
+    assert.equal(match.gameConfig.bots[0].difficulty, "EXPERT");
+    await db.userSettings.update({ where: { userId: player.id }, data: { language: "de" } });
+
+    await playerPage.goto(origin + "/friends");
+    await playerPage
+      .getByRole("searchbox", { name: "Spieler suchen" })
+      .fill(editor.username);
+    await playerPage
+      .getByRole("button", { name: "Suchen", exact: true })
+      .click();
+    await playerPage
+      .getByRole("button", { name: "Freundschaft anfragen" })
+      .click();
+    await playerPage
+      .getByText("Gesendete Anfragen")
+      .locator("..")
+      .getByText("@" + editor.username, { exact: false })
+      .waitFor();
+    await editorPage.goto(origin + "/friends");
+    await editorPage.getByRole("button", { name: "Annehmen" }).click();
+    await editorPage
+      .getByText("Eingehende Anfragen")
+      .locator("..")
+      .getByText("Keine Einträge.")
+      .waitFor();
+    assert.ok(
+      await editorPage.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    assert.equal(
+      await editorPage
+        .getByRole("navigation", { name: "Hauptnavigation" })
+        .getByRole("link")
+        .count(),
+      5,
+    );
+
+    await playerPage.goto(origin + "/play?modus=unranked");
+    for (const mode of ["ranked", "unranked"]) {
+      await playerPage.goto(origin + "/play?modus=" + mode);
+      await playerPage.locator('.mode-summary[data-mode="' + mode + '"] dl').waitFor();
+      assert.equal(await playerPage.locator(".mode-summary dd").count(),3);
+      assert.equal(await playerPage.locator(".orbit-art").count(),0);
+      const format = playerPage.getByLabel("Teamformat");
+      await format.waitFor();
+      assert.deepEqual(await format.locator("option").allTextContents(), [
+        "1v1",
+        "2v2",
+        "3v3",
+        "4v4",
+      ]);
+      await format.focus();
+      await format.press("End");
+      assert.equal(await format.inputValue(), "8");
+      await format.selectOption("2");
+    }
+    await db.userSettings.update({ where: { userId: player.id }, data: { language: "en" } });
+    await playerPage.goto(origin + "/play?modus=unranked");
+    await playerPage.getByLabel("Question language").locator('option[value="de"]').waitFor({ state: "attached" });
+    await playerPage.getByRole("button", { name: "Create private lobby" }).click();
+    await playerPage.waitForURL("**/match/*");
+    await db.userSettings.update({ where: { userId: player.id }, data: { language: "de" } });
+    await playerPage.reload();
+    await playerPage.getByRole("heading", { name: "Private Lobby" }).waitFor();
+    const lobbyUrl = playerPage.url();
+    const lobbyId = new URL(lobbyUrl).pathname.split("/").at(-1);
+    await playerPage.goto(origin + "/friends");
+    await playerPage.addInitScript(() => Object.defineProperty(navigator, "share", {
+      value: async ({url}) => { document.body.dataset.shared = url; }, configurable: true,
+    }));
+    await playerPage.getByRole("link", { name: "Zur laufenden Partie" }).click();
+    await playerPage.waitForURL(lobbyUrl);
+    await playerPage.reload();
+    const lobby = await db.coreLobby.findUniqueOrThrow({
+      where: { matchId: lobbyId },
+      include: { match: true },
+    });
+    assert.equal(lobby.match.gameConfig.language, "de");
+    await playerPage.getByText(lobby.code, { exact: true }).waitFor();
+    await playerPage.evaluate(() => Object.defineProperty(navigator,"clipboard",{value:undefined,configurable:true}));
+    await playerPage.getByRole("button",{name:"Link kopieren"}).click();
+    const manual = await playerPage.locator(".manual-invite input").inputValue();
+    assert.equal(manual, origin+"/play?modus=unranked&code="+lobby.code);
+    await playerPage.getByRole("button", {name:"Einladungslink teilen"}).click();
+    assert.equal(await playerPage.locator("body").getAttribute("data-shared"),manual);
+    await playerPage.getByLabel("Freund einladen").selectOption(editor.id);
+    await playerPage
+      .getByRole("button", { name: "Einladen", exact: true })
+      .click();
+    await playerPage.getByText("Einladung gesendet.").waitFor();
+    await editorPage.getByRole("button", { name: "Lobby beitreten" }).waitFor();
+    await editorPage.goto(origin+"/play?modus=unranked");
+    const input = editorPage.locator(".join-lobby input");
+    let joins = 0;
+    editorPage.on("request", r=>{if(r.url().endsWith("/lobbies/join") && r.method()==="POST") joins++});
+    await input.fill("https://example.org/play?modus=unranked&code="+lobby.code);
+    await input.press("Enter");
+    await editorPage.locator("#invite-error").waitFor();
+    assert.equal(joins,0);
+    await input.fill(lobby.code.toLowerCase());
+    assert.equal(await input.inputValue(),lobby.code);
+    await input.fill(manual);
+    assert.equal(await input.inputValue(),lobby.code);
+    await editorPage.getByRole("button", { name: "Lobby beitreten" }).click();
+    await editorPage.waitForURL(playerPage.url());
+    assert.equal(joins,1);
+    await editorPage.getByRole("button", { name: "Bereit melden" }).click();
+    await playerPage.getByRole("button", { name: "Bereit melden" }).click();
+    await playerPage.emulateMedia({reducedMotion:"no-preference"});
+    await playerPage.getByRole("button", { name: "Match starten" }).click();
+    await editorPage.getByText(/^Isolierte Frage/).waitFor();
+    await editorPage.getByText("Team A", { exact: true }).first().waitFor();
+    await playerPage.locator('.match-answer[aria-disabled="false"]').first().click();
+    await playerPage.getByText("Antwort gespeichert. Warte auf die Auflösung.").waitFor();
+    await playerPage.locator(".match-wait").waitFor();
+    assert.equal(await playerPage.locator(".answer-reveal, .match-answer[data-state=correct]").count(),0);
+    assert.equal(await editorPage.locator(".answer-reveal").count(),0);
+    assert.equal(await playerPage.getByRole("timer").count(), 0);
+    assert.equal(await editorPage.getByRole("region", { name: "Rundenauflösung" }).count(), 0);
+    await editorPage.getByRole("timer").waitFor();
+    await editorPage.locator('.match-answer[aria-disabled="false"]').first().click();
+    await editorPage.locator(".answer-reveal").waitFor();
+    assert.ok(await editorPage.locator(".answer-reveal").evaluate(node=>node.getBoundingClientRect().bottom<innerHeight));
+    await playerPage.getByRole("region", { name: "Rundenauflösung" }).waitFor({ timeout: 4500 });
+    assert.equal(
+      (
+        await editorialRequest(env.server, `${GAME_PATH}/${lobbyId}/cancel`, {
+          origin,
+          cookie: admin.cookie,
+          body: { requestId: randomUUID() },
+        })
+      ).status,
+      201,
+    );
+
+    await publishQuizshowQuestions(db, editor, admin, child.id);
+    const formats = {
+      en: ["Pyramid", "Create lobby", "Question language"],
+      de: ["Pyramide", "Lobby erstellen", "Fragensprache"],
+      fr: ["Pyramide", "Créer un salon", "Langue des questions"],
+      it: ["Piramide", "Crea lobby", "Lingua delle domande"],
+      es: ["Pirámide", "Crear sala", "Idioma de las preguntas"],
+      pt: ["Pirâmide", "Criar sala", "Idioma das perguntas"],
+    };
+    await editorPage.setViewportSize({ width: 320, height: 740 });
+    for (const [locale, [name, create, questionLanguage]] of Object.entries(formats)) {
+      await db.userSettings.update({
+        where: { userId: editor.id },
+        data: { language: locale },
+      });
+      await editorPage.goto(origin + "/play?modus=pyramid");
+      await editorPage.waitForFunction(
+        (language) => document.documentElement.lang === language,
+        locale,
+      );
+      await editorPage
+        .locator(".core-setup")
+        .getByRole("heading", { name, exact: true })
+        .waitFor();
+      await editorPage
+        .getByRole("button", { name: create, exact: true })
+        .waitFor();
+      const selector = editorPage.getByLabel(questionLanguage);
+      await selector.locator('option[value="de"]').waitFor({ state: "attached" });
+      assert.equal(await selector.inputValue(), "de");
+      assert.ok(
+        await editorPage.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
+    await db.userSettings.update({
+      where: { userId: editor.id },
+      data: { language: "de" },
+    });
+    await editorPage.setViewportSize({ width: 390, height: 844 });
+
+    await playerPage.goto(origin + "/play?modus=pyramid");
+    await playerPage.getByText("15 Stufen · 1 bis 10 Spieler").waitFor();
+    await playerPage.getByRole("button", { name: "Lobby erstellen", exact:true }).waitFor();
+    assert.deepEqual(
+      (
+        await new AxeBuilder({ page: playerPage })
+          .include(".core-configuration")
+          .withTags(["wcag2a", "wcag2aa"])
+          .analyze()
+      ).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),[],
+    );
+    await playerPage
+      .getByRole("button", { name: "Lobby erstellen", exact: true })
+      .click();
+    await playerPage.waitForURL("**/quizshow/*");
+    await playerPage
+      .getByRole("heading", { name: "Pyramiden-Lobby" })
+      .waitFor();
+    assert.equal(await playerPage.locator(".show-ladder li").count(), 15);
+    const lobbyViolations = (
+      await new AxeBuilder({ page: playerPage })
+        .include(".show-layout")
+        .withTags(["wcag2a", "wcag2aa"])
+        .analyze()
+    ).violations;
+    assert.deepEqual(
+      lobbyViolations.map(({ id }) => id),
+      [],
+    );
+    const pyramidId = new URL(playerPage.url()).pathname.split("/").at(-1);
+    const pyramid = await db.quizshowRoom.findUniqueOrThrow({
+      where: { id: pyramidId },
+    });
+    await editorPage.goto(origin + "/play?modus=pyramid&code=" + pyramid.code);
+    const stream = editorPage.waitForResponse(
+      (response) =>
+        response.url().endsWith(`/quizshow/${pyramidId}/live`) && response.ok(),
+    );
+    await editorPage.getByRole("button", { name: "Lobby beitreten" }).click();
+    await editorPage.waitForURL(playerPage.url());
+    await stream;
+    await playerPage.getByRole("button", { name: "Match starten" }).click();
+    await editorPage.getByText(/^Isolierte Frage/).waitFor();
+    const active = await db.quizshowRoom.findUniqueOrThrow({
+      where: { id: pyramidId },
+    });
+    const first = active.state.questions[0].primary;
+    await playerPage
+      .getByRole("button", {
+        name: new RegExp(first.options.find(({ isCorrect }) => isCorrect).text),
+      })
+      .press("Enter");
+    await editorPage
+      .getByText("Antwort abgegeben", { exact: true })
+      .waitFor({ timeout: 3500 });
+    assert.equal(await playerPage.getByRole("timer").count(), 0);
+    await editorPage.getByRole("timer").waitFor();
+    assert.equal(
+      await editorPage.locator('.show-answer[data-result="correct"]').count(),
+      0,
+    );
+    await editorPage.reload();
+    await editorPage.getByText("Antwort abgegeben", { exact: true }).waitFor();
+    await editorPage
+      .getByRole("button", {
+        name: new RegExp(
+          first.options.find(({ isCorrect }) => !isCorrect).text,
+        ),
+      })
+      .click();
+    await editorPage.getByText("Du schaust zu.").waitFor();
+    await playerPage.locator('.show-ladder[data-action="climb"] .ascent-pilot').waitFor();
+    await editorPage.locator('.show-ladder[data-action="fall"] .ascent-pilot').waitFor();
+    assert.equal(await playerPage.locator('.ascent li[data-reached=true]').count(), 1);
+    assert.equal(await editorPage.locator('.ascent li[data-reached=true]').count(), 0);
+    const motionCount = (page) => page.locator('.ascent-track').evaluate(node=>node.getAnimations({subtree:true}).length);
+    assert.equal(await motionCount(editorPage),0);
+    assert.ok(await motionCount(playerPage)>0);
+    if (process.env.ASCENT_SCREENSHOTS) {
+      await playerPage.locator(".show-ladder").screenshot({path:process.env.ASCENT_SCREENSHOTS+"/climb.png"});
+      await editorPage.screenshot({path:process.env.ASCENT_SCREENSHOTS+"/fall.png"});
+    }
+    playerPage.once("dialog", (dialog) => void dialog.accept());
+    await playerPage
+      .getByRole("button", { name: "Stufe sichern und aussteigen" })
+      .click();
+    await editorPage.getByRole("heading", { name: "Siegerehrung" }).waitFor();
+    assert.ok(
+      await editorPage.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    assert.deepEqual(errors, []);
+  },
+);

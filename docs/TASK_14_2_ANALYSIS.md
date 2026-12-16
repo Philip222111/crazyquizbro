@@ -1,10 +1,10 @@
 # Task 14.2 · Bestandsaufnahme, Testanalyse und Stabilisierung
 
-Stand: 9. Dezember 2026 · Basis: `main` @ `9924fae`
+Stand: 9. Dezember 2026 · Basis: `main` @ `b890180` (technische Endabnahme 14.2-C/D)
 
 ## 1. Auftrag und Vorgehen
 
-Die Arbeitspakete 14.2-A und 14.2-B umfassen die Vervollständigung der Roadmap, die Untersuchung eines beobachteten Testfehlschlags, dessen Stabilisierung und die Pflege der Projektdokumentation. Es werden keine produktiven Authentifizierungs-, Rate-Limit- oder Spielfunktionen geändert.
+Die Arbeitspakete 14.2-A bis 14.2-D umfassen die Vervollständigung der Roadmap, die Untersuchung eines beobachteten Testfehlschlags, dessen Stabilisierung, die technische Endabnahme und die Pflege der Projektdokumentation. Es werden keine produktiven Authentifizierungs-, Rate-Limit- oder Spielfunktionen geändert.
 
 Gelesen wurden `AGENTS.md`, `PROGRESS.md`, `ROADMAP.md`, `package.json`, `KNOWN_ISSUES.md`, `TEST_REPORT.md`, `tests/api.test.mjs`, `apps/server/src/application.ts`, `apps/server/src/common/http-security.ts`, `apps/server/src/config/runtime-config.ts` und `tests/system-fixture.mjs`.
 
@@ -14,10 +14,10 @@ Der Arbeitsbaum enthielt vor Beginn eine nicht zu diesem Paket gehörende Änder
 
 | Prüfung              | Ergebnis                                                                 |
 | -------------------- | ------------------------------------------------------------------------ |
-| Branch               | `fix/task-14.2-b-api-test`, Basis `main`                                 |
-| Commit               | `9924fae` (Merge von PR #10, Task 14.2-A)                                |
-| GitHub-Acceptance    | `local-stack` für `c0cc08b` abgeschlossen und erfolgreich                |
-| Offene lokale Änderung | `infrastructure/redis-start.sh` (nicht Teil dieses Arbeitspakets)      |
+| Branch               | `main`, Tracking `origin/main`                                           |
+| Commit               | `b890180` (Merge von PR #11, Task 14.2-B)                                |
+| GitHub-Acceptance    | Lauf `48273423526` zu `610ee6b`: alle 28 Schritte erfolgreich            |
+| Offene lokale Änderung | `infrastructure/redis-start.sh` (nicht Teil dieses Arbeitspakets, unverändert) |
 | Werkzeuge            | Node 22.14.0, Corepack/pnpm 10.28.2, Docker 29.7.2, Chrome und Edge vorhanden |
 
 ## 3. Dokumentierter Stand der Haupttasks
@@ -140,9 +140,22 @@ Nicht umgesetzt wurde eine Port-0-/`server.address()`-Umstellung, weil der Port-
 
 Nicht ausgeführt: Datenbank- und Browserabnahme, weil die isolierte Testdatenbank beziehungsweise der vollständige Teststack für dieses Arbeitspaket nicht gestartet wurde. `pnpm test:db` scheiterte ausserdem an der nicht laufenden Testdatenbank auf `127.0.0.1:55432`; das ist eine Umgebungsvoraussetzung, kein Codebefund.
 
+### 5.3 Task 14.2-C/D · Technische Endabnahme
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| PR #11 Status | Offen, mergebar (`clean`), keine Branch-Protection, keine fehlenden Pflichtfreigaben. |
+| GitHub-Checks | Beide `local-stack`-Prüfungen erfolgreich. |
+| Acceptance-Lauf `48273423526` | 28/28 Schritte erfolgreich (Build, Typecheck, Lint, Audit, Coverage, DB, Auth, Profile, Admin, Fragen/Import, Browser, Realtime). |
+| Merge | `610ee6b` als `b890180` nach `main` gemergt; `HEAD` = `origin/main`. |
+| Integration | `610ee6b` ist Vorfahre von `b890180`; alle sechs PR-Dateien vorhanden. |
+| `corepack pnpm test:unit` | 12/12 bestanden. |
+| `corepack pnpm lint` | Erfolgreich (Exit 0). |
+| Lokale Fremdänderung | `infrastructure/redis-start.sh` unverändert, nicht committet. |
+
+Die umfangreichen Testreihen wurden nicht erneut lokal ausgeführt, weil der vollständige GitHub-Acceptance-Lauf sie bereits belegt. Es wurden keine Systeminstallationen oder Betriebssystemänderungen vorgenommen.
+
 ## 6. Offene Arbeiten
 
-- Die neue `test:unit`-Verkettung in der GitHub-CI beobachten; die Acceptance-Pipeline selbst baut bereits vor `test:coverage`.
-- Die Testdatenbank und den vollständigen Browserpfad in der nächsten geeigneten Prüfung ausführen.
-- Die lokale Redis-Prüfung mit LF-Zeilenenden oder in einer Linux-Umgebung wiederholen.
+- Die in `KNOWN_ISSUES.md` dokumentierten Grenzen bleiben bestehen: inkrementeller Build, Redis/CRLF lokal, externe SMTP-Zustellung, Produktionshosting/HTTPS, Pflicht-2FA, Profilmedien, manuelle Barrierefreiheit, physische Geräte sowie produktionsbezogene Performance- und Datenschutzabnahme.
 - Task 15 (initialer Fragenpool) erst nach ausdrücklicher Zuweisung beginnen.

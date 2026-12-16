@@ -1,0 +1,13 @@
+# MC-009-R3 · Spieleroberfläche · ABGESCHLOSSEN
+
+14. Dezember 2026 · [Auftrag](../requirements/TASK_ARENA_VISUAL.md) · [Vorgänger ROUND-01 bis ROUND-03](ROUND_ANSWER_LOCK.md)
+
+Die gemeinsame Palette und die lokal eingebundenen variablen Schriften Space Grotesk und Manrope gelten für die gesamte Oberfläche. Die Fontsource-Dateien (5.3.1 bzw. 5.3.2) und ihre OFL-Texte liegen in apps/web/public/fonts. Die neuen SVGs horizon und shuttle liegen in apps/web/public/art. Start und Spielauswahl verwenden eine animierte Rakete mit zusätzlicher Bewegung beim Fokussieren der Startaktion. Die Wissenswelten behalten Themenfarben und Favoriten. [Navigation und Einstieg](../../apps/web/src/app/core.css) · [Designvorgaben](../../DESIGN.md)
+
+Der Rundenpfad zeigt die aktuelle Nummer, offene Schritte und bestätigte Ergebnisse. Die [Zeitanzeige](../../apps/web/src/match/TimeDial.tsx) wird auch von der Quizshow verwendet. In der Standardrunde folgen auf die Abgabe ein Schloss beim Warten und das Ergebnis nach Serverfreigabe. Die [Spielansicht](../../apps/web/src/match/QuestionScreen.tsx) übersetzt jetzt auch die Phasenbezeichnung. Spielregeln, persönliche Konten und Datenbank bleiben unverändert.
+
+Vor der Änderung bestanden 63 Unit-Tests. Danach bestanden erneut 63 Tests, ESLint, Web-Build mit Typprüfung sowie der [Core-Browsertest](../../tests/core-game.browser.mjs) mit isolierten Konten, Gasttraining, Online-Duell und Pyramide. Geprüft wurden die Timerfreigabe aus dem Vorgänger, der Rundenwechsel und der Fokus im Spieleinstieg. Eine EBUSY-Sperre in node_modules beim Initialisieren der Testdatenbank erforderte einen erneuten Durchlauf. Rollup meldete entfernte Kommentare der Zod-Abhängigkeit.
+
+In Chromium wurden Modusnamen bei 320 Pixeln und der Tastaturfokus nach der Moduswahl korrigiert. EN, DE, FR, IT, ES und PT wurden vom Start bis zur Gastauswahl bei 320 Pixeln mit reduzierter Bewegung und bei 1280 Pixeln mit 125 Prozent Schriftgrösse ohne horizontales Überlaufen geprüft. Axe meldete auf der englischen Startseite bei 320 Pixeln dunkel und 1366 Pixeln hell keine WCAG-2.0-A/AA-Treffer. Visuelle Prüfung im deutschen Gasttraining der isolierten Vorschau bei 390 und 1340 Pixeln. Weitere Engines und physische Geräte wurden in diesem lokalen Chromium-Lauf nicht geprüft. GitHub Actions blieben ausgesetzt.
+
+Lokal bei laufender API [Start](http://localhost:5173/) öffnen, Training wählen, als Gast fortfahren und eine Frage beantworten. Zum Wiederholen mit isolierter TEST_DATABASE_URL den Befehl `node --experimental-strip-types --env-file=.env --test tests/core-game.browser.mjs` verwenden.

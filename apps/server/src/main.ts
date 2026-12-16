@@ -1,10 +1,10 @@
 import "reflect-metadata";
-import { readConfig } from "./config/runtime-config.js";
+import { MailConfigError, readStartupConfig } from "./config/runtime-config.js";
 import { startApplication } from "./application.js";
 import { JsonLogger } from "./common/logger.js";
 
 async function main() {
-  const config = readConfig(process.env);
+  const config = readStartupConfig(process.env, new JsonLogger("ERROR"));
   const logger = new JsonLogger(config.logLevel);
   const running = await startApplication(config, logger);
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
@@ -17,7 +17,10 @@ async function main() {
   }
 }
 
-void main().catch(() => {
-  new JsonLogger("ERROR").event("ERROR", "server.start_failed");
+void main().catch((error: unknown) => {
+  // Never pass exception text, connection URLs or stack traces to service logs.
+  new JsonLogger("ERROR").event("ERROR", "server.start_failed", {
+    field: error instanceof MailConfigError ? error.field : undefined,
+  });
   process.exitCode = 1;
 });

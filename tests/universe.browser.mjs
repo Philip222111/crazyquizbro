@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import { scratchDatabase } from "./database-fixture.mjs";
 import { startBackend } from "./realtime-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
@@ -66,7 +66,7 @@ test(
     t.after(() => server.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const context = await browser.newContext({
+    const context = await germanContext(browser, {
       viewport: { width: 1440, height: 900 },
       reducedMotion: "reduce",
     });

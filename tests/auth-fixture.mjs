@@ -19,16 +19,18 @@ export function credentials() {
     email: username + "@example.test",
     password,
     confirmPassword: password,
+    language: "de",
   };
 }
 
-export async function authEnvironment(t, origin = ORIGIN) {
+export async function authEnvironment(t, origin = ORIGIN, options = {}) {
   const database = scratchDatabase();
   t.after(() => database.cleanup());
   database.migrate();
   const prefix = namespace();
   const redis = fixtureUrl().toString();
   const config = {
+    AUTH_TOTP_KEY: randomBytes(32).toString("base64"),
     DATABASE_URL: database.databaseUrl,
     CORS_ORIGINS: origin,
     WEBSOCKET_ALLOWED_ORIGINS: origin,
@@ -38,7 +40,7 @@ export async function authEnvironment(t, origin = ORIGIN) {
   };
   const node = (extra = {}, redisUrl = redis) =>
     startBackend(t, redisUrl, prefix, { ...config, ...extra });
-  const server = await node();
+  const server = await node(options);
   return { database, server, node, origin, redis };
 }
 

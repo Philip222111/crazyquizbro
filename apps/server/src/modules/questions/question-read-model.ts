@@ -3,10 +3,15 @@ import {
   QuestionStatus,
   QuestionType,
   ReviewStatus,
-  type Prisma,
+  Prisma,
 } from "@prisma/client";
 import { z } from "zod";
 import { languageTag, uuid } from "../../common/validation.js";
+
+export const publishedRevisionJoin = Prisma.sql`
+  LEFT JOIN "QuestionRevision" r ON r."questionId" = q.id AND r.version = q."publishedVersion"
+  CROSS JOIN LATERAL (SELECT CASE WHEN q.version = q."publishedVersion"
+    THEN to_jsonb(q) ELSE r.snapshot END AS content) release`;
 
 const timestamp = z.iso.datetime({ offset: true });
 export const questionSnapshot = z.object({

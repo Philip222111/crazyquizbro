@@ -1,8 +1,10 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useState } from "react";
 import { api } from "../api-client";
 import { useAuth } from "../auth/AuthProvider";
 import { Dialog } from "../components/ui";
 export function ReportProfile({ id }: { id: string }) {
+  const { t, label: localized } = useI18n();
   const { state } = useAuth();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -19,15 +21,15 @@ export function ReportProfile({ id }: { id: string }) {
           setOpen(true);
         }}
       >
-        Profil melden
+        {t("Profil melden")}
       </button>
-      {!open && message && <p role="status">{message}</p>}
+      {!open && message && <p role="status">{localized(message)}</p>}
       <Dialog
         open={open}
         close={() => {
           if (!busy) setOpen(false);
         }}
-        title="Profil melden"
+        title={t("Profil melden")}
       >
         {open && (
           <form
@@ -65,21 +67,23 @@ export function ReportProfile({ id }: { id: string }) {
             }}
           >
             <label>
-              Meldegrund
+              {t("Meldegrund")}
               <select name="reason">
-                <option value="NAME">Benutzer- oder Anzeigename</option>
-                <option value="BIO">Profilbeschreibung</option>
-                <option value="AVATAR">Avatar</option>
-                <option value="IMPERSONATION">Identitätsmissbrauch</option>
-                <option value="OTHER">Sonstiges</option>
+                <option value="NAME">{t("Benutzer- oder Anzeigename")}</option>
+                <option value="BIO">{t("Profilbeschreibung")}</option>
+                <option value="AVATAR">{t("Avatar")}</option>
+                <option value="IMPERSONATION">
+                  {t("Identitätsmissbrauch")}
+                </option>
+                <option value="OTHER">{t("Sonstiges")}</option>
               </select>
             </label>
             <label>
-              Beschreibung
+              {t("Beschreibung")}
               <textarea name="detail" required maxLength={400} />
             </label>
-            {message && <p role="alert">{message}</p>}
-            <button disabled={busy}>Meldung senden</button>
+            {message && <p role="alert">{localized(message)}</p>}
+            <button disabled={busy}>{t("Meldung senden")}</button>
           </form>
         )}
       </Dialog>

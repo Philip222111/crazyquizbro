@@ -13,6 +13,16 @@ type RequestOptions = {
 const transient = new Set([502, 503, 504]);
 
 export class ApiClientError extends Error {
+  get isTransient(): boolean {
+    return (
+      this.kind === "network" ||
+      this.kind === "timeout" ||
+      (this.kind === "response" &&
+        this.status !== undefined &&
+        transient.has(this.status))
+    );
+  }
+
   constructor(
     readonly kind: "timeout" | "network" | "response" | "invalid",
     readonly status?: number,

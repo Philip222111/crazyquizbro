@@ -120,6 +120,7 @@ export function setupSwagger(
           required: [...categorySchema.required!, "children"],
           properties: {
             ...categorySchema.properties,
+            trainingCounts: { type: "object", additionalProperties: { type: "integer", minimum: 0 } },
             children: {
               type: "array",
               items: { $ref: "#/components/schemas/CategoryNode" },

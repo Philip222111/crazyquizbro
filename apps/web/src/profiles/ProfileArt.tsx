@@ -1,3 +1,5 @@
+import { categoryName } from "../i18n/categories";
+import { useI18n } from "../i18n/LanguageProvider";
 import { useId, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -87,23 +89,17 @@ export function ProfileBanner({ banner }: { banner: string }) {
     entries.get(banner) ?? entries.get(profileDefaults.banner)!;
   const theme = worldTheme(item[0]);
   const Glyph = theme.icon;
-  const gradient = useId();
   return (
     <svg
       className="profile-banner"
+      style={{ "--banner-tone": theme.primary } as CSSProperties}
       viewBox="0 0 840 220"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id={gradient} x2="1" y2="1">
-          <stop stopColor="#101522" />
-          <stop offset=".6" stopColor={theme.primary} />
-          <stop offset="1" stopColor="#1b1628" />
-        </linearGradient>
-      </defs>
-      <rect width="840" height="220" fill={`url(#${gradient})`} />
-      <g fill="none" stroke={theme.accent} strokeOpacity=".35">
+      <rect width="840" height="220" fill="var(--banner-paper)" />
+      <path d="M472 220 570 0h270v220Z" fill="var(--banner-tone)" opacity=".2" />
+      <g fill="none" stroke="var(--banner-ink)" strokeOpacity=".23">
         {Array.from({ length: 8 }, (_, line) => {
           const y = 20 + line * 24;
           const bend = 75 + index * 5 + line * 7;
@@ -119,17 +115,20 @@ export function ProfileBanner({ banner }: { banner: string }) {
             />
           );
         })}
-        <circle cx="630" cy="110" r="81" strokeDasharray="2 5" />
-        <circle cx="630" cy="110" r="71" />
-        <path d="M550 110 630 30 710 110 630 190Z" />
       </g>
+      <path
+        d="M594 146h-18V62h70m20 12h18v84h-70"
+        fill="none"
+        stroke="var(--banner-ink)"
+        strokeWidth="3"
+      />
       <Glyph
-        x={583}
-        y={63}
-        width={94}
-        height={94}
-        color={theme.accent}
-        strokeWidth={1.05}
+        x={599}
+        y={79}
+        width={62}
+        height={62}
+        color="var(--banner-ink)"
+        strokeWidth={1.5}
       />
     </svg>
   );
@@ -153,6 +152,7 @@ export function PlayerIdentityCard({
   status?: string;
   level?: number;
 }) {
+  const { t, label } = useI18n();
   return (
     <div
       className="player-identity"
@@ -175,10 +175,10 @@ export function PlayerIdentityCard({
         {(title || rank || status || level !== undefined) && (
           <small>
             {[
-              title,
-              rank,
-              status,
-              level !== undefined ? `Level ${level}` : undefined,
+              title && label(title),
+              rank && label(rank),
+              status && label(status),
+              level !== undefined ? t("Level {n}", { n: level }) : undefined,
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -194,17 +194,20 @@ export function KnowledgePassport({
 }: {
   topics: readonly ProfileTopic[];
 }) {
+  const { t, locale } = useI18n();
   return (
     <ul
       className="knowledge-passport"
-      aria-label="Persönliche Wissensinteressen"
+      aria-label={t("Persönliche Wissensinteressen")}
     >
       {topics.map((topic) => {
         const Icon = worldTheme(topic.slug).icon;
         return (
           <li key={topic.id} style={worldStyle(topic.slug)}>
             <Icon size={18} aria-hidden="true" />
-            <Link to={`/universe/${topic.slug}`}>{topic.name}</Link>
+            <Link to={`/universe/${topic.slug}`}>
+              {categoryName(topic.slug, locale, topic.name)}
+            </Link>
           </li>
         );
       })}
@@ -217,6 +220,7 @@ export function KnowledgeSignature({
 }: {
   topics: readonly ProfileTopic[];
 }) {
+  const { t, locale } = useI18n();
   if (!topics.length) return null;
   const points = topics.map((topic, index) => ({
     ...topic,
@@ -254,8 +258,10 @@ export function KnowledgeSignature({
         ))}
       </svg>
       <figcaption>
-        Wissenssignatur meiner Interessen ·{" "}
-        {topics.map((topic) => topic.name).join(" · ")}
+        {t("Wissenssignatur meiner Interessen ·")}{" "}
+        {topics
+          .map((topic) => categoryName(topic.slug, locale, topic.name))
+          .join(" · ")}
       </figcaption>
     </figure>
   );

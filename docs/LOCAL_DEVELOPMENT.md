@@ -1,4 +1,4 @@
-﻿# Lokale Entwicklung
+# Lokale Entwicklung
 
 MINDCLASH benötigt Node ab 22.14, Corepack, die im Manifest festgelegte pnpm-Version und Docker mit Linux-Containern und Compose. Unter Windows zuerst Docker Desktop starten. Die folgenden Befehle im Repository-Stamm ausführen. Bei einem vorhandenen pnpm-Shim kann der Präfix `corepack` entfallen.
 
@@ -10,6 +10,7 @@ corepack pnpm env:init
 corepack pnpm infra:test:up
 corepack pnpm test:db
 corepack pnpm infra:up
+corepack pnpm db:status
 corepack pnpm db:migrate
 corepack pnpm db:seed
 corepack pnpm dev
@@ -20,6 +21,10 @@ corepack pnpm dev
 [Anwendung](http://localhost:5173) · [Systemstatus und Kategorien](http://localhost:5173/system) · [API-Bereitschaft](http://localhost:3000/api/health/ready) · [Swagger](http://localhost:3000/api/docs/) · [Showcase](http://localhost:5173/dev/design-system)
 
 Für das lokale WebSocket-Labor beide Flags `WEBSOCKET_TEST_MODE` und `VITE_REALTIME_LAB` aktivieren und den Entwicklungsprozess neu starten. Die automatisierten Tests setzen ihre Flags pro Prozess. Der Produktivmodus sperrt das Labor.
+
+Ein frischer Checkout hält Shellskripte per `.gitattributes` auf LF. Bei einem vorhandenen CRLF-Arbeitsbaum zuerst `git ls-files --eol -- '*.sh'` prüfen. Vor dem Wechsel eines lokal bearbeiteten Skripts Änderungen sichten und erhalten. Windows kann eine in einem laufenden Projektprozess geladene Prisma-DLL sperren. Build, Prisma-Generierung und Typprüfung sequenziell ausführen und für isolierte Arbeit einen Arbeitsbaum ausserhalb synchronisierter Ordner verwenden. Für den Browser-E2E-Test parallel zu einer laufenden lokalen App `MINDCLASH_TEST_PREBUILT=1` setzen, nachdem der Build erstellt wurde. Der Test verwendet dann eigene Ports.
+
+[Hosting vorbereiten](DEPLOYMENT_PREPARATION.md)
 
 ## Prüfungen
 

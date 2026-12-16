@@ -1,0 +1,411 @@
+import { briefExplanation } from "../match/briefExplanation";
+import { PuzzleText } from "../components/PuzzleText";
+import {Link as ShopLink} from "react-router-dom";
+import {gameCoins} from "@mindclash/shared/game";
+import { TimeDial } from "../match/TimeDial";
+import { useEffect, useRef } from "react";
+import {
+  Check,
+  Clock3,
+  Flag,
+  Hourglass,
+  RefreshCw,
+  Scissors,
+  Trophy,
+  UsersRound,
+  X,
+} from "lucide-react";
+import {
+  showJokers,
+  showLevels,
+  type ShowAction,
+  type ShowFrame,
+} from "@mindclash/shared/quizshow";
+import { Button } from "../components/ui";
+import { useI18n } from "../i18n/LanguageProvider";
+import { ProfileAvatar } from "../profiles/ProfileArt";
+
+type Act = (action: ShowAction) => Promise<boolean>;
+const status = {
+  ACTIVE: "Spielt",
+  OUT: "Ausgeschieden",
+  BANKED: "Ausgestiegen",
+  JACKPOT: "Jackpot",
+} as const;
+const jokerNames = {
+  fifty: "50:50-Joker",
+  audience: "Publikumsjoker",
+  swap: "Fragenwechsel",
+  time: "Zeitjoker",
+} as const;
+const jokerIcons = {
+  fifty: Scissors,
+  audience: UsersRound,
+  swap: RefreshCw,
+  time: Hourglass,
+} as const;
+
+export function ShowPlayers({
+  frame,
+  act,
+  busy,
+}: {
+  frame: ShowFrame;
+  act: Act;
+  busy: boolean;
+}) {
+  const { t } = useI18n();
+  return (
+    <section className="show-panel show-players">
+      <h2>
+        {t("Teilnehmer")}{" "}
+        <span>
+          {frame.players.length}/{frame.settings.capacity}
+        </span>
+      </h2>
+      <ul>
+        {frame.players.map((player) => (
+          <li key={player.id}>
+            <ProfileAvatar avatar={player.avatar} size={36} />
+            <div>
+              <strong>{player.name}</strong>
+              {player.id === frame.own && <span> · {t("Du")}</span>}
+              <small>
+                {t(status[player.status])} ·{" "}
+                {t(player.connected ? "Verbunden" : "Offline")}
+              </small>
+              {frame.phase !== "LOBBY" && (
+                <small>
+                  {t("Stufe {level}", { level: player.reached })} ·{" "}
+                  {t("Gesichert: {level}", { level: player.secured })}
+                </small>
+              )}
+              {frame.phase === "QUESTION" && player.status === "ACTIVE" && (
+                <small>
+                  {t(player.submitted ? "Antwort abgegeben" : "Überlegt")}
+                </small>
+              )}
+              {frame.phase !== "LOBBY" && frame.settings.jokers && (
+                <small>
+                  {t("{count} Joker übrig", {
+                    count: showJokers.length - player.used.length,
+                  })}
+                </small>
+              )}
+            </div>
+            {frame.host &&
+              player.id !== frame.own &&
+              player.status === "ACTIVE" &&
+              frame.phase !== "RESULTS" &&
+              frame.phase !== "CANCELLED" && (
+                <Button
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        t("{name} aus der Lobby entfernen?", {
+                          name: player.name,
+                        }),
+                      )
+                    )
+                      void act({ kind: "kick", seat: player.id });
+                  }}
+                >
+                  {t("Entfernen")}
+                </Button>
+              )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ShowClock({ frame, seconds }: { frame: ShowFrame; seconds: number }) {
+  const { t } = useI18n();
+  if (!frame.timer)
+    return (
+      <span>
+        <Clock3 size={18} aria-hidden="true" /> {t("Ohne Zeitlimit")}
+      </span>
+    );
+  return (
+    <div className="show-clock" data-low={seconds <= 5}>
+      <span
+        role="timer"
+        aria-label={t("{count} Sekunden verbleibend", { count: seconds })}
+      >
+        {seconds} {t("s")}
+      </span>
+      <TimeDial fraction={(seconds * 1000) / frame.timer.total} />
+    </div>
+  );
+}
+
+export function ShowRound({
+  frame,
+  seconds,
+  act,
+  busy,
+  connected,
+}: {
+  frame: ShowFrame;
+  seconds: number;
+  act: Act;
+  busy: boolean;
+  connected: boolean;
+}) {
+  const { t } = useI18n();
+  const me = frame.players.find(({ id }) => id === frame.own);
+  const title = useRef<HTMLHeadingElement>(null);
+  const question = frame.question;
+  const solution = question?.options.find(option=>option.id===frame.reveal?.correct);
+  const answering =
+    frame.phase === "QUESTION" &&
+    !frame.paused &&
+    me?.status === "ACTIVE" &&
+    !frame.submitted &&
+    (!frame.timer || seconds > 0);
+  const bankable =
+    !frame.paused &&
+    me?.status === "ACTIVE" &&
+    (answering || frame.phase === "REVEAL");
+  useEffect(() => {
+    const heading = title.current;
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    const { top, bottom } = heading.getBoundingClientRect();
+    if (top < 0 || bottom > window.innerHeight)
+      heading.scrollIntoView({ block: "nearest" });
+  }, [question?.text, frame.round]);
+  return (
+    <section
+      className="show-panel show-stage"
+      data-outcome={
+        frame.reveal?.ownCorrect === null ? undefined : frame.reveal?.ownCorrect
+      }
+    >
+      <header className="show-round-head">
+        <span>
+          {t("Stufe {level}", { level: frame.round })} / {showLevels.length}
+        </span>
+        {frame.phase === "QUESTION" && !frame.submitted && (
+          <ShowClock frame={frame} seconds={seconds} />
+        )}
+      </header>
+      {frame.paused && <p role="status">{t("Spiel pausiert")}</p>}
+      <h1 ref={title} tabIndex={-1}>
+        <PuzzleText text={question?.text ?? t("Frage wird geladen")} />
+      </h1>
+      {me?.status !== "ACTIVE" && <p>{t("Du schaust zu.")}</p>}
+      {frame.submitted && !frame.reveal && (
+        <p role="status">
+          {t("Antwort gespeichert. Warte auf die Auflösung.")}
+        </p>
+      )}
+      <div className="show-answers">
+        {question?.options.map((option, index) => {
+          const hidden = frame.hidden.includes(option.id);
+          const correct = frame.reveal?.correct === option.id;
+          const selected = frame.submitted === option.id;
+          return (
+            <button
+              type="button"
+              key={option.id}
+              className="show-answer"
+              data-result={
+                correct
+                  ? "correct"
+                  : frame.reveal && selected
+                    ? "wrong"
+                    : selected
+                      ? "selected"
+                      : undefined
+              }
+              disabled={hidden || !answering || busy || !connected}
+              onClick={() =>
+                void act({
+                  kind: "answer",
+                  round: frame.round,
+                  option: option.id,
+                })
+              }
+            >
+              <strong>{String.fromCharCode(65 + index)}</strong>
+              <span><PuzzleText text={hidden ? "—" : option.text} /></span>
+              {correct ? (
+                <Check size={20} aria-label={t("Richtig")} />
+              ) : frame.reveal && selected ? (
+                <X size={20} aria-label={t("Falsch")} />
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+      {frame.audience && (
+        <section className="show-audience">
+          <h2>{t("Simuliertes Publikum")}</h2>
+          <ul>
+            {frame.audience.map((share, index) => (
+              <li key={index}>
+                <span>{String.fromCharCode(65 + index)}</span>
+                <progress
+                  max={100}
+                  value={share}
+                  aria-label={String.fromCharCode(65 + index)}
+                />
+                <strong>{share}%</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {frame.reveal && question && solution && (
+        <p role="status" className="show-explanation" lang={frame.reveal.language}><PuzzleText text={briefExplanation(frame.reveal.explanation,solution.text,frame.reveal.language ?? "en",question.text)} /></p>
+      )}
+      {frame.settings.jokers && me?.status === "ACTIVE" && (
+        <fieldset
+          className="show-jokers"
+          disabled={!answering || busy || !connected}
+        >
+          <legend>{t("Joker")}</legend>
+          {showJokers.map((joker) => {
+            const Icon = jokerIcons[joker];
+            return (
+              <Button
+                key={joker}
+                variant="outline"
+                disabled={
+                  me.used.includes(joker) || (joker === "time" && !frame.timer)
+                }
+                onClick={() =>
+                  void act({ kind: "joker", round: frame.round, joker })
+                }
+              >
+                <Icon size={16} aria-hidden="true" /> {t(jokerNames[joker])}
+              </Button>
+            );
+          })}
+        </fieldset>
+      )}
+      <div className="ds-actions">
+        {bankable && (
+          <Button
+            variant="outline"
+            disabled={busy || !connected}
+            onClick={() => {
+              if (window.confirm(t("Mit deiner aktuellen Stufe aussteigen?")))
+                void act({ kind: "bank", round: frame.round });
+            }}
+          >
+            <Flag size={16} aria-hidden="true" />{" "}
+            {t("Stufe sichern und aussteigen")}
+          </Button>
+        )}
+        {frame.host && (
+          <Button
+            variant="ghost"
+            disabled={busy || !connected}
+            onClick={() =>
+              void act({ kind: frame.paused ? "resume" : "pause" })
+            }
+          >
+            {t(frame.paused ? "Spiel fortsetzen" : "Spiel pausieren")}
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function ShowResults({
+  frame,
+  act,
+  busy,
+}: {
+  frame: ShowFrame;
+  act: Act;
+  busy: boolean;
+}) {
+  const { t, locale } = useI18n();
+  const jackpot = frame.players.some(({ status }) => status === "JACKPOT");
+  const coins=gameCoins(frame.players.find(p=>p.id===frame.own)?.correct??0,0);
+  const time = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  return (
+    <section className="show-panel show-results" data-jackpot={jackpot}>
+      {jackpot && (
+        <div className="show-fireworks" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <b />
+        </div>
+      )}
+      <Trophy size={42} aria-hidden="true" />
+      <h1>
+        {t(
+          frame.phase === "CANCELLED"
+            ? "Match abgebrochen"
+            : jackpot
+              ? "Jackpot"
+              : "Siegerehrung",
+        )}
+      </h1>
+      {frame.phase==="RESULTS"&&coins>0&&<ShopLink className="ds-button ds-button--outline" to="/shop">+{coins} {t("Coins gesammelt")} · {t("Itemshop")}</ShopLink>}
+      {frame.failure ? (
+        <p role="alert">
+          {t("Eine vorgesehene Frage ist nicht mehr verfügbar.")}
+        </p>
+      ) : (
+        <ol>
+          {frame.players.map((player) => (
+            <li key={player.id}>
+              <ProfileAvatar avatar={player.avatar} size={42} />
+              <div>
+                <strong>{player.name}</strong> · {t(status[player.status])}
+                <dl>
+                  <div>
+                    <dt>{t("Gesicherte Stufe")}</dt>
+                    <dd>{player.secured}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("Höchste Stufe")}</dt>
+                    <dd>{player.reached}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("Richtig")}</dt>
+                    <dd>{player.correct}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("Ø Antwortzeit")}</dt>
+                    <dd>
+                      {player.averageMs === null
+                        ? "—"
+                        : `${time.format(player.averageMs / 1000)} ${t("s")}`}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("Verbrauchte Joker")}</dt>
+                    <dd>
+                      {player.used.length
+                        ? player.used
+                            .map((joker) => t(jokerNames[joker]))
+                            .join(", ")
+                        : "—"}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+      {frame.host && (
+        <Button disabled={busy} onClick={() => void act({ kind: "rematch" })}>
+          {t("Revanche")}
+        </Button>
+      )}
+    </section>
+  );
+}

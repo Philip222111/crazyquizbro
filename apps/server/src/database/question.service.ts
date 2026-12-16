@@ -282,6 +282,8 @@ export class QuestionService {
         include: { match: true },
       });
       if (!round) throw new NotFoundException("Match round not found");
+      if (round.match.gamePhase !== null)
+        throw new ConflictException("Managed matches select their own questions");
       if (
         !question.category.active ||
         (round.match.ranked && question.status !== "APPROVED")

@@ -1,3 +1,5 @@
+import { asLocale } from "@mindclash/shared";
+import { savedTrainingPresetsSchema } from "@mindclash/shared/training";
 import type { Prisma } from "@prisma/client";
 import {
   profileAccents,
@@ -27,6 +29,11 @@ const topic = {
   parentId: true,
 } as const satisfies Prisma.CategorySelect;
 
+const categoryPreferences = {
+  orderBy: { position: "asc" },
+  select: { kind: true, category: { select: topic } },
+} as const;
+
 export const publicProfileSelect = {
   id: true,
   username: true,
@@ -40,30 +47,44 @@ export const publicProfileSelect = {
       avatarRef: true,
       bannerRef: true,
       accent: true,
-      updatedAt: true,
     },
   },
   settings: {
     select: {
-      revision: true,
-      updatedAt: true,
-      language: true,
       profileVisibility: true,
       showBio: true,
       showInterests: true,
       showSignature: true,
       showJoinedAt: true,
-      showInterestsOnDashboard: true,
     },
   },
   categoryPreferences: {
-    orderBy: { position: "asc" },
-    select: { kind: true, category: { select: topic } },
+    ...categoryPreferences,
+    where: {
+      kind: "INTEREST",
+      category: { active: true, parentId: null },
+      user: { settings: { profileVisibility: "PUBLIC", showInterests: true } },
+    },
   },
 } as const satisfies Prisma.UserSelect;
 
 export const profileSelect = {
   ...publicProfileSelect,
+  profile: {
+    select: { ...publicProfileSelect.profile.select, updatedAt: true },
+  },
+  settings: {
+    select: {
+      ...publicProfileSelect.settings.select,
+      revision: true,
+      updatedAt: true,
+      language: true,
+      showInterestsOnDashboard: true,
+      trainingPresets: true,
+    },
+  },
+  categoryPreferences,
+  pendingEmail: { select: { email: true, expiresAt: true } },
   email: true,
 } as const satisfies Prisma.UserSelect;
 type ProfileRow = Prisma.UserGetPayload<{ select: typeof profileSelect }>;
@@ -150,11 +171,18 @@ export function ownProfile(row: ProfileRow): OwnProfile {
   ].filter(Boolean).length;
   return {
     ...player,
+    trainingPresets: savedTrainingPresetsSchema.parse(
+      row.settings?.trainingPresets ?? [],
+    ),
     edit,
     knowledge,
     complete,
     interestTopics: interestsFor(row),
     revision: row.settings?.revision ?? 0,
+    pendingEmail:
+      row.pendingEmail && +row.pendingEmail.expiresAt > Date.now()
+        ? row.pendingEmail.email
+        : null,
     email: row.email,
     emailVerified: row.emailVerified,
     joinedAt: row.createdAt.toISOString(),
@@ -167,7 +195,7 @@ export function ownProfile(row: ProfileRow): OwnProfile {
     ).toISOString(),
     privacy: privacyFor(row),
     settings: {
-      language: "de",
+      language: asLocale(row.settings?.language),
       showInterestsOnDashboard: row.settings?.showInterestsOnDashboard ?? true,
     },
   };

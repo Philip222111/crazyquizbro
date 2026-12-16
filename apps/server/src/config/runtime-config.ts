@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { Global, Module, type DynamicModule } from "@nestjs/common";
 import { API_VERSION, PAGINATION_DEFAULTS } from "@mindclash/shared";
 import { databaseUrl } from "../database/database-url.js";
@@ -5,6 +6,7 @@ import type { JsonLogger } from "../common/logger.js";
 import { integer, parseOrigins } from "./environment.js";
 import { readRedisConfig } from "../redis/redis.config.js";
 import { readRealtimeConfig } from "../realtime/realtime.config.js";
+import { localEditorialCatalog } from "./local-editorial.js";
 
 export const CONFIG = Symbol("RuntimeConfig");
 export const LOGGER = Symbol("JsonLogger");
@@ -23,19 +25,55 @@ function readOrigins(env: NodeJS.ProcessEnv, environment: string) {
   );
 }
 
+export class MailConfigError extends Error {
+  constructor(
+    readonly field:
+      | "AUTH_SMTP_URL"
+      | "AUTH_MAIL_FROM"
+      | "AUTH_WEB_ORIGIN"
+      | "BREVO_SMTP_LOGIN"
+      | "BREVO_SMTP_KEY",
+  ) {
+    super("Invalid " + field);
+  }
+}
+
+function smtpUrl(env: NodeJS.ProcessEnv, production: boolean) {
+  const login = env.BREVO_SMTP_LOGIN?.trim();
+  const key = env.BREVO_SMTP_KEY?.trim();
+  if (login || key) {
+    if (!login || !/^[^\s@]+@[^\s@]+$/.test(login))
+      throw new MailConfigError("BREVO_SMTP_LOGIN");
+    if (!key || /\s/.test(key)) throw new MailConfigError("BREVO_SMTP_KEY");
+    // Separate credentials must only ever be sent to the fixed Brevo relay.
+    return `smtp://${encodeURIComponent(login)}:${encodeURIComponent(key)}@smtp-relay.brevo.com:2525`;
+  }
+  return (
+    env.AUTH_SMTP_URL?.trim() ??
+    (production ? undefined : "smtp://127.0.0.1:1025")
+  );
+}
+
 function readMail(
   env: NodeJS.ProcessEnv,
   production: boolean,
   origins: readonly string[],
 ) {
-  const raw =
-    env.AUTH_SMTP_URL ?? (production ? undefined : "smtp://127.0.0.1:1025");
-  const origin = env.AUTH_WEB_ORIGIN ?? origins[0];
+  const raw = smtpUrl(env, production);
+  const origin = env.AUTH_WEB_ORIGIN?.trim() ?? origins[0];
   if (!origin || !origins.includes(origin))
-    throw new Error("AUTH_WEB_ORIGIN must match an allowed web origin");
+    throw new MailConfigError("AUTH_WEB_ORIGIN");
   let url: string | undefined;
   if (raw) {
-    const parsed = new URL(raw);
+    let parsed: URL;
+    try {
+      parsed = new URL(raw);
+      // Validate percent escapes before constructing the SMTP transport.
+      decodeURIComponent(parsed.username);
+      decodeURIComponent(parsed.password);
+    } catch {
+      throw new MailConfigError("AUTH_SMTP_URL");
+    }
     if (
       !["smtp:", "smtps:"].includes(parsed.protocol) ||
       !parsed.hostname ||
@@ -43,15 +81,15 @@ function readMail(
       parsed.hash ||
       (parsed.pathname && parsed.pathname !== "/")
     )
-      throw new Error("Invalid AUTH_SMTP_URL");
+      throw new MailConfigError("AUTH_SMTP_URL");
     url = parsed.href;
   }
-  const from = env.AUTH_MAIL_FROM ?? "no-reply@mindclash.test";
+  const from = env.AUTH_MAIL_FROM?.trim() ?? "no-reply@mindclash.test";
   if (
     !/^[a-z0-9._+%-]+@[a-z0-9.-]+$/i.test(from) ||
     (production && url && !env.AUTH_MAIL_FROM)
   )
-    throw new Error("Invalid AUTH_MAIL_FROM");
+    throw new MailConfigError("AUTH_MAIL_FROM");
   return { url, from, origin };
 }
 export function readConfig(env: NodeJS.ProcessEnv) {
@@ -93,11 +131,26 @@ export function readConfig(env: NodeJS.ProcessEnv) {
   );
   const origins = readOrigins(env, environment);
   const redis = readRedisConfig(env, environment);
+  const sharedHttpRateLimit = env.RATE_LIMIT_SHARED === "true";
+  if (sharedHttpRateLimit && !redis.url) {
+    throw new Error("RATE_LIMIT_SHARED requires REDIS_URL");
+  }
+  const host = env.BIND_HOST ?? "127.0.0.1";
+  if (!isIP(host) && host !== "localhost") {
+    throw new Error("BIND_HOST must be an IP address or localhost");
+  }
   return {
+    host,
     environment,
+    soloCatalog: localEditorialCatalog(env, host, origins),
+    gameEngine:
+      environment !== "production" && env.GAME_ENGINE_ENABLED === "true",
+    training: env.TRAINING_ENABLED === "true",
+    coreMultiplayer: env.CORE_MULTIPLAYER_ENABLED === "true",
     database,
     origins,
     redis,
+    sharedHttpRateLimit,
     mail: readMail(env, environment === "production", origins),
     realtime: readRealtimeConfig(env, environment, origins, Boolean(redis.url)),
     logLevel,
@@ -122,6 +175,29 @@ export function readConfig(env: NodeJS.ProcessEnv) {
   } as const;
 }
 export type RuntimeConfig = ReturnType<typeof readConfig>;
+
+// Keep guest play available on a bad transport setting. Never fall back to
+// another relay or relax validation of the verification origin or sender.
+export function readStartupConfig(env: NodeJS.ProcessEnv, logger: JsonLogger) {
+  try {
+    return readConfig(env);
+  } catch (error) {
+    if (
+      env.NODE_ENV !== "production" ||
+      !(error instanceof MailConfigError) ||
+      error.field === "AUTH_WEB_ORIGIN" ||
+      error.field === "AUTH_MAIL_FROM"
+    )
+      throw error;
+    logger.event("ERROR", "auth.mail_disabled", { field: error.field });
+    return readConfig({
+      ...env,
+      AUTH_SMTP_URL: "",
+      BREVO_SMTP_LOGIN: "",
+      BREVO_SMTP_KEY: "",
+    });
+  }
+}
 
 @Global()
 @Module({})

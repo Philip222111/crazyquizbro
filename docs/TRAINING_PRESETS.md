@@ -1,0 +1,5 @@
+# Trainingsvorlagen
+
+Quick Brain lädt fünf gemischte Fragen. Knowledge Marathon wählt 30 Fragen. Expert Challenge beschränkt die Auswahl auf schwierige Fragen. Pure Knowledge lädt den entspannten Modus. Topic Master verlangt eine ausgewählte Wissenswelt oder Unterkategorie. Bot Duel konfiguriert einen zufälligen Gegner auf Casual.
+
+Die Konfiguration des letzten abgeschlossenen Trainings kann geladen werden. Sie stammt aus dem eigenen ungewerteten Match, ist kontogebunden und wird beim erneuten Start anhand aktueller Freigaben validiert. Wiederholen legt ein neues Match an und würfelt zufällige Gegner und Auswahl neu. Unter «Meine Trainingsvorlagen» können angemeldete Spieler bis zu zwölf Konfigurationen pro Konto benennen, laden, aktualisieren und entfernen. Zwei Sitzungen verwenden dieselbe Einstellung in PostgreSQL. Der Server prüft Namen, Konfigurationsgrenzen, Sitzungsinhaber und Profilrevision. Bei einem Versionskonflikt lädt der Client die aktuellen Daten. Bereits vorhandene Gerätevorlagen sind im ursprünglichen Browser weiterhin zur ausdrücklichen Übernahme ins Konto auswählbar. Der Spielstart prüft die Parameter und den veröffentlichten Bestand erneut.

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import {
   authEnvironment,
   credentials,
@@ -66,10 +66,10 @@ test(
     const browser = await launchBrowser();
     t.after(() => browser.close());
     t.diagnostic(browser.browserType().name() + " " + browser.version());
-    const a = await browser.newContext({
+    const a = await germanContext(browser, {
       viewport: { width: 390, height: 844 },
     });
-    const b = await browser.newContext({
+    const b = await germanContext(browser, {
       viewport: { width: 1440, height: 900 },
     });
     const page = await a.newPage();
@@ -78,14 +78,32 @@ test(
     otherPage.setDefaultTimeout(10000);
     const user = credentials();
     const other = credentials();
+    const accountName = (view, who) =>
+      view.locator("details.guest summary").getByText(who.username, { exact: true });
     await page.goto(origin);
-    await page.getByRole("heading", { name: /Dein Wissen/ }).waitFor();
+    await page
+      .getByRole("heading", { name: "Bereit zum Abheben?", exact: true })
+      .waitFor();
+    // Test the disconnected state before continuing through real Mailpit.
+    const statusRoute = "**/api/v1/auth/mail-status";
+    await page.route(statusRoute, (route) => route.fulfill({
+      json: { success: true, data: { available: false } },
+    }));
     await page.goto(origin + "/register");
+    await page.locator(".auth-mail-notice").waitFor();
+    assert.equal(await page.locator("input[type=password]").count(), 0);
+    assert.equal(await page.locator("input[type=email]").count(), 0);
+    if (browser.browserType().name() === "chromium")
+      await checkAccessibility(page);
+    await page.unroute(statusRoute);
+    await page.getByRole("button", {name: "Erneut prüfen"}).press("Enter");
+    await page.locator("#registration-username").waitFor();
     await page
       .getByRole("heading", { name: "Registrieren", exact: true })
       .waitFor();
     if (browser.browserType().name() === "chromium")
       await checkAccessibility(page);
+    assert.equal(await page.locator('input[type="password"][minlength="8"]').count(),2);
     await screenshot(page, "registrierung-390x844");
     await page.getByLabel("Benutzername", { exact: true }).fill(user.username);
     await page.getByLabel("E-Mail-Adresse", { exact: true }).fill(user.email);
@@ -140,9 +158,8 @@ test(
     await page.getByRole("checkbox", { name: "Angemeldet bleiben" }).check();
     await loginButton(page).focus();
     await page.keyboard.press("Enter");
-    await page
-      .getByRole("heading", { name: new RegExp(user.username), level: 1 })
-      .waitFor();
+    await page.waitForURL(origin + "/");
+    await accountName(page, user).waitFor();
     assert.equal(new URL(page.url()).pathname, "/");
     assert.ok(
       (await a.cookies()).some(
@@ -160,9 +177,7 @@ test(
       .waitFor();
     await screenshot(page, "profilmenue-1920x1080");
     await page.reload();
-    await page
-      .getByRole("heading", { name: new RegExp(user.username), level: 1 })
-      .waitFor();
+    await accountName(page, user).waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
     assert.ok(
       await page.evaluate(
@@ -172,19 +187,12 @@ test(
     await screenshot(page, "dashboard-auth-390x844");
     await page.setViewportSize({ width: 1920, height: 1080 });
 
-    await registerVerified(server, other, origin);
+    await registerVerified(server, { ...other, language: "de" }, origin);
     await otherPage.goto(origin + "/login");
     await fillCredentials(otherPage, other);
     await loginButton(otherPage).click();
-    await otherPage
-      .getByRole("heading", { name: new RegExp(other.username), level: 1 })
-      .waitFor();
-    assert.equal(
-      await otherPage
-        .getByRole("heading", { name: new RegExp(user.username), level: 1 })
-        .count(),
-      0,
-    );
+    await accountName(otherPage, other).waitFor();
+    assert.equal(await accountName(otherPage, user).count(), 0);
     await page.goto(origin + "/settings?bereich=Konto");
     await page.getByText("Diese Sitzung", { exact: true }).waitFor();
     await screenshot(page, "sitzungsuebersicht-1920x1080");
@@ -225,12 +233,8 @@ test(
     await page.getByRole("alert").filter({ hasText: "ungültig" }).waitFor();
     await fillCredentials(page, user, newer);
     await loginButton(page).click();
-    await page
-      .getByRole("heading", { name: new RegExp(user.username), level: 1 })
-      .waitFor();
+    await accountName(page, user).waitFor();
     await otherPage.reload();
-    await otherPage
-      .getByRole("heading", { name: new RegExp(other.username), level: 1 })
-      .waitFor();
+    await accountName(otherPage, other).waitFor();
   },
 );

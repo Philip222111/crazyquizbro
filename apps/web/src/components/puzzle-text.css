@@ -1,0 +1,32 @@
+.puzzle-strip {
+  display: inline-block;
+  height: auto;
+  max-width: 100%;
+  vertical-align: -0.17em;
+  color: #91e6fc;
+  font-size: clamp(0.85rem, 0.93em, 1.22rem);
+  overflow: visible;
+}
+.match-question-heading h1:has(.puzzle-strip) {
+  max-width: 100%;
+  line-height: 1.38;
+  font-size: clamp(1.25rem, 2vw, 1.9rem);
+  letter-spacing: -0.02em;
+}
+@media (forced-colors: active) {
+  .puzzle-strip {
+    color: CanvasText;
+  }
+}
+@media (max-width: 620px) {
+  .show-answers:has(.puzzle-strip),
+  .match-answers:has(.puzzle-strip) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .match-answer:has(.puzzle-strip) .match-option-text {
+    text-align: center;
+  }
+  .match-answer:has(.puzzle-strip) {
+    grid-template-columns: 1.8rem minmax(0, 1fr) 1.8rem;
+  }
+}

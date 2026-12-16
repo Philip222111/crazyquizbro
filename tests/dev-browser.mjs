@@ -1,12 +1,21 @@
-// Run from repository root with development ports 5173 and 3000 free.
-import { launchBrowser } from "./browser-fixture.mjs";
+// Run from the repository root. Prebuilt mode isolates ports from a running dev stack.
+import { launchBrowser, germanPage } from "./browser-fixture.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
-const web = "http://localhost:5173",
-  health = "http://localhost:3000/api/health";
+import { freePort } from "./system-fixture.mjs";
+
+const prebuilt = process.env.MINDCLASH_TEST_PREBUILT === "1";
+const webPort = prebuilt ? await freePort() : 5173;
+const apiPort = prebuilt ? await freePort() : 3000;
+assert.notEqual(webPort, apiPort);
+const host = prebuilt ? "127.0.0.1" : "localhost";
+const web = "http://" + host + ":" + webPort;
+const api = "http://" + host + ":" + apiPort;
+const health = api + "/api/health";
 const testDatabaseUrl = process.env.TEST_DATABASE_URL ?? "";
 const expectedStatus = testDatabaseUrl ? 200 : 503;
+const requestTimeoutMs = 5000; // Match the development setting in .env.example.
 const expectedLabel = testDatabaseUrl ? "Verbunden" : "Datenbank nicht bereit";
 for (const url of [web, health]) {
   if (
@@ -18,7 +27,7 @@ for (const url of [web, health]) {
     throw new Error("Port already in use: " + url);
 }
 const windows = process.platform === "win32";
-let dev;
+const children = [];
 let browser;
 let scratch;
 try {
@@ -37,31 +46,56 @@ try {
     });
     assert.equal(seed.status, 0, "Browser fixture seed failed");
   }
-  dev = spawn(
-    windows ? "corepack.cmd" : "corepack",
-    process.env.MINDCLASH_TEST_PREBUILT === "1"
-      ? ["pnpm", "--parallel", "-r", "run", "dev:watch"]
-      : ["pnpm", "dev"],
-    {
-      shell: windows,
-      detached: !windows,
-      stdio: "inherit",
-      env: {
-        ...process.env,
-        NODE_ENV: "development",
-        DATABASE_URL: scratch?.databaseUrl ?? "",
-        REDIS_URL: process.env.TEST_REDIS_URL ?? "",
-        PORT: "3000",
-        WEB_ORIGIN: web,
-        CORS_ORIGINS: web,
-        VITE_API_URL: "http://localhost:3000",
-        VITE_API_TIMEOUT_MS: "1200",
-      },
-    },
-  );
+  const env = {
+    ...process.env,
+    LOCAL_SOLO_EDITORIAL: "false",
+    NODE_ENV: "development",
+    BIND_HOST: "127.0.0.1",
+    DATABASE_URL: scratch?.databaseUrl ?? "",
+    REDIS_URL: process.env.TEST_REDIS_URL ?? "",
+    PORT: String(apiPort),
+    WEB_ORIGIN: web,
+    CORS_ORIGINS: web,
+    AUTH_WEB_ORIGIN: web,
+    WEBSOCKET_ALLOWED_ORIGINS: web,
+    VITE_API_URL: api,
+    VITE_API_TIMEOUT_MS: String(requestTimeoutMs),
+  };
+  const launch = (command, args, shell = false) =>
+    children.push(
+      spawn(command, args, {
+        shell,
+        detached: !windows,
+        stdio: "inherit",
+        env,
+      }),
+    );
+  const corepack = windows ? "corepack.cmd" : "corepack";
+  if (prebuilt) {
+    launch(process.execPath, ["apps/server/dist/main.js"]);
+    launch(
+      corepack,
+      [
+        "pnpm",
+        "--filter",
+        "@mindclash/web",
+        "exec",
+        "vite",
+        "--host",
+        host,
+        "--port",
+        String(webPort),
+        "--strictPort",
+      ],
+      windows,
+    );
+  } else {
+    launch(corepack, ["pnpm", "dev"], windows);
+  }
   let ready = false;
   for (let i = 0; i < 120; i++) {
-    if (dev.exitCode !== null) throw new Error("Development process exited");
+    if (children.some((child) => child.exitCode !== null))
+      throw new Error("Development process exited");
     ready = await Promise.all(
       [web, health].map((url) =>
         fetch(url).then(
@@ -79,7 +113,7 @@ try {
   }
   assert.ok(ready, "Both development services should respond");
   browser = await launchBrowser();
-  const page = await browser.newPage();
+  const page = await germanPage(browser);
   page.setDefaultTimeout(10000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -124,7 +158,7 @@ try {
   await page.getByRole("button", { name: "Erneut prüfen" }).click();
   await page.getByText(expectedLabel, { exact: true }).waitFor();
   await page.route(health, async (route) => {
-    await delay(1800);
+    await delay(requestTimeoutMs + 1000);
     await route.abort().catch(() => {});
   });
   await page.getByRole("button", { name: "Erneut prüfen" }).click();
@@ -133,9 +167,9 @@ try {
     .waitFor();
   await page.unroute(health);
   if (scratch) {
-    const swagger = await browser.newPage();
+    const swagger = await germanPage(browser);
     swagger.setDefaultTimeout(10000);
-    await swagger.goto("http://localhost:3000/api/docs/");
+    await swagger.goto(api + "/api/docs/");
     const title = swagger.locator(".swagger-ui .info .title");
     await title.waitFor();
     assert.match(await title.innerText(), /^MINDCLASH REST API/);
@@ -153,12 +187,13 @@ try {
   );
 } finally {
   await browser?.close();
-  if (dev?.exitCode === null) {
+  for (const child of children) {
+    if (!child.pid || child.exitCode !== null) continue;
     if (windows)
-      spawnSync("taskkill", ["/pid", String(dev.pid), "/t", "/f"], {
+      spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], {
         stdio: "ignore",
       });
-    else process.kill(-dev.pid, "SIGTERM");
+    else process.kill(-child.pid, "SIGTERM");
   }
   await scratch?.cleanup();
 }

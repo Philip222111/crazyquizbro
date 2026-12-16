@@ -12,6 +12,7 @@ import { RealtimeModule } from "./realtime/realtime.module.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { ProfilesModule } from "./profiles/profiles.module.js";
 
+import { GameModule } from "./game/game.module.js";
 import { AdminModule } from "./admin/platform.js";
 
 @Module({})
@@ -28,6 +29,7 @@ export class AppModule {
         AuthModule,
         ProfilesModule,
         AdminModule,
+        GameModule,
         ...(config.realtime.enabled ? [RealtimeModule] : []),
       ],
     };

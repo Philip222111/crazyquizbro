@@ -19,6 +19,7 @@ export async function startApi(t, databaseUrl = "") {
   const child = spawn(process.execPath, ["apps/server/dist/main.js"], {
     env: {
       ...process.env,
+      LOCAL_SOLO_EDITORIAL: "false",
       NODE_ENV: "test",
       PORT: String(port),
       WEB_ORIGIN: "http://localhost:5173",

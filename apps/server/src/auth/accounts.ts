@@ -6,6 +6,7 @@ import { PrismaService } from "../database/prisma.service.js";
 import { type LoginDto, type RegisterDto } from "./auth.dto.js";
 import { AuthMail } from "./mail.service.js";
 import { AuthSecurity, day, digest, minute, newSecret } from "./security.js";
+import { verifiedSessionRole } from "./factor-session.js";
 import { lockUser, Sessions, type Identity } from "./sessions.js";
 
 function invalidToken(): never {
@@ -21,8 +22,12 @@ export class Accounts {
     private readonly mail: AuthMail,
   ) {}
 
+  async mailStatus() {
+    return { available: await this.mail.available() };
+  }
+
   async register(input: z.infer<typeof RegisterDto.schema>) {
-    this.mail.checkConfigured();
+    await this.mail.checkConfigured();
     const { username, email, password } = input;
     const passwordHash = await this.security.hashPassword(password);
     const token = newSecret();
@@ -34,7 +39,7 @@ export class Accounts {
           passwordHash,
           status: "PENDING_VERIFICATION",
           profile: { create: { displayName: username } },
-          settings: { create: {} },
+          settings: { create: { language: input.language ?? "en" } },
           authTokens: {
             create: {
               purpose: "VERIFY_EMAIL",
@@ -46,7 +51,7 @@ export class Accounts {
         select: { id: true },
       });
       await this.security.event("registered", user.id);
-      this.mail.send(email, "verification", token);
+      this.mail.send(email, "verification", input.language, token);
     } catch (error) {
       if (
         !(error instanceof Prisma.PrismaClientKnownRequestError) ||
@@ -57,7 +62,10 @@ export class Accounts {
         where: { username: { equals: username, mode: "insensitive" } },
         select: { id: true },
       });
-      if (sameName) throw new ApiException("USERNAME_TAKEN", 409);
+      const claimed = await this.prisma.db.usernameClaim.count({
+        where: { key: digest(username) },
+      });
+      if (sameName || claimed) throw new ApiException("USERNAME_TAKEN", 409);
     }
     return { accepted: true };
   }
@@ -83,7 +91,11 @@ export class Accounts {
       !matches ||
       !account?.passwordHash ||
       (!["ACTIVE", "PENDING_VERIFICATION"].includes(account.status) &&
-        !(account.status === "SUSPENDED" && account.suspendedUntil && +account.suspendedUntil <= Date.now()))
+        !(
+          account.status === "SUSPENDED" &&
+          account.suspendedUntil &&
+          +account.suspendedUntil <= Date.now()
+        ))
     ) {
       await this.security.event("login_failed");
       throw new ApiException("INVALID_CREDENTIALS", 401);
@@ -94,14 +106,15 @@ export class Accounts {
       account.id,
       account.passwordHash,
       input.remember,
+      input.identity,
       previous,
     );
     await this.security.event("login", account.id);
     return session;
   }
 
-  request(email: string, purpose: AuthenticationTokenPurpose) {
-    this.mail.checkConfigured();
+  async request(email: string, purpose: AuthenticationTokenPurpose) {
+    await this.mail.checkConfigured();
     void this.issue(email, purpose).catch(() =>
       this.security.event("mail_request_failed"),
     );
@@ -122,12 +135,18 @@ export class Accounts {
         select: {
           id: true,
           email: true,
+          settings: { select: { language: true } },
           status: true,
           emailVerified: true,
           passwordHash: true,
         },
       });
-      if (!user || !user.passwordHash) return null;
+      if (
+        !user ||
+        !user.passwordHash ||
+        user.email.toLowerCase() !== email.toLowerCase()
+      )
+        return null;
       const verify = purpose === "VERIFY_EMAIL";
       if (
         verify
@@ -145,7 +164,11 @@ export class Accounts {
         create: { ...data, userId: user.id, purpose },
         update: data,
       });
-      return { id: user.id, email: user.email };
+      return {
+        id: user.id,
+        email: user.email,
+        language: user.settings?.language,
+      };
     });
     await this.security.event(
       purpose === "VERIFY_EMAIL" ? "verification_requested" : "reset_requested",
@@ -155,6 +178,7 @@ export class Accounts {
       this.mail.send(
         account.email,
         purpose === "VERIFY_EMAIL" ? "verification" : "reset",
+        account.language,
         token,
       );
   }
@@ -209,15 +233,20 @@ export class Accounts {
       async (tx, id) => {
         const user = await tx.user.findUnique({
           where: { id },
-          select: { status: true, email: true, emailVerified: true },
+          select: {
+            status: true,
+            email: true,
+            emailVerified: true,
+            settings: { select: { language: true } },
+          },
         });
         if (user?.status !== "ACTIVE" || !user.emailVerified) invalidToken();
         await this.replacePassword(tx, id, passwordHash);
-        return { id, email: user.email };
+        return { id, email: user.email, language: user.settings?.language };
       },
     );
     await this.security.event("password_reset", changed.id);
-    this.mail.send(changed.email, "changed");
+    this.mail.send(changed.email, "changed", changed.language);
     return { changed: true };
   }
 
@@ -225,7 +254,11 @@ export class Accounts {
     const id = identity.user.id;
     const user = await this.prisma.db.user.findUnique({
       where: { id },
-      select: { email: true, passwordHash: true },
+      select: {
+        email: true,
+        passwordHash: true,
+        settings: { select: { language: true } },
+      },
     });
     if (
       !(await this.security.matches(currentPassword, user?.passwordHash)) ||
@@ -246,13 +279,22 @@ export class Accounts {
             passwordHash: user.passwordHash,
           },
         },
-        select: { id: true },
+        select: {
+          verifiedRole: true,
+          factorVerifiedAt: true,
+          user: { select: { role: true } },
+        },
       });
       if (!current) throw new ApiException("UNAUTHENTICATED", 401);
+      if (
+        current.user.role !== "PLAYER" &&
+        verifiedSessionRole(current) !== current.user.role
+      )
+        throw new ApiException("FORBIDDEN", 403);
       await this.replacePassword(tx, id, passwordHash);
     });
     await this.security.event("password_changed", id);
-    this.mail.send(user.email, "changed");
+    this.mail.send(user.email, "changed", user.settings?.language);
     return { changed: true };
   }
 
@@ -261,6 +303,7 @@ export class Accounts {
     id: string,
     passwordHash: string,
   ) {
+    await tx.pendingEmailChange.deleteMany({ where: { userId: id } });
     await tx.user.update({ where: { id }, data: { passwordHash } });
     await tx.authenticationToken.deleteMany({
       where: { userId: id, purpose: "RESET_PASSWORD" },

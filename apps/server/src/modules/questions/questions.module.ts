@@ -8,6 +8,7 @@ import { pageMeta, pageWindow } from "../../common/pagination.js";
 import { ApiException } from "../../common/errors.js";
 import { uuid } from "../../common/validation.js";
 import {
+  publishedRevisionJoin,
   questionDetails,
   questionFilter,
   questionSnapshot,
@@ -97,8 +98,7 @@ export class QuestionsService {
       >`
         SELECT q.id,q."publishedVersion" AS version,r.snapshot AS previous
         FROM "Question" q
-        LEFT JOIN "QuestionRevision" r ON r."questionId"=q.id AND r.version=q."publishedVersion"
-        CROSS JOIN LATERAL(SELECT coalesce(r.snapshot,to_jsonb(q)) AS content) release
+        ${publishedRevisionJoin}
         JOIN "Category" c ON c.id=(release.content->>'categoryId')::uuid
         WHERE q."publishedVersion" IS NOT NULL AND ${Prisma.join(conditions, " AND ")}
         ORDER BY q.id LIMIT ${window.take} OFFSET ${window.skip}`;

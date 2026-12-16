@@ -7,10 +7,11 @@ import {
   LOGGER,
   type RuntimeConfig,
 } from "../config/runtime-config.js";
-import { ApiException } from "../common/errors.js";
+import { ApiException, RateWindowException } from "../common/errors.js";
 import type { JsonLogger } from "../common/logger.js";
 import { PrismaService } from "../database/prisma.service.js";
 import { RedisService } from "../redis/redis.service.js";
+import { RedisHttpRateStore } from "../common/redis-http-rate-store.js";
 
 export const secretPattern = /^[A-Za-z0-9_-]{43}$/;
 export const newSecret = () => randomBytes(32).toString("base64url");
@@ -40,12 +41,15 @@ async function bounded<T>(work: () => Promise<T>): Promise<T> {
 @Injectable()
 export class AuthSecurity {
   private dummyHash?: Promise<string>;
+  private readonly matchReads: RedisHttpRateStore;
   constructor(
     @Inject(CONFIG) private readonly config: RuntimeConfig,
     @Inject(LOGGER) private readonly logger: JsonLogger,
     private readonly redis: RedisService,
     private readonly prisma: PrismaService,
-  ) {}
+  ) {
+    this.matchReads = new RedisHttpRateStore(redis, config.rateWindowMs);
+  }
 
   hashPassword(password: string) {
     return bounded(() => hash(password, argon));
@@ -71,26 +75,42 @@ export class AuthSecurity {
     return matches && encoded === passwordHash;
   }
 
+  // The owner comes from the validated session, never from request headers.
+  // Count across all matches and sessions of the same player.
+  async limitMatchRead(userId: string) {
+    const { totalHits, resetTime } = await this.matchReads.increment(
+      "player-snapshot:" + userId,
+    );
+    if (totalHits > this.config.rateMax) {
+      const remaining = resetTime ? resetTime.getTime() - Date.now() : this.config.rateWindowMs;
+      throw new RateWindowException(Math.max(1, Math.ceil(remaining / 1000)));
+    }
+  }
+
   async limit(action: string, ip: string, identity?: string, accountLimit = 6) {
     const key = (scope: string, value: string) =>
       this.redis.keys.key(
         "ratelimit",
         "auth-" + digest(action + "|" + scope + "|" + value),
       );
-    const allowed = await this.redis.atomic(
-      `local allowed = 1
+    const retryMs = await this.redis.atomic(
+      `local retry = 0
       for i, k in ipairs(KEYS) do
         local value = redis.call('INCR', k)
         if value == 1 then redis.call('PEXPIRE', k, ARGV[1]) end
-        if value > tonumber(ARGV[i + 1]) then allowed = 0 end
+        if value > tonumber(ARGV[i + 1]) then
+          local ttl = redis.call('PTTL', k)
+          if ttl < 1 then ttl = tonumber(ARGV[1]) end
+          retry = math.max(retry,ttl)
+        end
       end
-      return allowed`,
+      return retry`,
       identity ? [key("ip", ip), key("identity", identity)] : [key("ip", ip)],
       [15 * minute, 35, accountLimit],
     );
-    if (allowed !== 1) {
+    if (retryMs !== 0) {
       this.logger.event("WARN", "auth.rate_limited", { action });
-      throw new ApiException("RATE_LIMITED", 429);
+      throw new RateWindowException(typeof retryMs === "number" && retryMs > 0 ? Math.ceil(retryMs/1000) : 900);
     }
   }
 

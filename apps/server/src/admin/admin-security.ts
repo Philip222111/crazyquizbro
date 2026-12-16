@@ -1,3 +1,4 @@
+import {verifiedSessionRole} from "../auth/factor-session.js";
 import {
   Injectable,
   SetMetadata,
@@ -17,7 +18,7 @@ import { PrismaService } from "../database/prisma.service.js";
 const permission = Symbol("adminPermission");
 export const Requires = (right: AdminRight) => SetMetadata(permission, right);
 export function assertAllowed(identity: Identity, right: AdminRight) {
-  if (!allowed(identity.user.role, right))
+  if (identity.verifiedRole !== identity.user.role || !allowed(identity.user.role, right))
     throw new ApiException("FORBIDDEN", 403);
 }
 @Injectable()
@@ -83,6 +84,8 @@ export class AdminWrites {
             expiresAt: { gt: new Date() },
           },
           select: {
+            verifiedRole: true,
+        factorVerifiedAt:true,
             user: {
               select: {
                 role: true,
@@ -102,6 +105,7 @@ export class AdminWrites {
           throw new ApiException("UNAUTHENTICATED", 401);
         const current = {
           ...actor,
+          verifiedRole: verifiedSessionRole(session),
           user: { ...actor.user, role: session.user.role },
         };
         assertAllowed(current, right);

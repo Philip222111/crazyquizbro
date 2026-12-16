@@ -1,5 +1,7 @@
 # Offene Integration
 
+Die Integrationsbasis und der aktuell verbleibende Arbeitsumfang sind im [Stabilisierungsbericht nach Task 19.1](PROJECT_STABILIZATION_TASK_19_1.md) festgehalten. Frühere Abschnitte bezeichnen den damaligen Stand.
+
 ## Task 14
 
 Die spätere Quiz-Engine konsumiert eine geeignete veröffentlichte Fassung und stellt die Auswertung bereit. Medien, KI-Erzeugung, manuelle Barrierefreiheit und Produktionsbetrieb stehen für die jeweiligen Arbeitspakete aus.

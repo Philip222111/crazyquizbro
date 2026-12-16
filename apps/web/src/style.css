@@ -49,15 +49,10 @@
   font-family: var(--font-body);
   color: var(--text);
   background: var(--background);
-  color-scheme: dark;
 }
 body {
   margin: 0;
-  background: radial-gradient(
-    ellipse at 80% 35%,
-    color-mix(in srgb, var(--primary) 12%, transparent) 0,
-    transparent 50%
-  );
+  background: var(--background);
 }
 .shell {
   width: min(100% - 2.5rem, 64rem);
@@ -176,14 +171,15 @@ h2 {
 }
 button {
   border-radius: var(--radius-sm);
-  background: var(--primary-solid);
+  background: var(--raised);
   color: var(--text);
+  border: 1px solid var(--control-border);
   padding: 0.65rem 0.95rem;
   font-weight: 650;
   cursor: pointer;
 }
-button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--primary-solid) 85%, white);
+:where(button:hover:not(:disabled)) {
+  background: color-mix(in srgb, var(--raised) 92%, var(--text));
 }
 button:disabled {
   opacity: 0.55;

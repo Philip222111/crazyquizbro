@@ -1,5 +1,8 @@
 import {
   API,
+  defaultLocale,
+  isLocale,
+  type Locale,
   CATEGORY_PATH,
   CATEGORY_TREE_MAX_DEPTH,
   CATEGORY_TREE_MAX_NODES,
@@ -9,6 +12,7 @@ import {
   type PublicCategory,
   type VersionResponse,
 } from "@mindclash/shared";
+import { localizeCategory } from "./i18n/categories";
 import { api, ApiClientError, object } from "./api-client";
 
 function string(value: unknown) {
@@ -96,7 +100,14 @@ function categoryTree(value: unknown): CategoryNode[] {
     depth: number,
   ): CategoryNode {
     const node = category(value);
-    const { children } = object(value);
+    const { children, trainingCounts } = object(value);
+    const counts: CategoryNode["trainingCounts"] = {};
+    if (trainingCounts !== undefined) {
+      for (const [code, count] of Object.entries(object(trainingCounts))) {
+        if (!isLocale(code)) throw new ApiClientError("invalid");
+        counts[code] = integer(count);
+      }
+    }
     if (
       node.parentId !== parent ||
       seen.has(node.id) ||
@@ -108,6 +119,7 @@ function categoryTree(value: unknown): CategoryNode[] {
     seen.add(node.id);
     return {
       ...node,
+      ...(trainingCounts !== undefined && { trainingCounts: counts }),
       children: children.map((child) => decode(child, node.id, depth + 1)),
     };
   }
@@ -116,23 +128,32 @@ function categoryTree(value: unknown): CategoryNode[] {
 
 let cachedTree: { roots: CategoryNode[]; expiresAt: number } | undefined;
 
-export async function getCategoryTree(signal: AbortSignal, reuse = true) {
+export async function getCategoryTree(
+  signal: AbortSignal,
+  reuse = true,
+  locale: Locale = defaultLocale,
+) {
+  const translate = (node: CategoryNode): CategoryNode => ({
+    ...localizeCategory(node, locale),
+    children: node.children.map(translate),
+  });
   signal.throwIfAborted();
   if (reuse && cachedTree && cachedTree.expiresAt > Date.now())
-    return cachedTree.roots;
+    return cachedTree.roots.map(translate);
   const roots = await api.get(CATEGORY_PATH + "/tree", categoryTree, {
     signal,
   });
   cachedTree = { roots, expiresAt: Date.now() + 10000 };
-  return roots;
+  return roots.map(translate);
 }
 
 export async function getFeaturedCategories(
   signal: AbortSignal,
   favorites: readonly string[] = [],
+  locale: Locale = defaultLocale,
 ) {
+  const roots = await getCategoryTree(signal, true, locale);
   if (favorites.length) {
-    const roots = await getCategoryTree(signal);
     const ids = new Set(favorites);
     const preferred = (node: CategoryNode): boolean =>
       ids.has(node.id) || node.children.some(preferred);
@@ -143,13 +164,8 @@ export async function getFeaturedCategories(
       preferred: favored.length > 0,
     };
   }
-  const page = await api.get(
-    CATEGORY_PATH + "?level=root&sort=order&limit=6",
-    categoryPage,
-    { signal },
-  );
   return {
-    items: page.data.filter(({ parentId }) => parentId === null).slice(0, 6),
+    items: roots.slice(0, 6),
     preferred: false,
   };
 }
@@ -169,5 +185,8 @@ export async function getCategories(signal: AbortSignal) {
   ) {
     roots.push(...(await read(page)).data);
   }
-  return { total: first.meta.total, roots: roots.slice(0, 100) };
+  return {
+    total: first.meta.total,
+    roots: roots.slice(0, 100),
+  };
 }

@@ -1,5 +1,9 @@
 # Sicherheitskonzept
 
+## Gemeinsame HTTP-Limits und Produktionsfreigabe
+
+Mehrere Instanzen können mit `RATE_LIMIT_SHARED=true` das Anwendungslimit gemeinsam in Redis lagern. Liveness behält ein getrenntes lokales Budget. Express wertet vom Client gelieferte Proxy-Header weiterhin nicht als Vertrauensquelle aus. Die Produktionsfreigabe für privilegierte Konten bleibt bis zur Umsetzung und Abnahme verpflichtender Zwei-Faktor-Authentifizierung und sicherer Wiederherstellung offen. [Betriebsvoraussetzungen](docs/DEPLOYMENT_PREPARATION.md)
+
 ## Redaktionelle Inhalte
 
 Redaktionsrouten trennen Spielerdaten von Lösungen und protokollieren Änderungen ohne Lösungspayload. [Sicherheitsregeln](docs/QUESTION_SECURITY.md)

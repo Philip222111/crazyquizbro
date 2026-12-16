@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 
 const require = createRequire(
@@ -82,7 +82,7 @@ test(
     t.after(() => server.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const context = await germanContext(browser, { reducedMotion: "reduce" });
     const page = await context.newPage();
     const errors = [];
     const apiRequests = [];
@@ -93,11 +93,12 @@ test(
     });
     await page.goto(`http://127.0.0.1:${port}/dev/design-system`);
     await page
-      .getByRole("heading", { name: "Wissen trifft Strategie." })
+      .getByRole("heading", { name: "MINDCLASH Designsystem" })
       .waitFor();
     assert.equal(await page.locator("#welten .ds-world").count(), 25);
     const emblems = page.locator("#raenge .ds-card > svg");
-    assert.equal(await emblems.count(), 9);
+    assert.equal(await emblems.count(), 10);
+    assert.equal(await emblems.last().getAttribute("aria-label"), "Mindmaster");
     const silhouettes = await emblems.evaluateAll((nodes) =>
       nodes.map((node) =>
         Array.from(node.querySelectorAll("path"), (path) =>
@@ -105,7 +106,7 @@ test(
         ).join("|"),
       ),
     );
-    assert.equal(new Set(silhouettes).size, 9);
+    assert.equal(new Set(silhouettes).size, 10);
     assert.equal(await page.locator("#arena .ds-player").count(), 2);
     assert.equal(await page.getByRole("timer").textContent(), "00:26");
     assert.equal(
@@ -206,7 +207,7 @@ test(
       await page.setViewportSize({ width, height });
       await page.reload();
       await page
-        .getByRole("heading", { name: "Wissen trifft Strategie." })
+        .getByRole("heading", { name: "MINDCLASH Designsystem" })
         .waitFor();
       assert.equal(
         await page.evaluate(

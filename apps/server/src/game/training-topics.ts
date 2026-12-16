@@ -1,0 +1,117 @@
+// Additional training topics for existing public OpenTDB records. Keep the
+// original release, attribution and question identity in every selection.
+export const trainingTopics: Readonly<Record<string, readonly string[]>> = {
+  "handwerk": [
+    "en.opentdb.66097ae8049349f42811900a359c605dde19261eba3e86900c35ff5d0c05df22",
+    "en.opentdb.fbb59ff8560c2be5087d4c84c30b01e97e32df4ec3e82534cd8b73b514b1b1d8",
+    "en.opentdb.637a47f61ce2a61355c4755cad5e5d57328eb2365a26bc44df7c4babcffccb9e",
+    "en.opentdb.a8a1a0a04bdc0f3d30b781fe4cf98093409c115dda81091937ab7dd558ec1b82",
+    "en.opentdb.9d8df4f30997ddb3925a1e6ccadb3bb302b049717f42e6525b0eb71a23afc323",
+    "en.opentdb.ad67805126a584feff4dd6004055e7cce9b069b9fecaea380dec84cf7242a545"
+  ],
+  "psychologie": [
+    "en.opentdb.5873af0bdd659c5aaf409f12649d5e95a7c5f023e05ca66bf8fcb116a29d0f76",
+    "en.opentdb.c0c6bed5072777ca615f0e6cd1e0d78f148a4203a22eb74e437b8465064e624c",
+    "en.opentdb.a65b4836ff3435bfec5be3f49d17671d7071c372814c558d8f766dbcc92cd21d",
+    "en.opentdb.a79d25f24d28b85a87d5a28e3cf7c5ae8b6c3bd3b7b28e0d2bc60cc962ab82ac",
+    "en.opentdb.23b3a589dd3aca46b36719b93f39afc23db40af899bfa020d155bb319f482481",
+    "en.opentdb.b215571a60bcd6e1cf364667133e1eca4d8525af56b5c6a34a2f295ad13fa6fc",
+    "en.opentdb.b4b633b3a15da74166529d9930bb7d3178befbf0f17037d0cbadd6734817769b",
+    "en.opentdb.65aeee866b9968e9404d70447a6d0ab41df16076e6c6d2f3618ceee3d28aa323",
+    "en.opentdb.44b3067673b60465d39e70fef8de3fd0dae0789a4f63d70f4287da6e71f70d2b",
+    "en.opentdb.165e4deca920777ea8323e1af515223db8a240787f71f390c1df59d380928643"
+  ],
+  "aktualitaet": [
+    "en.opentdb.b9085980c200e46c32c0d017a48da55d9685dc431dc0137636a4762fe39264f1",
+    "en.opentdb.e0b1f77054692330cd125b2027bf4831a5d912760201d779aee0c231f3d1002e",
+    "en.opentdb.e8f945828bd8b0d44c8bdd5e58844db54976209358478276e650905cfde46f2a",
+    "en.opentdb.a4c7e1a3ab68a97bd05d044c86d269c27c3c5cbdfa2270503c1c3790a6c30a9e",
+    "en.opentdb.5bbfec4f88153b343c5636ccdb819bb02a405fa8f6d371532c8f921804a8edd9",
+    "en.opentdb.204470696566a47222911841696f7bb740891af59f4e9f22d7ee19a7493e6214"
+  ],
+  "wirtschaft": [
+    "en.opentdb.f8090892318ae413c7463d920fa5b5536585c5aa80d572960c27e798bd9cc25a",
+    "en.opentdb.2bbe62607c25eba89885126d2c6ea21d2e82c200ab4310666db3ddde1b7c8b13",
+    "en.opentdb.205122557df9f2c10b98045e33e3e9862f3b8a287d60670f09743b5d8ecd0473",
+    "en.opentdb.60ee19d9a38e8fe85a8cc1a2ae8b2e21d79f0509e8e4fb802907cd3c614a83c8",
+    "en.opentdb.8cf59310f33c84db759246942a1ea1949e7b5d84de82fd3c379e6f2d179924fd",
+    "en.opentdb.886375d7f5aaf08c79aeda58f10031aa68187bb52d27537fea6df74f5fbfab0d",
+    "en.opentdb.1bd141c9a2f8dfc89559082f5a2ec5fe171f971e3c531b5b21fe835179bcc0ff",
+    "en.opentdb.be9436d49fd4d7ff455bb04384e247483dd23053a1f72b228c904f92d30f4f8a",
+    "en.opentdb.853b464d2a988f85b34765708f0e58c95e9b28257c0224e042bcd3ffab742322",
+    "en.opentdb.92e95680bc93397fecba789f296a8f0aa556385d304344d66f3a8bf84da219a4"
+  ],
+  "essen-trinken": [
+    "en.opentdb.9597427a088c930d48cb4ad1fef7ba62c26dd532d3ba046e6e009c338886f72e",
+    "en.opentdb.e123a16f8b21a8ed3db0d4da3bc94e1c9b45a8f4f933297678f9ae3473979d3d",
+    "en.opentdb.5e756880d86d854bb411f3382b7a093c06021db97a27f29b6a934a968ba7f1ac",
+    "en.opentdb.964ff57d7d4d5ebce068bbcb33dffbb6a1e03de3791557c9eaf68eef6dba648f",
+    "en.opentdb.ef892d0f1b76d63e31860d09bad96786231ca45fe5bf2bce3dd1633f73517b84",
+    "en.opentdb.a2cb3d25988d66e61ee83d8cf4caf05378c7b92b67aaac4fc1ea14add94f8f6f",
+    "en.opentdb.225a07b19ccf6d9b665ece65292102eb541a5d62257a51826b3f44d12ecaca1f",
+    "en.opentdb.e16e381ac39c44b40eda791970c254e633a5c41ea38386b412ce548e821d84e9",
+    "en.opentdb.41dceee991c1e5f0b4d06089918e221740fb2bc0ba18e0a87da046662f76b723",
+    "en.opentdb.e4e6d5fdcb33d5d183d217993008f783f34d218e5277c6c823eefa55bf49756a",
+    "en.opentdb.a18a86c1b76bc79d228f7f4e90a8513bced64c2f3803d7da596785db75009479",
+    "en.opentdb.9a04be063792b69530257fb2ff90a0020129612b7e86f6cefb700d10343eeee9"
+  ],
+  "sprachen": [
+    "en.opentdb.ec7eec6a9abf34f4d66a59c4be8a379a4475fa69bf2451d26730fa6060908bf9",
+    "en.opentdb.705f529fe511d0666dccb4b06cb45b4636b1bc5fefe8432baf41bfbf566f7c61",
+    "en.opentdb.85e6a7e18a9da6135a732ff8e63945ebef9be5c7540003a7e68b5b7b7b1b92e4",
+    "en.opentdb.16cfab91e70ef635106288f5d1b67fe153a1bfb16a4306561a2ddbea4cab0836",
+    "en.opentdb.e0f88945845b1b84a098dd34cfae1c8e83ea2b4ee1062233b29a448a34ffd0af",
+    "en.opentdb.6682ed2dd6b4badc4e092b0b41d1b4ba1a96bd875ac1b3c35e343990527f5e01",
+    "en.opentdb.9a783ee25398fb9ae52f53eff7208cfd7a2e96133b1bb2b3c02caef59bb108fb",
+    "en.opentdb.825ebd25163ee3e13d15823344b41d8594016be238bfabaa061c6bbf6920a5d1",
+    "en.opentdb.c8a859254d4e9c2dadf38743468d519235312aa57e8b2857c5ec35a1b139ee83",
+    "en.opentdb.f0667bb6c40f12c21cd7b3fe0b24024d97fd95bc79ff701d8971ac04848d3318",
+    "en.opentdb.00332b93552fdd932a2d8decb1e22cca0701a28169830a76bf22d111898865b8",
+    "en.opentdb.f6bcb72ff82cbce49ef079c03d59678606764dd7c55760f07c0c545a1e3244ea",
+    "en.opentdb.05895d524e3059e7128c06bdf04969208ad6de9d4a3f5228837ff0e4cc50ceff",
+    "en.opentdb.a06db17d68b620d85b275c38df740745360467bcd636ad429a6f89064cb89c5b",
+    "en.opentdb.b19ccd8fe88967f6ce71ae92c8e2d95c534ccbac5374e046ec742d4778480f0b",
+    "en.opentdb.6ab8c31b3304075ae58e4be29dd2af8a5410f3ba6fa34b954e5cbbdaddc88fcd",
+    "en.opentdb.670000a813d4d5bc95daffc6b9c6e45d753a316829694400f415eaff7693d3da",
+    "en.opentdb.d5dd95f08a1af4b31fbc8e5ce9ec8d1ae4506604841caef85eeccfde6f105b5a",
+    "en.opentdb.539acec4ce0c7a07e9ffb5a8157032da624da98d9ed8936e5a8fe42cf967b1b4",
+    "en.opentdb.d8c522e51dfe9e8f301f6a099289c15adaf4ef2a7adcd35c5f1b5352e97a4afb"
+  ],
+  "medizin": [
+    "en.opentdb.d726a18fff3d7b40342fc220694563e00d6be7b4e2b3b707111a0248d0fef8b2",
+    "en.opentdb.54a3779076f29c074618cddf6ff673ddfed756312a14898907eff624076c7445",
+    "en.opentdb.72751a52090e1d9de5022b780bcfd1c269ddbae6efa5ef4f6f33dff8c99c31a0",
+    "en.opentdb.4ff0f06838cd8ad92086ce20d02ced83e11608c51480ef28771a6d117033bba0",
+    "en.opentdb.df4db6c3617f04f2848ca37253425c85e3cb72d135b7d643d681551b25df8628",
+    "en.opentdb.89dc66617869c0f97e9302a298cc35ae36511b85dcc1284c7908202d8e748ff6",
+    "en.opentdb.a897226de0c529a4979048c4854f77f8e9cda6178f38a308b3b5acde53bf71b2",
+    "en.opentdb.0de7619091fa7d9079a269a931fc0c0fb44130088bcf91b01dc8d004cd3e3b37",
+    "en.opentdb.e2ac29c073bf23d96559587fddf4e96c1129bdb97cdc96b97bd969f8222abde5",
+    "en.opentdb.9098e36b334ed4bf5ef196275b9f3c334a2e19d8937ffadafb4cb04e928cd42b",
+    "en.opentdb.794334a870b09ba30fdc658c0e46e50796f1ad3086f135fed97dbb6e27e898b4"
+  ],
+  "weltraum": [
+    "en.opentdb.04ac9502c8710c30c0fdca381ccd616ed43b2e4819cc3725c5d2783838b9dd9c",
+    "en.opentdb.e099088577f15ff7dfef846baa596cbf933a19d47fe5ffb56ce98f85145bf2fb",
+    "en.opentdb.3b7e937ffd110d6e65aa54a92a05ef10a1391534a9b384022ec68297f487f7be",
+    "en.opentdb.0d1fb444e5d350515c02551b8ce0c8dce7dfae3d2afa96760e0e1cd9486816c8",
+    "en.opentdb.8eedf965022dcd3d0600a4a1c324aa72261a0ea43ce92b6f7963cf6a5106de47",
+    "en.opentdb.6629d120d50892d98b781567ccbb5954cf1e3b82502c49cbd8b5ea782a85a064",
+    "en.opentdb.8d46520dc6fd580ab35af90bfdbcf76f45f15e5fa7fd31aa2b31a8b49fc9166b",
+    "en.opentdb.cd5ef632dd75c81565ec3d94fefbc7fd59ce2e36184eddb0c6c195a5cd817e99",
+    "en.opentdb.581ea6aa144565a58aa504a9a6fef1840f4d5d595b236c7b6ddee4b844792c82",
+    "en.opentdb.09a95230c5cc95623f3087e7bc3522c4d82b0748414aab978f2317bdd38af278",
+    "en.opentdb.ba30bf74de10f7eedf6de99d04ca1fcf57fa4597e570941c5c290ca21eb77066",
+    "en.opentdb.371f727c42fa8f2922e01b2055c0118c375147f8b301a8fc1bfbddcb29a4a046",
+    "en.opentdb.e3c38961b3264d9bde78e2949a17f5d92f8d1c1f0702ddf556a3a9ddacb95798"
+  ],
+  "logik-raetsel": [
+    "en.opentdb.ec54983472d4f33c41041fbc6b6e3b7a3f424a66b596c396b965402437ac6393",
+    "en.opentdb.d5b378de72d95144f0065b3302f5e4438b25197c58aaeb4f6b2f440031a40890",
+    "en.opentdb.46d59f785f6eed087ccfa082f5bf4315fce33260a920d830c5bf71ee38e9b01d",
+    "en.opentdb.30d9655305d7f5d2a98905bceeddaedca1803036a2c311145fc9929c7a804d8c",
+    "en.opentdb.9b7abf54f42b6f78ac744b209855a6e9dcd3349d25cf5fe58ae5668166c2c9b1",
+    "en.opentdb.b121a6535714d5d0b933a30e3dec01fa3d46fe8e9ffcc9622de9aaa868eb674b",
+    "en.opentdb.00b027e610d9ce962eee713a976610a039bd2eddaf519e97881f8b2e58c9ec56"
+  ]
+};

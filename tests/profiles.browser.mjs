@@ -5,10 +5,11 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import {
   authEnvironment,
   credentials,
+  mailLink,
   registerVerified,
 } from "./auth-fixture.mjs";
 import { seedProfileTopics } from "./profile-fixture.mjs";
@@ -36,13 +37,13 @@ async function shot(page, name) {
   });
 }
 
-async function signIn(page, origin, user) {
+async function signIn(page, origin, user, displayName = user.username) {
   await page.goto(origin + "/login");
   await page.getByLabel("Benutzername oder E-Mail-Adresse").fill(user.username);
   await page.getByLabel("Passwort", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
   await page
-    .getByRole("heading", { level: 1, name: new RegExp(user.username) })
+    .getByRole("heading", { level: 1, name: new RegExp(displayName) })
     .waitFor();
 }
 
@@ -55,7 +56,35 @@ test(
     const { server, database } = await authEnvironment(t, origin);
     const { roots } = await seedProfileTopics(database);
     const user = credentials();
-    await registerVerified(server, user, origin);
+    await registerVerified(server, { ...user, language: "de" }, origin);
+    const peer = credentials();
+    await registerVerified(server, { ...peer, language: "de" }, origin);
+    const people = await database.db.user.findMany({
+      where: { username: { in: [user.username, peer.username] } },
+      select: { id: true },
+    });
+    const fixture = await database.db.match.create({
+      data: {
+        mode: "profile-test",
+        ruleVersion: "test",
+        participants: {
+          create: people.map(({ id }, i) => ({ playerId: id, score: i + 1 })),
+        },
+      },
+      include: { participants: true },
+    });
+    const results = await Promise.all(
+      fixture.participants.map((row, index) =>
+        database.db.matchResult.create({
+          data: {
+            matchId: fixture.id,
+            participantId: row.id,
+            outcome: index === 0 ? "WON" : "LOST",
+            placement: index + 1,
+          },
+        }),
+      ),
+    );
     const previous = process.env.VITE_API_URL;
     process.env.VITE_API_URL = server.base;
     t.after(() => {
@@ -71,11 +100,11 @@ test(
     const browser = await launchBrowser();
     t.after(() => browser.close());
     t.diagnostic(browser.browserType().name() + " " + browser.version());
-    const first = await browser.newContext({
+    const first = await germanContext(browser, {
       viewport: { width: 390, height: 844 },
       reducedMotion: "reduce",
     });
-    const second = await browser.newContext({
+    const second = await germanContext(browser, {
       viewport: { width: 1440, height: 900 },
       reducedMotion: "reduce",
     });
@@ -172,6 +201,19 @@ test(
     await page.getByRole("button", { name: "Einstellungen speichern" }).click();
     await page.getByText("Deine Einstellungen wurden gespeichert.").waitFor();
     await shot(page, "privatsphaere");
+    const viewer = await germanContext(browser);
+    const viewerPage = await viewer.newPage();
+    await signIn(viewerPage, origin, peer);
+    await viewerPage.goto(origin + "/profile/" + user.username);
+    await viewerPage
+      .getByText("Helvetia Testspiel", { exact: true })
+      .first()
+      .waitFor();
+    assert.equal(
+      await viewerPage.getByText(user.email, { exact: false }).count(),
+      0,
+    );
+    await viewer.close();
     await secondPage.goto(origin + "/profile/" + user.username);
     await secondPage.getByText("Helvetia Testspiel", { exact: true }).waitFor();
     assert.equal(
@@ -185,7 +227,7 @@ test(
       0,
     );
     await shot(secondPage, "oeffentliches-profil");
-    await signIn(secondPage, origin, user);
+    await signIn(secondPage, origin, user, "Helvetia Testspiel");
     await page.goto(origin + "/universe");
     await page.getByRole("heading", { name: "Lokale Gastauswahl" }).waitFor();
     await shot(page, "gastdaten");
@@ -243,6 +285,41 @@ test(
     await page.goto(origin + "/settings?bereich=Konto");
     await page.getByRole("heading", { name: "Aktive Sitzungen" }).waitFor();
     await shot(page, "sicherheitsuebersicht");
+    const newName = credentials().username;
+    const newEmail = credentials().email;
+    const previousName = user.username;
+    const password = page.getByLabel("Mit aktuellem Passwort bestätigen");
+    const submit = page.getByRole("button", {
+      name: "Kontoänderung bestätigen",
+    });
+    await page.getByRole("button", { name: "Kontodaten ändern" }).click();
+    await page.getByLabel("Neuer Benutzername").fill(newName);
+    await password.fill(user.password);
+    await submit.click();
+    await page.getByText("Benutzername geändert.", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Diese Sitzung beenden" }).click();
+    user.username = newName;
+    await signIn(page, origin, user, "Helvetia Testspiel");
+    await page.goto(origin + "/profile/" + previousName);
+    await page
+      .getByText("Helvetia Testspiel", { exact: true })
+      .first()
+      .waitFor();
+    await page.goto(origin + "/settings?bereich=Konto");
+    await page.getByRole("button", { name: "Kontodaten ändern" }).click();
+    await page
+      .getByLabel("Kontoänderung", { exact: true })
+      .selectOption("email");
+    await page.getByLabel("Neue E-Mail-Adresse").fill(newEmail);
+    await password.fill(user.password);
+    await submit.click();
+    await page.goto(await mailLink(newEmail, "/verify-email"));
+    await page
+      .getByRole("button", { name: "E-Mail-Adresse bestätigen" })
+      .click();
+    await page.getByText("Deine E-Mail-Adresse wurde bestätigt.").waitFor();
+    user.email = newEmail;
+    await signIn(page, origin, user, "Helvetia Testspiel");
     await page.goto(origin + "/settings?bereich=Datenschutz");
     const downloaded = page.waitForEvent("download");
     await page
@@ -252,7 +329,22 @@ test(
       await readFile(await (await downloaded).path(), "utf8"),
     );
     assert.equal(exported.account.email, user.email);
+    assert.equal(exported.matches.length, 1);
+    assert.equal(exported.matches[0].results.length, 1);
+    assert.equal(exported.matches[0].match.id, fixture.id);
+    assert.deepEqual(
+      exported.usernames.map((x) => x.name),
+      [previousName, newName],
+    );
+    assert.ok(!JSON.stringify(exported).includes(peer.email));
     assert.doesNotMatch(JSON.stringify(exported), /passwordHash|tokenHash/);
+    await signIn(secondPage, origin, user, "Helvetia Testspiel");
+    await secondPage.goto(origin + "/profile");
+    const privateBio = secondPage.getByText(
+      "Sucht Verbindungen zwischen Sternen und Geschichten.",
+      { exact: true },
+    );
+    await privateBio.waitFor();
     await page
       .getByRole("button", { name: "Konto löschen", exact: true })
       .click();
@@ -273,9 +365,41 @@ test(
         "Dein Konto wurde anonymisiert und deine Sitzungen wurden beendet.",
       )
       .waitFor();
-    await secondPage.goto(origin + "/profile");
-    await secondPage
-      .getByText("Melde dich an, um dein Spielerprofil zu öffnen.")
-      .waitFor();
+    assert.deepEqual(
+      await database.db.matchParticipant.findMany({
+        where: { matchId: fixture.id },
+        orderBy: { id: "asc" },
+      }),
+      fixture.participants.sort((a, b) => a.id.localeCompare(b.id)),
+    );
+    assert.deepEqual(
+      await database.db.matchResult.findMany({
+        where: { matchId: fixture.id },
+        orderBy: { id: "asc" },
+      }),
+      results.sort((a, b) => a.id.localeCompare(b.id)),
+    );
+    // Hold the parallel session check so the profile response itself must clear the screen.
+    const authGate = Promise.withResolvers();
+    await secondPage.route("**/auth/me", async (route) => {
+      await authGate.promise;
+      await route.continue();
+    });
+    try {
+      const denied = secondPage.waitForResponse(
+        (response) =>
+          new URL(response.url()).pathname.endsWith("/profiles/me") &&
+          response.status() === 401,
+      );
+      await secondPage.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await denied;
+      await secondPage
+        .getByText("Melde dich an, um dein Spielerprofil zu öffnen.")
+        .waitFor();
+      assert.equal(await privateBio.count(), 0);
+    } finally {
+      authGate.resolve();
+      await secondPage.unrouteAll({ behavior: "wait" });
+    }
   },
 );

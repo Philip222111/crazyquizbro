@@ -1,4 +1,28 @@
+import en from "zod/v4/locales/en.js";
+import de from "zod/v4/locales/de.js";
+import fr from "zod/v4/locales/fr.js";
+import it from "zod/v4/locales/it.js";
+import es from "zod/v4/locales/es.js";
+import pt from "zod/v4/locales/pt.js";
 import { z } from "zod";
+import {
+  asLocale,
+  isLocale,
+  supportedLocales,
+  type Locale,
+} from "./locales.js";
+
+const booleanAnswers: Record<Locale, [string, string]> = {
+  en: ["True", "False"],
+  de: ["Wahr", "Falsch"],
+  fr: ["Vrai", "Faux"],
+  it: ["Vero", "Falso"],
+  es: ["Verdadero", "Falso"],
+  pt: ["Verdadeiro", "Falso"],
+};
+export function booleanAnswerLabels(language: string): [string, string] {
+  return [...booleanAnswers[asLocale(language.toLowerCase().split("-")[0])]];
+}
 
 export const questionFormats = {
   MULTIPLE_CHOICE: ["Eine richtige Antwort", true],
@@ -142,16 +166,21 @@ const sourceUrl = z
     const url = new URL(value);
     return !url.username && !url.password;
   });
-export const questionSourceSchema = z.strictObject({
-  title: plain(160),
-  author: plain(100, 0),
-  url: sourceUrl,
-  published: z.iso.date().optional(),
-  accessed: z.iso.date(),
-  description: plain(400, 0),
-  status: z.enum(["TO_CHECK", "CHECKED"]),
-  note: plain(240, 0),
-});
+export const questionSourceSchema = z
+  .strictObject({
+    title: plain(160),
+    author: plain(100, 0),
+    url: sourceUrl,
+    published: z.iso.date().optional(),
+    accessed: z.iso.date().optional(),
+    description: plain(400, 0),
+    status: z.enum(["TO_CHECK", "CHECKED"]),
+    note: plain(240, 0),
+  })
+  .refine(
+    (source) => source.status !== "CHECKED" || Boolean(source.accessed),
+    "Eine geprüfte Quelle benötigt ein Abrufdatum.",
+  );
 const asset = z.strictObject({
   id: z.uuid(),
   description: plain(240),
@@ -299,14 +328,31 @@ export const solutionSchema = z.discriminatedUnion("format", [
     radius: z.number().positive().max(1),
   }),
 ]);
-export const questionDraftSchema = z.strictObject({
+const international = z.strictObject({
+  canonicalId: z.uuid().toLowerCase(),
+  answerIds: z.array(z.uuid().toLowerCase()).min(2).max(6).refine(unique),
+  languageSpecific: z.boolean(),
+  provenance: z
+    .strictObject({
+      source: z.enum(["open-quiz-bank", "wikidata", "mindclash"]),
+      version: plain(128),
+      reference: plain(512),
+      license: z.enum(["CC0-1.0", "MINDCLASH"]),
+    })
+    .refine((p) => (p.source === "mindclash") === (p.license === "MINDCLASH")),
+});
+const draftFields = z.strictObject({
   schemaVersion: z.literal(1),
   text: plain(1200),
   categoryId: z.uuid(),
   language: z
     .string()
     .regex(/^[a-z]{2,8}(?:-[a-z0-9]{1,8}){0,3}$/i)
-    .transform((value) => value.toLowerCase()),
+    .transform((value) => value.toLowerCase())
+    .refine(
+      (value) => isLocale(value.split("-")[0]),
+      "Nicht unterstützte Fragensprache.",
+    ),
   difficulty: z.enum(questionDifficulties),
   explanation: plain(3000, 0),
   timeLimit: z.number().int().min(5).max(180),
@@ -331,18 +377,88 @@ export const questionDraftSchema = z.strictObject({
     )
     .nullable(),
   translationOf: z.uuid().nullable(),
+  international: international.optional(),
   solution: solutionSchema,
 });
+function validIdentity(
+  draft: Omit<z.output<typeof draftFields>, "categoryId">,
+) {
+  if (!draft.international) return true;
+  return (
+    draft.translationOf === null &&
+    supportedLocales.some((locale) => locale === draft.language) &&
+    draft.solution.format === "MULTIPLE_CHOICE" &&
+    draft.international.answerIds.length === draft.solution.options.length
+  );
+}
+export const questionDraftSchema = draftFields.refine(
+  validIdentity,
+  "Invalid canonical question or answer identity.",
+);
+const contentSlug = z
+  .string()
+  .max(120)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const contentIdentitySchema = z
+  .strictObject({
+    key: z
+      .string()
+      .max(120)
+      .regex(/^(en|de|fr|it|es|pt)\.[a-z0-9-]+\.[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    revision: z.number().int().min(1).max(2147483647),
+    world: contentSlug,
+    category: contentSlug,
+  })
+  .refine((value) => value.key.split(".")[1] === value.world);
+
+export type ContentIdentity = z.infer<typeof contentIdentitySchema>;
+
+export const questionContentDraftSchema = draftFields
+  .omit({ categoryId: true })
+  .refine(validIdentity, "Invalid canonical question or answer identity.")
+  .refine(
+    (draft) =>
+      (draft.language === "de-ch" || Boolean(draft.international)) &&
+      draft.explanation.length > 0 &&
+      draft.translationOf === null &&
+      questionFormats[draft.solution.format][1] &&
+      (draft.solution.format !== "MULTIPLE_CHOICE" ||
+        draft.solution.options.length === 4) &&
+      (draft.sources.length > 0 ||
+        (draft.tags.includes("loesungsnachweis") && draft.notes.length > 0)) &&
+      draft.sources.every((source) => source.status === "TO_CHECK") &&
+      (!draft.currency ||
+        Boolean(draft.currency.validUntil && !draft.currency.checked)),
+    "Content benötigt eine unterstützte Sprachversion, eine Erklärung, ein Textformat und ungeprüfte Quellen oder einen Lösungsnachweis.",
+  );
+
 export type QuestionDraft = z.input<typeof questionDraftSchema>;
 export type QuestionSolution = z.infer<typeof solutionSchema>;
 export type QuestionSourceInput = z.infer<typeof questionSourceSchema>;
 
+const validationLocales = {
+  en: en().localeError,
+  de: de().localeError,
+  fr: fr().localeError,
+  it: it().localeError,
+  es: es().localeError,
+  pt: pt().localeError,
+};
+
+export function validateQuestionDraft(input: unknown, locale?: Locale) {
+  return questionDraftSchema.safeParse(
+    input,
+    locale ? { error: validationLocales[locale] } : undefined,
+  );
+}
+
 export function qualityIssues(
   draft: QuestionDraft,
   today = new Date().toISOString().slice(0, 10),
+  locale?: Locale,
 ) {
   const issues: { level: "BLOCK" | "WARN" | "TIP"; message: string }[] = [];
-  const structure = questionDraftSchema.safeParse(draft);
+  const structure = validateQuestionDraft(draft, locale);
   if (!structure.success)
     return structure.error.issues.map((issue) => ({
       level: "BLOCK" as const,

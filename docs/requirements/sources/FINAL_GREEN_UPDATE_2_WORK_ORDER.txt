@@ -1,0 +1,2121 @@
+MINDCLASH – Final Green Update 2.0
+Vollständige Fertigstellung, Fehlerbehebung und endgültige Abnahme der Tasks 01–19
+Dieser Auftrag ist für nach dem globalen Redesign und der Erweiterung des Fragenbestands vorgesehen.
+
+Er berücksichtigt unsere inzwischen geänderten Anforderungen:
+- Neues Anti-AI-Slop-Design.
+- Internationale Ausrichtung.
+- Sechs unterstützte Sprachen.
+- Externe CC0-Quizdatenbanken.
+- Privates Content-Repository.
+- Administrator-2FA.
+- Vollständige Kontofunktionen.
+- Lokale Solo-Redaktion.
+- Erfolgreich geprüfte Trainingsmodi.
+- Sämtliche noch offenen ursprünglichen Abnahmekriterien.
+Codex soll nicht erneut bereits funktionierende Bereiche entwickeln, sondern gezielt alles fertigstellen, was nach den vorherigen Aufträgen tatsächlich noch fehlt.
+Prompt für Codex
+:::writing{variant="document" id="61950"}
+# MINDCLASH – FINAL GREEN UPDATE 2.0
+# TASK 19.2-F – VOLLSTÄNDIGE FERTIGSTELLUNG UND ENDGÜLTIGE ABNAHME
+# TASKS 01–19 EINSCHLIESSLICH REDESIGN UND INTERNATIONALISIERUNG
+
+## 1. Hauptziel
+
+Meine höchste Priorität ist, dass sämtliche bis einschliesslich Task 19 vorgesehenen Funktionen vollständig implementiert, zuverlässig nutzbar und erfolgreich geprüft sind.
+
+Dieser Auftrag soll sämtliche verbleibenden technischen, funktionalen, gestalterischen und inhaltlichen Lücken schliessen.
+
+Ich möchte keine weitere Haupttask beginnen, bevor der bisherige Entwicklungsumfang vollständig fertiggestellt wurde.
+
+Das Ziel lautet:
+
+19 von 19 bisherigen Haupttasks vollständig lokal abgenommen.
+
+Erstelle nicht lediglich einen weiteren Review-Bericht.
+
+Behebe tatsächlich bestehende Fehler, implementiere fehlende Pflichtfunktionen, vervollständige fehlende Inhalte und führe die tatsächlichen Abnahmen durch.
+
+## 2. Repository-Grundlage
+
+Öffentliches Produktrepository:
+
+https://github.com/Philip222111/crazyquizbro
+
+Privates Content-Repository:
+
+https://github.com/Philip222111/mindclash-content
+
+Die Zugriffsberechtigungen für beide Repositories wurden bereits erfolgreich überprüft.
+
+Verwende die tatsächlich neuesten kompatiblen Entwicklungsstände.
+
+Überprüfe insbesondere:
+
+- Aktuellen main-Branch.
+- Gemeinsamen Entwicklungsbranch.
+- docs/requirements-01-19.
+- Möglicherweise inzwischen vorhandenen Redesign-Branch.
+- Content- und Internationalisierungsbranches.
+- Offene Pull Requests.
+- Letzte gesicherte Produktcommits.
+- Letzte gesicherte Content-Commits.
+- Noch nicht integrierte Änderungen.
+
+Erstelle kein weiteres Repository.
+
+Arbeite nicht auf einem veralteten Commit.
+
+## 3. Verbindlicher bisheriger Projektumfang
+
+Die Haupttasks 01–19 umfassen:
+
+01 – Projektinitialisierung.
+
+02 – Datenbank und Datenmodelle.
+
+03 – Backend-Grundarchitektur und REST API.
+
+04 – Redis und WebSockets.
+
+05 – Automatisierte Testumgebung und Continuous Integration.
+
+06 – Globales Designsystem.
+
+07 – Hauptnavigation und Seitenstruktur.
+
+08 – Persönliches Dashboard.
+
+09 – Interaktives Wissensuniversum.
+
+10 – Responsivität, Animationen und Sound.
+
+11 – Registrierung und Authentifizierung.
+
+12 – Spielerprofile und Einstellungen.
+
+13 – Administrationspanel.
+
+14 – Redaktionelle Fragenverwaltung.
+
+15 – Initialer Fragenpool.
+
+16 – Serverseitige Game Engine.
+
+17 – Dynamisches Punktesystem.
+
+18 – Interaktive Matchoberfläche.
+
+19 – Trainingsmodus und intelligente Computergegner.
+
+Zusätzlich gelten die ausdrücklich autorisierten späteren Erweiterungen innerhalb dieses bisherigen Entwicklungsumfangs:
+
+- Administrator-2FA und Recovery.
+- Sichere Benutzername- und E-Mail-Änderungen.
+- Erweiterter personenbezogener Datenexport.
+- Kontolöschung und Anonymisierung.
+- Serverseitig synchronisierte Trainingsvorlagen.
+- Lokaler Solo-Redaktionsmodus.
+- Sammelfreigabe und Sammelveröffentlichung.
+- Internationalisierung in sechs Sprachen.
+- Lizenzierter automatisierter Content-Import.
+- Globales Anti-AI-Slop-Redesign.
+
+## 4. Verbindliche Anforderungsgrundlage
+
+Lies sämtliche relevanten vorhandenen Anforderungen und Abnahmedokumente.
+
+Insbesondere:
+
+- AGENTS.md
+- ROADMAP.md
+- PROGRESS.md
+- KNOWN_ISSUES.md
+- TEST_REPORT.md
+- ARCHITECTURE.md
+- DESIGN.md
+- docs/requirements/README.md
+- docs/requirements/MASTER_REQUIREMENTS.md
+- docs/requirements/REQUIREMENTS_MATRIX.md
+- docs/requirements/TASK_01.md bis TASK_19.md
+- Sämtliche relevanten Originalaufträge unter docs/requirements/sources/.
+- Sämtliche vorhandenen Detailmatrizen.
+- Sämtliche vorhandenen individuellen Abnahmeberichte.
+- docs/PROJECT_REVIEW_TASK_19.md
+- docs/PROJECT_STABILIZATION_TASK_19_1.md
+- docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md
+- docs/acceptance/TASK_19_2_RESUME.md
+- docs/acceptance/TASK_19_2_EXECUTION_PLAN.md
+- docs/acceptance/TASK_19_2_A.md
+- docs/acceptance/TASK_19_2_B.md
+- docs/acceptance/TASK_19_2_C.md
+- docs/acceptance/TASK_19_2_C_1.md
+- Tatsächlich vorhandene Berichte zu Task 19.2-D und deren Teilpaketen.
+- Tatsächlich vorhandene Redesign-Dokumentation.
+- Tatsächlich vorhandene Internationalisierungsdokumentation.
+
+Passe Dateipfade an die tatsächlich vorhandene Repository-Struktur an.
+
+Die ursprünglichen Anforderungen der Tasks 01–14 wurden teilweise rekonstruiert.
+
+Die Tasks 15–19 besitzen archivierte Originalaufträge.
+
+Verwende zusätzlich die konkret dokumentierten späteren Entscheidungen des Projektinhabers.
+
+Bei widersprüchlichen gestalterischen Anforderungen gilt die neuere Anti-AI-Slop-Designrichtlinie.
+
+Bei widersprüchlichen Sprachanforderungen gilt die neuere Entscheidung für genau sechs Sprachen.
+
+Entferne keine funktionalen Anforderungen.
+
+Erfinde keine historischen Anforderungen.
+
+## 5. Keine erneute vollständige Neuentwicklung
+
+Dieser Auftrag ist eine abschliessende Fertigstellung.
+
+Analysiere zuerst, was inzwischen tatsächlich abgeschlossen wurde.
+
+Wiederhole keine bereits erfolgreich abgeschlossenen Implementierungen.
+
+Entwickle insbesondere keine zweite:
+
+- Game Engine.
+- Scoring Engine.
+- Authentifizierungsarchitektur.
+- Profilarchitektur.
+- Content-Infrastruktur.
+- Internationalisierungsarchitektur.
+- Designsystem-Architektur.
+
+Verwende vorhandenen funktionsfähigen Quellcode.
+
+Behebe ausschliesslich tatsächliche Fehler und verbleibende Pflichtlücken.
+
+## 6. Arbeitsregeln
+
+- Keine destruktiven Datenbankoperationen.
+- Keine Datenbank-Resets.
+- Keine Löschung persönlicher Konten.
+- Keine Löschung persönlicher Matchresultate.
+- Keine Veränderung persönlicher 2FA-Geheimnisse.
+- Keine Offenlegung privater Zugangsdaten.
+- Keine Abschwächung bestehender Sicherheitsmechanismen.
+- Keine erfundenen Testergebnisse.
+- Keine fingierten Content-Freigaben.
+- Keine produktiven Mock-Fallbacks.
+- Keine Veröffentlichung privater Fragenlösungen.
+- Keine zusätzlichen kostenpflichtigen Dienste ohne Freigabe.
+- Keine Force Pushes.
+- Keine unkontrollierte Branch-Löschung.
+- Keine Überschreibung fremder lokaler Änderungen.
+- Keine eigenständige öffentliche Produktionsfreigabe.
+
+GitHub Actions bleiben entsprechend meiner bisherigen Vorgabe deaktiviert beziehungsweise werden nicht durch diesen Auftrag ausgelöst.
+
+Führe die notwendigen lokalen Prüfungen durch.
+
+Kennzeichne den tatsächlichen CI-Status ehrlich.
+
+---
+
+# ABSCHNITT A – TATSÄCHLICHEN RESTBESTAND ERMITTELN
+
+## 7. Anforderungsmatrix abgleichen
+
+Überprüfe sämtliche Anforderungen der Tasks 01–19 sowie alle autorisierten Ergänzungen.
+
+Verwende folgende Statuswerte:
+
+PASS – vollständig implementiert und tatsächlich geprüft.
+
+FAIL – vorhandener Fehler.
+
+PARTIAL – unvollständige Implementierung.
+
+NOT_VERIFIED – fehlender ausreichender Nachweis.
+
+BLOCKED_EXTERNAL – konkrete externe Voraussetzung fehlt.
+
+OPTIONAL_DEFERRED – begründet verschobene optionale Funktion.
+
+PLANNED_LATER – Bestandteil einer späteren Haupttask.
+
+Erstelle eine konkrete Restarbeitsliste.
+
+Für jede offene Pflichtanforderung:
+
+- Anforderungs-ID.
+- Beschreibung.
+- Aktuelle Implementierung.
+- Fehlende Funktion.
+- Betroffene Dateien.
+- Notwendige Korrektur.
+- Erforderliche Prüfung.
+- Priorität.
+
+## 8. Tatsächlichen Fortschritt verwenden
+
+Frühere Berichte nannten unter anderem:
+
+- 352 private Fragenentwürfe.
+- 105 vorbereitete Folgerevisionen.
+- Sechs technisch erfolgreich geprüfte Trainingsmodi.
+- Erfolgreichen persönlichen Spieltest.
+- Vollständig implementierte Administrator-2FA.
+- Vollständig implementierte sichere Kontodatenänderungen.
+- 18 Datenbankmigrationen.
+- Erfolgreiche Unit-, Integrations- und Browserprüfungen.
+
+Diese Werte sind historische Ausgangswerte und keine verbindlichen aktuellen Zahlen.
+
+Überprüfe, welche weiteren Fortschritte inzwischen durch Content-Import, Internationalisierung und Redesign erzielt wurden.
+
+Verwende ausschliesslich tatsächlich aktuelle Zahlen.
+
+## 9. Dauerhaften Abschlussplan erstellen
+
+Erstelle:
+
+docs/acceptance/FINAL_GREEN_EXECUTION_PLAN.md
+
+Gliedere sämtliche tatsächlich offenen Anforderungen in kleine abschliessbare Arbeitspakete.
+
+Bearbeite sie nacheinander.
+
+Aktualisiere nach jedem abgeschlossenen Paket die Anforderungsmatrix.
+
+Beende die Arbeit nicht nach einer erneuten allgemeinen Bestandsaufnahme.
+
+---
+
+# ABSCHNITT B – TECHNISCHE GRUNDLAGEN ABSCHLIESSEN
+
+## 10. Tasks 01–05
+
+Überprüfe und korrigiere sämtliche verbleibenden Fehler im technischen Fundament.
+
+Verbindlich:
+
+- Funktionierendes pnpm-Monorepo.
+- Reproduzierbare Installation.
+- Frozen Lockfile.
+- React-Frontend.
+- TypeScript.
+- Vite.
+- NestJS.
+- Shared-Package.
+- Reproduzierbarer Clean Build.
+- Typecheck.
+- ESLint.
+- PostgreSQL.
+- Prisma.
+- Sämtliche Datenbankmigrationen.
+- Wiederholbare Seeds.
+- Fremdschlüssel und Constraints.
+- REST API.
+- DTO-Validierung.
+- Fehlerverträge.
+- Health, Liveness und Readiness.
+- Swagger.
+- Redis.
+- WebSockets.
+- Mehrinstanzbetrieb.
+- Raumisolation.
+- Reconnect-Grundlagen.
+- Rate Limiting.
+- Isolierte Testumgebungen.
+- Automatisierte Testarchitektur.
+- Vorhandene GitHub-Actions-Konfiguration.
+
+Prüfe insbesondere bereits korrigierte Probleme:
+
+- Shared-Build-Artefakte.
+- Veralteter Server-Dist.
+- Redis-CRLF.
+- Interpreterzeile des Redis-Skripts.
+- Prisma-Dateisperren.
+- Portkonflikte.
+- Testisolation.
+- Vercel-kompatibler Standalone-Web-Build.
+
+Keine unnötige Wiederholung bereits funktionierender Implementierungen.
+
+Behebe tatsächliche Regressionen.
+
+---
+
+# ABSCHNITT C – GLOBALES REDESIGN ABSCHLIESSEN
+
+## 11. Neue verbindliche Designrichtlinie
+
+Das globale Redesign muss den Anti-AI-Slop-Anforderungen des Projektinhabers entsprechen.
+
+Lies insbesondere die tatsächlich vorhandenen Dateien:
+
+- DESIGN.md.
+- docs/design/ART_DIRECTION.md.
+- docs/design/ANTI_SLOP_RULES.md.
+- docs/design/ANTI_SLOP_AUDIT.md.
+- docs/design/REDESIGN_PROGRESS.md.
+- docs/design/REDESIGN_RESUME.md.
+- docs/acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md.
+
+Falls Dateien fehlen oder das Redesign teilweise umgesetzt ist, arbeite die fehlenden Bereiche anhand des archivierten Redesign-Auftrags ab.
+
+Die neue Art Direction hat Vorrang vor früheren rein visuellen Neon-, Glow- und Farbgradient-Vorgaben.
+
+## 12. Vollständige visuelle Konsistenz
+
+Prüfe sämtliche bisher vorhandenen Oberflächen:
+
+- App-Shell.
+- Navigation.
+- Dashboard.
+- Spielmodusübersicht.
+- Wissensuniversum.
+- Trainingszentrum.
+- Bot-Auswahl.
+- Matchvorbereitung.
+- Aktive Matchoberfläche.
+- Antwortauflösung.
+- Grundlegender Matchabschluss.
+- Spielerprofile.
+- Einstellungen.
+- Anmeldung.
+- Registrierung.
+- Passwort-Wiederherstellung.
+- Kontodatenänderungen.
+- 2FA.
+- Administration.
+- Benutzerverwaltung.
+- Fragenverwaltung.
+- Frageneditor.
+- Content Health Center.
+- Solo-Redaktion.
+
+Verwende das neue gemeinsame Designsystem.
+
+Entferne verbleibende unbegründete generische Gestaltungsmuster:
+
+- Austauschbare violette Standardverläufe.
+- Unnötige Glow-Effekte.
+- Glassmorphism.
+- Karten innerhalb von Karten.
+- Unnötige Pills.
+- Dekorative Icons.
+- Überdimensionierte Überschriften.
+- Generische KI-Marketingtexte.
+- Verschwendete Flächen.
+- Austauschbare Layouts.
+- Unnötige Animationen.
+
+Erhalte bewusst eingesetzte funktionale oder markenspezifische Gestaltungselemente.
+
+Ersetze klassischen AI-Slop nicht durch einen anderen generischen Trendstil.
+
+## 13. Designabnahme
+
+Überprüfe:
+
+- Eigenständige Art Direction.
+- Wiedererkennbare MINDCLASH-Identität.
+- Konsistente Typografie.
+- Konsistente Design-Tokens.
+- Funktionale Informationshierarchie.
+- Sinnvolle visuelle Dichte.
+- Präzise Aktionshierarchie.
+- Tatsächliche Nutzerworkflows.
+- Responsive Darstellung.
+- Sämtliche Interaktionszustände.
+- Accessibility.
+- Visuelle Performance.
+
+Führe eine tatsächliche Browserprüfung durch.
+
+Verwende die gewichtete Anti-Slop-Bewertung aus dem Redesign-Auftrag.
+
+Das angestrebte Ergebnis von mindestens 85/100 ist eine begründete qualitative Selbsteinschätzung, kein wissenschaftlicher Messwert.
+
+Bewerte ehrlich.
+
+Keine erfundenen Designbewertungen.
+
+---
+
+# ABSCHNITT D – BENUTZEROBERFLÄCHEN TASKS 06–10
+
+## 14. Designsystem und Navigation
+
+Prüfe sämtliche vorhandenen Komponenten und Routen.
+
+Insbesondere:
+
+- Desktop-Navigation.
+- Tablet-Navigation.
+- Mobile Navigation.
+- Aktive Menüeinträge.
+- Direkte URL-Aufrufe.
+- Browser-History.
+- Fehlerseiten.
+- Authentifizierungsabhängige Navigation.
+- Profilintegration.
+- Tatsächlicher Verbindungsstatus.
+- Sprach-Dropdown.
+
+Nicht implementierte zukünftige Spielmodi dürfen nicht als verfügbar dargestellt werden.
+
+Keine funktionslosen aktiven Schaltflächen.
+
+## 15. Dashboard
+
+Überprüfe:
+
+- Tatsächliche Spieleridentität.
+- Gastansicht.
+- Schnelltraining.
+- Bot-Duell.
+- Tatsächliche Trainingsstatistiken.
+- Wiederholung des letzten Trainings.
+- Bevorzugte Wissenswelten.
+- Sinnvolle Einstiegsaktionen.
+- Leere Zustände.
+- Fehlerzustände.
+
+Keine erfundenen Ränge, XP, Online-Spieler oder Community-Aktivitäten.
+
+## 16. Wissensuniversum
+
+Sämtliche folgenden Funktionen müssen erhalten bleiben und tatsächlich funktionieren:
+
+- 24 Hauptwissenswelten.
+- Sämtliche vorhandenen Unterkategorien.
+- Galaxieansicht.
+- Kartenansicht.
+- Listenansicht.
+- Suche.
+- Filter.
+- Zoom.
+- Pan.
+- Ansicht zurücksetzen.
+- Auswahl.
+- Kategorie-Details.
+- Favoriten.
+- Wissenskompass.
+- Roulette.
+- Themen-Loadout mit bis zu fünf Wissenswelten.
+- Vergleich von bis zu drei Wissenswelten.
+- Tastaturbedienung.
+- Touch-Bedienung.
+- Kontogebundene Speicherung.
+- Direkter Einstieg in das entsprechende Training.
+
+Keine künstlichen Kompetenzwerte.
+
+## 17. Animationen, Grafik und Audio
+
+Prüfe:
+
+- Zentrale Audioverwaltung.
+- Master-Lautstärke.
+- Musiklautstärke.
+- Effektlautstärke.
+- UI-Lautstärke.
+- Stummschaltung.
+- Reduced Motion.
+- Grafikqualität.
+- Funktionsbezogene Animationen.
+- Antwortfeedback.
+- Combo-Feedback.
+- Matchübergänge.
+- Countdown.
+- Tatsächliches Timer-Verhalten.
+
+Die neue Art Direction darf unnötige dekorative Effekte entfernen.
+
+Bestehende sinnvolle Benutzereinstellungen und Spielfunktionen müssen erhalten bleiben.
+
+Verwende ausschliesslich eigene oder korrekt lizenzierte Audioinhalte.
+
+---
+
+# ABSCHNITT E – AUTHENTIFIZIERUNG, PROFILE UND ADMINISTRATION
+
+## 18. Task 11 – Authentifizierung
+
+Überprüfe sämtliche lokalen Benutzerabläufe:
+
+- Registrierung.
+- E-Mail-Bestätigung.
+- Anmeldung.
+- Abmeldung.
+- Abmeldung aller Sitzungen.
+- Passwort vergessen.
+- Passwort zurücksetzen.
+- Passwort ändern.
+- Sitzungsverwaltung.
+- Sitzungswiderruf.
+- Kontosperrung.
+- Rollenprüfung.
+
+Teste Mailpit.
+
+Überprüfe die Sicherheit von Cookies, CSRF, CORS, Origin-Prüfungen, Rate Limits und Einmaltokens.
+
+Externe SMTP-Zustellung und Produktions-HTTPS werden separat behandelt.
+
+## 19. Task 12 – Spielerprofile
+
+Sämtliche folgenden Funktionen müssen tatsächlich verfügbar sein:
+
+- Eigenes Profil.
+- Öffentliches Profil.
+- Anzeigename.
+- Benutzername.
+- Persönliche Beschreibung.
+- Avatar.
+- Banner.
+- Akzentfarbe.
+- Profilvorschau.
+- Profilvollständigkeit.
+- Wissenspass.
+- Wissenssignatur.
+- Interessen.
+- Favoriten.
+- Themen-Loadout.
+- Privatsphäre.
+- Kontogebundene Spracheinstellung.
+- Synchronisierte Trainingsvorlagen.
+- Gerätebezogene Grafik- und Audioeinstellungen.
+
+Erhalte mindestens 24 Standardavatare und 24 Standardbanner sowie die vorhandenen kontrollierten Akzentfarben.
+
+Bestehende Profil-Asset-IDs und gespeicherte Benutzerauswahlen müssen mit dem Redesign kompatibel bleiben.
+
+## 20. Kontodatenänderungen
+
+Die in Task 19.2-B implementierten Funktionen müssen vollständig erhalten bleiben.
+
+Prüfe:
+
+- Sicherer Benutzername-Wechsel.
+- Reservierung historischer Namen.
+- Historische Profil-URLs.
+- Eindeutigkeit.
+- Passwortbestätigung.
+- E-Mail-Änderung.
+- Bestätigung der neuen Adresse.
+- Abbruch ausstehender Änderungen.
+- Erneuter Versand.
+- Sicherheitsbenachrichtigungen.
+- Token-Widerruf.
+- Sitzungswiderruf.
+- Privilegierte 2FA-Anforderungen.
+
+Keine Regression durch Internationalisierung oder Redesign.
+
+## 21. Datenschutz
+
+Überprüfe:
+
+- Serverseitige öffentliche Profilprojektion.
+- Schutz privater Profilinformationen.
+- Kontotrennung.
+- Persönlicher Datenexport.
+- Eigene Einzelantworten.
+- Eigene Matchresultate.
+- Trainingsstatistiken.
+- Einstellungen.
+- Kontolöschung.
+- Anonymisierung.
+- Erhalt historischer Matchintegrität.
+- Löschung beziehungsweise Widerruf notwendiger Sicherheitstokens.
+- Entfernung persönlicher Faktor- und Recovery-Daten bei zulässiger Löschung.
+
+Individuelle Medienuploads bleiben begründet optional, sofern keine sichere vollständige Medieninfrastruktur vorhanden ist.
+
+Markiere optionale Erweiterungen nicht fälschlicherweise als fehlende Pflichtfunktion.
+
+## 22. Task 13 – Administration
+
+Prüfe sämtliche vorhandenen administrativen Arbeitsabläufe:
+
+- Admin-Dashboard.
+- Benutzerverwaltung.
+- Suche.
+- Filter.
+- Pagination.
+- Rollen und Berechtigungen.
+- Kontosperrung.
+- Wiederherstellung gesperrter Konten.
+- Sitzungswiderruf.
+- Schutz des letzten Administrators.
+- Kategorienverwaltung.
+- Moderation.
+- Audit.
+- Systemstatus.
+- Feature Flags.
+- Wartungsmodus.
+- Ankündigungen.
+
+Erhalte die serverseitigen Berechtigungsprüfungen.
+
+## 23. Administrator-2FA
+
+Die in Task 19.2-A implementierte Sicherheitsarchitektur muss vollständig erhalten bleiben.
+
+Prüfe:
+
+- TOTP.
+- Sichere Einrichtung.
+- Verschlüsselte Geheimnisse.
+- Einmal-Recovery-Codes.
+- Gehashte Recovery-Daten.
+- Wiederverwendungsschutz.
+- Brute-Force-Schutz.
+- Privilegierte Sitzungsprüfung.
+- Sitzungswiderruf.
+- Gerätewechsel.
+- Sichere Wiederherstellung.
+- Audit.
+
+Verwende für sämtliche automatisierten Tests isolierte Testkonten.
+
+Verändere nicht das persönliche Administratorkonto des Projektinhabers.
+
+---
+
+# ABSCHNITT F – FRAGENVERWALTUNG UND VOLLSTÄNDIGER CONTENT
+
+## 24. Task 14 – Fragenverwaltung
+
+Prüfe:
+
+- Fragenübersicht.
+- Suche.
+- Filter.
+- Pagination.
+- Frageneditor.
+- Kategoriezuordnung.
+- Schwierigkeit.
+- Fragetyp.
+- Antwortdefinition.
+- Antworterklärung.
+- Quellen.
+- Qualitätsprüfung.
+- Duplikaterkennung.
+- Review.
+- Freigabe.
+- Veröffentlichung.
+- Archivierung.
+- Revisionen.
+- Versionsvergleich.
+- Wiederherstellung als Entwurf.
+- JSON-Import.
+- CSV-Import.
+- Importvorschau.
+- Wiederholungsimport.
+- Audit.
+- Content Coverage Matrix.
+- Content Health Center.
+
+Die 14 ursprünglich vorgesehenen redaktionellen Fragetypen müssen entsprechend ihrem bisherigen Aufgabenbereich verwaltbar sein.
+
+Die vollständige Matchauswertung zusätzlicher Formate gehört weiterhin zu Task 36 und 37.
+
+Single Choice muss vollständig spielbar sein.
+
+## 25. Solo-Redaktion
+
+Erhalte die vollständige lokale Solo-Redaktionsarchitektur.
+
+Insbesondere:
+
+- Autorisierte lokale Konfiguration.
+- Produktionssperre.
+- Administrator-2FA.
+- Private Content-Kataloge.
+- Importvorschau.
+- Import von Basispaketen.
+- Import von Folgerevisionen.
+- Ausschlussgründe.
+- Versionsgebundene Entscheidungen.
+- Quellenprüfung.
+- Begründungen.
+- Sammelfreigabe.
+- Separate Sammelveröffentlichung.
+- Audit.
+- Idempotenz.
+
+Unabhängige redaktionelle Standardfreigaben müssen weiterhin funktionieren.
+
+Keine fingierte unabhängige Prüfung.
+
+Keine Veröffentlichung ungeprüfter Inhalte.
+
+## 26. Task 15 – Verbindlicher vollständiger Fragenbestand
+
+Überprüfe den tatsächlichen aktuellen privaten Content-Bestand.
+
+Das verbindliche Mindestziel beträgt:
+
+2'400 eigenständige kanonische Wissensfragen.
+
+Die ursprünglichen 120 technischen Entwicklungsfragen zählen nicht dazu.
+
+Übersetzungen zählen nicht als zusätzliche eigenständige Fragen.
+
+Folgerevisionen zählen nicht als zusätzliche eigenständige Fragen.
+
+Falls der Bestand noch unvollständig ist, erstelle beziehungsweise importiere sämtliche tatsächlich fehlenden geeigneten Inhalte.
+
+Verwende die bereits implementierten Content-Importer.
+
+## 27. Zulässige externe Datenquellen
+
+Priorisiere die zuvor ausgewählten Datenquellen:
+
+Open Quiz Bank:
+
+https://github.com/tamino-martinius/node-open-quiz-bank
+
+Wikidata:
+
+https://www.wikidata.org/
+
+Verwende ausschliesslich tatsächlich geeignete und nachvollziehbar lizenzierte Daten.
+
+Prüfe insbesondere:
+
+- CC0-Geltungsbereich.
+- Datenherkunft.
+- Exakte Quellversion.
+- Lizenzdateien.
+- Hinweise auf Rechte Dritter.
+- Öffentliche Nutzbarkeit.
+- Kommerzielle Nutzbarkeit.
+- Bearbeitungs- und Übersetzungsrechte.
+
+Keine Fragen mit ausschliesslich nicht kommerzieller Lizenz.
+
+Keine ungeklärten Share-Alike-Inhalte.
+
+Keine erfundenen Lizenznachweise.
+
+Keine kostenpflichtigen APIs.
+
+## 28. Vollständige Wissensabdeckung
+
+Der Fragenpool muss sämtliche 24 Wissenswelten berücksichtigen:
+
+1. Geography.
+2. History.
+3. Science.
+4. Mathematics.
+5. Sports.
+6. Movies & TV.
+7. Music.
+8. Technology.
+9. Space.
+10. Nature & Animals.
+11. Literature.
+12. Languages.
+13. Gaming.
+14. Economics.
+15. Politics.
+16. Psychology.
+17. Food & Drink.
+18. Arts & Culture.
+19. Medicine.
+20. Logic & Puzzles.
+21. Current Affairs.
+22. Crafts & Practical Skills.
+23. Curiosities.
+24. Mystery.
+
+Richtwerte:
+
+- Rund 100 eigenständige Fragen pro Wissenswelt.
+- Rund 25 Fragen je Schwierigkeit und Wissenswelt.
+- Sämtliche vorhandenen Unterkategorien angemessen vertreten.
+
+Beachte die ursprünglichen Fragetyp-Anforderungen.
+
+Priorisiere einen ausreichend grossen Single-Choice-Bestand für tatsächlich verfügbare Spielmodi.
+
+Keine willkürliche Schwierigkeitseinstufung nur zur Quotenerfüllung.
+
+## 29. Fragenqualität
+
+Überprüfe:
+
+- Eindeutige Fragestellung.
+- Korrekte Lösung.
+- Plausible falsche Antworten.
+- Antworterklärung.
+- Kategorie.
+- Unterkategorie.
+- Schwierigkeit.
+- Quellen.
+- Herkunft.
+- Lizenz.
+- Zeitliche Gültigkeit.
+- Duplikate.
+- Semantische Überschneidungen.
+- Sprachliche Mehrdeutigkeiten.
+
+Verwende die bestehende Content-Validierung.
+
+Erfolgreiche Strukturvalidierung ist kein Nachweis sachlicher Richtigkeit.
+
+Kennzeichne tatsächliche fachliche Nachweise und offene Prüfungen getrennt.
+
+## 30. Vollständiger Content-Import
+
+Führe nach Fertigstellung des tatsächlichen Zielbestands durch:
+
+- Vollständige Offline-Validierung.
+- Manifestprüfung.
+- Lizenzprüfung.
+- Duplikatprüfung.
+- Coverage-Prüfung.
+- Vollständigen isolierten Dry Run.
+- Vollständigen isolierten Erstimport.
+- Import relevanter Folgerevisionen.
+- Vollständigen Wiederholungsimport.
+- Prüfung auf unbeabsichtigte Duplikate.
+- Erhalt der ursprünglichen 120 technischen Entwicklungsfragen.
+- Erhalt manueller Revisionen.
+- Schutz bereits veröffentlichter Versionen.
+
+Dokumentiere tatsächliche Messwerte für Validierung und Import.
+
+Markiere Task 15 erst dann vollständig technisch abgenommen, wenn ihre verbindlichen Anforderungen tatsächlich erfüllt sind.
+
+Die vollständige Veröffentlichung aller 2'400 Fragen ist entsprechend dem ursprünglichen Auftrag keine pauschale Voraussetzung der technischen Content-Abnahme.
+
+---
+
+# ABSCHNITT G – VOLLSTÄNDIGE INTERNATIONALISIERUNG
+
+## 31. Verbindliche Sprachen
+
+MINDCLASH unterstützt ausschliesslich folgende sechs Sprachen:
+
+- Englisch – en.
+- Deutsch – de.
+- Französisch – fr.
+- Italienisch – it.
+- Spanisch – es.
+- Portugiesisch – pt.
+
+Englisch bleibt Standardsprache.
+
+Keine zusätzlichen Sprachen implementieren.
+
+Erhalte die vorhandene erweiterbare Internationalisierungsarchitektur.
+
+## 32. Sprach-Dropdown
+
+Überprüfe:
+
+- Desktop-Sprachauswahl.
+- Mobile Sprachauswahl.
+- Sprachauswahl auf Authentifizierungsseiten.
+- Sprachauswahl in Einstellungen.
+- Anzeige der aktiven Sprache.
+- Sprachnamen in ihrer jeweiligen Sprache.
+- Tastaturbedienung.
+- Fokusmanagement.
+- Automatisches Schliessen.
+- Sofortiger Sprachwechsel.
+- Gastpräferenzen.
+- Kontogebundene Speicherung.
+- Synchronisierung zwischen Geräten.
+
+Das Dropdown muss zum neuen Anti-AI-Slop-Design passen.
+
+## 33. Vollständige Übersetzungsabdeckung
+
+Prüfe sämtliche bisher implementierten:
+
+- Benutzeroberflächen.
+- Navigationsbereiche.
+- Kategorien.
+- Unterkategorien.
+- Authentifizierungsseiten.
+- Profile.
+- Einstellungen.
+- Administration.
+- Fragenredaktion.
+- Bot-Beschreibungen.
+- Trainingsmodi.
+- Matchoberflächen.
+- Antwortfeedback.
+- Ergebnisanzeigen.
+- Fehlermeldungen.
+- Systemmeldungen.
+- Sicherheitshinweise.
+- E-Mail-Nachrichten.
+
+Keine unkontrolliert hartcodierten Texte.
+
+Keine fehlenden Übersetzungsschlüssel.
+
+Keine unbeabsichtigt gemischtsprachigen Ansichten.
+
+Berücksichtige lange Übersetzungen, Datumsformate, Zahlenformate und Pluralformen.
+
+## 34. Mehrsprachiger Fragenbestand
+
+Verbindliches Ziel:
+
+Mindestens 2'400 eigenständige kanonische Wissensfragen.
+
+Jeweils vollständige fachlich gleichwertige Versionen in:
+
+- Englisch.
+- Deutsch.
+- Französisch.
+- Italienisch.
+- Spanisch.
+- Portugiesisch.
+
+Bei 2'400 kanonischen Fragen ergibt dies ein Ziel von 14'400 sprachabhängigen Frageversionen.
+
+Zähle Übersetzungen nicht als eigenständige Wissensfragen.
+
+Falls die vorherige Content- und Internationalisierungsaufgabe noch nicht vollständig abgeschlossen ist, bearbeite den tatsächlichen Fehlbestand.
+
+## 35. Kanonische Fragenidentitäten
+
+Überprüfe:
+
+- Stabile kanonische Fragen-ID.
+- Sprachabhängige Revisionen.
+- Stabile Antwortidentitäten.
+- Identische fachliche Lösungen.
+- Geeignete Übersetzungen der Ablenkungsantworten.
+- Sprachabhängige Erklärungen.
+- Fachliche Gleichwertigkeit.
+- Sprachspezifische Sonderfälle.
+
+Die Game Engine und Scoring Engine müssen sprachunabhängig korrekt funktionieren.
+
+Keine Änderung der fachlichen Lösung durch Übersetzung.
+
+Keine automatische Live-Übersetzung während aktiver Matches.
+
+## 36. Sprachabhängige Veröffentlichung
+
+Eine freigegebene Sprachversion darf nicht automatisch sämtliche ungeprüften Übersetzungen freigeben.
+
+Prüfe:
+
+- Redaktionellen Status je Sprachversion.
+- Versionsgebundene Freigabe.
+- Quellenprüfung.
+- Lokale Solo-Freigabe.
+- Unabhängige Produktionsfreigabe.
+- Tatsächliche Spielbarkeit je Sprache.
+
+Sprachversionen, deren Inhalte noch nicht freigegeben sind, dürfen nicht künstlich als vollständig spielbar dargestellt werden.
+
+## 37. Internationale Spielabnahme
+
+Prüfe die sechs vorhandenen Trainingsmodi in allen sechs Sprachen, soweit geeignete freigegebene Sprachversionen vorliegen.
+
+Ermittle getrennt:
+
+- Technische Sprachunterstützung.
+- Vollständige Übersetzungsabdeckung.
+- Spielbare Fragen je Sprache.
+- Tatsächlich nutzbare Spielmodi je Sprache.
+- Noch fehlende redaktionelle Publikationen.
+
+Das angestrebte vollständige Prüfraster umfasst sechs Spielmodi in sechs Sprachen.
+
+Das bedeutet 36 Modus-Sprach-Kombinationen.
+
+Verwende bei automatisierten Prüfungen isolierte autorisierte Testkonten und geeignete private Originalfragen.
+
+Keine persönlichen Statistiken des Projektinhabers verändern.
+
+---
+
+# ABSCHNITT H – GAME ENGINE, SCORING UND MATCHOBERFLÄCHE
+
+## 38. Task 16 – Game Engine
+
+Überprüfe sämtliche ursprünglichen Anforderungen.
+
+Insbesondere:
+
+- Match-Erstellung.
+- Matchkonfiguration.
+- Teilnehmer.
+- Zustandsmaschine.
+- Rundensteuerung.
+- Fragenauswahl.
+- Veröffentlichte Revisionen.
+- Autoritative Serverzeit.
+- Deadlines.
+- Antwortannahme.
+- Idempotenz.
+- Antwortauswertung.
+- Timeout.
+- Rundenabschluss.
+- Matchabschluss.
+- Matchabbruch.
+- Persistenz.
+- Scheduler.
+- Recovery.
+- Mehrinstanzbetrieb.
+- Zustandsversionierung.
+- Sichere Ereignisprojektion.
+
+Keine vorzeitigen Lösungen.
+
+Keine doppelten Antworten.
+
+Keine unkontrollierten Zustandswechsel.
+
+Keine Änderung funktionierender Spielregeln ohne separate Anforderung.
+
+## 39. Task 17 – Punktesystem
+
+Überprüfe die bestehenden versionierten Regeln.
+
+Basispunkte:
+
+- EASY: 100.
+- MEDIUM: 150.
+- HARD: 225.
+- EXPERT: 300.
+
+Geschwindigkeitsbonus:
+
+Maximal 35 Prozent der Basispunkte entsprechend autoritativer Antwortdauer.
+
+Combo-Bonus:
+
+5 Prozent pro weiterer richtiger Antwort, maximal 45 Prozent.
+
+Boni werden entsprechend der vorhandenen Standardregel additiv berechnet.
+
+Perfect Match:
+
+10 Prozent der Basispunktsumme unter den ursprünglichen gültigen Voraussetzungen.
+
+Prüfe:
+
+- STANDARD.
+- PURE_ACCURACY.
+- Speed-Bonus.
+- Combo.
+- Combo-Reset.
+- Combo-Meilensteine.
+- Perfect Match.
+- Rangfolge.
+- Geteilte Ränge.
+- Score Breakdowns.
+- Historische Ergebnisintegrität.
+- Idempotenz.
+- Parallelitätsgrenzen.
+
+Keine nachträgliche Veränderung historischer Scores.
+
+## 40. Task 18 – Matchoberfläche
+
+Prüfe sämtliche Funktionen nach dem Redesign und der Internationalisierung:
+
+- Matchvorbereitung.
+- Tatsächliche Teilnehmer.
+- Countdown.
+- Fragen.
+- Antwortoptionen.
+- Mausbedienung.
+- Tastaturbedienung.
+- Touch-Bedienung.
+- Timer.
+- Antwortbestätigung.
+- Gesperrte Antwort.
+- Antwortauflösung.
+- Antworterklärung.
+- Richtige Antwort.
+- Falsche Antwort.
+- Timeout.
+- Punkte.
+- Speed-Bonus.
+- Combo.
+- Bot-Status.
+- Teilnehmerübersicht.
+- Reload.
+- Verbindungsunterbrechung.
+- Wiederherstellung.
+- Match verlassen.
+- Grundlegender Matchabschluss.
+
+Der Server bleibt autoritativ.
+
+Keine clientseitige autoritative Berechnung.
+
+Keine Animation darf Eingaben verzögern.
+
+Der vollständige erweiterte Ergebnisbildschirm aus Task 20 wird noch nicht entwickelt.
+
+---
+
+# ABSCHNITT I – TRAINING UND BOTS
+
+## 41. Task 19 – Trainingsmodi
+
+Sämtliche sechs Modi müssen technisch vollständig funktionieren:
+
+1. Schnelltraining.
+2. Individuelles Training.
+3. Entspanntes Training.
+4. Themenbezogenes Training.
+5. Bot-Duell.
+6. Bot-Arena.
+
+Überprüfe sämtliche vorhandenen Konfigurationsmöglichkeiten:
+
+- Kategorien.
+- Unterkategorien.
+- Schwierigkeit.
+- Fragenanzahl.
+- Antwortzeit.
+- Bewertungsstrategie.
+- Unterstützte Fragetypen.
+- Bot-Anzahl.
+- Bot-Schwierigkeit.
+- Bot-Persönlichkeit.
+- Sprache.
+
+Keine ungültigen Konfigurationen anbieten.
+
+Unzureichender Fragenbestand muss verständlich erklärt werden.
+
+## 42. Trainingsvorlagen
+
+Prüfe:
+
+- Systemvorlagen.
+- Eigene Vorlagen erstellen.
+- Benennen.
+- Laden.
+- Bearbeiten.
+- Entfernen.
+- Serverseitige Speicherung.
+- Synchronisierung zwischen Geräten.
+- Kontotrennung.
+- Versionskonflikte.
+
+Die in Task 19.2 implementierte Kontosynchronisierung muss erhalten bleiben.
+
+## 43. Trainingsstatistiken
+
+Prüfe tatsächliche gespeicherte:
+
+- Matchabschlüsse.
+- Fragenanzahl.
+- Richtige Antworten.
+- Falsche Antworten.
+- Timeouts.
+- Genauigkeit.
+- Antwortdauer.
+- Beste Punktzahl.
+- Längste Combo.
+- Bot-Siege.
+- Bot-Niederlagen.
+- Unentschieden.
+- Kategorienstatistiken.
+- Schwierigkeitsstatistiken.
+
+Prüfe gezieltes Wiederholungstraining.
+
+Prüfe erneutes Spielen.
+
+Keine doppelte Statistikaktualisierung.
+
+Keine erfundenen Leistungswerte.
+
+## 44. Bot-Persönlichkeiten
+
+Erhalte sämtliche zwölf Computergegner:
+
+- ATLAS.
+- NOVA.
+- BYTE.
+- ORACLE.
+- ECHO.
+- TITAN.
+- SAGE.
+- PULSE.
+- FORGE.
+- VITAL.
+- SPECTRE.
+- NEXUS.
+
+Erhalte die fünf Schwierigkeitsstufen:
+
+- ROOKIE.
+- CASUAL.
+- COMPETITIVE.
+- EXPERT.
+- MINDMASTER.
+
+Prüfe:
+
+- Wissensstärken.
+- Wissensschwächen.
+- Antwortgeschwindigkeit.
+- Trefferwahrscheinlichkeit.
+- Timeouts.
+- Persönlichkeitsunterschiede.
+- Versionierung.
+- Scheduler.
+- Recovery.
+- Serverseitige Antwortannahme.
+- Fairness.
+- Korrekte Punktevergabe.
+
+## 45. Erweiterte Bot-Arena
+
+Im früheren Entwicklungsstand waren maximal drei Computergegner vorgesehen.
+
+Prüfe den tatsächlichen aktuellen Stand.
+
+Falls die Erweiterung auf bis zu fünf Computergegner noch nicht erfolgt ist, untersuche deren sichere Machbarkeit.
+
+Implementiere sie nur dann, wenn:
+
+- Game Engine.
+- Scheduler.
+- Datenbank.
+- Scoring.
+- Ressourcenbegrenzung.
+- Responsive Matchoberfläche.
+
+zuverlässig funktionieren.
+
+Die ursprünglich vorgesehene Teilnehmerzahl war abhängig von der technischen Kapazität.
+
+Eine begründete niedrigere Teilnehmergrenze ist daher zulässig, sofern alle tatsächlich angebotenen Konfigurationen vollständig funktionieren.
+
+## 46. Reguläre lokale Spielbarkeit
+
+Der Projektinhaber hat bereits erfolgreich selbst gespielt.
+
+Erhalte diese Spielbarkeit.
+
+Überprüfe die aktuelle reguläre Entwicklungsdatenbank.
+
+Erhalte:
+
+- Persönliches Administratorkonto.
+- Persönliche 2FA.
+- Importierte Fragen.
+- Veröffentlichte Revisionen.
+- Spielkonten.
+- Spielresultate.
+- Einstellungen.
+
+Keine erneute Datenbankinitialisierung mit Datenverlust.
+
+Prüfe den aktuellen regulären Fragenbestand und die Trainingsfreischaltung.
+
+Falls weitere persönliche Inhaltsentscheidungen notwendig sind, stelle diese in der bestehenden Solo-Redaktion nachvollziehbar bereit.
+
+---
+
+# ABSCHNITT J – PERFORMANCE, RESPONSIVE DESIGN UND ACCESSIBILITY
+
+## 47. Performance
+
+Überprüfe den tatsächlichen Stand nach dem Redesign.
+
+Insbesondere:
+
+- Mobile Dashboard-Ladezeit.
+- Initiales JavaScript-Bundle.
+- CSS.
+- Schriftarten.
+- Grafische Assets.
+- Wissensuniversum.
+- Match-Rendering.
+- Timer.
+- Animationen.
+- Datenbankabfragen.
+- Match-Journal.
+- Scheduler.
+- Redis.
+- WebSockets.
+
+Der früher dokumentierte mobile LCP war deutlich zu hoch.
+
+Ermittle den aktuellen tatsächlichen Messwert.
+
+Behebe nachgewiesene Engpässe.
+
+Angestrebte Zwischenwerte:
+
+- LCP höchstens ungefähr 2,5 Sekunden.
+- CLS höchstens 0,1.
+- INP höchstens 200 Millisekunden bei geeigneter Messmöglichkeit.
+
+Verwende vergleichbare Testbedingungen.
+
+Unterscheide Labor- und Felddaten.
+
+Keine erfundenen Performancewerte.
+
+## 48. Responsive Abnahme
+
+Prüfe repräsentative Bildschirmgrössen:
+
+320 px.
+
+360 px.
+
+390 px.
+
+430 px.
+
+768 px.
+
+1'024 px.
+
+1'280 px.
+
+1'440 px.
+
+1'920 px.
+
+2'560 px.
+
+3'440 px.
+
+Berücksichtige geringe Bildschirmhöhen und Querformat.
+
+Prüfe insbesondere lange Fragen und die sechs vorgesehenen Sprachen.
+
+Behebe:
+
+- Horizontales Overflow.
+- Abgeschnittene Texte.
+- Überlappungen.
+- Nicht erreichbare Schaltflächen.
+- Fehlerhafte Popovers.
+- Unbrauchbare Tabellen.
+- Fehlerhafte Navigation.
+- Ungeeignete Touch-Ziele.
+
+## 49. Accessibility
+
+Prüfe:
+
+- WCAG-2.2-AA-orientierte Kontraste.
+- Tastaturbedienung.
+- Fokuszustände.
+- Zugängliche Namen.
+- Dialog-Fokusmanagement.
+- Semantische HTML-Struktur.
+- Überschriftenhierarchie.
+- Screenreader-taugliche Zustände.
+- Reduced Motion.
+- Browser-Zoom.
+- Nicht ausschliesslich farbbasierte Antwortzustände.
+- Verständliche Fehlermeldungen.
+- Touch-Bedienung.
+
+Behebe sämtliche reproduzierbaren Probleme.
+
+Automatisierte axe-Prüfungen ersetzen keine manuelle vollständige Accessibility-Abnahme.
+
+Physische Geräte und manuelle Screenreader-Prüfungen sind getrennt zu dokumentieren.
+
+---
+
+# ABSCHNITT K – SICHERHEIT UND VOLLSTÄNDIGE REGRESSION
+
+## 50. Sicherheitsprüfung
+
+Überprüfe den gesamten bisherigen Aufgabenbereich auf:
+
+- IDOR.
+- XSS.
+- Rollenmanipulation.
+- Unberechtigten Profilzugriff.
+- Unberechtigten Matchzugriff.
+- Unberechtigte Content-Freigabe.
+- Manipulierte Antwortzeiten.
+- Manipulierte Punkte.
+- Doppelte Antworten.
+- Doppelte Punktevergabe.
+- Vorzeitige Fragenlösungen.
+- Offenlegung privater Content-Daten.
+- Unsichere Importe.
+- Missbrauch privilegierter Sitzungen.
+- 2FA-Umgehung.
+- Unkontrollierten Ressourcenverbrauch.
+
+Behebe alle tatsächlich festgestellten relevanten Sicherheitsprobleme.
+
+Erhalte die Trennung zwischen lokaler Solo-Redaktion und öffentlichem Produktionsbetrieb.
+
+## 51. Vollständiger technischer Prüflauf
+
+Führe die relevanten vorhandenen Prüfungen auf dem endgültigen konsolidierten Stand aus.
+
+Mindestens:
+
+- Frozen-Lockfile-Installation.
+- Clean Build.
+- Shared-Build.
+- Backend-Build.
+- Frontend-Build.
+- Standalone-Web-Build.
+- Typecheck.
+- ESLint.
+- Unit-Tests.
+- Integrationstests.
+- PostgreSQL-Tests.
+- Datenbank-Upgrades.
+- Redis-Tests.
+- WebSocket-Tests.
+- Authentifizierung.
+- Kontofunktionen.
+- Spielerprofile.
+- Datenschutz.
+- Administrator-2FA.
+- Recovery.
+- Administration.
+- Fragenverwaltung.
+- Content-Import.
+- Content-Validierung.
+- Wiederholungsimport.
+- Internationalisierung.
+- Sprachabhängige Fragenauswahl.
+- Game Engine.
+- Scoring Engine.
+- Matchoberfläche.
+- Training.
+- Bots.
+- Scheduler.
+- Parallelität.
+- Recovery.
+- Browser-End-to-End.
+- Accessibility.
+- Responsive Prüfungen.
+- Dependency-Audit.
+- Performance-Prüfungen.
+
+Behebe tatsächliche Fehler.
+
+Führe erforderliche Wiederholungsprüfungen durch.
+
+Keine Testabschwächung.
+
+Keine Entfernung sinnvoller Tests.
+
+Keine falschen grünen Prüfergebnisse.
+
+## 52. Vollständige Spielerreise
+
+Führe einen tatsächlichen zusammenhängenden Browserablauf durch:
+
+1. Registrierung.
+2. E-Mail-Bestätigung über Mailpit.
+3. Anmeldung.
+4. Sprache wählen.
+5. Profil bearbeiten.
+6. Avatar und Banner auswählen.
+7. Datenschutz einstellen.
+8. Favoriten speichern.
+9. Themen-Loadout speichern.
+10. Wissensuniversum öffnen.
+11. Trainingsmodus wählen.
+12. Trainingsvorlage erstellen.
+13. Bot auswählen.
+14. Match konfigurieren.
+15. Match starten.
+16. Fragen beantworten.
+17. Richtige Antwort prüfen.
+18. Falsche Antwort prüfen.
+19. Timeout prüfen.
+20. Punkte und Combos prüfen.
+21. Seite neu laden.
+22. Matchzustand wiederherstellen.
+23. Match abschliessen.
+24. Ergebnis abrufen.
+25. Trainingsstatistik prüfen.
+26. Erneut spielen.
+27. Abmelden.
+
+Prüfe Chromium, Firefox und WebKit entsprechend der vorhandenen Testinfrastruktur.
+
+Verwende isolierte Testkonten und geeignete Originalfragen.
+
+## 53. Vollständige Administrationsreise
+
+Prüfe:
+
+- Administrative Anmeldung.
+- Administrator-2FA.
+- Benutzerverwaltung.
+- Rollenprüfung.
+- Kategorienverwaltung.
+- Frageneditor.
+- Quelleninformationen.
+- Content-Import.
+- Folgerevisionen.
+- Review.
+- Lokale Solo-Freigabe.
+- Unabhängige Standardfreigabe.
+- Veröffentlichung.
+- Content Health Center.
+- Audit.
+- Ablehnung unberechtigter Aktionen.
+
+Verwende autorisierte isolierte Testkonten.
+
+Keine persönlichen Administrator-Zugangsdaten.
+
+## 54. Fehlerprioritäten
+
+P0:
+
+Kritische Sicherheitsfehler, Datenverlust, gravierende Integritätsprobleme.
+
+P1:
+
+Blockierende Funktionsfehler.
+
+P2:
+
+Nicht blockierende funktionale oder technische Fehler.
+
+P3:
+
+Kleinere Qualitätsprobleme und Optimierungen.
+
+Behebe sämtliche unabhängig lösbaren bekannten Fehler im bisherigen verbindlichen Umfang.
+
+Keine vollständige lokale Abnahme bei verbleibenden reproduzierbaren P0- oder P1-Fehlern.
+
+Dokumentiere auch P2- und P3-Restarbeiten ehrlich.
+
+---
+
+# ABSCHNITT L – GITHUB-INTEGRATION UND GERÄTEUNABHÄNGIGKEIT
+
+## 55. Alle Entwicklungsstände konsolidieren
+
+Überprüfe sämtliche relevanten Entwicklungsbranches.
+
+Insbesondere:
+
+- Bisherige Task-15–19-Branches.
+- Integrationsbranch aus Task 19.1.
+- Anforderungsbranch.
+- Korrekturarbeitspakete 19.2-A bis 19.2-F.
+- Content- und Sprachentwicklung.
+- Globales Redesign.
+- Weitere tatsächlich vorhandene Korrekturbranches.
+
+Erstelle einen nachvollziehbaren gemeinsamen finalen Entwicklungsstand.
+
+Erhalte alle funktionierenden Änderungen.
+
+Behebe tatsächliche Merge-Konflikte.
+
+Vermeide doppelte Implementierungen.
+
+Keine unkontrollierte Löschung historischer Branches.
+
+## 56. Integration in main
+
+Bereite den vollständigen bisher abgenommenen Produktstand zur Integration in main vor.
+
+Ziel:
+
+Main enthält sämtliche tatsächlich abgeschlossenen Änderungen der Tasks 01–19 inklusive aller autorisierten Ergänzungen.
+
+Überprüfe erforderliche Merge-Prüfungen und Freigaben.
+
+Führe den Merge nur bei vorhandener Berechtigung und erfüllten erforderlichen Voraussetzungen durch.
+
+Umgehe keine Branch-Protection oder erforderlichen Freigaben.
+
+Falls eine persönliche Merge-Freigabe notwendig ist, nenne mir exakt die betreffende PR-URL und verbleibende Aktion.
+
+## 57. Privater Fragenbestand
+
+Sichere sämtliche vorhandenen:
+
+- Kanonischen Fragen.
+- Sprachversionen.
+- Lösungen.
+- Erklärungen.
+- Quellen.
+- Lizenzmetadaten.
+- Revisionen.
+- Prüfnachweise.
+- Manifeste.
+
+Im bestehenden privaten Content-Repository:
+
+mindclash-content
+
+Überprüfe dessen tatsächliche private Sichtbarkeit.
+
+Keine privaten Lösungskataloge im öffentlichen Produktrepository.
+
+## 58. Geräteübergreifende Weiterentwicklung
+
+Aktualisiere:
+
+docs/CROSS_DEVICE_DEVELOPMENT.md
+
+Dokumentiere:
+
+- Tatsächlich aktuellen Produktbranch.
+- Produktcommit.
+- Privaten Content-Commit.
+- Clone-Befehle.
+- Pull-Befehle.
+- Entwicklungsstart.
+- Konfigurierbaren Content-Pfad.
+- Migrationen.
+- Lokalen Content-Import.
+- Sichere Wiederherstellung freigegebener Inhalte.
+- Verbleibende gerätegebundene Daten.
+- Testbefehle.
+- Push-Workflow.
+
+Unterscheide zentrale GitHub-Sicherung von lokalen Datenbanken, Konten und Geheimnissen.
+
+Keine privaten Datenbank-Backups öffentlich einchecken.
+
+## 59. GitHub Actions
+
+Die bisherige Vorgabe zum Auslassen von GitHub Actions bleibt bestehen.
+
+Führe lokale gleichwertige Prüfungen aus, soweit möglich.
+
+Dokumentiere die fehlende CI-Ausführung.
+
+Eine nicht ausgeführte Pipeline darf nicht als erfolgreich bezeichnet werden.
+
+---
+
+# ABSCHNITT M – VERBINDLICHE GESAMTABNAHME
+
+## 60. Jede Haupttask einzeln abschliessen
+
+Überprüfe und aktualisiere:
+
+docs/acceptance/TASK_01.md bis TASK_19.md
+
+Für jede Task:
+
+- Verbindliche Anforderungen.
+- Anforderungskennungen.
+- Tatsächliche Implementierung.
+- Betroffene Dateien.
+- Funktionsnachweise.
+- Testergebnisse.
+- Sicherheitsnachweise.
+- Designnachweise, soweit relevant.
+- Integrationsstatus.
+- Fehlende Anforderungen.
+- Externe Voraussetzungen.
+- Endgültige Abnahmeentscheidung.
+
+Eine vollständig abgenommene Funktion erhält PASS.
+
+Fehlende Pflichtanforderungen dürfen nicht durch Umbenennen oder Entfernen aus der Matrix verschwinden.
+
+## 61. Zusätzliche Arbeitspakete abschliessen
+
+Überprüfe ausdrücklich:
+
+- Task 19.2-A – Administrator-2FA.
+- Task 19.2-B – Spielerprofile und Kontofunktionen.
+- Task 19.2-C und C.1 – Reguläre Spielbarkeit und Solo-Redaktion.
+- Task 19.2-D – Internationaler Fragenpool.
+- Task 19.2-R – Globales Anti-AI-Slop-Redesign.
+- Task 19.2-E – Verbleibende Qualitätssicherung.
+- Task 19.2-F – Endgültige Gesamtabnahme.
+
+Markiere nur tatsächlich abgeschlossene Arbeitspakete als erfolgreich.
+
+## 62. Lokale Funktionsabnahme und Produktion trennen
+
+Dokumentiere getrennt:
+
+A. Implementierung.
+
+B. Vollständige lokale Funktionsfähigkeit.
+
+C. Automatisierte technische Abnahme.
+
+D. Content-Vollständigkeit.
+
+E. Redaktionelle Freigabe.
+
+F. GitHub-Sicherung.
+
+G. Main-Integration.
+
+H. GitHub-CI.
+
+I. Öffentliche Produktionsfreigabe.
+
+J. Physische Geräte- und manuelle Accessibility-Abnahme.
+
+Fehlende spätere Produktionsanforderungen dürfen nicht fälschlicherweise als lokale Programmierfehler ausgegeben werden.
+
+Tatsächlich fehlende lokale Pflichtfunktionen dürfen aber nicht als vollständig abgenommen gelten.
+
+## 63. Externe Voraussetzungen
+
+Folgende Anforderungen können tatsächliche externe Mitwirkung erfordern:
+
+- Unabhängige redaktionelle Produktionsfreigabe.
+- Öffentliches Hosting.
+- Externe SMTP-Zustellung.
+- Produktions-HTTPS.
+- Produktionsdatenbank.
+- Produktions-Redis.
+- Physische Geräte.
+- Manueller Screenreader.
+- Reale Produktionslast.
+- Reale Performance-Felddaten.
+- Rechtliche Betriebsfreigaben.
+- Produktionsbezogene Backup- und Aufbewahrungsprozesse.
+- GitHub-CI-Freigabe.
+- Erforderliche Merge-Freigaben.
+
+Gib für jede verbleibende externe Blockade an:
+
+- Konkrete Ursache.
+- Bereits abgeschlossene technische Vorbereitung.
+- Tatsächlich notwendige menschliche Aktion.
+- Ob die lokale Funktionsabnahme betroffen ist.
+- Ob ausschliesslich die spätere Produktionsfreigabe betroffen ist.
+
+Keine allgemeinen Sammelmeldungen ohne konkrete Begründung.
+
+## 64. Keine zukünftigen Haupttasks vorziehen
+
+Beginne nicht mit:
+
+- Task 20 – Erweiterter Ergebnisbildschirm.
+- Task 21 – Multiplayer-Sessions.
+- Task 22 – Private Lobbys.
+- Task 23 – Knowledge Draft.
+- Task 24 – Online-Duelle.
+- Task 25 – Multiplayer-Stabilität.
+- Matchmaking.
+- Ranked.
+- MMR.
+- ELO.
+- Power-ups.
+- Account-XP.
+- Wissens-DNA.
+- Vollständiger Matchhistorie.
+- Achievements.
+- Knowledge Royale.
+- Team Clash.
+- Knowledge Conquest.
+- Boss Raid.
+- Community.
+- Shop.
+- Monetarisierung.
+
+Diese späteren Funktionen gelten nicht als fehlende Anforderungen der bisherigen Haupttasks.
+
+Die ausdrücklich vorgezogene grundlegende Internationalisierung bleibt Bestandteil des aktuellen Auftrags.
+
+---
+
+# ABSCHNITT N – ABSCHLUSSBERICHT UND FORTSETZUNGSSTRATEGIE
+
+## 65. Dokumentation vollständig aktualisieren
+
+Aktualisiere:
+
+- AGENTS.md.
+- README.md.
+- DESIGN.md.
+- ROADMAP.md.
+- PROGRESS.md.
+- KNOWN_ISSUES.md.
+- TEST_REPORT.md.
+- ARCHITECTURE.md.
+- REQUIREMENTS_MATRIX.md.
+- Relevante individuelle Task-Dokumente.
+- Individuelle Abnahmeberichte.
+- Content-Dokumentation.
+- Internationalisierungsdokumentation.
+- Redesign-Dokumentation.
+- Gerätewechsel-Dokumentation.
+
+Bereinige widersprüchliche Statusangaben.
+
+Erhalte historische Nachweise.
+
+Kennzeichne überholte Fehlerberichte als historisch.
+
+Archiviere diesen vollständigen Auftrag im Repository.
+
+## 66. Verbindliche Fortsetzungsstrategie
+
+Dieser Auftrag kann mehrere Ausführungskontexte benötigen.
+
+Falls der verfügbare Ausführungskontext nicht ausreicht:
+
+- Sichere alle bereits implementierten Änderungen.
+- Committe und pushe den tatsächlichen Zwischenstand.
+- Sichere private Content-Fortschritte im privaten Repository.
+- Aktualisiere die Anforderungsmatrix.
+- Dokumentiere die tatsächlich bestandenen Prüfungen.
+- Dokumentiere die verbleibenden Anforderungs-IDs.
+- Dokumentiere die betroffenen Dateien.
+- Dokumentiere den verbleibenden Content- und Übersetzungsbestand.
+- Nenne den nächsten konkreten Arbeitsschritt.
+
+Erstelle beziehungsweise aktualisiere:
+
+docs/acceptance/FINAL_GREEN_RESUME.md
+
+Beim nächsten Codex-Chat exakt dort fortfahren.
+
+Nicht erneut sämtliche bereits abgeschlossenen Arbeiten analysieren oder implementieren.
+
+Ein Teilabschluss darf nicht als endgültige Abnahme bezeichnet werden.
+
+## 67. Endgültiger Gesamtbericht
+
+Erstelle:
+
+docs/FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md
+
+und gegebenenfalls einen detaillierten ergänzenden Bericht:
+
+docs/acceptance/FINAL_GREEN_UPDATE_2.md
+
+Der Bericht muss enthalten:
+
+### A. Aufgabenmatrix
+
+Sämtliche Tasks 01–19 einzeln.
+
+Pro Task:
+
+- Gesamtanzahl verbindlicher Anforderungen.
+- PASS.
+- FAIL.
+- PARTIAL.
+- NOT_VERIFIED.
+- Externe Blockaden.
+- Tatsächlicher lokaler Abnahmestatus.
+- Produktionsstatus.
+
+### B. Content
+
+- Kanonische Fragen insgesamt.
+- Eigenständige neue Fragen.
+- Englische Frageversionen.
+- Deutsche Frageversionen.
+- Französische Frageversionen.
+- Italienische Frageversionen.
+- Spanische Frageversionen.
+- Portugiesische Frageversionen.
+- Vollständig sechssprachige Fragen.
+- Kategorienabdeckung.
+- Schwierigkeiten.
+- Fragetypen.
+- Lizenzstatus.
+- Strukturvalidierung.
+- Fachlicher Prüfstatus.
+- Redaktioneller Status.
+- Veröffentlichte Fragen.
+- Tatsächlich spielbare Fragen je Sprache.
+
+### C. Spielbarkeit
+
+Alle sechs Trainingsmodi.
+
+Für jede unterstützte Sprache:
+
+- Tatsächlich mögliche Konfigurationen.
+- Erfolgreicher Start.
+- Erfolgreicher Matchablauf.
+- Erfolgreicher Abschluss.
+- Gespeicherte Resultate.
+- Statistikaktualisierung.
+
+### D. Design
+
+- Finaler Art-Direction-Status.
+- Überarbeitete Routen.
+- Anti-Slop-Bewertung.
+- Vorher-Nachher-Vergleich.
+- Responsive Status.
+- Verbleibende visuelle Probleme.
+
+### E. Sicherheit
+
+- Authentifizierung.
+- Kontosicherheit.
+- Administrator-2FA.
+- Recovery.
+- Datenschutz.
+- Berechtigungen.
+- Content-Schutz.
+- Dependency-Audit.
+- Verbleibende Risiken.
+
+### F. Tests
+
+- Tatsächliche Testanzahlen.
+- Bestandene Tests.
+- Fehlgeschlagene Tests.
+- Korrigierte Fehler.
+- Wiederholungsprüfungen.
+- Browser.
+- Performance.
+- Accessibility.
+- CI-Status.
+
+### G. Repository
+
+- Finaler Produktbranch.
+- Finaler Produktcommit.
+- Finaler privater Content-Commit.
+- Main-Commit.
+- Push-Status.
+- PR-Status.
+- Integrationsstatus.
+- Empfohlener Entwicklungsstand für den nächsten Laptop.
+
+### H. Verbleibende offene Punkte
+
+Für jeden verbleibenden Punkt:
+
+- Anforderungs-ID.
+- Priorität.
+- Konkrete Ursache.
+- Betroffene Funktion.
+- Noch notwendige Arbeit.
+- Externe Voraussetzung.
+- Blockiert lokale Abnahme: Ja oder Nein.
+- Blockiert öffentliche Produktion: Ja oder Nein.
+
+### I. Notwendige Aktionen des Projektinhabers
+
+Nenne ausschliesslich Aktionen, die tatsächlich nicht eigenständig oder ohne persönliche Autorisierung durchgeführt werden können.
+
+Keine unnötigen wiederholten Einrichtungsaufforderungen.
+
+## 68. Verbindliche Endentscheidung
+
+Beantworte ausdrücklich:
+
+1. Sind sämtliche verpflichtenden lokalen Funktionen der Tasks 01–19 vollständig implementiert?
+2. Sind sämtliche relevanten lokalen Prüfungen bestanden?
+3. Gibt es noch bekannte blockierende Funktionsfehler?
+4. Ist das globale Redesign vollständig umgesetzt?
+5. Entspricht die gesamte Oberfläche den Anti-AI-Slop-Regeln?
+6. Sind alle sechs vorgesehenen Sprachen vollständig unterstützt?
+7. Sind mindestens 2'400 eigenständige Fragen vorhanden?
+8. Sind die vorgesehenen Sprachversionen vollständig?
+9. Sind sämtliche Content-Lizenzen nachvollziehbar dokumentiert?
+10. Ist MINDCLASH regulär lokal spielbar?
+11. Funktionieren alle sechs Trainingsmodi?
+12. Sind sämtliche Produktänderungen auf GitHub gesichert?
+13. Sind sämtliche privaten Content-Änderungen auf GitHub gesichert?
+14. Ist der vollständige konsolidierte Stand in main integriert?
+15. Kann ich von jedem autorisierten Entwicklungsgerät weiterarbeiten?
+16. Sind sämtliche bisherigen Haupttasks lokal vollständig abgenommen?
+17. Welche konkreten externen Produktionsanforderungen bleiben offen?
+
+Verwende eine eindeutige Abschlussentscheidung:
+
+GRÜN – VOLLSTÄNDIGE LOKALE FUNKTIONSABNAHME TASKS 01–19 ERFOLGREICH.
+
+Oder:
+
+NOCH NICHT GRÜN – FOLGENDE VERBINDLICHE ANFORDERUNGEN FEHLEN.
+
+Eine offene spätere Produktionsfreigabe ist separat auszuweisen.
+
+## 69. Verbindliches Endziel
+
+Der gewünschte Abschlusszustand lautet:
+
+- 19/19 bisherige Haupttasks vollständig lokal abgenommen.
+- Keine bekannten blockierenden Funktionsfehler.
+- Keine bekannten kritischen Sicherheitsfehler im geprüften Umfang.
+- Vollständiger initialer Fragenpool.
+- Sechs unterstützte Sprachen.
+- Vollständig konsistentes Anti-AI-Slop-Design.
+- Sechs tatsächlich funktionsfähige Trainingsmodi.
+- Zwölf Computergegner.
+- Fünf Bot-Schwierigkeitsstufen.
+- Vollständige lokale Kontofunktionen.
+- Sichere Administration.
+- Funktionierende Fragenverwaltung.
+- Vollständige automatisierte Regression.
+- Reproduzierbarer Build.
+- Vollständige GitHub-Sicherung.
+- Nachvollziehbarer gemeinsamer Entwicklungsstand.
+
+## 70. Abschlussanweisung
+
+Beginne jetzt mit dem tatsächlichen Abgleich aller noch offenen Pflichtanforderungen.
+
+Bearbeite ausschliesslich die tatsächlichen Restarbeiten.
+
+Implementiere fehlende Funktionen.
+
+Behebe verbleibende Fehler.
+
+Vervollständige fehlende Inhalte und Sprachversionen.
+
+Vervollständige gegebenenfalls noch nicht abgeschlossene Redesign-Bereiche.
+
+Führe sämtliche notwendigen Abnahmen durch.
+
+Sichere alle Fortschritte.
+
+Erstelle nicht bloss einen weiteren Bericht über offene Probleme.
+
+Verändere nicht einfach Statusanzeigen auf Grün.
+
+Eine Anforderung wird ausschliesslich aufgrund tatsächlich nachgewiesener Erfüllung grün.
+
+Beginne unter keinen Umständen mit Task 20.
+
+Die nächste Haupttask wird erst nach meiner ausdrücklichen Freigabe bearbeitet.
+:::Was dieser Auftrag endgültig abschliessen soll
+Empfohlene Reihenfolge
+Angestrebter Projektfortschritt nach diesem Auftrag
+Ziel der bisherigen Abnahme
+19/19
+100 % des bisherigen Aufgabenbereichs
+
+Gesamte Roadmap
+31,7 %
+19 von 60 Haupttasks
+Angestrebter Zustand
+
+Angestrebte vollständige Abnahme
+
+Nächste Haupttask
+
+Ausstehend

@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Aperture, Radio, Star } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -41,11 +42,12 @@ type TreeState =
   | { phase: "ready"; roots: CategoryNode[] };
 
 function useCatalog() {
+  const { locale } = useI18n();
   const [state, setState] = useState<TreeState>({ phase: "loading" });
   const [request, setRequest] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    getCategoryTree(controller.signal, request === 0).then(
+    getCategoryTree(controller.signal, request === 0, locale).then(
       (roots) => {
         if (!controller.signal.aborted) setState({ phase: "ready", roots });
       },
@@ -61,7 +63,7 @@ function useCatalog() {
       },
     );
     return () => controller.abort();
-  }, [request]);
+  }, [request, locale]);
   return {
     state,
     reload() {
@@ -92,34 +94,36 @@ function UniverseHero({
   topics?: number;
   favorites?: number;
 }) {
+  const { t } = useI18n();
   return (
     <div className="ku-hero">
       <div>
         <h1>
-          Wissens<span>universum</span>
+          <span>{t("Wissensuniversum")}</span>
         </h1>
         <p>
-          Durchquere sechs Sektoren, entdecke neue Themen und stelle deine
-          eigene Wissensroute zusammen.
+          {t(
+            "Durchquere sechs Sektoren, entdecke neue Themen und stelle deine eigene Wissensroute zusammen.",
+          )}
         </p>
       </div>
       {roots !== undefined && (
         <dl className="ku-hero-stats">
           <div>
             <dt>
-              <Aperture size={16} aria-hidden="true" /> Wissenswelten
+              <Aperture size={16} aria-hidden="true" /> {t("Wissenswelten")}
             </dt>
             <dd>{roots}</dd>
           </div>
           <div>
             <dt>
-              <Radio size={16} aria-hidden="true" /> Unterkategorien
+              <Radio size={16} aria-hidden="true" /> {t("Unterkategorien")}
             </dt>
             <dd>{topics}</dd>
           </div>
           <div>
             <dt>
-              <Star size={16} aria-hidden="true" /> Favoriten
+              <Star size={16} aria-hidden="true" /> {t("Favoriten")}
             </dt>
             <dd>{favorites}</dd>
           </div>
@@ -137,6 +141,7 @@ export default function UniversePage() {
 }
 
 function UniverseContent({ accountId }: { accountId?: string }) {
+  const { label: localizedMessage, t, locale } = useI18n();
   const { profile } = usePlayer();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -149,16 +154,16 @@ function UniverseContent({ accountId }: { accountId?: string }) {
   const panel = useRef<HTMLDivElement>(null);
   const overviewFocus = useRef<HTMLHeadingElement>(null);
   const catalog = useMemo(
-    () => indexCatalog(state.phase === "ready" ? state.roots : []),
-    [state],
+    () => indexCatalog(state.phase === "ready" ? state.roots : [], locale),
+    [state, locale],
   );
   const favorites = useMemo(
     () => new Set(prefs.favoriteIds),
     [prefs.favoriteIds],
   );
   const results = useMemo(
-    () => filterCatalog(catalog.entries, filters, favorites),
-    [catalog, filters, favorites],
+    () => filterCatalog(catalog.entries, filters, favorites, locale),
+    [catalog, filters, favorites, locale],
   );
   const chosen = selected ? catalog.byId.get(selected) : undefined;
   const path = resolvePath(pathname);
@@ -211,13 +216,15 @@ function UniverseContent({ accountId }: { accountId?: string }) {
         <UniverseHero />
         <div className="ku-module">
           {state.phase === "loading" ? (
-            <LoadingState title="Wissenswelten werden geladen">
-              Die Verbindung zum Kategorienkatalog wird aufgebaut.
+            <LoadingState title={t("Wissenswelten werden geladen")}>
+              {t("Die Verbindung zum Kategorienkatalog wird aufgebaut.")}
             </LoadingState>
           ) : (
             <ErrorState
-              title="Kategorien konnten nicht geladen werden"
-              action={<Button onClick={reload}>Kategorien erneut laden</Button>}
+              title={t("Kategorien konnten nicht geladen werden")}
+              action={
+                <Button onClick={reload}>{t("Kategorien erneut laden")}</Button>
+              }
             >
               {state.detail}
             </ErrorState>
@@ -247,9 +254,11 @@ function UniverseContent({ accountId }: { accountId?: string }) {
           </>
         ) : (
           <div className="ku-module">
-            <h1>Kategorie nicht gefunden</h1>
-            <p>Diese Wissenswelt ist im aktiven Katalog nicht verfügbar.</p>
-            <Link to="/universe">Zum Wissensuniversum</Link>
+            <h1>{t("Kategorie nicht gefunden")}</h1>
+            <p>
+              {t("Diese Wissenswelt ist im aktiven Katalog nicht verfügbar.")}
+            </p>
+            <Link to="/universe">{t("Zum Wissensuniversum")}</Link>
           </div>
         )}
       </article>
@@ -268,10 +277,10 @@ function UniverseContent({ accountId }: { accountId?: string }) {
       />
       {!state.roots.length ? (
         <div className="ku-module">
-          <EmptyState title="Der Kategorienkatalog ist leer">
-            Sobald Kategorien verfügbar sind, erscheinen sie hier.{" "}
+          <EmptyState title={t("Der Kategorienkatalog ist leer")}>
+            {t("Sobald Kategorien verfügbar sind, erscheinen sie hier.")}{" "}
             <Button variant="outline" onClick={reload}>
-              Erneut prüfen
+              {t("Erneut prüfen")}
             </Button>
           </EmptyState>
         </div>
@@ -279,9 +288,9 @@ function UniverseContent({ accountId }: { accountId?: string }) {
         <>
           {prefs.error && (
             <div className="ku-module" role="alert">
-              <p>{prefs.error}</p>
+              <p>{localizedMessage(prefs.error)}</p>
               <button type="button" onClick={prefs.reload}>
-                Kontoauswahl neu laden
+                {t("Kontoauswahl neu laden")}
               </button>
             </div>
           )}
@@ -291,7 +300,7 @@ function UniverseContent({ accountId }: { accountId?: string }) {
                 <KnowledgePassport topics={profile.interestTopics} />
               ) : null}
               <Link to="/settings?bereich=Gameplay">
-                Themenreihenfolge bearbeiten
+                {t("Themenreihenfolge bearbeiten")}
               </Link>
               <GuestKnowledgeImport />
             </div>
@@ -317,7 +326,7 @@ function UniverseContent({ accountId }: { accountId?: string }) {
             <h2 ref={overviewFocus} tabIndex={-1}>
               <span role="status">
                 {results.length}{" "}
-                {results.length === 1 ? "Kategorie" : "Kategorien"}
+                {results.length === 1 ? t("Kategorie") : t("Kategorien")}
               </span>
             </h2>
             <SelectionShortcut />
@@ -329,20 +338,21 @@ function UniverseContent({ accountId }: { accountId?: string }) {
                   <EmptyState
                     title={
                       filters.favorites && !activeFavoriteCount
-                        ? "Keine verfügbaren Favoriten"
-                        : "Keine passenden Kategorien"
+                        ? t("Keine verfügbaren Favoriten")
+                        : t("Keine passenden Kategorien")
                     }
                     action={
                       <Button
                         variant="outline"
                         onClick={() => setFilters(initialFilter)}
                       >
-                        Filter zurücksetzen
+                        {t("Filter zurücksetzen")}
                       </Button>
                     }
                   >
-                    Öffne eine Wissenswelt für weitere Themen oder ändere deine
-                    Suche.
+                    {t(
+                      "Öffne eine Wissenswelt für weitere Themen oder ändere deine Suche.",
+                    )}
                   </EmptyState>
                 </div>
               ) : prefs.view === "galaxy" ? (

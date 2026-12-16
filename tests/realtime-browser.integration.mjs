@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { launchBrowser } from "./browser-fixture.mjs";
+import { launchBrowser, germanPage } from "./browser-fixture.mjs";
 import { proxy, startBackend, until } from "./realtime-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 
@@ -35,7 +35,9 @@ test(
         else process.env[name] = value;
       }
     });
-    const { createServer } = await import(pathToFileURL(require.resolve("vite")).href);
+    const { createServer } = await import(
+      pathToFileURL(require.resolve("vite")).href
+    );
     const vite = await createServer({
       root: fileURLToPath(new URL("../apps/web/", import.meta.url)),
       server: { port, strictPort: true },
@@ -44,8 +46,8 @@ test(
     await vite.listen();
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const a = await browser.newPage();
-    const b = await browser.newPage();
+    const a = await germanPage(browser);
+    const b = await germanPage(browser);
     const errors = [];
     for (const page of [a, b]) {
       page.on("pageerror", (error) => errors.push(error.message));

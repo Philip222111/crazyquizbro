@@ -1,4 +1,3 @@
-
 #!/bin/sh
 set -eu
 case "${MINDCLASH_REDIS_PASSWORD:-}" in

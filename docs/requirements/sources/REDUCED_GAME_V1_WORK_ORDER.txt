@@ -1,0 +1,599 @@
+MINDCLASH – Reduziertes Spielkonzept V1.0
+1. Die vier einzigen Spielmodi
+Ich interpretiere deine Vorgabe so, dass insgesamt vier Spielmodi bestehen bleiben, welche Einzelspieler, zwei bis vier Spieler, Ranked und Unranked abdecken.
+Solo
+1 SpielerSpiele alleine, verbessere dein Wissen und schlage deinen persönlichen Rekord.
+Ungewertet
+
+
+Training
+1 Spieler + 1–3 BotsTrainiere gegen Computergegner mit unterschiedlichen Schwierigkeitsstufen.
+Ungewertet
+
+
+Unranked
+2–4 SpielerSpiele gegen andere Spieler oder erstelle eine private Lobby für Freunde.
+Ungewertet
+
+
+Ranked
+2 Spieler · 1 gegen 1Kompetitive Wissensduelle mit Rangsystem und Matchmaking.
+Gewertet
+
+
+
+Alle vier Modi basieren auf derselben grundlegenden Quizmechanik. Es braucht keine vier unterschiedlichen Spielsysteme.
+
+Die private Lobby wird beispielsweise keine eigene Moduskarte mehr, sondern eine Option innerhalb von Unranked.
+2. Welche Spielmodi gestrichen werden
+Bisheriger Modus	Entscheidung
+Solo-Training	Behalten
+Bot-Duell	In Training integrieren
+Bot-Arena	In Training integrieren
+Ranked Duel	Behalten
+Casual	Als Unranked behalten
+Private Lobby	In Unranked integrieren
+Themenmeisterschaft	Als Themenauswahl integrieren
+Schwierigkeits-Challenge	Als Einstellung integrieren
+Entspanntes Training	Streichen
+Knowledge Conquest	Verschieben
+Knowledge Royale	Verschieben
+Team Clash	Verschieben
+Speedrun	Streichen
+Boss Raid	Streichen
+
+Insbesondere würde ich sämtliche Infoseiten für noch nicht verfügbare Spielmodi entfernen. Der Spieler soll nur Dinge sehen, die er tatsächlich spielen kann.
+3. Hauptnavigation massiv vereinfachen
+Aus den bisherigen 16 Navigationspunkten würde ich nur noch fünf machen. Profil und Einstellungen sind über das Kontomenü erreichbar.
+Bisher – 16 MenüpunkteDashboard
+
+Spielen
+
+Wissensuniversum
+
+Trainingszentrum
+
+Ranglisten
+
+Statistiken
+
+Erfolge
+
+Freunde
+
+Clans
+
+Nachrichten
+
+Events
+
+Quiz Laboratory
+
+Kosmetischer Shop
+
+Profil
+
+Inventar
+
+Einstellungen
+
+
+
+Neu – 5 MenüpunkteMINDCLASH
+ Startseite
+
+
+ Spielen
+
+ Wissenswelten
+
+ Rangliste
+
+ Freunde
+
+
+
+ Mein Profil
+
+ Einstellungen
+
+
+
+
+Reduktion der HauptnavigationVorher
+
+
+16
+
+Nachher
+
+
+
+5
+
+−69 %
+Weniger Menüpunkte und Entscheidungen für den Spieler.
+
+Freunde würde ich erst sichtbar machen, sobald die Multiplayer-Funktionen verfügbar sind. Gleiches gilt für die Rangliste.
+4. So sollte die Startseite aussehen
+Kein überladenes Dashboard mit Wissens-DNA, technischen Informationen, zahlreichen Statistiken und Empfehlungen. Der Nutzer öffnet das Spiel, um zu spielen.
+MINDCLASH
+
+
+
+THE ULTIMATE KNOWLEDGE GAMEWie viel weisst du wirklich?
+Fordere dein Wissen heraus und tritt gegen andere Spieler an.
+Jetzt spielen
+
+
+
+Solo
+Alleine spielen
+
+Training
+Gegen Bots
+
+Unranked
+Ohne Rangdruck
+
+Ranked
+Kompetitive Duelle
+
+
+
+Dein Fortschritt
+RangSilber II
+
+Genauigkeit78 %
+
+Matches24
+
+
+
+Wissenswelten entdecken
+
+
+Geografie
+
+
+Geschichte
+
+
+Wissenschaft
+
+
+
+
+Vereinfachter Layoutentwurf mit fiktiven Fortschrittsdaten.Mehr braucht die Startseite zum Release nicht.
+5. Match-Konfiguration vereinfachen
+Aktuell gibt es zahlreiche Einstellungsmöglichkeiten für Fragenanzahl, Antwortzeit, Schwierigkeitskombinationen, Wertung, Vorlagen, Themen und Computergegner. Das ist für einen schnellen Spieleinstieg zu viel.
+
+So würde ich die neue Konfiguration gestalten:
+Spiel starten
+
+SoloTrainingUnrankedRanked
+
+ThemaGemischt
+Fragenanzahl
+51020
+
+Schwierigkeit
+EinfachNormalSchwer
+
+Spiel starten
+
+Interaktiver Konzeptentwurf, nicht mit dem Spielserver verbunden.
+Bisherige Funktion	Neue Entscheidung
+5 verschiedene Fragenanzahlen	Auf 3 reduzieren
+7 verschiedene Antwortzeiten	Feste Standardzeit
+4 kombinierbare Schwierigkeitsstufen	3 einfache Auswahlmöglichkeiten
+2 Wertungssysteme	Einheitliches Wertungssystem
+Vorgefertigte Trainingsvorlagen	Entfernen
+Eigene Trainingsvorlagen	Entfernen
+Fehlertraining	Später
+Fragenbestand manuell prüfen	Automatisch im Hintergrund
+Themen-Loadout	Entfernen
+Letzte Konfiguration	Automatisch speichern
+12 Bot-Persönlichkeiten	Automatisch auswählen
+5 Bot-Schwierigkeitsstufen	Auf 3 reduzieren
+Detaillierter Bot-Vergleich	Entfernen
+
+Die zwölf bereits entwickelten Bots können im Hintergrund bestehen bleiben. Der Spieler muss aber nicht zuerst die Persönlichkeiten und Eigenschaften jedes Bots studieren.
+6. Das eigentliche Quiz
+Die bestehende Quizmechanik ist einer der wichtigsten Bestandteile, die ich weitgehend behalten würde.
+Frage 4 von 10
+12 Sek.
+
+
+
+Du750
+
+Gegner620
+
+
+
+GEOGRAFIEWelches Land hat die grösste Fläche?
+A Kanada
+
+
+B China
+
+
+C Russland
+
+
+D USA
+
+
+3 richtige Antworten in Folge
+
+
+Unbedingt behalten
+- Countdown und Rundenfortschritt
+- Single-Choice-Fragen
+- Punkte für richtige und schnelle Antworten
+- Gegnerpunkte bei Multiplayer-Matches
+- Richtige Lösung mit kurzer Erklärung
+- Combos und dezentes visuelles Feedback
+- Ergebnisübersicht
+- Erneut spielen und Rückkampf
+- Wiederverbindung bei Netzunterbruch
+- Tastatursteuerung
+Die fünf benannten Combo-Meilensteine Double Strike, Triple Strike, Knowledge Rush, Brainstorm und Mindclash Overdrive würde ich zu einer einfachen Combo-Anzeige zusammenfassen. Die Animationen können bestehen bleiben.
+7. Wissensuniversum
+Das Wissensuniversum würde ich behalten, weil es MINDCLASH eine eigene Identität verleiht. Allerdings soll es ein Themenkatalog sein und kein zusätzliches Spielsystem.
+Geografie
+
+
+Geschichte
+
+
+Wissenschaft
+
+
+Mathematik
+
+
+Weltraum
+
+
+Sport
+
+
+Technologie
+
+
+Natur & Tiere
+
+
+Film & Serien
+
+
+Musik
+
+
+Gaming
+
+
+Logik & Rätsel
+
+
+
+Beispielausschnitt des vereinfachten Themenkatalogs.Funktion	Entscheidung
+24 Wissenswelten	Behalten
+72 Unterkategorien	Behalten
+Galaxie-Ansicht	Später als optionale Ansicht
+Kartenansicht	Standardansicht
+Listenansicht	Entfernen
+Themensuche	Behalten
+Umfangreiche Filter	Reduzieren
+Wissens-Kompass	Entfernen
+Themenvergleich	Entfernen
+Wissensroulette	Entfernen
+Themen-Loadout	Entfernen
+Favoriten	Behalten
+Komplexe Synchronisierung der Themenauswahl	Vereinfachen
+Thema direkt spielen	Behalten
+
+Die Anzahl an Wissenswelten ist nicht das eigentliche Problem. Die zahlreichen Interaktionsmöglichkeiten rund um diese Wissenswelten sind es.
+8. Rangsystem und Fortschritt
+Ein gutes Rangsystem ist für die langfristige Motivation deutlich wichtiger als Clans, Inventare oder Erfolge.
+
+Ich würde ein klassisches, leicht verständliches Rangsystem verwenden.
+Bronze
+Division III · II · I
+01
+
+Silber
+Division III · II · I
+02
+
+Gold
+Division III · II · I
+03
+
+Platin
+Division III · II · I
+04
+
+Diamant
+Division III · II · I
+05
+
+Master
+Meisterklasse
+06
+
+Mindmaster
+Höchste Rangstufe
+07
+
+
+Vorschlag für sieben Rangstufen.Dazu gehören ein Rating-System, faires Matchmaking, eine globale Rangliste, die eigene Platzierung und eine Matchhistorie. Ranked sollte zunächst ausschliesslich 1 gegen 1 mit einheitlichen Regeln gespielt werden.
+
+Ein zusätzliches XP-System, Spielerlevel, Battle Pass oder virtuelle Währungen würde ich vorerst nicht entwickeln.
+9. Profil und Statistiken
+Ein eigener Navigationspunkt für Statistiken ist nicht nötig. Alle persönlichen Statistiken gehören direkt ins Spielerprofil.
+Behalten	Entfernen oder verschieben
+Benutzername	Wissenspass
+Anzeigename	Wissenssignatur
+Avatar	Profil-Vollständigkeit
+Banner	Persönliche Akzentfarben
+Kurze Beschreibung	Umfangreiche Katalogfilter
+Aktueller Rang	Eigene Medien-Uploads
+Rating	Separate Statistikseite
+Gespielte Matches	Detaillierte Bot-Auswertungen
+Siege und Niederlagen	Bot-Stufenempfehlungen
+Antwortgenauigkeit	Umfangreiche Schwierigkeitsanalysen
+Beste Wissenskategorien	Eigenes Erfolgssystem
+Matchhistorie	Inventar
+
+Die bereits vorhandenen 24 Avatare und 24 Banner kannst du ohne Weiteres behalten. Sie sind optional und überfordern einen Spieler nicht beim eigentlichen Spieleinstieg.
+10. Freunde und soziale Funktionen
+Für den Release braucht es nur eine grundlegende Freundesfunktion.
+Funktion	V1.0
+Spieler suchen	Ja
+Freundschaftsanfragen	Ja
+Freundesliste	Ja
+Freunde zum Spiel einladen	Ja
+Private Lobby erstellen	Ja
+Lobby per Code beitreten	Ja
+Spieler blockieren und melden	Ja
+Private Nachrichten	Nein
+Gruppenchat	Nein
+Clans	Nein
+Clan-Kriege	Nein
+Social Feed	Nein
+Zuschauer-Modus	Nein
+
+Der Fokus liegt darauf, möglichst schnell mit Freunden spielen zu können, nicht darauf, ein eigenes soziales Netzwerk aufzubauen.
+11. Einstellungen reduzieren
+Aus den aktuell neun Einstellungsreitern würde ich fünf machen.
+Reiter	Inhalt
+Allgemein	Sprache, Hell-/Dunkelmodus
+Gameplay	Animationen, Effekte, Tastaturhinweise
+Audio	Gesamtlautstärke, Musik, Spielsound
+Konto	E-Mail, Passwort, Benutzername, Sitzungen
+Datenschutz	Profilsichtbarkeit, Datenexport, Kontolöschung
+
+Barrierefreiheit und reduzierte Bewegungen bleiben selbstverständlich erhalten, werden aber in die passenden Reiter integriert. Der Profileditor ist direkt über das Profil erreichbar.
+12. Administration und Backend
+Hier würde ich im Gegensatz zur Spieleroberfläche nicht grosszügig löschen.
+
+Der Nutzer sieht diese Funktionen nicht. Sie verursachen deshalb auch keine Überforderung beim Spielen.
+Administrationsbereich	Entscheidung
+Platform Control Center	Behalten
+Benutzerverwaltung	Behalten
+Rollen und Berechtigungen	Behalten
+Kategorienverwaltung	Behalten
+Fragenredaktion	Behalten
+Content Health Center	Behalten
+Moderation	Behalten
+Security Center	Behalten
+Audit-Protokoll	Behalten
+Systemstatus	Behalten
+Plattformkonfiguration	Behalten
+Feature Flags	Behalten
+Ankündigungen	Behalten
+Wartungsmodus	Behalten
+Import und Export	Behalten
+Fragenversionierung	Behalten
+Quellenprüfung	Behalten
+Übersetzungen	Behalten
+Entwicklungslabore	Intern behalten
+
+Auch die bereits vorbereiteten Fragetypen können technisch bestehen bleiben. Für V1.0 würde ich allerdings ausschliesslich Single Choice aktivieren. Weitere Fragetypen können später Abwechslung bringen, ohne neue Spielmodi einführen zu müssen.
+13. Alles, was vorerst komplett aus der Spieleroberfläche verschwindet
+Knowledge Conquest
+
+Knowledge Royale
+
+Team Clash
+
+Speedrun
+
+Boss Raid
+
+Entspanntes Training
+
+Eigenständiges Trainingszentrum
+
+Quiz Laboratory für Spieler
+
+Clans
+
+Nachrichtensystem
+
+Events
+
+Kosmetischer Shop
+
+Inventar
+
+Eigenständiges Erfolgssystem
+
+Wissenspass
+
+Wissenssignatur
+
+Wissens-Kompass
+
+Wissensroulette
+
+Wissensgalaxie als Hauptansicht
+
+Themenvergleich
+
+Themen-Loadout
+
+Trainingsvorlagen
+
+Alternative Wertungssysteme
+
+Komplexe Bot-Konfiguration
+
+Profil-Vollständigkeit
+
+Separate Statistikseite
+
+Vorschauseiten für geplante Spielmodi
+
+Technischer Verbindungsstatus auf der Startseite
+
+
+Bereits implementierte, technisch funktionierende Features würde ich zunächst deaktivieren oder intern archivieren, statt dafür grosse Teile des Codes irreversibel zu löschen. Nicht implementierte Features können direkt aus dem aktuellen Entwicklungsplan entfernt werden.
+14. Neue Entwicklungsroadmap
+1
+
+V1.0 – Core Game
+Absolute PrioritätSolo, Training, Ranked, Unranked, private Lobbys, Wissenswelten, Ranglisten, einfache Profile, Freunde und umfangreicher Fragenbestand.
+
+
+
+2
+V1.1 – Spielqualität
+Weitere Fragen, bessere Match-Balance, Bildfragen, zusätzliche Sprachen, verbesserte Animationen und Sounddesign.
+
+
+
+3
+V1.2 – Langzeitmotivation
+Ranked-Seasons, tägliche Herausforderungen, ausgewählte Erfolge und Fehlertraining.
+
+
+
+4
+V2.0 – Erweiterungen
+Bei ausreichend aktiven Spielern: Turniere, Team-Modi, Events und gegebenenfalls kosmetische Inhalte. Nur bei tatsächlicher Nachfrage.
+
+
+
+15. Wo ich stattdessen Entwicklungszeit investieren würde
+Ein besonders wichtiger Punkt aus deiner Dokumentation: Du hast bereits 24 Wissenswelten und 72 Unterkategorien, aber erst 105 veröffentlichte Fragen. Diese verteilen sich momentan auf lediglich vier Wissenswelten:
+105 Fragen
+Aktueller dokumentierter FragenbestandMathematik
+
+50
+
+
+
+
+Logik & Rätsel
+
+33
+
+
+
+
+Technologie
+
+16
+
+
+
+
+Weltraum
+
+6
+
+
+
+
+
+4
+Welten mit Fragen
+20
+Weitere Welten ohne veröffentlichte Fragen
+
+
+Hier liegt meines Erachtens aktuell die grösste Baustelle. Ein Quizspiel mit 10'000 hochwertigen Fragen und vier Spielmodi ist wesentlich attraktiver als ein Quizspiel mit 105 Fragen und 15 Spielmodi.
+
+Meine vorgeschlagene Verteilung der weiteren Entwicklungsarbeit:
+Fragenbestand und Inhaltsqualität
+
+35%
+
+
+
+
+Multiplayer und Ranked
+
+30%
+
+
+
+
+Spielgefühl und Match-Mechanik
+
+20%
+
+
+
+
+UI und Benutzerfreundlichkeit
+
+10%
+
+
+
+
+Zusätzliche Features
+
+5%
+
+
+
+
+
+16. Zusammenfassung des neuen MINDCLASH
+Spielmodi4
+
+Hauptnavigation5
+
+Spieler pro Match1–4
+
+Wissenswelten24
+
+Unterkategorien72
+
+Wertungssysteme1
+
+Aktive Fragetypen zum Release1
+
+Langfristiges Fragenziel10'000+
+
+
+
+Das grundlegende Spielprinzip sollte auf einen einzigen Ablauf reduziert werden:
+MINDCLASH öffnen
+Spielmodus wählen
+Quiz spielen
+Ergebnis und Fortschritt
+Erneut spielen
+
+
+Einfach zu verstehen, schwierig zu meistern.
+
+Genau darauf würde ich MINDCLASH ausrichten. Der Umfang soll durch die Vielfalt des Wissens, die Qualität der Fragen und die Stärke der Gegner entstehen – nicht durch die Anzahl der Menüs und Funktionen.
+
+Die vorgeschlagenen vier Modi, Rangstufen, Match-Regeln und Entwicklungsprioritäten sind meine konzeptionellen Entscheidungen auf Basis deiner Dokumentation. Am eigentlichen Quellcode habe ich noch keine Änderungen vorgenommen.

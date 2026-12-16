@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/LanguageProvider";
 import {
   Award,
   Check,
@@ -44,6 +45,7 @@ export function GameFeedback({
   cinematic?: boolean;
   onDismiss: () => void;
 }) {
+  const { t, label } = useI18n();
   const [title, tone, Icon] = feedbackEvents[event];
   return (
     <div className="motion-feedback">
@@ -51,13 +53,13 @@ export function GameFeedback({
         {cinematic && <span className="motion-cinematic" aria-hidden="true" />}
         <Icon size={28} aria-hidden="true" />
         <div role="status">
-          <h3>{title}</h3>
+          <h3>{label(title)}</h3>
           {detail && <p>{detail}</p>}
         </div>
       </div>
       <div>
         <Button variant="outline" onClick={onDismiss}>
-          Rückmeldung schliessen
+          {t("Rückmeldung schliessen")}
         </Button>
       </div>
     </div>

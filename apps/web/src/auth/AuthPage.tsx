@@ -1,3 +1,5 @@
+import { useI18n } from "../i18n/LanguageProvider";
+import { LanguageSelect } from "../i18n/LanguageSelect";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -8,6 +10,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { validUsername } from "@mindclash/shared";
+import { MailWarning, RefreshCw } from "lucide-react";
 import { PageLayout } from "../app/PageLayout";
 import { Card } from "../components/ui";
 import { useAuth } from "./AuthProvider";
@@ -29,6 +32,7 @@ export default function AuthPage() {
 }
 
 function AuthForm({ title, path }: { title: string; path: string }) {
+  const { t, label, locale } = useI18n();
   const [params] = useSearchParams();
   const locationState = useLocation().state as {
     passwordChanged?: boolean;
@@ -48,11 +52,32 @@ function AuthForm({ title, path }: { title: string; path: string }) {
   const forgot = path === "/forgot-password";
   const wantsEmail = register || forgot || (!login && !verify && !reset);
   const pendingEmail = params.get("bestaetigung") === "1";
+  const [mail, setMail] = useState<"loading" | "ready" | "unavailable" | "offline">("loading");
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    if (!wantsEmail) return;
+    const controller = new AbortController();
+    void authApi.mailAvailable(controller.signal).then(
+      (ready) => {
+        if (!controller.signal.aborted) setMail(ready ? "ready" : "unavailable");
+      },
+      () => {
+        if (!controller.signal.aborted) setMail("offline");
+      },
+    );
+    return () => controller.abort();
+  }, [wantsEmail, attempt]);
   const destination = params.get("weiter");
   const next =
     destination === account ||
     destination === "/profile" ||
-    destination === "/admin"
+    destination === "/dev/match-ui" ||
+    destination === "/training" ||
+    destination === "/friends" ||
+    destination === "/play" ||
+    (destination !== null && destination.startsWith("/play?")) ||
+    (destination !== null &&
+      /^\/match\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(destination))
       ? destination
       : "/";
   useEffect(() => {
@@ -67,8 +92,9 @@ function AuthForm({ title, path }: { title: string; path: string }) {
     return <Navigate replace to={next} />;
 
   return (
-    <PageLayout title={title} variant="auth">
+    <PageLayout title={label(title)} variant="auth">
       <Card className="auth-card">
+        {login && <LanguageSelect />}
         <img
           className="auth-brand"
           src="/branding/mindclash-horizontal.svg"
@@ -76,24 +102,54 @@ function AuthForm({ title, path }: { title: string; path: string }) {
         />
         {login && locationState?.passwordChanged && (
           <p role="status">
-            Dein Passwort wurde geändert. Melde dich erneut an.
+            {t("Dein Passwort wurde geändert. Melde dich erneut an.")}
           </p>
         )}
         {pendingEmail && (
           <p role="status">
-            Wenn die Registrierung möglich war, wurde die Bestätigung per E-Mail
-            angefordert.
+            {t(
+              "Wenn die Registrierung möglich war, wurde die Bestätigung per E-Mail angefordert.",
+            )}
           </p>
         )}
-        {finished ? (
+        {wantsEmail && mail !== "ready" ? (
+          mail === "loading" ? (
+            <p role="status">{t("Wird geladen …")}</p>
+          ) : (
+            <div className="auth-fields">
+              <p role="alert" className="auth-mail-notice">
+                <MailWarning aria-hidden="true" />
+                {mail === "unavailable"
+                  ? t("Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.")
+                  : t("Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.")}
+              </p>
+              <button
+                type="button"
+                className="ds-button ds-button--primary"
+                onClick={() => {
+                  setMail("loading");
+                  retry((previous) => previous + 1);
+                }}
+              >
+                <RefreshCw aria-hidden="true" />
+                {t("Erneut prüfen")}
+              </button>
+              {register && auth.state.status === "guest" && (
+                <Link className="ds-button ds-button--outline" to="/play?modus=training">
+                  {t("Als Gast spielen")}
+                </Link>
+              )}
+            </div>
+          )
+        ) : finished ? (
           <div role="status">
-            <p>{finished}</p>
-            <Link to="/login">Zur Anmeldung</Link>
+            <p>{label(finished)}</p>
+            <Link to="/login">{t("Zur Anmeldung")}</Link>
           </div>
         ) : reset && !token ? (
           <p role="alert">
-            Dieser Link enthält keinen Wiederherstellungscode.{" "}
-            <Link to="/forgot-password">Neuen Link anfordern</Link>
+            {t("Dieser Link enthält keinen Wiederherstellungscode.")}{" "}
+            <Link to="/forgot-password">{t("Neuen Link anfordern")}</Link>
           </p>
         ) : (
           <form
@@ -116,6 +172,7 @@ function AuthForm({ title, path }: { title: string; path: string }) {
                     );
                   await authApi.action("register", {
                     username: name,
+                    language: locale,
                     email: get("email"),
                     ...checkPassword(get),
                   });
@@ -132,7 +189,12 @@ function AuthForm({ title, path }: { title: string; path: string }) {
                     "Dein Passwort wurde geändert. Melde dich mit dem neuen Passwort an.",
                   );
                 } else if (verify) {
-                  await authApi.action("verify-email", { token });
+                  const change = params.get("wechsel") === "1";
+                  await authApi.action(
+                    change ? "confirm-email-change" : "verify-email",
+                    { token },
+                  );
+                  if (change) await auth.refresh();
                   setFinished("Deine E-Mail-Adresse wurde bestätigt.");
                 } else {
                   await authApi.action(
@@ -148,7 +210,7 @@ function AuthForm({ title, path }: { title: string; path: string }) {
           >
             {login && (
               <label>
-                Benutzername oder E-Mail-Adresse
+                {t("Benutzername oder E-Mail-Adresse")}
                 <input
                   name="identity"
                   autoComplete="username"
@@ -159,7 +221,9 @@ function AuthForm({ title, path }: { title: string; path: string }) {
             )}
             {register && (
               <div className="auth-fields">
-                <label htmlFor="registration-username">Benutzername</label>
+                <label htmlFor="registration-username">
+                  {t("Benutzername")}
+                </label>
                 <input
                   id="registration-username"
                   name="username"
@@ -172,14 +236,16 @@ function AuthForm({ title, path }: { title: string; path: string }) {
                 />
                 <small id="username-rule">
                   {name && !validUsername(name)
-                    ? "Dieser Benutzername entspricht den Regeln noch nicht."
-                    : "3–24 Buchstaben, Zahlen, Bindestriche oder Unterstriche."}
+                    ? t("Dieser Benutzername entspricht den Regeln noch nicht.")
+                    : t(
+                        "3–24 Buchstaben, Zahlen, Bindestriche oder Unterstriche.",
+                      )}
                 </small>
               </div>
             )}
             {wantsEmail && (
               <label>
-                E-Mail-Adresse
+                {t("E-Mail-Adresse")}
                 <input
                   name="email"
                   type="email"
@@ -194,45 +260,47 @@ function AuthForm({ title, path }: { title: string; path: string }) {
             )}
             {login && (
               <label className="auth-remember">
-                <input type="checkbox" name="remember" /> Angemeldet bleiben
+                <input type="checkbox" name="remember" />{" "}
+                {t("Angemeldet bleiben")}
               </label>
             )}
             {register && (
               <p>
-                Wir verwenden deine E-Mail-Adresse zur Kontoverifizierung und
-                Wiederherstellung.
+                {t(
+                  "Wir verwenden deine E-Mail-Adresse zur Kontoverifizierung und Wiederherstellung.",
+                )}
               </p>
             )}
-            {action.error && <p role="alert">{action.error}</p>}
+            {action.error && <p role="alert">{label(action.error)}</p>}
             <button
               className="ds-button ds-button--primary"
               disabled={action.pending}
             >
               {action.pending
-                ? "Wird verarbeitet …"
+                ? t("Wird verarbeitet …")
                 : login
-                  ? "Anmelden"
+                  ? t("Anmelden")
                   : register
-                    ? "Konto erstellen"
+                    ? t("Konto erstellen")
                     : reset
-                      ? "Passwort speichern"
+                      ? t("Passwort speichern")
                       : verify
-                        ? "E-Mail-Adresse bestätigen"
-                        : "Link anfordern"}
+                        ? t("E-Mail-Adresse bestätigen")
+                        : t("Link anfordern")}
             </button>
           </form>
         )}
-        <nav aria-label="Kontoaktionen" className="auth-links">
-          {!login && !finished && <Link to="/login">Zur Anmeldung</Link>}
+        <nav aria-label={t("Kontoaktionen")} className="auth-links">
+          {!login && !finished && <Link to="/login">{t("Zur Anmeldung")}</Link>}
           {login && (
             <>
-              <Link to="/register">Registrieren</Link>
-              <Link to="/forgot-password">Passwort vergessen</Link>
+              <Link to="/register">{t("Registrieren")}</Link>
+              <Link to="/forgot-password">{t("Passwort vergessen")}</Link>
             </>
           )}
           {(login || verify) && (
             <Link to={verificationRequest}>
-              Bestätigungslink erneut anfordern
+              {t("Bestätigungslink erneut anfordern")}
             </Link>
           )}
         </nav>

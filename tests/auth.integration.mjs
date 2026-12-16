@@ -24,6 +24,8 @@ test(
     const { database, server, node, redis } = await authEnvironment(t);
     const b = await node();
     const user = credentials();
+    user.password = user.confirmPassword = randomBytes(6).toString("base64url");
+    assert.equal(user.password.length,8);
     const signIn = (
       server,
       identity = user.email,
@@ -53,7 +55,7 @@ test(
     for (const bad of [
       { username: "SUPPORT" },
       { email: "invalid" },
-      { password: "short" },
+      { password: "1234567", confirmPassword: "1234567" },
       { role: "ADMIN" },
       { confirmPassword: "different" },
     ])
@@ -295,7 +297,10 @@ test(
         (await signIn(i % 2 ? server : b, address, "wrong")).status,
         401,
       );
-    assert.equal((await signIn(b, address, "wrong")).status, 429);
+    const limited = await signIn(b, address, "wrong");
+    assert.equal(limited.status, 429);
+    const retryAfter=Number(limited.headers.get("retry-after"));
+    assert.ok(retryAfter>=1 && retryAfter<=900);
 
     const downstream = new URL(redis);
     const relay = await proxy(t, Number(downstream.port));
@@ -350,8 +355,9 @@ test("server role guard uses only the resolved server principal", async () => {
   );
   for (const role of ["PLAYER", "MODERATOR", "ADMIN"]) {
     const auth = new AuthGuard(
-      { identify: async () => ({ user: { role }, sessionId: "test-session" }) },
+      { identify: async () => ({ user: { role }, verifiedRole:role, sessionId: "test-session" }) },
       security,
+      new Reflector(),
     );
     assert.equal(await auth.canActivate(host), true);
     if (role === "PLAYER")
@@ -395,4 +401,19 @@ test("production cookie policy uses host prefix and rejects malformed or ambiguo
     ),
     undefined,
   );
+});
+
+test("Unavailable SMTP prevents registration before writing player or token data", async t=>{
+  const {database,server,node}=await authEnvironment(t,undefined,{AUTH_SMTP_URL:""});
+  const bad=await node({AUTH_SMTP_URL:"smtp://127.0.0.1:1"});
+  for(const api of [server,bad]){
+    assert.deepEqual((await request(api,"mail-status")).data,{available:false});
+    const rejected=await request(api,"register",{body:credentials()});
+    assert.equal(rejected.status,503);
+    assert.equal(rejected.code,"SERVICE_UNAVAILABLE");
+  }
+  assert.equal(await database.db.user.count(),0);
+  assert.equal(await database.db.authenticationToken.count(),0);
+  const connected=await node();
+  assert.deepEqual((await request(connected,"mail-status")).data,{available:true});
 });
