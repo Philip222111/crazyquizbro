@@ -35,8 +35,9 @@ class ShowRoom {
   declare id: string;
 }
 class CreateShow {
-  static schema = z.strictObject({ requestId: id, language: z.enum(supportedLocales).optional() });
+  static schema = z.strictObject({ requestId: id, public: z.boolean().optional(), language: z.enum(supportedLocales).optional() });
   declare requestId: string;
+  declare public?: boolean;
   declare language?: Locale;
 }
 class JoinShow {
@@ -82,7 +83,7 @@ export class QuizshowController {
 
   @Post("rooms")
   @Envelope()
-  async create(@Req() request: Request, @Body() { requestId, language }: CreateShow) {
+  async create(@Req() request: Request, @Body() { requestId, language, public: isPublic }: CreateShow) {
     const actor = this.actor(request);
     await this.security.limit(
       "quizshow-create",
@@ -90,7 +91,7 @@ export class QuizshowController {
       actor.user.id,
       12,
     );
-    return this.game.create(actor, requestId, language);
+    return this.game.create(actor, requestId, language, isPublic);
   }
 
   @Post("join")

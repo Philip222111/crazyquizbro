@@ -166,3 +166,5 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 ## Spielauswahl
 
 [PLAY-05 vom 16. Dezember 2026](TASK_PLAY_GALLERY.md) beschreibt die neue Modusauswahl auf der Spielseite. [Abnahme](../acceptance/PLAY_GALLERY.md)
+
+[PLAY-06 vom 16. Dezember 2026](TASK_MULTIPLAYER_LOBBY.md) beschreibt Einstieg, Einladungen und Warteräume für Mehrspielerpartien. [Abnahme](../acceptance/MULTIPLAYER_LOBBY.md)

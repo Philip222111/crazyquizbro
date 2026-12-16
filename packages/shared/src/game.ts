@@ -270,6 +270,8 @@ export interface GameEvaluation {
   selectedOptionId: string | null;
 }
 export type MatchParticipantView = {
+  outfit?: import('./shop.js').Outfit;
+  host?: boolean;
   id: string;
   name: string;
   avatar: string;

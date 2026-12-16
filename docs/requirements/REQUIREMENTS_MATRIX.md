@@ -1082,3 +1082,7 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 ## PLAY-05 · Spielauswahl
 
 [Auftrag und Referenz](TASK_PLAY_GALLERY.md) · [Prüfungen und Grenzen](../acceptance/PLAY_GALLERY.md) · [Layout, Sprachen und Bedienung](../../tests/play-gallery.browser.mjs) · [Spielstart und Lobby](../../tests/core-game.browser.mjs)
+
+## PLAY-06 · Mehrspieler-Lobbys
+
+[Auftrag und Referenz](TASK_MULTIPLAYER_LOBBY.md) · [Prüfungen und Grenzen](../acceptance/MULTIPLAYER_LOBBY.md) · [Profile und Beitritt](../../tests/core-game.browser.mjs) · [Teams](../../tests/core-pyramid-teams.integration.mjs) · [Pyramide](../../tests/quizshow.integration.mjs)

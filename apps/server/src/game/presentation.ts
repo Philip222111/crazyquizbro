@@ -1,3 +1,4 @@
+import { lobbyOutfits } from "./shop.js";
 import { Prisma } from "@prisma/client";
 import { profileDefaults } from "@mindclash/shared";
 import {
@@ -39,6 +40,7 @@ export async function matchPresentation(
       orderBy: [{ joinedAt: "asc" }, { id: "asc" }],
       select: {
         id: true,
+        playerId: true,
         score: true,
         team: true,
         gamePhase: true,
@@ -71,6 +73,10 @@ export async function matchPresentation(
   ]);
   const host = match.creatorId === userId;
   const joined = own.gamePhase !== "INVITED";
+  const waiting = match.gamePhase === "WAITING_FOR_PLAYERS" || match.gamePhase === "READY";
+  const outfits = waiting && (config.mode === "RANKED" || config.mode === "UNRANKED" || config.mode === "PYRAMID")
+    ? await lobbyOutfits(tx, members.flatMap(m => m.playerId && (joined || m.id === own.id) ? [m.playerId] : []))
+    : undefined;
   return {
     participantCount: members.length,
     presentation: {
@@ -98,7 +104,7 @@ export async function matchPresentation(
           match.gameRound === 0 ||
           members.length === 1),
       participants: members.flatMap<MatchParticipantView>(
-        ({ id, score, team, gamePhase, player, kind, botSpec }) => {
+        ({ id, score, team, gamePhase, player, playerId, kind, botSpec }) => {
           if (!gamePhase || (!joined && id !== own.id)) return [];
           const base = { id, phase: gamePhase, total: score };
           if (kind === "BOT") {
@@ -124,6 +130,10 @@ export async function matchPresentation(
                 {
                   ...base,
                   name: player.displayName,
+                  ...(outfits && playerId ? {
+                    outfit: outfits.get(playerId) ?? {},
+                    host: "lobby" in config && !!config.lobby && playerId === match.creatorId,
+                  } : {}),
                   avatar: player.avatarRef ?? profileDefaults.avatar,
                   banner: player.bannerRef ?? profileDefaults.banner,
                   accent: player.accent,

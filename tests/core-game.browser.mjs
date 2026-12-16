@@ -20,7 +20,7 @@ const { createServer } = await import(
 
 test(
   "Core V1 navigation, worlds, settings, direct bot training and a friends lobby in Chromium",
-  { timeout: 150_000 },
+  { timeout: 210_000 },
   async (t) => {
     const port = await freePort();
     const origin = "http://127.0.0.1:" + port;
@@ -137,6 +137,21 @@ test(
     }
     const playerPage = await visit(player, { width: 1366, height: 900 });
     const editorPage = await visit(editor, { width: 390, height: 844 });
+    const captureLobby = async (page, name) => {
+      await page.evaluate(() => document.fonts.ready);
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        name,
+      );
+      if (process.env.LOBBY_SHOTS)
+        await page.screenshot({
+          path: process.env.LOBBY_SHOTS + "/" + name + ".png",
+          fullPage: true,
+          animations: "disabled",
+        });
+    };
     const errors = [];
     for (const page of [playerPage, editorPage])
       page.on("pageerror", (error) => errors.push(error.message));
@@ -341,6 +356,30 @@ test(
       5,
     );
 
+    // Separate test account with one purchased suit. Other profiles keep their own equipment.
+    await db.playerProfile.update({
+      where: { userId: editor.id },
+      data: { displayName: "Test Nova", avatarRef: "wissenschaft" },
+    });
+    const checkProfiles = async () => {
+      const host = playerPage.locator(".room-seat[data-self=true]");
+      const guest = playerPage.locator(
+        '.room-seat[data-self=false][data-suit="1"]',
+      );
+      await guest.waitFor();
+      assert.equal(await guest.locator("strong").innerText(), "Test Nova");
+      assert.equal(await host.locator(".room-crown").count(), 1);
+      assert.equal(await guest.locator(".room-crown").count(), 0);
+      const color = (seat) =>
+        seat.locator(".profile-avatar stop").first().getAttribute("stop-color");
+      assert.notEqual(await color(host), await color(guest));
+    };
+    await db.coinEntry.create({
+      data: { userId: editor.id, reference: "item:suit.ion", amount: -20 },
+    });
+    await db.equipment.create({
+      data: { userId: editor.id, slot: "suit", item: "suit.ion" },
+    });
     await playerPage.goto(origin + "/play?modus=unranked");
     for (const mode of ["ranked", "unranked"]) {
       await playerPage.goto(origin + "/play?modus=" + mode);
@@ -355,6 +394,14 @@ test(
         "3v3",
         "4v4",
       ]);
+      await captureLobby(playerPage, mode);
+      if (mode === "ranked") {
+        assert.equal(await playerPage.locator(".join-lobby").count(), 0);
+        assert.equal(
+          await playerPage.locator(".ranked-profile a").getAttribute("href"),
+          "/play?modus=unranked",
+        );
+      }
       await format.focus();
       await format.press("End");
       assert.equal(await format.inputValue(), "8");
@@ -385,6 +432,9 @@ test(
     await playerPage.getByText(lobby.code, { exact: true }).waitFor();
     await playerPage.evaluate(() => Object.defineProperty(navigator,"clipboard",{value:undefined,configurable:true}));
     await playerPage.getByRole("button",{name:"Link kopieren"}).click();
+    await playerPage.locator(".room-open-seat").click();
+    await playerPage.locator(".room-share:focus").waitFor();
+    await captureLobby(playerPage, "room-private");
     const manual = await playerPage.locator(".manual-invite input").inputValue();
     assert.equal(manual, origin+"/play?modus=unranked&code="+lobby.code);
     await playerPage.getByRole("button", {name:"Einladungslink teilen"}).click();
@@ -398,6 +448,8 @@ test(
     await editorPage.getByRole("button", { name: "Lobby beitreten" }).waitFor();
     await editorPage.goto(origin+"/play?modus=unranked");
     const input = editorPage.locator(".join-lobby input");
+    await editorPage.locator(".jump-code").click();
+    await editorPage.locator(".join-lobby input:focus").waitFor();
     let joins = 0;
     editorPage.on("request", r=>{if(r.url().endsWith("/lobbies/join") && r.method()==="POST") joins++});
     await input.fill("https://example.org/play?modus=unranked&code="+lobby.code);
@@ -411,6 +463,13 @@ test(
     await editorPage.getByRole("button", { name: "Lobby beitreten" }).click();
     await editorPage.waitForURL(playerPage.url());
     assert.equal(joins,1);
+    await editorPage
+      .locator('.room-seat[data-self=true][data-suit="1"]')
+      .waitFor();
+    await checkProfiles();
+    await captureLobby(playerPage, "two-team");
+    assert.equal(await editorPage.locator(".room-share .match-compare").count(), 0);
+    await captureLobby(editorPage, "two-team-mobile");
     await editorPage.getByRole("button", { name: "Bereit melden" }).click();
     await playerPage.getByRole("button", { name: "Bereit melden" }).click();
     await playerPage.emulateMedia({reducedMotion:"no-preference"});
@@ -510,6 +569,22 @@ test(
 
     await playerPage.goto(origin + "/play?modus=pyramid");
     await playerPage.getByText("15 Stufen · 1 bis 10 Spieler").waitFor();
+    await playerPage.locator(".entry-directory").waitFor();
+    await captureLobby(playerPage, "pyramid");
+    await playerPage.locator(".focus-code").click();
+    assert.equal(
+      await playerPage.locator(".join-lobby input:focus").count(),
+      1,
+    );
+    await playerPage
+      .locator(".join-lobby input")
+      .fill(origin + "/play?modus=unranked&code=AABBCCDDEE");
+    await playerPage.locator(".join-lobby input").press("Enter");
+    await playerPage.locator("#invite-error").waitFor();
+    await playerPage.locator(".join-lobby input").fill("");
+    await playerPage
+      .getByRole("button", { name: "Öffentlich", exact: true })
+      .click();
     await playerPage.getByRole("button", { name: "Lobby erstellen", exact:true }).waitFor();
     assert.deepEqual(
       (
@@ -541,7 +616,27 @@ test(
     const pyramid = await db.quizshowRoom.findUniqueOrThrow({
       where: { id: pyramidId },
     });
+    assert.equal(pyramid.public, true);
+    await playerPage.getByRole("button", { name: "Regeln bearbeiten" }).click();
+    await playerPage.getByLabel("Öffentliche Lobby").uncheck();
+    await playerPage
+      .getByRole("dialog")
+      .getByRole("button", { name: "Speichern" })
+      .click();
+    await playerPage
+      .locator(".room-access")
+      .filter({ hasText: "Private Lobby" })
+      .waitFor();
     await editorPage.goto(origin + "/play?modus=pyramid&code=" + pyramid.code);
+    await editorPage.locator(".join-lobby input").waitFor();
+    await editorPage
+      .locator(".join-lobby input")
+      .fill(origin + "/play?modus=pyramid&code=" + pyramid.code.toLowerCase());
+    assert.equal(
+      await editorPage.locator(".join-lobby input").inputValue(),
+      pyramid.code,
+    );
+    await captureLobby(editorPage, "join-mobile");
     const stream = editorPage.waitForResponse(
       (response) =>
         response.url().endsWith(`/quizshow/${pyramidId}/live`) && response.ok(),
@@ -549,6 +644,25 @@ test(
     await editorPage.getByRole("button", { name: "Lobby beitreten" }).click();
     await editorPage.waitForURL(playerPage.url());
     await stream;
+    await checkProfiles();
+    await editorPage
+      .locator('.room-seat[data-self=true][data-suit="1"]')
+      .waitFor();
+    assert.equal(
+      await editorPage.getByRole("button", { name: "Match starten" }).count(),
+      0,
+    );
+    assert.ok(
+      await playerPage
+        .locator(".room-share .show-ladder")
+        .evaluate(
+          (el) =>
+            el.querySelector("li:last-child").getBoundingClientRect().bottom <=
+            el.getBoundingClientRect().bottom + 1,
+        ),
+    );
+    await captureLobby(playerPage, "two-pyramid");
+    await captureLobby(editorPage, "two-pyramid-mobile");
     await playerPage.getByRole("button", { name: "Match starten" }).click();
     await editorPage.getByText(/^Isolierte Frage/).waitFor();
     const active = await db.quizshowRoom.findUniqueOrThrow({

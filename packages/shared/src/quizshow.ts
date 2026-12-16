@@ -86,6 +86,8 @@ export type ShowStatus = (typeof showStatuses)[number];
 export type ShowPhase = (typeof showPhases)[number];
 
 export type ShowPlayer = {
+  outfit?: import('./shop.js').Outfit;
+  host?: boolean;
   id: string;
   name: string;
   avatar: string;

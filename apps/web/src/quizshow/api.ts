@@ -23,10 +23,10 @@ export const showApi = {
       data<{ resume: string | null; rooms: PublicShow[] }>,
       access(account, signal),
     ),
-  create: (account: string, requestId: string, signal: AbortSignal, language?: Locale) =>
+  create: (account: string, requestId: string, signal: AbortSignal, language?: Locale, isPublic = false) =>
     api.post(
       QUIZSHOW_PATH + "/rooms",
-      { requestId, language },
+      { requestId, language, ...(isPublic ? { public: true } : {}) },
       data<{ roomId: string }>,
       access(account, signal),
     ),

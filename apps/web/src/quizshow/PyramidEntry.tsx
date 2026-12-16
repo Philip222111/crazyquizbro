@@ -5,9 +5,14 @@ import type { PublicShow } from "@mindclash/shared/quizshow";
 import { Button, Card } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { errorLabel, uncertain } from "../match/api";
+import { LockKeyhole, Globe2, RefreshCw, Users } from "lucide-react";
+import { JoinCard, JoinShortcut, LobbyArt } from "../lobby/Entry";
 import { ApiClientError } from "../api-client";
 import { coreApi } from "../app/core-api";
-import { QuestionLanguageField, useQuestionLanguage } from "../app/QuestionLanguage";
+import {
+  QuestionLanguageField,
+  useQuestionLanguage,
+} from "../app/QuestionLanguage";
 import { showApi } from "./api";
 
 export function PyramidEntry({
@@ -21,7 +26,7 @@ export function PyramidEntry({
   const questions = useQuestionLanguage(account, "pyramid");
   const { language } = questions;
   const navigate = useNavigate();
-  const [code, setCode] = useState(initialCode ?? "");
+  const [isPublic, setPublic] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [directory, setDirectory] = useState<{
@@ -30,7 +35,9 @@ export function PyramidEntry({
   }>();
   const [reload, setReload] = useState(0);
   const pending = useRef<AbortController>(undefined);
-  const request = useRef<{ id: string; language: Locale }>(undefined);
+  const request = useRef<{ id: string; language: Locale; isPublic: boolean }>(
+    undefined,
+  );
   useEffect(() => () => pending.current?.abort(), []);
   useEffect(() => {
     const controller = new AbortController();
@@ -43,10 +50,12 @@ export function PyramidEntry({
   }, [account, reload]);
   async function enter(target?: { code: string } | { id: string }) {
     if (pending.current) return;
-    const requestId = request.current?.language === language
-      ? request.current.id
-      : crypto.randomUUID();
-    if (!target) request.current = { id: requestId, language };
+    const requestId =
+      request.current?.language === language &&
+      request.current.isPublic === isPublic
+        ? request.current.id
+        : crypto.randomUUID();
+    if (!target) request.current = { id: requestId, language, isPublic };
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
@@ -59,6 +68,7 @@ export function PyramidEntry({
             requestId,
             controller.signal,
             language,
+            isPublic,
           );
       if (!controller.signal.aborted) void navigate("/quizshow/" + room.roomId);
     } catch (failure) {
@@ -90,7 +100,7 @@ export function PyramidEntry({
   }
 
   return (
-    <Card className="core-panel core-setup">
+    <Card className="core-panel core-setup lobby-entry">
       <div className="core-setup-head">
         <h2>{t("Pyramide")}</h2>
         <p>{t("15 Stufen · 1 bis 10 Spieler")}</p>
@@ -100,78 +110,93 @@ export function PyramidEntry({
           "Beantworte jede Frage für dich. Sichere deine Stufe oder spiele weiter um den Jackpot.",
         )}
       </p>
-      <fieldset className="core-form" disabled={busy}>
-        <QuestionLanguageField selection={questions} />
-      </fieldset>
-      <div className="ds-actions">
-        <Button disabled={busy || questions.checking} onClick={() => void enter()}>
-          {t("Lobby erstellen")}
-        </Button>
-        {directory?.resume && (
-          <Link
-            className="ds-button ds-button--outline"
-            to={"/quizshow/" + directory.resume}
+      {directory?.resume && (
+        <Link className="resume-room" to={"/quizshow/" + directory.resume}>
+          {t("Zurück zur Lobby")} →
+        </Link>
+      )}
+      <div className="entry-grid" data-invite={!!initialCode}>
+        {!initialCode && <JoinShortcut />}
+        <section className="entry-tile">
+          <LobbyArt mode="pyramid" />
+          <h3>{t("Lobby erstellen")}</h3>
+          <fieldset className="core-form" disabled={busy}>
+            <QuestionLanguageField selection={questions} />
+            <div className="entry-visibility">
+              <button
+                type="button"
+                aria-pressed={!isPublic}
+                onClick={() => setPublic(false)}
+              >
+                <LockKeyhole size={17} aria-hidden />
+                {t("Privat")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={isPublic}
+                onClick={() => setPublic(true)}
+              >
+                <Globe2 size={17} aria-hidden />
+                {t("Öffentlich")}
+              </button>
+            </div>
+          </fieldset>
+          <Button
+            disabled={busy || questions.checking}
+            onClick={() => void enter()}
           >
-            {t("Zurück zur Lobby")}
-          </Link>
-        )}
+            {t("Lobby erstellen")}
+          </Button>
+        </section>
+        <JoinCard
+          mode="pyramid"
+          initial={initialCode}
+          busy={busy}
+          join={(code) => void enter({ code })}
+        />
       </div>
-      <form
-        className="core-filter"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void enter({ code });
-        }}
-      >
-        <label>
-          {t("Lobby-Code")}
-          <input
-            required
-            value={code}
-            maxLength={10}
-            pattern="[A-F0-9]{10}"
-            autoComplete="off"
-            onChange={(event) => setCode(event.target.value.toUpperCase())}
-          />
-        </label>
-        <Button type="submit" variant="outline" disabled={busy}>
-          {t("Lobby beitreten")}
-        </Button>
-      </form>
-      <div className="ds-actions">
-        <h3>{t("Öffentliche Lobbys")}</h3>
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setError("");
-            setReload(reload + 1);
-          }}
-        >
-          {t("Erneut laden")}
-        </Button>
-      </div>
-      {directory &&
-        (directory.rooms.length ? (
-          <ul className="show-directory">
-            {directory.rooms.map((room) => (
-              <li key={room.id}>
-                <span>
-                  {room.host} · {room.players}/{room.capacity} ·{" "}
-                  {room.language.toUpperCase()}
-                </span>
-                <Button
-                  variant="outline"
-                  disabled={busy || room.players >= room.capacity}
-                  onClick={() => void enter({ id: room.id })}
-                >
-                  {t("Lobby beitreten")}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>{t("Keine offenen Lobbys.")}</p>
-        ))}
+      <section className="entry-directory">
+        <header>
+          <h3>
+            <Users size={21} aria-hidden />
+            {t("Öffentliche Lobbys")}
+          </h3>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setError("");
+              setDirectory(undefined);
+              setReload((n) => n + 1);
+            }}
+          >
+            <RefreshCw size={17} aria-hidden />
+            {t("Erneut laden")}
+          </Button>
+        </header>
+        {!directory && !error && <p role="status">{t("Wird geladen …")}</p>}
+        {directory &&
+          (directory.rooms.length ? (
+            <ul className="show-directory">
+              {directory.rooms.map((room) => (
+                <li key={room.id}>
+                  <span>
+                    {room.host} · {room.players}/{room.capacity} ·{" "}
+                    {room.language.toUpperCase()}
+                  </span>
+                  <Button
+                    variant="outline"
+                    disabled={busy || room.players >= room.capacity}
+                    onClick={() => void enter({ id: room.id })}
+                  >
+                    {t("Lobby beitreten")}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{t("Keine offenen Lobbys.")}</p>
+          ))}
+      </section>
       {error && <p role="alert">{label(error)}</p>}
     </Card>
   );

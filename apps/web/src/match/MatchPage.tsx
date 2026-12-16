@@ -33,7 +33,8 @@ import { terminal } from "./state";
 import { useMatch } from "./useMatch";
 import { RepeatTraining } from "../training/RepeatTraining";
 import { readShortcuts, saveShortcuts } from "../settings/shortcuts";
-import { LobbyControls, Rematch } from "./LobbyControls";
+import { TeamRoom } from "./TeamRoom";
+import { Rematch } from "./LobbyControls";
 import "../app/core.css";
 import "./match.css";
 
@@ -314,6 +315,10 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                 )}
               </p>
             )}
+            {(snapshot.phase === "WAITING_FOR_PLAYERS" || snapshot.phase === "READY") &&
+            (gameMode === "RANKED" || gameMode === "UNRANKED" || gameMode === "PYRAMID") ? (
+              <TeamRoom account={account} matchId={id} snapshot={snapshot} session={session} leave={leave} />
+            ) : (
             <div className="match-layout">
               <div className="match-primary">
                 {pyramid ? <PyramidBoard progress={pyramid} round={snapshot.round?.number} /> : <RoundProgress snapshot={snapshot} />}
@@ -386,15 +391,12 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                   </section>
                 )}
                 <Participants snapshot={snapshot} />
-                {snapshot.presentation.lobby && snapshot.phase === "WAITING_FOR_PLAYERS" && (
-                  <LobbyControls account={account} matchId={id} players={snapshot.participantCount} pyramid={!!pyramid} {...snapshot.presentation.lobby} />
-                )}
                 {snapshot.round?.number === snapshot.totalRounds &&
                   !completed && (
                     <p className="match-last">{t("Letzte Runde")}</p>
                   )}
               </div>
-            </div>
+            </div>)}
             {completed && (
               <div className="ds-actions">
                 {trainingReplay && result && (

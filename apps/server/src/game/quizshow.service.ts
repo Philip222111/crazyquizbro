@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import {grantCoins} from "./shop.js";
+import {grantCoins, lobbyOutfits} from "./shop.js";
 import { Injectable } from "@nestjs/common";
 import type { QuizshowRoom, QuizshowSeat } from "@prisma/client";
 import { asLocale, profileCatalog, profileDefaults, type Locale } from "@mindclash/shared";
@@ -102,13 +102,23 @@ function standings(room: Room, state: ShowState, now: number): ShowPlayer[] {
     );
 }
 
-function frame(
+async function frame(
+  tx: Tx,
   room: Room,
   state: ShowState,
   seat: QuizshowSeat,
   now: number,
-): ShowFrame {
+): Promise<ShowFrame> {
   const phase = roomPhase(room);
+  const players = standings(room, state, now);
+  if (phase === "LOBBY") {
+    const outfits = await lobbyOutfits(tx, participants(room));
+    for (const player of players) {
+      const user = room.seats.find(s => s.id === player.id)?.userId;
+      player.host = player.id === room.hostSeat;
+      player.outfit = user ? outfits.get(user) ?? {} : {};
+    }
+  }
   const turn = state.turns[seat.id];
   const question =
     phase === "QUESTION" || phase === "REVEAL"
@@ -131,7 +141,7 @@ function frame(
     round: state.round,
     paused: state.paused !== null,
     settings: state.settings,
-    players: standings(room, state, now),
+    players,
     question: question
       ? questionHandlers.MULTIPLE_CHOICE.project(question)
       : null,
@@ -165,7 +175,7 @@ function own(room: Room, actor: GameActor) {
 export class QuizshowService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(actor: GameActor, requestId: string, language?: Locale) {
+  create(actor: GameActor, requestId: string, language?: Locale, isPublic = false) {
     return this.prisma.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${actor.user.id}::uuid FOR UPDATE`;
       const now = await databaseClock(tx);
@@ -207,7 +217,8 @@ export class QuizshowService {
           language: language ?? asLocale(settings?.language.toLowerCase().split("-")[0]),
           phase: "LOBBY",
           expiresAt: new Date(+now + lobbyMs),
-          state: initialShow(defaultShowSettings),
+          public: isPublic,
+          state: initialShow({ ...defaultShowSettings, public: isPublic }),
           seats: { create: { ...player, id: hostSeat, seenAt: now } },
         },
       });
@@ -328,7 +339,7 @@ export class QuizshowService {
           throw gameNotFound();
         const seat = own(room, actor);
         return {
-          frame: frame(room, showStateSchema.parse(room.state), seat, +now),
+          frame: await frame(tx, room, showStateSchema.parse(room.state), seat, +now),
           seat,
           now,
         };
@@ -446,7 +457,7 @@ export class QuizshowService {
         }
         await this.advance(tx, room, state, phase, now);
         const updated = await loadRoom(tx, id);
-        return frame(updated, state, own(updated, actor), +now);
+        return frame(tx, updated, state, own(updated, actor), +now);
       },
       { timeout: 12_000 },
     );

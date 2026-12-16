@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import {
   cosmeticById,
   gameCoins,
@@ -86,4 +87,25 @@ export async function changeEquipment(
     });
   else await tx.equipment.deleteMany({ where: { userId, slot } });
   return inventory(tx, userId);
+}
+
+// Only worn, purchased cosmetics are visible to the room. Never send inventory or balances.
+export async function lobbyOutfits(tx: Tx, users: string[]) {
+  const outfits = new Map<string, Outfit>();
+  if (!users.length) return outfits;
+  const rows = await tx.$queryRaw<
+    { userId: string; item: string; slot: string }[]
+  >`
+    SELECT e."userId", e.slot, e.item FROM "Equipment" e
+    JOIN "CoinEntry" c ON c."userId" = e."userId"
+      AND c.reference = 'item:' || e.item AND c.amount < 0
+    WHERE e."userId" IN (${Prisma.join(users.map((id) => Prisma.sql`${id}::uuid`))})`;
+  for (const { userId, slot, item } of rows) {
+    const entry = cosmeticById.get(item);
+    if (!entry || entry.slot !== slot) continue;
+    const outfit: Outfit = outfits.get(userId) ?? {};
+    outfit[entry.slot] = item;
+    outfits.set(userId, outfit);
+  }
+  return outfits;
 }

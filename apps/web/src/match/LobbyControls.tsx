@@ -1,3 +1,4 @@
+import { ShareCode } from "../lobby/Room";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { CoreLobby, CorePlayer } from "@mindclash/shared/game";
@@ -28,7 +29,6 @@ export function LobbyControls({
   const [friends, setFriends] = useState<CorePlayer[]>([]);
   const [selected, setSelected] = useState("");
   const [feedback, setFeedback] = useState("");
-  const [manualLink, setManualLink] = useState("");
   const [loadError, setLoadError] = useState("");
   const [attempt, retry] = useState(0);
   useEffect(() => {
@@ -51,67 +51,13 @@ export function LobbyControls({
     });
     return () => controller.abort();
   }, [account, matchId, host, attempt]);
-  function invitation(code: string) {
-    const url = new URL("/play", window.location.origin);
-    url.searchParams.set("modus", pyramid ? "pyramid" : "unranked");
-    url.searchParams.set("code", code);
-    return url.href;
-  }
   return (
-    <section className="match-score-panel">
-      <h2>{t("Private Lobby")}</h2>
-      <p>
-        {t("{count} von {capacity} Spielern", { count: players, capacity })}
-      </p>
+    <div className="room-invite">
       {host && lobby && (
-        <div className="ds-actions">
-          <span>
-            {t("Lobby-Code")} <strong>{lobby.code}</strong>
-          </span>
-          <Button
-            variant="outline"
-            onClick={() =>
-              void action.run(async () => {
-                const url = invitation(lobby.code);
-                setFeedback("");
-                try {
-                  await navigator.clipboard.writeText(url);
-                  setManualLink("");
-                  setFeedback("Einladungslink kopiert.");
-                } catch {
-                  setManualLink(url);
-                }
-              })
-            }
-          >
-            {t("Link kopieren")}
-          </Button>
-          {typeof navigator.share === "function" && (
-            <Button variant="outline" disabled={action.pending} onClick={() =>
-              void action.run(async () => {
-                const url = invitation(lobby.code);
-                setFeedback("");
-                setManualLink("");
-                try {
-                  await navigator.share({ title: "MINDCLASH", url });
-                } catch (error) {
-                  if (!(error instanceof DOMException && error.name === "AbortError"))
-                    setManualLink(url);
-                }
-              })
-            }>{t("Einladungslink teilen")}</Button>
-          )}
-        </div>
+        <ShareCode code={lobby.code} mode={pyramid ? "pyramid" : "unranked"} />
       )}
-      {host && manualLink && (
-        <label className="manual-invite" role="status">
-          {t("Link zum manuellen Kopieren")}
-          <input
-            readOnly
-            value={manualLink}
-            onFocus={(event) => event.currentTarget.select()}
-          />
-        </label>
+      {host && !lobby && !loadError && (
+        <p role="status">{t("Wird geladen …")}</p>
       )}
       {host && !!friends.length && players < capacity && (
         <form
@@ -164,7 +110,7 @@ export function LobbyControls({
           </Button>
         </p>
       )}
-    </section>
+    </div>
   );
 }
 

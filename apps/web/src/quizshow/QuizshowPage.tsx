@@ -200,30 +200,43 @@ function Studio({ account, id }: { account: string; id: string }) {
           <>
             <ShowArenaAudio frame={frame} sound={sound} seconds={seconds} />
             <div className="show-layout" data-phase={frame.phase}>
-              <div>
-                {frame.phase === "LOBBY" ? (
-                  <ShowLobby
-                    key={frame.id + "lobby"}
-                    frame={frame}
-                    act={act}
-                    busy={busy || !online}
-                  />
-                ) : finished ? (
-                  <ShowResults frame={frame} act={act} busy={busy || !online} />
-                ) : (
-                  <ShowRound
-                    frame={frame}
-                    seconds={seconds}
-                    act={act}
-                    busy={busy}
-                    connected={online}
-                  />
-                )}
-              </div>
-              <aside>
-                <ShowLadder frame={frame} />
-                <ShowPlayers frame={frame} act={act} busy={busy || !online} />
-              </aside>
+              {frame.phase === "LOBBY" ? (
+                <ShowLobby
+                  key={frame.id + "lobby"}
+                  error={error}
+                  frame={frame}
+                  act={act}
+                  busy={busy || !online}
+                />
+              ) : (
+                <>
+                  <div>
+                    {finished ? (
+                      <ShowResults
+                        frame={frame}
+                        act={act}
+                        busy={busy || !online}
+                      />
+                    ) : (
+                      <ShowRound
+                        frame={frame}
+                        seconds={seconds}
+                        act={act}
+                        busy={busy}
+                        connected={online}
+                      />
+                    )}
+                  </div>
+                  <aside>
+                    <ShowLadder frame={frame} />
+                    <ShowPlayers
+                      frame={frame}
+                      act={act}
+                      busy={busy || !online}
+                    />
+                  </aside>
+                </>
+              )}
             </div>
           </>
         ) : (

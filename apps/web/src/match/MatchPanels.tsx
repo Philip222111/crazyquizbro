@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { gameCoins, masteryGoal } from "@mindclash/shared/game";
 import {Link as ShopLink} from "react-router-dom";
 import { categoryName } from "../i18n/categories";
@@ -37,7 +38,7 @@ export const outcomeLabels: Record<AnswerOutcome, string> = {
   TIMEOUT: "Zeit abgelaufen",
 };
 
-const phases: Record<ParticipantPhase, string> = {
+export const phases: Record<ParticipantPhase, string> = {
   INVITED: "Eingeladen",
   JOINED: "Beigetreten",
   READY: "Bereit",
@@ -114,10 +115,11 @@ export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
     </section>
   );
 }
-export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
+export function Participants({ snapshot, showScores = true }: { snapshot: GameSnapshot; showScores?: boolean }) {
   const points = usePoints();
   const { t, label } = useI18n();
   const { presentation } = snapshot;
+  const headingId = useId();
   const ordered = [...presentation.participants].sort(
     (a, b) => (a.team ?? "").localeCompare(b.team ?? "") ||
       Number(b.id === presentation.ownParticipantId) -
@@ -131,14 +133,14 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
     total: ordered.filter((player) => player.team === team).reduce((sum, player) => sum + player.total, 0),
   }));
   const showTeams = ordered.some(({ team }) => !!team);
-  const showIndividualComparison = !presentation.pyramid && !showTeams;
+  const showIndividualComparison = showScores && !presentation.pyramid && !showTeams;
   return (
-    <aside className="match-participants" aria-labelledby="match-participants">
-      <h2 id="match-participants">
+    <aside className="match-participants" aria-labelledby={headingId}>
+      <h2 id={headingId}>
         <UsersRound size={17} aria-hidden="true" /> {t("Teilnehmer")}{" "}
         <span>{ordered.length}</span>
       </h2>
-      {showTeams && (
+      {showScores && showTeams && (
         <dl className="match-team-totals">
           {teams.map(({ team, total }) => (
             <div key={team}>
@@ -185,7 +187,7 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
                     </small>
                   )}
                 </div>
-                {!presentation.pyramid && <span
+                {showScores && !presentation.pyramid && <span
                   className="match-player-total"
                   aria-label={points(total) + " " + t("Punkte")}
                 >
@@ -211,34 +213,23 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
     </aside>
   );
 }
-export function Preparation({
-  snapshot,
-  session,
-}: {
-  snapshot: GameSnapshot;
-  session: MatchSession;
-}) {
+
+export function PreparationRules({ snapshot }: { snapshot: GameSnapshot }) {
   const { t, label, locale } = useI18n();
   const { presentation } = snapshot;
-  const canJoin = snapshot.ownPhase === "INVITED";
-  const canReady = snapshot.ownPhase === "JOINED";
-  const action = canJoin
-    ? "join"
-    : canReady
-      ? "ready"
-      : presentation.canStart
-        ? "start"
-        : undefined;
   return (
-    <section className="match-stage match-preparation">
-      <Swords className="match-stage-emblem" size={42} aria-hidden="true" />
-      <h1>{t("Matchvorbereitung")}</h1>
+    <>
+      {" "}
       <p>
-        {presentation.pyramid ? t("Alle stimmen ab. Der Host startet, sobald mindestens zwei Personen bereit sind.") : snapshot.scoring?.strategy === "PURE_ACCURACY"
-          ? t("Pure Accuracy")
-          : snapshot.scoring
-            ? t("Standard")
-            : t("Referenzregeln")}
+        {presentation.pyramid
+          ? t(
+              "Alle stimmen ab. Der Host startet, sobald mindestens zwei Personen bereit sind.",
+            )
+          : snapshot.scoring?.strategy === "PURE_ACCURACY"
+            ? t("Pure Accuracy")
+            : snapshot.scoring
+              ? t("Standard")
+              : t("Referenzregeln")}
       </p>
       <dl className="match-rules">
         <div>
@@ -275,6 +266,31 @@ export function Preparation({
           <span>{t("Alle freigegebenen Wissenswelten")}</span>
         )}
       </div>
+    </>
+  );
+}
+export function PreparationAction({
+  snapshot,
+  session,
+}: {
+  snapshot: GameSnapshot;
+  session: MatchSession;
+}) {
+  const { t, label } = useI18n();
+  const { presentation } = snapshot;
+  const canJoin = snapshot.ownPhase === "INVITED";
+  const canReady = snapshot.ownPhase === "JOINED";
+  const action = canJoin
+    ? "join"
+    : canReady
+      ? "ready"
+      : presentation.canStart
+        ? "start"
+        : undefined;
+
+  return (
+    <>
+      {" "}
       {action ? (
         <Button
           disabled={
@@ -292,7 +308,10 @@ export function Preparation({
         </Button>
       ) : (
         <p role="status">
-          {snapshot.phase === "READY" || (presentation.pyramid && snapshot.participantCount >= 2 && presentation.participants.every(({ phase }) => phase === "READY"))
+          {snapshot.phase === "READY" ||
+          (presentation.pyramid &&
+            snapshot.participantCount >= 2 &&
+            presentation.participants.every(({ phase }) => phase === "READY"))
             ? t("Warte auf den Start durch den Host.")
             : t("Warte auf die übrigen Teilnehmer.")}
         </p>
@@ -300,6 +319,23 @@ export function Preparation({
       {session.action?.intent.kind !== "answer" && session.action?.message && (
         <p role="alert">{label(session.action.message)}</p>
       )}
+    </>
+  );
+}
+export function Preparation({
+  snapshot,
+  session,
+}: {
+  snapshot: GameSnapshot;
+  session: MatchSession;
+}) {
+  const { t } = useI18n();
+  return (
+    <section className="match-stage match-preparation">
+      <Swords className="match-stage-emblem" size={42} aria-hidden="true" />
+      <h1>{t("Matchvorbereitung")}</h1>
+      <PreparationRules snapshot={snapshot} />
+      <PreparationAction snapshot={snapshot} session={session} />
     </section>
   );
 }
