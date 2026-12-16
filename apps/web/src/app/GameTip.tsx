@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronRight, Lightbulb, Pause, Play } from "lucide-react";
 import { useI18n } from "../i18n/LanguageProvider";
 import en from "../i18n/locales/en";
+import { useCoreFeatures } from "./CoreFeatures";
 import type { Message } from "../i18n/messages";
 
 type Tip = Extract<Message, `lobby.tip.${string}`>;
@@ -22,14 +23,41 @@ function shuffle(previous?: Tip) {
   return deck;
 }
 
+const firstDuelTip =
+  "Im Duell zählt deine erste Antwort. Die Auflösung erscheint, sobald alle geantwortet haben oder die Zeit abläuft.";
+const tipSeen = "mindclash.duelTipSeen";
+function firstVisit() {
+  try {
+    return (
+      !localStorage.getItem(tipSeen) &&
+      !localStorage.getItem("mindclash.playedQuick")
+    );
+  } catch {
+    return true;
+  }
+}
+
 export function GameTip() {
   const { t, locale } = useI18n();
+  const { training, online, checking } = useCoreFeatures();
+  const [intro, setIntro] = useState(firstVisit);
   const [deck, setDeck] = useState(() => shuffle());
   const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
-  const current = deck[0]!;
-  const next = () =>
-    setDeck(deck.length > 1 ? deck.slice(1) : shuffle(current));
+  const showIntro = intro && (training || online || checking);
+  const current = showIntro ? firstDuelTip : deck[0]!;
+  const next = () => {
+    if (showIntro) setIntro(false);
+    else setDeck(deck.length > 1 ? deck.slice(1) : shuffle(deck[0]));
+  };
+  useEffect(() => {
+    if (!showIntro || hidden || checking) return;
+    try {
+      localStorage.setItem(tipSeen, "1");
+    } catch {
+      /* Tips work without storage. */
+    }
+  }, [showIntro, hidden, checking]);
   useEffect(() => {
     const sync = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", sync);
