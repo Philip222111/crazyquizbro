@@ -348,10 +348,6 @@ p.friend-panel {
   display: grid;
   gap: 0.5rem;
 }
-.friend-dialog .language-picker {
-  width: 100%;
-  min-height: 44px;
-}
 .friend-dialog p {
   margin: 0;
 }

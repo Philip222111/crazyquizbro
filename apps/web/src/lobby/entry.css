@@ -132,6 +132,11 @@
   margin: 0;
   gap: 0.65rem;
 }
+.entry-tile .visibility-hint {
+  margin: 0;
+  color: #e8e4fb;
+  font-size: 1rem;
+}
 .entry-tile .core-form label {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);

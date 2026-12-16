@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { LogIn } from "lucide-react";
+import { Globe2, LockKeyhole, LogIn } from "lucide-react";
 import { Button } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import "./entry.css";
@@ -7,6 +7,36 @@ import "./entry.css";
 type Mode = "pyramid" | "unranked";
 export function LobbyArt({ mode }: { mode: Mode | "ranked" | "join" }) {
   return <div aria-hidden="true" className="lobby-art" data-motif={mode} />;
+}
+
+export function LobbyVisibility({
+  isPublic,
+  change,
+}: {
+  isPublic: boolean;
+  change: (value: boolean) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="entry-visibility">
+      <button
+        type="button"
+        aria-pressed={!isPublic}
+        onClick={() => change(false)}
+      >
+        <LockKeyhole size={17} aria-hidden />
+        {t("Privat")}
+      </button>
+      <button
+        type="button"
+        aria-pressed={isPublic}
+        onClick={() => change(true)}
+      >
+        <Globe2 size={17} aria-hidden />
+        {t("Öffentlich")}
+      </button>
+    </div>
+  );
 }
 
 function invitationCode(input: string, mode: Mode) {

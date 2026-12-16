@@ -14,14 +14,14 @@ import { useAuth } from "../auth/AuthProvider";
 import { useAuthAction } from "../auth/AuthFields";
 import { authApi } from "../auth/auth-api";
 import { Button, Card } from "../components/ui";
-import { topicLanguages } from "./topicAvailability";
+import { topicPlayable } from "./topicAvailability";
 import { useI18n } from "../i18n/LanguageProvider";
 import { errorLabel, uncertain } from "../match/api";
 import { trainingApi } from "../training/api";
 import { useCoreWorlds, flattenWorlds } from "./CoreWorlds";
 import { useCoreFeatures } from "./CoreFeatures";
 import { OnlinePlay } from "./OnlinePlay";
-import { QuestionLanguageField, useQuestionLanguage } from "./QuestionLanguage";
+import { OpenTriviaCredit } from "./QuestionLanguage";
 import { PyramidEntry } from "../quizshow/PyramidEntry";
 import "../dashboard/dashboard.css";
 import "../dashboard/modes.css";
@@ -73,7 +73,7 @@ function LocalPlay({
   account: string;
   requestedTopic: string | null;
 }) {
-  const { t, label } = useI18n();
+  const { t, label, locale: language, busy: languageBusy } = useI18n();
   const navigate = useNavigate();
   const worlds = useCoreWorlds();
   const [selection, setSelection] = useState(() => {
@@ -108,10 +108,6 @@ function LocalPlay({
   }, [account, selection]);
   const topics = flattenWorlds(worlds.nodes ?? []);
   const topic = topics.find(({ id }) => id === selection.topic);
-  const questions = useQuestionLanguage(
-    account, "training", topic && topicLanguages(topic),
-  );
-  const { language } = questions;
   const [format, setFormat] = useState<"bots" | keyof typeof soloPresets>("bots");
   const bots = format === "bots" ? selection.bots : 0;
   const count = format === "sprint" ? soloPresets.sprint.questionCount : selection.count;
@@ -151,7 +147,7 @@ function LocalPlay({
   });
   const configRef = useRef(config);
   configRef.current = config;
-  const ready = !questions.checking && (!selection.topic || !!topic);
+  const ready = !languageBusy && (!selection.topic || !!topic);
   useEffect(() => {
     if (!ready) return;
     const controller = new AbortController();
@@ -228,7 +224,6 @@ function LocalPlay({
             <option value="relaxed">{t("Solo · Entspannt")}</option>
           </select>
         </label>
-        <QuestionLanguageField selection={questions} />
         <label>
           {t("Fragenanzahl")}
           <select
@@ -274,7 +269,7 @@ function LocalPlay({
           >
             <option value="">{t("Alle Wissenswelten")}</option>
             {topics.map((item) => (
-              <option key={item.id} value={item.id} disabled={topicLanguages(item)?.length === 0}>
+              <option key={item.id} value={item.id} disabled={!topicPlayable(item, language)}>
                 {item.parentId ? "↳ " : ""}
                 {item.name}
               </option>
@@ -318,6 +313,7 @@ function LocalPlay({
         </label>
         </>}
       </fieldset>
+      {language === "en" && <OpenTriviaCredit />}
       {worlds.failed && (
         <p role="alert">
           {t("Die Wissenswelten konnten nicht geladen werden.")}{" "}
@@ -353,11 +349,11 @@ function LocalPlay({
       {checked && checked.available < count && (
         <Button variant="outline" onClick={() => setSelection({
           ...selection,
-          topic: topic && topicLanguages(topic)?.length === 0 ? "" : selection.topic,
+          topic: topic && !topicPlayable(topic, language) ? "" : selection.topic,
           count: 5,
           level: "all",
         })}>
-          {topic && topicLanguages(topic)?.length === 0 ? t("Alle Wissenswelten") : t("5 Fragen · Alle Stufen")}
+          {topic && !topicPlayable(topic, language) ? t("Alle Wissenswelten") : t("5 Fragen · Alle Stufen")}
         </Button>
       )}
       {notice && <p role="alert">{label(notice)}</p>}
@@ -382,7 +378,6 @@ export default function CorePlay() {
   const next = new URLSearchParams();
   if (mode) next.set("modus", mode);
   if (topic) next.set("welt", topic);
-  if (topic && params.has("sprache")) next.set("sprache", params.get("sprache") ?? "");
   if (code) next.set("code", code);
   if (format) next.set("format", format);
   const online = mode !== "training";

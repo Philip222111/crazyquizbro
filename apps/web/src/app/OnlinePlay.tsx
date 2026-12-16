@@ -11,7 +11,7 @@ import { nativeNames } from "../i18n/messages";
 import { errorLabel, uncertain } from "../match/api";
 import { ModeSummary } from "./CoreOnlinePages";
 import { coreApi } from "./core-api";
-import { QuestionLanguageField, useQuestionLanguage } from "./QuestionLanguage";
+import { OpenTriviaCredit } from "./QuestionLanguage";
 
 export function OnlinePlay({
   account,
@@ -24,9 +24,7 @@ export function OnlinePlay({
   code: string | null;
   format: string | null;
 }) {
-  const { t, label } = useI18n();
-  const questions = useQuestionLanguage(account, "online");
-  const { language } = questions;
+  const { t, label, locale: language, busy: languageBusy } = useI18n();
   const navigate = useNavigate();
   const [capacity, setCapacity] = useState<number>(
     () => teamCapacities.find((value) => String(value / 2) === format) ?? 2,
@@ -136,7 +134,7 @@ export function OnlinePlay({
               <LobbyArt mode={mode} />
               <h3>{mode === "ranked" ? t("Match suchen") : t("Teamduell")}</h3>
               <fieldset className="core-form" disabled={busy}>
-                <QuestionLanguageField selection={questions} />
+                {language === "en" && <OpenTriviaCredit />}
                 <label>
                   {t("Teamformat")}
                   <select
@@ -156,7 +154,7 @@ export function OnlinePlay({
               <div className="entry-buttons">
                 <Button
                   variant={mode === "ranked" ? "primary" : "outline"}
-                  disabled={busy || questions.checking}
+                  disabled={busy || languageBusy}
                   onClick={() =>
                     void run(
                       (signal) =>
@@ -177,7 +175,7 @@ export function OnlinePlay({
                 {mode !== "ranked" && (
                   <Button
                     variant="primary"
-                    disabled={busy || questions.checking}
+                    disabled={busy || languageBusy}
                     onClick={() => {
                       if (
                         lobbyRequest.current?.capacity !== capacity ||

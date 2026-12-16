@@ -8,7 +8,6 @@ import {
   type CoreLobby,
   type CorePlayer,
   type CoreProgress,
-  type CoreQuestionLanguages,
   type CoreSocial,
   type LobbyMode,
   type OnlineGameConfig,
@@ -33,12 +32,6 @@ export const coreApi = {
       CORE_PATH + "/features",
       data<{ training: boolean; online: boolean }>,
       access(undefined, signal),
-    ),
-  questionLanguages: (id: string, signal: AbortSignal) =>
-    api.get(
-      CORE_PATH + "/question-languages",
-      data<CoreQuestionLanguages>,
-      access(id, signal),
     ),
   progress: (id: string, signal: AbortSignal) =>
     api.get(CORE_PATH + "/progress", data<CoreProgress>, access(id, signal)),

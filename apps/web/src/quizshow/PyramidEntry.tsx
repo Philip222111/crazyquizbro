@@ -5,14 +5,16 @@ import type { PublicShow } from "@mindclash/shared/quizshow";
 import { Button, Card } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { errorLabel, uncertain } from "../match/api";
-import { LockKeyhole, Globe2, RefreshCw, Users } from "lucide-react";
-import { JoinCard, JoinShortcut, LobbyArt } from "../lobby/Entry";
+import { RefreshCw, Users } from "lucide-react";
+import {
+  JoinCard,
+  JoinShortcut,
+  LobbyArt,
+  LobbyVisibility,
+} from "../lobby/Entry";
 import { ApiClientError } from "../api-client";
 import { coreApi } from "../app/core-api";
-import {
-  QuestionLanguageField,
-  useQuestionLanguage,
-} from "../app/QuestionLanguage";
+import { OpenTriviaCredit } from "../app/QuestionLanguage";
 import { showApi } from "./api";
 
 export function PyramidEntry({
@@ -22,9 +24,7 @@ export function PyramidEntry({
   account: string;
   initialCode: string | null;
 }) {
-  const { t, label } = useI18n();
-  const questions = useQuestionLanguage(account, "pyramid");
-  const { language } = questions;
+  const { t, label, locale: language, busy: languageBusy } = useI18n();
   const navigate = useNavigate();
   const [isPublic, setPublic] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -121,30 +121,15 @@ export function PyramidEntry({
           <LobbyArt mode="pyramid" />
           <h3>{t("Lobby erstellen")}</h3>
           <fieldset className="core-form" disabled={busy}>
-            <QuestionLanguageField selection={questions} />
-            <div className="entry-visibility">
-              <button
-                type="button"
-                aria-pressed={!isPublic}
-                onClick={() => setPublic(false)}
-              >
-                <LockKeyhole size={17} aria-hidden />
-                {t("Privat")}
-              </button>
-              <button
-                type="button"
-                aria-pressed={isPublic}
-                onClick={() => setPublic(true)}
-              >
-                <Globe2 size={17} aria-hidden />
-                {t("Öffentlich")}
-              </button>
-            </div>
+            {language === "en" && <OpenTriviaCredit />}
+            <p className="visibility-hint">
+              {isPublic
+                ? t("In der Lobbyliste sichtbar")
+                : t("Beitritt nur mit Code oder Link")}
+            </p>
+            <LobbyVisibility isPublic={isPublic} change={setPublic} />
           </fieldset>
-          <Button
-            disabled={busy || questions.checking}
-            onClick={() => void enter()}
-          >
+          <Button disabled={busy || languageBusy} onClick={() => void enter()}>
             {t("Lobby erstellen")}
           </Button>
         </section>
