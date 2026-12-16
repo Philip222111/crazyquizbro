@@ -1,0 +1,351 @@
+import { useRef, useState, type CSSProperties } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Ellipsis, Search, Swords, UserPlus } from "lucide-react";
+import type {
+  CoreFriend,
+  CorePlayer,
+  CoreSocial,
+} from "@mindclash/shared/game";
+import { useAuthAction } from "../auth/AuthFields";
+import { Button, Dialog, IconButton } from "../components/ui";
+import { worldTheme } from "../design-system/themes";
+import { useI18n } from "../i18n/LanguageProvider";
+import { ReportProfile } from "../profiles/ReportProfile";
+import { useRead } from "./CoreOnlinePages";
+import { coreApi } from "./core-api";
+import { Pilot } from "./Pilot";
+import { QuestionLanguageField, useQuestionLanguage } from "./QuestionLanguage";
+
+export function Identity({ player }: { player: CoreFriend }) {
+  const avatar = player.details?.avatar;
+  const { icon: Glyph, primary, accent } = worldTheme(avatar ?? "weltraum");
+  const name = (
+    <>
+      <strong>{player.displayName}</strong>
+      <span>@{player.username}</span>
+    </>
+  );
+  return (
+    <div className="friend-identity">
+      <span
+        className="friend-avatar"
+        aria-hidden="true"
+        style={{ "--tone": primary, "--rim": accent } as CSSProperties}
+      >
+        {!avatar ? (
+          Array.from(player.displayName)[0]?.toUpperCase()
+        ) : avatar === "weltraum" ? (
+          <Pilot suit={0} focus="helmet" />
+        ) : (
+          <Glyph size={34} strokeWidth={1.65} />
+        )}
+      </span>
+      {avatar ? (
+        <Link to={"/profile/" + encodeURIComponent(player.username)}>
+          {name}
+        </Link>
+      ) : (
+        <div>{name}</div>
+      )}
+    </div>
+  );
+}
+
+export function PlayerSearch({
+  term,
+  update,
+  submit,
+  compact = false,
+}: {
+  term: string;
+  update: (value: string) => void;
+  submit: () => void;
+  compact?: boolean;
+}) {
+  const { t } = useI18n();
+  return (
+    <form
+      className="friend-search"
+      role="search"
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+    >
+      <IconButton type="submit" variant="ghost" label={t("Suchen")}>
+        <Search size={23} aria-hidden="true" />
+      </IconButton>
+      <label>
+        <span className="sr-only">{t("Spieler suchen")}</span>
+        <input
+          type="search"
+          maxLength={80}
+          value={term}
+          placeholder={t("Nach Benutzername suchen …")}
+          onChange={(event) => update(event.target.value)}
+        />
+      </label>
+      {compact && (
+        <Button type="submit" variant="outline">
+          {t("Suchen")}
+        </Button>
+      )}
+    </form>
+  );
+}
+
+export function AddFriend({
+  account,
+  social,
+  initial,
+  refresh,
+  done,
+}: {
+  account: string;
+  social: CoreSocial;
+  initial: string;
+  refresh: () => void;
+  done: () => void;
+}) {
+  const { t, label } = useI18n();
+  const [term, setTerm] = useState(initial);
+  const clean = term.trim().replace(/^@/, "");
+  const [query, setQuery] = useState(clean.length >= 2 ? clean : "");
+  const search = useRead(
+    (signal) => coreApi.search(account, query, signal),
+    query,
+  );
+  const action = useAuthAction();
+  const known = [...social.friends, ...social.incoming, ...social.outgoing];
+  const results = clean === query && query.length >= 2;
+  return (
+    <div className="friend-dialog">
+      <PlayerSearch
+        compact
+        term={term}
+        update={setTerm}
+        submit={() => {
+          if (clean.length < 2) return;
+          if (query === clean) search.reload();
+          else setQuery(clean);
+        }}
+      />
+      {clean.length < 2 && <p>{t("Mindestens zwei Zeichen eingeben.")}</p>}
+      {results &&
+        (search.error ? (
+          <p role="alert">{label(search.error)}</p>
+        ) : !search.value ? (
+          <p role="status">{t("Wird geladen …")}</p>
+        ) : !search.value.length ? (
+          <p role="status">
+            {t("Keine Treffer für „{name}“.", { name: query })}
+          </p>
+        ) : (
+          <ul aria-label={t("Suchresultate")}>
+            {search.value.map((item) => (
+              <li key={item.id} className="friend-line">
+                <Identity player={item} />
+                {known.some((p) => p.id === item.id) ? (
+                  <span>
+                    {social.friends.some((p) => p.id === item.id)
+                      ? t("Freunde")
+                      : t("Ausstehend")}
+                  </span>
+                ) : (
+                  <Button
+                    variant="outline"
+                    disabled={action.pending}
+                    onClick={() =>
+                      void action.run(async () => {
+                        await coreApi.social(
+                          account,
+                          item.id,
+                          "request",
+                          new AbortController().signal,
+                        );
+                        done();
+                      })
+                    }
+                  >
+                    <UserPlus size={18} aria-hidden="true" />
+                    {t("Freundschaft anfragen")}
+                  </Button>
+                )}
+                <More
+                  player={item}
+                  blocked={() => search.reload()}
+                  account={account}
+                  refresh={refresh}
+                />
+              </li>
+            ))}
+          </ul>
+        ))}
+      {action.error && <p role="alert">{action.error}</p>}
+    </div>
+  );
+}
+
+export function More({
+  player,
+  account,
+  refresh,
+  remove = false,
+  blocked,
+}: {
+  player: CorePlayer;
+  account: string;
+  refresh: () => void;
+  remove?: boolean;
+  blocked?: () => void;
+}) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const action = useAuthAction();
+  function change(kind: "block" | "remove") {
+    void action.run(async () => {
+      await coreApi.social(
+        account,
+        player.id,
+        kind,
+        new AbortController().signal,
+      );
+      setOpen(false);
+      blocked?.();
+      refresh();
+    });
+  }
+  return (
+    <>
+      <IconButton
+        variant="ghost"
+        className="friend-more"
+        label={t("Weitere Aktionen für {name}", { name: player.displayName })}
+        onClick={() => setOpen(true)}
+      >
+        <Ellipsis size={26} aria-hidden="true" />
+      </IconButton>
+      <Dialog
+        open={open}
+        close={() => {
+          if (!action.pending) setOpen(false);
+        }}
+        title={player.displayName}
+      >
+        {open && (
+          <div className="friend-dialog">
+            <ReportProfile id={player.id} />
+            {remove && (
+              <Button
+                variant="outline"
+                disabled={action.pending}
+                onClick={() => change("remove")}
+              >
+                {t("Freundschaft entfernen")}
+              </Button>
+            )}
+            <Button
+              variant="danger"
+              disabled={action.pending}
+              onClick={() => change("block")}
+            >
+              {t("Blockieren")}
+            </Button>
+            {action.error && <p role="alert">{action.error}</p>}
+          </div>
+        )}
+      </Dialog>
+    </>
+  );
+}
+
+export function Challenge({
+  account,
+  player,
+  disabled,
+}: {
+  account: string;
+  player: CoreFriend;
+  disabled: boolean;
+}) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const action = useAuthAction();
+  return (
+    <>
+      <Button
+        variant="outline"
+        className="friend-challenge"
+        disabled={disabled}
+        onClick={() => setOpen(true)}
+      >
+        {t("Herausfordern")}
+      </Button>
+      <Dialog
+        open={open}
+        title={t("{name} herausfordern", { name: player.displayName })}
+        close={() => {
+          if (!action.pending) setOpen(false);
+        }}
+      >
+        {open && (
+          <ChallengeForm
+            account={account}
+            player={player}
+            action={action}
+            disabled={disabled}
+          />
+        )}
+      </Dialog>
+    </>
+  );
+}
+function ChallengeForm({
+  account,
+  player,
+  action,
+  disabled,
+}: {
+  account: string;
+  player: CorePlayer;
+  action: ReturnType<typeof useAuthAction>;
+  disabled: boolean;
+}) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const selection = useQuestionLanguage(account, "online");
+  const request = useRef<{ language: string; id: string } | null>(null);
+  return (
+    <div className="friend-dialog">
+      <Identity player={player} />
+      <p>{t("Privates Duell · 10 Fragen ohne Rangwertung")}</p>
+      <QuestionLanguageField selection={selection} />
+      <Button
+        className="friend-add"
+        loading={action.pending}
+        disabled={disabled || selection.checking || selection.failed}
+        onClick={() =>
+          void action.run(async () => {
+            const language = selection.language;
+            if (request.current?.language !== language)
+              request.current = { language, id: crypto.randomUUID() };
+            const { matchId } = await coreApi.createLobby(
+              account,
+              2,
+              request.current.id,
+              new AbortController().signal,
+              "UNRANKED",
+              language,
+              player.id,
+            );
+            void navigate("/match/" + matchId);
+          })
+        }
+      >
+        <Swords size={18} aria-hidden="true" />
+        {t("Einladung senden")}
+      </Button>
+      {action.error && <p role="alert">{action.error}</p>}
+    </div>
+  );
+}

@@ -127,6 +127,12 @@ export function leaderboard(tx: Tx, board = ranking) {
     WHERE public ORDER BY position, username LIMIT 100`;
 }
 
+export function experience(correct: number) {
+  const xp = correct * 10;
+  const level = 1 + Math.floor(xp / 250);
+  return { xp, level, nextLevel: level * 250 };
+}
+
 export async function progress(tx: Tx, id: string): Promise<CoreProgress> {
   const games = Prisma.sql`
     WITH own AS (
@@ -189,12 +195,10 @@ export async function progress(tx: Tx, id: string): Promise<CoreProgress> {
     };
   }
   const correct = totals[0]!.correct + shows[0]!.correct;
-  const xp = correct * 10;
-  const level = 1 + Math.floor(xp / 250);
   return {
     ...summary(null),
     milestones:{correct, bestCombo:Math.max(totals[0]!.best, shows[0]!.best), worlds:categories.length,
-      pyramid:shows[0]!.best, xp,level,nextLevel:level*250},
+      pyramid:shows[0]!.best, ...experience(correct)},
     byMode: { ranked: summary("RANKED"), unranked: summary("UNRANKED") },
     rank: ranks[0] ?? null,
     history: history.map((row) => ({

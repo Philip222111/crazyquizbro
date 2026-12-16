@@ -158,3 +158,7 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 ## Navigation und Bewegung
 
 [MC-009-M1](sources/MOTION_REFINEMENT_WORK_ORDER.md) ergänzt die aktuellen [Gestaltungsregeln](../../DESIGN.md). [Integrationsprüfung](../acceptance/MOTION_REFINEMENT.md)
+
+## Freundesmenü
+
+[FRIENDS-01 vom 16. Dezember 2026](TASK_FRIENDS_LOUNGE.md) ergänzt CORE-07 auf Wunsch des Projektinhabers. [Abnahme](../acceptance/FRIENDS_LOUNGE.md)

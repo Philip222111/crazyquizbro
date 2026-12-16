@@ -1074,3 +1074,7 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | MC-009-M1-05 | Reduzierte Bewegung, deaktivierte Bewegung und Systemvorgaben werden im Browser geprüft. |
 | MC-009-M1-06 | Zeiten und Verlauf kommen aus [Tokens](../../apps/web/src/design-system/tokens.css). Keine zusätzliche Abhängigkeit. |
 | MC-009-M1-07 | [Vorschau und Deployment](../DEPLOYMENT_PREPARATION.md) für den aktuellen Stand. Die [frühere Anleitung](../VERCEL_BRANCH_PREVIEW.md) betrifft den alten Redesign-Branch. |
+
+## FRIENDS-01 · Freundesmenü
+
+[Auftrag und Referenz](TASK_FRIENDS_LOUNGE.md) · [Prüfungen und Grenzen](../acceptance/FRIENDS_LOUNGE.md) · [Browserprüfung](../../tests/friends.browser.mjs) · [Mehrspielerprüfung](../../tests/core-game.browser.mjs)

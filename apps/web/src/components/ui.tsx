@@ -580,11 +580,20 @@ export function ContextMenu(props: MenuProps) {
 export function Tabs({
   tabs,
   label,
+  selectedIndex,
+  onSelect,
 }: {
-  tabs: readonly { label: string; content: ReactNode }[];
+  tabs: readonly { label: string; count?: number; content: ReactNode }[];
   label: string;
+  selectedIndex?: number;
+  onSelect?: (index: number) => void;
 }) {
-  const [index, setIndex] = useState(0);
+  const [internalIndex, setInternalIndex] = useState(0);
+  const index = selectedIndex ?? internalIndex;
+  function setIndex(next: number) {
+    if (selectedIndex === undefined) setInternalIndex(next);
+    onSelect?.(next);
+  }
   const id = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const selected = Math.min(index, tabs.length - 1);
@@ -619,6 +628,7 @@ export function Tabs({
             }}
           >
             {tab.label}
+            {tab.count !== undefined && <span className="ds-tab-count">{tab.count}</span>}
           </button>
         ))}
       </div>

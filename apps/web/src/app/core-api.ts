@@ -83,10 +83,11 @@ export const coreApi = {
     signal: AbortSignal,
     mode: LobbyMode,
     language?: Locale,
+    inviteUserId?: string,
   ) =>
     api.post(
       CORE_PATH + "/lobbies",
-      { mode, capacity, requestId, language },
+      { mode, capacity, requestId, language, inviteUserId },
       data<CoreLobby>,
       access(id, signal),
     ),
