@@ -448,6 +448,7 @@ export class ProfilesService {
       await tx.coreQueue.deleteMany({ where: { userId: id } });
       await tx.coreBlock.deleteMany({ where: { OR: [{ userId: id }, { blockedId: id }] } });
       await tx.coreFriendship.deleteMany({ where: { OR: [{ requesterId: id }, { recipientId: id }] } });
+      await tx.quizshowInvite.deleteMany({ where: { OR: [{ userId: id }, { hostId: id }] } });
       await tx.coreInvite.deleteMany({ where: { OR: [{ userId: id }, { lobby: { match: { creatorId: id } } }] } });
       await tx.$executeRaw`
         UPDATE "QuizshowRoom" room SET

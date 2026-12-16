@@ -1,0 +1,87 @@
+.room-invite-button {
+  width: 100%;
+  border-color: var(--primary-light);
+}
+.ds-dialog:has(.invite-friends) {
+  background: var(--surface);
+  padding: clamp(1rem, 3vw, 1.6rem);
+}
+.ds-dialog:has(.invite-friends) h3 {
+  font: 700 clamp(1.25rem, 4vw, 1.65rem)/1.15 var(--font-display);
+}
+.invite-friends {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.invite-search {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding-inline: 0.85rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  color: var(--primary-light);
+}
+.invite-search:focus-within {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 3px;
+}
+.invite-search input:focus { outline: none; }
+.invite-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-target);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+.invite-friends ul {
+  max-height: min(47dvh, 24rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  margin: 0;
+  padding: 0.25rem;
+}
+.invite-friends li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+.invite-friends li > div {
+  display: grid;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.invite-friends strong {
+  font-size: 1rem;
+  color: var(--text);
+}
+.invite-initial {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--surface);
+  font: 700 1.25rem var(--font-display);
+}
+.invite-friends p {
+  margin: 0;
+  color: var(--muted);
+}
+.invite-friends [role="status"], .invite-friends [data-status="online"] {
+  color: var(--success);
+}
+.invite-friends [role="alert"] {
+  color: var(--danger);
+}
+@media (max-width: 30rem) {
+  .invite-friends li { grid-template-columns: 44px minmax(0, 1fr); }
+  .invite-friends .ds-button { grid-column: 1 / -1; }
+}

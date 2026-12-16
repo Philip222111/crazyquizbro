@@ -70,7 +70,7 @@ export async function blockedPairs(
   );
 }
 
-async function requireFriend(tx: Tx, id: string, userId: string) {
+export async function requireFriend(tx: Tx, id: string, userId: string) {
   const friendship = await tx.coreFriendship.findUnique({
     where: { id: friendKey(id, userId) },
   });
@@ -444,7 +444,9 @@ export class CoreOnline {
       },
     });
     await tx.coreQueue.deleteMany({ where: { userId: id } });
-    await tx.coreInvite.deleteMany({ where: { matchId, userId: id } });
+    await tx.coreInvite.deleteMany({
+      where: people.length + 1 >= config.capacity ? { matchId } : { matchId, userId: id },
+    });
     await record(tx, match, now, {}, [{ type: "PARTICIPANT_JOINED" }]);
     return { matchId };
   }
@@ -481,26 +483,6 @@ export class CoreOnline {
       )
         throw gameNotFound();
       return lobbyView(lobby);
-    });
-  }
-
-  invite(actor: GameActor, matchId: string, userId: string) {
-    return this.write(actor, async (tx, now, id) => {
-      const match = await lockMatch(tx, matchId);
-      await requireFriend(tx, id, userId);
-      const allowed =
-        (await tx.coreLobby.findUnique({ where: { matchId } })) &&
-        match.creatorId === id &&
-        match.gamePhase === "WAITING_FOR_PLAYERS" &&
-        match.gameDueAt &&
-        match.gameDueAt > now;
-      if (!allowed) throw gameNotFound();
-      await tx.coreInvite.upsert({
-        where: { matchId_userId: { matchId, userId } },
-        create: { matchId, userId },
-        update: {},
-      });
-      return { matchId };
     });
   }
 

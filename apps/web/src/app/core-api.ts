@@ -10,6 +10,8 @@ import {
   type CoreProgress,
   type CoreSocial,
   type LobbyMode,
+  type LobbyFriend,
+  type LobbyKind,
   type OnlineGameConfig,
   type QueueState,
 } from "@mindclash/shared/game";
@@ -97,11 +99,17 @@ export const coreApi = {
       data<{ matchId: string }>,
       access(id, signal),
     ),
-  invite: (id: string, matchId: string, userId: string, signal: AbortSignal) =>
+  lobbyFriends: (id: string, lobbyId: string, kind: LobbyKind, signal: AbortSignal) =>
+    api.get(
+      CORE_PATH + "/lobbies/" + lobbyId + "/friends?kind=" + kind,
+      data<LobbyFriend[]>,
+      access(id, signal),
+    ),
+  invite: (id: string, lobbyId: string, kind: LobbyKind, userId: string, signal: AbortSignal) =>
     api.post(
-      CORE_PATH + "/lobbies/" + matchId + "/invite",
-      { userId },
-      data<{ matchId: string }>,
+      CORE_PATH + "/lobbies/" + lobbyId + "/invite",
+      { userId, kind },
+      data<{ matchId: string } | { roomId: string }>,
       access(id, signal),
     ),
   accept: (id: string, matchId: string, signal: AbortSignal) =>

@@ -1823,6 +1823,8 @@ export default {
   "Einladungslink kopiert.": "Link do convite copiado.",
   "Link kopieren": "Copiar link",
   "Einladung gesendet.": "Convite enviado.",
+  "Freunde einladen": "Convidar amigos",
+  "Aktuell kannst du keine weiteren Freunde einladen.": "De momento não há mais amigos para convidar.",
   "Freund einladen": "Convidar um amigo",
   "Einladen": "Convidar",
   "Rückkampf": "Desforra",

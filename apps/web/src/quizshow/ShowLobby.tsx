@@ -28,11 +28,13 @@ import { ProfileAvatar } from "../profiles/ProfileArt";
 type Act = (action: ShowAction) => Promise<boolean>;
 
 export function ShowLobby({
+  account,
   frame,
   error,
   act,
   busy,
 }: {
+  account: string;
   frame: ShowFrame;
   error: string;
   act: Act;
@@ -55,6 +57,7 @@ export function ShowLobby({
         mode="pyramid"
         title={t("Pyramiden-Lobby")}
         own={frame.own}
+        invite={frame.host ? { account, id: frame.id, kind: "show" } : undefined}
         capacity={settings.capacity}
         seats={frame.players.map((p) => ({
           ...p,

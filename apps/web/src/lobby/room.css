@@ -38,8 +38,7 @@
   color: #f6f6ff;
 }
 .room-side,
-.room-code,
-.room-invite {
+.room-code {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.82rem;
@@ -147,8 +146,6 @@
   border-radius: 0;
   color: #faf2ff;
 }
-.room-invite .core-filter,
-.room-invite label,
 .manual-invite {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -156,7 +153,6 @@
   width: 100%;
   gap: 0.55rem;
 }
-.room-invite select,
 .manual-invite input {
   width: 100%;
   min-width: 0;
@@ -399,13 +395,6 @@
   gap: 1rem;
   padding: 1rem 1.45rem;
   flex-wrap: wrap;
-}
-.room-share:focus {
-  outline: 3px solid var(--glow);
-  outline-offset: 3px;
-}
-.room-share {
-  scroll-margin-block-start: 5rem;
 }
 .room-open-seat {
   color: #f2eaff;

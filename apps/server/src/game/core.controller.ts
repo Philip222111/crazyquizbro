@@ -20,6 +20,7 @@ import {
   pyramidRules,
   teamCapacities,
   type LobbyMode,
+  type LobbyKind,
 } from "@mindclash/shared/game";
 import {
   AllowGuest,
@@ -30,6 +31,7 @@ import {
 import { AuthSecurity } from "../auth/security.js";
 import { Envelope } from "../common/envelope.js";
 import { CONFIG, type RuntimeConfig } from "../config/runtime-config.js";
+import { listLobbyFriends, sendLobbyInvite } from "./lobby-invitations.js";
 import { CoreOnline } from "./core-online.js";
 import {
   changeSocial,
@@ -104,6 +106,15 @@ class MatchParam {
 }
 class PlayerInput {
   static schema = z.strictObject({ userId: id });
+  declare userId: string;
+}
+class LobbyKindInput {
+  static schema = z.strictObject({ kind: z.enum(["match", "show"]).default("match") });
+  declare kind: LobbyKind;
+}
+class InviteInput {
+  static schema = LobbyKindInput.schema.extend({ userId: id });
+  declare kind: LobbyKind;
   declare userId: string;
 }
 class SocialInput extends PlayerInput {
@@ -254,17 +265,26 @@ export class CoreController {
   lobby(@Req() request: Request, @Param() { matchId }: MatchParam) {
     return this.online.lobby(this.actor(request), matchId);
   }
+  @Get("lobbies/:matchId/friends")
+  @UseGuards(AuthOriginGuard, AuthGuard)
+  lobbyFriends(
+    @Req() request: Request,
+    @Param() { matchId }: MatchParam,
+    @Query() { kind }: LobbyKindInput,
+  ) {
+    return this.online.read(this.actor(request), (tx, now, host) =>
+      listLobbyFriends(tx, now, host, kind, matchId),
+    );
+  }
   @Post("lobbies/:matchId/invite")
   @UseGuards(AuthOriginGuard, AuthGuard)
   async invite(
     @Req() request: Request,
     @Param() { matchId }: MatchParam,
-    @Body() { userId }: PlayerInput,
+    @Body() { userId, kind }: InviteInput,
   ) {
-    return this.online.invite(
-      await this.limit(request, "invite"),
-      matchId,
-      userId,
+    return this.online.write(await this.limit(request, "invite"), (tx, now, host) =>
+      sendLobbyInvite(tx, now, host, kind, matchId, userId),
     );
   }
   @Post("lobbies/:matchId/join")

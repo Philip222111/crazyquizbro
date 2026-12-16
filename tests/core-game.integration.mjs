@@ -272,6 +272,9 @@ test(
     );
     assert.equal((await core(editor, "/lobbies/" + lobby.matchId)).status, 404);
     assert.equal((await game(admin, "/" + lobby.matchId)).status, 404);
+    const choices = "/lobbies/" + lobby.matchId + "/friends?kind=match";
+    assert.equal((await core(editor, choices)).status, 404);
+    assert.deepEqual((await good(player, choices)).map(f => [f.id, f.invited]), [[editor.id, true]]);
     await good(player, "/lobbies/" + lobby.matchId + "/invite", {
       userId: editor.id,
     });

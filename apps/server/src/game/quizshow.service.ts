@@ -13,7 +13,8 @@ import {
 } from "@mindclash/shared/quizshow";
 import { PrismaService } from "../database/prisma.service.js";
 import { ApiException } from "../common/errors.js";
-import { blockedPairs } from "./core-online.js";
+import { blockedPairs, requireFriend } from "./core-online.js";
+import { lockMatchmaking } from "../database/matchmaking-lock.js";
 import { questionHandlers, stateConflict } from "./domain.js";
 import { pinShowLanguages } from "./quizshow-languages.js";
 import { rememberShowFact } from "./question-history.js";
@@ -231,6 +232,7 @@ export class QuizshowService {
 
   join(actor: GameActor, target: { code: string } | { id: string }) {
     return this.prisma.db.$transaction(async (tx) => {
+      if ("id" in target) await lockMatchmaking(tx);
       const found = await tx.quizshowRoom.findUnique({
         where: target,
         select: { id: true },
@@ -246,10 +248,17 @@ export class QuizshowService {
       if (
         existing ||
         room.phase !== "LOBBY" ||
-        room.expiresAt <= now ||
-        ("id" in target && !room.public)
+        room.expiresAt <= now
       )
         throw gameNotFound();
+      if ("id" in target && !room.public) {
+        const host = room.seats.find(s => s.id === room.hostSeat && !s.removed)?.userId;
+        const invite = await tx.quizshowInvite.findUnique({
+          where: { roomId_userId: { roomId: room.id, userId: actor.user.id } },
+        });
+        if (!host || invite?.hostId !== host) throw gameNotFound();
+        await requireFriend(tx, actor.user.id, host);
+      }
       const states = showStateSchema.parse(room.state);
       const members = room.seats.filter(({ removed }) => !removed);
       if (members.length >= states.settings.capacity)
@@ -264,6 +273,11 @@ export class QuizshowService {
         ).size
       )
         throw gameNotFound();
+      await tx.quizshowInvite.deleteMany({
+        where: members.length + 1 >= states.settings.capacity
+          ? { roomId: room.id }
+          : { roomId: room.id, userId: actor.user.id },
+      });
       await tx.quizshowSeat.create({
         data: {
           ...(await profileSeat(tx, actor.user.id)),
@@ -407,8 +421,11 @@ export class QuizshowService {
               )
                 throw stateConflict();
               state.settings = action.settings;
+              if (participants(room).length >= state.settings.capacity)
+                await tx.quizshowInvite.deleteMany({ where: { roomId: id } });
             } else if (action.kind === "start") {
               if (phase !== "LOBBY") throw stateConflict();
+              await tx.quizshowInvite.deleteMany({ where: { roomId: id } });
               state.questions = await quizshowQuestions(
                 tx,
                 state.settings,

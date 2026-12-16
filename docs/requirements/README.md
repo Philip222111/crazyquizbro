@@ -178,3 +178,5 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 [RANK-01 vom 16. Dezember 2026](TASK_RANKING_VISIBILITY.md) · Öffentliche Weltrangliste. [Abnahme](../acceptance/RANKING_VISIBILITY.md)
 
 [RANK-02 vom 16. Dezember 2026](TASK_PUBLIC_RANKED.md) · Ranked nur mit öffentlichem Profil. [Abnahme](../acceptance/PUBLIC_RANKED.md)
+
+[PLAY-09 vom 16. Dezember 2026](TASK_DIRECT_LOBBY_INVITES.md) · Direkte Lobby-Einladungen. [Abnahme](../acceptance/DIRECT_LOBBY_INVITES.md)

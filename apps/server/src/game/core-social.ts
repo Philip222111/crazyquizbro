@@ -59,7 +59,7 @@ export async function social(
   now: Date,
   id: string,
 ): Promise<CoreSocial> {
-  const [relationships, blocks, invites] = await Promise.all([
+  const [relationships, blocks, invites, shows] = await Promise.all([
     tx.coreFriendship.findMany({
       where: {
         OR: [
@@ -97,6 +97,16 @@ export async function social(
       orderBy: { lobby: { match: { createdAt: "desc" } } },
       take: 30,
     }),
+    tx.quizshowInvite.findMany({
+      where: {
+        userId: id,
+        host: activePlayer,
+        room: { phase: "LOBBY", expiresAt: { gt: now } },
+      },
+      select: { roomId: true, host: { select: identity } },
+      orderBy: { room: { expiresAt: "desc" } },
+      take: 30,
+    }),
   ]);
   const result: CoreSocial = {
     friends: [],
@@ -116,6 +126,8 @@ export async function social(
     const host = lobby.match.creator;
     return host ? [{ matchId, host: player(host).displayName }] : [];
   });
+  for (const { roomId, host } of shows)
+    result.invitations.push({ roomId, host: player(host).displayName });
   return result;
 }
 
@@ -132,6 +144,23 @@ export async function changeSocial(
     throw gameNotFound();
   const key = friendKey(id, other);
   const block = { userId: id, blockedId: other };
+  if (action === "block" || action === "remove") {
+    await tx.quizshowInvite.deleteMany({
+      where: { OR: [
+        { userId: id, hostId: other },
+        { userId: other, hostId: id },
+      ] },
+    });
+    await tx.coreInvite.deleteMany({
+      where: {
+        ...(action === "remove" ? { lobby: { rematchOf: null } } : {}),
+        OR: [
+          { userId: id, lobby: { match: { creatorId: other } } },
+          { userId: other, lobby: { match: { creatorId: id } } },
+        ],
+      },
+    });
+  }
   if (action === "block") {
     await tx.coreBlock.upsert({
       where: { userId_blockedId: block },
@@ -139,14 +168,6 @@ export async function changeSocial(
       update: {},
     });
     await tx.coreFriendship.deleteMany({ where: { id: key } });
-    await tx.coreInvite.deleteMany({
-      where: {
-        OR: [
-          { userId: id, lobby: { match: { creatorId: other } } },
-          { userId: other, lobby: { match: { creatorId: id } } },
-        ],
-      },
-    });
   } else if (action === "unblock") {
     await tx.coreBlock.deleteMany({ where: block });
   } else if (action === "remove") {

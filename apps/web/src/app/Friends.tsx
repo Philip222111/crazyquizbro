@@ -20,6 +20,7 @@ import {
   More,
   PlayerSearch,
 } from "./FriendControls";
+import { showApi } from "../quizshow/api";
 import { coreApi } from "./core-api";
 import "./friends.css";
 
@@ -199,21 +200,26 @@ function Friends({ account }: { account: string }) {
     const items = data.invitations.filter((invite) => matches(invite.host));
     return items.length ? (
       <ul>
-        {items.map(({ matchId, host }) => (
-          <li key={matchId} className="friend-line">
+        {items.map((invite) => (
+          <li key={"roomId" in invite ? "show-" + invite.roomId : invite.matchId} className="friend-line">
             <Mail aria-hidden="true" />
-            <strong>{t("Einladung von {name}", { name: host })}</strong>
+            <strong>
+              {t("Einladung von {name}", { name: invite.host })}
+              {"roomId" in invite && " · " + t("Pyramide")}
+            </strong>
             <Button
               className="friend-add"
               disabled={action.pending || !!active}
               onClick={() =>
                 void action.run(async () => {
-                  await coreApi.accept(
-                    account,
-                    matchId,
-                    new AbortController().signal,
-                  );
-                  void navigate("/match/" + matchId);
+                  const signal = new AbortController().signal;
+                  if ("roomId" in invite) {
+                    const room = await showApi.join(account, { id: invite.roomId }, signal);
+                    void navigate("/quizshow/" + room.roomId);
+                  } else {
+                    await coreApi.accept(account, invite.matchId, signal);
+                    void navigate("/match/" + invite.matchId);
+                  }
                 })
               }
             >

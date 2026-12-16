@@ -1816,6 +1816,8 @@ export default {
   "Einladungslink kopiert.": "Link di invito copiato.",
   "Link kopieren": "Copia link",
   "Einladung gesendet.": "Invito inviato.",
+  "Freunde einladen": "Invita amici",
+  "Aktuell kannst du keine weiteren Freunde einladen.": "Al momento non ci sono altri amici da invitare.",
   "Freund einladen": "Invita un amico",
   "Einladen": "Invita",
   "Rückkampf": "Rivincita",

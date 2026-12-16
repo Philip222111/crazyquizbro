@@ -202,6 +202,7 @@ function Studio({ account, id }: { account: string; id: string }) {
             <div className="show-layout" data-phase={frame.phase}>
               {frame.phase === "LOBBY" ? (
                 <ShowLobby
+                  account={account}
                   key={frame.id + "lobby"}
                   error={error}
                   frame={frame}

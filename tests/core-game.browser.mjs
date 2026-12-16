@@ -534,18 +534,34 @@ test(
     await playerPage.getByText(lobby.code, { exact: true }).waitFor();
     await playerPage.evaluate(() => Object.defineProperty(navigator,"clipboard",{value:undefined,configurable:true}));
     await playerPage.getByRole("button",{name:"Link kopieren"}).click();
-    await playerPage.locator(".room-open-seat").click();
-    await playerPage.locator(".room-share:focus").waitFor();
+
     await captureLobby(playerPage, "room-private");
     const manual = await playerPage.locator(".manual-invite input").inputValue();
     assert.equal(manual, origin+"/play?modus=unranked&code="+lobby.code);
     await playerPage.getByRole("button", {name:"Einladungslink teilen"}).click();
     assert.equal(await playerPage.locator("body").getAttribute("data-shared"),manual);
-    await playerPage.getByLabel("Freund einladen").selectOption(editor.id);
-    await playerPage
-      .getByRole("button", { name: "Einladen", exact: true })
-      .click();
-    await playerPage.getByText("Einladung gesendet.").waitFor();
+    const picker = playerPage.getByRole("dialog", { name: "Freunde einladen" });
+    const sendToFriend = async (name) => {
+      const row = picker.getByRole("listitem").filter({ hasText: "@" + editor.username });
+      await row.waitFor();
+      const search = picker.getByRole("searchbox");
+      await search.fill("no-match-test");
+      assert.equal(await row.count(), 0);
+      await search.fill("@" + editor.username);
+      await row.waitFor();
+      await captureLobby(playerPage, name);
+      await row.getByRole("button", { name: "Einladen", exact: true }).click();
+      await picker.getByText("Einladung gesendet.").waitFor();
+      assert.ok(await row.getByRole("button", { name: "Eingeladen" }).isDisabled());
+      await playerPage.keyboard.press("Escape");
+      await picker.waitFor({ state: "hidden" });
+    };
+    await playerPage.locator(".room-open-seat").click();
+    await sendToFriend("invite-team");
+    await playerPage.getByRole("button", { name: "Freunde einladen" }).click();
+    await picker.getByRole("button", { name: "Eingeladen" }).waitFor();
+    await playerPage.keyboard.press("Escape");
+    await picker.waitFor({ state: "hidden" });
     await editorPage.getByRole("tab", { name: /Einladungen/ }).click();
     await editorPage.getByRole("button", { name: "Lobby beitreten" }).waitFor();
     await editorPage.goto(origin+"/play?modus=unranked");
@@ -774,6 +790,29 @@ test(
       pyramid.code,
     );
     await captureLobby(editorPage, "join-mobile");
+    await editorPage.goto(origin + "/friends");
+    await playerPage.setViewportSize({ width: 320, height: 740 });
+    for (const language of ["en", "fr", "it", "es", "pt", "de"]) {
+      await db.userSettings.update({where: {userId: player.id}, data: {language}});
+      await playerPage.reload();
+      await playerPage.waitForFunction(code => document.documentElement.lang === code, language);
+      const trigger = playerPage.locator(".room-invite-button");
+      await trigger.click();
+      const list = playerPage.locator(".invite-friends");
+      await list.getByRole("listitem").first().waitFor();
+      assert.ok(await list.evaluate(el => [el.closest("dialog"), el, el.querySelector("ul")].every(
+        node => node.scrollWidth <= node.clientWidth
+      )), language);
+      await playerPage.keyboard.press("Escape");
+      await list.waitFor({ state: "hidden" });
+      assert.ok(await trigger.evaluate(el => el === document.activeElement), language);
+    }
+    await playerPage.setViewportSize({ width: 360, height: 740 });
+    await playerPage.getByRole("button", { name: "Freunde einladen" }).click();
+    await sendToFriend("invite-pyramid-mobile");
+    await playerPage.setViewportSize(viewport);
+    await editorPage.getByRole("tab", { name: /Einladungen/ }).click();
+    await editorPage.locator(".friend-line").filter({ hasText: "Pyramide" }).waitFor();
     const stream = editorPage.waitForResponse(
       (response) =>
         response.url().endsWith(`/quizshow/${pyramidId}/live`) && response.ok(),
@@ -782,6 +821,11 @@ test(
     await editorPage.waitForURL(playerPage.url());
     await stream;
     await checkProfiles();
+    assert.equal(await editorPage.getByRole("button", { name: "Freunde einladen" }).count(), 0);
+    await playerPage.getByRole("button", { name: "Freunde einladen" }).click();
+    await picker.getByText("Aktuell kannst du keine weiteren Freunde einladen.").waitFor();
+    await playerPage.keyboard.press("Escape");
+    await picker.waitFor({ state: "hidden" });
     await editorPage
       .locator('.room-seat[data-self=true][data-suit="1"]')
       .waitFor();
