@@ -846,3 +846,27 @@ body:has(> [role="status"]:first-child) .core-home .flight {
     height: 18rem;
   }
 }
+
+/* Paint the podium without moving the launch action or requiring motion. */
+.flight-center[data-new-outfit="true"] {
+  background: radial-gradient(
+    ellipse 50% 44% at 50% 44%,
+    color-mix(in srgb, var(--suit) 32%, transparent),
+    transparent
+  );
+}
+.flight-center[data-new-outfit="true"] .suit-name {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--suit);
+  text-underline-offset: 0.2em;
+}
+.flight-center .suit-name [role="status"] {
+  display: inline-flex;
+  color: var(--suit);
+}
+@media (max-width: 620px) and (max-height: 759px) {
+  .flight-center[data-new-outfit="true"] {
+    height: 18rem;
+  }
+}

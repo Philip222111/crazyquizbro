@@ -1,5 +1,12 @@
 import { selectedVariant } from "@mindclash/shared/game";
-import { Shirt, Play, UserRound, Coins, Swords } from "lucide-react";
+import {
+  CircleCheck,
+  Shirt,
+  Play,
+  UserRound,
+  Coins,
+  Swords,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { Button } from "../components/ui";
@@ -11,7 +18,12 @@ import { Daily } from "./Daily";
 import { LaunchSite } from "./LaunchSite";
 import "./flight.css";
 
-import { useInventory, useShopAccount, suits } from "./useInventory";
+import {
+  useInventory,
+  useOutfitReturn,
+  useShopAccount,
+  suits,
+} from "./useInventory";
 import { colors } from "./Gear";
 
 export function FlightDeck({ name }: { name: string }) {
@@ -20,6 +32,7 @@ export function FlightDeck({ name }: { name: string }) {
   const { training, online, checking, failed, reload } = useCoreFeatures();
   const account = useShopAccount();
   const { shop, error, reload: reloadShop } = useInventory(account);
+  const newOutfit = useOutfitReturn(account, shop);
   const suit = selectedVariant(shop?.outfit ?? {}, "suit");
   return (
     <section
@@ -78,9 +91,17 @@ export function FlightDeck({ name }: { name: string }) {
           </>
         )}
       </section>
-      <div className="flight-center">
+      <div className="flight-center" data-new-outfit={newOutfit}>
         <LaunchSite suit={suit} outfit={shop?.outfit ?? {}} />
-        <strong className="suit-name">{suits[suit]}</strong>
+        <strong className="suit-name">
+          {newOutfit && (
+            <span role="status">
+              <CircleCheck size={18} aria-hidden />
+              <span className="sr-only">{t("Ausgerüstet")}</span>
+            </span>
+          )}
+          {suits[suit]}
+        </strong>
         <Link
           className="locker ds-button ds-button--outline"
           to="/shop?tab=locker"

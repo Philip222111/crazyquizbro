@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { ShopCommand, ShopState } from "@mindclash/shared/game";
 import { useAuth } from "../auth/AuthProvider";
-import { updateInventory } from "./inventoryUpdate";
+import { equipmentStatus, updateInventory } from "./inventoryUpdate";
 import { coreApi } from "./core-api";
 
 export function useShopAccount() {
@@ -21,6 +21,25 @@ type Inventory = {
 // Only the latest account can supply a fallback while navigating from shop to lobby.
 let confirmed: { id: string; shop: ShopState } | undefined;
 
+// Only celebrate an item confirmed by a write in this tab. A later visit or
+// another account must never inherit the previous player's acknowledgement.
+let equipped: { id: string; item: string } | undefined;
+
+export function useOutfitReturn(id: string, shop?: ShopState) {
+  const [arrival, setArrival] = useState<typeof equipped>();
+  useEffect(() => {
+    if (!shop || !equipped || id !== equipped.id) return;
+    setArrival(equipped);
+    equipped = undefined;
+  }, [shop, id]);
+  return Boolean(
+    shop &&
+    id &&
+    arrival?.id === id &&
+    equipmentStatus(shop, arrival.item) === "equipped",
+  );
+}
+
 export function useInventory(id: string) {
   const [current, setCurrent] = useState<Inventory>();
   const [pending, setPending] = useState(false);
@@ -29,6 +48,7 @@ export function useInventory(id: string) {
 
   useEffect(() => {
     if (confirmed?.id !== id) confirmed = undefined;
+    if (equipped?.id !== id) equipped = undefined;
     setCurrent(undefined);
     setPending(false);
     if (!id) return;
@@ -81,6 +101,8 @@ export function useInventory(id: string) {
       );
       if (controller.signal.aborted) return;
       confirmed = { id, shop };
+      if (equipmentStatus(shop, command.item) === "equipped")
+        equipped = { id, item: command.item };
       setCurrent(confirmed);
       return shop;
     } catch {
