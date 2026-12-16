@@ -173,6 +173,8 @@ model User {
   coreBlockedBy CoreBlock[] @relation("CoreBlocked")
   coreInvites CoreInvite[]
   quizshowSeats QuizshowSeat[]
+  showSent QuizshowInvite[] @relation("ShowSender")
+  showReceived QuizshowInvite[] @relation("ShowRecipient")
   quizshowExposures QuizshowExposure[]
   @@index([status, suspendedUntil])
   @@index([createdAt, id])
@@ -217,10 +219,23 @@ model QuizshowRoom {
   expiresAt DateTime @db.Timestamptz(3)
   state Json
   seats QuizshowSeat[]
+  invites QuizshowInvite[]
   results QuizshowResult[]
 
   @@index([dueAt, id])
   @@index([public, phase, expiresAt])
+}
+
+model QuizshowInvite {
+  roomId String @db.Uuid
+  hostId String @db.Uuid
+  userId String @db.Uuid
+  room QuizshowRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  host User @relation("ShowSender", fields: [hostId], references: [id], onDelete: Cascade)
+  user User @relation("ShowRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  @@id([roomId, userId])
+  @@index([userId])
+  @@index([hostId])
 }
 
 model QuizshowSeat {

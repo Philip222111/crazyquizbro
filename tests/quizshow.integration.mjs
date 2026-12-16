@@ -5,6 +5,7 @@ import {
   QUIZSHOW_PATH,
   defaultShowSettings,
 } from "../packages/shared/dist/quizshow.js";
+import { CORE_PATH } from "../packages/shared/dist/game.js";
 import { QuizshowService } from "../apps/server/dist/game/quizshow.service.js";
 import { authEnvironment } from "./auth-fixture.mjs";
 import { actorFor, subcategory } from "./game-engine-fixture.mjs";
@@ -77,6 +78,33 @@ test(
     assert.equal((await can(outsider, { kind: "start" })).status, 403);
     await act(host, { kind: "kick", seat: outsiderView.own });
     assert.equal((await api(outsider, "/join", { code })).status, 404);
+    await act(host, { kind: "settings", settings: { ...settings, public: false } });
+    const core = (actor, path, body) =>
+      editorialRequest(env.server, CORE_PATH + path, { cookie: actor.cookie, body });
+    const invite = (actor) => core(actor, "/lobbies/" + roomId + "/invite", { kind: "show", userId: guest.id });
+    const candidates = (actor) => core(actor, "/lobbies/" + roomId + "/friends?kind=show");
+    assert.equal((await invite(host)).status, 404);
+    await core(host, "/friends", { action: "request", userId: guest.id });
+    assert.deepEqual((await candidates(host)).data, []);
+    await core(guest, "/friends", { action: "accept", userId: host.id });
+    assert.equal((await candidates(outsider)).status, 404);
+    assert.equal((await invite(outsider)).status, 404);
+    assert.equal((await candidates(host)).data[0].invited, false);
+    assert.equal((await invite(host)).data.roomId, roomId);
+    assert.equal((await invite(host)).data.roomId, roomId);
+    assert.equal((await candidates(host)).data[0].invited, true);
+    const inbox = async () => (await core(guest, "/friends")).data.invitations;
+    assert.deepEqual((await inbox()).map(item => item.roomId), [roomId]);
+    assert.equal((await api(outsider, "/join", { id: roomId })).status, 404);
+    await core(guest, "/friends", { action: "remove", userId: host.id });
+    assert.deepEqual(await inbox(), []);
+    assert.equal((await api(guest, "/join", { id: roomId })).status, 404);
+    await core(host, "/friends", { action: "request", userId: guest.id });
+    await core(guest, "/friends", { action: "accept", userId: host.id });
+    await invite(host);
+    await good(guest, "/join", { id: roomId });
+    assert.deepEqual(await inbox(), []);
+    assert.equal((await invite(host)).status, 404);
     await good(guest, "/join", { code });
     const personalised = await act(guest, {
       kind: "identity",

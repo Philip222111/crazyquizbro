@@ -60,12 +60,14 @@ export type CoreLobby = { matchId: string; code: string };
 export type CoreFriend = CorePlayer & {
   details?: { avatar: string; level: number; status: "online" | "busy" | "offline" };
 };
+export type LobbyKind = "match" | "show";
+export type LobbyFriend = CoreFriend & { invited: boolean };
 export type CoreSocial = {
   friends: CoreFriend[];
   incoming: CorePlayer[];
   outgoing: CorePlayer[];
   blocked: CorePlayer[];
-  invitations: { matchId: string; host: string }[];
+  invitations: ({ matchId: string; host: string } | { roomId: string; host: string })[];
 };
 export type DailyPuzzle = {
   day: number;
