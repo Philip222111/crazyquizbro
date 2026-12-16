@@ -67,7 +67,11 @@ test("unknown inventory is checked, wider options require proof and short rounds
   let globalCount = 12;
   await page.route("**/training/availability", (r) =>
     ok(r, {
-      available: r.request().postDataJSON().rootIds.length ? 4 : globalCount,
+      available:
+        r.request().postDataJSON().rootIds.length ||
+        r.request().postDataJSON().answerMs === 5000
+          ? 4
+          : globalCount,
     }),
   );
   let flagsFailed = true;
@@ -109,6 +113,16 @@ test("unknown inventory is checked, wider options require proof and short rounds
   assert.equal(await setup.locator("select").nth(1).inputValue(), "10");
   await setup.locator("select").first().selectOption("sprint");
   await setup.getByText(/Choose 10 or 20/).waitFor();
+  await setup.getByText(/4 questions/).waitFor();
+  assert.ok(await start.isDisabled());
+  const relaxed = setup.locator("button[data-relaxed-fallback]");
+  await relaxed.waitFor();
+  assert.equal(await setup.locator("select").first().inputValue(), "sprint");
+  await relaxed.click();
+  await setup.getByText(/12 questions/).waitFor();
+  assert.equal(await setup.locator("select").first().inputValue(), "relaxed");
+  assert.equal(await setup.locator("select").nth(1).inputValue(), "5");
+  assert.ok(await start.isEnabled());
   globalCount = 4;
   await page.reload();
   await setup.getByText(/4 questions/).waitFor();

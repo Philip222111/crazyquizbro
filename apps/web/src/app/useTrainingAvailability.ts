@@ -9,7 +9,7 @@ type PoolResult = {
   error?: string;
 };
 
-// The inventory depends on questions and language, not on opponent, timer or round length.
+// Time limits can change question eligibility. Never reuse an ordinary pool for Blitz.
 export function useTrainingAvailability(
   account: string,
   config?: TrainingConfig,
@@ -20,6 +20,7 @@ export function useTrainingAvailability(
     ? JSON.stringify([
         account,
         config.language,
+        config.answerMs,
         config.difficulties,
         config.rootIds,
         config.categoryIds,

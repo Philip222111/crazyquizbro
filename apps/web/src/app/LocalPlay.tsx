@@ -91,6 +91,16 @@ export function LocalPlay({
       ? trainingConfig(alternative, format, language)
       : undefined,
   );
+  const shortOnSprint =
+    format === "sprint" &&
+    checked.available !== undefined &&
+    checked.available < count;
+  const relaxed = useTrainingAvailability(
+    account,
+    shortOnSprint && !languageBusy && !invalid
+      ? trainingConfig({ ...selection, count: 5 }, "relaxed", language, topic)
+      : undefined,
+  );
   const canStart = !!config && (checked.available ?? 0) >= count;
   async function launch() {
     if (!config || !canStart || running.current) return;
@@ -278,6 +288,18 @@ export function LocalPlay({
               })
             : t("Fragenbestand wird geprüft …")}
         </p>
+      )}
+      {shortOnSprint && (relaxed.available ?? 0) >= 5 && (
+        <Button
+          data-relaxed-fallback=""
+          variant="outline"
+          onClick={() => {
+            setSelection({ ...selection, count: 5 });
+            setFormat("relaxed");
+          }}
+        >
+          {t("Solo · Entspannt")} · 5 {t("Fragen")}
+        </Button>
       )}
       {alternative && (samePool || (broader.available ?? 0) >= 5) && (
         <Button variant="outline" onClick={() => setSelection(alternative)}>
