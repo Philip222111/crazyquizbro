@@ -76,10 +76,7 @@ export type DailyPuzzle = {
 };
 export type DailyReveal = {correct:number; equation:string};
 export type CoreRank = { position: number; value: number; matches: number };
-export type CoreLeaderboard = (CoreRank & (
-  | CorePlayer
-  | { id: null; username: null; displayName: null }
-))[];
+export type CoreLeaderboard = (CoreRank & CorePlayer)[];
 export type ModeStats = {
   matches: number;
   wins: number;

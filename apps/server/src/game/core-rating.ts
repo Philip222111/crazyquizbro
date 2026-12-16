@@ -90,12 +90,11 @@ export async function rateMatch(
 const rankingFor = (source: Prisma.Sql) => Prisma.sql`
   WITH ranked AS (
     SELECT r."userId" AS id, value, matches, u.username, p."displayName",
-      (s."profileVisibility" = 'PUBLIC' AND p."userId" IS NOT NULL) AS public,
       (rank() OVER (ORDER BY value DESC))::int AS position
     FROM ${source} r
     JOIN "User" u ON u.id = r."userId"
-    LEFT JOIN "PlayerProfile" p ON p."userId" = u.id
-    LEFT JOIN "UserSettings" s ON s."userId" = u.id
+    JOIN "PlayerProfile" p ON p."userId" = u.id
+    JOIN "UserSettings" s ON s."userId" = u.id AND s."profileVisibility" = 'PUBLIC'
     WHERE u.status = 'ACTIVE' AND u."emailVerified" AND NOT u.guest AND r.matches > 0
   )`;
 
@@ -121,13 +120,10 @@ export async function seasonBoard(tx: Tx, now = new Date()) {
 }
 
 export function leaderboard(tx: Tx, board = ranking) {
-  // Rank everyone first. Private identities never leave the database.
+  // The shared CTE filters private accounts before rank() so places have no gaps.
   return tx.$queryRaw<CoreLeaderboard>`
     ${board}
-    SELECT position, value, matches,
-      CASE WHEN public THEN id END AS id,
-      CASE WHEN public THEN username END AS username,
-      CASE WHEN public THEN "displayName" END AS "displayName"
+    SELECT position, value, matches, id, username, "displayName"
     FROM ranked
     ORDER BY position, ranked.id LIMIT 100`;
 }

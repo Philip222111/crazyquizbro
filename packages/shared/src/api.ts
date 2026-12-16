@@ -21,6 +21,7 @@ export const API_ERROR_MESSAGES = {
   UNSUPPORTED_MEDIA: "Das Inhaltsformat wird nicht unterstützt.",
   GAME_NOT_FOUND: "Der Match ist nicht verfügbar.",
   GAME_STATE_CONFLICT: "Diese Aktion ist im aktuellen Matchzustand nicht möglich.",
+  RANKED_PUBLIC_REQUIRED: "Für Ranked brauchst du ein öffentliches Profil.",
   GAME_POOL_INSUFFICIENT: "Für diese Konfiguration sind zu wenige freigegebene Fragen verfügbar.",
   GAME_CATEGORY_INVALID: "Mindestens eine ausgewählte Wissenswelt oder Unterkategorie ist ungültig.",
   GAME_LIMIT_REACHED: "Das Limit für aktive Matches wurde erreicht.",

@@ -86,6 +86,10 @@ export async function checkBankDuel(database, en, pt, groups) {
     undefined,
     ["RANKED"],
   );
+  await db.userSettings.updateMany({
+    where: { userId: { in: [en.user.id, pt.user.id] } },
+    data: { profileVisibility: "PUBLIC" },
+  });
   assert.equal((await core.enqueue(en, "RANKED", 2, "en")).status, "waiting");
   const { matchId } = await core.enqueue(pt, "RANKED", 2, "pt");
   assert.ok(matchId);
