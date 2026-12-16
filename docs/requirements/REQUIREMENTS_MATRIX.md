@@ -1106,3 +1106,7 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 ## RANK-02 · Ranked nur mit öffentlichem Profil
 
 [Auftrag](TASK_PUBLIC_RANKED.md) · [Abnahme](../acceptance/PUBLIC_RANKED.md) · [Spielersuche und Ranglisten](../../tests/core-game.integration.mjs) · [Dialog und Widerruf](../../tests/core-game.browser.mjs)
+
+## PLAY-09 · Direkte Lobby-Einladungen
+
+[Auftrag](TASK_DIRECT_LOBBY_INVITES.md) · [Abnahme](../acceptance/DIRECT_LOBBY_INVITES.md) · [Unranked](../../tests/core-game.integration.mjs) · [Pyramide](../../tests/quizshow.integration.mjs) · [Browser](../../tests/core-game.browser.mjs)
