@@ -51,7 +51,14 @@ test("public lobby and play page during a cold start", async (t) => {
         },
       });
     if (route.request().url().endsWith("/leaderboard"))
-      return route.fulfill({ json: { data: [] } });
+      return route.fulfill({
+        json: {
+          data: [
+            { id: "fixture", username: "test_player_with_long_name", displayName: "TestspielerMitLangemNamen", value: 1870, matches: 212, position: 1 },
+            { id: null, username: null, displayName: null, value: 960, matches: 5, position: 2 },
+          ],
+        },
+      });
     return route.fulfill({ status: 401, json: {} });
   });
   await page.clock.install();
@@ -106,6 +113,11 @@ test("public lobby and play page during a cold start", async (t) => {
     await summary.press("Space");
     assert.equal(await page.locator(".play-guide[open]").count(), 0);
     await page.goto(origin + "/leaderboards");
+    await page.locator(".ranking-player").waitFor();
+    assert.equal(await page.locator(".ranking-anonymous").count(), 1);
+    assert.ok(await page.locator(".core-table").evaluate(
+      (el) => el.scrollWidth <= el.clientWidth,
+    ), locale);
     const tabs = page.locator(".core-standings button[aria-pressed]");
     await tabs.nth(1).click();
     await page.locator(".season-dates").waitFor();

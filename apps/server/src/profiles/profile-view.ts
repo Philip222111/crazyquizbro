@@ -77,6 +77,7 @@ export const profileSelect = {
     select: {
       ...publicProfileSelect.settings.select,
       revision: true,
+      visibilityChosen: true,
       updatedAt: true,
       language: true,
       showInterestsOnDashboard: true,
@@ -194,6 +195,7 @@ export function ownProfile(row: ProfileRow): OwnProfile {
       ),
     ).toISOString(),
     privacy: privacyFor(row),
+    visibilityChosen: row.settings?.visibilityChosen ?? false,
     settings: {
       language: asLocale(row.settings?.language),
       showInterestsOnDashboard: row.settings?.showInterestsOnDashboard ?? true,

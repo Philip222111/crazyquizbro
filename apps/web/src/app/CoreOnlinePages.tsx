@@ -6,7 +6,7 @@ import {
   type CoreLeaderboard,
   type CoreRank,
 } from "@mindclash/shared/game";
-import { ShieldHalf, Swords, Trophy } from "lucide-react";
+import { ChevronRight, EyeOff, ShieldHalf, Swords, Trophy } from "lucide-react";
 import { RankEmblem } from "../components/gaming";
 import { useAuth } from "../auth/AuthProvider";
 import { Button, Card } from "../components/ui";
@@ -15,7 +15,10 @@ import { useI18n } from "../i18n/LanguageProvider";
 import { errorLabel, matchApi } from "../match/api";
 import { useCoreFeatures } from "./CoreFeatures";
 import { coreApi } from "./core-api";
+import { usePlayer } from "../profiles/PlayerProvider";
+import { RankingVisibility } from "./RankingVisibility";
 import "./core.css";
+import "./rankings.css";
 
 const outcome = {
   SOLO: "Solo",
@@ -244,7 +247,7 @@ export function CoreProgress({
           </Metric>
         )}
         {rank && !compact && (
-          <Metric title={t("Rating")}>{format.format(rank.value)}</Metric>
+          <Metric title={rankOnly ? t("Ranked-Punkte") : t("Rating")}>{format.format(rank.value)}</Metric>
         )}
         {rank && rankOnly && (
           <Metric title={t("Platz")}>{format.format(rank.position)}</Metric>
@@ -321,10 +324,11 @@ export function CoreProgress({
 export function CoreRanking() {
   const { t, label, locale } = useI18n();
   const features = useCoreFeatures();
+  const { profile } = usePlayer();
   const [season, setSeason] = useState(false);
   const result = useRead<{start?: string; end?: string; rows: CoreLeaderboard}>(
     async signal => season ? coreApi.season(signal) : {rows: await coreApi.leaderboard(signal)},
-    features.online ? (season ? "season" : "leaderboard") : "",
+    features.online ? [season, profile?.id, profile?.privacy.publicProfile].join(":") : "",
   );
   const dates = new Intl.DateTimeFormat(locale, {dateStyle: "medium", timeZone: "UTC"});
   const format = new Intl.NumberFormat(locale);
@@ -332,7 +336,10 @@ export function CoreRanking() {
   if (!features.online) return <Navigate replace to="/play" />;
   return (
     <article className="core-page core-standings">
-      <h1>{t("Rangliste")}</h1>
+      <div className="rank-heading">
+        <h1>{t("Rangliste")}</h1>
+        {profile?.emailVerified && <RankingVisibility key={profile.id} profile={profile} />}
+      </div>
       <div className="ds-segments" role="group" aria-label={t("Rangliste")}>
         <button type="button" aria-pressed={!season} onClick={() => setSeason(false)}>
           {t("Globale Rangliste")}
@@ -344,6 +351,7 @@ export function CoreRanking() {
       {!season && <CoreProgress rankOnly />}
       <Card className="core-table">
         <h2>{season ? t("Quartalssaison") : t("Globale Rangliste")}</h2>
+        <p className="rank-explanation">{t("Nur abgeschlossene Ranked-Matches zählen. Spielpunkte und XP verändern deinen Rang nicht.")}</p>
         {season && result.value?.start && result.value.end && (
           <p className="season-dates" role="status">
             <strong>{dates.formatRange(new Date(result.value.start), new Date(Date.parse(result.value.end) - 1))} {t("UTC")}</strong>
@@ -360,36 +368,49 @@ export function CoreRanking() {
         ) : !result.value.rows.length ? (
           <div className="standings-empty">
             <Trophy size={36} aria-hidden />
-            <p>{t("Für die öffentliche Rangliste gibt es noch keine Einträge.")}</p>
+            <p>{t("Noch keine abgeschlossenen Ranked-Matches.")}</p>
             <Link className="ds-button ds-button--outline" to="/play?modus=ranked">
               <Swords size={18} aria-hidden /> {t("Ranked")}
             </Link>
           </div>
         ) : (
-          <table>
+          <table className="ranking-table">
             <thead>
               <tr>
                 <th>{t("Platz")}</th>
                 <th>{t("Spieler")}</th>
                 <th>{t("Rang")}</th>
-                <th>{t("Rating")}</th>
+                <th>{t("Ranked-Punkte")}</th>
                 <th>{t("Matches")}</th>
               </tr>
             </thead>
             <tbody>
-              {result.value.rows.map((row) => (
-                <tr key={row.id}>
-                  <td>{format.format(row.position)}</td>
+              {result.value.rows.map((row, index) => (
+                <tr key={row.id ?? index} data-place={row.position}>
+                  <td className="ranking-place">{format.format(row.position)}</td>
                   <td>
-                    <Link to={"/profile/" + encodeURIComponent(row.username)}>
-                      {row.displayName} @{row.username}
-                    </Link>
+                    {row.username === null ? (
+                      <span className="ranking-anonymous">
+                        <EyeOff size={18} aria-hidden /> {t("Anonym")}
+                      </span>
+                    ) : (
+                      <Link className="ranking-player" to={"/profile/" + encodeURIComponent(row.username)}>
+                        <span>
+                          <bdi>{row.displayName}</bdi>
+                          <small>@{row.username}</small>
+                        </span>
+                        <ChevronRight size={18} aria-label={t("Profil öffnen")} />
+                      </Link>
+                    )}
                   </td>
                   <td>
-                    <RankName rank={row} />
+                    <span className="ranking-tier">
+                      <span aria-hidden><RankEmblem rank={ratingTier(row.value).name} size={35} /></span>
+                      <RankName rank={row} />
+                    </span>
                   </td>
-                  <td>{format.format(row.value)}</td>
-                  <td>{format.format(row.matches)}</td>
+                  <td className="ranking-points" data-label={t("Ranked-Punkte")}>{format.format(row.value)}</td>
+                  <td data-label={t("Matches")}>{format.format(row.matches)}</td>
                 </tr>
               ))}
             </tbody>
