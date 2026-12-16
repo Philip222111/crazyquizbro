@@ -168,7 +168,7 @@ function OwnProfileView() {
       {state.status === "guest" ? (
         <Card>
           <p>{t("Melde dich an, um dein Spielerprofil zu öffnen.")}</p>
-          <Link to={"/login?weiter=" + encodeURIComponent("/profile")}>
+          <Link className="ds-button ds-button--primary" to={"/login?weiter=" + encodeURIComponent("/profile")}>
             {t("Anmelden")}
           </Link>
         </Card>

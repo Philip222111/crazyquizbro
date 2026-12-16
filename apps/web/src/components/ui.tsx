@@ -28,7 +28,7 @@ import { worldStyle, worldTheme } from "../design-system/themes";
 export type Tone =
   "neutral" | "success" | "danger" | "warning" | "info" | "brand";
 type Variant =
-  "primary" | "secondary" | "ghost" | "outline" | "danger" | "action";
+  "primary" | "secondary" | "ghost" | "outline" | "danger" | "action" | "reward";
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   loading?: boolean;

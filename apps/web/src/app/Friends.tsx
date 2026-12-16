@@ -1,3 +1,4 @@
+import { SignInActions } from "./SignInActions";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Mail, Swords, UserPlus, UsersRound } from "lucide-react";
@@ -38,10 +39,7 @@ export default function CoreFriends() {
       </header>
       <div className="friend-panel friend-empty">
         <UsersRound size={40} aria-hidden="true" />
-        <p>{t("Melde dich an, um Freunde zu finden.")}</p>
-        <Link className="ds-button friend-add" to="/login?weiter=%2Ffriends">
-          {t("Anmelden")}
-        </Link>
+        <SignInActions returnTo="/friends" message={t("Melde dich an, um Freunde zu finden.")} />
       </div>
     </article>
   );

@@ -129,6 +129,7 @@ export function Rematch({
   return (
     <>
       <Button
+        variant={ranked ? "outline" : "primary"}
         disabled={action.pending}
         onClick={() =>
           void action.run(async () => {

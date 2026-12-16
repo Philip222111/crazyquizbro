@@ -42,6 +42,7 @@ export function AccountPanel() {
           )}
         </p>
         <Link
+          className="ds-button ds-button--primary"
           to={"/login?weiter=" + encodeURIComponent("/settings?bereich=Konto")}
         >
           {t("Anmelden")}

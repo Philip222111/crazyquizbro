@@ -11,6 +11,7 @@ import {
   JoinShortcut,
   LobbyArt,
   LobbyVisibility,
+  useInvitation,
 } from "../lobby/Entry";
 import { ApiClientError } from "../api-client";
 import { coreApi } from "../app/core-api";
@@ -26,6 +27,7 @@ export function PyramidEntry({
 }) {
   const { t, label, locale: language, busy: languageBusy } = useI18n();
   const navigate = useNavigate();
+  const invitation = useInvitation(initialCode, "pyramid");
   const [isPublic, setPublic] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -111,7 +113,7 @@ export function PyramidEntry({
         )}
       </p>
       {directory?.resume && (
-        <Link className="resume-room" to={"/quizshow/" + directory.resume}>
+        <Link className="resume-room ds-button ds-button--outline" to={"/quizshow/" + directory.resume}>
           {t("Zurück zur Lobby")} →
         </Link>
       )}
@@ -129,13 +131,17 @@ export function PyramidEntry({
             </p>
             <LobbyVisibility isPublic={isPublic} change={setPublic} />
           </fieldset>
-          <Button disabled={busy || languageBusy} onClick={() => void enter()}>
+          <Button
+            variant={invitation.joining ? "outline" : "primary"}
+            disabled={busy || languageBusy}
+            onClick={() => void enter()}
+          >
             {t("Lobby erstellen")}
           </Button>
         </section>
         <JoinCard
           mode="pyramid"
-          initial={initialCode}
+          invitation={invitation}
           busy={busy}
           join={(code) => void enter({ code })}
         />

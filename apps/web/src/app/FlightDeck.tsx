@@ -59,7 +59,7 @@ export function FlightDeck({ name }: { name: string }) {
         <LaunchSite suit={suit} outfit={shop?.outfit ?? {}} />
         <strong className="suit-name">{suits[suit]}</strong>
         <Link
-          className="locker"
+          className="locker ds-button ds-button--outline"
           to="/shop?tab=locker"
           aria-label={t("Anzug") + " · " + suits[suit] + " · " + t("Inventar")}
         >
@@ -81,7 +81,7 @@ export function FlightDeck({ name }: { name: string }) {
           <GuestResult key={account} account={account} />
         ) : null}
         {shop && (
-          <Link className="shop-entry" to="/shop">
+          <Link className="ds-button ds-button--reward shop-entry" to="/shop">
             <Coins aria-hidden size={17} />
             {shop.balance} {t("Coins")}
           </Link>

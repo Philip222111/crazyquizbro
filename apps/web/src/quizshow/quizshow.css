@@ -224,6 +224,9 @@
   isolation: isolate;
   overflow: hidden;
 }
+.show-results > .ds-button--reward {
+  justify-self: center;
+}
 .show-results > svg,
 .show-results[data-jackpot="true"] h1 {
   color: var(--legendary);

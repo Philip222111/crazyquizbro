@@ -18,7 +18,7 @@ export function LobbyVisibility({
 }) {
   const { t } = useI18n();
   return (
-    <div className="entry-visibility">
+    <div className="ds-segments entry-visibility">
       <button
         type="button"
         aria-pressed={!isPublic}
@@ -65,7 +65,7 @@ export function JoinShortcut() {
   const { t } = useI18n();
   return (
     <a
-      className="jump-code"
+      className="jump-code ds-button ds-button--outline"
       href="#lobby-code"
       onClick={(event) => {
         event.preventDefault();
@@ -80,22 +80,27 @@ export function JoinShortcut() {
   );
 }
 
+export function useInvitation(initial: string | null, mode: Mode) {
+  const [invite, setInvite] = useState(
+    () => invitationCode(initial ?? "", mode) || initial?.trim() || "",
+  );
+  return { invite, setInvite, joining: !!invite.trim() };
+}
+
 export function JoinCard({
   mode,
-  initial,
+  invitation,
   busy,
   join,
 }: {
   mode: Mode;
-  initial: string | null;
+  invitation: ReturnType<typeof useInvitation>;
   busy: boolean;
   join: (code: string) => void;
 }) {
   const { t } = useI18n();
   const field = useRef<HTMLInputElement>(null);
-  const [invite, setInvite] = useState(
-    () => invitationCode(initial ?? "", mode) || initial?.trim() || "",
-  );
+  const { invite, setInvite, joining } = invitation;
   const [invalid, setInvalid] = useState(false);
   return (
     <form
@@ -159,9 +164,9 @@ export function JoinCard({
         </p>
       )}
       <Button
-        variant={invite.trim() ? "primary" : "outline"}
+        variant={joining ? "primary" : "outline"}
         type="submit"
-        disabled={busy || !invite.trim()}
+        disabled={busy || !joining}
       >
         {t("Lobby beitreten")}
       </Button>

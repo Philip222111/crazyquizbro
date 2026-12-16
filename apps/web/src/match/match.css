@@ -47,10 +47,6 @@
   justify-content: flex-end;
   gap: 0.45rem;
 }
-.match-controls button {
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
 .match-connection {
   border: 1px solid var(--border);
   background: var(--surface);
@@ -538,6 +534,13 @@
   text-align: center;
   gap: 1rem;
 }
+.match-stage.match-finish {
+  gap: 0.8rem;
+  padding-block: clamp(1rem, 2.4vh, 1.75rem);
+}
+.match-finish .match-final-total {
+  line-height: 1.1;
+}
 .match-stage-emblem {
   color: var(--arena-accent);
 }
@@ -635,12 +638,6 @@
   color: var(--legendary);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-}
-.match-return {
-  display: inline-block;
-  margin-top: 1.2rem;
-  color: var(--primary-light);
-  padding: 0.4rem 0;
 }
 .match-standalone {
   width: min(100% - 2rem, 46rem);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { JoinCard, JoinShortcut, LobbyArt } from "../lobby/Entry";
+import { JoinCard, JoinShortcut, LobbyArt, useInvitation } from "../lobby/Entry";
 import { Link } from "react-router-dom";
 import { Swords, Timer } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -26,6 +26,7 @@ export function OnlinePlay({
 }) {
   const { t, label, locale: language, busy: languageBusy } = useI18n();
   const navigate = useNavigate();
+  const invitation = useInvitation(code, "unranked");
   const [capacity, setCapacity] = useState<number>(
     () => teamCapacities.find((value) => String(value / 2) === format) ?? 2,
   );
@@ -174,7 +175,7 @@ export function OnlinePlay({
                 </Button>
                 {mode !== "ranked" && (
                   <Button
-                    variant="primary"
+                    variant={invitation.joining ? "outline" : "primary"}
                     disabled={busy || languageBusy}
                     onClick={() => {
                       if (
@@ -211,7 +212,7 @@ export function OnlinePlay({
               <JoinCard
                 mode={mode}
                 busy={busy}
-                initial={code}
+                invitation={invitation}
                 join={(value) =>
                   void run((signal) => coreApi.join(account, value, signal), go)
                 }

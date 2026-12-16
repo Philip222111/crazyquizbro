@@ -1,9 +1,10 @@
+import { SignInActions } from "./SignInActions";
 import { ModeSummary } from "./CoreOnlinePages";
 import { playMode } from "./playMode";
 import { useEffect, useRef, useState } from "react";
-import { Timer } from "lucide-react";
+import { ArrowRight, Timer } from "lucide-react";
 import { ModeGallery, ModeHeading, ModeTip, modes } from "./ModeGallery";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   coreTrainingDifficulties,
   soloPresets,
@@ -357,8 +358,13 @@ function LocalPlay({
         </Button>
       )}
       {notice && <p role="alert">{label(notice)}</p>}
-      <Button disabled={busy || !canStart} onClick={() => void launch()}>
+      <Button
+        loading={busy || (ready && !checked && checkError?.key !== poolKey)}
+        disabled={!canStart}
+        onClick={() => void launch()}
+      >
         {busy ? t("Wird geladen …") : t("Spiel starten")}
+        {!busy && canStart && <ArrowRight size={18} aria-hidden />}
       </Button>
     </Card>
   );
@@ -428,33 +434,24 @@ export default function CorePlay() {
                     <Button onClick={() => void refresh()}>{t("Erneut prüfen")}</Button>
                   </>
                 ) : (
-                  <>
-                    {online && <p>{t("Melde dich an, um zu spielen.")}</p>}
-                    <div className="ds-actions">
-                      {mode === "training" && (
-                        <Button
-                          loading={guestStart.pending}
-                          onClick={() =>
-                            void guestStart.run(async () => {
-                              authenticated(await authApi.guest());
-                            })
-                          }
-                        >
-                          {guestStart.pending ? t("Wird geladen …") : t("Als Gast spielen")}
-                        </Button>
-                      )}
-                      <Link
-                        className={
-                          mode === "training"
-                            ? "ds-button ds-button--outline"
-                            : "ds-button ds-button--primary"
+                  <SignInActions
+                    returnTo={"/play?" + next}
+                    message={online ? t("Melde dich an, um zu spielen.") : undefined}
+                  >
+                    {mode === "training" && (
+                      <Button
+                        variant="outline"
+                        loading={guestStart.pending}
+                        onClick={() =>
+                          void guestStart.run(async () => {
+                            authenticated(await authApi.guest());
+                          })
                         }
-                        to={"/login?weiter=" + encodeURIComponent("/play?" + next)}
                       >
-                        {t("Anmelden")}
-                      </Link>
-                    </div>
-                  </>
+                        {guestStart.pending ? t("Wird geladen …") : t("Als Gast spielen")}
+                      </Button>
+                    )}
+                  </SignInActions>
                 )}
                 {guestStart.error && mode === "training" && <p role="alert">{guestStart.error}</p>}
               </Card>

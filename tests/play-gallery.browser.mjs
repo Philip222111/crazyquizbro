@@ -1,3 +1,4 @@
+import { checkAction } from "./action-style.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
@@ -140,6 +141,7 @@ test(
       await page.evaluate((value) => {
         document.documentElement.dataset.colorScheme = value;
       }, theme);
+      await checkAction(guide, "outline");
       if (theme === "light") {
         await capture("light");
         await guide.press("Enter");

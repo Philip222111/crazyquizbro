@@ -37,14 +37,6 @@
   text-transform: uppercase;
   margin: 0;
 }
-.training-hero .ds-button--primary {
-  background: var(--launch);
-  border-color: var(--launch);
-  color: var(--launch-ink);
-}
-.training-hero .ds-button--primary:hover:not(:disabled) {
-  background: var(--launch-hover);
-}
 [data-background="off"] .training-hero,
 [data-quality="low"] .training-hero { background: var(--surface); }
 .training-hero p {

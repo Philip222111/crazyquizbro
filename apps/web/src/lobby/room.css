@@ -167,19 +167,6 @@
   border-radius: 0.68rem;
   padding: 0.5rem;
 }
-.game-room .ds-button--outline,
-.room-stage > .ds-button,
-.room-counter .ds-button {
-  color: #faf3ff;
-  background: linear-gradient(140deg, #352454ed, #19142beb);
-  border: 1px solid var(--glow);
-  white-space: normal;
-  line-height: 1.2;
-  padding: 0.65rem 0.8rem;
-}
-.game-room .ds-button--outline:hover:not(:disabled) {
-  background: #513071;
-}
 .room-share .show-ladder {
   border: 0;
   border-top: 1px solid #9776be82;
@@ -241,8 +228,7 @@
   gap: 0.75rem;
   flex-wrap: wrap;
 }
-.room-counter > span,
-.room-counter .ds-button {
+.room-counter > span {
   min-height: 44px;
   padding: 0.52rem 1.15rem;
   background: #170f2cda;
@@ -464,16 +450,9 @@
   text-align: center;
 }
 .room-actions .ds-button--primary {
-  background: linear-gradient(165deg, #ffac86, #ff765f);
-  color: var(--launch-ink);
-  border: 1px solid #ffbaa3;
-  min-height: 3.7rem;
-  font: 800 1.42rem var(--font-display);
+  min-height: 3.6rem;
+  font-size: 1.3rem;
   padding-inline: clamp(1rem, 4vw, 4rem);
-  border-radius: 1rem;
-}
-.room-actions .ds-button--primary:hover {
-  background: #ffb497;
 }
 @media (max-width: 72rem) {
   .game-room {

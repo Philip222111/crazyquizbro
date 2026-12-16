@@ -302,20 +302,26 @@
 .core-world-actions {
   margin: 0;
 }
-.core-world-actions .ds-button--primary,
-.core-setup .ds-button--primary {
-  background: var(--launch);
-  border-color: var(--launch);
-  color: var(--launch-ink);
+.sign-in-actions {
+  display: grid;
+  gap: 1rem;
 }
-.core-world-actions .ds-button--primary:not(:disabled):hover,
-.core-setup .ds-button--primary:not(:disabled):hover {
-  background: var(--launch-hover);
+.sign-in-actions p { margin: 0; }
+.friend-empty .sign-in-actions { justify-items: center; }
+.friend-empty .sign-in-actions svg { color: inherit; }
+.standings-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.8rem;
+  padding: clamp(1.5rem, 5vw, 3rem) 0.5rem;
 }
-.core-setup .ds-button--primary:disabled {
-  border-color: var(--border);
-  background: var(--raised);
-  color: var(--disabled-text);
+.standings-empty > svg {
+  color: var(--legendary);
+}
+.standings-empty p {
+  margin: 0;
+  max-width: 36ch;
 }
 .core-progress-card {
   display: flex;
@@ -474,13 +480,6 @@
   letter-spacing: -.055em;
   line-height: 1.02;
 }
-.core-home .dash-hero-actions .ds-button, .core-setup .ds-button--primary {
-  padding-inline: 1.65rem;
-  border-radius: 2rem;
-  font-weight: 800;
-  box-shadow: 0 6px 24px #ff815126;
-}
-
 .core-page .core-modes .mode-card {
   border: 1px solid var(--border);
   background: linear-gradient(105deg, color-mix(in srgb, var(--mode-accent) 12%, var(--surface)), var(--surface) 80%);
@@ -505,9 +504,8 @@
 .core-world > button {
   top: 50%;
   transform: translateY(-50%);
-  border-color: transparent;
-  border-radius: 50%;
-  background: transparent;
+  border-radius: var(--action-radius);
+  background: var(--action-surface);
 }
 .core-world > button:hover { background: var(--raised); }
 .core-world > button[aria-pressed=true] svg { fill: currentColor; }

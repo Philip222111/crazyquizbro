@@ -223,15 +223,6 @@
   gap: 0.5rem;
   padding: 0.2rem 0.75rem 0.85rem;
 }
-.room-editor .ds-button--outline {
-  background: #18152e;
-  border-color: #9282b3;
-  color: #f8f4ff;
-  white-space: normal;
-}
-.room-editor .ds-button--outline:enabled:hover {
-  background: #392b57;
-}
 .rule-worlds .ds-button {
   justify-content: flex-start;
   text-align: start;
@@ -250,10 +241,6 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
-}
-.rule-worlds .ds-button[aria-pressed="true"] {
-  border-color: #d5afff;
-  background: #553880;
 }
 .room-editor .rule-timers {
   grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr));
@@ -300,14 +287,6 @@
   padding: 0.55rem;
   min-height: 3rem;
   white-space: normal;
-}
-.editor-actions .ds-button--primary {
-  color: var(--launch-ink);
-  background: var(--launch);
-  border-color: transparent;
-}
-.editor-actions .ds-button--primary:enabled:hover {
-  background: var(--launch-hover);
 }
 .room-editor fieldset:disabled :is(button, input, label) {
   cursor: default;

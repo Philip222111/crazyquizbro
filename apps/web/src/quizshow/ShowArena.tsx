@@ -1,6 +1,7 @@
 import { briefExplanation } from "../match/briefExplanation";
 import { PuzzleText } from "../components/PuzzleText";
-import {Link as ShopLink} from "react-router-dom";
+import { MatchReward } from "../match/MatchReward";
+import { Link } from "react-router-dom";
 import {gameCoins} from "@mindclash/shared/game";
 import { TimeDial } from "../match/TimeDial";
 import { useEffect, useRef } from "react";
@@ -352,7 +353,17 @@ export function ShowResults({
               : "Siegerehrung",
         )}
       </h1>
-      {frame.phase==="RESULTS"&&coins>0&&<ShopLink className="ds-button ds-button--outline" to="/shop">+{coins} {t("Coins gesammelt")} · {t("Itemshop")}</ShopLink>}
+      {frame.phase === "RESULTS" && <MatchReward coins={coins} />}
+      <div className="ds-actions result-actions">
+        {frame.host && (
+          <Button disabled={busy} onClick={() => void act({ kind: "rematch" })}>
+            {t("Revanche")}
+          </Button>
+        )}
+        <Link className="ds-button ds-button--outline" to="/play">
+          {t("Spielmodi")}
+        </Link>
+      </div>
       {frame.failure ? (
         <p role="alert">
           {t("Eine vorgesehene Frage ist nicht mehr verfügbar.")}
@@ -400,11 +411,6 @@ export function ShowResults({
             </li>
           ))}
         </ol>
-      )}
-      {frame.host && (
-        <Button disabled={busy} onClick={() => void act({ kind: "rematch" })}>
-          {t("Revanche")}
-        </Button>
       )}
     </section>
   );
