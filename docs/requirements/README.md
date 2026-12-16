@@ -168,3 +168,5 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 [PLAY-05 vom 16. Dezember 2026](TASK_PLAY_GALLERY.md) beschreibt die neue Modusauswahl auf der Spielseite. [Abnahme](../acceptance/PLAY_GALLERY.md)
 
 [PLAY-06 vom 16. Dezember 2026](TASK_MULTIPLAYER_LOBBY.md) beschreibt Einstieg, Einladungen und Warteräume für Mehrspielerpartien. [Abnahme](../acceptance/MULTIPLAYER_LOBBY.md)
+
+[ORIGINAL-01 vom 16. Dezember 2026](TASK_ORIGINAL_SIX.md) · Gemeinsame Fragen für alle Sprachen und eigene Entwürfe. [Abnahme](../acceptance/ORIGINAL_SIX.md)

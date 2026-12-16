@@ -73,6 +73,8 @@ export async function worldBankTestFixture(t, root, language, origin, options) {
         ...mapped,
         sources: draft.sources.map((source) => ({
           ...source,
+          // Mock review metadata in the scratch database only. Drafts keep TO_CHECK.
+          accessed: source.accessed ?? new Date().toISOString().slice(0, 10),
           status: "CHECKED",
         })),
       };
