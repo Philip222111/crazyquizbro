@@ -24,6 +24,7 @@ import {
 } from "./FriendControls";
 import { showApi } from "../quizshow/api";
 import { coreApi } from "./core-api";
+import "./core.css";
 import "./friends.css";
 
 export default function CoreFriends() {

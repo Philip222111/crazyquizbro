@@ -37,7 +37,7 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -2.75rem -2rem;
+  inset: -2.75rem calc(-1 * var(--gutter));
   pointer-events: none;
   background: radial-gradient(
     ellipse 72% 60% at 19% 53%,
@@ -312,7 +312,7 @@ p.friend-panel {
 }
 @media (max-width: 54rem) {
   .friend-heading::before {
-    inset-inline: -0.7rem;
+    inset-inline: 0;
     background: radial-gradient(
       ellipse 90% 65% at 42% 55%,
       #090b21ce,
