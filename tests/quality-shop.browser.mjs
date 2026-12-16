@@ -1,0 +1,246 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { launchBrowser } from "./browser-fixture.mjs";
+import { freePort } from "./system-fixture.mjs";
+
+const web = new URL("../apps/web/", import.meta.url);
+const require = createRequire(new URL("package.json", web));
+const { createServer } = await import(
+  pathToFileURL(require.resolve("vite")).href
+);
+const topicId = "92377b66-c72a-46dd-b5e8-f6c27589c604";
+const topic = {
+  id: topicId,
+  slug: "quality",
+  name: "Quality",
+  description: "",
+  iconRef: "",
+  themeColor: "",
+  parentId: null,
+  sortOrder: 0,
+  children: [],
+};
+const ok = (route, data) => route.fulfill({ json: { success: true, data } });
+const unavailable = (route) => route.fulfill({ status: 503, json: {} });
+async function isolated(t) {
+  const port = await freePort();
+  const origin = "http://127.0.0.1:" + port;
+  const vite = await createServer({
+    root: fileURLToPath(web),
+    define: { "import.meta.env.VITE_API_URL": '"same-origin"' },
+    server: { host: "127.0.0.1", port, strictPort: true },
+  });
+  await vite.listen();
+  t.after(() => vite.close());
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 800 },
+    reducedMotion: "reduce",
+    baseURL: origin,
+  });
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  t.after(() => assert.deepEqual(errors, []));
+  const account = {
+    id: "test-guest",
+    username: "qa",
+    displayName: "Test guest",
+    role: "PLAYER",
+    guest: true,
+  };
+  await page.route("**/api/**", (route) => {
+    const path = route.request().url();
+    if (path.endsWith("/auth/me")) return ok(route, account);
+    if (path.endsWith("/play/features"))
+      return ok(route, { training: true, online: true });
+    if (path.endsWith("/categories/tree")) return ok(route, [topic]);
+    return route.fulfill({ status: 401, json: {} });
+  });
+  return { page, account };
+}
+test("unknown inventory is checked, wider options require proof and short rounds give bonus guidance", async (t) => {
+  const { page } = await isolated(t);
+  let globalCount = 12;
+  await page.route("**/training/availability", (r) =>
+    ok(r, {
+      available: r.request().postDataJSON().rootIds.length ? 4 : globalCount,
+    }),
+  );
+  let flagsFailed = true;
+  let requests = 0;
+  await page.route("**/play/features", (r) => {
+    requests++;
+    return flagsFailed
+      ? unavailable(r)
+      : ok(r, { training: true, online: true });
+  });
+  await page.goto("/play?modus=training&welt=" + topicId);
+  const retry = page.locator(".core-play-layout > [role=alert] button");
+  await retry.waitFor();
+  flagsFailed = false;
+  await retry.evaluate((button) => {
+    button.click();
+    button.click();
+  });
+  const setup = page.locator(".core-setup");
+  await setup.getByText(/4 questions/).waitFor();
+  assert.equal(requests, 2);
+  assert.ok(await setup.getByText(/Question count unknown/).count());
+  const strength = setup.locator("select").last();
+  await strength.selectOption("EXPERT");
+  flagsFailed = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await retry.waitFor();
+  flagsFailed = false;
+  await retry.click();
+  await retry.waitFor({ state: "hidden" });
+  assert.equal(await strength.inputValue(), "EXPERT");
+  const start = setup.locator("button.ds-button--primary");
+  assert.ok(await start.isDisabled());
+  await setup.locator("button.ds-button--outline").click();
+  await setup.getByText(/12 questions/).waitFor();
+  assert.ok(await start.isEnabled());
+  await setup.getByText(/Choose 10 or 20/).waitFor();
+  await page.goto("/play?modus=training&goal=bonus");
+  assert.equal(await setup.locator("select").nth(1).inputValue(), "10");
+  await setup.locator("select").first().selectOption("sprint");
+  await setup.getByText(/Choose 10 or 20/).waitFor();
+  globalCount = 4;
+  await page.reload();
+  await setup.getByText(/4 questions/).waitFor();
+  assert.equal(await setup.locator("button.ds-button--outline").count(), 0);
+  assert.ok(await start.isDisabled());
+});
+test("shop preview, interrupted debit, two-tab ownership and same-tab return", async (t) => {
+  const { page, account } = await isolated(t);
+  let inventory = { owned: [], outfit: {}, balance: 50 };
+  let writes = 0;
+  let offline = false;
+  await page.route("**/play/shop", (r) => {
+    if (offline) return unavailable(r);
+    if (r.request().method() === "POST") {
+      writes++;
+      if (writes === 1) {
+        inventory = {
+          balance: 30,
+          owned: ["suit.ion"],
+          outfit: { suit: "suit.ion" },
+        };
+        return r.abort("failed");
+      }
+      inventory = {
+        ...inventory,
+        balance: 10,
+        owned: [...inventory.owned, "paint.ember"],
+      };
+    }
+    return ok(r, inventory);
+  });
+  await page.goto("/shop");
+  await page.locator(".wallet .credits").waitFor();
+  assert.match(await page.locator(".wallet").innerText(), /Preview/);
+  assert.match(await page.locator(".market-tabs").innerText(), /Coin preview/);
+  await page.evaluate(() => document.fonts.ready);
+  if (process.env.SHOP_VISUAL_DIR)
+    await page.screenshot({
+      path: process.env.SHOP_VISUAL_DIR + "/shop-en-390.png",
+    });
+  const firstRow = page.locator(".item-tile");
+  assert.equal(await firstRow.count(), 2);
+  for (const tile of await firstRow.all()) {
+    assert.ok(
+      await tile.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return [box.top + 8, box.bottom - 8].every((y) =>
+          el.contains(document.elementFromPoint(box.left + box.width / 2, y)),
+        );
+      }),
+      "first row is fully clickable above mobile navigation",
+    );
+  }
+  const buy = page.locator("button.shop-buy");
+  await buy.click();
+  await buy.click();
+  await page.locator(".wearing").waitFor();
+  assert.equal(writes, 1);
+  assert.equal(await page.locator(".wallet .credits").innerText(), "30");
+  await page.locator(".filters button").nth(1).click();
+  await buy.click();
+  await buy.click();
+  await page
+    .locator(".purchase-saved")
+    .filter({ hasText: "In your inventory" })
+    .waitFor();
+  assert.equal(await page.locator(".wearing").count(), 0);
+  await page.locator('[data-item="paint.mango"]').click();
+  assert.equal(await page.locator(".missing .credits").innerText(), "30");
+  await page.locator("a.shop-buy").click();
+  await page.waitForURL("**/play?modus=training&goal=bonus");
+  inventory.balance = 34;
+  await page.goto("/shop");
+  await page.locator(".missing .credits").filter({ hasText: "6" }).waitFor();
+  assert.equal(await page.locator(".buy-panel h2").innerText(), "Mango");
+  offline = true;
+  await page.locator(".shop-top a").click();
+  await page.locator(".flight-account [role=alert]").waitFor();
+  await page.locator('.flight[data-suit="1"]').waitFor();
+  offline = false;
+  await page.locator(".flight-account [role=alert] button").click();
+  await page
+    .locator(".flight-account [role=alert]")
+    .waitFor({ state: "hidden" });
+  account.id = "second-guest";
+  inventory = { balance: 0, outfit: {}, owned: [] };
+  await page.goto("/shop");
+  await page.locator(".wallet .credits").waitFor();
+  assert.equal(await page.locator(".buy-panel h2").innerText(), "Ion");
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await page.locator(".filters button").last().focus();
+  await page.keyboard.press("Enter");
+  assert.equal(
+    await page.locator(".filters button").last().getAttribute("aria-pressed"),
+    "true",
+  );
+});
+test("empty quick pool checks a broader five-question duel before offering it", async (t) => {
+  const { page } = await isolated(t);
+  await page.route("**/play/shop", (route) =>
+    ok(route, { owned: [], balance: 0, outfit: {} }),
+  );
+  await page.route("**/training/matches", (route) =>
+    route.fulfill({
+      status: 409,
+      json: { error: { code: "GAME_POOL_INSUFFICIENT" } },
+    }),
+  );
+  await page.route("**/training/availability", (route) =>
+    ok(route, {
+      available:
+        route.request().postDataJSON().difficulties.length === 4 ? 5 : 0,
+    }),
+  );
+  await page.goto("/");
+  await page.getByText("5 quiz questions against a bot").waitFor();
+  await page.locator(".quick-play button").click();
+  await page.locator('.quick-play a[href*="goal=quick"]').click();
+  await page
+    .locator(".core-setup")
+    .getByText(/5 questions available/)
+    .waitFor();
+  assert.ok(
+    await page.locator(".core-setup button.ds-button--primary").isEnabled(),
+  );
+});

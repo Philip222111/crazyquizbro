@@ -11,16 +11,27 @@ import {
 import { Link } from "react-router-dom";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useCoreFeatures } from "./CoreFeatures";
+import { modeNames, type Mode } from "./playMode";
 import "./mode-gallery.css";
 
 export const modes = [
-  ["pyramid", "Pyramide", "Die Quizshow über 15 Stufen.", Pyramid],
-  ["training", "Training", "Trainiere gegen bis zu drei Bots.", Bot],
-  ["unranked", "Unranked", "Tritt im Team ohne Rangwertung an.", Swords],
-  ["ranked", "Ranked", "Tritt im Team um deinen Rang an.", Trophy],
+  ["pyramid", modeNames.pyramid, "1–10 Spieler · 15 Stufen", Pyramid, "Konto"],
+  ["training", modeNames.training, "Solo oder 1–3 Bots", Bot, "Gast"],
+  [
+    "unranked",
+    modeNames.unranked,
+    "Freies Duell · 1v1 bis 4v4",
+    Swords,
+    "Konto",
+  ],
+  [
+    "ranked",
+    modeNames.ranked,
+    "Mit Rangpunkten · 1v1 bis 4v4",
+    Trophy,
+    "Öffentliches Profil",
+  ],
 ] as const;
-
-type Mode = (typeof modes)[number][0];
 
 function useAvailableModes() {
   const features = useCoreFeatures();
@@ -29,24 +40,19 @@ function useAvailableModes() {
   );
 }
 
-export function ModeHeading({ configured }: { configured: boolean }) {
+export function ModeHeading({ selected }: { selected?: Mode }) {
   const { t } = useI18n();
   const available = useAvailableModes();
   const { online, training } = useCoreFeatures();
   return (
     <header className="play-title">
-      <h1>
-        {configured && !online ? (
-          t("Training")
-        ) : configured ? (
-          <Link to="/play">
-            <ArrowLeft size={24} aria-hidden="true" />
-            {t("Modus wechseln")}
-          </Link>
-        ) : (
-          t("Wähle deinen Spielmodus")
-        )}
-      </h1>
+      {selected && online && (
+        <Link to="/play">
+          <ArrowLeft size={18} aria-hidden="true" />
+          {t("Modus wechseln")}
+        </Link>
+      )}
+      <h1>{t(selected ? modeNames[selected] : "Wähle deinen Spielmodus")}</h1>
       <details
         className="play-guide"
         onKeyDown={(event) => {
@@ -94,7 +100,7 @@ export function ModeGallery({ selected }: { selected?: Mode }) {
   const available = useAvailableModes();
   return (
     <div className="core-modes mode-gallery" data-count={available.length}>
-      {available.map(([id, title, description]) => (
+      {available.map(([id, title, description, , requirement]) => (
         <Link
           key={id}
           data-choice={id}
@@ -106,10 +112,13 @@ export function ModeGallery({ selected }: { selected?: Mode }) {
           <div className="choice-copy">
             <h2>{t(title)}</h2>
             <p>{t(description)}</p>
+            {!selected && id !== "ranked" && (
+              <p className="choice-effect">{t("Ohne Rangpunkte")}</p>
+            )}
           </div>
           {!selected && (
-            <span className="choice-start" aria-hidden="true">
-              {t("Spielen")} <ArrowRight size={23} strokeWidth={3} />
+            <span className="choice-start">
+              {t(requirement)} <ArrowRight size={18} aria-hidden />
             </span>
           )}
         </Link>

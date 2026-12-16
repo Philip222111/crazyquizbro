@@ -2,7 +2,8 @@ import { type Locale, type CategoryNode } from "@mindclash/shared";
 import { nativeNames } from "../i18n/messages";
 
 export function topicPlayable(node: CategoryNode, locale: Locale) {
-  return !node.trainingCounts || (node.trainingCounts[locale] ?? 0) >= 5;
+  if (!node.trainingCounts) return undefined;
+  return (node.trainingCounts[locale] ?? 0) >= 5;
 }
 
 export function topicSummary(

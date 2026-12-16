@@ -78,7 +78,13 @@ function WorldCard({
           slug={rootSlug}
           title={node.name}
           heading="h2"
-          description={[context, topicSummary(node, t("In Vorbereitung"), locale)].filter(Boolean).join(" · ")}
+          description={[
+            context,
+            topicSummary(node, t("In Vorbereitung"), locale) ??
+              t("Bestand unbekannt"),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         />
       </Link>
       <Button
@@ -113,13 +119,18 @@ export default function CoreWorlds() {
   const { entries, byPath, byId } = indexCatalog(worlds.nodes ?? [], locale);
   const current = byPath.get(path)?.node;
   const parent = current?.parentId ? byId.get(current.parentId) : undefined;
-  const playableTopic = current && !topicPlayable(current, locale)
-    ? parent?.node
-    : current;
+  const playableTopic =
+    current && topicPlayable(current, locale) === false
+      ? parent?.node
+      : current;
   const visible = filterCatalog(
     entries,
-    { ...initialFilter, query: search, favorites: favoritesOnly,
-      level: playableOnly ? "all" : "auto" },
+    {
+      ...initialFilter,
+      query: search,
+      favorites: favoritesOnly,
+      level: playableOnly ? "all" : "auto",
+    },
     new Set(prefs.favoriteIds),
     locale,
   ).filter(({ node }) => !playableOnly || topicPlayable(node, locale));
@@ -159,21 +170,32 @@ export default function CoreWorlds() {
           )}
           <h1>{current?.name ?? t("Wissenswelten")}</h1>
           {current && <p>{current.description}</p>}
-          {current?.trainingCounts && features.training && (
-            <p className="world-language">{topicSummary(current, t("In Vorbereitung"), locale)}</p>
+          {current && features.training && (
+            <p className="world-language">
+              {topicSummary(current, t("In Vorbereitung"), locale) ??
+                t("Bestand unbekannt")}
+            </p>
           )}
         </div>
         {current && (
           <div className="ds-actions core-world-actions">
-            {features.training && playableTopic && topicPlayable(playableTopic, locale) && (
-              <Link
-                className="ds-button ds-button--primary"
-                to={"/play?modus=training&welt=" + encodeURIComponent(playableTopic.id)}
-              >
-                {playableTopic !== current && playableTopic.name + " · "}{t("Thema spielen")}
-                <ArrowRight size={18} aria-hidden />
-              </Link>
-            )}
+            {features.training &&
+              playableTopic &&
+              topicPlayable(playableTopic, locale) !== false && (
+                <Link
+                  className="ds-button ds-button--primary"
+                  to={
+                    "/play?modus=training&welt=" +
+                    encodeURIComponent(playableTopic.id)
+                  }
+                >
+                  {playableTopic !== current && playableTopic.name + " · "}
+                  {topicPlayable(playableTopic, locale)
+                    ? t("Thema spielen")
+                    : t("Fragenbestand prüfen")}
+                  <ArrowRight size={18} aria-hidden />
+                </Link>
+              )}
             <Button
               variant="outline"
               aria-pressed={prefs.favoriteIds.includes(current.id)}
@@ -226,7 +248,11 @@ export default function CoreWorlds() {
               </span>
             </label>
             {features.training && (
-              <Button variant="outline" aria-pressed={playableOnly} onClick={() => setPlayableOnly(!playableOnly)}>
+              <Button
+                variant="outline"
+                aria-pressed={playableOnly}
+                onClick={() => setPlayableOnly(!playableOnly)}
+              >
                 <Play size={16} aria-hidden="true" /> {t("Nur spielbar")}
               </Button>
             )}

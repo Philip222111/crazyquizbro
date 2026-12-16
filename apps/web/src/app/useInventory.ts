@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { ShopCommand, ShopState } from "@mindclash/shared/game";
 import { useAuth } from "../auth/AuthProvider";
+import { updateInventory } from "./inventoryUpdate";
 import { coreApi } from "./core-api";
 
 export function useShopAccount() {
@@ -12,59 +13,93 @@ export function useShopAccount() {
       : "";
 }
 export const suits = ["Nova", "Ion", "Lynx"];
+type Inventory = {
+  id: string;
+  shop?: ShopState;
+  error?: "read" | "buy" | "equip";
+};
+// Only the latest account can supply a fallback while navigating from shop to lobby.
+let confirmed: { id: string; shop: ShopState } | undefined;
+
 export function useInventory(id: string) {
-  const [current, setCurrent] = useState<{
-    id: string;
-    shop?: ShopState;
-    error?: boolean;
-  }>();
+  const [current, setCurrent] = useState<Inventory>();
   const [pending, setPending] = useState(false);
   const [attempt, retry] = useState(0);
   const active = useRef<AbortController | null>(null);
+
   useEffect(() => {
+    if (confirmed?.id !== id) confirmed = undefined;
+    setCurrent(undefined);
+    setPending(false);
     if (!id) return;
     const controller = new AbortController();
     active.current = controller;
-    void coreApi.shop(id, controller.signal).then(
-      (shop) => {
-        if (!controller.signal.aborted) setCurrent({ id, shop });
-      },
-      () => {
-        if (!controller.signal.aborted) setCurrent({ id, error: true });
-      },
-    );
+    void coreApi
+      .shop(id, controller.signal)
+      .then(
+        (shop) => {
+          if (controller.signal.aborted) return;
+          confirmed = { id, shop };
+          setCurrent(confirmed);
+        },
+        () => {
+          if (controller.signal.aborted) return;
+          setCurrent({
+            id,
+            shop: confirmed?.id === id ? confirmed.shop : undefined,
+            error: "read",
+          });
+        },
+      )
+      .finally(() => {
+        if (active.current === controller) active.current = null;
+      });
     return () => {
       active.current?.abort();
       active.current = null;
     };
   }, [id, attempt]);
+
   async function change(command: ShopCommand) {
-    if (pending || !id || current?.id !== id || !current.shop) return false;
-    active.current?.abort();
+    if (
+      active.current ||
+      !id ||
+      current?.id !== id ||
+      !current.shop ||
+      current.error
+    )
+      return;
     const controller = new AbortController();
     active.current = controller;
     setPending(true);
     try {
-      const shop = await coreApi.purchase(id, command, controller.signal);
-      if (!controller.signal.aborted) {
-        setCurrent({ id, shop });
-        return true;
-      }
+      const shop = await updateInventory(
+        coreApi,
+        id,
+        command,
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      confirmed = { id, shop };
+      setCurrent(confirmed);
+      return shop;
     } catch {
-      if (!controller.signal.aborted) setCurrent({ id, error: true });
+      if (!controller.signal.aborted)
+        setCurrent({ ...current, error: command.action });
     } finally {
-      if (!controller.signal.aborted) setPending(false);
+      if (active.current === controller) {
+        active.current = null;
+        setPending(false);
+      }
     }
-    return false;
   }
   return {
     shop: current?.id === id ? current.shop : undefined,
-    error: current?.id === id && current.error,
-    change,
+    error: current?.id === id ? current.error : undefined,
     pending,
+    change,
     reload: () => {
-      setCurrent(undefined);
-      retry((n) => n + 1);
+      if (!active.current) retry((n) => n + 1);
     },
   };
 }
