@@ -33,8 +33,13 @@
 .ranking-table th {
   font-size: var(--text-sm);
 }
-.ranking-table :is(td, th):nth-last-child(-n+2) {
+.ranking-table :is(td, th):nth-last-child(-n+3) {
   text-align: end;
+}
+.ranking-rate {
+  color: var(--primary-light);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
 }
 .ranking-player,
 .ranking-tier {
@@ -151,6 +156,8 @@
   .ranking-visibility p {
     font-size: 0.9375rem;
   }
+}
+@media (max-width: 53rem) {
   .core-standings .core-table {
     padding: 0.9rem;
   }
@@ -166,7 +173,11 @@
   }
   .ranking-table tbody tr {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) minmax(5rem, auto);
+    grid-template-areas:
+      "place player points"
+      "place tier   points"
+      "place games  rate";
     align-items: center;
     gap: 0.4rem 0.65rem;
     padding-block: 0.75rem;
@@ -175,7 +186,7 @@
     padding: 0;
   }
   .ranking-place {
-    grid-row: 1 / 3;
+    grid-area: place;
     min-width: 1.45rem;
     font-size: 1rem;
   }
@@ -185,35 +196,39 @@
     font-size: var(--text-sm);
   }
   .ranking-tier svg { width: 24px; height: 24px; }
-  .ranking-points {
-    grid-area: 1 / 3;
+  .ranking-table td:nth-child(2) { grid-area: player; }
+  .ranking-table td:nth-child(3) { grid-area: tier; }
+  .ranking-points { grid-area: points; }
+  .ranking-table td.ranking-matches {
+    grid-area: games;
+    text-align: start;
   }
-  .ranking-table td:last-child {
+  .ranking-rate { grid-area: rate; }
+  .ranking-table :is(.ranking-matches, .ranking-rate) {
+    align-self: end;
     font-size: var(--text-sm);
-    color: var(--muted);
   }
   .ranking-table td[data-label]::before {
     display: block;
     content: attr(data-label);
     font: 600 0.78rem / 1.2 var(--font-body);
     color: var(--muted);
-    max-width: 6rem;
+    max-width: 7rem;
+    margin-inline-start: auto;
+    white-space: normal;
   }
-  .ranking-table td:last-child::before {
-    display: inline;
-    margin-inline-end: 0.25rem;
+  .ranking-table td.ranking-matches::before {
+    margin-inline-start: 0;
   }
 }
 @media (max-width: 25rem) {
   .ranking-table tbody tr {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "place points"
+      "player player"
+      "tier tier"
+      "games rate";
   }
-  .ranking-place {
-    grid-row: auto;
-  }
-  .ranking-table td:nth-child(2) {
-    grid-area: 2 / 1 / auto / -1;
-  }
-  .ranking-points { grid-area: 1 / 2; }
   .ranking-place::before { content: "#"; }
 }

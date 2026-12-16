@@ -41,6 +41,10 @@ Seit [MC-009-R3](docs/requirements/TASK_ARENA_VISUAL.md) verwenden Überschrifte
 - **Rundenstand.** Zeige die aktuelle Frage im Verhältnis zur Matchlänge und trenne bereits bestätigte Ergebnisse von der laufenden Entscheidung. Verwende ausschliesslich den Serverzustand. Auflösung und Wertung erscheinen erst nach dessen Freigabe.
 - **Bildmarke.** Zwei gegeneinander gerichtete, unterbrochene Bahnen zeigen die beiden Seiten eines Duells. Die einfache Silhouette funktioniert auch im Favicon. Wortmarke und Bildmarke stehen als lokale SVGs bereit.
 
+## Ranglisten
+
+[RANK-03](docs/requirements/TASK_RANKED_WIN_RATE.md) zeigt die Siegquote neben der Matchzahl im gewählten Zeitraum. Ranked-Punkte bleiben für die Platzierung massgeblich und visuell hervorgehoben. Prozentwerte verwenden tabellarische Ziffern und die aktive Sprache. In der mobilen Ansicht bleiben die Kennzahlen beschriftet.
+
 ## Kontakte und Einladungen
 
 [FRIENDS-01](docs/requirements/TASK_FRIENDS_LOUNGE.md) bündelt Freunde, Anfragen, Einladungen und Blockierungen in einer Liste mit Reitern. Die Suche filtert die aktuelle Ansicht. Mit der Eingabetaste oder „Freund hinzufügen“ beginnt die Spielersuche. Der aktive Reiter erhält die violette Füllung der gemeinsamen Auswahlleiste. Die wichtigste Aktion steht direkt beim Kontakt. Melden, Entfernen und Blockieren bleiben über die benannte Schaltfläche mit drei Punkten erreichbar. Statuspunkte tragen zusätzlich Text. Fehlende Angaben bei privaten Profilen dürfen weder als offline noch als Level 1 erscheinen. Auf schmalen Geräten wechseln Reiter und Zeilen in mehrere Reihen.
