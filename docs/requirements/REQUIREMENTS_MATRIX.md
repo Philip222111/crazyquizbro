@@ -1094,3 +1094,7 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 ## PLAY-07 · Lobby-Einstellungen und Hauptmenüsprache
 
 [Auftrag](TASK_LOBBY_SETTINGS.md) · [Abnahme](../acceptance/LOBBY_SETTINGS.md) · [Dialog und Spielstart](../../tests/core-game.browser.mjs) · [Mehrsprachige Pyramide](../../tests/pyramid-languages.integration.mjs)
+
+## PLAY-08 · Button-Hierarchie im gesamten Spiel
+
+[Auftrag](TASK_BUTTON_HIERARCHY.md) · [Abnahme](../acceptance/BUTTON_HIERARCHY.md) · [Stile](../../tests/action-style.mjs) · [Spielablauf](../../tests/core-game.browser.mjs) · [Solo-Ergebnisse](../../tests/solo-presets.browser.mjs)

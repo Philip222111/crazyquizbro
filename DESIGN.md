@@ -24,7 +24,7 @@ Seit [MC-009-R5](docs/requirements/TASK_KINETIC.md) verwenden Startseite und Spi
 
 1. Benenne die Aufgabe, den Akteur und den serverseitig belegten Zustand. Schreibe den Text der wichtigsten Aktion zuerst. Auf dem Dashboard führt sie zum verfügbaren Training. Bei fehlender Berechtigung oder fehlendem Fragenbestand erkläre die konkrete Voraussetzung.
 2. Wähle das Layout nach der Aufgabe. Entdeckung verwendet ein durchsuchbares Register mit wiedererkennbaren Kategorien. Ein Match bündelt Frage, Antwort und Rundenstand. Redaktion braucht Filter, vergleichbare Spalten, Quellennachweise und unterscheidbare Entscheidungen für Freigabe und Veröffentlichung.
-3. Verwende [semantische Tokens](apps/web/src/design-system/tokens.css) und die [vorhandenen Komponenten](apps/web/src/components/ui.tsx). Kategorieakzente kennzeichnen Themen. Violett kennzeichnet Interaktion und Koralle den hervorgehobenen Spieleinstieg. Eigene Statusfarben tragen immer auch Text oder ein erkennbares Symbol.
+3. Verwende [semantische Tokens](apps/web/src/design-system/tokens.css) und die [vorhandenen Komponenten](apps/web/src/components/ui.tsx). Kategorieakzente kennzeichnen Themen. Violett kennzeichnet eine aktive Auswahl und Korallrot den wichtigsten nächsten Schritt. Eigene Statusfarben tragen immer auch Text oder ein erkennbares Symbol.
 4. Formuliere echte Produkttexte in den sechs Katalogen für en, de, fr, it, es und pt. Englisch ist die Vorgabe für neue Gäste. Lange Labels dürfen umbrechen. Eigennamen und private Frageninhalte behalten ihre fachliche Herkunft.
 5. Baue und prüfe den gesamten Weg vom Einstieg über die Entscheidung bis zur Rückmeldung. Ladezeit, leerer Bestand, ungültige Eingabe, Netzfehler, Sitzungsablauf, fehlende Rechte und erfolgreich gespeicherte Änderungen brauchen jeweils eine verständliche Darstellung. Bewahre Eingaben bei behebbaren Fehlern.
 6. Öffne die tatsächliche Anwendung. Bediene den geänderten Weg mit Tastatur sowie bei schmaler und breiter Ansicht. Kontrolliere Fokus nach Navigation und Dialogschluss, Textvergrösserung, Kontraste, lange Sprachfassungen und reduzierte Bewegung. Halte Viewport, Datenzustand, Befund und Regressionstest in der Task-Abnahme fest.
@@ -43,7 +43,7 @@ Seit [MC-009-R3](docs/requirements/TASK_ARENA_VISUAL.md) verwenden Überschrifte
 
 ## Kontakte und Einladungen
 
-[FRIENDS-01](docs/requirements/TASK_FRIENDS_LOUNGE.md) bündelt Freunde, Anfragen, Einladungen und Blockierungen in einer Liste mit Reitern. Die Suche filtert die aktuelle Ansicht. Mit der Eingabetaste oder „Freund hinzufügen“ beginnt die Spielersuche. Der aktive Reiter erhält eine korallfarbene Linie. Die wichtigste Aktion steht direkt beim Kontakt. Melden, Entfernen und Blockieren bleiben über die benannte Schaltfläche mit drei Punkten erreichbar. Statuspunkte tragen zusätzlich Text. Fehlende Angaben bei privaten Profilen dürfen weder als offline noch als Level 1 erscheinen. Auf schmalen Geräten wechseln Reiter und Zeilen in mehrere Reihen.
+[FRIENDS-01](docs/requirements/TASK_FRIENDS_LOUNGE.md) bündelt Freunde, Anfragen, Einladungen und Blockierungen in einer Liste mit Reitern. Die Suche filtert die aktuelle Ansicht. Mit der Eingabetaste oder „Freund hinzufügen“ beginnt die Spielersuche. Der aktive Reiter erhält die violette Füllung der gemeinsamen Auswahlleiste. Die wichtigste Aktion steht direkt beim Kontakt. Melden, Entfernen und Blockieren bleiben über die benannte Schaltfläche mit drei Punkten erreichbar. Statuspunkte tragen zusätzlich Text. Fehlende Angaben bei privaten Profilen dürfen weder als offline noch als Level 1 erscheinen. Auf schmalen Geräten wechseln Reiter und Zeilen in mehrere Reihen.
 
 ## Auswahl eines Spielmodus
 
@@ -64,6 +64,23 @@ Auf der Bühne stehen Name, Profilbild und freigeschaltete, ausgerüstete Kleidu
 Neue Modi übernehmen die Sprache aus dem Hauptmenü. In der Spielkonfiguration, in Einladungen und auf dem Weg über eine Wissenswelt gibt es keinen weiteren Sprachwähler. Der Spielstart hält die ausgewählte Sprachfassung für die Partie fest.
 
 ## Freigabe einer UI-Änderung
+
+### Schaltflächen und Priorität ab [PLAY-08](docs/requirements/TASK_BUTTON_HIERARCHY.md)
+
+Verwende `Button` und `IconButton` aus `components/ui.tsx`. Navigierende Links und aufklappbare Anleitungen verwenden dieselben `ds-button`-Klassen. Lokale Regeln bestimmen Platzierung und verfügbare Breite. Farben, Radius und Zustände kommen aus `design-system/tokens.css` und `design-system/components.css`.
+
+| Rolle | Verwendung |
+| --- | --- |
+| Primär | Eine korallrote Aktion mit weisser Beschriftung pro Entscheidung. Spiel starten, anmelden, bestätigen oder kaufen. Bei ausgefülltem Einladungscode wechselt der Vorrang von Erstellen zu Beitreten. |
+| Sekundär | Umrandete Alternative wie Anleitung, Favorit oder Rückweg. Untergeordnete Hilfsaktionen dürfen als Textlink oder benanntes, dezentes Symbol erscheinen. |
+| Auswahl | Zusammengehörige Optionen in einer Leiste mit violettem aktivem Feld. Zustand mit `aria-pressed` oder der vorhandenen Tab-Komponente ausdrücken. |
+| Belohnung | Goldene Kontur und Münzsymbol für Guthaben und erspielte Coins. Der Kauf selbst bleibt eine bestätigungspflichtige Hauptaktion. |
+| Gefahr | Rosa Warnkontur und eindeutiger Text oder zugänglicher Name für Verlassen und destruktive Aktionen. Bestehende Bestätigungen erhalten. |
+| Inaktiv | Gedämpfte, lesbare Fläche mit echter Sperre. Bei laufenden Anfragen Ladezustand und bei Bedarf eine Begründung anzeigen. |
+
+Normale Schaltflächen haben 12 px Radius und 44 bis 48 px Mindesthöhe, grosse Startaktionen 56 bis 64 px. Verwende natürliche Gross- und Kleinschreibung, ähnliche Schriftgewichte und konsistente Symbolabstände. Lange Texte dürfen umbrechen. Antworten behalten ihre Ergebnisfarben und die vier Moduskarten ihre jeweilige Motivfarbe. Wiederholung und Rückweg stehen vor ausführlichen Statistiken und Rückblick. Beschrifte den Rückweg nach seinem tatsächlichen Ziel.
+
+### Bedienung und Prüfung
 
 Pro Arbeitsbereich erhält eine primäre Aktion Gewicht. Links navigieren, Buttons führen Aktionen aus. Jede Icon-Aktion benötigt einen zugänglichen Namen. Formulare behalten sichtbare Labels, Feldfehler und notwendigen Schutz für Kontolöschung, Faktoren und Redaktion. Prüfe Normaltext auf 4,5:1 und grosse Schrift sowie relevante Bedienelemente auf 3:1. Die wichtigsten Touchziele sind mindestens 44 CSS-Pixel hoch. Tabellen dürfen innerhalb eines beschrifteten Bereichs scrollen. Die Dokumentbreite muss der Gerätebreite folgen.
 
