@@ -1,3 +1,4 @@
+import { timeInventory } from "./quality-content-time.mjs";
 import { coreMatchRules, pyramidRules } from "../packages/shared/dist/game.js";
 import { questionDifficulties as tiers } from "../packages/shared/dist/questions.js";
 import { showLevels } from "../packages/shared/dist/quizshow.js";
@@ -8,9 +9,12 @@ import {
 import { supportedLocales } from "../packages/shared/dist/locales.js";
 
 // Private QUAL-01 preview only. All groups are fully bound six ways and all
-// rows have four options. The same intersection covers every language subset.
+// rows have four options. Time limits differ by translation and game mode.
 // There is no OpenTDB hard-tier substitution in these packages.
 export function inventory(facts) {
+  const timed = facts.every((f) => f.versions)
+    ? timeInventory(facts)
+    : undefined;
   const rows = facts.filter((fact) => !fact.filtered);
   const counts = Object.fromEntries(
     tiers.map((t) => [t, rows.filter((f) => f.tier === t).length]),
@@ -36,7 +40,12 @@ export function inventory(facts) {
           ),
         ]),
       ),
-      duel: total(coreMatchRules.difficulties) >= coreMatchRules.questionCount,
+      // The generic five-question training pool uses regular time. Blitz has
+      // its own per-language result in timed.sprint.
+      timed,
+      duel: timed
+        ? Object.values(timed.duel).every((row) => row.available)
+        : total(coreMatchRules.difficulties) >= coreMatchRules.questionCount,
       pyramid: pyramidRules.tiers.every(
         (t) => counts[t.difficulty] >= pyramidRules.questionsPerTier,
       ),

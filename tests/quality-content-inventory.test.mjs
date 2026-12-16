@@ -26,3 +26,39 @@ test("tier minima include optional quizshow swaps and independent pyramid requir
   assert.equal(doubled.quizshowWithSwaps, true);
   assert.equal(doubled.pyramid, true);
 });
+
+test("Q3-041 a single long translation narrows sprint and only duels including that language", async () => {
+  const { supportedLocales } =
+    await import("../packages/shared/dist/locales.js");
+  const { fitsTime } = await import("../scripts/quality-content-time.mjs");
+  const make = (size) =>
+    fitsTime({
+      text: "🪐".repeat(size),
+      solution: {
+        options: [{ text: "a" }, { text: "b" }, { text: "c" }, { text: "d" }],
+      },
+    });
+  const rows = Array.from({ length: 11 }, (_, i) => ({
+    tier: "EASY",
+    filtered: i === 10,
+    versions: Object.fromEntries(
+      supportedLocales.map((lang) => [
+        lang,
+        {
+          timed: make(
+            lang === "pt" && i === 0 ? 169 : lang === "en" && i < 6 ? 57 : 56,
+          ),
+        },
+      ]),
+    ),
+  }));
+  const { duel, timed, training } = inventory(rows).ifReviewedAndPublished;
+  assert.equal(duel, false);
+  assert.deepEqual(training.easy, [5, 10]);
+  assert.equal(Object.keys(timed.duel).length, 63);
+  assert.equal(Object.values(timed.duel).filter((r) => r.available).length, 31);
+  assert.equal(timed.duel.en.eligible, 10);
+  assert.equal(timed.duel.pt.eligible, 9);
+  assert.deepEqual(timed.sprint.en.levels, []);
+  assert.ok(timed.sprint.de.levels.includes("easy"));
+});

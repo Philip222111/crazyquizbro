@@ -1,3 +1,4 @@
+import { fitsTime } from "./quality-content-time.mjs";
 import { briefExplanation } from "../apps/web/src/match/briefExplanation.ts";
 import { supportedLocales } from "../packages/shared/dist/locales.js";
 import { normalizeQuestionText } from "../packages/shared/dist/questions.js";
@@ -70,6 +71,7 @@ export function profile(questions, today, buckets = clusters()) {
     );
     const set = cluster(table.options, JSON.stringify(texts));
     fact.versions[language] = {
+      timed: fitsTime(draft),
       revision: identity.revision,
       pattern,
       set,
