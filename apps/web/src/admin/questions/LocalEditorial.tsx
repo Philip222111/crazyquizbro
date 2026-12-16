@@ -161,290 +161,299 @@ export default function LocalEditorial({ owner }: { owner: string }) {
   return (
     <section className="local-editorial">
       <Heading title={t("Lokale Solo-Redaktion")} />
-      <p>
+      <p className="solo-scope">
         <strong>{t("Solo-Modus aktiv.")}</strong>{" "}
         {t(
           "Deine Entscheidung gilt für diese Entwicklungsdatenbank. Für eine öffentliche Produktionsfreigabe ist eine unabhängige redaktionelle Prüfung erforderlich.",
         )}
       </p>
-      <h2>{t("Privaten Bestand importieren")}</h2>
-      <p>
-        {rows.length} {t("Fragen,")} {rows.filter((r) => r.proof).length}{" "}
-        {t("fachlich belegte Folgerevisionen. Privater Stand")}{" "}
-        {data.commit.slice(0, 12)}.
-      </p>
-      <button
-        disabled={busy}
-        onClick={() =>
-          void run(async () => {
-            setPlans(await preview(data.base, "Basisvorschau"));
-            setNotice(
-              "Basisvorschau vollständig. Die Folgerevisionen werden nach der Basis gegen die Datenbank geprüft.",
-            );
-          })
-        }
-      >
-        {t("Importvorschau öffnen")}
-      </button>
-      {plans && (
-        <>
-          <details>
-            <summary>
-              {t("Basisvorschau ·")} {plans.flatMap((p) => p.rows).length}{" "}
-              {t("Einträge")}
-            </summary>
-            <ul>
-              {plans
-                .flatMap((p) => p.rows)
-                .map((r) => (
-                  <li key={r.key}>
-                    {r.key} · {r.action}
-                  </li>
-                ))}
-            </ul>
-          </details>
-          <details>
-            <summary>{t("Vorgesehene Folgerevisionen")}</summary>
-            <ul>
-              {data.revisions
-                .flatMap((b) => b.content)
-                .map((i) => (
-                  <li key={i.key}>
-                    {i.key} {t("· Revision")} {i.revision}
-                  </li>
-                ))}
-            </ul>
-          </details>
-          <button
-            disabled={busy}
-            onClick={() =>
-              void run(async () => {
-                await apply(plans, "Basisimport");
-                await apply(
-                  await preview(data.revisions, "Revisionsvorschau"),
-                  "Folgeimport",
-                );
-                setPlans(undefined);
-                resetSelection();
-                q.reload();
-                setNotice(
-                  "Basis- und Folgeimport abgeschlossen. Beide Wiederholungen ohne weitere Schreibvorgänge.",
-                );
-              })
-            }
-          >
-            {t("Basis und Folgerevisionen importieren")}
-          </button>
-        </>
-      )}
-      <h2>{t("Revisionen prüfen")}</h2>
-      <p>
-        {rows.filter((r) => r.action === "approve").length}{" "}
-        {t("zur lokalen Freigabe ·")}{" "}
-        {rows.filter((r) => r.action === "publish").length}{" "}
-        {t("zur Veröffentlichung ·")}{" "}
-        {rows.filter((r) => r.action === "done").length}{" "}
-        {t("lokal veröffentlicht.")}
-      </p>
-      <fieldset disabled={busy}>
-        <legend>{t("Aktion")}</legend>
-        <label>
-          <input
-            type="radio"
-            name="solo-stage"
-            checked={stage === "approve"}
-            onChange={() => selectStage("approve")}
-          />{" "}
-          {t("Solo-Freigabe")}
-        </label>{" "}
-        <label>
-          <input
-            type="radio"
-            name="solo-stage"
-            checked={stage === "publish"}
-            onChange={() => selectStage("publish")}
-          />{" "}
-          {t("Veröffentlichung")}
-        </label>
+      <section className="solo-import">
+        <h2>{t("Privaten Bestand importieren")}</h2>
         <p>
-          <button
-            onClick={() => {
-              setSelected(eligible.map(token));
-              setConfirmed(false);
-            }}
-            disabled={!eligible.length}
-          >
-            {t("Alle")} {eligible.length} {t("geeigneten Revisionen auswählen")}
-          </button>{" "}
-          <button onClick={resetSelection} disabled={!selected.length}>
-            {t("Auswahl aufheben")}
-          </button>
+          {rows.length} {t("Fragen,")} {rows.filter((r) => r.proof).length}{" "}
+          {t("fachlich belegte Folgerevisionen. Privater Stand")}{" "}
+          {data.commit.slice(0, 12)}.
         </p>
-        <label>
-          <input
-            type="checkbox"
-            checked={showBlocked}
-            onChange={(e) => setShowBlocked(e.target.checked)}
-          />{" "}
-          {t("Auch übrige Fragen und Ausschlussgründe anzeigen")}
-        </label>
-        <ul
-          className="local-review-list"
-          aria-label={t("Fragen und Versionsnachweise")}
+        <button
+          disabled={busy}
+          onClick={() =>
+            void run(async () => {
+              setPlans(await preview(data.base, "Basisvorschau"));
+              setNotice(
+                "Basisvorschau vollständig. Die Folgerevisionen werden nach der Basis gegen die Datenbank geprüft.",
+              );
+            })
+          }
         >
-          {rows
-            .filter((r) => showBlocked || r.proof)
-            .map((r) => (
-              <li key={r.key}>
-                <label>
-                  <input
-                    type="checkbox"
-                    disabled={!r.id || r.action !== stage}
-                    checked={selected.includes(token(r))}
-                    onChange={(e) => {
-                      setSelected((prev) =>
-                        e.target.checked
-                          ? [...prev, token(r)]
-                          : prev.filter((t) => t !== token(r)),
-                      );
-                      setConfirmed(false);
-                    }}
-                  />{" "}
-                  {r.text}
-                </label>
-                <details>
-                  <summary>
-                    {t("Paketrevision")} {r.revision} ·{" "}
-                    {r.version
-                      ? t("Arbeitsversion {version}", { version: r.version })
-                      : t("ausstehender Import")}{" "}
-                    · {r.reason}
-                  </summary>
-                  {r.proof && (
-                    <>
-                      <p>{r.proof}</p>
-                      <p>{r.explanation}</p>
-                      <ul>
-                        {r.options.map((o) => (
-                          <li key={o.text}>
-                            {o.text}
-                            {o.correct ? t(" · geprüfte Lösung") : ""}
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
-                  {r.sources.length > 0 && (
-                    <ul>
-                      {r.sources.map((s, index) => (
-                        <li key={index}>
-                          <a href={s.url} target="_blank" rel="noreferrer">
-                            {s.title}
-                          </a>{" "}
-                          {s.accessed &&
-                            t(" · abgerufen {date}", { date: s.accessed })}{" "}
-                          ·{" "}
-                          {["publish", "done"].includes(r.action)
-                            ? t("lokal bestätigt")
-                            : t("persönliche Prüfung offen")}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </details>
-              </li>
-            ))}
-        </ul>
-        {chosen.length > 0 && (
+          {t("Importvorschau öffnen")}
+        </button>
+        {plans && (
           <>
-            <h3>
-              {t("Entscheidung für")} {chosen.length}{" "}
-              {t("ausgewählte Revisionen")}
-            </h3>
-            <label>
-              {t("Begründung")}{" "}
-              <input
-                value={reason}
-                maxLength={400}
-                onChange={(e) => {
-                  setReason(e.target.value);
-                  setConfirmed(false);
-                }}
-              />
-            </label>
-            <p>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={confirmed}
-                  onChange={(e) => setConfirmed(e.target.checked)}
-                />
-                {stage === "approve"
-                  ? t(
-                      " Ich habe die angegebenen Lösungen und Quellen geprüft und bestätige meine lokale Solo-Freigabe.",
-                    )
-                  : t(
-                      " Ich bestätige die lokale Veröffentlichung der ausgewählten freigegebenen Arbeitsversionen.",
-                    )}
-              </label>
-            </p>
+            <details>
+              <summary>
+                {t("Basisvorschau ·")} {plans.flatMap((p) => p.rows).length}{" "}
+                {t("Einträge")}
+              </summary>
+              <ul>
+                {plans
+                  .flatMap((p) => p.rows)
+                  .map((r) => (
+                    <li key={r.key}>
+                      {r.key} · {r.action}
+                    </li>
+                  ))}
+              </ul>
+            </details>
+            <details>
+              <summary>{t("Vorgesehene Folgerevisionen")}</summary>
+              <ul>
+                {data.revisions
+                  .flatMap((b) => b.content)
+                  .map((i) => (
+                    <li key={i.key}>
+                      {i.key} {t("· Revision")} {i.revision}
+                    </li>
+                  ))}
+              </ul>
+            </details>
             <button
-              disabled={!confirmed || reason.trim().length < 10}
+              disabled={busy}
               onClick={() =>
                 void run(async () => {
-                  const results: Item[] = [];
-                  setOutcomes([]);
-                  for (let i = 0; i < chosen.length; i += soloDecisionLimit) {
-                    const entries = chosen
-                      .slice(i, i + soloDecisionLimit)
-                      .map((r) => ({ id: r.id, version: r.version }));
-                    setProgress(
-                      "Entscheidung " +
-                        (i + 1) +
-                        "–" +
-                        (i + entries.length) +
-                        " von " +
-                        chosen.length,
-                    );
-                    const response = (await changeAdmin(
-                      "local-editorial/decision",
-                      owner,
-                      {
-                        entries,
-                        action: stage,
-                        catalog: data.pin,
-                        batchId: crypto.randomUUID(),
-                        confirmed: true,
-                        reason: reason.trim(),
-                      },
-                    )) as { results: Item[] };
-                    results.push(...response.results);
-                    setOutcomes([...results]);
-                  }
+                  await apply(plans, "Basisimport");
+                  await apply(
+                    await preview(data.revisions, "Revisionsvorschau"),
+                    "Folgeimport",
+                  );
+                  setPlans(undefined);
                   resetSelection();
                   q.reload();
                   setNotice(
-                    t(
-                      "{edited} Versionen bearbeitet, {excluded} ausgeschlossen.",
-                      {
-                        edited: results.filter((r) => r.status !== "excluded")
-                          .length,
-                        excluded: results.filter((r) => r.status === "excluded")
-                          .length,
-                      },
-                    ),
+                    "Basis- und Folgeimport abgeschlossen. Beide Wiederholungen ohne weitere Schreibvorgänge.",
                   );
-                  if (stage === "approve") setStage("publish");
                 })
               }
             >
-              {stage === "approve"
-                ? t("Ausgewählte Revisionen lokal freigeben")
-                : t("Ausgewählte Revisionen veröffentlichen")}
+              {t("Basis und Folgerevisionen importieren")}
             </button>
           </>
         )}
-      </fieldset>
+      </section>
+      <section className="solo-review">
+        <h2>{t("Revisionen prüfen")}</h2>
+        <p>
+          {rows.filter((r) => r.action === "approve").length}{" "}
+          {t("zur lokalen Freigabe ·")}{" "}
+          {rows.filter((r) => r.action === "publish").length}{" "}
+          {t("zur Veröffentlichung ·")}{" "}
+          {rows.filter((r) => r.action === "done").length}{" "}
+          {t("lokal veröffentlicht.")}
+        </p>
+        <fieldset disabled={busy}>
+          <legend>{t("Aktion")}</legend>
+          <label>
+            <input
+              type="radio"
+              name="solo-stage"
+              checked={stage === "approve"}
+              onChange={() => selectStage("approve")}
+            />{" "}
+            {t("Solo-Freigabe")}
+          </label>{" "}
+          <label>
+            <input
+              type="radio"
+              name="solo-stage"
+              checked={stage === "publish"}
+              onChange={() => selectStage("publish")}
+            />{" "}
+            {t("Veröffentlichung")}
+          </label>
+          <p>
+            <button
+              onClick={() => {
+                setSelected(eligible.map(token));
+                setConfirmed(false);
+              }}
+              disabled={!eligible.length}
+            >
+              {t("Alle")} {eligible.length}{" "}
+              {t("geeigneten Revisionen auswählen")}
+            </button>{" "}
+            <button onClick={resetSelection} disabled={!selected.length}>
+              {t("Auswahl aufheben")}
+            </button>
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              checked={showBlocked}
+              onChange={(e) => setShowBlocked(e.target.checked)}
+            />{" "}
+            {t("Auch übrige Fragen und Ausschlussgründe anzeigen")}
+          </label>
+          <ul
+            className="local-review-list"
+            aria-label={t("Fragen und Versionsnachweise")}
+          >
+            {rows
+              .filter((r) => showBlocked || r.proof)
+              .map((r) => (
+                <li key={r.key}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      disabled={!r.id || r.action !== stage}
+                      checked={selected.includes(token(r))}
+                      onChange={(e) => {
+                        setSelected((prev) =>
+                          e.target.checked
+                            ? [...prev, token(r)]
+                            : prev.filter((t) => t !== token(r)),
+                        );
+                        setConfirmed(false);
+                      }}
+                    />{" "}
+                    {r.text}
+                  </label>
+                  <details>
+                    <summary>
+                      {t("Paketrevision")} {r.revision} ·{" "}
+                      {r.version
+                        ? t("Arbeitsversion {version}", { version: r.version })
+                        : t("ausstehender Import")}{" "}
+                      · {r.reason}
+                    </summary>
+                    {r.proof && (
+                      <>
+                        <p>{r.proof}</p>
+                        <p>{r.explanation}</p>
+                        <ul>
+                          {r.options.map((o) => (
+                            <li key={o.text}>
+                              {o.text}
+                              {o.correct ? t(" · geprüfte Lösung") : ""}
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                    {r.sources.length > 0 && (
+                      <ul>
+                        {r.sources.map((s, index) => (
+                          <li key={index}>
+                            <a href={s.url} target="_blank" rel="noreferrer">
+                              {s.title}
+                            </a>{" "}
+                            {s.accessed &&
+                              t(" · abgerufen {date}", {
+                                date: s.accessed,
+                              })}{" "}
+                            ·{" "}
+                            {["publish", "done"].includes(r.action)
+                              ? t("lokal bestätigt")
+                              : t("persönliche Prüfung offen")}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </details>
+                </li>
+              ))}
+          </ul>
+          {chosen.length > 0 && (
+            <>
+              <h3>
+                {t("Entscheidung für")} {chosen.length}{" "}
+                {t("ausgewählte Revisionen")}
+              </h3>
+              <label>
+                {t("Begründung")}{" "}
+                <input
+                  value={reason}
+                  maxLength={400}
+                  onChange={(e) => {
+                    setReason(e.target.value);
+                    setConfirmed(false);
+                  }}
+                />
+              </label>
+              <p>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={confirmed}
+                    onChange={(e) => setConfirmed(e.target.checked)}
+                  />
+                  {stage === "approve"
+                    ? t(
+                        " Ich habe die angegebenen Lösungen und Quellen geprüft und bestätige meine lokale Solo-Freigabe.",
+                      )
+                    : t(
+                        " Ich bestätige die lokale Veröffentlichung der ausgewählten freigegebenen Arbeitsversionen.",
+                      )}
+                </label>
+              </p>
+              <button
+                className="solo-submit"
+                disabled={!confirmed || reason.trim().length < 10}
+                onClick={() =>
+                  void run(async () => {
+                    const results: Item[] = [];
+                    setOutcomes([]);
+                    for (let i = 0; i < chosen.length; i += soloDecisionLimit) {
+                      const entries = chosen
+                        .slice(i, i + soloDecisionLimit)
+                        .map((r) => ({ id: r.id, version: r.version }));
+                      setProgress(
+                        "Entscheidung " +
+                          (i + 1) +
+                          "–" +
+                          (i + entries.length) +
+                          " von " +
+                          chosen.length,
+                      );
+                      const response = (await changeAdmin(
+                        "local-editorial/decision",
+                        owner,
+                        {
+                          entries,
+                          action: stage,
+                          catalog: data.pin,
+                          batchId: crypto.randomUUID(),
+                          confirmed: true,
+                          reason: reason.trim(),
+                        },
+                      )) as { results: Item[] };
+                      results.push(...response.results);
+                      setOutcomes([...results]);
+                    }
+                    resetSelection();
+                    q.reload();
+                    setNotice(
+                      t(
+                        "{edited} Versionen bearbeitet, {excluded} ausgeschlossen.",
+                        {
+                          edited: results.filter((r) => r.status !== "excluded")
+                            .length,
+                          excluded: results.filter(
+                            (r) => r.status === "excluded",
+                          ).length,
+                        },
+                      ),
+                    );
+                    if (stage === "approve") setStage("publish");
+                  })
+                }
+              >
+                {stage === "approve"
+                  ? t("Ausgewählte Revisionen lokal freigeben")
+                  : t("Ausgewählte Revisionen veröffentlichen")}
+              </button>
+            </>
+          )}
+        </fieldset>
+      </section>
       {progress && <p role="status">{progress}</p>}
       {notice && <p role="status">{localizedMessage(notice)}</p>}
       {error && <p role="alert">{localizedMessage(error)}</p>}

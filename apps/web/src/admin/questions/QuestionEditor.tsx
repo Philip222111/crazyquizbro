@@ -508,7 +508,7 @@ export function QuestionDNA({
   version?: number;
   status?: string;
 }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   const quality = qualityIssues(draft);
   const features = [
     Boolean(draft.text),
@@ -534,8 +534,8 @@ export function QuestionDNA({
           Aktualität: draft.currency?.nextReview || "Zeitunabhängig",
         }).map(([name, value]) => (
           <div key={name}>
-            <dt>{name}</dt>
-            <dd>{value}</dd>
+            <dt>{label(name)}</dt>
+            <dd>{name === "Format" ? label(String(value)) : value}</dd>
           </div>
         ))}
       </dl>

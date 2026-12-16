@@ -49,8 +49,7 @@ export default function QuestionsWorkspace({ admin }: { admin: AuthUser }) {
   if (allowed(admin.role, "questions.create"))
     items.push(["new", "Neue Frage"]);
   if (allowed(admin.role, "questions.import")) items.push(["import", "Import"]);
-  if (allowed(admin.role, "questions.review"))
-    items.push(["local", "Lokale Solo-Redaktion"]);
+  if (admin.role === "ADMIN") items.push(["local", "Lokale Solo-Redaktion"]);
   if (allowed(admin.role, "questions.export")) items.push(["export", "Export"]);
   return (
     <div className="questions-workspace">
@@ -190,7 +189,7 @@ function QuestionList({
   queue?: boolean;
   archived?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   const [query, set] = useSearchParams();
   const params = new URLSearchParams(query);
   if (archived) params.set("status", "ARCHIVED");
@@ -233,7 +232,7 @@ function QuestionList({
           label={t("Fragen durchsuchen")}
           initial={params.get("q") ?? ""}
         />
-        <Text name="tag" label={t("Tag")} initial={params.get("tag") ?? ""} />
+
         <Categories
           owner={admin.id}
           value={params.get("categoryId") ?? undefined}
@@ -257,42 +256,65 @@ function QuestionList({
             initial={params.get("status") ?? ""}
           />
         )}
-        <Text
-          name="type"
-          label={t("Format")}
-          options={Object.keys(questionFormats)}
-          initial={params.get("type") ?? ""}
-        />
-        <Text
-          name="difficulty"
-          label={t("Schwierigkeit")}
-          options={questionDifficulties}
-          initial={params.get("difficulty") ?? ""}
-        />
-        <Text
-          name="language"
-          label={t("Sprache")}
-          initial={params.get("language") ?? ""}
-        />
-        <Text
-          name="from"
-          label={t("Erstellt ab")}
-          type="date"
-          initial={params.get("from") ?? ""}
-        />
-        <Text
-          name="to"
-          label={t("Erstellt bis")}
-          type="date"
-          initial={params.get("to") ?? ""}
-        />
-        <Text
-          name="sort"
-          label={t("Sortierung")}
-          options={["updated", "newest", "oldest"]}
-          initial={params.get("sort") ?? "updated"}
-          required
-        />
+        <details
+          className="question-advanced-filters"
+          open={
+            [
+              "type",
+              "difficulty",
+              "language",
+              "from",
+              "to",
+              "tag",
+              "sort",
+            ].some((key) => params.has(key)) || undefined
+          }
+        >
+          <summary>{t("Weitere Filter")}</summary>
+          <div className="question-fields">
+            <Text
+              name="tag"
+              label={t("Tag")}
+              initial={params.get("tag") ?? ""}
+            />
+            <Text
+              name="type"
+              label={t("Format")}
+              options={Object.keys(questionFormats)}
+              initial={params.get("type") ?? ""}
+            />
+            <Text
+              name="difficulty"
+              label={t("Schwierigkeit")}
+              options={questionDifficulties}
+              initial={params.get("difficulty") ?? ""}
+            />
+            <Text
+              name="language"
+              label={t("Sprache")}
+              initial={params.get("language") ?? ""}
+            />
+            <Text
+              name="from"
+              label={t("Erstellt ab")}
+              type="date"
+              initial={params.get("from") ?? ""}
+            />
+            <Text
+              name="to"
+              label={t("Erstellt bis")}
+              type="date"
+              initial={params.get("to") ?? ""}
+            />
+            <Text
+              name="sort"
+              label={t("Sortierung")}
+              options={["updated", "newest", "oldest"]}
+              initial={params.get("sort") ?? "updated"}
+              required
+            />
+          </div>
+        </details>
         <button>{t("Filtern")}</button>
       </form>
       {q.data ? (
@@ -343,7 +365,7 @@ function QuestionList({
                         row.category.parent.name + " / "}
                       {row.category.name}
                     </td>
-                    <td>{showFormat(row.type)}</td>
+                    <td>{label(showFormat(row.type))}</td>
                     <td>{row.difficulty}</td>
                     <td>{row.status}</td>
                     <td>
@@ -448,7 +470,7 @@ function Detail({
   admin: AuthUser;
   view?: "edit" | "versions";
 }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   const { id } = useParams();
   const q = useAdminQuery<QuestionInfo>("questions/" + id, admin.id);
   if (!q.data) return <Feedback error={q.error} />;
@@ -572,7 +594,8 @@ function Detail({
         <section className="admin-panel">
           <h2>{row.text}</h2>
           <p>
-            {row.category.name} · {showFormat(row.type)} · {row.difficulty}
+            {row.category.name} · {label(showFormat(row.type))} ·{" "}
+            {row.difficulty}
           </p>
           <ul>
             {row.options.map((option) => (
@@ -948,7 +971,7 @@ function Coverage({ admin }: { admin: AuthUser }) {
   );
 }
 function Statistics({ admin }: { admin: AuthUser }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   const q = useAdminQuery<{
     published: number;
     withoutSources: number;
@@ -969,7 +992,7 @@ function Statistics({ admin }: { admin: AuthUser }) {
               "Aktualitätsprüfung fällig": q.data.due,
             }).map(([key, value]) => (
               <div key={key} className="admin-panel">
-                {key}
+                {label(key)}
                 <strong>{value}</strong>
               </div>
             ))}
@@ -977,7 +1000,7 @@ function Statistics({ admin }: { admin: AuthUser }) {
           <Table
             rows={q.data.mix.map((row) => ({
               ...row,
-              type: showFormat(row.type),
+              type: label(showFormat(row.type)),
               Anzahl: row._count._all,
             }))}
             columns={["type", "language", "status", "difficulty", "Anzahl"]}

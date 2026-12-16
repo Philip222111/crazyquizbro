@@ -114,36 +114,6 @@ export function Dashboard({ owner }: { owner: string }) {
   const total = accounts.reduce((sum, row) => sum + row._count._all, 0);
   return (
     <>
-      <div className="admin-stats">
-        {[
-          ["Konten", total],
-          [
-            "E-Mail bestätigt",
-            accounts
-              .filter((a) => a.emailVerified)
-              .reduce((sum, a) => sum + a._count._all, 0),
-          ],
-          [
-            "Aktive Kategorien",
-            categories.find((c) => c.active)?._count._all ?? 0,
-          ],
-          ["Offene Profilmeldungen", openReports],
-          [
-            "Entwurfsfragen",
-            questions.find((q) => q.status === "DRAFT")?._count._all ?? 0,
-          ],
-          [
-            "Freigegebene Fragen",
-            questions.find((q) => q.status === "APPROVED")?._count._all ?? 0,
-          ],
-          ["Veröffentlichte Fragen", q.data.publishedQuestions],
-        ].map(([key, value]) => (
-          <div className="admin-panel" key={key}>
-            <span>{label(String(key))}</span>
-            <strong>{value}</strong>
-          </div>
-        ))}
-      </div>
       <section className="admin-panel">
         <h2>{t("Betrieb und offene Arbeiten")}</h2>
         <Fields
@@ -178,6 +148,36 @@ export function Dashboard({ owner }: { owner: string }) {
           ]}
         />
       </section>
+      <dl className="admin-stats">
+        {[
+          ["Konten", total],
+          [
+            "E-Mail bestätigt",
+            accounts
+              .filter((a) => a.emailVerified)
+              .reduce((sum, a) => sum + a._count._all, 0),
+          ],
+          [
+            "Aktive Kategorien",
+            categories.find((c) => c.active)?._count._all ?? 0,
+          ],
+          ["Offene Profilmeldungen", openReports],
+          [
+            "Entwurfsfragen",
+            questions.find((q) => q.status === "DRAFT")?._count._all ?? 0,
+          ],
+          [
+            "Freigegebene Fragen",
+            questions.find((q) => q.status === "APPROVED")?._count._all ?? 0,
+          ],
+          ["Veröffentlichte Fragen", q.data.publishedQuestions],
+        ].map(([key, value]) => (
+          <div className="admin-panel" key={key}>
+            <dt>{label(String(key))}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
       <section className="admin-panel">
         <h2>{t("Registrierungen pro Tag (UTC)")}</h2>
         <ul className="admin-chart">
@@ -255,22 +255,24 @@ export function ContentHealth({ owner }: { owner: string }) {
           {t("Im regulären Trainingspool spielbare Single-Choice-Fragen:")}{" "}
           {q.data.playableQuestions}
         </p>
-        <table>
-          <thead>
-            <tr>
-              <th>{label("Sprache")}</th>
-              <th>{label("Spielbar")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {q.data.playableByLanguage.map((v) => (
-              <tr key={v.language}>
-                <th scope="row">{nativeNames[v.language]}</th>
-                <td>{v.count}</td>
+        <div className="admin-table">
+          <table>
+            <thead>
+              <tr>
+                <th>{label("Sprache")}</th>
+                <th>{label("Spielbar")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {q.data.playableByLanguage.map((v) => (
+                <tr key={v.language}>
+                  <th scope="row">{nativeNames[v.language]}</th>
+                  <td data-numeric>{v.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <Table
           columns={["status", "Fragen"]}
           rows={editorialStatuses.map((status) => ({

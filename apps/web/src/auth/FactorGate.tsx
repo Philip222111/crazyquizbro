@@ -17,7 +17,7 @@ export function FactorGate({
   children,
 }: {
   owner: string;
-  children: ReactNode;
+  children: (manageSecurity: ReactNode) => ReactNode;
 }) {
   const { label: localizedMessage, t } = useI18n();
   const [status, setStatus] = useState<Status>();
@@ -131,19 +131,16 @@ export function FactorGate({
       </main>
     );
   if (status?.verified && !manage)
-    return (
-      <>
-        <button
-          className="factor-manage"
-          onClick={() => {
-            select("renew");
-            setManage(true);
-          }}
-        >
-          {t("Zwei-Faktor-Sicherheit verwalten")}
-        </button>
-        {children}
-      </>
+    return children(
+      <button
+        className="factor-manage"
+        onClick={() => {
+          select("renew");
+          setManage(true);
+        }}
+      >
+        {t("Zwei-Faktor-Sicherheit verwalten")}
+      </button>,
     );
   return (
     <main className="admin-content factor-panel">
