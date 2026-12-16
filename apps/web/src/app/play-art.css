@@ -170,27 +170,3 @@
   .mode-entry .mode-summary { grid-area: 1/2/6; align-self: center; margin:0; }
   .mode-entry .mode-summary ~ * { grid-column:1; }
 }
-
-.play-guide {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding-inline: 1rem;
-}
-.play-guide summary {
-  cursor: pointer;
-  min-height: 44px;
-  padding-block: .75rem;
-  font-weight: 650;
-}
-.play-guide summary::marker, .play-guide svg { color: var(--accent); }
-.play-guide p { max-width: 75ch; margin: 0 0 1rem; }
-.play-guide ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: .75rem;
-  list-style: none;
-  padding: 0;
-}
-.play-guide li { display: flex; align-items: baseline; gap: .5rem; }
-.play-guide svg { flex: none; align-self: flex-start; }

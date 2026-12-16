@@ -89,7 +89,7 @@ test(
     const mark = page.locator(".app-mark");
     const start = await mark.boundingBox();
     await page.locator('.app-nav a[href="/play"]').click();
-    await scene(page,"training");
+    await scene(page,"home");
     const ranked = page.locator('a[href="/play?modus=ranked"]');
     await ranked.focus();
     await ranked.press("Enter");

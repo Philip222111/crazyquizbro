@@ -63,6 +63,7 @@ test(
     const guestPage = await guestContext.newPage();
     guestPage.setDefaultTimeout(15_000);
     await guestPage.goto(origin + "/play");
+    await guestPage.locator('.mode-gallery a[href="/play?modus=training"]').click();
     const guestEntry = guestPage.getByRole("button", { name: "Als Gast spielen" });
     await guestEntry.waitFor();
     assert.equal(await guestPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

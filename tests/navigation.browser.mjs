@@ -108,7 +108,6 @@ test("deep links, history, guest navigation and persistent display settings", as
   ]);
   online = true;
 
-  // The play page focuses the selected training panel for guest entry.
   await page.goto(base + "/");
   await navigation.getByRole("link", { name: "Rangliste" }).waitFor();
   await page.keyboard.press("Tab");
@@ -165,7 +164,7 @@ test("deep links, history, guest navigation and persistent display settings", as
       })
       .waitFor();
     await page
-      .locator('[data-scene="training"][data-incoming="false"]')
+      .locator('[data-scene="home"][data-incoming="false"]')
       .waitFor();
     const playLink = navigation.getByRole("link", {
       name: "Spielen",

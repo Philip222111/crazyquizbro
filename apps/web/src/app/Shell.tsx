@@ -229,7 +229,7 @@ function ApplicationShell() {
     >
       <Environment
         prefs={prefs}
-        guestTraining={auth.state.status === "guest" && features.training}
+        guestTraining={auth.state.status === "guest" && features.training && !features.online}
       />
       <a className="skip" href="#page">
         {t("Zum Inhalt")}

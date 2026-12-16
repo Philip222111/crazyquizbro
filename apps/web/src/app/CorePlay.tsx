@@ -1,14 +1,8 @@
 import { ModeSummary } from "./CoreOnlinePages";
 import { playMode } from "./playMode";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  Bot,
-  Pyramid,
-  Swords,
-  Timer,
-  Trophy,
-} from "lucide-react";
+import { Timer } from "lucide-react";
+import { ModeGallery, ModeHeading, ModeTip, modes } from "./ModeGallery";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   coreTrainingDifficulties,
@@ -34,12 +28,6 @@ import "../dashboard/modes.css";
 import "./core.css";
 import "./play-art.css";
 
-const modes = [
-  ["pyramid", "Pyramide", "Die Quizshow über 15 Stufen.", Pyramid],
-  ["training", "Training", "Trainiere gegen bis zu drei Bots.", Bot],
-  ["unranked", "Unranked", "Tritt im Team ohne Rangwertung an.", Swords],
-  ["ranked", "Ranked", "Tritt im Team um deinen Rang an.", Trophy],
-] as const;
 const difficulty = [
   ["all", "Alle Schwierigkeitsstufen"],
   ["easy", "Einfach"],
@@ -76,52 +64,6 @@ function savedOptions(account: string, mode: string) {
       opponent: "CASUAL",
     } as const;
   }
-}
-
-export function CoreModeCards({
-  selected,
-}: {
-  selected?: (typeof modes)[number][0];
-}) {
-  const { label } = useI18n();
-  const features = useCoreFeatures();
-  return (
-    <div className="core-modes">
-      {modes
-        .filter(([id]) =>
-          id === "training" ? features.training : features.online,
-        )
-        .map(([id, title, description, Icon]) => (
-          <Link
-            className="mode-card"
-            data-mode={
-              {
-                pyramid: "casual",
-                training: "bots",
-                unranked: "private",
-                ranked: "duel",
-              }[id]
-            }
-            key={id}
-            to={"/play?modus=" + id}
-            aria-current={
-              selected === id ? "true" : undefined
-            }
-          >
-            <span className="mode-art" aria-hidden="true">
-              <span className="mode-icon">
-                <Icon size={26} />
-              </span>
-            </span>
-            <span className="mode-copy">
-              <h2>{label(title)}</h2>
-              <span>{label(description)}</span>
-            </span>
-            <ArrowUpRight className="mode-arrow" size={17} aria-hidden="true" />
-          </Link>
-        ))}
-    </div>
-  );
 }
 
 function LocalPlay({
@@ -434,7 +376,7 @@ export default function CorePlay() {
   const guestStart = useAuthAction();
   const guest = state.status === "guest" ? state.trainingPlayer : undefined;
   const topic = params.get("welt");
-  const mode = playMode(params, state.status === "guest" && features.training);
+  const mode = playMode(params, state.status === "guest" && features.training && !features.online);
   const code = params.get("code");
   const format = params.get("format");
   const next = new URLSearchParams();
@@ -452,25 +394,10 @@ export default function CorePlay() {
     if (mode && usable) panel.current?.focus();
   }, [mode, usable, trainingReady]);
   return (
-    <article className="core-page core-play">
-      <header className="play-title">
-        <h1>{t("Spielen")}</h1>
-      </header>
-      <details className="play-guide">
-        <summary>{t("So spielst du")}</summary>
-        <p>{t("Wähle Training für eine Runde als Gast oder melde dich für ein Duell an.")}</p>
-        <ul>
-          {modes.map(([id, title, description, Icon]) => (
-            <li key={id}>
-              <Icon aria-hidden="true" size={18} />
-              <span><strong>{t(title)}</strong> · {t(description)}</span>
-            </li>
-          ))}
-        </ul>
-        <p>{t("Im Duell zählt deine erste Antwort. Die Auflösung erscheint, sobald alle geantwortet haben oder die Zeit abläuft.")}</p>
-      </details>
+    <article className="core-page core-play" data-overview={!usable}>
+      <ModeHeading key={mode} configured={Boolean(usable)} />
       <div className="core-play-layout" data-configured={Boolean(usable)}>
-        {(features.online || features.training) && <CoreModeCards selected={mode} />}
+        {(features.online || features.training) && <ModeGallery selected={usable ? mode : undefined} />}
         {features.checking && <p role="status">{t("Wird geladen …")}</p>}
         {features.failed && (
           <p role="alert">{t("Die Spielmodi konnten nicht geladen werden.")}</p>
@@ -550,6 +477,7 @@ export default function CorePlay() {
           </div>
         )}
       </div>
+      {!usable && features.online && <ModeTip />}
     </article>
   );
 }
