@@ -60,7 +60,7 @@ Es gibt keine neue Abhängigkeit, keine Serveränderung und keine neuen Texte. Z
 - Die Suiten `admin.browser`, `questions.browser` sowie die Datenbank-, Redis- und Realtime-Integration wurden nicht ausgeführt. Die Änderung betrifft nur Darstellung und Webcode.
 - Docker Hub lehnte das Image mit HTTP 429 ab. PostgreSQL 16, Redis und Mailpit liefen deshalb nativ mit den Ports aus `.env`.
 - Dialoge, Drawer und Menüs schliessen weiterhin ohne Animation.
-- Die Vercel-Vorschau dieses Stands scheitert. Ursache und Optionen stehen unter [Bekannte Probleme](../../KNOWN_ISSUES.md#mc-009-m1--vercel-vorschau-des-redesign-stands).
+- Die Vercel-Vorschau dieses Stands scheitert am Wert `VITE_API_URL=same-origin` im Vercel-Projekt. [Anleitung für Vercel](../VERCEL_BRANCH_PREVIEW.md) · [Bekannte Probleme](../../KNOWN_ISSUES.md#mc-009-m1--vercel-vorschau-des-redesign-stands)
 
 ## Sicherheit und Auswirkungen
 

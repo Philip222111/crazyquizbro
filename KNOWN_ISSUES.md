@@ -140,11 +140,11 @@ Der mobile LCP des Dashboards verfehlt in der gedrosselten lokalen Messreihe wei
 
 Die Vercel-Vorschauen der Redesign-Commits melden „Deployment has failed“. Das gilt zum Beispiel für `39b37c9` und `2428bbb`. Die Vorschauen von `feat/final-green-19-2-f` laufen durch. Die Build-Logs liegen im Vercel-Team des Projektinhabers und waren aus dieser Umgebung nicht einsehbar.
 
-Lokal ist die wahrscheinliche Ursache nachgestellt. Mit `VERCEL=1` und ohne `VITE_API_URL` bricht `pnpm --filter @mindclash/web build` mit dieser Meldung ab: „Set VITE_API_URL to the public HTTPS origin of the MINDCLASH API.“ Die Prüfung steht in `apps/web/vite.config.ts`. Auf `feat/final-green-19-2-f` ersetzt eine Same-Origin-Weiterleitung über `vercel.ts` diese Variable.
+Laut den Hosting-Unterlagen auf `feat/final-green-19-2-f` ist `VITE_API_URL` im Vercel-Projekt auf `same-origin` gesetzt. Die Prüfung in `apps/web/vite.config.ts` dieses Stands verlangt eine HTTPS-Adresse. Lokal bricht der Build mit `VERCEL=1` und `VITE_API_URL=same-origin` mit dieser Meldung ab: „Set VITE_API_URL to the public HTTPS origin of the MINDCLASH API.“ Mit der Render-Adresse aus den Unterlagen läuft er durch. Auf `feat/final-green-19-2-f` übernimmt eine Same-Origin-Weiterleitung über `vercel.ts` diese Aufgabe.
 
 Es gibt zwei Möglichkeiten, über die der Projektinhaber entscheidet:
 
-- Er setzt `VITE_API_URL` im Vercel-Projekt für Preview.
+- Er setzt eine Preview-Variable nur für den Arbeitsbranch. Die Seiten und Animationen sind dann sichtbar, das Backend nicht. [Anleitung](docs/VERCEL_BRANCH_PREVIEW.md)
 - Die Same-Origin-Konfiguration wird mit der Integration von Pull Request 20 übernommen.
 
 Ohne Backend zeigt die lokale Vorschau alle Bewegungen. [Anleitung](docs/acceptance/MOTION_REFINEMENT.md#lokale-vorschau-und-prüfung)

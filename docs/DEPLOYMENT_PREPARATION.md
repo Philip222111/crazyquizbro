@@ -6,6 +6,8 @@ Wähle im Vercel-Projekt den Repository-Stamm als Root Directory und Node 22. `v
 
 Setze `VITE_API_URL` auf den HTTPS-Origin eines getrennt bereitgestellten Backends, beispielsweise `https://api.example.org`. Die Variable gelangt ins Browserbundle. Bei einem Vercel-Build führt ein fehlender Origin, unverschlüsseltes HTTP, Loopback, Zugangsdaten oder ein URL-Pfad zum Buildabbruch. Für die Prüfung ohne Veröffentlichung verwende `corepack pnpm test:web-build`. Der Test baut mit einer synthetischen HTTPS-URL, prüft den Bundleinhalt und ruft Direktlinks und Assets über einen lokalen statischen Preview-Server ab. Das Dashboard-Setting des gezeigten fehlerhaften Deployments war `apps/web`. Die neue Repositorykonfiguration setzt die Umstellung auf den Repository-Stamm voraus.
 
+Für die Vorschau des Arbeitsbranches `claude/sleepy-cray-vhgzre` genügt eine Preview-Variable nur für diesen Branch. [Anleitung](VERCEL_BRANCH_PREVIEW.md)
+
 ## Backend und Betrieb
 
 | Bereich | Konfiguration und Abnahme |
