@@ -209,6 +209,8 @@ async function investigate(tx: Tx, match: ManagedMatch, completed: boolean) {
       )!;
       const saved = participant.results[0];
       const summary = participantScoreSchema.safeParse(saved?.scoreSummary);
+      // The score ledger reconstructs rounds, not the separate rating ledger.
+      if (summary.success) delete summary.data.ratingBefore;
       if (
         !summary.success ||
         !isDeepStrictEqual(
@@ -245,8 +247,9 @@ export async function commitFinalScores(tx: Tx, match: ManagedMatch) {
   const results: Prisma.MatchResultCreateManyInput[] = [];
   const rating = match.mode === "RANKED" && match.ranked
     ? await rateMatch(tx, match.id, standings)
-    : new Map<string, number>();
+    : null;
   for (const row of standings) {
+    const settlement = rating?.get(row.participantId);
     const { summary } = entries.find(
       ({ participantId }) => participantId === row.participantId,
     )!;
@@ -268,8 +271,8 @@ export async function commitFinalScores(tx: Tx, match: ManagedMatch) {
       participantId: row.participantId,
       outcome: row.outcome,
       placement: row.placement,
-      scoreSummary: summary,
-      ratingDelta: rating.get(row.participantId) ?? 0,
+      scoreSummary: settlement ? { ...summary, ratingBefore: settlement.before } : summary,
+      ratingDelta: settlement?.change ?? 0,
     });
     if (summary.perfect)
       events.push({

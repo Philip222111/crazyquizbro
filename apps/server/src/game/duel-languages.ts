@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import type { Locale } from "@mindclash/shared";
 import { ApiException } from "../common/errors.js";
-import { categories, releaseFields, eligibleReleases } from "./questions.js";
+import { categories, releaseFields, eligibleReleases, timedQuestion } from "./questions.js";
 import { questionHandlers } from "./domain.js";
 import type { Tx } from "./store.js";
 
@@ -51,6 +51,7 @@ export async function pinTranslations(
     CROSS JOIN LATERAL (
       SELECT q.id AS qid
       ${eligibleReleases(now, "MULTIPLE_CHOICE")}
+        AND ${timedQuestion("duel")}
         AND q.editorial->'international'->>'canonicalId'=target.fact AND lower(q.language)=target.code
         AND release.editorial->'international'->>'canonicalId'=target.fact
         AND release.editorial->'international'->'languageSpecific'='false'::jsonb

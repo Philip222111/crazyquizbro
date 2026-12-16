@@ -15,13 +15,67 @@ import {
   requestIdentity,
 } from "../auth/auth.guard.js";
 import { AuthSecurity } from "../auth/security.js";
-import { lockUser } from "../auth/sessions.js";
+import type { Prisma } from "@prisma/client";
+import { lockUser, type Identity } from "../auth/sessions.js";
 import { PrismaService } from "../database/prisma.service.js";
 import { Envelope } from "../common/envelope.js";
 import { ApiException } from "../common/errors.js";
 import { AdminGuard, AdminWrites, Requires } from "./admin-security.js";
 import { found, newest, pageResult, windowFor } from "./admin-data.js";
 import { Id, ReportDecision, ReportInput, ReportQuery } from "./admin.dto.js";
+
+const appeal = "SOCIAL_APPEAL";
+
+// A moderator must not see their own case on either side. Appeals are routed
+// to administrators. No query or decision path returns a reporter identity.
+export function visibleReports(actor: Identity) {
+  return {
+    targetId: { not: actor.user.id },
+    reporterId: { not: actor.user.id },
+    ...(actor.user.role === "ADMIN" ? {} : { reason: { not: appeal } }),
+  };
+}
+
+async function reportingOptions(
+  tx: Prisma.TransactionClient,
+  reporterId: string,
+  targetId: string,
+  social: boolean,
+) {
+  const platform = await tx.platformControl.findUnique({ where: { id: 1 } });
+  if (!platform || platform.maintenance || reporterId === targetId)
+    return { available: false, pending: false, canAppeal: false };
+  // Sending an unsolicited request is insufficient to establish contact.
+  const visible: Prisma.UserWhereInput[] = platform.publicProfiles
+    ? [{ settings: { profileVisibility: "PUBLIC" } }]
+    : [];
+  if (social)
+    visible.push(
+      { coreRequests: { some: { recipientId: reporterId } } },
+      { coreReceived: { some: { requesterId: reporterId, accepted: true } } },
+      { coreBlockedBy: { some: { userId: reporterId } } },
+    );
+  const target = await tx.user.findFirst({
+    where: { id: targetId, status: "ACTIVE", emailVerified: true, OR: visible },
+    select: { id: true },
+  });
+  const last = await tx.profileReport.findFirst({
+    where: { reporterId, targetId },
+    orderBy: [...newest],
+    select: { status: true, reason: true },
+  });
+  const pending = last?.status === "OPEN" || last?.status === "ASSIGNED";
+  return {
+    available: Boolean(target),
+    pending,
+    canAppeal: Boolean(
+      social &&
+      !pending &&
+      last?.reason.startsWith("SOCIAL_") &&
+      last.reason !== appeal,
+    ),
+  };
+}
 
 const reportView = {
   id: true,
@@ -45,6 +99,17 @@ export class ProfileReporting {
     private readonly prisma: PrismaService,
     private readonly security: AuthSecurity,
   ) {}
+  @Get(":id/reports/options")
+  async options(@Req() request: Request, @Param() { id }: Id) {
+    const reporterId = requestIdentity(request).user.id;
+    await this.security.limit(
+      "report-options",
+      request.ip ?? "unknown",
+      reporterId,
+      60,
+    );
+    return reportingOptions(this.prisma.db, reporterId, id, true);
+  }
   @Post(":id/reports")
   async report(
     @Req() request: Request,
@@ -60,19 +125,21 @@ export class ProfileReporting {
       5,
     );
     return this.prisma.db.$transaction(async (tx) => {
-      const target = await tx.user.findFirst({
-        where: {
-          id,
-          status: "ACTIVE",
-          emailVerified: true,
-          settings: { profileVisibility: "PUBLIC" },
-        },
+      await lockUser(tx, actor.user.id);
+      // A concurrent account deletion must not recreate scrubbed details.
+      const reporter = await tx.user.findFirst({
+        where: { id: actor.user.id, status: "ACTIVE", emailVerified: true },
         select: { id: true },
       });
-      const platform = await tx.platformControl.findUnique({
-        where: { id: 1 },
-      });
-      if (!platform?.publicProfiles || platform.maintenance || !target)
+      if (!reporter) throw new ApiException("UNAUTHENTICATED", 401);
+      const options = await reportingOptions(
+        tx,
+        actor.user.id,
+        id,
+        input.reason.startsWith("SOCIAL_"),
+      );
+      if (options.pending) throw new ApiException("CONFLICT", 409);
+      if (input.reason === appeal ? !options.canAppeal : !options.available)
         throw new ApiException("RESOURCE_NOT_FOUND", 404);
       await tx.profileReport.create({
         data: { targetId: id, reporterId: actor.user.id, ...input },
@@ -92,9 +159,10 @@ export class Moderation {
   ) {}
   @Get()
   @Requires("moderation.manage")
-  async list(@Query() q: ReportQuery) {
+  async list(@Req() request: Request, @Query() q: ReportQuery) {
     const reports = await this.prisma.db.profileReport.findMany({
       where: {
+        ...visibleReports(requestIdentity(request)),
         status: q.status,
         target: q.q
           ? { username: { contains: q.q, mode: "insensitive" } }
@@ -108,11 +176,11 @@ export class Moderation {
   }
   @Get(":id")
   @Requires("moderation.manage")
-  async detail(@Param() { id }: Id) {
-    const report = found(
+  async detail(@Req() request: Request, @Param() { id }: Id) {
+    const { reporterId, ...report } = found(
       await this.prisma.db.profileReport.findUnique({
-        where: { id },
-        select: reportView,
+        where: { id, ...visibleReports(requestIdentity(request)) },
+        select: { ...reportView, reporterId: true },
       }),
     );
     const target = found(
@@ -127,9 +195,34 @@ export class Moderation {
         },
       }),
     );
-    const show = target.settings?.profileVisibility === "PUBLIC";
+    const show =
+      !report.reason.startsWith("SOCIAL_") &&
+      target.settings?.profileVisibility === "PUBLIC";
     return {
       ...report,
+      // The partial unique index permits only one open case per pair.
+      // Appeals follow the latest closed social case, never another appeal.
+      previous:
+        report.reason === appeal
+          ? await this.prisma.db.profileReport.findFirst({
+              where: {
+                reporterId,
+                targetId: report.targetId,
+                createdAt: { lt: report.createdAt },
+                reason: { startsWith: "SOCIAL_", not: appeal },
+                status: { in: ["RESOLVED", "REJECTED"] },
+              },
+              orderBy: [...newest],
+              select: {
+                id: true,
+                reason: true,
+                status: true,
+                decision: true,
+                detail: true,
+                updatedAt: true,
+              },
+            })
+          : undefined,
       profile:
         show && target.profile
           ? {
@@ -158,7 +251,7 @@ export class Moderation {
       async (tx, actor, audit) => {
         const row = found(
           await tx.profileReport.findUnique({
-            where: { id },
+            where: { id, ...visibleReports(actor) },
             select: reportView,
           }),
         );
@@ -171,7 +264,7 @@ export class Moderation {
         )
           throw new ApiException("CONFLICT", 409);
         if (input.remove !== "none") {
-          if (input.action !== "resolve")
+          if (input.action !== "resolve" || row.reason.startsWith("SOCIAL_"))
             throw new ApiException("VALIDATION_FAILED", 400);
           if (row.targetId === actor.user.id)
             throw new ApiException("FORBIDDEN", 403);

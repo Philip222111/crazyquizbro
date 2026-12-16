@@ -22,6 +22,8 @@ import {
   gameCommandSchema,
   gameCreateSchema,
   gameLimits,
+  reportReasonSchema,
+  type ReportReason,
   type GameAnswer,
   type GameCreate,
 } from "@mindclash/shared/game";
@@ -78,6 +80,14 @@ class RoundId extends MatchId {
   });
   declare roundId: string;
 }
+class QuestionReport {
+  static schema = z.strictObject({
+    number: z.number().int().min(1).max(gameLimits.questions),
+    reason: reportReasonSchema,
+  });
+  declare number: number;
+  declare reason: ReportReason;
+}
 class EventCursor {
   static schema = z.strictObject({
     after: z
@@ -92,7 +102,12 @@ class EventCursor {
 class GameScope implements CanActivate {
   constructor(@Inject(CONFIG) private readonly config: RuntimeConfig) {}
   canActivate() {
-    if (!this.config.gameEngine && !this.config.training && !this.config.coreMultiplayer) throw gameNotFound();
+    if (
+      !this.config.gameEngine &&
+      !this.config.training &&
+      !this.config.coreMultiplayer
+    )
+      throw gameNotFound();
     return true;
   }
 }
@@ -199,6 +214,22 @@ class GameController {
   result(@Req() request: Request, @Param() { matchId }: MatchId) {
     return this.engine.result(requestIdentity(request), matchId);
   }
+  @Post(":matchId/question-reports")
+  @AllowGuest()
+  async report(
+    @Req() request: Request,
+    @Param() { matchId }: MatchId,
+    @Body() input: QuestionReport,
+  ) {
+    const actor = requestIdentity(request);
+    await this.security.limit(
+      "question-report",
+      request.ip ?? "unknown",
+      actor.user.id,
+      10,
+    );
+    return this.engine.report(actor, matchId, input.number, input.reason);
+  }
   @Get(":matchId/events")
   @AllowGuest()
   events(
@@ -225,14 +256,18 @@ class GameScheduler implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit() {
     if (
-      (!this.config.gameEngine && !this.config.training && !this.config.coreMultiplayer) ||
+      (!this.config.gameEngine &&
+        !this.config.training &&
+        !this.config.coreMultiplayer) ||
       !this.config.database
     )
       return;
     const poll = () => {
       if (this.running) return;
       this.running = Promise.allSettled([
-        this.engine.advanceDue(({ matchId, version }) => this.logger.event("DEBUG", "game.transition", { matchId, version })),
+        this.engine.advanceDue(({ matchId, version }) =>
+          this.logger.event("DEBUG", "game.transition", { matchId, version }),
+        ),
         this.config.coreMultiplayer ? this.quizshow.advanceDue() : undefined,
       ]).then(([engine, show]) => {
         if (engine.status === "rejected") throw engine.reason;
@@ -268,7 +303,12 @@ class GameScheduler implements OnModuleInit, OnModuleDestroy {
 
 @Module({
   imports: [DatabaseModule, AuthModule],
-  controllers: [GameController, TrainingController, CoreController, QuizshowController],
+  controllers: [
+    GameController,
+    TrainingController,
+    CoreController,
+    QuizshowController,
+  ],
   providers: [
     GameScope,
     GameScheduler,

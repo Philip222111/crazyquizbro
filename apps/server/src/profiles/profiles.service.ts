@@ -327,7 +327,33 @@ export class ProfilesService {
               return own ? [{ run, endedAt, ...own }] : [];
             }),
           })),
+          questionReports: await tx.questionReport.findMany({
+            where: { reporterId: id },
+            select: {
+              id: true, language: true, questionVersion: true,
+              reason: true, status: true, createdAt: true,
+            },
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          }),
           multiplayer: {
+            queue: await tx.coreQueue.findUnique({
+              where: { userId: id },
+              select: {
+                mode: true, language: true, capacity: true, rating: true,
+                queuedAt: true, expiresAt: true, matchId: true,
+              },
+            }),
+            // Exclude lobby codes, host profiles and the room state with pinned questions.
+            matchInvites: await tx.coreInvite.findMany({
+              where: { OR: [{ userId: id }, { lobby: { match: { creatorId: id } } }] },
+              select: { matchId: true, userId: true },
+              orderBy: [{ matchId: "asc" }, { userId: "asc" }],
+            }),
+            showInvites: await tx.quizshowInvite.findMany({
+              where: { OR: [{ userId: id }, { hostId: id }] },
+              select: { roomId: true, hostId: true, userId: true },
+              orderBy: [{ roomId: "asc" }, { userId: "asc" }],
+            }),
             rating: await tx.coreRating.findUnique({ where: { userId: id }, select: { value: true, matches: true } }),
             relationships: await tx.coreFriendship.findMany({
               where: { OR: [{ requesterId: id }, { recipientId: id }] },
@@ -460,6 +486,10 @@ export class ProfilesService {
           AND room.phase IN ('LOBBY', 'QUESTION', 'REVEAL')`;
       await tx.quizshowExposure.deleteMany({ where: { userId: id } });
       await tx.quizshowSeat.updateMany({ where: { userId: id }, data: { userId: null, removed: true, name: "Ehemaliger Spieler", avatar: "weltraum" } });
+      await tx.questionReport.updateMany({
+        where: { reporterId: id },
+        data: { reporterId: null },
+      });
       await tx.profileReport.updateMany({
         where: { reporterId: id },
         data: { detail: "" },

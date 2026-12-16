@@ -7,7 +7,12 @@ import {
   type TrainingConfig,
 } from "@mindclash/shared/training";
 import { acceptAnswer } from "./answer.js";
-import { activeMemberships, createMatch, matchLimit, preparePrivateDuel } from "./creation.js";
+import {
+  activeMemberships,
+  createMatch,
+  matchLimit,
+  preparePrivateDuel,
+} from "./creation.js";
 import { trainingStatistics } from "./training-statistics.js";
 import {
   gameAnswerSchema,
@@ -16,6 +21,7 @@ import {
   gameLimits,
   pyramidRules,
   type GameAck,
+  type ReportReason,
   type GameAnswer,
   type GameCreate,
 } from "@mindclash/shared/game";
@@ -23,8 +29,15 @@ import { lockUser } from "../auth/sessions.js";
 import type { PrismaService } from "../database/prisma.service.js";
 import { ApiException } from "../common/errors.js";
 import { moveMatch, roundIsOpen, stateConflict } from "./domain.js";
-import { abortGame, advanceGame, beginGame, resolveAfterAnswer, startCreatedMatch } from "./lifecycle.js";
+import {
+  abortGame,
+  advanceGame,
+  beginGame,
+  resolveAfterAnswer,
+  startCreatedMatch,
+} from "./lifecycle.js";
 import { canUsePinnedQuestion, trainingAvailability } from "./questions.js";
+import { releasedReview, reportQuestion } from "./review.js";
 import { eventPage, snapshot, summary } from "./reads.js";
 import {
   account,
@@ -63,7 +76,8 @@ export class GameEngine {
   }
 
   private ensureMode(mode: string, actor: GameActor) {
-    if (!this.modesFor(actor).some((allowed) => allowed === mode)) throw gameNotFound();
+    if (!this.modesFor(actor).some((allowed) => allowed === mode))
+      throw gameNotFound();
   }
 
   private async command(
@@ -130,14 +144,74 @@ export class GameEngine {
     if (!parsed.success) throw invalid();
     const { requestId, config } = parsed.data;
     return this.command(actor, requestId, ["training", config], (tx, now) =>
-      this.createTrainingMatch(tx, now, actor.user.id, config));
+      this.createTrainingMatch(tx, now, actor.user.id, config),
+    );
   }
 
-  private async createTrainingMatch(tx: Tx, now: Date, owner: string, config: TrainingConfig) {
-    const match = await createMatch(tx, now, owner, config, [], this.salt(), this.pickIndex);
+  private async createTrainingMatch(
+    tx: Tx,
+    now: Date,
+    owner: string,
+    config: TrainingConfig,
+    excludeMatch?: string,
+  ) {
+    const match = await createMatch(
+      tx,
+      now,
+      owner,
+      config,
+      [],
+      this.salt(),
+      this.pickIndex,
+      undefined,
+      undefined,
+      excludeMatch,
+    );
     return config.autoStart
-      ? startCreatedMatch(tx, await readMatch(tx, match.matchId, ["TRAINING"]), now)
+      ? startCreatedMatch(
+          tx,
+          await readMatch(tx, match.matchId, ["TRAINING"]),
+          now,
+        )
       : match;
+  }
+
+  practice(
+    actor: GameActor,
+    previousId: string,
+    requestId: string,
+    topicId: string,
+  ) {
+    this.ensureMode("TRAINING", actor);
+    return this.command(
+      actor,
+      requestId,
+      ["practice", previousId, topicId],
+      async (tx, now) => {
+        const previous = await readMatch(tx, previousId, this.modesFor(actor));
+        const own = await ownParticipant(tx, previousId, actor.user.id);
+        if (previous.gamePhase !== "COMPLETED" || own.gamePhase !== "FINISHED")
+          throw stateConflict();
+        const review = await releasedReview(tx, previous, own.id, now);
+        const mistakes = review.filter((item) => item.outcome !== "CORRECT");
+        const entry = mistakes.find((item) => item.topic.id === topicId);
+        if (!entry || mistakes.length < 2) throw stateConflict();
+        const config = trainingConfigSchema.parse({
+          trainingMode: "SOLO_STANDARD",
+          language: entry.language,
+          rootIds: [topicId],
+          questionCount: 5,
+          autoStart: true,
+        });
+        return this.createTrainingMatch(
+          tx,
+          now,
+          actor.user.id,
+          config,
+          previousId,
+        );
+      },
+    );
   }
 
   repeatTraining(actor: GameActor, previousId: string, requestId: string) {
@@ -265,10 +339,26 @@ export class GameEngine {
             where: { matchId, gamePhase: { not: "READY" } },
           });
           const config = storedConfig(match);
-          const belowMinimum = config.mode === "UNRANKED" && config.lobby &&
-            (await tx.matchParticipant.count({ where: { matchId } })) < config.capacity;
-          if (!outstanding && !belowMinimum && config.mode === "UNRANKED" && config.lobby)
-            await preparePrivateDuel(tx, matchId, match.creatorId, config, now, this.salt(), this.pickIndex);
+          const belowMinimum =
+            config.mode === "UNRANKED" &&
+            config.lobby &&
+            (await tx.matchParticipant.count({ where: { matchId } })) <
+              config.capacity;
+          if (
+            !outstanding &&
+            !belowMinimum &&
+            config.mode === "UNRANKED" &&
+            config.lobby
+          )
+            await preparePrivateDuel(
+              tx,
+              matchId,
+              match.creatorId,
+              config,
+              now,
+              this.salt(),
+              this.pickIndex,
+            );
           return outstanding || belowMinimum || config.mode === "PYRAMID"
             ? record(tx, match, now, {}, [{ type: "PARTICIPANT_READY" }])
             : record(
@@ -294,7 +384,10 @@ export class GameEngine {
         });
         if (unusable) throw stateConflict();
         if (config.mode === "PYRAMID") {
-          if ((await tx.matchParticipant.count({ where: { matchId } })) < pyramidRules.minPlayers)
+          if (
+            (await tx.matchParticipant.count({ where: { matchId } })) <
+            pyramidRules.minPlayers
+          )
             throw stateConflict();
           return startCreatedMatch(tx, match, now);
         }
@@ -349,9 +442,35 @@ export class GameEngine {
     );
   }
   result(actor: GameActor, matchId: string) {
-    return this.read(actor, (tx) =>
-      summary(tx, matchId, actor.user.id, this.modesFor(actor)),
+    return this.read(actor, (tx, now) =>
+      summary(tx, matchId, actor.user.id, now, this.modesFor(actor)),
     );
+  }
+  report(
+    actor: GameActor,
+    matchId: string,
+    number: number,
+    reason: ReportReason,
+  ) {
+    return this.db.db.$transaction(async (tx) => {
+      // Serialise retries and account changes, including erasure.
+      await lockUser(tx, actor.user.id);
+      const now = await this.clock(tx);
+      await account(tx, actor, now, true);
+      const match = await readMatch(tx, matchId, this.modesFor(actor));
+      const own = await ownParticipant(tx, matchId, actor.user.id);
+      if (match.gamePhase !== "COMPLETED" || own.gamePhase !== "FINISHED")
+        throw stateConflict();
+      return reportQuestion(
+        tx,
+        match,
+        own.id,
+        actor.user.id,
+        now,
+        number,
+        reason,
+      );
+    });
   }
   events(actor: GameActor, matchId: string, after: number) {
     return this.read(actor, (tx) =>
