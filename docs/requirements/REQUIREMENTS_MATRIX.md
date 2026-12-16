@@ -1078,3 +1078,7 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 ## FRIENDS-01 · Freundesmenü
 
 [Auftrag und Referenz](TASK_FRIENDS_LOUNGE.md) · [Prüfungen und Grenzen](../acceptance/FRIENDS_LOUNGE.md) · [Browserprüfung](../../tests/friends.browser.mjs) · [Mehrspielerprüfung](../../tests/core-game.browser.mjs)
+
+## PLAY-05 · Spielauswahl
+
+[Auftrag und Referenz](TASK_PLAY_GALLERY.md) · [Prüfungen und Grenzen](../acceptance/PLAY_GALLERY.md) · [Layout, Sprachen und Bedienung](../../tests/play-gallery.browser.mjs) · [Spielstart und Lobby](../../tests/core-game.browser.mjs)

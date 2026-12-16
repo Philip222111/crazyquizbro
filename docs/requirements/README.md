@@ -162,3 +162,7 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 ## Freundesmenü
 
 [FRIENDS-01 vom 16. Dezember 2026](TASK_FRIENDS_LOUNGE.md) ergänzt CORE-07 auf Wunsch des Projektinhabers. [Abnahme](../acceptance/FRIENDS_LOUNGE.md)
+
+## Spielauswahl
+
+[PLAY-05 vom 16. Dezember 2026](TASK_PLAY_GALLERY.md) beschreibt die neue Modusauswahl auf der Spielseite. [Abnahme](../acceptance/PLAY_GALLERY.md)
