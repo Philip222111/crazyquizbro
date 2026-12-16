@@ -15,6 +15,7 @@ import { PrismaService } from "../database/prisma.service.js";
 import { ApiException } from "../common/errors.js";
 import { blockedPairs } from "./core-online.js";
 import { questionHandlers, stateConflict } from "./domain.js";
+import { pinShowLanguages } from "./quizshow-languages.js";
 import { rememberShowFact } from "./question-history.js";
 import { canUsePinnedQuestion, quizshowQuestions } from "./questions.js";
 import {
@@ -124,6 +125,8 @@ async function frame(
     phase === "QUESTION" || phase === "REVEAL"
       ? roundQuestion(state, seat.id)
       : null;
+  const language = state.languages?.[seat.id] ?? room.language;
+  const display = question && (state.translations?.[question.id]?.[language] ?? question);
   const deadline =
     phase === "QUESTION" ? personalDeadline(state, seat.id) : null;
   const correct =
@@ -142,8 +145,8 @@ async function frame(
     paused: state.paused !== null,
     settings: state.settings,
     players,
-    question: question
-      ? questionHandlers.MULTIPLE_CHOICE.project(question)
+    question: display
+      ? questionHandlers.MULTIPLE_CHOICE.project(display)
       : null,
     timer:
       deadline === null ? null : { deadline, total: deadline - state.opened },
@@ -151,11 +154,11 @@ async function frame(
     hidden: turn?.hidden ?? [],
     audience: turn?.audience ?? null,
     reveal:
-      correct && question
+      correct && display
         ? {
             correct,
-            explanation: question.explanation,
-            language: asLocale(room.language),
+            explanation: display.explanation,
+            language: asLocale(language),
             ownCorrect: turn?.option ? turn.option === correct : null,
           }
         : null,
@@ -414,6 +417,7 @@ export class QuizshowService {
                 state.recent,
                 participants(room),
               );
+              await pinShowLanguages(tx, state, room.seats, room.language, now);
               state.run++;
               state.players = Object.fromEntries(
                 room.seats
@@ -471,9 +475,12 @@ export class QuizshowService {
   ): Promise<ShowPhase> {
     if (phase !== "QUESTION") return phase;
     const current = state.questions[state.round - 1]!;
-    for (const question of [current.primary, current.spare]) {
+    const slots = [current.primary, current.spare];
+    const pinned = slots.flatMap((slot) =>
+      slot ? [slot, ...Object.values(state.translations?.[slot.id] ?? {})] : [],
+    );
+    for (const question of pinned) {
       if (
-        question &&
         !(await canUsePinnedQuestion(
           tx,
           { questionId: question.id, snapshot: question },

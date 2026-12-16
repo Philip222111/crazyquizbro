@@ -170,3 +170,5 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 [PLAY-06 vom 16. Dezember 2026](TASK_MULTIPLAYER_LOBBY.md) beschreibt Einstieg, Einladungen und Warteräume für Mehrspielerpartien. [Abnahme](../acceptance/MULTIPLAYER_LOBBY.md)
 
 [ORIGINAL-01 vom 16. Dezember 2026](TASK_ORIGINAL_SIX.md) · Gemeinsame Fragen für alle Sprachen und eigene Entwürfe. [Abnahme](../acceptance/ORIGINAL_SIX.md)
+
+[PLAY-07 vom 16. Dezember 2026](TASK_LOBBY_SETTINGS.md) · Lobby-Einstellungen und Hauptmenüsprache. [Abnahme](../acceptance/LOBBY_SETTINGS.md)

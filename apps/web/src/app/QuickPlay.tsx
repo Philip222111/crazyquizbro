@@ -25,7 +25,7 @@ const openTriviaOnly = import.meta.env.VITE_OPENTDB_ONLY === "true";
 export function QuickPlay() {
   const { state, authenticated } = useAuth();
   const { locale, t, busy } = useI18n();
-  const language = openTriviaOnly ? "en" : locale;
+  const language = locale;
   const navigate = useNavigate();
   const action = useAuthAction();
   const active = useRef<AbortController | null>(null);
@@ -99,7 +99,7 @@ export function QuickPlay() {
         <SlidersHorizontal size={15} aria-hidden="true" />
         {t("Modus wechseln")}
       </Link>
-      {(openTriviaOnly || (import.meta.env.VITE_PUBLIC_TRIAL === "true" && language === "en")) && (
+      {(openTriviaOnly || import.meta.env.VITE_PUBLIC_TRIAL === "true") && language === "en" && (
         <OpenTriviaCredit language={nativeNames.en} />
       )}
     </div>

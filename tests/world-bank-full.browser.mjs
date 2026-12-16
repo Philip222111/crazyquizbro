@@ -44,11 +44,12 @@ test(
       document.documentElement.lang.startsWith("de"),
     );
     await page.locator(".core-world > a").first().click();
-    const language = page.locator(".world-language select");
+    const language = trigger;
     await language.waitFor();
     assert.equal(await language.locator("option").count(), 6);
     assert.equal(await language.inputValue(), "de");
     await language.selectOption("fr");
+    await page.waitForFunction(() => document.documentElement.lang === "fr");
     await page.locator(".core-world-actions a").click();
     await page.locator(".mode-entry button").first().click();
     await page
@@ -57,7 +58,7 @@ test(
       .first()
       .waitFor();
     assert.equal(
-      await page.locator(".core-setup select").first().inputValue(),
+      await page.locator("html").getAttribute("lang"),
       "fr",
     );
     await page.locator(".core-setup select").nth(1).selectOption("20");

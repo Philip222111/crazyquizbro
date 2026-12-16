@@ -76,14 +76,15 @@ test(
     const guestWorld = guestPage.getByRole("link", { name: /Redaktionstest/ });
     assert.match(await guestWorld.innerText(), /Deutsch/);
     await guestWorld.click();
-    await guestPage.locator(".world-language select").waitFor();
-    assert.equal(await guestPage.locator(".world-language select").inputValue(), "de");
+    await guestPage.locator(".world-language").waitFor();
+    assert.match(await guestPage.locator(".world-language").innerText(), /Deutsch/);
     await guestPage.getByRole("link", { name: "Thema spielen" }).click();
     await guestPage.locator(".core-configuration:focus").waitFor();
     await guestEntry.focus();
     await guestEntry.press("Enter");
-    await guestPage.getByLabel("Fragensprache").waitFor();
-    assert.equal(await guestPage.getByLabel("Fragensprache").inputValue(), "de");
+    await guestPage.getByLabel("Fragenanzahl").waitFor();
+    assert.equal(await guestPage.locator(".core-setup .language-picker").count(), 0);
+    assert.ok(!guestPage.url().includes("sprache="));
     assert.equal(await guestPage.getByLabel("Fragenanzahl").inputValue(), "5");
     await guestPage.getByRole("button", { name: "Spiel starten" }).click();
     await guestPage.waitForURL("**/match/*");
@@ -299,12 +300,15 @@ test(
       false,
     );
     await db.userSettings.update({ where: { userId: player.id }, data: { language: "en" } });
-    await playerPage.goto(origin + "/play?modus=training");
-    await playerPage.getByLabel("Question language").locator('option[value="de"]').waitFor({ state: "attached" });
-    assert.equal(await playerPage.getByLabel("Question language").inputValue(), "de");
+    await playerPage.goto(origin + "/play?modus=training&welt=" + child.id + "&sprache=de");
+    await playerPage.getByLabel("Computer opponents").waitFor();
+    assert.equal(await playerPage.getByLabel("Question language").count(), 0);
+    await playerPage.locator(".core-setup [role=status]").filter({ hasText: /\b0\b/ }).waitFor();
+    assert.ok(await playerPage.getByRole("button", { name: "Start game" }).isDisabled());
     await playerPage.getByLabel("Computer opponents").selectOption("3");
     await playerPage.getByLabel("Bot difficulty").selectOption("EXPERT");
-    await playerPage.getByRole("button", { name: "Start game" }).click();
+    await playerPage.locator(".top-language select").first().selectOption("de");
+    await playerPage.getByRole("button", { name: "Spiel starten" }).click();
     await playerPage.waitForURL("**/match/*");
     const match = await db.match.findFirstOrThrow({
       where: { creatorId: player.id, mode: "TRAINING" },
@@ -409,8 +413,10 @@ test(
     }
     await db.userSettings.update({ where: { userId: player.id }, data: { language: "en" } });
     await playerPage.goto(origin + "/play?modus=unranked");
-    await playerPage.getByLabel("Question language").locator('option[value="de"]').waitFor({ state: "attached" });
-    await playerPage.getByRole("button", { name: "Create private lobby" }).click();
+    await playerPage.getByRole("button", { name: "Create private lobby" }).waitFor();
+    assert.equal(await playerPage.getByLabel("Question language").count(), 0);
+    await playerPage.locator(".top-language select").first().selectOption("de");
+    await playerPage.getByRole("button", { name: "Private Lobby erstellen" }).click();
     await playerPage.waitForURL("**/match/*");
     await db.userSettings.update({ where: { userId: player.id }, data: { language: "de" } });
     await playerPage.reload();
@@ -552,9 +558,12 @@ test(
       await editorPage
         .getByRole("button", { name: create, exact: true })
         .waitFor();
-      const selector = editorPage.getByLabel(questionLanguage);
-      await selector.locator('option[value="de"]').waitFor({ state: "attached" });
-      assert.equal(await selector.inputValue(), "de");
+      assert.equal(await editorPage.getByLabel(questionLanguage).count(), 0);
+      assert.equal(await editorPage.locator(".core-setup .language-picker").count(), 0);
+      const createRoom = editorPage.waitForRequest(r => r.method() === "POST" && r.url().endsWith("/quizshow/rooms"));
+      await editorPage.route("**/quizshow/rooms", route => route.abort(), { times: 1 });
+      await editorPage.getByRole("button", { name: create, exact: true }).click();
+      assert.equal((await createRoom).postDataJSON().language, locale);
       assert.ok(
         await editorPage.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -618,7 +627,35 @@ test(
     });
     assert.equal(pyramid.public, true);
     await playerPage.getByRole("button", { name: "Regeln bearbeiten" }).click();
-    await playerPage.getByLabel("Öffentliche Lobby").uncheck();
+    assert.equal(pyramid.language, "de");
+    const rules = playerPage.getByRole("dialog");
+    await rules.getByRole("button", { name: "Privat", exact: true }).click();
+    await rules.getByRole("button", { name: "Spielerlimit senken" }).click();
+    assert.equal(await rules.getByLabel("Maximale Spieleranzahl").inputValue(), "9");
+    const music = rules.getByRole("switch", { name: "Musik" });
+    await music.click();
+    assert.equal(await music.isChecked(), false);
+    await captureLobby(playerPage, "rules");
+    await rules.locator("summary").first().click();
+    const worldOptions = rules.locator(".rule-worlds button");
+    await worldOptions.nth(1).click();
+    assert.equal(await worldOptions.nth(1).getAttribute("aria-pressed"), "true");
+    await worldOptions.first().click();
+    await rules.locator("summary").last().click();
+    await rules.getByRole("button", { name: "Alle Timer ausschalten" }).click();
+    const firstTimer = rules.locator(".rule-timers input").first();
+    assert.equal(await firstTimer.inputValue(), "0");
+    await rules.getByRole("button", {name:"Standard",exact:true}).click();
+    assert.equal(await firstTimer.inputValue(), "20");
+    const issues = await new AxeBuilder({ page: playerPage }).include("dialog[open]").withTags(["wcag2a","wcag2aa"]).analyze();
+    assert.deepEqual(issues.violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),[]);
+    await captureLobby(playerPage, "rules-expanded");
+    const viewport = playerPage.viewportSize();
+    await playerPage.setViewportSize({width:320,height:660});
+    await firstTimer.focus();
+    assert.ok(await rules.evaluate(el=>el.scrollWidth <= el.clientWidth && el.querySelector(".editor-scroll").scrollWidth <= el.querySelector(".editor-scroll").clientWidth && el.querySelector("footer").getBoundingClientRect().bottom <= innerHeight));
+    await captureLobby(playerPage, "rules-mobile");
+    await playerPage.setViewportSize(viewport);
     await playerPage
       .getByRole("dialog")
       .getByRole("button", { name: "Speichern" })
@@ -661,6 +698,30 @@ test(
             el.getBoundingClientRect().bottom + 1,
         ),
     );
+    await editorPage.getByRole("button", {name:"Regeln anzeigen"}).click();
+    const view = editorPage.getByRole("dialog");
+    assert.ok(await view.getByLabel("Maximale Spieleranzahl").isDisabled());
+    assert.equal(await view.getByLabel("Maximale Spieleranzahl").inputValue(), "9");
+    assert.ok(!await view.getByRole("switch", {name:"Musik"}).isChecked());
+    assert.equal(await view.getByRole("button", { name: "Speichern" }).count(), 0);
+    await editorPage.keyboard.press("Escape");
+    // Check the read-only rules and keyboard dismissal in each menu language.
+    await editorPage.setViewportSize({ width: 320, height: 660 });
+    for (const language of ["en", "fr", "it", "es", "pt", "de"]) {
+      await db.userSettings.update({where: {userId: editor.id}, data: {language}});
+      await editorPage.reload();
+      await editorPage.waitForFunction(code => document.documentElement.lang === code, language);
+      const inspect = editorPage.locator(".room-rules > button");
+      await inspect.click();
+      await view.locator("summary").first().click();
+      await view.locator(".rule-worlds button").first().waitFor();
+      assert.ok(await view.evaluate(el => [el, el.querySelector(".editor-scroll")].every(node => node.scrollWidth <= node.clientWidth)),language);
+      assert.equal(await view.locator("button[type=submit]").count(),0);
+      await editorPage.keyboard.press("Escape");
+      await view.waitFor({state:"hidden"});
+      assert.ok(await inspect.evaluate(el => el === document.activeElement));
+    }
+    await editorPage.setViewportSize({width:390,height:844});
     await captureLobby(playerPage, "two-pyramid");
     await captureLobby(editorPage, "two-pyramid-mobile");
     await playerPage.getByRole("button", { name: "Match starten" }).click();

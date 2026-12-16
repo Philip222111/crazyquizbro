@@ -196,8 +196,7 @@
 .show-directory li + li {
   border-block-start: 1px solid var(--border);
 }
-.show-jokers,
-.show-settings {
+.show-jokers {
   margin: 1rem 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -206,49 +205,6 @@
   display: flex;
   gap: 0.4rem;
   flex-wrap: wrap;
-}
-.show-settings,
-.show-lobby form {
-  display: grid;
-  gap: 0.7rem;
-}
-.show-lobby label {
-  display: grid;
-  gap: 0.3rem;
-  color: var(--text);
-}
-.show-lobby :is(input:not([type="checkbox"]), select) {
-  min-height: 44px;
-  min-width: 0;
-  padding: 0.45rem;
-  color: var(--text);
-  background: var(--card);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-sm);
-}
-.show-lobby details summary {
-  min-height: 44px;
-  padding: 0.55rem;
-  cursor: pointer;
-}
-.show-lobby .show-identity {
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
-  align-items: end;
-  margin-block: 1rem;
-}
-.show-toggles,
-.show-timings {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: 0.45rem;
-}
-.show-toggles label {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-}
-.show-toggles input {
-  accent-color: var(--primary-solid);
 }
 .show-audience {
   margin-block: 1rem;
@@ -396,14 +352,10 @@
   .show-stage {
     min-height: 0;
   }
-  .show-lobby .show-identity {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
 }
 @media (max-width: 460px) {
   .show-layout > aside,
-  .show-answers,
-  .show-lobby .show-identity {
+  .show-answers {
     grid-template-columns: minmax(0, 1fr);
   }
 }

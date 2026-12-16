@@ -475,14 +475,6 @@
 .room-actions .ds-button--primary:hover {
   background: #ffb497;
 }
-.room-editor.show-lobby .show-identity {
-  grid-template-columns: minmax(0, 1fr);
-}
-.room-editor [type="number"],
-.room-editor fieldset {
-  min-width: 0;
-  width: 100%;
-}
 @media (max-width: 72rem) {
   .game-room {
     grid-template-columns: repeat(2, minmax(0, 1fr));

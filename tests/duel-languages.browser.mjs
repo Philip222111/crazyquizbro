@@ -99,15 +99,8 @@ test(
       await page.goto(origin + "/play?modus=ranked");
       const search = page.getByRole("button", { name: label });
       await search.waitFor();
-      await page
-        .locator(".core-form select")
-        .first()
-        .locator("option[value=pt]")
-        .waitFor({ state: "attached" });
-      assert.equal(
-        await page.locator(".core-form select").first().inputValue(),
-        language,
-      );
+      assert.equal(await page.locator(".core-form .language-picker").count(), 0);
+      assert.equal(await page.locator("html").getAttribute("lang"), language);
       await search.click();
       pages.push(page);
     }

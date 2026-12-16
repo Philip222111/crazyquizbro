@@ -57,6 +57,12 @@ Auf dem Desktop stehen bis zu vier Karten nebeneinander, auf schmalen Geräten z
 
 Auf der Bühne stehen Name, Profilbild und freigeschaltete, ausgerüstete Kleidung des jeweiligen Spielers. Eine Krone gehört nur zur tatsächlichen Gastgeberrolle. Ein freier Platz führt zu einer nutzbaren Einladung. Regeln, Verbindung, Bereitschaft und Teamzuordnung kommen aus dem Spielzustand. Eine Verbindung ersetzt keine Bereitschaftsmeldung. Im Wartebereich erscheinen keine Zwischenstände der Partie.
 
+### Lobby-Dialoge und Sprache
+
+[PLAY-07](docs/requirements/TASK_LOBBY_SETTINGS.md) verwendet pro Dialog einen Titel. Die Aktionsleiste bleibt beim Scrollen der Einstellungen erreichbar. Sichtbarkeit nutzt dieselbe Privat-/Öffentlich-Auswahl wie die Lobby-Erstellung. Binäre Regeln haben beschriftete Schalter. Mehrfachauswahlen zeigen Zustand und Symbol, aufklappbare Gruppen eine Zusammenfassung. Gäste können die Regeln lesen.
+
+Neue Modi übernehmen die Sprache aus dem Hauptmenü. In der Spielkonfiguration, in Einladungen und auf dem Weg über eine Wissenswelt gibt es keinen weiteren Sprachwähler. Der Spielstart hält die ausgewählte Sprachfassung für die Partie fest.
+
 ## Freigabe einer UI-Änderung
 
 Pro Arbeitsbereich erhält eine primäre Aktion Gewicht. Links navigieren, Buttons führen Aktionen aus. Jede Icon-Aktion benötigt einen zugänglichen Namen. Formulare behalten sichtbare Labels, Feldfehler und notwendigen Schutz für Kontolöschung, Faktoren und Redaktion. Prüfe Normaltext auf 4,5:1 und grosse Schrift sowie relevante Bedienelemente auf 3:1. Die wichtigsten Touchziele sind mindestens 44 CSS-Pixel hoch. Tabellen dürfen innerhalb eines beschrifteten Bereichs scrollen. Die Dokumentbreite muss der Gerätebreite folgen.

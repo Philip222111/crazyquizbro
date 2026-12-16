@@ -14,7 +14,7 @@ import { ReportProfile } from "../profiles/ReportProfile";
 import { useRead } from "./CoreOnlinePages";
 import { coreApi } from "./core-api";
 import { Pilot } from "./Pilot";
-import { QuestionLanguageField, useQuestionLanguage } from "./QuestionLanguage";
+import { OpenTriviaCredit } from "./QuestionLanguage";
 
 export function Identity({ player }: { player: CoreFriend }) {
   const avatar = player.details?.avatar;
@@ -311,22 +311,20 @@ function ChallengeForm({
   action: ReturnType<typeof useAuthAction>;
   disabled: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale: language, busy: languageBusy } = useI18n();
   const navigate = useNavigate();
-  const selection = useQuestionLanguage(account, "online");
   const request = useRef<{ language: string; id: string } | null>(null);
   return (
     <div className="friend-dialog">
       <Identity player={player} />
       <p>{t("Privates Duell · 10 Fragen ohne Rangwertung")}</p>
-      <QuestionLanguageField selection={selection} />
+      {language === "en" && <OpenTriviaCredit />}
       <Button
         className="friend-add"
         loading={action.pending}
-        disabled={disabled || selection.checking || selection.failed}
+        disabled={disabled || languageBusy}
         onClick={() =>
           void action.run(async () => {
-            const language = selection.language;
             if (request.current?.language !== language)
               request.current = { language, id: crypto.randomUUID() };
             const { matchId } = await coreApi.createLobby(

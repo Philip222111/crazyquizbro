@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronRight, Play, Search, Star } from "lucide-react";
-import { LanguageOption } from "../i18n/LanguageOption";
-import { isLocale, type Locale, type CategoryNode } from "@mindclash/shared";
+import { type CategoryNode } from "@mindclash/shared";
 import { CategoryCard } from "../components/gaming";
 import { Button, Card } from "../components/ui";
 import { useAuth } from "../auth/AuthProvider";
@@ -15,7 +14,7 @@ import {
 } from "../universe/catalog";
 import { useUniversePreferences } from "../universe/preferences";
 import { useCoreFeatures } from "./CoreFeatures";
-import { topicLanguages, topicSummary } from "./topicAvailability";
+import { topicPlayable, topicSummary } from "./topicAvailability";
 import "../dashboard/dashboard.css";
 import "../universe/universe.css";
 import "./core.css";
@@ -114,20 +113,16 @@ export default function CoreWorlds() {
   const { entries, byPath, byId } = indexCatalog(worlds.nodes ?? [], locale);
   const current = byPath.get(path)?.node;
   const parent = current?.parentId ? byId.get(current.parentId) : undefined;
-  const playableTopic = current && topicLanguages(current)?.length === 0
+  const playableTopic = current && !topicPlayable(current, locale)
     ? parent?.node
     : current;
-  const [choice, setChoice] = useState<{id:string; code:Locale}>();
-  const languages = playableTopic && topicLanguages(playableTopic);
-  const preference = choice && choice.id === playableTopic?.id ? choice.code : locale;
-  const language = languages?.includes(preference) ? preference : languages?.[0];
   const visible = filterCatalog(
     entries,
     { ...initialFilter, query: search, favorites: favoritesOnly,
       level: playableOnly ? "all" : "auto" },
     new Set(prefs.favoriteIds),
     locale,
-  ).filter(({ node }) => !playableOnly || topicLanguages(node)?.length !== 0);
+  ).filter(({ node }) => !playableOnly || topicPlayable(node, locale));
   const cards = (items: typeof entries) => (
     <div className="dash-worlds">
       {items.map(({ node, path, rootSlug }) => (
@@ -164,32 +159,16 @@ export default function CoreWorlds() {
           )}
           <h1>{current?.name ?? t("Wissenswelten")}</h1>
           {current && <p>{current.description}</p>}
-          {current && playableTopic && languages && language && features.training && (
-            <label className="world-language">
-              {t("Fragensprache")}
-              <select
-                className="language-picker"
-                data-flag={language}
-                value={language}
-                onChange={event => {
-                  const code = event.target.value;
-                  if (isLocale(code)) setChoice({id: playableTopic.id, code});
-                }}
-              >
-                {languages.map(code => (
-                  <LanguageOption key={code} code={code} count={playableTopic.trainingCounts?.[code]} />
-                ))}
-              </select>
-            </label>
+          {current?.trainingCounts && features.training && (
+            <p className="world-language">{topicSummary(current, t("In Vorbereitung"), locale)}</p>
           )}
-          {current?.trainingCounts && !language && <p>{t("In Vorbereitung")}</p>}
         </div>
         {current && (
           <div className="ds-actions core-world-actions">
-            {features.training && playableTopic && topicLanguages(playableTopic)?.length !== 0 && (
+            {features.training && playableTopic && topicPlayable(playableTopic, locale) && (
               <Link
                 className="ds-button ds-button--primary"
-                to={"/play?modus=training&welt=" + encodeURIComponent(playableTopic.id) + (language ? "&sprache=" + language : "")}
+                to={"/play?modus=training&welt=" + encodeURIComponent(playableTopic.id)}
               >
                 <Play size={16} aria-hidden="true" />
                 {playableTopic !== current && playableTopic.name + " · "}{t("Thema spielen")}

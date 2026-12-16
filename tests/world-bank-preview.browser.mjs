@@ -46,7 +46,7 @@ test(
           .filter({ hasText: /5/ })
           .waitFor();
         const selections = page.locator(".core-setup select");
-        assert.equal(await selections.first().inputValue(), language);
+        assert.equal(await page.locator("html").getAttribute("lang"), language);
         assert.equal(await selections.nth(1).inputValue(), "5");
         assert.equal(
           await page.evaluate(

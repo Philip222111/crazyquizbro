@@ -1090,3 +1090,7 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 ## ORIGINAL-01 · Gemeinsamer Fragenbestand
 
 [Auftrag](TASK_ORIGINAL_SIX.md) · [Prüfstand und Grenzen](../acceptance/ORIGINAL_SIX.md) · [Öffentlicher Katalog](../../tests/hosted-trial.integration.mjs) · [Sechs Sprachen](../../tests/world-bank-six.integration.mjs)
+
+## PLAY-07 · Lobby-Einstellungen und Hauptmenüsprache
+
+[Auftrag](TASK_LOBBY_SETTINGS.md) · [Abnahme](../acceptance/LOBBY_SETTINGS.md) · [Dialog und Spielstart](../../tests/core-game.browser.mjs) · [Mehrsprachige Pyramide](../../tests/pyramid-languages.integration.mjs)

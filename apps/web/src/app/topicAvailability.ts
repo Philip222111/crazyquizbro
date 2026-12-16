@@ -1,13 +1,8 @@
-import {
-  supportedLocales,
-  type Locale,
-  type CategoryNode,
-} from "@mindclash/shared";
+import { type Locale, type CategoryNode } from "@mindclash/shared";
 import { nativeNames } from "../i18n/messages";
 
-export function topicLanguages(node: CategoryNode) {
-  const counts = node.trainingCounts;
-  return counts && supportedLocales.filter((code) => (counts[code] ?? 0) >= 5);
+export function topicPlayable(node: CategoryNode, locale: Locale) {
+  return !node.trainingCounts || (node.trainingCounts[locale] ?? 0) >= 5;
 }
 
 export function topicSummary(
@@ -15,10 +10,8 @@ export function topicSummary(
   empty: string,
   preferred: Locale,
 ) {
-  const languages = topicLanguages(node);
-  if (!languages) return undefined;
-  const current = languages.includes(preferred) ? preferred : languages[0];
-  return current
-    ? nativeNames[current] + " · " + node.trainingCounts?.[current]
+  if (!node.trainingCounts) return undefined;
+  return topicPlayable(node, preferred)
+    ? nativeNames[preferred] + " · " + node.trainingCounts[preferred]
     : empty;
 }

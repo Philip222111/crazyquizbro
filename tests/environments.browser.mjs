@@ -201,7 +201,7 @@ test(
     await page.locator('.app-nav a[href="/universe"]').click();
     await scene(page, "worlds");
     await page.locator('.core-world a[href="/universe/geografie"]').click();
-    await page.locator(".world-language select").waitFor();
+    await page.locator(".core-world-actions").waitFor();
     await scene(page, "worlds");
     await page.locator('.app-nav a[href="/"]').click();
     await scene(page, "home");

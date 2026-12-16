@@ -36,6 +36,9 @@ export const showStateSchema = z.object({
   round: z.number().int(),
   players: z.record(z.string(), playerSchema),
   turns: z.record(z.string(), turnSchema),
+  // Only new multilingual runs carry per-seat language choices and translated snapshots.
+  languages: z.record(z.string(), z.string()).optional(),
+  translations: z.record(z.string(), z.record(z.string(), pinned)).optional(),
   questions: z.array(
     z.object({
       primary: pinned,
