@@ -106,6 +106,7 @@ export type OwnProfile = PlayerIdentity & {
   edit: ProfileEdit;
   settings: ProfileSettings;
   privacy: ProfilePrivacy;
+  visibilityChosen: boolean;
   knowledge: ProfileKnowledge;
   interestTopics: ProfileTopic[];
   complete: number;

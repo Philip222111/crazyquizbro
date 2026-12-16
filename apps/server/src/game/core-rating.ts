@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import {
   initialRating,
   pyramidRules,
+  type CoreLeaderboard,
   type CoreProgress,
   type CoreRank,
   type ModeStats,
@@ -89,13 +90,13 @@ export async function rateMatch(
 const rankingFor = (source: Prisma.Sql) => Prisma.sql`
   WITH ranked AS (
     SELECT r."userId" AS id, value, matches, u.username, p."displayName",
-      (s."profileVisibility" = 'PUBLIC') AS public,
+      (s."profileVisibility" = 'PUBLIC' AND p."userId" IS NOT NULL) AS public,
       (rank() OVER (ORDER BY value DESC))::int AS position
     FROM ${source} r
     JOIN "User" u ON u.id = r."userId"
-    JOIN "PlayerProfile" p ON p."userId" = u.id
+    LEFT JOIN "PlayerProfile" p ON p."userId" = u.id
     LEFT JOIN "UserSettings" s ON s."userId" = u.id
-    WHERE u.status = 'ACTIVE' AND u."emailVerified" AND r.matches > 0
+    WHERE u.status = 'ACTIVE' AND u."emailVerified" AND NOT u.guest AND r.matches > 0
   )`;
 
 const ranking = rankingFor(Prisma.sql`"CoreRating"`);
@@ -120,11 +121,15 @@ export async function seasonBoard(tx: Tx, now = new Date()) {
 }
 
 export function leaderboard(tx: Tx, board = ranking) {
-  return tx.$queryRaw<
-    (CoreRank & { id: string; username: string; displayName: string })[]
-  >`
-    ${board} SELECT id, username, "displayName", value, matches, position FROM ranked
-    WHERE public ORDER BY position, username LIMIT 100`;
+  // Rank everyone first. Private identities never leave the database.
+  return tx.$queryRaw<CoreLeaderboard>`
+    ${board}
+    SELECT position, value, matches,
+      CASE WHEN public THEN id END AS id,
+      CASE WHEN public THEN username END AS username,
+      CASE WHEN public THEN "displayName" END AS "displayName"
+    FROM ranked
+    ORDER BY position, ranked.id LIMIT 100`;
 }
 
 export function experience(correct: number) {

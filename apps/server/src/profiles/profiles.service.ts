@@ -133,6 +133,7 @@ export class ProfilesService {
           }),
           ...(input.privacy
             ? {
+                visibilityChosen: true,
                 profileVisibility: input.privacy.publicProfile
                   ? "PUBLIC"
                   : "PRIVATE",

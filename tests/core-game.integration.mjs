@@ -396,15 +396,23 @@ test(
     assert.deepEqual(progress.rank, { value: 1016, matches: 1, position: 1 });
     assert.equal(progress.categories[0].correct, 20);
     assert.deepEqual(progress.milestones,{correct:20, bestCombo:10, worlds:1,pyramid:0,xp:200,level:1,nextLevel:250});
-    assert.deepEqual(await good(null, "/leaderboard"), []);
-    assert.deepEqual((await good(null, "/leaderboard/season")).rows, []);
+    const hiddenRows = [
+      { position: 1, value: 1016, matches: 1, id: null, username: null, displayName: null },
+      { position: 2, value: 984, matches: 1, id: null, username: null, displayName: null },
+    ];
+    assert.deepEqual(await good(null, "/leaderboard"), hiddenRows);
+    assert.deepEqual((await good(null, "/leaderboard/season")).rows, hiddenRows);
     await db.userSettings.update({
       where: { userId: player.id },
       data: { profileVisibility: "PUBLIC" },
     });
     assert.equal((await good(null, "/leaderboard"))[0].value, 1016);
     const season = await good(null, "/leaderboard/season");
-    assert.equal(season.rows.length, 1);
+    assert.equal(season.rows.length, 2);
+    assert.equal(season.rows[0].id, player.id);
+    assert.equal(season.rows[0].username, player.username);
+    assert.deepEqual(season.rows[1], hiddenRows[1]);
+    assert.deepEqual(await good(null, "/leaderboard"), season.rows);
     assert.equal(season.rows[0].value, 1016);
     assert.equal(season.rows[0].matches, 1);
     assert.deepEqual((await seasonBoard(db, new Date(season.end))).rows, []);

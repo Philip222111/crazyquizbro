@@ -85,7 +85,8 @@ test("PostgreSQL connection, migration ledger, UTC timestamps and all models", a
     await db.$queryRaw`SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()`;
   assert.deepEqual(
     tables.map((row) => row.table_name).filter((name) => name !== "_prisma_migrations").sort(),
-    Prisma.dmmf.datamodel.models.map((model) => model.dbName ?? model.name).sort(),
+    // The public trial migration also installs one SQL-only table.
+    [...Prisma.dmmf.datamodel.models.map((model) => model.dbName ?? model.name), "TrialFingerprint"].sort(),
   );
   for (const table of [
     "CanonicalAnswerSet",

@@ -391,7 +391,58 @@ test(
     await db.equipment.create({
       data: { userId: editor.id, slot: "suit", item: "suit.ion" },
     });
+    // Isolated standings fixtures. The integration suite rates a real duel.
+    await db.coreRating.createMany({
+      data: [
+        { userId: player.id, value: 1042, matches: 3 },
+        { userId: editor.id, value: 995, matches: 2 },
+      ],
+    });
     await playerPage.goto(origin + "/leaderboards");
+    const prompt = playerPage.getByRole("dialog", { name: "Dein Profil in der Rangliste" });
+    await prompt.waitFor();
+    await captureLobby(playerPage, "choice");
+    await prompt.getByRole("button", { name: "Öffentlich spielen" }).click();
+    const playerLink = playerPage.locator(".ranking-player").filter({ hasText: "@" + player.username });
+    await playerLink.waitFor();
+    assert.equal(await playerPage.locator(".ranking-anonymous").count(), 1);
+    assert.equal(await playerPage.locator(".ranking-table tr").last().locator("a").count(), 0);
+    await captureLobby(playerPage, "world");
+    await playerPage.reload();
+    await playerPage.getByRole("button", { name: /Profil.*Öffentlich/ }).waitFor();
+    assert.equal(await prompt.count(), 0);
+    await editorPage.goto(origin + "/leaderboards");
+    const anonymous = editorPage.getByRole("button", { name: "Anonym spielen" });
+    await anonymous.waitFor();
+    await captureLobby(editorPage, "choice-mobile");
+    await anonymous.click();
+    await anonymous.waitFor({ state: "hidden" });
+    await editorPage.reload();
+    await editorPage.getByRole("button", { name: /Profil.*Anonym/ }).waitFor();
+    await editorPage.locator(".ranking-anonymous").waitFor();
+    assert.equal(await editorPage.locator("dialog[open]").count(), 0);
+    await captureLobby(editorPage, "world-mobile");
+    await editorPage.locator(".ranking-player").click();
+    await editorPage.waitForURL(origin + "/profile/" + player.username);
+    await editorPage.locator(".profile-hero").filter({ hasText: player.username }).waitFor();
+    await playerPage.getByRole("button", { name: /Profil.*Öffentlich/ }).click();
+    await prompt.getByRole("link", { name: "Datenschutz" }).click();
+    const publicSetting = playerPage.getByRole("checkbox", { name: "Öffentliches Spielerprofil" });
+    await publicSetting.waitFor();
+    assert.ok(await publicSetting.isChecked());
+    assert.equal(await playerPage.locator(".profile-checkbox input").count(), 5);
+    await publicSetting.uncheck();
+    await playerPage.getByRole("button", { name: "Einstellungen speichern" }).click();
+    await playerPage.getByText("Deine Einstellungen wurden gespeichert.").waitFor();
+    await editorPage.reload();
+    await editorPage.getByText("Dieses Spielerprofil ist öffentlich nicht verfügbar.").waitFor();
+    await playerPage.goto(origin + "/leaderboards");
+    await playerPage.getByRole("button", { name: /Profil.*Anonym/ }).waitFor();
+    await playerPage.locator(".ranking-anonymous").nth(1).waitFor();
+    assert.equal(await playerLink.count(), 0);
+    assert.equal(await prompt.count(), 0);
+    await editorPage.goto(origin + "/friends");
+    await db.coreRating.deleteMany({ where: { userId: { in: [player.id, editor.id] } } });
     const standings = playerPage.locator(".core-standings .ds-segments");
     await checkSelection(standings);
     await standings.getByRole("button", { name: "Quartalssaison" }).press("Enter");

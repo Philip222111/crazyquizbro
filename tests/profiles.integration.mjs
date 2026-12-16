@@ -133,6 +133,7 @@ test(
     assert.equal((await read(first.username, "")).status, 404);
     assert.equal((await read("does-not-exist", "")).status, 404);
     let profile = (await read()).data;
+    assert.equal(profile.visibilityChosen, false);
     const original = profile;
     const staleTab = { cookie: otherCookie, expectedAccount: original.id };
     for (const path of ["me", "me/public-preview", "me/export"])
@@ -222,6 +223,7 @@ test(
     });
     assert.equal(result.status, 200);
     profile = result.data;
+    assert.equal(profile.visibilityChosen, true);
     assert.equal(profile.complete, 6);
     assert.deepEqual(profile.knowledge.loadout, [b, a, c]);
     const readPublicFields = () =>

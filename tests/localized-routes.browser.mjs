@@ -160,6 +160,12 @@ for (const locale of locales)
                   (await surface.innerText()).slice(0, 300),
               );
             });
+          if (path === "/leaderboards") {
+            const choice = page.getByRole("dialog", { name: labels["Dein Profil in der Rangliste"] });
+            await choice.getByRole("button", { name: labels["Öffentlich spielen"] }).waitFor();
+            await choice.getByRole("button", { name: labels["Anonym spielen"] }).waitFor();
+            assert.ok(await choice.evaluate((el) => el.scrollWidth <= el.clientWidth), locale);
+          }
           if (path === "/system")
             await page.locator(".category-panel li").first().waitFor();
           if (locale !== "de") {

@@ -174,3 +174,5 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 [PLAY-07 vom 16. Dezember 2026](TASK_LOBBY_SETTINGS.md) · Lobby-Einstellungen und Hauptmenüsprache. [Abnahme](../acceptance/LOBBY_SETTINGS.md)
 
 [PLAY-08 vom 16. Dezember 2026](TASK_BUTTON_HIERARCHY.md) · Button-Hierarchie im gesamten Spiel. [Abnahme](../acceptance/BUTTON_HIERARCHY.md)
+
+[RANK-01 vom 16. Dezember 2026](TASK_RANKING_VISIBILITY.md) · Öffentliche Weltrangliste. [Abnahme](../acceptance/RANKING_VISIBILITY.md)
