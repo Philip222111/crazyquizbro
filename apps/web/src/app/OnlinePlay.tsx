@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { JoinCard, JoinShortcut, LobbyArt, useInvitation } from "../lobby/Entry";
+import {
+  JoinCard,
+  JoinShortcut,
+  LobbyArt,
+  useInvitation,
+} from "../lobby/Entry";
 import { QueueClock } from "./QueueClock";
 import { useCoreFeatures } from "./CoreFeatures";
 import { Link } from "react-router-dom";
@@ -32,7 +37,8 @@ export function OnlinePlay({
   const navigate = useNavigate();
   const { training } = useCoreFeatures();
   const player = usePlayer();
-  const needsPublic = mode === "ranked" && !player.profile?.privacy.publicProfile;
+  const needsPublic =
+    mode === "ranked" && !player.profile?.privacy.publicProfile;
   const invitation = useInvitation(code, "unranked");
   const [capacity, setCapacity] = useState<number>(
     () => teamCapacities.find((value) => String(value / 2) === format) ?? 2,
@@ -74,7 +80,11 @@ export function OnlinePlay({
           return;
         acceptQueue(result);
       } catch (reason) {
-        if (!controller.signal.aborted && !action.current && observed === revision.current)
+        if (
+          !controller.signal.aborted &&
+          !action.current &&
+          observed === revision.current
+        )
           setPollError(errorLabel(reason));
       } finally {
         pending = false;
@@ -151,26 +161,45 @@ export function OnlinePlay({
             variant="outline"
             disabled={busy}
             onClick={() =>
-              void run((signal) => coreApi.cancel(account, signal), (next) => acceptQueue(next, true))
+              void run(
+                (signal) => coreApi.cancel(account, signal),
+                (next) => acceptQueue(next, true),
+              )
             }
           >
             {t("Suche abbrechen")}
           </Button>
           {training && (
-            <Button variant="ghost" disabled={busy} onClick={() =>
-              void run((signal) => coreApi.cancel(account, signal), next => {
-                acceptQueue(next, true);
-                if (next.status === "idle") void navigate("/play?modus=training");
-              })
-            }>{t("Suche beenden und gegen Bots trainieren")}</Button>
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() =>
+                void run(
+                  (signal) => coreApi.cancel(account, signal),
+                  (next) => {
+                    acceptQueue(next, true);
+                    if (next.status === "idle")
+                      void navigate("/play?modus=training");
+                  },
+                )
+              }
+            >
+              {t("Suche beenden und gegen Bots trainieren")}
+            </Button>
           )}
         </div>
       ) : (
         <>
-          {ended && <p role="status">
-            {t("Die Suche ist beendet. Du kannst erneut suchen.")}{" "}
-            {training && <Link to="/play?modus=training">{t("Training gegen Bots")}</Link>}
-          </p>}
+          {ended && (
+            <p role="status">
+              {t("Die Suche ist beendet. Du kannst erneut suchen.")}{" "}
+              {training && (
+                <Link to="/play?modus=training">
+                  {t("Training gegen Bots")}
+                </Link>
+              )}
+            </p>
+          )}
           <div className="entry-grid" data-invite={!!code}>
             {mode === "unranked" && !code && <JoinShortcut />}
             <section className="entry-tile">
@@ -179,14 +208,24 @@ export function OnlinePlay({
               {needsPublic ? (
                 player.profile ? (
                   <>
-                    <p>{t("Für Ranked brauchst du ein öffentliches Profil.")}</p>
+                    <p>
+                      {t("Für Ranked brauchst du ein öffentliches Profil.")}
+                    </p>
                     <div className="entry-buttons">
-                      <RankingVisibility key={player.profile.id} profile={player.profile} placement="ranked" />
+                      <RankingVisibility
+                        key={player.profile.id}
+                        profile={player.profile}
+                        placement="ranked"
+                      />
                     </div>
                   </>
                 ) : player.error ? (
-                  <Button variant="outline" onClick={player.reload}>{t("Erneut laden")}</Button>
-                ) : <p role="status">{t("Wird geladen …")}</p>
+                  <Button variant="outline" onClick={player.reload}>
+                    {t("Erneut laden")}
+                  </Button>
+                ) : (
+                  <p role="status">{t("Wird geladen …")}</p>
+                )
               ) : (
                 <>
                   <fieldset className="core-form" disabled={busy}>
@@ -295,7 +334,11 @@ export function OnlinePlay({
           {mode === "unranked" && <ModeSummary mode={mode} />}
         </>
       )}
-      {pollError && <p role="alert" data-queue-error>{label(pollError)}</p>}
+      {pollError && (
+        <p role="alert" data-queue-error>
+          {label(pollError)}
+        </p>
+      )}
       {error && <p role="alert">{label(error)}</p>}
     </Card>
   );

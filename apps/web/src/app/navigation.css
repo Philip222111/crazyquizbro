@@ -668,7 +668,7 @@
   .app-mark::after {
     content: "MINDCLASH";
     color: LinkText;
-    font: 800 clamp(.75rem, 4vw, 1.2rem)/1 var(--font-display);
+    font: 800 clamp(0.75rem, 4vw, 1.2rem)/1 var(--font-display);
     overflow-wrap: anywhere;
   }
 }

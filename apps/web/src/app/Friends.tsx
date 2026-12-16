@@ -42,7 +42,10 @@ export default function CoreFriends() {
       </header>
       <div className="friend-panel friend-empty">
         <UsersRound size={40} aria-hidden="true" />
-        <SignInActions returnTo="/friends" message={t("Melde dich an, um Freunde zu finden.")} />
+        <SignInActions
+          returnTo="/friends"
+          message={t("Melde dich an, um Freunde zu finden.")}
+        />
       </div>
     </article>
   );
@@ -53,9 +56,19 @@ function Friends({ account }: { account: string }) {
   const navigate = useNavigate();
   const action = useAuthAction();
   const [params, setParams] = useSearchParams();
-  const tab = Math.max(0, ["friends","requests","invites","blocked"].indexOf(params.get("tab") ?? ""));
-  function setTab(index:number) {
-    setParams(index ? {tab:["friends","requests","invites","blocked"][index]!} : {}, {replace:true});
+  const tab = Math.max(
+    0,
+    ["friends", "requests", "invites", "blocked"].indexOf(
+      params.get("tab") ?? "",
+    ),
+  );
+  function setTab(index: number) {
+    setParams(
+      index
+        ? { tab: ["friends", "requests", "invites", "blocked"][index]! }
+        : {},
+      { replace: true },
+    );
   }
   const [term, setTerm] = useState("");
   const [add, setAdd] = useState(false);
@@ -208,7 +221,10 @@ function Friends({ account }: { account: string }) {
     return items.length ? (
       <ul>
         {items.map((invite) => (
-          <li key={"roomId" in invite ? "show-" + invite.roomId : invite.matchId} className="friend-line">
+          <li
+            key={"roomId" in invite ? "show-" + invite.roomId : invite.matchId}
+            className="friend-line"
+          >
             <Mail aria-hidden="true" />
             <strong>
               {t("Einladung von {name}", { name: invite.host })}
@@ -221,7 +237,11 @@ function Friends({ account }: { account: string }) {
                 void action.run(async () => {
                   const signal = new AbortController().signal;
                   if ("roomId" in invite) {
-                    const room = await showApi.join(account, { id: invite.roomId }, signal);
+                    const room = await showApi.join(
+                      account,
+                      { id: invite.roomId },
+                      signal,
+                    );
                     void navigate("/quizshow/" + room.roomId);
                   } else {
                     await coreApi.accept(account, invite.matchId, signal);
@@ -257,7 +277,13 @@ function Friends({ account }: { account: string }) {
           {t("Freund hinzufügen")}
         </Button>
       </header>
-      {queue.value?.status === "waiting" && <QueueNotice account={account} queue={queue.value} reload={queue.reload} />}
+      {queue.value?.status === "waiting" && (
+        <QueueNotice
+          account={account}
+          queue={queue.value}
+          reload={queue.reload}
+        />
+      )}
       <PlayerSearch
         term={term}
         update={setTerm}

@@ -161,10 +161,19 @@ for (const locale of locales)
               );
             });
           if (path === "/leaderboards") {
-            const choice = page.getByRole("dialog", { name: labels["Dein Profil in der Rangliste"] });
-            await choice.getByRole("button", { name: labels["Öffentlich spielen"] }).waitFor();
-            await choice.getByRole("button", { name: labels["Privat spielen"] }).waitFor();
-            assert.ok(await choice.evaluate((el) => el.scrollWidth <= el.clientWidth), locale);
+            const choice = page.getByRole("dialog", {
+              name: labels["Dein Profil in der Rangliste"],
+            });
+            await choice
+              .getByRole("button", { name: labels["Öffentlich spielen"] })
+              .waitFor();
+            await choice
+              .getByRole("button", { name: labels["Privat spielen"] })
+              .waitFor();
+            assert.ok(
+              await choice.evaluate((el) => el.scrollWidth <= el.clientWidth),
+              locale,
+            );
           }
           if (path === "/system")
             await page.locator(".category-panel li").first().waitFor();

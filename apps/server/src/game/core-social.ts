@@ -27,20 +27,22 @@ export async function searchPlayers(tx: Tx, id: string, term: string) {
       id: { not: id },
       coreBlocks: { none: { blockedId: id } },
       coreBlockedBy: { none: { userId: id } },
-      OR: exact ? [{username:normalizeUsername(term.slice(1))}] : [
-        { username: normalizeUsername(term) },
-        {
-          settings: { profileVisibility: "PUBLIC" },
-          OR: [
-            { username: { startsWith: prefix, mode: "insensitive" } },
+      OR: exact
+        ? [{ username: normalizeUsername(term.slice(1)) }]
+        : [
+            { username: normalizeUsername(term) },
             {
-              profile: {
-                displayName: { startsWith: prefix, mode: "insensitive" },
-              },
+              settings: { profileVisibility: "PUBLIC" },
+              OR: [
+                { username: { startsWith: prefix, mode: "insensitive" } },
+                {
+                  profile: {
+                    displayName: { startsWith: prefix, mode: "insensitive" },
+                  },
+                },
+              ],
             },
           ],
-        },
-      ],
     },
     select: { ...identity, settings: { select: { profileVisibility: true } } },
     orderBy: { username: "asc" },
@@ -58,10 +60,27 @@ export async function searchPlayers(tx: Tx, id: string, term: string) {
 // Header refreshes only need a count. Never load friend profiles or presence here.
 export async function invitationCount(tx: Tx, now: Date, id: string) {
   const [lobbies, shows] = await Promise.all([
-    tx.coreInvite.count({where:{userId:id,lobby:{match:{gamePhase:"WAITING_FOR_PLAYERS", gameDueAt:{gt:now},creator:{isNot:null}}}}}),
-    tx.quizshowInvite.count({where:{userId:id,host:activePlayer,room:{phase:"LOBBY",expiresAt:{gt:now}}}}),
+    tx.coreInvite.count({
+      where: {
+        userId: id,
+        lobby: {
+          match: {
+            gamePhase: "WAITING_FOR_PLAYERS",
+            gameDueAt: { gt: now },
+            creator: { isNot: null },
+          },
+        },
+      },
+    }),
+    tx.quizshowInvite.count({
+      where: {
+        userId: id,
+        host: activePlayer,
+        room: { phase: "LOBBY", expiresAt: { gt: now } },
+      },
+    }),
   ]);
-  return {count:lobbies + shows};
+  return { count: lobbies + shows };
 }
 
 export async function social(
@@ -156,10 +175,12 @@ export async function changeSocial(
   const block = { userId: id, blockedId: other };
   if (action === "block" || action === "remove") {
     await tx.quizshowInvite.deleteMany({
-      where: { OR: [
-        { userId: id, hostId: other },
-        { userId: other, hostId: id },
-      ] },
+      where: {
+        OR: [
+          { userId: id, hostId: other },
+          { userId: other, hostId: id },
+        ],
+      },
     });
     await tx.coreInvite.deleteMany({
       where: {

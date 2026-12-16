@@ -39,7 +39,11 @@ import { Rematch } from "./LobbyControls";
 import "../app/core.css";
 import "./match.css";
 
-function useMatchCues(snapshot: GameSnapshot | undefined, audible: boolean, connected: boolean) {
+function useMatchCues(
+  snapshot: GameSnapshot | undefined,
+  audible: boolean,
+  connected: boolean,
+) {
   const shouldSignal = useGameAudio(audio, connected, audible);
   const previous = useRef<GameSnapshot>(undefined);
   useEffect(() => {
@@ -373,7 +377,13 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                         resultError={resultError}
                         refresh={session.refresh}
                       >
-                        {state.status === "guest" && result && <p>{t("Der Link zur letzten Gastrunde bleibt beim Neuladen in diesem Tab erhalten. Mit einem Konto sammelst du ab der Anmeldung deine eigene Statistik.")}</p>}
+                        {state.status === "guest" && result && (
+                          <p>
+                            {t(
+                              "Der Link zur letzten Gastrunde bleibt beim Neuladen in diesem Tab erhalten. Mit einem Konto sammelst du ab der Anmeldung deine eigene Statistik.",
+                            )}
+                          </p>
+                        )}
                         <div className="ds-actions result-actions">
                           {gameMode === "TRAINING" && result && (
                             <RepeatTraining account={account} matchId={id} />

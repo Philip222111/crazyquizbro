@@ -25,7 +25,8 @@ test("Hosting routes proxy API and Socket.IO requests to the configured Render o
     source: "/realtime/socket.io/:path*",
     destination: "https://example.onrender.com/realtime/socket.io/:path*",
   });
-  process.env.MINDCLASH_RENDER_ORIGIN = "https://example.onrender.com.bad.invalid";
+  process.env.MINDCLASH_RENDER_ORIGIN =
+    "https://example.onrender.com.bad.invalid";
   await assert.rejects(import("../vercel.ts?invalid"), /HTTPS Render origin/);
 });
 

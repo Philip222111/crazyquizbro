@@ -40,7 +40,10 @@ export function useRead<T>(
       } finally {
         pending = false;
         if (poll && !controller.signal.aborted && !document.hidden)
-          timer = setTimeout(() => void refresh(), typeof poll === "number" ? poll : poll(last));
+          timer = setTimeout(
+            () => void refresh(),
+            typeof poll === "number" ? poll : poll(last),
+          );
       }
     }
     function visibility() {

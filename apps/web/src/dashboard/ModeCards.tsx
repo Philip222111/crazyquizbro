@@ -1,5 +1,11 @@
 import { useI18n } from "../i18n/LanguageProvider";
-import { ArrowDownRight, ArrowUpRight, Clock3, Play, UsersRound } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Clock3,
+  Play,
+  UsersRound,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { modes, type GameMode } from "./previewCatalog";
 import { availabilityLabels, type Availability } from "../app/availability";

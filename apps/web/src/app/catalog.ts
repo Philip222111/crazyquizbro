@@ -1,5 +1,11 @@
 import { House, Swords, Globe, Trophy, Users } from "lucide-react";
-export const sections = ["Allgemein", "Gameplay", "Audio", "Konto", "Datenschutz"] as const;
+export const sections = [
+  "Allgemein",
+  "Gameplay",
+  "Audio",
+  "Konto",
+  "Datenschutz",
+] as const;
 export const coreNavigation = {
   home: ["/", "Start", House],
   worlds: ["/universe", "Wissenswelten", Globe],

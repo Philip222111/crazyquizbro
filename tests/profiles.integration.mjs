@@ -371,68 +371,130 @@ test(
     );
 
     // Isolated shop fixtures must belong only to the account being removed.
-    await database.db.coinEntry.createMany({data:[
-      {userId:original.id,reference:"game:profile-test",amount:20},
-      {userId:original.id,reference:"item:helmet.crown",amount:-20},
-    ]});
-    await database.db.equipment.create({data:{userId:original.id,slot:"helmet",item:"helmet.crown"}});
+    await database.db.coinEntry.createMany({
+      data: [
+        { userId: original.id, reference: "game:profile-test", amount: 20 },
+        { userId: original.id, reference: "item:helmet.crown", amount: -20 },
+      ],
+    });
+    await database.db.equipment.create({
+      data: { userId: original.id, slot: "helmet", item: "helmet.crown" },
+    });
     const fact = randomUUID();
-    await database.db.quizshowExposure.create({data:{userId:original.id,canonical:fact,seenAt:new Date()}});
+    await database.db.quizshowExposure.create({
+      data: { userId: original.id, canonical: fact, seenAt: new Date() },
+    });
     const { db } = database;
     const owner = original.id;
     const peer = (await read("me", otherCookie)).data.id;
     const seat = randomUUID();
     const standing = {
-      id: seat, status: "BANKED", correct: 2, reached: 2, secured: 2, used: [], averageMs: 530,
+      id: seat,
+      status: "BANKED",
+      correct: 2,
+      reached: 2,
+      secured: 2,
+      used: [],
+      averageMs: 530,
     };
     const room = await db.quizshowRoom.create({
       data: {
-        code: "PRIVATE1", hostSeat: seat, language: "de", phase: "LOBBY",
-        expiresAt: new Date(Date.now() + 60000), state: { internal: "hidden-test-state" },
-        seats: { create: { id: seat, userId: owner, name: "Test", avatar: "weltraum", seenAt: new Date() } },
+        code: "PRIVATE1",
+        hostSeat: seat,
+        language: "de",
+        phase: "LOBBY",
+        expiresAt: new Date(Date.now() + 60000),
+        state: { internal: "hidden-test-state" },
+        seats: {
+          create: {
+            id: seat,
+            userId: owner,
+            name: "Test",
+            avatar: "weltraum",
+            seenAt: new Date(),
+          },
+        },
         invites: { create: { hostId: owner, userId: peer } },
-        results: { create: { run: 1, endedAt: new Date(), standings: [
-          standing, { ...standing, id: randomUUID(), correct: 7 },
-        ] } },
+        results: {
+          create: {
+            run: 1,
+            endedAt: new Date(),
+            standings: [
+              standing,
+              { ...standing, id: randomUUID(), correct: 7 },
+            ],
+          },
+        },
       },
     });
     const match = await db.match.create({
       data: {
-        mode: "UNRANKED", creatorId: peer, ruleVersion: "test",
-        coreLobby: { create: { code: "PRIVATE2", invites: { create: { userId: owner } } } },
+        mode: "UNRANKED",
+        creatorId: peer,
+        ruleVersion: "test",
+        coreLobby: {
+          create: { code: "PRIVATE2", invites: { create: { userId: owner } } },
+        },
       },
     });
     const question = await db.question.create({
       data: {
-        categoryId: child.id, type: "MULTIPLE_CHOICE", difficulty: "EASY",
-        language: "de", text: "Testfrage", explanation: "hidden-test-explanation",
+        categoryId: child.id,
+        type: "MULTIPLE_CHOICE",
+        difficulty: "EASY",
+        language: "de",
+        text: "Testfrage",
+        explanation: "hidden-test-explanation",
       },
     });
     const ticket = await db.questionReport.create({
       data: {
-        reporterId: owner, questionId: question.id, questionVersion: 1,
-        reason: "WORDING", language: "de",
+        reporterId: owner,
+        questionId: question.id,
+        questionVersion: 1,
+        reason: "WORDING",
+        language: "de",
       },
     });
-    await db.coreRating.create({ data: { userId: owner, value: 1012, matches: 1 } });
+    await db.coreRating.create({
+      data: { userId: owner, value: 1012, matches: 1 },
+    });
     await db.coreFriendship.create({
-      data: { id: [owner, peer].sort().join(":"), requesterId: owner, recipientId: peer, accepted: true },
+      data: {
+        id: [owner, peer].sort().join(":"),
+        requesterId: owner,
+        recipientId: peer,
+        accepted: true,
+      },
     });
     const ownData = (await read("me/export")).data;
     assert.equal(ownData.shop.entries.length, 2);
     assert.equal(ownData.shop.equipment[0].item, "helmet.crown");
     assert.deepEqual(ownData.multiplayer.rating, { value: 1012, matches: 1 });
     assert.equal(ownData.multiplayer.relationships[0].recipientId, peer);
-    assert.deepEqual(ownData.multiplayer.matchInvites, [{ matchId: match.id, userId: owner }]);
-    assert.deepEqual(ownData.multiplayer.showInvites, [{ roomId: room.id, hostId: owner, userId: peer }]);
-    assert.deepEqual(ownData.quizshow[0].results.map(row => row.correct), [2]);
-    assert.deepEqual(ownData.questionReports.map(row => row.id), [ticket.id]);
+    assert.deepEqual(ownData.multiplayer.matchInvites, [
+      { matchId: match.id, userId: owner },
+    ]);
+    assert.deepEqual(ownData.multiplayer.showInvites, [
+      { roomId: room.id, hostId: owner, userId: peer },
+    ]);
+    assert.deepEqual(
+      ownData.quizshow[0].results.map((row) => row.correct),
+      [2],
+    );
+    assert.deepEqual(
+      ownData.questionReports.map((row) => row.id),
+      [ticket.id],
+    );
     assert.doesNotMatch(JSON.stringify(ownData), /PRIVATE[12]|hidden-test/);
     const exported = await read("me/export", otherCookie);
     assert.deepEqual(exported.data.questionReports, []);
     assert.deepEqual(exported.data.quizshowHistory, []);
-    assert.deepEqual((await read("me/export")).data.quizshowHistory.map(q=>q.canonical),[fact]);
-    assert.deepEqual(exported.data.shop,{entries:[],equipment:[]});
+    assert.deepEqual(
+      (await read("me/export")).data.quizshowHistory.map((q) => q.canonical),
+      [fact],
+    );
+    assert.deepEqual(exported.data.shop, { entries: [], equipment: [] });
     assert.equal(exported.data.account.email, other.email);
     assert.ok(exported.data.activity.sessions.length > 0);
     assert.equal(exported.data.activity.status, "ACTIVE");
@@ -504,20 +566,45 @@ test(
       },
     });
     assert.equal(deleted.status, "ANONYMIZED");
-    assert.equal(await database.db.quizshowExposure.count({where:{userId:original.id}}),0);
-    assert.equal(await database.db.coinEntry.count({where:{userId:original.id}}),0);
-    assert.equal(await database.db.equipment.count({where:{userId:original.id}}),0);
+    assert.equal(
+      await database.db.quizshowExposure.count({
+        where: { userId: original.id },
+      }),
+      0,
+    );
+    assert.equal(
+      await database.db.coinEntry.count({ where: { userId: original.id } }),
+      0,
+    );
+    assert.equal(
+      await database.db.equipment.count({ where: { userId: original.id } }),
+      0,
+    );
     assert.equal(await db.coreFriendship.count(), 0);
     assert.equal(await db.coreInvite.count(), 0);
     assert.equal(await db.quizshowInvite.count(), 0);
     assert.equal(await db.coreRating.count({ where: { userId: owner } }), 0);
-    const priorSeat = await db.quizshowSeat.findUniqueOrThrow({ where: { id: seat } });
+    const priorSeat = await db.quizshowSeat.findUniqueOrThrow({
+      where: { id: seat },
+    });
     assert.equal(priorSeat.userId, null);
     assert.equal(priorSeat.name, "Ehemaliger Spieler");
     assert.equal(priorSeat.removed, true);
-    assert.equal((await db.quizshowRoom.findUniqueOrThrow({ where: { id: room.id } })).phase, "CANCELLED");
-    assert.equal((await db.questionReport.findUniqueOrThrow({ where: { id: ticket.id } })).reporterId, null);
-    assert.equal((await read("me/export", otherCookie)).data.multiplayer.relationships.length, 0);
+    assert.equal(
+      (await db.quizshowRoom.findUniqueOrThrow({ where: { id: room.id } }))
+        .phase,
+      "CANCELLED",
+    );
+    assert.equal(
+      (await db.questionReport.findUniqueOrThrow({ where: { id: ticket.id } }))
+        .reporterId,
+      null,
+    );
+    assert.equal(
+      (await read("me/export", otherCookie)).data.multiplayer.relationships
+        .length,
+      0,
+    );
     assert.equal((await read("me/export", cookie)).status, 401);
     assert.equal(deleted.passwordHash, null);
     assert.equal(deleted.profile.displayName, "Ehemaliger Spieler");

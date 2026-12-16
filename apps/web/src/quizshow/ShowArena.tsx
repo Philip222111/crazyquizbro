@@ -277,7 +277,8 @@ export function ShowRound({
               }
               disabled={hidden || !answering || busy || !connected}
               onClick={() => {
-                if (sound && frame.settings.effects) void showAudio.play("answerSelected");
+                if (sound && frame.settings.effects)
+                  void showAudio.play("answerSelected");
                 void act({
                   kind: "answer",
                   round: frame.round,

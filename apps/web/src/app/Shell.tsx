@@ -105,17 +105,19 @@ function useNetwork() {
       if (controller || document.hidden) return;
       controller = new AbortController();
       const { signal } = controller;
-      void getHealth(signal).then(
-        (v) => {
-          if (!signal.aborted)
-            setStatus(v.status === "ok" ? "ready" : "degraded");
-        },
-        () => {
-          if (!signal.aborted) setStatus("unreachable");
-        },
-      ).finally(() => {
-        if (controller?.signal === signal) controller = undefined;
-      });
+      void getHealth(signal)
+        .then(
+          (v) => {
+            if (!signal.aborted)
+              setStatus(v.status === "ok" ? "ready" : "degraded");
+          },
+          () => {
+            if (!signal.aborted) setStatus("unreachable");
+          },
+        )
+        .finally(() => {
+          if (controller?.signal === signal) controller = undefined;
+        });
     }
     refresh();
     document.addEventListener("visibilitychange", refresh);
@@ -178,11 +180,15 @@ function ApplicationShell() {
   const platform = usePlatform();
   const busy = useNavigation().state === "loading";
   const matches = useMatches();
-  const mode = pathname === "/play" && playMode(
-    new URLSearchParams(search),
-    auth.state.status === "guest" && features.training && !features.online,
-  );
-  const title = mode ? t(modeNames[mode]) : label(String(matches.at(-1)?.handle || "Seite nicht gefunden"));
+  const mode =
+    pathname === "/play" &&
+    playMode(
+      new URLSearchParams(search),
+      auth.state.status === "guest" && features.training && !features.online,
+    );
+  const title = mode
+    ? t(modeNames[mode])
+    : label(String(matches.at(-1)?.handle || "Seite nicht gefunden"));
   const content = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
   const frame = useRef<HTMLDivElement>(null);
@@ -242,7 +248,9 @@ function ApplicationShell() {
     >
       <Environment
         prefs={prefs}
-        guestTraining={auth.state.status === "guest" && features.training && !features.online}
+        guestTraining={
+          auth.state.status === "guest" && features.training && !features.online
+        }
       />
       <a className="skip" href="#page">
         {t("Zum Inhalt")}
@@ -371,13 +379,26 @@ function ApplicationShell() {
                 (platform.maintenance || platform.announcements.length > 0) && (
                   <PlatformNotice platform={platform} />
                 )}
-              {pathname === "/" && features.online && profile?.emailVerified &&
-                profile.visibilityChosen === false && !profile.privacy.publicProfile && (
-                  <RankingVisibility key={profile.id} profile={profile} placement="intro" />
+              {pathname === "/" &&
+                features.online &&
+                profile?.emailVerified &&
+                profile.visibilityChosen === false &&
+                !profile.privacy.publicProfile && (
+                  <RankingVisibility
+                    key={profile.id}
+                    profile={profile}
+                    placement="intro"
+                  />
                 )}
-              {features.online && profile?.emailVerified && pathname !== "/friends" &&
+              {features.online &&
+                profile?.emailVerified &&
+                pathname !== "/friends" &&
                 !/^\/(?:match|quizshow)\//.test(pathname) && (
-                  <PlayStatus key={profile.id} account={profile.id} duel={mode === "ranked" || mode === "unranked"} />
+                  <PlayStatus
+                    key={profile.id}
+                    account={profile.id}
+                    duel={mode === "ranked" || mode === "unranked"}
+                  />
                 )}
               <Outlet
                 context={{ prefs, update, network } satisfies ShellContext}

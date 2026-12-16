@@ -13,7 +13,8 @@ test("quick and full distinguish skipped, failed, incomplete and interrupted sui
   assert.equal(unitReport("full", result).ok, false);
   const failure = unitReport("full", {
     status: 1,
-    stdout: "  location: '/private/tests/demo.test.mjs:7:2'\n  error: 'do-not-print'",
+    stdout:
+      "  location: '/private/tests/demo.test.mjs:7:2'\n  error: 'do-not-print'",
   });
   assert.deepEqual(failure.failures, ["demo.test.mjs:7:2"]);
   assert.doesNotMatch(JSON.stringify(failure), /private|do-not-print/);

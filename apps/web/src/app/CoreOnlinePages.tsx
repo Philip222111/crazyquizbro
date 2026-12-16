@@ -91,7 +91,11 @@ export function GuestResult({ account }: { account: string }) {
       <Link className="flight-login" to={"/match/" + id}>
         {t("Letzte Runde")}
       </Link>
-      <p>{t("Der Link zur letzten Gastrunde bleibt beim Neuladen in diesem Tab erhalten. Mit einem Konto sammelst du ab der Anmeldung deine eigene Statistik.")}</p>
+      <p>
+        {t(
+          "Der Link zur letzten Gastrunde bleibt beim Neuladen in diesem Tab erhalten. Mit einem Konto sammelst du ab der Anmeldung deine eigene Statistik.",
+        )}
+      </p>
       <dl className="core-progress">
         <Metric title={t("Richtig")}>{own.correct}</Metric>
         <Metric title={t("Falsch")}>{own.incorrect}</Metric>

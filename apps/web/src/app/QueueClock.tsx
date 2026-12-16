@@ -5,7 +5,10 @@ import { useI18n } from "../i18n/LanguageProvider";
 export function QueueClock({ expiresAt }: { expiresAt: string }) {
   const { t } = useI18n();
   const [now, setNow] = useState(Date.now);
-  const remaining = Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / 1000));
+  const remaining = Math.max(
+    0,
+    Math.ceil((Date.parse(expiresAt) - now) / 1000),
+  );
   const running = remaining > 0;
   useEffect(() => {
     if (!running) return;
@@ -17,5 +20,9 @@ export function QueueClock({ expiresAt }: { expiresAt: string }) {
       document.removeEventListener("visibilitychange", tick);
     };
   }, [running]);
-  return <time role="timer" dateTime={expiresAt}>{t("Noch {count} s", { count: remaining })}</time>;
+  return (
+    <time role="timer" dateTime={expiresAt}>
+      {t("Noch {count} s", { count: remaining })}
+    </time>
+  );
 }

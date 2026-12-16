@@ -177,26 +177,37 @@ async function investigate(tx: Tx, match: ManagedMatch, completed: boolean) {
     }
   }
   const scores = entries.map(({ participantId, summary }) => ({
-      participantId,
-      total: summary.total,
-      correct: summary.correct,
-      timeout: summary.timeout,
-      correctTimeSumMs: summary.correctTimeSumMs,
-    }));
+    participantId,
+    total: summary.total,
+    correct: summary.correct,
+    timeout: summary.timeout,
+    correctTimeSumMs: summary.correctTimeSumMs,
+  }));
   let standings = rankScores(scores, true);
-  if ((config.mode === "RANKED" || config.mode === "UNRANKED") && config.teams) {
-    const teams = new Map(participants.map(({ id, team }) => [id, matchTeam(team)]));
+  if (
+    (config.mode === "RANKED" || config.mode === "UNRANKED") &&
+    config.teams
+  ) {
+    const teams = new Map(
+      participants.map(({ id, team }) => [id, matchTeam(team)]),
+    );
     const grouped = scores.flatMap((entry) => {
       const team = teams.get(entry.participantId);
       return team ? [{ ...entry, team }] : [];
     });
-    if (grouped.length !== config.capacity || grouped.filter(({ team }) => team === "A").length !== config.capacity / 2)
+    if (
+      grouped.length !== config.capacity ||
+      grouped.filter(({ team }) => team === "A").length !== config.capacity / 2
+    )
       issues.push("TEAM_BALANCE");
     standings = teamStandings(grouped);
   }
   if (config.mode === "PYRAMID") {
     const progress = await pyramidProgress(tx, match.id, match.gameRound);
-    if (progress.roundCleared === null || progress.cleared !== match.gameRound - Number(!progress.roundCleared))
+    if (
+      progress.roundCleared === null ||
+      progress.cleared !== match.gameRound - Number(!progress.roundCleared)
+    )
       issues.push("PYRAMID_PROGRESS");
     const outcome = progress.cleared === questionCount ? "WON" : "LOST";
     standings = scores.map((entry) => ({ ...entry, placement: 1, outcome }));
@@ -245,9 +256,10 @@ export async function commitFinalScores(tx: Tx, match: ManagedMatch) {
   if (issues.length) return null;
   const events: StateEvent[] = [];
   const results: Prisma.MatchResultCreateManyInput[] = [];
-  const rating = match.mode === "RANKED" && match.ranked
-    ? await rateMatch(tx, match.id, standings)
-    : null;
+  const rating =
+    match.mode === "RANKED" && match.ranked
+      ? await rateMatch(tx, match.id, standings)
+      : null;
   for (const row of standings) {
     const settlement = rating?.get(row.participantId);
     const { summary } = entries.find(
@@ -271,7 +283,9 @@ export async function commitFinalScores(tx: Tx, match: ManagedMatch) {
       participantId: row.participantId,
       outcome: row.outcome,
       placement: row.placement,
-      scoreSummary: settlement ? { ...summary, ratingBefore: settlement.before } : summary,
+      scoreSummary: settlement
+        ? { ...summary, ratingBefore: settlement.before }
+        : summary,
       ratingDelta: settlement?.change ?? 0,
     });
     if (summary.perfect)
@@ -332,7 +346,9 @@ export async function storedScoreResult(
     own,
     standings,
     rounds: rows.map((row) => roundScoreSchema.parse(row.scoreBreakdown)),
-    winnerParticipantId: standings.filter((row) => row.outcome === "WON").length === 1
-      ? standings.find((row) => row.outcome === "WON")!.participantId : null,
+    winnerParticipantId:
+      standings.filter((row) => row.outcome === "WON").length === 1
+        ? standings.find((row) => row.outcome === "WON")!.participantId
+        : null,
   };
 }

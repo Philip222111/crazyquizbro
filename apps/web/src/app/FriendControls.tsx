@@ -131,8 +131,16 @@ export function AddFriend({
           else setQuery(clean);
         }}
       />
-      <p>{t("@Name sucht den genauen Benutzernamen. Ohne @ findest du auch öffentliche Profile mit diesem Namensanfang.")}</p>
-      {results && search.value?.length === 20 && <p role="status">{t("Bis zu 20 Treffer. Gib weitere Buchstaben ein.")}</p>}
+      <p>
+        {t(
+          "@Name sucht den genauen Benutzernamen. Ohne @ findest du auch öffentliche Profile mit diesem Namensanfang.",
+        )}
+      </p>
+      {results && search.value?.length === 20 && (
+        <p role="status">
+          {t("Bis zu 20 Treffer. Gib weitere Buchstaben ein.")}
+        </p>
+      )}
       {!valid && <p>{t("Mindestens zwei Zeichen eingeben.")}</p>}
       {results &&
         (search.error ? (

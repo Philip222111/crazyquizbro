@@ -27,7 +27,12 @@ export function FlightDeck({ name }: { name: string }) {
       style={colors(shop?.outfit ?? {})}
       data-suit={suit}
       onPointerMove={({ currentTarget, clientX, pointerType }) => {
-        if (pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches || !currentTarget.closest('[data-motion-level="full"]')) return;
+        if (
+          pointerType !== "mouse" ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          !currentTarget.closest('[data-motion-level="full"]')
+        )
+          return;
         const { left, width } = currentTarget.getBoundingClientRect();
         currentTarget.style.setProperty(
           "--drift",
@@ -66,7 +71,9 @@ export function FlightDeck({ name }: { name: string }) {
           </Link>
         ) : (
           <>
-            <p role="status">{t("Derzeit sind keine Spielmodi freigeschaltet.")}</p>
+            <p role="status">
+              {t("Derzeit sind keine Spielmodi freigeschaltet.")}
+            </p>
             <Link to="/universe">{t("Wissenswelten")}</Link>
           </>
         )}
@@ -77,7 +84,15 @@ export function FlightDeck({ name }: { name: string }) {
         <Link
           className="locker ds-button ds-button--outline"
           to="/shop?tab=locker"
-          aria-label={t("Outfit anpassen") + " · " + t("Anzug") + " · " + suits[suit] + " · " + t("Inventar")}
+          aria-label={
+            t("Outfit anpassen") +
+            " · " +
+            t("Anzug") +
+            " · " +
+            suits[suit] +
+            " · " +
+            t("Inventar")
+          }
         >
           <Shirt size={19} aria-hidden />
           <span>{t("Outfit anpassen")}</span>
@@ -100,7 +115,9 @@ export function FlightDeck({ name }: { name: string }) {
           <div role="alert">
             {t("Shop nicht erreichbar. Bitte erneut laden.")}{" "}
             {shop && t("Letzter bestätigter Stand.")}
-            <Button variant="outline" onClick={reloadShop}>{t("Erneut laden")}</Button>
+            <Button variant="outline" onClick={reloadShop}>
+              {t("Erneut laden")}
+            </Button>
           </div>
         )}
         {shop && (

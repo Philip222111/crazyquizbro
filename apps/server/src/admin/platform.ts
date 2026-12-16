@@ -167,7 +167,9 @@ class PlatformAdmin {
     LEFT JOIN "User" u ON u."createdAt" >= d.bucket AT TIME ZONE 'UTC' AND u."createdAt" < (d.bucket+interval '1 day') AT TIME ZONE 'UTC'
     GROUP BY d.bucket ORDER BY d.bucket`,
       db.category.count({ where: { parentId: null } }),
-      db.$queryRaw<[{ emptyCategories: number; emptyPublishedCategories: number }]>`
+      db.$queryRaw<
+        [{ emptyCategories: number; emptyPublishedCategories: number }]
+      >`
         WITH releases AS (${publishedQuestionCategories})
         SELECT count(*) FILTER (WHERE NOT EXISTS (
                  SELECT 1 FROM "Question" q WHERE q."categoryId" = c.id AND q.status = 'APPROVED'

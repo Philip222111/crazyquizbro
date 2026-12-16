@@ -83,13 +83,16 @@ test(
     await page.goto(base + "/");
     await scene(page, "home");
     await page.locator(".flight .pilot").waitFor();
-    assert.equal(await page.locator(".core-home :is(.core-modes, .dash-worlds)").count(), 0);
+    assert.equal(
+      await page.locator(".core-home :is(.core-modes, .dash-worlds)").count(),
+      0,
+    );
     assert.deepEqual([...assets], ["/environments/home.webp"]);
     assert.ok((await page.locator(".env-water").count()) >= 2);
     const mark = page.locator(".app-mark");
     const start = await mark.boundingBox();
     await page.locator('.app-nav a[href="/play"]').click();
-    await scene(page,"home");
+    await scene(page, "home");
     const ranked = page.locator('a[href="/play?modus=ranked"]');
     await ranked.focus();
     await ranked.press("Enter");

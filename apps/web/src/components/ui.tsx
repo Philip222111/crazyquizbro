@@ -29,7 +29,13 @@ import { worldStyle, worldTheme } from "../design-system/themes";
 export type Tone =
   "neutral" | "success" | "danger" | "warning" | "info" | "brand";
 type Variant =
-  "primary" | "secondary" | "ghost" | "outline" | "danger" | "action" | "reward";
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "outline"
+  | "danger"
+  | "action"
+  | "reward";
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   loading?: boolean;
@@ -632,7 +638,9 @@ export function Tabs({
             }}
           >
             {tab.label}
-            {tab.count !== undefined && <span className="ds-tab-count">{tab.count}</span>}
+            {tab.count !== undefined && (
+              <span className="ds-tab-count">{tab.count}</span>
+            )}
           </button>
         ))}
       </div>

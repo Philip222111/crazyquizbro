@@ -16,11 +16,24 @@ export function LobbyControls({
   pyramid: boolean;
 }) {
   const { t, label } = useI18n();
-  const lobby = useRead(signal => coreApi.lobby(account, matchId, signal), account + matchId);
+  const lobby = useRead(
+    (signal) => coreApi.lobby(account, matchId, signal),
+    account + matchId,
+  );
   if (lobby.error)
-    return <p role="alert">{label(lobby.error)} <Button onClick={lobby.reload}>{t("Erneut laden")}</Button></p>;
+    return (
+      <p role="alert">
+        {label(lobby.error)}{" "}
+        <Button onClick={lobby.reload}>{t("Erneut laden")}</Button>
+      </p>
+    );
   if (!lobby.value) return <p role="status">{t("Wird geladen …")}</p>;
-  return <ShareCode code={lobby.value.code} mode={pyramid ? "pyramid" : "unranked"} />;
+  return (
+    <ShareCode
+      code={lobby.value.code}
+      mode={pyramid ? "pyramid" : "unranked"}
+    />
+  );
 }
 
 export function Rematch({

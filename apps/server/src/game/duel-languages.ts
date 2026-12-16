@@ -1,7 +1,12 @@
 import { Prisma } from "@prisma/client";
 import type { Locale } from "@mindclash/shared";
 import { ApiException } from "../common/errors.js";
-import { categories, releaseFields, eligibleReleases, timedQuestion } from "./questions.js";
+import {
+  categories,
+  releaseFields,
+  eligibleReleases,
+  timedQuestion,
+} from "./questions.js";
 import { questionHandlers } from "./domain.js";
 import type { Tx } from "./store.js";
 

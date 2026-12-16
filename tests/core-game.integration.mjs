@@ -62,44 +62,115 @@ test(
       );
       return result.data;
     }
-    const daily=await good(undefined,"/daily");
-    assert.deepEqual(Object.keys(daily).sort(),["a","b","day","kind","options"]);
-    assert.equal(new Set(daily.options).size,4);
-    const reveal=await good(undefined,"/daily",{day:daily.day,choice:0});
-    assert.equal(reveal.right,reveal.correct===0);
-    assert.equal((await core(undefined,"/daily",{day:daily.day,choice:4})).status,400);
-    assert.equal((await core(undefined,"/daily",{day:daily.day-1,choice:0})).status,404);
-    assert.equal((await core(undefined, "/shop")).status,401);
+    const daily = await good(undefined, "/daily");
+    assert.deepEqual(Object.keys(daily).sort(), [
+      "a",
+      "b",
+      "day",
+      "kind",
+      "options",
+    ]);
+    assert.equal(new Set(daily.options).size, 4);
+    const reveal = await good(undefined, "/daily", {
+      day: daily.day,
+      choice: 0,
+    });
+    assert.equal(reveal.right, reveal.correct === 0);
+    assert.equal(
+      (await core(undefined, "/daily", { day: daily.day, choice: 4 })).status,
+      400,
+    );
+    assert.equal(
+      (await core(undefined, "/daily", { day: daily.day - 1, choice: 0 }))
+        .status,
+      404,
+    );
+    assert.equal((await core(undefined, "/shop")).status, 401);
     assert.equal((await core(undefined, "/question-languages")).status, 401);
     assert.deepEqual(await good(player, "/question-languages"), {
       training: ["en", "de"],
       online: ["en", "de"],
       pyramid: [],
     });
-    assert.equal((await request(server, "guest", { body: {}, csrf: false })).status, 403);
-    assert.equal((await request(server, "guest", { body: {}, cookie: player.cookie })).status, 409);
+    assert.equal(
+      (await request(server, "guest", { body: {}, csrf: false })).status,
+      403,
+    );
+    assert.equal(
+      (await request(server, "guest", { body: {}, cookie: player.cookie }))
+        .status,
+      409,
+    );
     const guest = await request(server, "guest", { body: {} });
     assert.equal(guest.status, 200);
     assert.equal(guest.data.guest, true);
-    assert.deepEqual(await good(guest,"/shop"),{balance:0,owned:[],outfit:{}});
-    assert.equal((await core(guest,"/shop",{action:"buy",item:"paint.ember"})).status,409);
-    assert.equal((await core(guest,"/shop",{action:"equip",item:"paint.ember"})).status,409);
-    assert.equal((await core(guest,"/shop",{action:"buy",item:"paint.ember",amount:9999})).status,400);
+    assert.deepEqual(await good(guest, "/shop"), {
+      balance: 0,
+      owned: [],
+      outfit: {},
+    });
+    assert.equal(
+      (await core(guest, "/shop", { action: "buy", item: "paint.ember" }))
+        .status,
+      409,
+    );
+    assert.equal(
+      (await core(guest, "/shop", { action: "equip", item: "paint.ember" }))
+        .status,
+      409,
+    );
+    assert.equal(
+      (
+        await core(guest, "/shop", {
+          action: "buy",
+          item: "paint.ember",
+          amount: 9999,
+        })
+      ).status,
+      400,
+    );
     assert.equal(guest.data.role, "PLAYER");
     assert.ok(guest.cookie);
-    assert.equal((await request(server, "guest", { body: {}, cookie: guest.cookie })).data.id, guest.data.id);
-    assert.equal((await request(server, "me", { cookie: guest.cookie })).data.id, guest.data.id);
-    assert.deepEqual((await good(guest, "/question-languages")).training, ["en", "de"]);
-    assert.equal((await core(guest, "/queue", { mode: "RANKED", capacity: 2, language: "de" })).status, 403);
-    assert.equal((await request(server, "sessions", { cookie: guest.cookie })).status, 403);
-    const anonymousPlayer = await db.user.findUniqueOrThrow({ where: { id: guest.data.id } });
+    assert.equal(
+      (await request(server, "guest", { body: {}, cookie: guest.cookie })).data
+        .id,
+      guest.data.id,
+    );
+    assert.equal(
+      (await request(server, "me", { cookie: guest.cookie })).data.id,
+      guest.data.id,
+    );
+    assert.deepEqual((await good(guest, "/question-languages")).training, [
+      "en",
+      "de",
+    ]);
+    assert.equal(
+      (
+        await core(guest, "/queue", {
+          mode: "RANKED",
+          capacity: 2,
+          language: "de",
+        })
+      ).status,
+      403,
+    );
+    assert.equal(
+      (await request(server, "sessions", { cookie: guest.cookie })).status,
+      403,
+    );
+    const anonymousPlayer = await db.user.findUniqueOrThrow({
+      where: { id: guest.data.id },
+    });
     assert.equal(anonymousPlayer.emailVerified, false);
     assert.equal(anonymousPlayer.passwordHash, null);
     await db.authenticationSession.updateMany({
       where: { userId: guest.data.id },
       data: { expiresAt: new Date(0) },
     });
-    assert.equal((await request(server, "me", { cookie: guest.cookie })).status, 401);
+    assert.equal(
+      (await request(server, "me", { cookie: guest.cookie })).status,
+      401,
+    );
     async function tick(matchId) {
       const match = await db.match.findUniqueOrThrow({
         where: { id: matchId },
@@ -134,7 +205,10 @@ test(
             optionId: option.id,
           });
           if (index === 0)
-            assert.equal((await engine.get(actor, matchId)).round.resolution, null);
+            assert.equal(
+              (await engine.get(actor, matchId)).round.resolution,
+              null,
+            );
         }
         const revealed = await engine.get(participants[0], matchId);
         assert.equal(revealed.round.phase, "RESOLVED");
@@ -190,8 +264,14 @@ test(
       [],
     );
     assert.deepEqual(await good(player, "/players?q=%25%25"), []);
-    assert.equal((await good(player, "/players?q=%40"+editor.username))[0].id, editor.id);
-    assert.deepEqual(await good(player, "/players?q=%40"+editor.username.slice(0,-2)), []);
+    assert.equal(
+      (await good(player, "/players?q=%40" + editor.username))[0].id,
+      editor.id,
+    );
+    assert.deepEqual(
+      await good(player, "/players?q=%40" + editor.username.slice(0, -2)),
+      [],
+    );
     await good(player, "/friends", { userId: editor.id, action: "request" });
     assert.equal((await good(editor, "/friends")).incoming[0].id, player.id);
     assert.equal(
@@ -260,8 +340,8 @@ test(
     ]);
     assert.deepEqual(lobby, repeated);
     assert.equal((await core(null, "/invitation-count")).status, 401);
-    assert.deepEqual(await good(editor, "/invitation-count"), {count:1});
-    assert.deepEqual(await good(admin, "/invitation-count"), {count:0});
+    assert.deepEqual(await good(editor, "/invitation-count"), { count: 1 });
+    assert.deepEqual(await good(admin, "/invitation-count"), { count: 0 });
     assert.deepEqual(
       (await good(editor, "/friends")).invitations.map((i) => i.matchId),
       [lobby.matchId],
@@ -280,7 +360,10 @@ test(
     assert.equal((await game(admin, "/" + lobby.matchId)).status, 404);
     const choices = "/lobbies/" + lobby.matchId + "/friends?kind=match";
     assert.equal((await core(editor, choices)).status, 404);
-    assert.deepEqual((await good(player, choices)).map(f => [f.id, f.invited]), [[editor.id, true]]);
+    assert.deepEqual(
+      (await good(player, choices)).map((f) => [f.id, f.invited]),
+      [[editor.id, true]],
+    );
     await good(player, "/lobbies/" + lobby.matchId + "/invite", {
       userId: editor.id,
     });
@@ -289,7 +372,7 @@ test(
       lobby.matchId,
     );
     await good(editor, "/lobbies/" + lobby.matchId + "/join", {});
-    assert.deepEqual(await good(editor, "/invitation-count"), {count:0});
+    assert.deepEqual(await good(editor, "/invitation-count"), { count: 0 });
     assert.equal(
       (await good(player, "/friends")).friends[0].details.status,
       "busy",
@@ -353,20 +436,29 @@ test(
     assert.equal(rejected.code, "RANKED_PUBLIC_REQUIRED");
     assert.equal(await db.coreQueue.count({ where: { userId: player.id } }), 0);
     const visibility = (userId, profileVisibility) =>
-      db.userSettings.update({ where: { userId }, data: { profileVisibility } });
+      db.userSettings.update({
+        where: { userId },
+        data: { profileVisibility },
+      });
     await visibility(editor.id, "PUBLIC");
     await visibility(player.id, "PUBLIC");
     assert.equal((await good(player, "/queue", queue)).language, "de");
     // Simulate a stale pre-upgrade queue row. Never select a hidden opponent.
     await visibility(player.id, "PRIVATE");
     assert.equal((await good(player, "/queue")).status, "idle");
-    assert.equal((await good(editor, "/queue", { ...queue, language: "de" })).status, "waiting");
+    assert.equal(
+      (await good(editor, "/queue", { ...queue, language: "de" })).status,
+      "waiting",
+    );
     await good(editor, "/queue/cancel", {});
     await visibility(player.id, "PUBLIC");
     await good(player, "/queue", queue);
     assert.equal((await good(editor, "/queue", queue)).language, "en");
     assert.equal((await good(editor, "/queue/cancel", {})).status, "idle");
-    assert.equal((await core(editor, "/queue", { ...queue, language: "fr" })).code, "GAME_POOL_INSUFFICIENT");
+    assert.equal(
+      (await core(editor, "/queue", { ...queue, language: "fr" })).code,
+      "GAME_POOL_INSUFFICIENT",
+    );
     const germanQueue = { ...queue, language: "de" };
     await db.coreRating.create({ data: { userId: editor.id, value: 1400 } });
     assert.equal((await good(editor, "/queue", germanQueue)).status, "waiting");
@@ -383,7 +475,14 @@ test(
     });
     assert.equal(row.ranked, true);
     assert.equal(row.gameConfig.language, "de");
-    assert.equal((await db.userSettings.findUniqueOrThrow({ where: { userId: editor.id } })).language, "en");
+    assert.equal(
+      (
+        await db.userSettings.findUniqueOrThrow({
+          where: { userId: editor.id },
+        })
+      ).language,
+      "en",
+    );
     assert.equal(row.gameConfig.answerMs, 15_000);
     await finish(duel.matchId, actors.slice(0, 2));
     assert.equal(
@@ -400,32 +499,71 @@ test(
         .matches,
       1,
     );
-    const buy=(item)=>good(player,"/shop",{action:"buy",item});
-    assert.equal((await good(player,"/shop")).balance,220);
-    assert.equal((await game(player,"/"+duel.matchId+"/result")).data.coins,110);
-    assert.equal((await game(editor,"/"+duel.matchId+"/result")).data.coins,40);
-    await Promise.all([buy("paint.ember"),buy("paint.ember")]);
-    assert.deepEqual(await good(player,"/shop"),{balance:200,owned:["paint.ember"],outfit:{paint:"paint.ember"}});
-    const concurrent=await Promise.all(["paint.jade","shell.marine"].map(item=>core(player,"/shop",{action:"buy",item})));
-    assert.equal(concurrent.filter(r=>r.status===409).length,1);
-    assert.equal((await good(player,"/shop")).balance,80);
-    assert.equal((await good(player,"/shop",{action:"equip",item:"paint.classic"})).outfit.paint,undefined);
-    assert.equal((await good(player,"/shop",{action:"equip",item:"paint.ember"})).balance,80);
-    assert.deepEqual((await good(editor,"/shop")).owned,[]);
+    const buy = (item) => good(player, "/shop", { action: "buy", item });
+    assert.equal((await good(player, "/shop")).balance, 220);
+    assert.equal(
+      (await game(player, "/" + duel.matchId + "/result")).data.coins,
+      110,
+    );
+    assert.equal(
+      (await game(editor, "/" + duel.matchId + "/result")).data.coins,
+      40,
+    );
+    await Promise.all([buy("paint.ember"), buy("paint.ember")]);
+    assert.deepEqual(await good(player, "/shop"), {
+      balance: 200,
+      owned: ["paint.ember"],
+      outfit: { paint: "paint.ember" },
+    });
+    const concurrent = await Promise.all(
+      ["paint.jade", "shell.marine"].map((item) =>
+        core(player, "/shop", { action: "buy", item }),
+      ),
+    );
+    assert.equal(concurrent.filter((r) => r.status === 409).length, 1);
+    assert.equal((await good(player, "/shop")).balance, 80);
+    assert.equal(
+      (await good(player, "/shop", { action: "equip", item: "paint.classic" }))
+        .outfit.paint,
+      undefined,
+    );
+    assert.equal(
+      (await good(player, "/shop", { action: "equip", item: "paint.ember" }))
+        .balance,
+      80,
+    );
+    assert.deepEqual((await good(editor, "/shop")).owned, []);
     const progress = await good(player, "/progress");
     assert.equal(progress.matches, 2);
     assert.equal(progress.wins, 2);
-    for (const mode of ["ranked","unranked"]) {
-      assert.deepEqual(progress.byMode[mode], {matches:1, wins:1, losses:0, accuracy:100});
+    for (const mode of ["ranked", "unranked"]) {
+      assert.deepEqual(progress.byMode[mode], {
+        matches: 1,
+        wins: 1,
+        losses: 0,
+        accuracy: 100,
+      });
     }
     assert.equal(progress.accuracy, 100);
     assert.deepEqual(progress.rank, { value: 1016, matches: 1, position: 1 });
     assert.equal(progress.categories[0].correct, 20);
-    assert.deepEqual(progress.milestones,{correct:20, bestCombo:10, worlds:1,pyramid:0,xp:200,level:1,nextLevel:250});
+    assert.deepEqual(progress.milestones, {
+      correct: 20,
+      bestCombo: 10,
+      worlds: 1,
+      pyramid: 0,
+      xp: 200,
+      level: 1,
+      nextLevel: 250,
+    });
     const board = await good(null, "/leaderboard");
-    assert.deepEqual(board.map(row => [row.id, row.winRate]), [
-      [player.id, 1], [editor.id, 0],
-    ]);
+    assert.deepEqual(
+      board.map((row) => [row.id, row.winRate]),
+      [
+        [player.id, 1],
+        [editor.id, 0],
+      ],
+    );
     assert.deepEqual((await good(null, "/leaderboard/season")).rows, board);
     await visibility(player.id, "PRIVATE");
     assert.equal((await good(player, "/progress")).rank, null);
@@ -433,7 +571,10 @@ test(
     assert.equal(onlyEditor.length, 1);
     assert.equal(onlyEditor[0].id, editor.id);
     assert.equal(onlyEditor[0].position, 1);
-    assert.deepEqual((await good(null, "/leaderboard/season")).rows, onlyEditor);
+    assert.deepEqual(
+      (await good(null, "/leaderboard/season")).rows,
+      onlyEditor,
+    );
     await visibility(editor.id, "PRIVATE");
     assert.deepEqual(await good(null, "/leaderboard"), []);
     assert.deepEqual((await good(null, "/leaderboard/season")).rows, []);
@@ -447,8 +588,14 @@ test(
     assert.equal(season.rows[0].value, 1016);
     assert.equal(season.rows[0].matches, 1);
     assert.deepEqual((await seasonBoard(db, new Date(season.end))).rows, []);
-    assert.deepEqual((await seasonBoard(db, new Date(Date.parse(season.start) - 1))).rows, []);
-    assert.deepEqual((await seasonBoard(db, new Date(season.start))).rows, season.rows);
+    assert.deepEqual(
+      (await seasonBoard(db, new Date(Date.parse(season.start) - 1))).rows,
+      [],
+    );
+    assert.deepEqual(
+      (await seasonBoard(db, new Date(season.start))).rows,
+      season.rows,
+    );
     const winter = await seasonBoard(db, new Date("2026-12-31T23:59:59Z"));
     assert.equal(winter.end, "2027-01-01T00:00:00.000Z");
     assert.equal((await good(null, "/leaderboard"))[0].value, 1016);
@@ -458,7 +605,7 @@ test(
       { cookie: player.cookie },
     );
     assert.equal(exported.status, 200);
-    assert.equal(exported.data.shop.entries.length,4);
+    assert.equal(exported.data.shop.entries.length, 4);
     assert.deepEqual(exported.data.multiplayer.rating, {
       value: 1016,
       matches: 1,
@@ -472,24 +619,48 @@ test(
     const previous = new Date(Date.parse(season.start) - 1);
     const draw = await db.match.create({
       data: {
-        mode: "RANKED", ranked: true, status: "COMPLETED", gamePhase: "COMPLETED",
-        ruleVersion: "test", creatorId: player.id, gameConfig: { mode: "RANKED" },
-        createdAt: previous, endedAt: previous,
-        participants: { create: [player, editor].map(({ id }) => ({ playerId: id, outcome: "DRAW" })) },
+        mode: "RANKED",
+        ranked: true,
+        status: "COMPLETED",
+        gamePhase: "COMPLETED",
+        ruleVersion: "test",
+        creatorId: player.id,
+        gameConfig: { mode: "RANKED" },
+        createdAt: previous,
+        endedAt: previous,
+        participants: {
+          create: [player, editor].map(({ id }) => ({
+            playerId: id,
+            outcome: "DRAW",
+          })),
+        },
       },
       include: { participants: true },
     });
     await db.matchResult.createMany({
       data: draw.participants.map(({ id }) => ({
-        matchId: draw.id, participantId: id, outcome: "DRAW", placement: 1,
+        matchId: draw.id,
+        participantId: id,
+        outcome: "DRAW",
+        placement: 1,
       })),
     });
     await db.coreRating.updateMany({
-      where: { userId: { in: [player.id, editor.id] } }, data: { matches: { increment: 1 } },
+      where: { userId: { in: [player.id, editor.id] } },
+      data: { matches: { increment: 1 } },
     });
-    assert.deepEqual((await good(null, "/leaderboard")).map(row => [row.id, row.matches, row.winRate]),
-      [[player.id, 2, 0.5]]);
-    assert.deepEqual((await good(null, "/leaderboard/season")).rows, season.rows);
+    assert.deepEqual(
+      (await good(null, "/leaderboard")).map((row) => [
+        row.id,
+        row.matches,
+        row.winRate,
+      ]),
+      [[player.id, 2, 0.5]],
+    );
+    assert.deepEqual(
+      (await good(null, "/leaderboard/season")).rows,
+      season.rows,
+    );
     assert.equal((await seasonBoard(db, previous)).rows[0].winRate, 0);
 
     const unrankedReturn = await good(
@@ -518,7 +689,13 @@ test(
       "waiting",
     );
     assert.equal(
-      (await good(editor, "/queue", { mode: "UNRANKED", capacity: 2, language: "de" })).status,
+      (
+        await good(editor, "/queue", {
+          mode: "UNRANKED",
+          capacity: 2,
+          language: "de",
+        })
+      ).status,
       "matched",
     );
     const removed = await editorialRequest(

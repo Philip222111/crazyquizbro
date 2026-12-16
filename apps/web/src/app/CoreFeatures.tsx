@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { coreApi } from "./core-api";
 
 const off = { training: false, online: false, checking: true, failed: false };
@@ -12,19 +20,26 @@ export function CoreFeatureProvider({ children }: { children: ReactNode }) {
     if (request.current || document.hidden) return;
     const controller = new AbortController();
     request.current = controller;
-    void coreApi.features(controller.signal).then(
-      ({ training, online }) => {
-        if (!controller.signal.aborted)
-          setState({ training, online, checking: false, failed: false });
-      },
-      () => {
-        // Preserve in-progress configuration across a transient discovery failure.
-        if (!controller.signal.aborted)
-          setState(previous => ({ ...previous, checking: false, failed: true }));
-      },
-    ).finally(() => {
-      if (request.current === controller) request.current = null;
-    });
+    void coreApi
+      .features(controller.signal)
+      .then(
+        ({ training, online }) => {
+          if (!controller.signal.aborted)
+            setState({ training, online, checking: false, failed: false });
+        },
+        () => {
+          // Preserve in-progress configuration across a transient discovery failure.
+          if (!controller.signal.aborted)
+            setState((previous) => ({
+              ...previous,
+              checking: false,
+              failed: true,
+            }));
+        },
+      )
+      .finally(() => {
+        if (request.current === controller) request.current = null;
+      });
   }, []);
   useEffect(() => {
     reload();

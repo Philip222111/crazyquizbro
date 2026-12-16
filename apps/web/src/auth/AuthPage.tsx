@@ -51,14 +51,17 @@ function AuthForm({ title, path }: { title: string; path: string }) {
   const forgot = path === "/forgot-password";
   const wantsEmail = register || forgot || (!login && !verify && !reset);
   const pendingEmail = params.get("bestaetigung") === "1";
-  const [mail, setMail] = useState<"loading" | "ready" | "unavailable" | "offline">("loading");
+  const [mail, setMail] = useState<
+    "loading" | "ready" | "unavailable" | "offline"
+  >("loading");
   const [attempt, retry] = useState(0);
   useEffect(() => {
     if (!wantsEmail) return;
     const controller = new AbortController();
     void authApi.mailAvailable(controller.signal).then(
       (ready) => {
-        if (!controller.signal.aborted) setMail(ready ? "ready" : "unavailable");
+        if (!controller.signal.aborted)
+          setMail(ready ? "ready" : "unavailable");
       },
       () => {
         if (!controller.signal.aborted) setMail("offline");
@@ -113,8 +116,12 @@ function AuthForm({ title, path }: { title: string; path: string }) {
               <p role="alert" className="auth-mail-notice">
                 <MailWarning aria-hidden="true" />
                 {mail === "unavailable"
-                  ? t("Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.")
-                  : t("Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.")}
+                  ? t(
+                      "Der E-Mail-Versand ist gerade nicht verfügbar. Bitte versuche es später erneut.",
+                    )
+                  : t(
+                      "Die Verbindung zum Server ist fehlgeschlagen. Prüfe deine Internetverbindung.",
+                    )}
               </p>
               <button
                 type="button"
@@ -128,7 +135,10 @@ function AuthForm({ title, path }: { title: string; path: string }) {
                 {t("Erneut prüfen")}
               </button>
               {register && auth.state.status === "guest" && (
-                <Link className="ds-button ds-button--outline" to="/play?modus=training">
+                <Link
+                  className="ds-button ds-button--outline"
+                  to="/play?modus=training"
+                >
                   {t("Als Gast spielen")}
                 </Link>
               )}
@@ -262,7 +272,9 @@ function AuthForm({ title, path }: { title: string; path: string }) {
                 {t(
                   "Wir verwenden deine E-Mail-Adresse zur Kontoverifizierung und Wiederherstellung.",
                 )}{" "}
-                <Link to="/help" target="_blank" rel="noopener noreferrer">{t("Hilfe und Datenschutz")}</Link>
+                <Link to="/help" target="_blank" rel="noopener noreferrer">
+                  {t("Hilfe und Datenschutz")}
+                </Link>
               </p>
             )}
             {action.error && <p role="alert">{label(action.error)}</p>}
