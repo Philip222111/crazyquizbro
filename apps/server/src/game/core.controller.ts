@@ -35,11 +35,12 @@ import { listLobbyFriends, sendLobbyInvite } from "./lobby-invitations.js";
 import { CoreOnline } from "./core-online.js";
 import {
   changeSocial,
+  invitationCount,
   searchPlayers,
   social,
   type SocialAction,
 } from "./core-social.js";
-import { leaderboard, progress, seasonBoard } from "./core-rating.js";
+import { leaderboard, progress, progressSummary, seasonBoard } from "./core-rating.js";
 import { coreQuestionLanguages } from "./questions.js";
 import { gameNotFound } from "./store.js";
 
@@ -210,6 +211,23 @@ export class CoreController {
     );
   }
 
+  @Get("progress/summary")
+  @UseGuards(AuthOriginGuard, AuthGuard)
+  summary(@Req() request: Request) {
+    return this.online.read(this.actor(request, false), (tx, _now, userId) =>
+      progressSummary(tx, userId),
+    );
+  }
+
+  @Get("leaderboard/season/me")
+  @UseGuards(AuthOriginGuard, AuthGuard)
+  personalSeason(@Req() request: Request) {
+    if (!this.features().online) throw gameNotFound();
+    return this.online.read(this.actor(request, false), (tx, now, userId) =>
+      seasonBoard(tx, now, userId),
+    );
+  }
+
   @Get("leaderboard/season")
   @UseGuards(AuthOriginGuard)
   season() {
@@ -310,6 +328,11 @@ export class CoreController {
       await this.limit(request, "search", 40),
       (tx, _now, userId) => searchPlayers(tx, userId, q),
     );
+  }
+  @Get("invitation-count")
+  @UseGuards(AuthOriginGuard, AuthGuard)
+  invitationCount(@Req() request: Request) {
+    return this.online.read(this.actor(request), invitationCount);
   }
   @Get("friends")
   @UseGuards(AuthOriginGuard, AuthGuard)

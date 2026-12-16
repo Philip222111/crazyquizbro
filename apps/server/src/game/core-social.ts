@@ -19,6 +19,7 @@ const player = (row: Player): CorePlayer => ({
 });
 
 export async function searchPlayers(tx: Tx, id: string, term: string) {
+  const exact = term.startsWith("@");
   const prefix = term.replace(/[\\%_]/g, "\\$&");
   const rows = await tx.user.findMany({
     where: {
@@ -26,7 +27,7 @@ export async function searchPlayers(tx: Tx, id: string, term: string) {
       id: { not: id },
       coreBlocks: { none: { blockedId: id } },
       coreBlockedBy: { none: { userId: id } },
-      OR: [
+      OR: exact ? [{username:normalizeUsername(term.slice(1))}] : [
         { username: normalizeUsername(term) },
         {
           settings: { profileVisibility: "PUBLIC" },
@@ -52,6 +53,15 @@ export async function searchPlayers(tx: Tx, id: string, term: string) {
         : { ...row, profile: null },
     ),
   );
+}
+
+// Header refreshes only need a count. Never load friend profiles or presence here.
+export async function invitationCount(tx: Tx, now: Date, id: string) {
+  const [lobbies, shows] = await Promise.all([
+    tx.coreInvite.count({where:{userId:id,lobby:{match:{gamePhase:"WAITING_FOR_PLAYERS", gameDueAt:{gt:now},creator:{isNot:null}}}}}),
+    tx.quizshowInvite.count({where:{userId:id,host:activePlayer,room:{phase:"LOBBY",expiresAt:{gt:now}}}}),
+  ]);
+  return {count:lobbies + shows};
 }
 
 export async function social(

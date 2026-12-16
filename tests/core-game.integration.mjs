@@ -190,6 +190,8 @@ test(
       [],
     );
     assert.deepEqual(await good(player, "/players?q=%25%25"), []);
+    assert.equal((await good(player, "/players?q=%40"+editor.username))[0].id, editor.id);
+    assert.deepEqual(await good(player, "/players?q=%40"+editor.username.slice(0,-2)), []);
     await good(player, "/friends", { userId: editor.id, action: "request" });
     assert.equal((await good(editor, "/friends")).incoming[0].id, player.id);
     assert.equal(
@@ -244,6 +246,7 @@ test(
     assert.equal((await good(player, "/friends")).friends[0].id, editor.id);
     await good(player, "/friends", { userId: admin.id, action: "block" });
     assert.deepEqual(await good(admin, "/players?q=" + player.username), []);
+    assert.deepEqual(await good(admin, "/players?q=%40" + player.username), []);
 
     assert.equal(
       (await core(player, "/lobbies", { capacity: 3, requestId: randomUUID() }))
@@ -256,6 +259,9 @@ test(
       good(player, "/lobbies", input),
     ]);
     assert.deepEqual(lobby, repeated);
+    assert.equal((await core(null, "/invitation-count")).status, 401);
+    assert.deepEqual(await good(editor, "/invitation-count"), {count:1});
+    assert.deepEqual(await good(admin, "/invitation-count"), {count:0});
     assert.deepEqual(
       (await good(editor, "/friends")).invitations.map((i) => i.matchId),
       [lobby.matchId],
@@ -283,6 +289,7 @@ test(
       lobby.matchId,
     );
     await good(editor, "/lobbies/" + lobby.matchId + "/join", {});
+    assert.deepEqual(await good(editor, "/invitation-count"), {count:0});
     assert.equal(
       (await good(player, "/friends")).friends[0].details.status,
       "busy",
