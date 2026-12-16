@@ -1110,3 +1110,7 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 ## PLAY-09 · Direkte Lobby-Einladungen
 
 [Auftrag](TASK_DIRECT_LOBBY_INVITES.md) · [Abnahme](../acceptance/DIRECT_LOBBY_INVITES.md) · [Unranked](../../tests/core-game.integration.mjs) · [Pyramide](../../tests/quizshow.integration.mjs) · [Browser](../../tests/core-game.browser.mjs)
+
+## RANK-03 · Siegquote in der Rangliste
+
+[Auftrag](TASK_RANKED_WIN_RATE.md) · [Abnahme](../acceptance/RANKED_WIN_RATE.md) · [Ergebnisse und Zeiträume](../../tests/core-game.integration.mjs) · [Browser](../../tests/core-game.browser.mjs)

@@ -204,6 +204,10 @@ export function ModeSummary({ mode }: { mode: "ranked" | "unranked" }) {
   );
 }
 
+function winRateFormatter(locale: string) {
+  return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+}
+
 export function CoreProgress({
   compact = false,
   rankOnly = false,
@@ -249,7 +253,14 @@ export function CoreProgress({
           <Metric title={rankOnly ? t("Ranked-Punkte") : t("Rating")}>{format.format(rank.value)}</Metric>
         )}
         {rank && rankOnly && (
-          <Metric title={t("Platz")}>{format.format(rank.position)}</Metric>
+          <>
+            <Metric title={t("Platz")}>{format.format(rank.position)}</Metric>
+            <Metric title={t("Siegquote")}>
+              {value.byMode.ranked.matches
+                ? winRateFormatter(locale).format(value.byMode.ranked.wins / value.byMode.ranked.matches)
+                : "—"}
+            </Metric>
+          </>
         )}
         {!rankOnly && (
           <>
@@ -331,6 +342,7 @@ export function CoreRanking() {
   );
   const dates = new Intl.DateTimeFormat(locale, {dateStyle: "medium", timeZone: "UTC"});
   const format = new Intl.NumberFormat(locale);
+  const winRate = winRateFormatter(locale);
   if (features.checking) return <p role="status">{t("Wird geladen …")}</p>;
   if (!features.online) return <Navigate replace to="/play" />;
   return (
@@ -381,6 +393,7 @@ export function CoreRanking() {
                 <th>{t("Rang")}</th>
                 <th>{t("Ranked-Punkte")}</th>
                 <th>{t("Matches")}</th>
+                <th>{t("Siegquote")}</th>
               </tr>
             </thead>
             <tbody>
@@ -403,7 +416,10 @@ export function CoreRanking() {
                     </span>
                   </td>
                   <td className="ranking-points" data-label={t("Ranked-Punkte")}>{format.format(row.value)}</td>
-                  <td data-label={t("Matches")}>{format.format(row.matches)}</td>
+                  <td className="ranking-matches" data-label={t("Matches")}>{format.format(row.matches)}</td>
+                  <td className="ranking-rate" data-label={t("Siegquote")}>
+                    {row.winRate == null ? "—" : winRate.format(row.winRate)}
+                  </td>
                 </tr>
               ))}
             </tbody>

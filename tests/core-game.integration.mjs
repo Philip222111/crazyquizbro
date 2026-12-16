@@ -415,7 +415,11 @@ test(
     assert.deepEqual(progress.rank, { value: 1016, matches: 1, position: 1 });
     assert.equal(progress.categories[0].correct, 20);
     assert.deepEqual(progress.milestones,{correct:20, bestCombo:10, worlds:1,pyramid:0,xp:200,level:1,nextLevel:250});
-    assert.equal((await good(null, "/leaderboard")).length, 2);
+    const board = await good(null, "/leaderboard");
+    assert.deepEqual(board.map(row => [row.id, row.winRate]), [
+      [player.id, 1], [editor.id, 0],
+    ]);
+    assert.deepEqual((await good(null, "/leaderboard/season")).rows, board);
     await visibility(player.id, "PRIVATE");
     assert.equal((await good(player, "/progress")).rank, null);
     const onlyEditor = await good(null, "/leaderboard");
@@ -457,6 +461,30 @@ test(
         .gameConfig.mode,
       "RANKED",
     );
+    // A previous quarter's draw contributes only to the all-time denominator.
+    const previous = new Date(Date.parse(season.start) - 1);
+    const draw = await db.match.create({
+      data: {
+        mode: "RANKED", ranked: true, status: "COMPLETED", gamePhase: "COMPLETED",
+        ruleVersion: "test", creatorId: player.id, gameConfig: { mode: "RANKED" },
+        createdAt: previous, endedAt: previous,
+        participants: { create: [player, editor].map(({ id }) => ({ playerId: id, outcome: "DRAW" })) },
+      },
+      include: { participants: true },
+    });
+    await db.matchResult.createMany({
+      data: draw.participants.map(({ id }) => ({
+        matchId: draw.id, participantId: id, outcome: "DRAW", placement: 1,
+      })),
+    });
+    await db.coreRating.updateMany({
+      where: { userId: { in: [player.id, editor.id] } }, data: { matches: { increment: 1 } },
+    });
+    assert.deepEqual((await good(null, "/leaderboard")).map(row => [row.id, row.matches, row.winRate]),
+      [[player.id, 2, 0.5]]);
+    assert.deepEqual((await good(null, "/leaderboard/season")).rows, season.rows);
+    assert.equal((await seasonBoard(db, previous)).rows[0].winRate, 0);
+
     const unrankedReturn = await good(
       player,
       "/matches/" + duel.matchId + "/rematch",

@@ -398,11 +398,33 @@ test(
     await db.equipment.create({
       data: { userId: editor.id, slot: "suit", item: "suit.ion" },
     });
-    // Isolated standings fixtures. The integration suite rates a real duel.
+    // Isolated standings fixtures. Two wins this quarter and a draw in the previous one.
+    const today = new Date();
+    const quarter = Date.UTC(today.getUTCFullYear(), Math.floor(today.getUTCMonth() / 3) * 3, 1);
+    for (const offset of [-1, 0, 1]) {
+      const endedAt = new Date(quarter + offset);
+      const match = await db.match.create({
+        data: {
+          creatorId: player.id, mode: "RANKED", ranked: true, ruleVersion: "test",
+          status: "COMPLETED", gamePhase: "COMPLETED", createdAt: endedAt, endedAt,
+          gameConfig: { mode: "RANKED", questionCount: 10 },
+          participants: { create: [player, editor].map(({ id }) => ({ playerId: id })) },
+        },
+        include: { participants: true },
+      });
+      await db.matchResult.createMany({
+        data: match.participants.map(({ id, playerId }) => ({
+          matchId: match.id, participantId: id,
+          outcome: offset < 0 ? "DRAW" : playerId === player.id ? "WON" : "LOST",
+          placement: offset < 0 || playerId === player.id ? 1 : 2,
+          ratingDelta: offset < 0 ? 0 : playerId === player.id ? 21 : -21,
+        })),
+      });
+    }
     await db.coreRating.createMany({
       data: [
         { userId: player.id, value: 1042, matches: 3 },
-        { userId: editor.id, value: 995, matches: 2 },
+        { userId: editor.id, value: 958, matches: 3 },
       ],
     });
     await playerPage.goto(origin + "/leaderboards");
@@ -415,7 +437,16 @@ test(
     await playerLink.waitFor();
     assert.equal(await playerPage.locator(".ranking-table tbody tr").count(), 1);
     assert.equal(await playerPage.locator(".ranking-table").getByText("Test Nova").count(), 0);
+    const rate = playerPage.locator(".ranking-rate");
+    const formattedRate = (language, value) => new Intl.NumberFormat(language, {
+      style: "percent", maximumFractionDigits: 1,
+    }).format(value);
+    assert.equal(await rate.textContent(), formattedRate("de", 2 / 3));
+    await playerPage.locator(".core-progress").getByText("Siegquote").waitFor();
     await captureLobby(playerPage, "world");
+    await playerPage.getByRole("button", { name: "Quartalssaison" }).click();
+    await playerPage.locator(".season-dates").waitFor();
+    assert.equal(await rate.textContent(), formattedRate("de", 1));
     await playerPage.reload();
     await playerPage.getByRole("button", { name: /Profil.*Öffentlich/ }).waitFor();
     assert.equal(await prompt.count(), 0);
@@ -439,6 +470,25 @@ test(
     assert.equal(await editorPage.locator(".ranking-table tbody tr").count(), 1);
     assert.equal(await editorPage.locator("dialog[open]").count(), 0);
     await captureLobby(editorPage, "world-mobile");
+    for (const language of ["en", "es", "fr", "it", "pt", "de"]) {
+      await db.userSettings.update({where: {userId: editor.id}, data: {language}});
+      await editorPage.reload();
+      await editorPage.waitForFunction(code => document.documentElement.lang === code, language);
+      const cell = editorPage.locator(".ranking-rate");
+      await cell.waitFor();
+      assert.equal(await cell.textContent(), formattedRate(language, 2 / 3));
+      for (const width of [320, 430, 860]) {
+        await editorPage.setViewportSize({ width, height: 844 });
+        assert.ok(await cell.evaluate(el => {
+          const panel = el.closest(".core-table");
+          const matches = el.previousElementSibling;
+          const aligned = innerWidth > 848 ||
+            (getComputedStyle(matches).textAlign === "start" && getComputedStyle(el).textAlign === "end");
+          return aligned && panel.scrollWidth <= panel.clientWidth && el.scrollWidth <= el.clientWidth;
+        }), language + " " + width);
+      }
+    }
+    await editorPage.setViewportSize({ width: 320, height: 740 });
     await editorPage.locator(".ranking-player").click();
     await editorPage.waitForURL(origin + "/profile/" + player.username);
     await editorPage.locator(".profile-hero").filter({ hasText: player.username }).waitFor();

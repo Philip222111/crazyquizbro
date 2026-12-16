@@ -48,7 +48,7 @@ export function RankingVisibility({ profile, placement = "board" }: {
           <section>
             <Globe2 aria-hidden />
             <h4>{t("Öffentlich")}</h4>
-            <p>{t("Du kannst alle Modi spielen. Nach dem ersten Ranked-Match sehen alle deinen Platz, Rang, deine Ranked-Punkte und Matchzahl. Dein Profil mit Name, @Benutzername, Avatar und Banner ist öffentlich verlinkt.")}</p>
+            <p>{t("Du kannst alle Modi spielen. Nach dem ersten Ranked-Match sehen alle deinen Platz, Rang, deine Ranked-Punkte, Matchzahl und Siegquote. Dein Profil mit Name, @Benutzername, Avatar und Banner ist öffentlich verlinkt.")}</p>
           </section>
           <section>
             <EyeOff aria-hidden />

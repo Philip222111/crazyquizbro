@@ -89,7 +89,7 @@ export async function rateMatch(
 
 const rankingFor = (source: Prisma.Sql) => Prisma.sql`
   WITH ranked AS (
-    SELECT r."userId" AS id, value, matches, u.username, p."displayName",
+    SELECT r.*, u.id, u.username, p."displayName",
       (rank() OVER (ORDER BY value DESC))::int AS position
     FROM ${source} r
     JOIN "User" u ON u.id = r."userId"
@@ -100,6 +100,15 @@ const rankingFor = (source: Prisma.Sql) => Prisma.sql`
 
 const ranking = rankingFor(Prisma.sql`"CoreRating"`);
 
+// A draw counts as a played match, never as a win. A missing history has no rate.
+const winRate = Prisma.sql`avg((mr.outcome = 'WON')::int)::float8`;
+const rankedResults = Prisma.sql`
+  FROM "Match" m
+  JOIN "MatchResult" mr ON mr."matchId" = m.id
+  JOIN "MatchParticipant" p ON p.id = mr."participantId" AND p."matchId" = m.id
+  WHERE m.mode = 'RANKED' AND m.ranked AND m."gamePhase" = 'COMPLETED'
+    AND p."playerId" IS NOT NULL`;
+
 // Quarter boundaries are UTC and based on settlement, not signup or match start.
 export async function seasonBoard(tx: Tx, now = new Date()) {
   const month = Math.floor(now.getUTCMonth() / 3) * 3;
@@ -107,23 +116,31 @@ export async function seasonBoard(tx: Tx, now = new Date()) {
   const end = new Date(Date.UTC(now.getUTCFullYear(), month + 3, 1));
   const season = rankingFor(Prisma.sql`(
     SELECT p."playerId" AS "userId", COUNT(*)::int AS matches,
-      (${initialRating} + SUM(mr."ratingDelta"))::int AS value
-    FROM "Match" m
-    JOIN "MatchResult" mr ON mr."matchId" = m.id
-    JOIN "MatchParticipant" p ON p.id = mr."participantId" AND p."matchId" = m.id
-    WHERE m.mode = 'RANKED' AND m.ranked AND m."gamePhase" = 'COMPLETED'
+      (${initialRating} + SUM(mr."ratingDelta"))::int AS value,
+      ${winRate} AS "winRate"
+    ${rankedResults}
       AND m."endedAt" >= ${start} AND m."endedAt" < ${end}
-      AND p."playerId" IS NOT NULL
     GROUP BY p."playerId"
   )`);
-  return { start: start.toISOString(), end: end.toISOString(), rows: await leaderboard(tx, season) };
+  return {
+    start: start.toISOString(),
+    end: end.toISOString(),
+    rows: await topPlayers(tx, season, Prisma.sql`ranked."winRate"`),
+  };
 }
 
-export function leaderboard(tx: Tx, board = ranking) {
+export function leaderboard(tx: Tx) {
+  // Look up outcomes only for the displayed players, using the playerId index.
+  return topPlayers(tx, ranking, Prisma.sql`(
+    SELECT ${winRate} ${rankedResults} AND p."playerId" = ranked.id
+  )`);
+}
+
+function topPlayers(tx: Tx, board: Prisma.Sql, rate: Prisma.Sql) {
   // The shared CTE filters private accounts before rank() so places have no gaps.
   return tx.$queryRaw<CoreLeaderboard>`
     ${board}
-    SELECT position, value, matches, id, username, "displayName"
+    SELECT position, value, matches, id, username, "displayName", ${rate} AS "winRate"
     FROM ranked
     ORDER BY position, ranked.id LIMIT 100`;
 }
