@@ -1,5 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { gameCoins, masteryGoal } from "@mindclash/shared/game";
+import { BotEscalation } from "./BotEscalation";
+import { decisiveCriterion } from "./decision";
 import { MatchReward } from "./MatchReward";
 import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
@@ -99,7 +101,11 @@ export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
               data-outcome={outcome ?? (active ? "current" : "pending")}
               aria-current={active ? "step" : undefined}
             >
-              {outcome ? <Icon size={15} aria-hidden="true" /> : <b aria-hidden="true">{n}</b>}
+              {outcome ? (
+                <Icon size={15} aria-hidden="true" />
+              ) : (
+                <b aria-hidden="true">{n}</b>
+              )}
               <span className="match-sr">
                 {t("Runde")} {n},{" "}
                 {outcome
@@ -115,25 +121,35 @@ export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
     </section>
   );
 }
-export function Participants({ snapshot, showScores = true }: { snapshot: GameSnapshot; showScores?: boolean }) {
+export function Participants({
+  snapshot,
+  showScores = true,
+}: {
+  snapshot: GameSnapshot;
+  showScores?: boolean;
+}) {
   const points = usePoints();
   const { t, label } = useI18n();
   const { presentation } = snapshot;
   const headingId = useId();
   const ordered = [...presentation.participants].sort(
-    (a, b) => (a.team ?? "").localeCompare(b.team ?? "") ||
+    (a, b) =>
+      (a.team ?? "").localeCompare(b.team ?? "") ||
       Number(b.id === presentation.ownParticipantId) -
-      Number(a.id === presentation.ownParticipantId),
+        Number(a.id === presentation.ownParticipantId),
   );
   const leader = ordered.reduce((best, next) => Math.max(best, next.total), 0);
   const tied =
     ordered.length > 1 && ordered.every(({ total }) => total === leader);
   const teams = (["A", "B"] as const).map((team) => ({
     team,
-    total: ordered.filter((player) => player.team === team).reduce((sum, player) => sum + player.total, 0),
+    total: ordered
+      .filter((player) => player.team === team)
+      .reduce((sum, player) => sum + player.total, 0),
   }));
   const showTeams = ordered.some(({ team }) => !!team);
-  const showIndividualComparison = showScores && !presentation.pyramid && !showTeams;
+  const showIndividualComparison =
+    showScores && !presentation.pyramid && !showTeams;
   return (
     <aside className="match-participants" aria-labelledby={headingId}>
       <h2 id={headingId}>
@@ -145,7 +161,9 @@ export function Participants({ snapshot, showScores = true }: { snapshot: GameSn
           {teams.map(({ team, total }) => (
             <div key={team}>
               <dt>{t("Team {team}", { team })}</dt>
-              <dd>{points(total)} {t("Punkte")}</dd>
+              <dd>
+                {points(total)} {t("Punkte")}
+              </dd>
             </div>
           ))}
         </dl>
@@ -187,12 +205,14 @@ export function Participants({ snapshot, showScores = true }: { snapshot: GameSn
                     </small>
                   )}
                 </div>
-                {showScores && !presentation.pyramid && <span
-                  className="match-player-total"
-                  aria-label={points(total) + " " + t("Punkte")}
-                >
-                  {points(total)}
-                </span>}
+                {showScores && !presentation.pyramid && (
+                  <span
+                    className="match-player-total"
+                    aria-label={points(total) + " " + t("Punkte")}
+                  >
+                    {points(total)}
+                  </span>
+                )}
                 <div className="match-player-banner" aria-hidden="true">
                   <ProfileBanner banner={banner} />
                 </div>
@@ -201,8 +221,11 @@ export function Participants({ snapshot, showScores = true }: { snapshot: GameSn
           },
         )}
       </ul>
-      {showIndividualComparison && tied && <p className="match-compare">{t("Punktgleichstand")}</p>}
-      {showIndividualComparison && ordered.length > 1 &&
+      {showIndividualComparison && tied && (
+        <p className="match-compare">{t("Punktgleichstand")}</p>
+      )}
+      {showIndividualComparison &&
+        ordered.length > 1 &&
         !tied &&
         ordered[0] &&
         leader > ordered[0].total && (
@@ -354,7 +377,7 @@ export function MatchCompletion({
   refresh: () => void;
 }) {
   const points = usePoints();
-  const { t, locale } = useI18n();
+  const { t, locale, label } = useI18n();
   if (snapshot.phase !== "COMPLETED")
     return (
       <section className="match-stage match-finish">
@@ -381,16 +404,23 @@ export function MatchCompletion({
   );
   const pyramid = result?.pyramid;
   const teamGame = !!snapshot.presentation.teamSize;
+  const criterion = decisiveCriterion(ranking, snapshot.presentation);
   return (
     <section className="match-stage match-finish">
       <Flag className="match-stage-emblem" size={42} aria-hidden="true" />
-      <h1>{t(pyramid
-        ? pyramid.cleared === snapshot.totalRounds ? "Spitze erreicht!" : "Pyramidenversuch beendet"
-        : "Match abgeschlossen")}</h1>
+      <h1>
+        {t(
+          pyramid
+            ? pyramid.cleared === snapshot.totalRounds
+              ? "Spitze erreicht!"
+              : "Pyramidenversuch beendet"
+            : "Match abgeschlossen",
+        )}
+      </h1>
       {!result && children}
       {resultError && (
         <div role="alert">
-          {resultError}{" "}
+          {label(resultError)}{" "}
           <Button onClick={refresh} variant="outline">
             {t("Erneut laden")}
           </Button>
@@ -405,16 +435,53 @@ export function MatchCompletion({
             <p className="match-final-total">
               {points(pyramid.points)} <span>{t("Gewinnpunkte")}</span>
             </p>
-          ) : own && (
-            <p className="match-final-total">
-              {points(own.total)} <span>{t("Punkte")}</span>
-            </p>
+          ) : (
+            own && (
+              <p className="match-final-total">
+                {points(own.total)} <span>{t("Punkte")}</span>
+              </p>
+            )
           )}
-          {result.own.correct >= masteryGoal && result.coins === gameCoins(result.own.correct, result.own.incorrect) && (
-            <p>{t("Spielziel erreicht · 10 Bonus-Coins enthalten")}</p>
+          {!pyramid && place && place.outcome !== "SOLO" && (
+            <div className="match-outcome" role="status">
+              <h2>
+                {place.outcome === "DRAW"
+                  ? t("Unentschieden")
+                  : place.outcome === "WON"
+                    ? t(
+                        teamGame
+                          ? "Dein Team hat gewonnen."
+                          : "Du hast gewonnen.",
+                      )
+                    : t("Niederlage")}
+              </h2>
+              {criterion && <p>{t(criterion)}</p>}
+            </div>
           )}
-          <MatchReward coins={result.coins} />
+          {result.ratingDelta != null && (
+            <div className="match-rating">
+              <strong>
+                {t("Rating")}{" "}
+                {result.ratingBefore !== undefined &&
+                  result.ratingAfter !== undefined && (
+                    <>
+                      {points(result.ratingBefore)} →{" "}
+                      {points(result.ratingAfter)} ·{" "}
+                    </>
+                  )}
+                {new Intl.NumberFormat(locale, {
+                  signDisplay: "always",
+                }).format(result.ratingDelta)}
+              </strong>
+              <p>
+                {t(
+                  "Das Teamergebnis und die durchschnittliche Stärke beider Teams bestimmen die Änderung deiner Ranked-Punkte.",
+                )}
+              </p>
+            </div>
+          )}
           {children}
+          <BotEscalation snapshot={snapshot} result={result} />
           <dl className="match-rules">
             <div>
               <dt>{t("Richtig")}</dt>
@@ -447,12 +514,6 @@ export function MatchCompletion({
                 : ""}
             </p>
           )}
-          {!pyramid && place?.outcome === "DRAW" && <p>{t("Unentschieden")}</p>}
-          {!pyramid && place?.outcome === "WON" && <p>{t(teamGame ? "Dein Team hat gewonnen." : "Du hast gewonnen.")}</p>}
-          {!pyramid && place?.outcome === "LOST" && <p>{t("Niederlage")}</p>}
-          {result.ratingDelta !== undefined && (
-            <p>{t("Rating")} {new Intl.NumberFormat(locale, { signDisplay: "always" }).format(result.ratingDelta)}</p>
-          )}
           {!pyramid && !teamGame && ranking.length > 1 && (
             <ol className="match-rank" aria-label={t("Schlussrangfolge")}>
               {ranking.map((player) => (
@@ -468,6 +529,12 @@ export function MatchCompletion({
               ))}
             </ol>
           )}
+          {result.own.correct >= masteryGoal &&
+            result.coins ===
+              gameCoins(result.own.correct, result.own.incorrect) && (
+              <p>{t("Spielziel erreicht · 10 Bonus-Coins enthalten")}</p>
+            )}
+          <MatchReward coins={result.coins} />
         </>
       )}
     </section>

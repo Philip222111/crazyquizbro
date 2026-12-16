@@ -73,14 +73,12 @@ export function TeamRoom({
         </>
       }
       tools={
-        lobby?.host ? (
+        lobby?.host && (
           <LobbyControls
             account={account}
             matchId={matchId}
             pyramid={mode === "PYRAMID"}
           />
-        ) : (
-          <Participants snapshot={snapshot} showScores={false} />
         )
       }
       roster={<Participants snapshot={snapshot} showScores={false} />}

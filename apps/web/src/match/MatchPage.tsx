@@ -8,6 +8,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Radio, Settings2 } from "lucide-react";
 import type { GameSnapshot } from "@mindclash/shared/game";
 import { audio } from "../audio/AudioService";
+import { useGameAudio } from "../audio/useGameAudio";
 import type { AudioCue } from "../audio/cues";
 import { AuthProvider, useAuth } from "../auth/AuthProvider";
 import { Button, IconButton, Modal, Switch } from "../components/ui";
@@ -38,13 +39,16 @@ import { Rematch } from "./LobbyControls";
 import "../app/core.css";
 import "./match.css";
 
-function useMatchCues(snapshot: GameSnapshot | undefined, audible: boolean) {
+function useMatchCues(snapshot: GameSnapshot | undefined, audible: boolean, connected: boolean) {
+  const shouldSignal = useGameAudio(audio, connected, audible);
   const previous = useRef<GameSnapshot>(undefined);
   useEffect(() => {
-    if (!snapshot || snapshot.version === previous.current?.version) return;
+    if (!snapshot) return;
+    const signal = shouldSignal();
+    if (snapshot.version === previous.current?.version) return;
     const before = previous.current;
     previous.current = snapshot;
-    if (!before || !audible || document.hidden) return;
+    if (!before || !signal) return;
     let cue: AudioCue | undefined;
     let pointsEarned = false;
     if (snapshot.phase === "COMPLETED") cue = "matchEnd";
@@ -81,7 +85,7 @@ function useMatchCues(snapshot: GameSnapshot | undefined, audible: boolean) {
     }
     if (cue) void audio.play(cue);
     if (pointsEarned) {
-      const timer = window.setTimeout(() => void audio.play("points"), 310);
+      const timer = window.setTimeout(audio.cueForCurrentView("points"), 310);
       return () => window.clearTimeout(timer);
     }
   }, [snapshot, audible]);
@@ -164,14 +168,24 @@ function Brand() {
 }
 function MatchArena({ account, id }: { account: string; id: string }) {
   const { label, t } = useI18n();
-  const {state}=useAuth();
+  const { state } = useAuth();
   const session = useMatch(account, id);
   const { frame, result, resultError, error, link } = session;
   const snapshot = frame?.snapshot;
-  useEffect(()=>{
-    if(state.status!=="guest" || state.trainingPlayer?.id!==account || !result || snapshot?.phase!=="COMPLETED") return;
-    try {sessionStorage.setItem("mindclash.guestResult."+account,id)}catch{/* Results remain visible on this page. */}
-  },[account,id,state,result,snapshot?.phase]);
+  useEffect(() => {
+    if (
+      state.status !== "guest" ||
+      state.trainingPlayer?.id !== account ||
+      !result ||
+      snapshot?.phase !== "COMPLETED"
+    )
+      return;
+    try {
+      sessionStorage.setItem("mindclash.guestResult." + account, id);
+    } catch {
+      /* Results remain visible on this page. */
+    }
+  }, [account, id, state, result, snapshot?.phase]);
   const [prefs, setPrefs] = useState(readDisplay);
   const [shortcuts, setShortcuts] = useState(readShortcuts);
   const [overlay, setOverlay] = useState<"settings" | "exit">();
@@ -179,7 +193,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
   const [hidden, setHidden] = useState(document.hidden);
   const navigate = useNavigate();
   const motion = useMotion(prefs);
-  useMatchCues(snapshot, audible);
+  useMatchCues(snapshot, audible, link === "live" || link === "http");
   const completed = terminal(snapshot?.phase);
   const category = snapshot?.round?.category;
   const training = snapshot?.presentation.trainingMode;
@@ -187,8 +201,18 @@ function MatchArena({ account, id }: { account: string; id: string }) {
   const gameMode = snapshot?.presentation.mode;
   const pyramid = snapshot?.presentation.pyramid;
   const teamSize = snapshot?.presentation.teamSize;
-  const modeLabel = gameMode === "PYRAMID" ? "Pyramide" : gameMode === "RANKED" ? "Ranked" : gameMode === "UNRANKED" ? "Unranked" :
-    training ? (botTraining ? "Training" : "Solo") : "Referenzmatch";
+  const modeLabel =
+    gameMode === "PYRAMID"
+      ? "Pyramide"
+      : gameMode === "RANKED"
+        ? "Ranked"
+        : gameMode === "UNRANKED"
+          ? "Unranked"
+          : training
+            ? botTraining
+              ? "Training"
+              : "Solo"
+            : "Referenzmatch";
   const exitPath = gameMode === "REFERENCE" ? "/" : "/play";
   const canCancel = !completed && snapshot?.presentation.canCancel;
   const leave = () => {
@@ -241,9 +265,13 @@ function MatchArena({ account, id }: { account: string; id: string }) {
         <Environment
           prefs={prefs}
           game={
-            gameMode === "RANKED" ? "ranked" :
-            gameMode === "UNRANKED" ? "unranked" :
-            gameMode === "PYRAMID" ? "pyramid" : "training"
+            gameMode === "RANKED"
+              ? "ranked"
+              : gameMode === "UNRANKED"
+                ? "unranked"
+                : gameMode === "PYRAMID"
+                  ? "pyramid"
+                  : "training"
           }
         />
       )}
@@ -314,105 +342,149 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                 )}
               </p>
             )}
-            {(snapshot.phase === "WAITING_FOR_PLAYERS" || snapshot.phase === "READY") &&
-            (gameMode === "RANKED" || gameMode === "UNRANKED" || gameMode === "PYRAMID") ? (
-              <TeamRoom account={account} matchId={id} snapshot={snapshot} session={session} leave={leave} />
+            {(snapshot.phase === "WAITING_FOR_PLAYERS" ||
+              snapshot.phase === "READY") &&
+            (gameMode === "RANKED" ||
+              gameMode === "UNRANKED" ||
+              gameMode === "PYRAMID") ? (
+              <TeamRoom
+                account={account}
+                matchId={id}
+                snapshot={snapshot}
+                session={session}
+                leave={leave}
+              />
             ) : (
-            <div className="match-layout">
-              <div className="match-primary">
-                {pyramid ? <PyramidBoard progress={pyramid} round={snapshot.round?.number} /> : <RoundProgress snapshot={snapshot} />}
-                {completed ? (
-                  <>
-                    <MatchCompletion
-                      snapshot={snapshot}
-                      result={result}
-                      resultError={resultError}
-                      refresh={session.refresh}
-                    >
-                      <div className="ds-actions result-actions">
-                        {gameMode === "TRAINING" && result && (
-                          <RepeatTraining account={account} matchId={id} />
-                        )}
-                        {(gameMode === "UNRANKED" || gameMode === "PYRAMID") && result && <Rematch account={account} matchId={id} />}
-                        {gameMode === "RANKED" && result && (
-                          <>
-                            <Link className="ds-button ds-button--primary" to={`/play?modus=ranked&format=${teamSize ?? 1}`}>{t("Erneut suchen")}</Link>
-                            <Rematch account={account} matchId={id} ranked />
-                          </>
-                        )}
-                        <Link className="match-return ds-button ds-button--outline" to={exitPath}>
-                          <ArrowLeft size={18} aria-hidden />
-                          {gameMode === "REFERENCE" ? t("Zur Übersicht") : t("Spielmodi")}
-                        </Link>
-                      </div>
-                    </MatchCompletion>
-                    {snapshot.phase === "COMPLETED" && result && <AnswerReview entries={session.review} total={snapshot.totalRounds} />}
-                  </>
-                ) : snapshot.phase === "WAITING_FOR_PLAYERS" ||
-                  snapshot.phase === "READY" ? (
-                  <Preparation snapshot={snapshot} session={session} />
-                ) : snapshot.round?.phase === "PREPARING" ? (
-                  <section className="match-stage match-intro">
-                    <h1>
-                      {snapshot.round.number === 1
-                        ? t("Match startet")
-                        : t("Nächste Runde")}
-                    </h1>
-                    {snapshot.round.opensAt && (
-                      <MatchClock
-                        key={snapshot.round.id}
-                        countdown
-                        sound={audible}
-                        clock={frame.clock}
-                        deadline={snapshot.round.opensAt}
-                        duration={3000}
-                        onExpired={session.refresh}
-                      />
-                    )}
-                    <p>
-                      {t("Runde")} {snapshot.round.number} {t("von")}{" "}
-                      {snapshot.totalRounds}
-                    </p>
-                  </section>
-                ) : snapshot.round ? (
-                  <QuestionScreen
-                    key={snapshot.round.id}
-                    round={snapshot.round}
-                    online={gameMode === "RANKED" || gameMode === "UNRANKED"}
-                    score={pyramid ? null : snapshot.scoring}
-                    clock={frame.clock}
-                    session={session}
-                    overlay={!!overlay}
-                    shortcuts={shortcuts}
-                    sound={audible}
-                    duration={snapshot.presentation.answerMs}
-                  />
-                ) : (
-                  <section className="match-stage">
-                    <h1>{t("Warte auf die nächste Phase")}</h1>
-                  </section>
-                )}
-              </div>
-              <div className="match-sidebar">
-                {snapshot.scoring && !pyramid && (
-                  <section
-                    className="match-score-panel"
-                    aria-label={t("Deine Punkte")}
-                  >
-                    <ScoreCounter
-                      total={snapshot.scoring.total}
-                      motion={motion}
+              <div className="match-layout">
+                <div className="match-primary">
+                  {pyramid ? (
+                    <PyramidBoard
+                      progress={pyramid}
+                      round={snapshot.round?.number}
                     />
-                    <ComboIndicator snapshot={snapshot} />
-                  </section>
-                )}
-                <Participants snapshot={snapshot} />
-                {snapshot.round?.number === snapshot.totalRounds &&
-                  !completed && (
-                    <p className="match-last">{t("Letzte Runde")}</p>
+                  ) : (
+                    <RoundProgress snapshot={snapshot} />
                   )}
+                  {completed ? (
+                    <>
+                      <MatchCompletion
+                        snapshot={snapshot}
+                        result={result}
+                        resultError={resultError}
+                        refresh={session.refresh}
+                      >
+                        {state.status === "guest" && result && <p>{t("Der Link zur letzten Gastrunde bleibt beim Neuladen in diesem Tab erhalten. Mit einem Konto sammelst du ab der Anmeldung deine eigene Statistik.")}</p>}
+                        <div className="ds-actions result-actions">
+                          {gameMode === "TRAINING" && result && (
+                            <RepeatTraining account={account} matchId={id} />
+                          )}
+                          {(gameMode === "UNRANKED" ||
+                            gameMode === "PYRAMID") &&
+                            result && (
+                              <Rematch account={account} matchId={id} />
+                            )}
+                          {gameMode === "RANKED" && result && (
+                            <>
+                              <Link
+                                className="ds-button ds-button--primary"
+                                to={`/play?modus=ranked&format=${teamSize ?? 1}`}
+                              >
+                                {t("Erneut suchen")}
+                              </Link>
+                              <Rematch account={account} matchId={id} ranked />
+                            </>
+                          )}
+                          <Link
+                            className="match-return ds-button ds-button--outline"
+                            to={exitPath}
+                          >
+                            <ArrowLeft size={18} aria-hidden />
+                            {gameMode === "REFERENCE"
+                              ? t("Zur Übersicht")
+                              : t("Spielmodi")}
+                          </Link>
+                        </div>
+                      </MatchCompletion>
+                      {snapshot.phase === "COMPLETED" && result?.review && (
+                        <AnswerReview
+                          account={account}
+                          matchId={id}
+                          practiceEnabled={result.practiceEnabled === true}
+                          entries={result.review}
+                          total={
+                            result.own.correct +
+                            result.own.incorrect +
+                            result.own.timeout
+                          }
+                        />
+                      )}
+                    </>
+                  ) : snapshot.phase === "WAITING_FOR_PLAYERS" ||
+                    snapshot.phase === "READY" ? (
+                    <Preparation snapshot={snapshot} session={session} />
+                  ) : snapshot.round?.phase === "PREPARING" ? (
+                    <section className="match-stage match-intro">
+                      <h1>
+                        {snapshot.round.number === 1
+                          ? t("Match startet")
+                          : t("Nächste Runde")}
+                      </h1>
+                      {snapshot.round.opensAt && (
+                        <MatchClock
+                          key={snapshot.round.id}
+                          countdown
+                          sound={audible}
+                          clock={frame.clock}
+                          deadline={snapshot.round.opensAt}
+                          duration={3000}
+                          onExpired={session.refresh}
+                        />
+                      )}
+                      <p>
+                        {t("Runde")} {snapshot.round.number} {t("von")}{" "}
+                        {snapshot.totalRounds}
+                      </p>
+                    </section>
+                  ) : snapshot.round ? (
+                    <QuestionScreen
+                      key={snapshot.round.id}
+                      round={snapshot.round}
+                      online={gameMode === "RANKED" || gameMode === "UNRANKED"}
+                      score={pyramid ? null : snapshot.scoring}
+                      clock={frame.clock}
+                      session={session}
+                      overlay={!!overlay}
+                      shortcuts={shortcuts}
+                      sound={audible}
+                      duration={snapshot.presentation.answerMs}
+                    />
+                  ) : (
+                    <section className="match-stage">
+                      <h1>{t("Warte auf die nächste Phase")}</h1>
+                    </section>
+                  )}
+                </div>
+                <div className="match-sidebar">
+                  {snapshot.scoring && !pyramid && (
+                    <section
+                      className="match-score-panel"
+                      aria-label={t("Deine Punkte")}
+                    >
+                      <ScoreCounter
+                        total={snapshot.scoring.total}
+                        motion={motion}
+                      />
+                      <ComboIndicator snapshot={snapshot} />
+                    </section>
+                  )}
+                  <Participants snapshot={snapshot} />
+                  {snapshot.round?.number === snapshot.totalRounds &&
+                    !completed && (
+                      <p className="match-last">{t("Letzte Runde")}</p>
+                    )}
+                </div>
               </div>
-            </div>)}
+            )}
           </>
         )}
       </main>
@@ -430,10 +502,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
             </p>
           )}
           <h4>{t("Darstellung")}</h4>
-          <DisplayOptions
-            value={prefs}
-            change={changeDisplay}
-          />
+          <DisplayOptions value={prefs} change={changeDisplay} />
           <Switch
             label={t("Tastaturhinweise und Zifferntasten")}
             checked={shortcuts}

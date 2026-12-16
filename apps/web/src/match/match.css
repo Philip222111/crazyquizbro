@@ -969,3 +969,46 @@
 @media(max-width:480px){
   .answer-review dl {grid-template-columns:minmax(0,1fr);gap:.25rem}
 }
+.review-report {
+  margin-block-start: 1rem;
+  font-size: .9rem;
+}
+.review-report > button {
+  margin-block-end: .5rem;
+}
+.review-report label {
+  flex-wrap: wrap;
+}
+.review-report select {
+  max-width: 100%;
+  min-height: 44px;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.review-report [role="alert"] {
+  display: block;
+  margin-block-start: .5rem;
+}
+.review-practice {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+}
+.review-practice .ds-button { margin-top: .75rem; }
+.match-outcome h2,
+.match-outcome p,
+.match-rating p {
+  margin: 0;
+}
+.match-rating {
+  font-variant-numeric: tabular-nums;
+  max-width: 46ch;
+}
+.match-outcome p, .match-rating p {
+  margin-top: .35rem;
+  color: var(--muted);
+  font-size: .95rem;
+}

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   Check,
   CheckCircle2,
@@ -65,11 +65,13 @@ export function Room({
   const [open, setOpen] = useState(false);
   const [inviting, setInviting] = useState(false);
   const canInvite = invite && count < capacity;
+  const showTools = Boolean(canInvite || tools);
+  const rulesPanel = useRef<HTMLElement>(null);
   const total = connected ? count : capacity;
   const ready = seats.filter((p) => p.active).length;
   return (
-    <section className="game-room" data-room={mode}>
-      <aside className="room-side room-rules">
+    <section className="game-room" data-room={mode} data-tools={showTools}>
+      <aside className="room-side room-rules" ref={rulesPanel} tabIndex={-1}>
         <LobbyArt mode={mode} />
         <h1>{title}</h1>
         {rules}
@@ -83,6 +85,18 @@ export function Room({
             <UsersRound size={19} aria-hidden />
             {t("Teilnehmer")}
           </Button>
+          {!connected && (
+            <Button
+              className="room-rules-link"
+              variant="outline"
+              onClick={() => {
+                rulesPanel.current?.focus({ preventScroll: true });
+                rulesPanel.current?.scrollIntoView({ block: "start" });
+              }}
+            >
+              {t("Regeln anzeigen")}
+            </Button>
+          )}
         </div>
         <ul
           className="room-seats"
@@ -156,14 +170,20 @@ export function Room({
         </ul>
         {children}
       </section>
-      <aside className="room-side room-share">
-        {canInvite && (
-          <Button variant="outline" className="room-invite-button" onClick={() => setInviting(true)}>
-            <UserPlus size={19} aria-hidden /> {t("Freunde einladen")}
-          </Button>
-        )}
-        {tools}
-      </aside>
+      {showTools && (
+        <aside className="room-side room-share">
+          {canInvite && (
+            <Button
+              variant="outline"
+              className="room-invite-button"
+              onClick={() => setInviting(true)}
+            >
+              <UserPlus size={19} aria-hidden /> {t("Freunde einladen")}
+            </Button>
+          )}
+          {tools}
+        </aside>
+      )}
       <footer className="room-actions">
         {back}
         <strong data-complete={ready === total} role="status">
@@ -182,8 +202,15 @@ export function Room({
         <div>{action}</div>
       </footer>
       {invite && canInvite && (
-        <Modal open={inviting} close={() => setInviting(false)} title={t("Freunde einladen")}>
-          {inviting && <InviteFriends key={invite.id + count} target={invite} />}
+        <Modal
+          size="standard"
+          open={inviting}
+          close={() => setInviting(false)}
+          title={t("Freunde einladen")}
+        >
+          {inviting && (
+            <InviteFriends key={invite.id + count} target={invite} />
+          )}
         </Modal>
       )}
       <Modal open={open} close={() => setOpen(false)} title={t("Teilnehmer")}>

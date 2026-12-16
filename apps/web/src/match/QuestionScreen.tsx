@@ -290,11 +290,13 @@ export function QuestionScreen({
           <p role="status">
             {pending
               ? t("Antwort wird gesendet …")
-              : locked
-                ? t("Antwort gespeichert. Warte auf die Auflösung.")
-                : closed
-                  ? t("Antwortzeit abgelaufen. Warte auf die Auswertung.")
-                  : ""}
+              : action?.ambiguous
+                ? t("Gesendet. Die Bestätigung steht noch aus.")
+                : locked
+                  ? t("Antwort gespeichert. Warte auf die Auflösung.")
+                  : closed
+                    ? t("Antwortzeit abgelaufen. Warte auf die Auswertung.")
+                    : ""}
           </p>
           {locked && !pending && online && (
             <p className="match-wait">
@@ -309,7 +311,7 @@ export function QuestionScreen({
               {label(action.message)}
             </p>
           )}
-          {action?.ambiguous && (
+          {action?.ambiguous && !closed && (
             <Button
               variant="outline"
               disabled={session.link === "offline"}

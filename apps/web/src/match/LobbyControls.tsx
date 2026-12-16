@@ -1,5 +1,5 @@
 import { ShareCode } from "../lobby/Room";
-import { useRead } from "../app/CoreOnlinePages";
+import { useRead } from "../app/useRead";
 import { useNavigate } from "react-router-dom";
 import { useAuthAction } from "../auth/AuthFields";
 import { coreApi } from "../app/core-api";
