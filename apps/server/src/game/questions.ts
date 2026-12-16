@@ -16,6 +16,7 @@ import {
 } from "./domain.js";
 
 import { trainingTopics } from "./training-topics.js";
+import { questionHistory } from "./question-history.js";
 import { diversityOrder } from "./question-diversity.js";
 
 const topicLinks = Prisma.sql`
@@ -307,19 +308,8 @@ export async function selectGameQuestions(
   sharedFacts?: string[],
 ) {
   const filters = await questionFilters(tx, config, date, playerId);
-  // Only rounds actually opened count. A translation, a new revision and a
-  // legacy alias are the same fact. Unseen by everyone first, then oldest.
-  const history = members.length && config.mode !== "REFERENCE"
-    ? Prisma.sql`SELECT coalesce(qa."canonicalId"::text,mq.snapshot->>'canonicalId',
-          old."originalId"::text,mq."questionId"::text) AS canonical, max(mr."startedAt") AS seen
-        FROM "MatchParticipant" p
-        JOIN "MatchRound" mr ON mr."matchId"=p."matchId" AND mr."startedAt" IS NOT NULL
-        JOIN "MatchQuestion" mq ON mq."roundId"=mr.id
-        JOIN "Question" old ON old.id=mq."questionId"
-        LEFT JOIN "QuestionCanonicalAlias" qa ON qa."questionId"=mq."questionId" AND qa.version=mq."questionVersion"
-        WHERE p."playerId" IN (${uuidList(members)}) AND p."joinedAt" IS NOT NULL GROUP BY 1`
-    : Prisma.sql`SELECT NULL::text AS canonical, NULL::timestamptz AS seen WHERE false`;
-  const order = Prisma.sql`c.seen NULLS FIRST, c.family_slot, c.world_slot, c.family_seen NULLS FIRST, c.draw, c.id`;
+  const history = questionHistory(config.mode === "REFERENCE" ? [] : members);
+  const order = Prisma.sql`c.repeat_band, c.seen NULLS FIRST, c.recent_family, c.family_slot, c.world_slot, c.family_seen NULLS FIRST, c.draw, c.id`;
   const picker = config.mode === "PYRAMID"
     ? Prisma.sql`, selection AS (
         SELECT c.*, row_number() OVER (PARTITION BY c.difficulty ORDER BY ${order}) AS position
@@ -335,7 +325,7 @@ export async function selectGameQuestions(
       JOIN "Question" q ON q.id=c.id AND q."publishedVersion"=c.version
       -- Interleave the centres of the BANK-02 quota slots. Missing tiers
       -- automatically redistribute to the remaining eligible questions.
-      ORDER BY (c.seen IS NOT NULL),
+      ORDER BY c.repeat_band, CASE WHEN c.repeat_band = 2 THEN c.seen END,
         CASE WHEN c.can_balance THEN (c.tier_slot - 0.5) / CASE c.difficulty
           WHEN 'EASY' THEN 25 WHEN 'MEDIUM' THEN 40 WHEN 'HARD' THEN 25 ELSE 10 END END,
         ${order} LIMIT ${config.questionCount}`;
@@ -359,14 +349,14 @@ export async function selectGameQuestions(
       SELECT DISTINCT ON (canonical) id,version,root,"categoryId",difficulty,canonical
       FROM versions ORDER BY canonical,legacy_alias,id
     ), candidates AS (
-      SELECT f.*,seen
+      SELECT f.*,seen,recency
       FROM unique_facts f LEFT JOIN history USING (canonical)
     ), ${diversityOrder(salt)}, topics AS (
-      SELECT *,row_number() OVER (PARTITION BY "categoryId" ORDER BY seen NULLS FIRST,family_slot,family_seen NULLS FIRST,draw) AS topic_slot
+      SELECT *,row_number() OVER (PARTITION BY "categoryId" ORDER BY repeat_band,seen NULLS FIRST,recent_family,family_slot,family_seen NULLS FIRST,draw) AS topic_slot
       FROM diversified
     ), choices AS (
       SELECT *, min(difficulty) OVER (PARTITION BY "categoryId") <> max(difficulty) OVER (PARTITION BY "categoryId") AS has_range,
-        row_number() OVER (PARTITION BY root ORDER BY seen NULLS FIRST,family_slot,topic_slot,family_seen NULLS FIRST,draw) AS world_slot
+        row_number() OVER (PARTITION BY root ORDER BY repeat_band,seen NULLS FIRST,recent_family,family_slot,topic_slot,family_seen NULLS FIRST,draw) AS world_slot
       FROM topics
     )
     ${picker}
@@ -430,36 +420,41 @@ export async function canUsePinnedQuestion(
   return translations.every(row => row.valid);
 }
 
-export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: ShowSettings, language: (typeof supportedLocales)[number], date: Date, recent: string[] = []) {
+export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: ShowSettings, language: (typeof supportedLocales)[number], date: Date, recent: string[] = [], members: string[] = []) {
   const config = gameConfigSchema.parse({ language, rootIds: settings.roots });
   const filters = await questionFilters(tx, config, date, "");
   const salt = randomBytes(16).toString("hex");
   const rows = await tx.$queryRaw<{
     difficulty: (typeof showLevels)[number];
     snapshot: unknown;
+    canonical: string;
     opentdb: boolean;
   }[]>`
-    ${categories}, candidates AS (
+    ${categories}, history AS (${questionHistory(members)}), eligible AS (
       SELECT DISTINCT ON (${canonicalRelease}) q.id, ${canonicalRelease} AS canonical,
-        array_position(${recent}::uuid[],q.id) AS seen,
+        array_position(${recent}::uuid[],q.id) AS room_position,
         release.difficulty AS difficulty, ${openTriviaRelease} AS opentdb
       ${filters} AND qopts.total = 4
       ORDER BY ${canonicalRelease}, q.id
+    ), candidates AS (
+      SELECT e.*, coalesce(h.seen, timestamptz 'epoch' + e.room_position * interval '1 ms') AS seen,
+        coalesce(h.recency, 1) AS recency
+      FROM eligible e LEFT JOIN history h USING (canonical)
     ), ${diversityOrder(salt, true)}, ordered AS (
       SELECT *,
-        row_number() OVER (PARTITION BY difficulty ORDER BY seen NULLS FIRST, family_slot, family_seen NULLS FIRST, draw, id) AS position,
-        row_number() OVER (PARTITION BY difficulty, opentdb ORDER BY seen NULLS FIRST, family_slot, family_seen NULLS FIRST, draw, id) AS source_position
+        row_number() OVER (PARTITION BY difficulty ORDER BY repeat_band, seen NULLS FIRST, recent_family, family_slot, family_seen NULLS FIRST, draw, id) AS position,
+        row_number() OVER (PARTITION BY difficulty, opentdb ORDER BY repeat_band, seen NULLS FIRST, recent_family, family_slot, family_seen NULLS FIRST, draw, id) AS source_position
       FROM diversified
     )
-    SELECT ordered.difficulty, ${gameSnapshot} AS snapshot, ordered.opentdb
+    SELECT ordered.difficulty, ordered.canonical, ${gameSnapshot} AS snapshot, ordered.opentdb
     FROM ordered JOIN "Question" q ON q.id=ordered.id ${releaseFields}
     WHERE position <= 10 OR (ordered.difficulty = 'HARD' AND opentdb AND source_position <= 2)
     ORDER BY ordered.difficulty, position`;
   const bank = new Map(questionDifficulties.map((difficulty) => [difficulty, rows
     .filter((row) => row.difficulty === difficulty)
-    .flatMap(({ snapshot, opentdb }) => {
+    .flatMap(({ snapshot, opentdb, canonical }) => {
       const parsed = questionHandlers.MULTIPLE_CHOICE.parse.safeParse(snapshot);
-      return parsed.success ? [{ opentdb, question: { ...parsed.data, options: shuffle(parsed.data.options, randomInt) } }] : [];
+      return parsed.success ? [{ opentdb, canonical, question: { ...parsed.data, options: shuffle(parsed.data.options, randomInt) } }] : [];
     })]));
   // OpenTDB has three difficulty bands. Reserve its hardest four-option
   // questions for the final only when a native expert question is missing.
@@ -478,6 +473,6 @@ export async function quizshowQuestions(tx: Prisma.TransactionClient, settings: 
     const primary = primaries[index];
     const spare = settings.jokers ? pool.shift() : undefined;
     if (!primary || (settings.jokers && !spare)) throw new ApiException("GAME_POOL_INSUFFICIENT", 409);
-    return { primary: primary.question, spare: spare?.question ?? null };
+    return { primary: primary.question, primaryFact: primary.canonical, spare: spare?.question ?? null, spareFact: spare?.canonical ?? null };
   });
 }

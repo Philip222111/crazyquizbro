@@ -260,3 +260,63 @@ test("mixed training uses BANK-02 slots and excludes inline diagrams from pool c
   );
   assert.ok(only.every((q) => q.difficulty === "EASY"));
 });
+
+test("the last 1000 facts are protected per player, including after a language switch", async (t) => {
+  const { selectGameQuestions } =
+    await import("../apps/server/dist/game/questions.js");
+  const { rememberShowFact, repeatWindow } =
+    await import("../apps/server/dist/game/question-history.js");
+  assert.equal(repeatWindow, 1000);
+  const { db, actors, topics } = await setup(t, 3);
+  const ids = actors.map((a) => a.user.id);
+  const pt = await db.question.findMany({
+    where: { language: "pt", categoryId: { in: topics.map((r) => r.id) } },
+    orderBy: { text: "asc" },
+  });
+  assert.equal(pt.length, 3);
+  const facts = pt.map((row) => row.editorial.international.canonicalId);
+  const at = (i) => new Date(Date.UTC(2025, 0, 1) + i * 1000);
+  // The newest thousand for the prolific player must not push the
+  // infrequent opponent's most recent (but older by date) out of protection.
+  await rememberShowFact(db, [ids[1]], facts[0], at(1));
+  await rememberShowFact(db, [ids[0]], facts[1], at(2));
+  await rememberShowFact(db, [ids[0]], facts[2], at(3));
+  const draw = async (members, count = 1) => {
+    const rows = await selectGameQuestions(
+      db,
+      {
+        language: "pt",
+        mode: "UNRANKED",
+        format: "MULTIPLE_CHOICE",
+        rootIds: [],
+        categoryIds: topics.map((r) => r.id),
+        difficulties: ["HARD", "EXPERT"],
+        questionCount: count,
+      },
+      at(5000),
+      "window",
+      () => 0,
+      members[0],
+      members,
+    );
+    return rows.map((r) => r.id);
+  };
+  assert.deepEqual(await draw([ids[0]]), [pt[0].id]);
+  assert.deepEqual(await draw(ids.slice(0, 2)), [pt[0].id]);
+  await db.quizshowExposure.createMany({
+    data: Array.from({ length: 999 }, (_, i) => ({
+      userId: ids[0],
+      canonical: randomUUID(),
+      seenAt: at(i + 4),
+    })),
+  });
+  assert.deepEqual(await draw(ids.slice(0, 2)), [pt[1].id]);
+  assert.deepEqual(await draw(ids.slice(0, 2), 2), [pt[1].id, pt[0].id]);
+  await rememberShowFact(db, [ids[0]], facts[1], at(3000));
+  await rememberShowFact(db, [ids[0]], facts[1], at(1));
+  assert.deepEqual(await draw(ids.slice(0, 2)), [pt[2].id]);
+  assert.equal(
+    await db.quizshowExposure.count({ where: { userId: ids[0] } }),
+    1001,
+  );
+});

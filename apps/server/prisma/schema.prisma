@@ -173,6 +173,7 @@ model User {
   coreBlockedBy CoreBlock[] @relation("CoreBlocked")
   coreInvites CoreInvite[]
   quizshowSeats QuizshowSeat[]
+  quizshowExposures QuizshowExposure[]
   @@index([status, suspendedUntil])
   @@index([createdAt, id])
 }
@@ -192,6 +193,16 @@ model Equipment {
   slot String @db.VarChar(32)
   item String @db.VarChar(64)
   @@id([userId,slot])
+}
+
+// Last actual display only. No options, answers or preselected reserves.
+model QuizshowExposure {
+  userId    String @db.Uuid
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  canonical String @db.Uuid
+  seenAt    DateTime @db.Timestamptz(3)
+
+  @@id([userId, canonical])
 }
 
 model QuizshowRoom {

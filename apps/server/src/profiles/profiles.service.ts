@@ -310,6 +310,7 @@ export class ProfilesService {
             equipment: await tx.equipment.findMany({where:{userId:id},select:{slot:true,item:true}}),
           },
           matches,
+          quizshowHistory: await tx.quizshowExposure.findMany({ where: { userId: id }, select: { canonical: true, seenAt: true }, orderBy: { seenAt: "desc" } }),
           quizshow: quizshow.map(({ id, roomId, name, avatar, room }) => ({
             roomId, name, avatar,
             results: room.results.flatMap(({ run, endedAt, standings }) => {
@@ -447,6 +448,7 @@ export class ProfilesService {
         FROM "QuizshowSeat" seat
         WHERE seat."userId" = ${id}::uuid AND room.id = seat."roomId"
           AND room.phase IN ('LOBBY', 'QUESTION', 'REVEAL')`;
+      await tx.quizshowExposure.deleteMany({ where: { userId: id } });
       await tx.quizshowSeat.updateMany({ where: { userId: id }, data: { userId: null, removed: true, name: "Ehemaliger Spieler", avatar: "weltraum" } });
       await tx.profileReport.updateMany({
         where: { reporterId: id },

@@ -15,6 +15,7 @@ import { PrismaService } from "../database/prisma.service.js";
 import { ApiException } from "../common/errors.js";
 import { blockedPairs } from "./core-online.js";
 import { questionHandlers, stateConflict } from "./domain.js";
+import { rememberShowFact } from "./question-history.js";
 import { canUsePinnedQuestion, quizshowQuestions } from "./questions.js";
 import {
   account,
@@ -67,6 +68,10 @@ async function loadRoom(tx: Tx, id: string, lock = false) {
   return room;
 }
 type Room = Awaited<ReturnType<typeof loadRoom>>;
+
+function participants(room: Room) {
+  return room.seats.flatMap((s) => !s.removed && s.userId ? [s.userId] : []);
+}
 
 function standings(room: Room, state: ShowState, now: number): ShowPlayer[] {
   return room.seats
@@ -370,8 +375,13 @@ export class QuizshowService {
           case "joker":
           case "bank":
             phase = await this.checkRound(tx, state, phase, now);
-            if (phase !== "CANCELLED")
+            if (phase !== "CANCELLED") {
               playShowAction(state, phase, seat.id, action, +now);
+              if (action.kind === "joker" && action.joker === "swap") {
+                const entry = state.questions[state.round - 1]!;
+                await rememberShowFact(tx, [actor.user.id], entry.spareFact ?? entry.spare!.id, now);
+              }
+            }
             break;
           default:
             if (room.hostSeat !== seat.id) throw unavailable();
@@ -391,6 +401,7 @@ export class QuizshowService {
                 asLocale(room.language),
                 now,
                 state.recent,
+                participants(room),
               );
               state.run++;
               state.players = Object.fromEntries(
@@ -485,6 +496,10 @@ export class QuizshowService {
     );
     if (state.round !== previousRound)
       phase = await this.checkRound(tx, state, phase, now);
+    if (phase === "QUESTION" && (room.phase === "LOBBY" || previousRound !== state.round)) {
+      const entry = state.questions[state.round - 1]!;
+      await rememberShowFact(tx, participants(room), entry.primaryFact ?? entry.primary.id, now);
+    }
     if (phase === "RESULTS" && room.phase !== phase) {
       const rows = standings(room, state, +now).map(
         ({ id, reached, secured, correct, averageMs, status, used }) => ({

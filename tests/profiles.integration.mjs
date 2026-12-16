@@ -374,7 +374,11 @@ test(
       {userId:original.id,reference:"item:helmet.crown",amount:-20},
     ]});
     await database.db.equipment.create({data:{userId:original.id,slot:"helmet",item:"helmet.crown"}});
+    const fact = randomUUID();
+    await database.db.quizshowExposure.create({data:{userId:original.id,canonical:fact,seenAt:new Date()}});
     const exported = await read("me/export", otherCookie);
+    assert.deepEqual(exported.data.quizshowHistory, []);
+    assert.deepEqual((await read("me/export")).data.quizshowHistory.map(q=>q.canonical),[fact]);
     assert.deepEqual(exported.data.shop,{entries:[],equipment:[]});
     assert.equal(exported.data.account.email, other.email);
     assert.ok(exported.data.activity.sessions.length > 0);
@@ -447,6 +451,7 @@ test(
       },
     });
     assert.equal(deleted.status, "ANONYMIZED");
+    assert.equal(await database.db.quizshowExposure.count({where:{userId:original.id}}),0);
     assert.equal(await database.db.coinEntry.count({where:{userId:original.id}}),0);
     assert.equal(await database.db.equipment.count({where:{userId:original.id}}),0);
     assert.equal(deleted.passwordHash, null);

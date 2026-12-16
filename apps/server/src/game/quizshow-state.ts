@@ -36,7 +36,15 @@ export const showStateSchema = z.object({
   round: z.number().int(),
   players: z.record(z.string(), playerSchema),
   turns: z.record(z.string(), turnSchema),
-  questions: z.array(z.object({ primary: pinned, spare: pinned.nullable() })),
+  questions: z.array(
+    z.object({
+      primary: pinned,
+      spare: pinned.nullable(),
+      // Older rooms only have the pinned question IDs.
+      primaryFact: z.uuid().optional(),
+      spareFact: z.uuid().nullable().optional(),
+    }),
+  ),
   recent: z.array(z.uuid()).max(recentLimit).default([]),
   opened: z.number(),
   paused: z.number().nullable(),
@@ -105,8 +113,10 @@ export function nextShowDue(state: ShowState, phase: ShowPhase, now: number) {
 }
 
 function remember(state: ShowState, questionId: string) {
-  state.recent = [...state.recent.filter((id) => id !== questionId), questionId]
-    .slice(-recentLimit);
+  state.recent = [
+    ...state.recent.filter((id) => id !== questionId),
+    questionId,
+  ].slice(-recentLimit);
 }
 
 export function openShowRound(state: ShowState, now: number) {

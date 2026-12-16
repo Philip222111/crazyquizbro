@@ -135,6 +135,28 @@ test(
     assert.equal(new Set(bank).size, 30);
     assert.deepEqual((await dbState()).state.recent, [bank[0]]);
     assert.ok(!Object.hasOwn(opened, "recent"));
+    assert.ok(!JSON.stringify(opened).includes("primaryFact"));
+    const exposure = async (userId) =>
+      (
+        await db.quizshowExposure.findMany({
+          where: { userId },
+          orderBy: { seenAt: "asc" },
+        })
+      ).map((row) => row.canonical);
+    assert.deepEqual(await exposure(host.id), [bank[0]]);
+    assert.deepEqual(await exposure(guest.id), [bank[0]]);
+    assert.deepEqual(await exposure(outsider.id), []);
+    const { quizshowQuestions, selectGameQuestions } =
+      await import("../apps/server/dist/game/questions.js");
+    const otherRoom = await quizshowQuestions(
+      db,
+      settings,
+      "de",
+      new Date(),
+      [],
+      [host.id],
+    );
+    assert.ok(!otherRoom.slice(0, 5).some((r) => r.primary.id === bank[0]));
     assert.equal((await act(host, { kind: "pause" })).paused, true);
     assert.equal(
       (await can(guest, { kind: "joker", joker: "fifty", round: 1 })).status,
@@ -145,6 +167,25 @@ test(
     const swap = await act(guest, { kind: "joker", joker: "swap", round: 1 });
     assert.notEqual(swap.question.text, opened.question.text);
     assert.deepEqual((await dbState()).state.recent, bank.slice(0, 2));
+    assert.deepEqual(await exposure(host.id), [bank[0]]);
+    assert.deepEqual(await exposure(guest.id), bank.slice(0, 2));
+    const training = await selectGameQuestions(
+      db,
+      {
+        mode: "TRAINING",
+        format: "MULTIPLE_CHOICE",
+        language: "de",
+        questionCount: 8,
+        rootIds: [],
+        categoryIds: [child.id],
+        difficulties: ["EASY"],
+      },
+      new Date(),
+      "after-show",
+      () => 0,
+      guest.id,
+    );
+    assert.ok(training.every((q) => !bank.slice(0, 2).includes(q.id)));
     assert.deepEqual((await good(host, path)).question, opened.question);
     assert.equal(
       (await act(guest, { kind: "joker", joker: "time", round: 1 })).timer
@@ -258,7 +299,9 @@ test(
     assert.equal(exported.status, 200);
     assert.deepEqual(
       exported.data.shop.entries.map((r) => r.amount),
-      exported.data.quizshow[0].results.map((r) => r.correct * 10 + (r.correct >= 8 ? 10 : 0)),
+      exported.data.quizshow[0].results.map(
+        (r) => r.correct * 10 + (r.correct >= 8 ? 10 : 0),
+      ),
     );
     assert.deepEqual(
       exported.data.quizshow[0].results.map(({ secured }) => secured),

@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[FAIR-05 · Wiederholungsschutz](TASK_REPEAT_PROTECTION.md) · 16. Dezember 2026 · [Umsetzung, Simulation und Prüfergebnisse](../acceptance/REPEAT_PROTECTION.md)
+
 [HOST-03-R1](TASK_FREE_HOSTING.md) · 15. Dezember 2026 · Automatischer lokaler Start auf einem zweiten Laptop.
 
 [QUAL-01 bis QUAL-09](TASK_QUALITY_PHASES.md) · 15. Dezember 2026 · Neun Qualitätsphasen mit sequenzieller Abnahme.

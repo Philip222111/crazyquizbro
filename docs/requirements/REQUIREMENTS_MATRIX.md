@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[FAIR-05 · Wiederholungsschutz](TASK_REPEAT_PROTECTION.md) · 16. Dezember 2026 · [Umsetzung, Simulation und Prüfergebnisse](../acceptance/REPEAT_PROTECTION.md)
+
 [HOST-03-R1](TASK_FREE_HOSTING.md) · 15. Dezember 2026 · [Schnellstart für den zweiten Laptop](../DEVICE_HANDOFF.md) · [Prüfung am frischen Klon](../acceptance/DEVICE_HANDOFF.md)
 
 [QUAL-01 bis QUAL-09](TASK_QUALITY_PHASES.md) · [Fragenqualität und Prüfnachweise](../acceptance/QUALITY_PHASES.md) · 15. Dezember 2026 · QUAL-01 bis zur unabhängigen Prüfung offen. [Technische Fortsetzung und Prüfungen](../acceptance/QUALITY_ROLLOUT.md) · QUAL-02 bis QUAL-09 im Entwicklungsbranch technisch geprüft. Die öffentliche Abnahme bleibt getrennt.

@@ -1,4 +1,5 @@
 import { appliedFamilies } from "./applied-families.generated.js";
+import { repeatWindow, variantWindow } from "./question-history.js";
 import { Prisma } from "@prisma/client";
 import { questionFamilies } from "./question-families.generated.js";
 
@@ -21,14 +22,23 @@ export function diversityOrder(salt: string, perTier = false) {
   return Prisma.sql`
     families AS (
       SELECT key, value AS family FROM jsonb_each_text(${groups}::jsonb)
+    ), recent_families AS (
+      SELECT g.family, min(h.recency) AS last_position
+      FROM history h JOIN families g
+        ON g.key = left(encode(sha256(convert_to('mc-family-v1/' || h.canonical, 'UTF8')), 'hex'), 20)
+      WHERE h.recency <= ${variantWindow}
+      GROUP BY g.family
     ), draws AS (
       SELECT f.*, md5(${salt} || canonical) AS draw,
-        coalesce(g.family, canonical) AS family
+        coalesce(g.family, f.canonical) AS family,
+        CASE WHEN f.seen IS NULL THEN 0 WHEN f.recency > ${repeatWindow} THEN 1 ELSE 2 END AS repeat_band,
+        recent.last_position IS NOT NULL AS recent_family
       FROM candidates f LEFT JOIN families g
         ON g.key = left(encode(sha256(convert_to('mc-family-v1/' || canonical, 'UTF8')), 'hex'), 20)
+      LEFT JOIN recent_families recent ON recent.family = g.family
     ), diversified AS (
       SELECT *, row_number() OVER (
-        PARTITION BY ${partition} family ORDER BY seen NULLS FIRST, draw, id
+        PARTITION BY ${partition} family ORDER BY repeat_band, seen NULLS FIRST, draw, id
       ) AS family_slot,
       max(seen) OVER (PARTITION BY ${partition} family) AS family_seen
       FROM draws
