@@ -122,3 +122,7 @@ Abgenommen: Installation mit Lockfile, zentraler Entwicklungsstart, reale System
 ## 9. Dezember 2026 · Task 19.2-C
 
 Privater Bestand validiert, 106 Fragen fachlich geprüft, 105 Folgerevisionen mit nachvollziehbaren Belegen vorbereitet. Das Content Health Center misst den tatsächlich zulässigen Pool. 352 Fragen und 105 Revisionen bestanden den isolierten Import samt Wiederholung. Die reguläre Datenbank hat 0 veröffentlichte Fragen. Die lokale Umgebung läuft, die nächste Entscheidung betrifft die echte zweite Redaktionsperson. [Prüfergebnisse und lokale URLs](docs/acceptance/TASK_19_2_C.md)
+
+## Globales Redesign · Stand 16. Dezember 2026
+
+Implementierung und lokale Browserprüfung liegen im [Redesign-Branch / PR 19](https://github.com/Philip222111/crazyquizbro/pull/19). [Prüfbericht](docs/acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md) · [Fortsetzung](docs/design/REDESIGN_RESUME.md).

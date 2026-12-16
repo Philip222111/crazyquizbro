@@ -28,3 +28,17 @@ Die lokale UI-Schrift und ihre System-Fallbacks halten Fragezeichen, Akzente und
 Pro Arbeitsbereich erhält eine primäre Aktion Gewicht. Links navigieren, Buttons führen Aktionen aus. Jede Icon-Aktion benötigt einen zugänglichen Namen. Formulare behalten sichtbare Labels, Feldfehler und notwendigen Schutz für Kontolöschung, Faktoren und Redaktion. Prüfe Normaltext auf 4,5:1 und grosse Schrift sowie relevante Bedienelemente auf 3:1. Die wichtigsten Touchziele sind mindestens 44 CSS-Pixel hoch. Tabellen dürfen innerhalb eines beschrifteten Bereichs scrollen. Die Dokumentbreite muss der Gerätebreite folgen.
 
 Für gestalterische Änderungen gelten die aktuelle [Art Direction](docs/design/ART_DIRECTION.md) und der [Originalauftrag](docs/requirements/sources/GLOBAL_ANTI_SLOP_REDESIGN_WORK_ORDER.md). Fachliche Kriterien und Sicherheitsverträge der früheren Tasks bleiben verbindlich. Weiterentwicklungen mit neuer Markenentscheidung benötigen Datum, autorisierende Quelle, betroffene Regeln und visuelle Nachweise.
+
+## Fachregeln für Komponenten und Nachweise
+
+| Bereich | Regel für eine neue Änderung | Referenz |
+| --- | --- | --- |
+| Match | Die Reihenfolge ist Rundenstand, Frage, Antwort, Rückmeldung. Tastaturziffer und sichtbare Antwort gehören zusammen. Nach der bestätigten Antwort endet der Eingabestatus; die Auflösung kann Antwortzeit und Punkte erklären. Fokus und Scrollposition sollen dabei stabil bleiben. | [Matchansicht](apps/web/src/match/QuestionScreen.tsx) |
+| Register | A–F entsprechen den sechs Wissenssektoren. Die Ziffer identifiziert den Platz einer Welt in ihrem Sektor. Koordinate und lesbarer Kategoriename bleiben zusammen. Unbekannte Kategorien behalten eine neutrale Darstellung. | [Katalog](apps/web/src/universe/catalog.ts) |
+| Profil | Öffentliche Identität, private Kontodaten und Trainingsstatistik haben unterschiedliche Zielgruppen. Die eigene Statistik wird mit dem Konto geladen; Gäste erhalten einen klaren Zugang zu Anmeldung oder Registrierung. | [Profil](apps/web/src/profiles/ProfilePage.tsx) |
+| Verwaltung | Gruppen nach Arbeitsaufgabe, Suchfelder nahe der Liste, Filter in der URL und zentrale Tabelle mit Fokus für horizontales Scrollen. Prüfen und Veröffentlichen bleiben getrennte Schritte. | [Redaktionsregeln](docs/design/ADMIN_UI_GUIDELINES.md) |
+| Lokalisierung | Dynamische Werte mit Intl für die aktive Sprache formatieren. Bestehende Sprachwahl und Konto-Revisionsprüfung nutzen. Bei einem Wechsel darf ein noch ungesicherter Formularentwurf erhalten bleiben. | [Spracharchitektur](docs/LOCALIZATION_ARCHITECTURE.md) |
+| Bewegung | Zeiten und Easing aus den Tokens beziehen. Zeitablauf, richtig/falsch und Auswahl müssen auch bei vollständig reduzierter Bewegung unmittelbar lesbar sein. | [Bewegungsregeln im Code](apps/web/src/design-system/motion.css) |
+| Nachweis | Bei geänderten Routen auf gleichem Datenstand vor und nach der Änderung vergleichen. Den belasteten Zustand prüfen, etwa eine lange Frage oder eine lange Tabelle. Technische Messung, Designurteil und verbleibende Prüfgrenze einzeln angeben. | [Browserverfahren](docs/design/VISUAL_REGRESSION.md) |
+
+Systemschriften werden durch das jeweilige Betriebssystem bereitgestellt. Das Projekt verteilt dafür keine Fontdateien. Bei einer neuen mitgelieferten Schrift sind Herkunft, Lizenz, Zeichenvorrat für die sechs Sprachen und Transfergrösse vor Aufnahme zu dokumentieren.

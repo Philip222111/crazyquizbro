@@ -177,3 +177,7 @@ Die Einordnung stützt sich ausschliesslich auf die im Repository vorhandenen Im
 ## Vorgezogene Arbeit aus Task 54
 
 Task 19.2-D zieht die Sprachgrundlage für en, de, fr, it, es und pt mit englischem Standard sowie die mehrsprachige Content- und Engine-Integration vor. Task 54 behält das Quiz Laboratory und die abschliessende Prüfung der internationalisierten Anwendung. Sprachübergreifende Mehrspielerpartien gehören zu einer späteren Spielaufgabe. [Anforderungen](docs/requirements/sources/TASK_19_2_D_SIX_LANGUAGES.md) · [Ist-Abnahme](docs/acceptance/TASK_19_2_D.md)
+
+## Projektweite Qualitätsrevision vor der Gesamtabnahme
+
+Alle neuen UI-Tasks verwenden [DESIGN.md](DESIGN.md). Das Redesign läuft als eigenes Qualitätspaket vor der Gesamtfreigabe. [Abnahme und offene Punkte](docs/acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md)

@@ -4,7 +4,7 @@
     "errors": [],
     "title": "Quick start",
     "metrics": {
-      "lcp": 492,
+      "lcp": 412,
       "cls": 0
     },
     "overflows": []
@@ -14,7 +14,7 @@
     "errors": [],
     "title": "Play",
     "metrics": {
-      "lcp": 104,
+      "lcp": 336,
       "cls": 0
     },
     "overflows": []
@@ -24,7 +24,7 @@
     "errors": [],
     "title": "Knowledge universe",
     "metrics": {
-      "lcp": 100,
+      "lcp": 64,
       "cls": 0
     },
     "overflows": []
@@ -34,7 +34,7 @@
     "errors": [],
     "title": "Register",
     "metrics": {
-      "lcp": 120,
+      "lcp": 100,
       "cls": 0
     },
     "overflows": []
@@ -54,7 +54,7 @@
     "errors": [],
     "title": "Forgot password",
     "metrics": {
-      "lcp": 80,
+      "lcp": 68,
       "cls": 0
     },
     "overflows": []
@@ -64,7 +64,7 @@
     "errors": [],
     "title": "Reset password",
     "metrics": {
-      "lcp": 64,
+      "lcp": 60,
       "cls": 0
     },
     "overflows": []
@@ -74,7 +74,7 @@
     "errors": [],
     "title": "Verify email address",
     "metrics": {
-      "lcp": 80,
+      "lcp": 64,
       "cls": 0
     },
     "overflows": []
@@ -84,7 +84,7 @@
     "errors": [],
     "title": "Settings",
     "metrics": {
-      "lcp": 88,
+      "lcp": 72,
       "cls": 0
     },
     "overflows": []
@@ -94,7 +94,7 @@
     "errors": [],
     "title": "Profile",
     "metrics": {
-      "lcp": 96,
+      "lcp": 76,
       "cls": 0
     },
     "overflows": []
@@ -104,7 +104,7 @@
     "errors": [],
     "title": "Training centre",
     "metrics": {
-      "lcp": 88,
+      "lcp": 68,
       "cls": 0
     },
     "overflows": []
@@ -114,7 +114,7 @@
     "errors": [],
     "title": "Bot training",
     "metrics": {
-      "lcp": 92,
+      "lcp": 72,
       "cls": 0
     },
     "overflows": []
@@ -124,7 +124,7 @@
     "errors": [],
     "title": "No administrator access",
     "metrics": {
-      "lcp": 104,
+      "lcp": 84,
       "cls": 0
     },
     "overflows": []
@@ -144,7 +144,7 @@
     "errors": [],
     "title": "System status",
     "metrics": {
-      "lcp": 108,
+      "lcp": 76,
       "cls": 0
     },
     "overflows": []
@@ -154,7 +154,7 @@
     "errors": [],
     "title": "Maintenance",
     "metrics": {
-      "lcp": 108,
+      "lcp": 76,
       "cls": 0
     },
     "overflows": []
@@ -164,7 +164,7 @@
     "errors": [],
     "title": "Application error",
     "metrics": {
-      "lcp": 72,
+      "lcp": 84,
       "cls": 0
     },
     "overflows": []
@@ -174,7 +174,7 @@
     "errors": [],
     "title": "Leaderboards",
     "metrics": {
-      "lcp": 80,
+      "lcp": 88,
       "cls": 0
     },
     "overflows": []
@@ -194,7 +194,7 @@
     "errors": [],
     "title": "Achievements",
     "metrics": {
-      "lcp": 76,
+      "lcp": 88,
       "cls": 0
     },
     "overflows": []
@@ -204,7 +204,7 @@
     "errors": [],
     "title": "Friends",
     "metrics": {
-      "lcp": 68,
+      "lcp": 92,
       "cls": 0
     },
     "overflows": []
@@ -214,7 +214,7 @@
     "errors": [],
     "title": "Clans",
     "metrics": {
-      "lcp": 84,
+      "lcp": 80,
       "cls": 0
     },
     "overflows": []
@@ -224,7 +224,7 @@
     "errors": [],
     "title": "Messages",
     "metrics": {
-      "lcp": 132,
+      "lcp": 80,
       "cls": 0
     },
     "overflows": []
@@ -234,7 +234,7 @@
     "errors": [],
     "title": "Events",
     "metrics": {
-      "lcp": 108,
+      "lcp": 84,
       "cls": 0
     },
     "overflows": []
@@ -244,7 +244,7 @@
     "errors": [],
     "title": "Quiz laboratory",
     "metrics": {
-      "lcp": 100,
+      "lcp": 80,
       "cls": 0
     },
     "overflows": []
@@ -254,7 +254,7 @@
     "errors": [],
     "title": "Cosmetic shop",
     "metrics": {
-      "lcp": 104,
+      "lcp": 88,
       "cls": 0
     },
     "overflows": []
@@ -264,7 +264,7 @@
     "errors": [],
     "title": "Inventory",
     "metrics": {
-      "lcp": 88,
+      "lcp": 72,
       "cls": 0
     },
     "overflows": []
@@ -274,7 +274,7 @@
     "errors": [],
     "title": "Ranked Duel",
     "metrics": {
-      "lcp": 116,
+      "lcp": 84,
       "cls": 0
     },
     "overflows": []
@@ -284,7 +284,7 @@
     "errors": [],
     "title": "Casual",
     "metrics": {
-      "lcp": 100,
+      "lcp": 68,
       "cls": 0
     },
     "overflows": []
@@ -294,7 +294,7 @@
     "errors": [],
     "title": "Knowledge Conquest",
     "metrics": {
-      "lcp": 96,
+      "lcp": 68,
       "cls": 0
     },
     "overflows": []
@@ -304,7 +304,7 @@
     "errors": [],
     "title": "Knowledge Royale",
     "metrics": {
-      "lcp": 112,
+      "lcp": 84,
       "cls": 0
     },
     "overflows": []
@@ -324,7 +324,7 @@
     "errors": [],
     "title": "Speedrun",
     "metrics": {
-      "lcp": 112,
+      "lcp": 76,
       "cls": 0
     },
     "overflows": []
@@ -334,7 +334,7 @@
     "errors": [],
     "title": "Boss Raid",
     "metrics": {
-      "lcp": 108,
+      "lcp": 96,
       "cls": 0
     },
     "overflows": []
@@ -344,7 +344,7 @@
     "errors": [],
     "title": "Private Lobby",
     "metrics": {
-      "lcp": 84,
+      "lcp": 80,
       "cls": 0
     },
     "overflows": []
@@ -354,7 +354,7 @@
     "errors": [],
     "title": "Public profile",
     "metrics": {
-      "lcp": 116,
+      "lcp": 104,
       "cls": 0
     },
     "overflows": []
@@ -364,7 +364,7 @@
     "errors": [],
     "title": "Knowledge universe",
     "metrics": {
-      "lcp": 104,
+      "lcp": 72,
       "cls": 0
     },
     "overflows": []
@@ -374,7 +374,7 @@
     "errors": [],
     "title": "Page not found",
     "metrics": {
-      "lcp": 100,
+      "lcp": 76,
       "cls": 0
     },
     "overflows": []
@@ -384,7 +384,7 @@
     "errors": [],
     "title": "Settings",
     "metrics": {
-      "lcp": 124,
+      "lcp": 72,
       "cls": 0
     },
     "overflows": []
@@ -394,7 +394,7 @@
     "errors": [],
     "title": "Settings",
     "metrics": {
-      "lcp": 128,
+      "lcp": 68,
       "cls": 0
     },
     "overflows": []
@@ -404,7 +404,7 @@
     "errors": [],
     "title": "Settings",
     "metrics": {
-      "lcp": 112,
+      "lcp": 80,
       "cls": 0
     },
     "overflows": []
@@ -414,7 +414,7 @@
     "errors": [],
     "title": "Settings",
     "metrics": {
-      "lcp": 112,
+      "lcp": 68,
       "cls": 0
     },
     "overflows": []
@@ -424,7 +424,7 @@
     "errors": [],
     "title": "Settings",
     "metrics": {
-      "lcp": 104,
+      "lcp": 88,
       "cls": 0
     },
     "overflows": []
@@ -434,7 +434,7 @@
     "errors": [],
     "title": "Settings",
     "metrics": {
-      "lcp": 128,
+      "lcp": 100,
       "cls": 0
     },
     "overflows": []
@@ -444,7 +444,7 @@
     "errors": [],
     "title": "Settings",
     "metrics": {
-      "lcp": 116,
+      "lcp": 96,
       "cls": 0
     },
     "overflows": []
@@ -454,7 +454,7 @@
     "errors": [],
     "title": "Settings",
     "metrics": {
-      "lcp": 132,
+      "lcp": 84,
       "cls": 0
     },
     "overflows": []
@@ -464,7 +464,7 @@
     "errors": [],
     "title": "Settings",
     "metrics": {
-      "lcp": 116,
+      "lcp": 72,
       "cls": 0
     },
     "overflows": []

@@ -60,6 +60,6 @@ Der Vergleich besuchte dieselben Direktlinks auf den beiden Produktionsbuilds. B
 | `/dev/dashboard` | Gekennzeichnetes Spielerbeispiel im Entwicklungsmodus. Dashboard-Browsersuite. |
 | `/dev/match-ui` | Reproduzierbare Referenzfrage für Feedback-, Timeout- und Verbindungszustände. Match-UI-Browsersuite. |
 | `/dev/motion-audio` | Animation, Audio und reduzierte Bewegung. Phase-2-Browsersuite. |
-| `/dev/realtime` | Separat aktiviertes technisches Echtzeitlabor. Fachnachweis aus Task 19.2-D. |
+| `/dev/realtime` | Separat aktiviertes technisches Echtzeitlabor. Aktueller technischer Browsertest mit zwei Browserkontexten bestanden. |
 
 Die einzelnen Admin- und Redaktionsrouten stehen im [Verwaltungsinventar](ADMIN_UI_GUIDELINES.md). [Vorherdaten](evidence/before/guest-layout.json) und [Nachherdaten](evidence/after/guest-layout.json) enthalten die tatsächlich aufgelösten Seitentitel und Überlaufbreiten.
