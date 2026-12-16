@@ -1823,6 +1823,8 @@ export default {
   "Einladungslink kopiert.": "Lien d’invitation copié.",
   "Link kopieren": "Copier le lien",
   "Einladung gesendet.": "Invitation envoyée.",
+  "Freunde einladen": "Inviter des amis",
+  "Aktuell kannst du keine weiteren Freunde einladen.": "Tu n’as pas d’autres amis à inviter pour le moment.",
   "Freund einladen": "Inviter un ami",
   "Einladen": "Inviter",
   "Rückkampf": "Revanche",

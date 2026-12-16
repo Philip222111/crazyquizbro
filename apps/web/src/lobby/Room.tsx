@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Check,
   CheckCircle2,
@@ -8,6 +8,7 @@ import {
   Link2,
   Share2,
   UsersRound,
+  UserPlus,
 } from "lucide-react";
 import { selectedVariant, type Outfit } from "@mindclash/shared/game";
 import { Button, IconButton, Modal } from "../components/ui";
@@ -15,6 +16,7 @@ import { Pilot } from "../app/Pilot";
 import { ProfileAvatar } from "../profiles/ProfileArt";
 import { useI18n } from "../i18n/LanguageProvider";
 import { LobbyArt } from "./Entry";
+import { InviteFriends, type InvitationTarget } from "./InviteFriends";
 import "./room.css";
 
 export type Seat = {
@@ -36,6 +38,7 @@ export function Room({
   capacity,
   rules,
   tools,
+  invite,
   children,
   roster,
   action,
@@ -50,6 +53,7 @@ export function Room({
   capacity: number;
   rules: ReactNode;
   tools: ReactNode;
+  invite?: InvitationTarget;
   children?: ReactNode;
   roster: ReactNode;
   action: ReactNode;
@@ -59,7 +63,8 @@ export function Room({
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const panel = useRef<HTMLElement>(null);
+  const [inviting, setInviting] = useState(false);
+  const canInvite = invite && count < capacity;
   const total = connected ? count : capacity;
   const ready = seats.filter((p) => p.active).length;
   return (
@@ -119,44 +124,44 @@ export function Room({
               </li>
             );
           })}
-          {count === 1 &&
-            capacity > 1 &&
-            seats.some((p) => p.id === own && p.host) && (
-              <li className="room-seat">
-                <button
-                  type="button"
-                  className="room-open-seat"
-                  onClick={() => {
-                    panel.current?.focus({ preventScroll: true });
-                    panel.current?.scrollIntoView({ block: "start" });
-                  }}
-                >
-                  <span className="room-pilot">
-                    <span className="pilot">
-                      <svg viewBox="0 0 140 180" aria-hidden="true">
-                        <path
-                          d="M 12 169 L 12 141 Q 12 99 45 91 A 47 47 0 1 1 95 91 Q 128 99 128 141 L 128 169 Q 70 179 12 169 Z"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                          strokeDasharray="6 5"
-                        />
-                        <path
-                          d="M 53 52 H 87 M 70 35 V 69"
-                          stroke="#fff"
-                          strokeWidth="6"
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                    </span>
+          {canInvite && count === 1 && (
+            <li className="room-seat">
+              <button
+                type="button"
+                className="room-open-seat"
+                onClick={() => setInviting(true)}
+              >
+                <span className="room-pilot">
+                  <span className="pilot">
+                    <svg viewBox="0 0 140 180" aria-hidden="true">
+                      <path
+                        d="M 12 169 L 12 141 Q 12 99 45 91 A 47 47 0 1 1 95 91 Q 128 99 128 141 L 128 169 Q 70 179 12 169 Z"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeDasharray="6 5"
+                      />
+                      <path
+                        d="M 53 52 H 87 M 70 35 V 69"
+                        stroke="#fff"
+                        strokeWidth="6"
+                        strokeLinecap="round"
+                      />
+                    </svg>
                   </span>
-                  <strong>{t("Freund einladen")}</strong>
-                </button>
-              </li>
-            )}
+                </span>
+                <strong>{t("Freund einladen")}</strong>
+              </button>
+            </li>
+          )}
         </ul>
         {children}
       </section>
-      <aside className="room-side room-share" ref={panel} tabIndex={-1}>
+      <aside className="room-side room-share">
+        {canInvite && (
+          <Button variant="outline" className="room-invite-button" onClick={() => setInviting(true)}>
+            <UserPlus size={19} aria-hidden /> {t("Freunde einladen")}
+          </Button>
+        )}
         {tools}
       </aside>
       <footer className="room-actions">
@@ -176,6 +181,11 @@ export function Room({
         </strong>
         <div>{action}</div>
       </footer>
+      {invite && canInvite && (
+        <Modal open={inviting} close={() => setInviting(false)} title={t("Freunde einladen")}>
+          {inviting && <InviteFriends key={invite.id + count} target={invite} />}
+        </Modal>
+      )}
       <Modal open={open} close={() => setOpen(false)} title={t("Teilnehmer")}>
         {open && roster}
       </Modal>

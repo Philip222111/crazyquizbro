@@ -1793,6 +1793,8 @@ export default {
   "Einladungslink kopiert.": "Invitation link copied.",
   "Link kopieren": "Copy link",
   "Einladung gesendet.": "Invitation sent.",
+  "Freunde einladen": "Invite friends",
+  "Aktuell kannst du keine weiteren Freunde einladen.": "There are no more friends to invite right now.",
   "Freund einladen": "Invite a friend",
   "Einladen": "Invite",
   "Rückkampf": "Rematch",

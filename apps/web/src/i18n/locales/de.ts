@@ -1818,6 +1818,8 @@ export default {
   "Einladungslink kopiert.": "Einladungslink kopiert.",
   "Link kopieren": "Link kopieren",
   "Einladung gesendet.": "Einladung gesendet.",
+  "Freunde einladen": "Freunde einladen",
+  "Aktuell kannst du keine weiteren Freunde einladen.": "Aktuell kannst du keine weiteren Freunde einladen.",
   "Freund einladen": "Freund einladen",
   "Einladen": "Einladen",
   "Rückkampf": "Rückkampf",

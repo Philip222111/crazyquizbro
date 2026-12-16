@@ -48,6 +48,7 @@ export function TeamRoom({
       title={title}
       own={ownParticipantId}
       count={count}
+      invite={lobby?.host ? { account, id: matchId, kind: "match" } : undefined}
       capacity={lobby?.capacity ?? (teamSize ? teamSize * 2 : count)}
       seats={participants.map((p) => ({
         ...p,
@@ -76,9 +77,7 @@ export function TeamRoom({
           <LobbyControls
             account={account}
             matchId={matchId}
-            players={count}
             pyramid={mode === "PYRAMID"}
-            {...lobby}
           />
         ) : (
           <Participants snapshot={snapshot} showScores={false} />

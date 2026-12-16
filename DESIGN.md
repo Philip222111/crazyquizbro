@@ -57,6 +57,8 @@ Auf dem Desktop stehen bis zu vier Karten nebeneinander, auf schmalen Geräten z
 
 Auf der Bühne stehen Name, Profilbild und freigeschaltete, ausgerüstete Kleidung des jeweiligen Spielers. Eine Krone gehört nur zur tatsächlichen Gastgeberrolle. Ein freier Platz führt zu einer nutzbaren Einladung. Regeln, Verbindung, Bereitschaft und Teamzuordnung kommen aus dem Spielzustand. Eine Verbindung ersetzt keine Bereitschaftsmeldung. Im Wartebereich erscheinen keine Zwischenstände der Partie.
 
+[PLAY-09](docs/requirements/TASK_DIRECT_LOBBY_INVITES.md) öffnet über den freien Platz und „Freunde einladen“ dieselbe durchsuchbare Freundesliste. Code und Link haben eigene Aktionen. „Eingeladen“ erscheint erst nach Bestätigung durch den Server. Private Profile zeigen in der Auswahl ein Initial.
+
 ### Lobby-Dialoge und Sprache
 
 [PLAY-07](docs/requirements/TASK_LOBBY_SETTINGS.md) verwendet pro Dialog einen Titel. Die Aktionsleiste bleibt beim Scrollen der Einstellungen erreichbar. Sichtbarkeit nutzt dieselbe Privat-/Öffentlich-Auswahl wie die Lobby-Erstellung. Binäre Regeln haben beschriftete Schalter. Mehrfachauswahlen zeigen Zustand und Symbol, aufklappbare Gruppen eine Zusammenfassung. Gäste können die Regeln lesen.

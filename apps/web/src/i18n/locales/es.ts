@@ -1821,6 +1821,8 @@ export default {
   "Einladungslink kopiert.": "Enlace de invitación copiado.",
   "Link kopieren": "Copiar enlace",
   "Einladung gesendet.": "Invitación enviada.",
+  "Freunde einladen": "Invitar a amigos",
+  "Aktuell kannst du keine weiteren Freunde einladen.": "No hay más amigos a los que puedas invitar ahora.",
   "Freund einladen": "Invitar a un amigo",
   "Einladen": "Invitar",
   "Rückkampf": "Revancha",
