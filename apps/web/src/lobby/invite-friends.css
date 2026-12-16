@@ -10,6 +10,7 @@
   font: 700 clamp(1.25rem, 4vw, 1.65rem)/1.15 var(--font-display);
 }
 .invite-friends {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 0.85rem;
   margin-top: 1rem;

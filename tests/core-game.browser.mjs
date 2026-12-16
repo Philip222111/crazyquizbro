@@ -475,10 +475,17 @@ test(
       await editorPage.reload();
       await editorPage.waitForFunction(code => document.documentElement.lang === code, language);
       const cell = editorPage.locator(".ranking-rate");
-      await cell.waitFor();
+      // A reload briefly renders the guest locale until the account has loaded.
+      await editorPage.waitForFunction(
+        ([code, expected]) =>
+          document.documentElement.lang === code &&
+          document.querySelector(".ranking-rate")?.textContent === expected,
+        [language, formattedRate(language, 2 / 3)],
+      );
       assert.equal(await cell.textContent(), formattedRate(language, 2 / 3));
       for (const width of [320, 430, 860]) {
         await editorPage.setViewportSize({ width, height: 844 });
+        await editorPage.evaluate(() => document.fonts.ready);
         assert.ok(await cell.evaluate(el => {
           const panel = el.closest(".core-table");
           const matches = el.previousElementSibling;
