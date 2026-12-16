@@ -137,7 +137,7 @@ export function QuestionScreen({
   shortcuts: boolean;
   sound: boolean;
 }) {
-  const { t, label } = useI18n();
+  const { t, label, locale } = useI18n();
   const [expiryTick, setExpiryTick] = useState(0);
   const title = useRef<HTMLHeadingElement>(null);
   const focused = useRef(false);
@@ -229,6 +229,25 @@ export function QuestionScreen({
           }}
         />
       )}
+      {resolution && (
+        <div className="match-clock match-clock-result">
+          <div className="match-clock-line">
+            <span>{t("Antwortzeit")}</span>
+            <strong>
+              {resolution.responseTimeMs === null ? (
+                "–"
+              ) : (
+                <>
+                  {(resolution.responseTimeMs / 1000).toLocaleString(locale, {
+                    maximumFractionDigits: 1,
+                  })}
+                  <small> {t("s")}</small>
+                </>
+              )}
+            </strong>
+          </div>
+        </div>
+      )}
       <div className="match-question-heading">
         <div className="match-question-meta">
           {round.category && (
@@ -237,7 +256,7 @@ export function QuestionScreen({
             </span>
           )}
           <span>{label(difficultyLabels[question.difficulty])}</span>
-          <span>{phaseLabel}</span>
+          <span>{label(phaseLabel)}</span>
         </div>
         <h1 ref={title} tabIndex={-1}>
           {question.text}

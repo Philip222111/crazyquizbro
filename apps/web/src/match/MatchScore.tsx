@@ -1,6 +1,6 @@
 import { useI18n } from "../i18n/LanguageProvider";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Flame, Layers3, Trophy, Zap } from "lucide-react";
+import { Flame } from "lucide-react";
 import type { GameSnapshot } from "@mindclash/shared/game";
 import type {
   ComboMilestone,
@@ -53,7 +53,6 @@ export function ScoreCounter({
   }, [total, motion]);
   return (
     <div className="match-score-number">
-      <Trophy size={18} aria-hidden="true" />
       <div>
         <strong aria-hidden="true" data-testid="visual-score">
           {points(motion ? shown : total)}
@@ -95,17 +94,13 @@ export function ScoreBreakdown({ round }: { round: RoundScoreBreakdown }) {
       </div>
       <dl>
         <div>
-          <dt>
-            <Layers3 size={15} aria-hidden="true" /> {t("Basis")}
-          </dt>
+          <dt>{t("Basis")}</dt>
           <dd>+{points(round.base)}</dd>
         </div>
         {round.strategy === "STANDARD" && (
           <>
             <div>
-              <dt>
-                <Zap size={15} aria-hidden="true" /> {t("Speed")}
-              </dt>
+              <dt>{t("Speed")}</dt>
               <dd>+{points(round.speedBonus)}</dd>
             </div>
             <div>

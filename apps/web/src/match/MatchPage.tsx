@@ -116,7 +116,7 @@ function MatchAccess({
   return (
     <main className="match-shell">
       <section className="match-stage match-standalone">
-        <Brand />
+        <MatchBrand />
         <h1>
           {state.status === "initializing"
             ? t("Sitzung wird geprüft")
@@ -141,13 +141,12 @@ function MatchAccess({
     </main>
   );
 }
-function Brand() {
+export function MatchBrand() {
   return (
-    <img
-      className="match-brand"
-      src="/branding/mindclash-horizontal.svg"
-      alt="MINDCLASH"
-    />
+    <strong className="match-brand">
+      <img src="/branding/mindclash-symbol.svg" width="26" height="26" alt="" />
+      MINDCLASH
+    </strong>
   );
 }
 function MatchArena({ account, id }: { account: string; id: string }) {
@@ -219,7 +218,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
       </a>
       <header className="match-header">
         <div className="match-mark">
-          <Brand />
+          <MatchBrand />
           <span>
             {training
               ? label(trainingModeCatalog[training].name)
