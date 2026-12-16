@@ -1,4 +1,7 @@
 import test from "node:test";
+import { randomUUID } from "node:crypto";
+import { actorFor } from "./game-engine-fixture.mjs";
+import { QuizshowService } from "../apps/server/dist/game/quizshow.service.js";
 import assert from "node:assert/strict";
 import { scratchDatabase } from "./database-fixture.mjs";
 import { join } from "node:path";
@@ -112,6 +115,36 @@ test(
       }
     }
     for (const [name, work] of Object.entries({
+      pyramid: async () => {
+        const quiz = new QuizshowService(fixture);
+        const players = [];
+        for (const language of codes) {
+          const username = "pyramid_test_" + language;
+          const { id } = await db.user.create({
+            data: {
+              username,
+              email: username + "@example.test",
+              emailVerified: true,
+              profile: { create: { displayName: username } },
+              settings: { create: { language } },
+            },
+          });
+          players.push(await actorFor(db, id));
+        }
+        const [host, ...others] = players;
+        const { roomId } = await quiz.create(host, randomUUID(), "de", true);
+        for (const actor of others) await quiz.join(actor, { id: roomId });
+        const frame = await quiz.change(host, roomId, { kind: "start" });
+        const room = await db.quizshowRoom.findUniqueOrThrow({ where: { id: roomId } });
+        assert.equal(Object.keys(room.state.translations).length, 30);
+        for (const [index, actor] of players.entries()) {
+          const own = await quiz.snapshot(actor, roomId);
+          assert.equal(room.state.languages[own.own], codes[index]);
+          assert.deepEqual(own.question.options.map(o => o.id), frame.question.options.map(o => o.id));
+          assert.equal(own.reveal, null);
+          assert.ok(!JSON.stringify(own).includes("isCorrect"));
+        }
+      },
       languages: async () => {
         const languages = await coreQuestionLanguages(db, now);
         for (const mode of Object.values(languages))

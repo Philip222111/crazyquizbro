@@ -54,7 +54,7 @@ export const releaseFields = Prisma.sql`
     CASE WHEN q.version=q."publishedVersion" THEN q."originalId"::text ELSE r.snapshot->>'originalId' END AS original,
     CASE WHEN q.version=q."publishedVersion" THEN q.editorial ELSE r.snapshot->'editorial' END AS editorial
   ) release`;
-const gameSnapshot = Prisma.sql`CASE WHEN q.version=q."publishedVersion" THEN
+export const gameSnapshot = Prisma.sql`CASE WHEN q.version=q."publishedVersion" THEN
   jsonb_build_object('id', q.id, 'categoryId', q."categoryId", 'difficulty', q.difficulty,
     'type', q.type, 'text', q.text, 'explanation', q.explanation,
     'options', (SELECT jsonb_agg(jsonb_build_object('id',o.id,'text',o.text,'isCorrect',o."isCorrect") ORDER BY o.position)

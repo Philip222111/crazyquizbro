@@ -705,6 +705,23 @@ test(
     assert.ok(!await view.getByRole("switch", {name:"Musik"}).isChecked());
     assert.equal(await view.getByRole("button", { name: "Speichern" }).count(), 0);
     await editorPage.keyboard.press("Escape");
+    // Check the read-only rules and keyboard dismissal in each menu language.
+    await editorPage.setViewportSize({ width: 320, height: 660 });
+    for (const language of ["en", "fr", "it", "es", "pt", "de"]) {
+      await db.userSettings.update({where: {userId: editor.id}, data: {language}});
+      await editorPage.reload();
+      await editorPage.waitForFunction(code => document.documentElement.lang === code, language);
+      const inspect = editorPage.locator(".room-rules > button");
+      await inspect.click();
+      await view.locator("summary").first().click();
+      await view.locator(".rule-worlds button").first().waitFor();
+      assert.ok(await view.evaluate(el => [el, el.querySelector(".editor-scroll")].every(node => node.scrollWidth <= node.clientWidth)),language);
+      assert.equal(await view.locator("button[type=submit]").count(),0);
+      await editorPage.keyboard.press("Escape");
+      await view.waitFor({state:"hidden"});
+      assert.ok(await inspect.evaluate(el => el === document.activeElement));
+    }
+    await editorPage.setViewportSize({width:390,height:844});
     await captureLobby(playerPage, "two-pyramid");
     await captureLobby(editorPage, "two-pyramid-mobile");
     await playerPage.getByRole("button", { name: "Match starten" }).click();

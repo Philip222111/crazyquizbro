@@ -311,9 +311,8 @@ function ChallengeForm({
   action: ReturnType<typeof useAuthAction>;
   disabled: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale: language, busy: languageBusy } = useI18n();
   const navigate = useNavigate();
-  const { locale: language, busy: languageBusy } = useI18n();
   const request = useRef<{ language: string; id: string } | null>(null);
   return (
     <div className="friend-dialog">

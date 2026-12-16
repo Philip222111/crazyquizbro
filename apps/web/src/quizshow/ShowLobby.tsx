@@ -38,13 +38,12 @@ export function ShowLobby({
   act: Act;
   busy: boolean;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, label } = useI18n();
   const own = frame.players.find(({ id }) => id === frame.own)!;
   const [name, setName] = useState(own.name);
   const [avatar, setAvatar] = useState(own.avatar);
   const [dialog, setDialog] = useState<"rules" | "identity">();
   const settings = frame.settings;
-  const { label } = useI18n();
   const save: Act = async (value) => {
     const ok = await act(value);
     if (ok) setDialog(undefined);
@@ -163,7 +162,7 @@ export function ShowLobby({
           dialog === "identity" ? "Lobby-Profil" : "Lobby-Einstellungen",
         )}
       >
-        <div className="room-editor" data-panel={dialog}>
+        <div className="room-editor">
           {dialog === "rules" ? (
             <ShowSettingsForm
               key={JSON.stringify(settings)}
