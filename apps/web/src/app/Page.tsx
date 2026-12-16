@@ -1,4 +1,5 @@
-import { SlidingIndicator } from "../design-system/SlidingIndicator";
+import { SettingsOverview } from "../settings/SettingsOverview";
+import { readAudio } from "../audio/audio-settings";
 import { useI18n } from "../i18n/LanguageProvider";
 import {
   Link,
@@ -34,6 +35,7 @@ export default function Page() {
   const [params] = useSearchParams();
   const context = useOutletContext<ShellContext>();
   const path = pathname.replace(/\/$/, "") || "/";
+  const [sound, setSound] = useState(readAudio);
   const [shortcuts, setShortcuts] = useState(readShortcuts);
   const section =
     sections.find((s) => s === params.get("bereich")) || "Allgemein";
@@ -51,23 +53,15 @@ export default function Page() {
     >
       {path === "/settings" ? (
         <>
-          <nav className="settings-nav">
-            <SlidingIndicator
-              selector='[aria-current="page"]'
-              watch={section}
-            />
-            {sections.map((s) => (
-              <Link
-                aria-current={s === section ? "page" : undefined}
-                to={{ search: "?bereich=" + encodeURIComponent(s) }}
-                key={s}
-              >
-                {label(s)}
-              </Link>
-            ))}
-          </nav>
+          <SettingsOverview
+            section={section}
+            sound={sound}
+            display={context.prefs}
+          />
           <Card>
-            <h2>{label(section)}</h2>
+            <h2 id="settings-detail" tabIndex={-1}>
+              {label(section)}
+            </h2>
             {section === "Allgemein" ? (
               <div className="settings-options">
                 <LanguageSelect />
@@ -85,7 +79,7 @@ export default function Page() {
                 />
               </>
             ) : section === "Audio" ? (
-              <AudioOptions compact />
+              <AudioOptions compact onSettingsChange={setSound} />
             ) : section === "Konto" ? (
               <AccountPanel />
             ) : (

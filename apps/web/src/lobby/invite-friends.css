@@ -2,18 +2,10 @@
   width: 100%;
   border-color: var(--primary-light);
 }
-.ds-dialog:has(.invite-friends) {
-  background: var(--surface);
-  padding: clamp(1rem, 3vw, 1.6rem);
-}
-.ds-dialog:has(.invite-friends) h3 {
-  font: 700 clamp(1.25rem, 4vw, 1.65rem)/1.15 var(--font-display);
-}
 .invite-friends {
   grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 0.85rem;
-  margin-top: 1rem;
   overflow-wrap: anywhere;
 }
 .invite-search {
@@ -29,7 +21,9 @@
   outline: 2px solid var(--primary-light);
   outline-offset: 3px;
 }
-.invite-search input:focus { outline: none; }
+.invite-search input:focus {
+  outline: none;
+}
 .invite-search input {
   flex: 1;
   min-width: 0;
@@ -39,10 +33,6 @@
   color: var(--text);
 }
 .invite-friends ul {
-  max-height: min(47dvh, 24rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
   margin: 0;
   padding: 0.25rem;
 }
@@ -76,13 +66,18 @@
   margin: 0;
   color: var(--muted);
 }
-.invite-friends [role="status"], .invite-friends [data-status="online"] {
+.invite-friends [role="status"],
+.invite-friends [data-status="online"] {
   color: var(--success);
 }
 .invite-friends [role="alert"] {
   color: var(--danger);
 }
 @media (max-width: 30rem) {
-  .invite-friends li { grid-template-columns: 44px minmax(0, 1fr); }
-  .invite-friends .ds-button { grid-column: 1 / -1; }
+  .invite-friends li {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .invite-friends .ds-button {
+    grid-column: 1 / -1;
+  }
 }

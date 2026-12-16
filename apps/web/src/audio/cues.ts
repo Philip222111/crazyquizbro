@@ -99,6 +99,13 @@ export const cues = {
       [587, 0.08, 0.14],
     ],
   },
+  connectionLost: {
+    channel: "effects",
+    tones: [
+      [392, 0, 0.08],
+      [196, 0.12, 0.14],
+    ],
+  },
   answerSelected: { channel: "effects", tones: [[466, 0, 0.065]] },
   answerLocked: {
     channel: "effects",

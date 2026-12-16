@@ -1,4 +1,5 @@
 import { useI18n } from "../i18n/LanguageProvider";
+import "./dialog.css";
 import { SlidingIndicator } from "../design-system/SlidingIndicator";
 import {
   useEffect,
@@ -416,6 +417,7 @@ export function Dialog({
   title,
   children,
   variant = "dialog",
+  size,
 }: {
   open: boolean;
   close: () => void;
@@ -423,6 +425,7 @@ export function Dialog({
   title: string;
   children: ReactNode;
   variant?: "dialog" | "modal" | "drawer";
+  size?: "compact" | "standard" | "wide";
 }) {
   const { t } = useI18n();
   const node = useRef<HTMLDialogElement>(null);
@@ -454,6 +457,7 @@ export function Dialog({
     <dialog
       ref={node}
       className={`ds-dialog ds-dialog--${variant}`}
+      data-size={size}
       aria-labelledby={titleId}
       onClose={onClosed}
       onCancel={(event) => {

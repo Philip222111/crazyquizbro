@@ -57,7 +57,9 @@ export function ShowLobby({
         mode="pyramid"
         title={t("Pyramiden-Lobby")}
         own={frame.own}
-        invite={frame.host ? { account, id: frame.id, kind: "show" } : undefined}
+        invite={
+          frame.host ? { account, id: frame.id, kind: "show" } : undefined
+        }
         capacity={settings.capacity}
         seats={frame.players.map((p) => ({
           ...p,
@@ -159,6 +161,7 @@ export function ShowLobby({
         </Button>
       </Room>
       <Modal
+        size={dialog === "rules" ? "wide" : "compact"}
         open={!!dialog}
         close={() => setDialog(undefined)}
         title={t(
@@ -185,7 +188,7 @@ export function ShowLobby({
                 void save({ kind: "identity", name, avatar });
               }}
             >
-              <div className="editor-scroll identity-fields">
+              <div className="editor-scroll ds-dialog-scroll identity-fields">
                 <ProfileAvatar avatar={avatar} size={78} />
                 <label>
                   {t("Anzeigename")}

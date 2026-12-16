@@ -34,6 +34,7 @@ export class AudioService {
   private loading?: AbortController;
   private resume?: Promise<void>;
   private nextCue = 0;
+  private generation = 0;
 
   constructor(private readonly assets: LoopAssets = {}) {}
 
@@ -102,13 +103,35 @@ export class AudioService {
     }
   }
 
+  // Capture the current foreground session when scheduling deferred feedback.
+  cueForCurrentView(cue: AudioCue) {
+    const generation = this.generation;
+    const enabled = this.audible && !document.hidden;
+    return () => {
+      if (enabled && generation === this.generation) void this.play(cue);
+    };
+  }
+
   async play(cue: AudioCue) {
+    const generation = this.generation;
     const { channel, tones } = cues[cue];
     if (!this.settings[channel] || !(await this.unlock())) return false;
     const context = this.context;
     const bus = this.buses?.[channel];
-    if (!context || !bus || document.hidden || !this.audible) return false;
-    const start = context.currentTime;
+    if (
+      !context ||
+      !bus ||
+      document.hidden ||
+      !this.audible ||
+      generation !== this.generation ||
+      !this.settings[channel]
+    )
+      return false;
+    // Fast local acknowledgements still follow the selection tone.
+    const start =
+      cue === "answerLocked" && this.cueStarted.has("answerSelected")
+        ? Math.max(context.currentTime, this.nextCue)
+        : context.currentTime;
     if (
       start < this.nextCue ||
       start - (this.cueStarted.get(cue) ?? -1) < 0.1 ||
@@ -175,6 +198,7 @@ export class AudioService {
   }
 
   private stopNotes() {
+    this.generation++;
     for (const oscillator of this.notes) {
       try {
         oscillator.stop();

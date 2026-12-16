@@ -38,7 +38,7 @@ export function EditorActions({
 }) {
   const { t } = useI18n();
   return (
-    <footer className="editor-actions">
+    <footer className="ds-dialog-actions">
       <Button variant="outline" onClick={close}>
         {t("Abbrechen")}
       </Button>
@@ -94,7 +94,7 @@ export function ShowSettingsForm({
         if (dirty && !busy && !readOnly && capacity >= min) save(settings);
       }}
     >
-      <div className="editor-scroll">
+      <div className="editor-scroll ds-dialog-scroll">
         <fieldset className="rule-grid" disabled={busy || readOnly}>
           <LobbyVisibility
             isPublic={settings.public}

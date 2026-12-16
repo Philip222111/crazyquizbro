@@ -112,13 +112,20 @@ const channels = {
 type Volume = keyof typeof channels;
 const volumeKeys = Object.keys(channels) as Volume[];
 
-export function AudioOptions({ compact = false }: { compact?: boolean }) {
+export function AudioOptions({
+  compact = false,
+  onSettingsChange,
+}: {
+  compact?: boolean;
+  onSettingsChange?: (settings: AudioSettings) => void;
+}) {
   const { t, label, locale } = useI18n();
   const [settings, setSettings] = useState(readAudio);
   const [status, setStatus] = useState("");
   function change(patch: Partial<AudioSettings>) {
     const next = { ...settings, ...patch };
     setSettings(next);
+    onSettingsChange?.(next);
     audio.configure(next);
     setStatus("");
     try {
@@ -158,23 +165,25 @@ export function AudioOptions({ compact = false }: { compact?: boolean }) {
         onChange={(event) => change({ muted: event.target.checked })}
       />
       <div className="settings-volumes">
-        {volumeKeys.filter((channel) => !compact || channel !== "ui").map((channel) => (
-          <div className="settings-volume" key={channel}>
-            <Slider
-              label={label(channels[channel])}
-              min={0}
-              max={100}
-              value={settings[channel]}
-              aria-valuetext={new Intl.NumberFormat(locale, {
-                style: "percent",
-              }).format(settings[channel] / 100)}
-              onChange={(event) =>
-                change({ [channel]: event.target.valueAsNumber })
-              }
-            />
-            <output aria-hidden="true">{settings[channel]} %</output>
-          </div>
-        ))}
+        {volumeKeys
+          .filter((channel) => !compact || channel !== "ui")
+          .map((channel) => (
+            <div className="settings-volume" key={channel}>
+              <Slider
+                label={label(channels[channel])}
+                min={0}
+                max={100}
+                value={settings[channel]}
+                aria-valuetext={new Intl.NumberFormat(locale, {
+                  style: "percent",
+                }).format(settings[channel] / 100)}
+                onChange={(event) =>
+                  change({ [channel]: event.target.valueAsNumber })
+                }
+              />
+              <output aria-hidden="true">{settings[channel]} %</output>
+            </div>
+          ))}
       </div>
       <p>
         {t(

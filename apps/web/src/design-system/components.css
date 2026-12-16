@@ -45,7 +45,9 @@
   font-size: 1.1rem;
 }
 @media (max-width: 34rem) {
-  .result-actions .ds-button { width: 100%; }
+  .result-actions .ds-button {
+    width: 100%;
+  }
 }
 .ds-scroll {
   overflow-x: auto;
@@ -122,12 +124,12 @@
   color: var(--action-ink);
   background: var(--action-fill);
   border-color: var(--action-edge);
-  box-shadow: inset 0 1px 0 #ffffff26, 0 3px 10px #580a2429;
+  box-shadow: var(--action-shadow);
 }
 .ds-button--primary:hover:not(:disabled),
 .ds-button--action:hover:not(:disabled) {
   background: var(--action-hover);
-  border-color: #ffab99;
+  border-color: var(--action-hover-edge);
 }
 .ds-button--secondary,
 .ds-button--outline,
@@ -140,18 +142,22 @@
   background: transparent;
   color: var(--primary-light);
 }
-.ds-button:is(.ds-button--secondary, .ds-button--outline, .ds-button--ghost):hover:not(:disabled) {
+.ds-button:is(
+    .ds-button--secondary,
+    .ds-button--outline,
+    .ds-button--ghost
+  ):hover:not(:disabled) {
   background: var(--raised);
   border-color: var(--primary-light);
 }
 .ds-button--reward {
-  background: #271e32;
-  color: #ffda88;
-  border-color: #be914e;
+  background: var(--reward-surface);
+  color: var(--reward-ink);
+  border-color: var(--reward-line);
 }
 .ds-button--reward:hover:not(:disabled) {
-  background: #493442;
-  border-color: #ffda88;
+  background: var(--reward-hover);
+  border-color: var(--reward-ink);
 }
 .ds-button--danger {
   color: var(--danger);
@@ -159,8 +165,8 @@
   border-color: currentColor;
 }
 .ds-button--danger:hover:not(:disabled) {
-  color: white;
-  background: #9f2037;
+  color: var(--action-ink);
+  background: var(--danger-solid);
 }
 .ds-button:active:not(:disabled) {
   transform: translateY(1px);
@@ -258,10 +264,10 @@ fieldset.ds-stack legend {
 }
 .ds-switch input:checked + span::before {
   transform: translateX(16px);
-  background: white;
+  background: var(--action-ink);
 }
 .ds-switch input:focus-visible + span {
-  outline: 2px solid var(--secondary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
 }
 .ds-switch input:disabled + span {
@@ -297,7 +303,10 @@ fieldset.ds-stack legend {
   --tone: var(--neutral);
 }
 .ds-world-badge {
-  color: light-dark(color-mix(in srgb, var(--world-primary) 48%, #10211c), var(--world-accent));
+  color: light-dark(
+    color-mix(in srgb, var(--world-primary) 48%, #10211c),
+    var(--world-accent)
+  );
 }
 .ds-progress {
   display: grid;
@@ -578,7 +587,7 @@ fieldset.ds-stack legend {
 .ds-button--outline[aria-pressed="true"]:enabled,
 .ds-button--outline[aria-pressed="true"]:enabled:hover {
   background: var(--primary-solid);
-  color: #fff;
+  color: var(--action-ink);
   border-color: var(--primary);
   box-shadow: inset 0 0 0 1px var(--primary);
 }
@@ -693,7 +702,10 @@ fieldset.ds-stack legend {
   flex: none;
   background: color-mix(in srgb, var(--world-primary) 19%, var(--surface));
   border-radius: var(--radius);
-  color: light-dark(color-mix(in srgb, var(--world-primary) 48%, #10211c), var(--world-accent));
+  color: light-dark(
+    color-mix(in srgb, var(--world-primary) 48%, #10211c),
+    var(--world-accent)
+  );
 }
 .showcase-versus {
   display: grid;
@@ -838,25 +850,30 @@ fieldset.ds-stack legend {
   .ds-segments button,
   .ds-scroll
 ):focus-visible {
-  outline: 2px solid var(--secondary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
-.show-clock, .match-clock-line {
+.show-clock,
+.match-clock-line {
   display: grid;
   place-items: center;
   width: clamp(3.75rem, 7vw, 5rem);
   aspect-ratio: 1;
   flex-shrink: 0;
 }
-:is(.show-clock, .match-clock-line) > * { grid-area: 1 / 1; }
+:is(.show-clock, .match-clock-line) > * {
+  grid-area: 1 / 1;
+}
 .time-dial {
   width: 100%;
   fill: none;
   stroke-width: 5;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.match-shell[data-motion-level=full], .show-studio[data-motion=full]) .time-dial circle {
-    transition: stroke-dashoffset .105s linear;
+  :is(.match-shell[data-motion-level="full"], .show-studio[data-motion="full"])
+    .time-dial
+    circle {
+    transition: stroke-dashoffset 0.105s linear;
   }
 }
