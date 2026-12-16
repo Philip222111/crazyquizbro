@@ -6,7 +6,7 @@ import {
   type CoreLeaderboard,
   type CoreRank,
 } from "@mindclash/shared/game";
-import { ChevronRight, EyeOff, ShieldHalf, Swords, Trophy } from "lucide-react";
+import { ChevronRight, ShieldHalf, Swords, Trophy } from "lucide-react";
 import { RankEmblem } from "../components/gaming";
 import { useAuth } from "../auth/AuthProvider";
 import { Button, Card } from "../components/ui";
@@ -18,7 +18,6 @@ import { coreApi } from "./core-api";
 import { usePlayer } from "../profiles/PlayerProvider";
 import { RankingVisibility } from "./RankingVisibility";
 import "./core.css";
-import "./rankings.css";
 
 const outcome = {
   SOLO: "Solo",
@@ -348,10 +347,10 @@ export function CoreRanking() {
           {t("Quartalssaison")}
         </button>
       </div>
-      {!season && <CoreProgress rankOnly />}
+      {!season && profile?.privacy.publicProfile && <CoreProgress rankOnly />}
       <Card className="core-table">
         <h2>{season ? t("Quartalssaison") : t("Globale Rangliste")}</h2>
-        <p className="rank-explanation">{t("Nur abgeschlossene Ranked-Matches zählen. Spielpunkte und XP verändern deinen Rang nicht.")}</p>
+        <p className="rank-explanation">{t("Nur öffentliche Profile mit abgeschlossenen Ranked-Matches zählen. Spielpunkte und XP ändern deinen Rang nicht.")}</p>
         {season && result.value?.start && result.value.end && (
           <p className="season-dates" role="status">
             <strong>{dates.formatRange(new Date(result.value.start), new Date(Date.parse(result.value.end) - 1))} {t("UTC")}</strong>
@@ -368,7 +367,7 @@ export function CoreRanking() {
         ) : !result.value.rows.length ? (
           <div className="standings-empty">
             <Trophy size={36} aria-hidden />
-            <p>{t("Noch keine abgeschlossenen Ranked-Matches.")}</p>
+            <p>{t("Noch keine öffentlichen Ranked-Wertungen.")}</p>
             <Link className="ds-button ds-button--outline" to="/play?modus=ranked">
               <Swords size={18} aria-hidden /> {t("Ranked")}
             </Link>
@@ -385,23 +384,17 @@ export function CoreRanking() {
               </tr>
             </thead>
             <tbody>
-              {result.value.rows.map((row, index) => (
-                <tr key={row.id ?? index} data-place={row.position}>
+              {result.value.rows.map((row) => (
+                <tr key={row.id} data-place={row.position}>
                   <td className="ranking-place">{format.format(row.position)}</td>
                   <td>
-                    {row.username === null ? (
-                      <span className="ranking-anonymous">
-                        <EyeOff size={18} aria-hidden /> {t("Anonym")}
+                    <Link className="ranking-player" to={"/profile/" + encodeURIComponent(row.username)}>
+                      <span>
+                        <bdi>{row.displayName}</bdi>
+                        <small>@{row.username}</small>
                       </span>
-                    ) : (
-                      <Link className="ranking-player" to={"/profile/" + encodeURIComponent(row.username)}>
-                        <span>
-                          <bdi>{row.displayName}</bdi>
-                          <small>@{row.username}</small>
-                        </span>
-                        <ChevronRight size={18} aria-label={t("Profil öffnen")} />
-                      </Link>
-                    )}
+                      <ChevronRight size={18} aria-label={t("Profil öffnen")} />
+                    </Link>
                   </td>
                   <td>
                     <span className="ranking-tier">

@@ -55,7 +55,6 @@ test("public lobby and play page during a cold start", async (t) => {
         json: {
           data: [
             { id: "fixture", username: "test_player_with_long_name", displayName: "TestspielerMitLangemNamen", value: 1870, matches: 212, position: 1 },
-            { id: null, username: null, displayName: null, value: 960, matches: 5, position: 2 },
           ],
         },
       });
@@ -114,7 +113,7 @@ test("public lobby and play page during a cold start", async (t) => {
     assert.equal(await page.locator(".play-guide[open]").count(), 0);
     await page.goto(origin + "/leaderboards");
     await page.locator(".ranking-player").waitFor();
-    assert.equal(await page.locator(".ranking-anonymous").count(), 1);
+    assert.equal(await page.locator(".ranking-table tbody tr").count(), 1);
     assert.ok(await page.locator(".core-table").evaluate(
       (el) => el.scrollWidth <= el.clientWidth,
     ), locale);

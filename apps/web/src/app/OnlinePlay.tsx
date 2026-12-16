@@ -9,6 +9,8 @@ import { Button, Card } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { nativeNames } from "../i18n/messages";
 import { errorLabel, uncertain } from "../match/api";
+import { usePlayer } from "../profiles/PlayerProvider";
+import { RankingVisibility } from "./RankingVisibility";
 import { ModeSummary } from "./CoreOnlinePages";
 import { coreApi } from "./core-api";
 import { OpenTriviaCredit } from "./QuestionLanguage";
@@ -26,6 +28,8 @@ export function OnlinePlay({
 }) {
   const { t, label, locale: language, busy: languageBusy } = useI18n();
   const navigate = useNavigate();
+  const player = usePlayer();
+  const needsPublic = mode === "ranked" && !player.profile?.privacy.publicProfile;
   const invitation = useInvitation(code, "unranked");
   const [capacity, setCapacity] = useState<number>(
     () => teamCapacities.find((value) => String(value / 2) === format) ?? 2,
@@ -134,79 +138,94 @@ export function OnlinePlay({
             <section className="entry-tile">
               <LobbyArt mode={mode} />
               <h3>{mode === "ranked" ? t("Match suchen") : t("Teamduell")}</h3>
-              <fieldset className="core-form" disabled={busy}>
-                {language === "en" && <OpenTriviaCredit />}
-                <label>
-                  {t("Teamformat")}
-                  <select
-                    value={capacity}
-                    onChange={(event) =>
-                      setCapacity(Number(event.target.value))
-                    }
-                  >
-                    {teamCapacities.map((item) => (
-                      <option key={item} value={item}>
-                        {`${item / 2}v${item / 2}`}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </fieldset>
-              <div className="entry-buttons">
-                <Button
-                  variant={mode === "ranked" ? "primary" : "outline"}
-                  disabled={busy || languageBusy}
-                  onClick={() =>
-                    void run(
-                      (signal) =>
-                        coreApi.enqueue(
-                          account,
-                          mode === "ranked" ? "RANKED" : "UNRANKED",
-                          capacity,
-                          signal,
-                          language,
-                        ),
-                      setQueue,
-                    )
-                  }
-                >
-                  <Swords aria-hidden size={19} />
-                  {t("Match suchen")}
-                </Button>
-                {mode !== "ranked" && (
-                  <Button
-                    variant={invitation.joining ? "outline" : "primary"}
-                    disabled={busy || languageBusy}
-                    onClick={() => {
-                      if (
-                        lobbyRequest.current?.capacity !== capacity ||
-                        lobbyRequest.current.language !== language
-                      )
-                        lobbyRequest.current = {
-                          capacity,
-                          language,
-                          requestId: crypto.randomUUID(),
-                        };
-                      const request = lobbyRequest.current;
-                      void run(
-                        (signal) =>
-                          coreApi.createLobby(
-                            account,
-                            capacity,
-                            request.requestId,
-                            signal,
-                            "UNRANKED",
-                            request.language,
-                          ),
-                        go,
-                        true,
-                      );
-                    }}
-                  >
-                    {t("Private Lobby erstellen")}
-                  </Button>
-                )}
-              </div>
+              {needsPublic ? (
+                player.profile ? (
+                  <>
+                    <p>{t("Für Ranked brauchst du ein öffentliches Profil.")}</p>
+                    <div className="entry-buttons">
+                      <RankingVisibility key={player.profile.id} profile={player.profile} placement="ranked" />
+                    </div>
+                  </>
+                ) : player.error ? (
+                  <Button variant="outline" onClick={player.reload}>{t("Erneut laden")}</Button>
+                ) : <p role="status">{t("Wird geladen …")}</p>
+              ) : (
+                <>
+                  <fieldset className="core-form" disabled={busy}>
+                    {language === "en" && <OpenTriviaCredit />}
+                    <label>
+                      {t("Teamformat")}
+                      <select
+                        value={capacity}
+                        onChange={(event) =>
+                          setCapacity(Number(event.target.value))
+                        }
+                      >
+                        {teamCapacities.map((item) => (
+                          <option key={item} value={item}>
+                            {`${item / 2}v${item / 2}`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </fieldset>
+                  <div className="entry-buttons">
+                    <Button
+                      variant={mode === "ranked" ? "primary" : "outline"}
+                      disabled={busy || languageBusy}
+                      onClick={() =>
+                        void run(
+                          (signal) =>
+                            coreApi.enqueue(
+                              account,
+                              mode === "ranked" ? "RANKED" : "UNRANKED",
+                              capacity,
+                              signal,
+                              language,
+                            ),
+                          setQueue,
+                        )
+                      }
+                    >
+                      <Swords aria-hidden size={19} />
+                      {t("Match suchen")}
+                    </Button>
+                    {mode !== "ranked" && (
+                      <Button
+                        variant={invitation.joining ? "outline" : "primary"}
+                        disabled={busy || languageBusy}
+                        onClick={() => {
+                          if (
+                            lobbyRequest.current?.capacity !== capacity ||
+                            lobbyRequest.current.language !== language
+                          )
+                            lobbyRequest.current = {
+                              capacity,
+                              language,
+                              requestId: crypto.randomUUID(),
+                            };
+                          const request = lobbyRequest.current;
+                          void run(
+                            (signal) =>
+                              coreApi.createLobby(
+                                account,
+                                capacity,
+                                request.requestId,
+                                signal,
+                                "UNRANKED",
+                                request.language,
+                              ),
+                            go,
+                            true,
+                          );
+                        }}
+                      >
+                        {t("Private Lobby erstellen")}
+                      </Button>
+                    )}
+                  </div>
+                </>
+              )}
             </section>
             {mode === "unranked" ? (
               <JoinCard

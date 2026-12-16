@@ -37,7 +37,6 @@
   text-align: end;
 }
 .ranking-player,
-.ranking-anonymous,
 .ranking-tier {
   display: flex;
   align-items: center;
@@ -50,8 +49,7 @@
   color: var(--text);
   border-radius: var(--radius-sm);
 }
-.ranking-player svg,
-.ranking-anonymous svg {
+.ranking-player svg {
   flex: none;
   color: var(--primary-light);
 }
@@ -63,7 +61,6 @@
   display: block;
   font-weight: var(--weight-medium);
 }
-.ranking-anonymous,
 .ranking-player small {
   color: var(--muted);
 }
@@ -93,8 +90,8 @@
 }
 .ranking-visibility {
   display: grid;
-  gap: 0.9rem;
-  margin-top: 1rem;
+  gap: 0.7rem;
+  margin-top: 0.7rem;
   overflow-wrap: anywhere;
 }
 .ranking-visibility :is(p, h4) {
@@ -102,7 +99,7 @@
 }
 .ranking-visibility p {
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.4;
 }
 .ranking-visibility section {
   display: grid;
@@ -123,10 +120,37 @@
   min-height: var(--touch-target);
   color: var(--primary-light);
 }
-.ranking-visibility .ds-button {
+.ds-dialog[open]:has(.ranking-visibility) {
+  display: flex;
+  flex-direction: column;
+}
+.ranking-visibility {
+  overflow-y: auto;
+  padding: 0 0.25rem;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.ranking-options {
+  flex: none;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.ranking-options .ds-button {
   flex: 1 1 12rem;
 }
 @media (max-width: 48rem) {
+  .ds-dialog:has(.ranking-visibility) {
+    max-height: calc(100dvh - 2rem);
+  }
+  .ranking-visibility section p {
+    grid-column: 1 / -1;
+  }
+  .ranking-visibility section svg {
+    grid-row: auto;
+  }
+  .ranking-visibility p {
+    font-size: 0.9375rem;
+  }
   .core-standings .core-table {
     padding: 0.9rem;
   }

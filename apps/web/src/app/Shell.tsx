@@ -26,6 +26,7 @@ import { coreNavigation } from "./catalog";
 import { CoreFeatureProvider, useCoreFeatures } from "./CoreFeatures";
 import { audio } from "../audio/AudioService";
 import { AuthProvider, useAuth } from "../auth/AuthProvider";
+import { RankingVisibility } from "./RankingVisibility";
 import { PlayerProvider, usePlayer } from "../profiles/PlayerProvider";
 import { useAuthAction } from "../auth/AuthFields";
 import {
@@ -356,6 +357,10 @@ function ApplicationShell() {
                   (pathname === "/maintenance" && platform.maintenance)) &&
                 (platform.maintenance || platform.announcements.length > 0) && (
                   <PlatformNotice platform={platform} />
+                )}
+              {pathname === "/" && features.online && profile?.emailVerified &&
+                profile.visibilityChosen === false && !profile.privacy.publicProfile && (
+                  <RankingVisibility key={profile.id} profile={profile} placement="intro" />
                 )}
               <Outlet
                 context={{ prefs, update, network } satisfies ShellContext}
