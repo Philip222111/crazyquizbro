@@ -320,6 +320,7 @@ test(
       .getByText("@" + editor.username, { exact: false })
       .waitFor();
     await editorPage.goto(origin + "/friends");
+    await editorPage.getByRole("tab", { name: /Anfragen/ }).click();
     await editorPage.getByRole("button", { name: "Annehmen" }).click();
     await editorPage
       .getByText("Eingehende Anfragen")
@@ -392,6 +393,7 @@ test(
       .getByRole("button", { name: "Einladen", exact: true })
       .click();
     await playerPage.getByText("Einladung gesendet.").waitFor();
+    await editorPage.getByRole("tab", { name: /Einladungen/ }).click();
     await editorPage.getByRole("button", { name: "Lobby beitreten" }).waitFor();
     await editorPage.goto(origin+"/play?modus=unranked");
     const input = editorPage.locator(".join-lobby input");
@@ -433,6 +435,32 @@ test(
           cookie: admin.cookie,
           body: { requestId: randomUUID() },
         })
+      ).status,
+      201,
+    );
+
+    // A challenge creates a real private room and its invitation together.
+    await playerPage.goto(origin + "/friends");
+    await playerPage.getByRole("button", { name: "Herausfordern" }).click();
+    await playerPage.getByRole("button", { name: "Einladung senden" }).click();
+    await playerPage.waitForURL("**/match/*");
+    const directId = new URL(playerPage.url()).pathname.split("/").at(-1);
+    await editorPage.goto(origin + "/friends");
+    await editorPage.getByRole("tab", { name: /Einladungen/ }).click();
+    await editorPage.getByRole("button", { name: "Lobby beitreten" }).click();
+    await editorPage.waitForURL(playerPage.url());
+    await editorPage.getByRole("button", { name: "Bereit melden" }).waitFor();
+    assert.equal(
+      (
+        await editorialRequest(
+          env.server,
+          GAME_PATH + "/" + directId + "/cancel",
+          {
+            origin,
+            cookie: admin.cookie,
+            body: { requestId: randomUUID() },
+          },
+        )
       ).status,
       201,
     );

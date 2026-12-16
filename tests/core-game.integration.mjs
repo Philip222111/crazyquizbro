@@ -196,7 +196,50 @@ test(
         .status,
       404,
     );
+    assert.equal(
+      (await good(editor, "/friends")).incoming[0].details,
+      undefined,
+    );
+    const challenge = {
+      capacity: 2,
+      requestId: randomUUID(),
+      inviteUserId: editor.id,
+    };
+    assert.equal((await core(player, "/lobbies", challenge)).status, 404);
     await good(editor, "/friends", { userId: player.id, action: "accept" });
+    assert.equal(
+      (await good(player, "/friends")).friends[0].details,
+      undefined,
+    );
+    await db.userSettings.update({
+      where: { userId: editor.id },
+      data: { profileVisibility: "PUBLIC" },
+    });
+    const info = (await good(player, "/friends")).friends[0].details;
+    assert.deepEqual(Object.keys(info).sort(), ["avatar", "level", "status"]);
+    assert.equal(info.status, "online");
+    assert.equal(info.level, 1);
+    await db.authenticationSession.updateMany({
+      where: { userId: editor.id },
+      data: { lastSeenAt: new Date(Date.now() - 180_000) },
+    });
+    assert.equal(
+      (await good(player, "/friends")).friends[0].details.status,
+      "offline",
+    );
+    await good(editor, "/friends");
+    assert.equal(
+      (await good(player, "/friends")).friends[0].details.status,
+      "online",
+    );
+    assert.equal(
+      (await good(player, "/players?q=" + editor.username))[0].details,
+      undefined,
+    );
+    assert.equal(
+      (await core(player, "/lobbies", { ...challenge, capacity: 4 })).status,
+      400,
+    );
     assert.equal((await good(player, "/friends")).friends[0].id, editor.id);
     await good(player, "/friends", { userId: admin.id, action: "block" });
     assert.deepEqual(await good(admin, "/players?q=" + player.username), []);
@@ -206,12 +249,21 @@ test(
         .status,
       400,
     );
-    const input = { capacity: 2, requestId: randomUUID() };
+    const input = challenge;
     const [lobby, repeated] = await Promise.all([
       good(player, "/lobbies", input),
       good(player, "/lobbies", input),
     ]);
     assert.deepEqual(lobby, repeated);
+    assert.deepEqual(
+      (await good(editor, "/friends")).invitations.map((i) => i.matchId),
+      [lobby.matchId],
+    );
+    assert.equal(
+      (await core(player, "/lobbies", { ...challenge, inviteUserId: admin.id }))
+        .status,
+      409,
+    );
     assert.match(lobby.code, /^[A-F0-9]{10}$/);
     assert.equal(
       (await core(admin, "/lobbies/join", { code: lobby.code })).status,
@@ -227,6 +279,14 @@ test(
       lobby.matchId,
     );
     await good(editor, "/lobbies/" + lobby.matchId + "/join", {});
+    assert.equal(
+      (await good(player, "/friends")).friends[0].details.status,
+      "busy",
+    );
+    await db.userSettings.update({
+      where: { userId: editor.id },
+      data: { profileVisibility: "PRIVATE" },
+    });
     for (const who of [player, editor]) {
       assert.equal(
         (

@@ -1,3 +1,4 @@
+import { addFriendDetails } from "./friend-details.js";
 import type { Prisma } from "@prisma/client";
 import { normalizeUsername } from "@mindclash/shared";
 import type { CorePlayer, CoreSocial } from "@mindclash/shared/game";
@@ -110,6 +111,7 @@ export async function social(
       player(sent ? row.recipient : row.requester),
     );
   }
+  await addFriendDetails(tx, result.friends, now);
   result.invitations = invites.flatMap(({ matchId, lobby }) => {
     const host = lobby.match.creator;
     return host ? [{ matchId, host: player(host).displayName }] : [];

@@ -57,8 +57,11 @@ export type QueueState =
   | { status: "matched"; matchId: string };
 export type CorePlayer = { id: string; username: string; displayName: string };
 export type CoreLobby = { matchId: string; code: string };
+export type CoreFriend = CorePlayer & {
+  details?: { avatar: string; level: number; status: "online" | "busy" | "offline" };
+};
 export type CoreSocial = {
-  friends: CorePlayer[];
+  friends: CoreFriend[];
   incoming: CorePlayer[];
   outgoing: CorePlayer[];
   blocked: CorePlayer[];

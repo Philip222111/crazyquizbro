@@ -64,6 +64,17 @@ export async function blockedPairs(
   );
 }
 
+async function requireFriend(tx: Tx, id: string, userId: string) {
+  const friendship = await tx.coreFriendship.findUnique({
+    where: { id: friendKey(id, userId) },
+  });
+  if (
+    !friendship?.accepted ||
+    (await blockedPairs(tx, [id], [userId])).size ||
+    !(await tx.user.count({ where: { ...activePlayer, id: userId } }))
+  ) throw gameNotFound();
+}
+
 function onlineConfig(
   mode: OnlineGameConfig["mode"],
   capacity: number,
@@ -334,13 +345,15 @@ export class CoreOnline {
     requestId: string,
     mode: LobbyMode,
     language?: Locale,
+    inviteUserId?: string,
   ) {
     return this.write(actor, async (tx, now, id) => {
       const key = { actorId_requestId: { actorId: id, requestId } };
       const digest = createHash("sha256")
         .update(
           (mode === "PYRAMID" ? "pyramid-lobby:" : "core-lobby:") + capacity +
-            (language ? ":" + language : ""),
+            (language ? ":" + language : "") +
+            (inviteUserId ? ":invite:" + inviteUserId : ""),
         )
         .digest("hex");
       const previous = await tx.gameCommand.findUnique({ where: key });
@@ -353,6 +366,11 @@ export class CoreOnline {
         return lobbyView(lobby);
       }
       if (await activeOnlineMatch(tx, id)) throw stateConflict();
+      if (inviteUserId) {
+        if (mode !== "UNRANKED" || capacity !== 2) throw stateConflict();
+        await requireFriend(tx, id, inviteUserId);
+        if (await activeOnlineMatch(tx, inviteUserId)) throw stateConflict();
+      }
       const rules = mode === "PYRAMID"
         ? pyramidConfig()
         : onlineConfig("UNRANKED", capacity, true);
@@ -363,6 +381,9 @@ export class CoreOnline {
           code: randomBytes(5).toString("hex").toUpperCase(),
         },
       });
+      if (inviteUserId) {
+        await tx.coreInvite.create({ data: { matchId: ack.matchId, userId: inviteUserId } });
+      }
       await tx.gameCommand.create({
         data: { actorId: id, requestId, digest, ...ack },
       });
@@ -457,18 +478,13 @@ export class CoreOnline {
   invite(actor: GameActor, matchId: string, userId: string) {
     return this.write(actor, async (tx, now, id) => {
       const match = await lockMatch(tx, matchId);
-      const friendship = await tx.coreFriendship.findUnique({
-        where: { id: friendKey(id, userId) },
-      });
+      await requireFriend(tx, id, userId);
       const allowed =
         (await tx.coreLobby.findUnique({ where: { matchId } })) &&
         match.creatorId === id &&
         match.gamePhase === "WAITING_FOR_PLAYERS" &&
         match.gameDueAt &&
-        match.gameDueAt > now &&
-        friendship?.accepted &&
-        (await blockedPairs(tx, [id], [userId])).size === 0 &&
-        (await tx.user.count({ where: { ...activePlayer, id: userId } }));
+        match.gameDueAt > now;
       if (!allowed) throw gameNotFound();
       await tx.coreInvite.upsert({
         where: { matchId_userId: { matchId, userId } },

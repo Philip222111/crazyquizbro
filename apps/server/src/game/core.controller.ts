@@ -74,15 +74,18 @@ class LobbyInput {
       mode: z.enum(lobbyModes).default("UNRANKED"),
       capacity: z.union([capacity, z.literal(pyramidRules.maxPlayers)]),
       requestId: id,
+      inviteUserId: id.optional(),
       language: z.enum(supportedLocales).optional(),
     })
     .refine(
-      ({ mode, capacity }) =>
+      ({ mode, capacity, inviteUserId }) =>
+        (!inviteUserId || capacity === 2) &&
         (mode === "PYRAMID") === (capacity === pyramidRules.maxPlayers),
     );
   declare mode: LobbyMode;
   declare capacity: number;
   declare requestId: string;
+  declare inviteUserId?: string;
   declare language?: Locale;
 }
 class CodeInput {
@@ -238,6 +241,7 @@ export class CoreController {
       input.requestId,
       input.mode,
       input.language,
+      input.inviteUserId,
     );
   }
   @Post("lobbies/join")

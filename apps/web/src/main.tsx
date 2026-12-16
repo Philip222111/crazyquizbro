@@ -131,20 +131,15 @@ const router = createBrowserRouter([
               ? universe
               : path === "/play"
                 ? play
-                : path === "/leaderboards" || path === "/friends"
-                  ? async () => {
-                      const { CoreRanking, CoreFriends } =
-                        await import("./app/CoreOnlinePages");
-                      return {
-                        Component:
-                          path === "/friends" ? CoreFriends : CoreRanking,
-                      };
-                    }
-                  : authRoutes.has(path)
-                    ? authentication
-                    : path === "/profile" || path === "/profile/:username"
-                      ? playerProfile
-                      : page,
+                : path === "/friends"
+                  ? async () => ({ Component: (await import("./app/Friends")).default })
+                  : path === "/leaderboards"
+                    ? async () => ({ Component: (await import("./app/CoreOnlinePages")).CoreRanking })
+                    : authRoutes.has(path)
+                      ? authentication
+                      : path === "/profile" || path === "/profile/:username"
+                        ? playerProfile
+                        : page,
       })),
       { path: "/training", handle: "Spielen", Component: LegacyPlay },
       { path: "/play/*", handle: "Spielen", Component: LegacyPlay },

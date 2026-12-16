@@ -381,21 +381,6 @@
 .core-table tbody tr {
   border-block-start: 1px solid var(--border);
 }
-.core-social-lists {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
-  gap: 0.65rem 0.9rem;
-  max-inline-size: none;
-}
-.core-social-lists section {
-  min-inline-size: 0;
-  padding-block-start: 0.55rem;
-  border-block-start: 1px solid var(--border);
-  overflow-wrap: anywhere;
-}
-.core-social-lists p {
-  color: var(--muted);
-}
 [data-background="off"] .core-home .dash-hero::before,
 [data-quality="low"] .core-home .dash-hero::before {
   background: none;
