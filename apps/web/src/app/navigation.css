@@ -1,6 +1,6 @@
 .app-frame {
   display: grid;
-  grid-template-columns: 204px minmax(0, 1fr);
+  grid-template-columns: 216px minmax(0, 1fr);
   min-height: 100dvh;
   background: var(--background);
   font-family: var(--font-body);

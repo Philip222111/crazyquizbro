@@ -51,6 +51,8 @@ Die Aufnahmen `admin-*.png` verwenden ausschliesslich lesende Testantworten in e
 
 ## Wiederholung
 
+Der visuelle Regressionstest bestand in Chromium, Firefox und WebKit. Alle drei Engines zeigten die sieben zusätzlichen Verwaltungsrouten im dunklen Farbschema bei 1280 × 800 ohne Dokumentüberlauf. Für die dunkle Fragenübersicht ermittelte Chromium mit axe und den Tags WCAG 2 A, AA und WCAG 2.1 AA keine Verstösse. Das Backend-Szenario für Administration sowie das Szenario für die Fragenredaktion bestanden vor und nach der Änderung in Chromium. Ein Durchlauf der abschliessenden Adminprüfung scheiterte beim Start des Testbackends. Der einzeln wiederholte Lauf bestand. [Dunkle Fragenübersicht](evidence/after/admin-questions-dark-1280.png)
+
 `node --test tests/admin-design.browser.mjs` öffnet die reale Oberfläche mit synthetischen, ausschliesslich lesenden API-Antworten. `ADMIN_VISUAL_DIR` aktiviert PNG-Ausgaben. Mit `ADMIN_VISUAL_WEB_ROOT` kann derselbe Lauf einen zweiten Checkout verwenden. Die sechs Kernoberflächen werden bei 1440 × 960, 390 × 844 und 320 × 640 geprüft. Das Browserprofil verwendet reduzierte Bewegung. `TEST_BROWSER=firefox` beziehungsweise `webkit` wechselt die Engine. Das ist Browseremulation auf dem Entwicklungsrechner.
 
 `node --env-file=.env --test --test-concurrency=1 tests/admin.browser.mjs tests/questions.browser.mjs` prüft die schreibenden Arbeitsabläufe mit PostgreSQL, Redis und Mailpit der isolierten Testumgebung. Die Variablen `ADMIN_SCREENSHOT_DIR` und `QUESTION_SCREENSHOT_DIR` aktivieren lokale vollständige Bildserien. Für öffentliches Beweismaterial nur einzeln geprüfte Aufnahmen übernehmen.

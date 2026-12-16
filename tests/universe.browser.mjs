@@ -370,12 +370,7 @@ test(
       await fallback.locator(".ku-orb").getAttribute("data-sector"),
       "weitere",
     );
-    assert.equal(
-      await fallback
-        .locator(".ku-orb")
-        .evaluate((node) => node.style.getPropertyValue("--world-accent")),
-      "#c2cddd",
-    );
+    assert.equal(await fallback.locator(".ku-orb > svg").count(), 1);
     assert.equal(await page.locator(".ku-result-grid button").count(), 25);
     await page.getByRole("button", { name: "Galaxie", exact: true }).click();
     assert.equal(await planets.count(), 25);

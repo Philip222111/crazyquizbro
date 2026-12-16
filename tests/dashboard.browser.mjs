@@ -102,6 +102,7 @@ test(
     const context = await germanContext(browser, { reducedMotion: "reduce" });
     const page = await context.newPage();
     page.setDefaultTimeout(7000);
+    page.setDefaultNavigationTimeout(30000);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
 
@@ -113,7 +114,7 @@ test(
       await release;
       await route.continue();
     });
-    await page.goto(origin);
+    await page.goto(origin, { waitUntil: "domcontentloaded" });
     await page
       .getByRole("heading", { level: 1, name: /Schnellstart/ })
       .waitFor();

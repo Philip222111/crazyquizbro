@@ -272,7 +272,7 @@ function OwnProfileView() {
             }}
             own
           />
-          <TrainingSummary key={profile.id} account={profile.id} />
+          <TrainingSummary key={"training-" + profile.id} account={profile.id} />
         </>
       )}
     </PageLayout>

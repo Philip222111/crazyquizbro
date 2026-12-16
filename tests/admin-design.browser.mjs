@@ -149,7 +149,8 @@ test(
     t.after(() => server.close());
     const browser = await launchBrowser();
     t.after(() => browser.close());
-    const page = await browser.newPage({ reducedMotion: "reduce" });
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
     const errors = [];
     let enrolled = false;
     page.on("pageerror", (error) => errors.push(error.message));

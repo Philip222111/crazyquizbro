@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import type { TrainingStatistics } from "@mindclash/shared/training";
+import { ApiClientError } from "../api-client";
 import { Card, Button } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { trainingApi } from "../training/api";
 
 export function TrainingSummary({ account }: { account: string }) {
   const { t, locale } = useI18n();
-  const [stats, setStats] = useState<TrainingStatistics>();
-  const [error, setError] = useState(false);
+  const [stats, setStats] = useState<
+    TrainingStatistics | "error" | "unavailable"
+  >();
   const [request, setRequest] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -15,22 +17,28 @@ export function TrainingSummary({ account }: { account: string }) {
       (data) => {
         if (!controller.signal.aborted) setStats(data);
       },
-      () => {
-        if (!controller.signal.aborted) setError(true);
+      (reason: unknown) => {
+        if (!controller.signal.aborted)
+          setStats(
+            reason instanceof ApiClientError && reason.status === 404
+              ? "unavailable"
+              : "error",
+          );
       },
     );
     return () => controller.abort();
   }, [account, request]);
+  if (stats === "unavailable") return null;
   return (
     <Card className="profile-training-summary">
       <h2>{t("Deine Trainingsstatistik")}</h2>
-      {error ? (
+      {stats === "error" ? (
         <div role="alert">
           <p>{t("Die Daten konnten nicht geladen werden.")}</p>
           <Button
             variant="outline"
             onClick={() => {
-              setError(false);
+              setStats(undefined);
               setRequest(request + 1);
             }}
           >

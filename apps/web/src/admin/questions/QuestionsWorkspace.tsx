@@ -259,15 +259,11 @@ function QuestionList({
         <details
           className="question-advanced-filters"
           open={
-            [
-              "type",
-              "difficulty",
-              "language",
-              "from",
-              "to",
-              "tag",
-              "sort",
-            ].some((key) => params.has(key)) || undefined
+            ["type", "difficulty", "language", "from", "to", "tag"].some(
+              (key) => params.has(key),
+            ) ||
+            (params.has("sort") && params.get("sort") !== "updated") ||
+            undefined
           }
         >
           <summary>{t("Weitere Filter")}</summary>
