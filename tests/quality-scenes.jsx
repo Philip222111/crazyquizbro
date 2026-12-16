@@ -8,6 +8,7 @@ import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthProvider";
 import { Room } from "./lobby/Room";
 import { Participants, MatchCompletion } from "./match/MatchPanels";
+import { AnswerReview } from "./match/AnswerReview";
 import { QuestionScreen } from "./match/QuestionScreen";
 import "./app/core.css";
 import "./match/match.css";
@@ -115,6 +116,24 @@ function result() {
         <MatchCompletion
           snapshot={{ phase: "COMPLETED", presentation }}
           result={result}
+        />
+        <AnswerReview
+          account="test-account"
+          matchId="test"
+          entries={[
+            {
+              number: 1,
+              language: "de",
+              outcome: "CORRECT",
+              selected: "20",
+              solution: "20",
+              question: "8 + 3 × 4",
+              explanation: "Summe: 8 + 3 × 4 = 20.",
+              revision: 1,
+              ticket: null,
+            },
+          ]}
+          total={1}
         />
       </AuthProvider>
     </MemoryRouter>,

@@ -1,3 +1,4 @@
+import { equation, verifiedSteps } from "./calculation";
 import { PuzzleText } from "../components/PuzzleText";
 import { useState } from "react";
 import { BookOpen, Check, ChevronDown, Clock3, X } from "lucide-react";
@@ -90,6 +91,7 @@ export function AnswerReview({
                   <PuzzleText text={item.explanation} />
                 </p>
               )}
+              <Calculation item={item} />
               <ReportQuestion
                 account={account}
                 matchId={matchId}
@@ -104,5 +106,21 @@ export function AnswerReview({
         })}
       </ol>
     </details>
+  );
+}
+
+function Calculation({ item }: { item: ReviewEntry }) {
+  const { t } = useI18n();
+  const steps = verifiedSteps(item.explanation, item.solution);
+  if (!steps.length) return null;
+  return (
+    <div className="review-calculation">
+      <strong>{t("Rechenschritte")}</strong>
+      {steps.map((step, index) => (
+        <p key={index} dir="ltr">
+          {equation(step)}
+        </p>
+      ))}
+    </div>
   );
 }

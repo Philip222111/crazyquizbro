@@ -1,3 +1,4 @@
+import { verifiedSteps } from "../apps/web/src/match/calculation.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
@@ -27,8 +28,32 @@ test(
   { skip: !root },
   () => {
     let count = 0;
-    for (const { questions } of pendingPackages(root))
+    let worked = 0;
+    for (const { questions } of pendingPackages(root)) {
       count += questions.length;
+      const checked = new Map();
+      for (const { draft } of questions) {
+        const steps = verifiedSteps(
+          draft.explanation,
+          draft.solution.options.find((o) => o.correct).text,
+        );
+        if (!steps.length) continue;
+        const id = draft.international.canonicalId;
+        const group = checked.get(id) ?? {
+          languages: new Set(),
+          sequences: new Set(),
+        };
+        group.languages.add(draft.language);
+        group.sequences.add(JSON.stringify(steps));
+        checked.set(id, group);
+      }
+      for (const row of checked.values()) {
+        assert.equal(row.languages.size, 6, "Incomplete calculation coverage");
+        assert.equal(row.sequences.size, 1, "Calculation differs by language");
+        worked++;
+      }
+    }
+    assert.equal(worked, 2460);
     assert.equal(count, 144000);
   },
 );

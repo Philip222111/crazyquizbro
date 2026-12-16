@@ -2278,4 +2278,5 @@ export default {
   Datenschutzerklärung: "Datenschutzerklärung",
   Nutzungsbedingungen: "Nutzungsbedingungen",
   Kontakt: "Kontakt",
+  Rechenschritte: "Rechenschritte",
 } as const;

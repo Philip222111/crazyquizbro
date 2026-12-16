@@ -243,6 +243,12 @@ test("Q3-105 result: winner, confirmed rating, counts and reward", async (t) => 
   const page = await scenario(t);
   await page.evaluate(() => window.scenes.result());
   await page.locator(".match-outcome").waitFor();
+  await page.locator(".answer-review summary").click();
+  await page.getByText("Summe: 8 + 3 × 4 = 20.", { exact: true }).waitFor();
+  assert.deepEqual(
+    await page.locator(".review-calculation p").allTextContents(),
+    ["3 × 4 = 12", "8 + 12 = 20"],
+  );
   assert.match(
     await page.locator(".match-outcome h2").innerText(),
     /Dein Team hat gewonnen/,

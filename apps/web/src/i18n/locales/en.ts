@@ -2217,4 +2217,5 @@ export default {
   Datenschutzerklärung: "Privacy policy",
   Nutzungsbedingungen: "Terms of use",
   Kontakt: "Contact",
+  Rechenschritte: "Calculation steps",
 } as const;

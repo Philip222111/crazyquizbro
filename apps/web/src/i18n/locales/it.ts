@@ -2266,4 +2266,5 @@ export default {
   Datenschutzerklärung: "Informativa sulla privacy",
   Nutzungsbedingungen: "Condizioni d’uso",
   Kontakt: "Contatti",
+  Rechenschritte: "Passaggi del calcolo",
 } as const;

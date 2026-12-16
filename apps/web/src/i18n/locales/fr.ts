@@ -2272,4 +2272,5 @@ export default {
   Datenschutzerklärung: "Politique de confidentialité",
   Nutzungsbedingungen: "Conditions d’utilisation",
   Kontakt: "Contact",
+  Rechenschritte: "Étapes du calcul",
 } as const;
