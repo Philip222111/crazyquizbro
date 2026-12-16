@@ -1,8 +1,13 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import {grantCoins, lobbyOutfits} from "./shop.js";
+import { grantCoins, lobbyOutfits } from "./shop.js";
 import { Injectable } from "@nestjs/common";
 import type { QuizshowRoom, QuizshowSeat } from "@prisma/client";
-import { asLocale, profileCatalog, profileDefaults, type Locale } from "@mindclash/shared";
+import {
+  asLocale,
+  profileCatalog,
+  profileDefaults,
+  type Locale,
+} from "@mindclash/shared";
 import {
   defaultShowSettings,
   showPhases,
@@ -21,6 +26,7 @@ import { rememberShowFact } from "./question-history.js";
 import { canUsePinnedQuestion, quizshowQuestions } from "./questions.js";
 import {
   account,
+  verifiedViewers,
   databaseClock,
   gameNotFound,
   type GameActor,
@@ -72,7 +78,7 @@ async function loadRoom(tx: Tx, id: string, lock = false) {
 type Room = Awaited<ReturnType<typeof loadRoom>>;
 
 function participants(room: Room) {
-  return room.seats.flatMap((s) => !s.removed && s.userId ? [s.userId] : []);
+  return room.seats.flatMap((s) => (!s.removed && s.userId ? [s.userId] : []));
 }
 
 function standings(room: Room, state: ShowState, now: number): ShowPlayer[] {
@@ -104,30 +110,40 @@ function standings(room: Room, state: ShowState, now: number): ShowPlayer[] {
     );
 }
 
-async function frame(
+async function publicPlayers(
   tx: Tx,
+  room: Room,
+  state: ShowState,
+  now: number,
+) {
+  const players = standings(room, state, now);
+  if (room.phase === "LOBBY") {
+    const outfits = await lobbyOutfits(tx, participants(room));
+    for (const player of players) {
+      const user = room.seats.find((s) => s.id === player.id)?.userId;
+      player.host = player.id === room.hostSeat;
+      player.outfit = user ? (outfits.get(user) ?? {}) : {};
+    }
+  }
+  return players;
+}
+
+function frame(
   room: Room,
   state: ShowState,
   seat: QuizshowSeat,
   now: number,
-): Promise<ShowFrame> {
+  players: ShowPlayer[],
+): ShowFrame {
   const phase = roomPhase(room);
-  const players = standings(room, state, now);
-  if (phase === "LOBBY") {
-    const outfits = await lobbyOutfits(tx, participants(room));
-    for (const player of players) {
-      const user = room.seats.find(s => s.id === player.id)?.userId;
-      player.host = player.id === room.hostSeat;
-      player.outfit = user ? outfits.get(user) ?? {} : {};
-    }
-  }
   const turn = state.turns[seat.id];
   const question =
     phase === "QUESTION" || phase === "REVEAL"
       ? roundQuestion(state, seat.id)
       : null;
   const language = state.languages?.[seat.id] ?? room.language;
-  const display = question && (state.translations?.[question.id]?.[language] ?? question);
+  const display =
+    question && (state.translations?.[question.id]?.[language] ?? question);
   const deadline =
     phase === "QUESTION" ? personalDeadline(state, seat.id) : null;
   const correct =
@@ -135,6 +151,7 @@ async function frame(
       ? questionHandlers.MULTIPLE_CHOICE.correctOption(question)
       : null;
   return {
+    schemaVersion: 1,
     id: room.id,
     code: room.code,
     host: room.hostSeat === seat.id,
@@ -179,7 +196,12 @@ function own(room: Room, actor: GameActor) {
 export class QuizshowService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(actor: GameActor, requestId: string, language?: Locale, isPublic = false) {
+  create(
+    actor: GameActor,
+    requestId: string,
+    language?: Locale,
+    isPublic = false,
+  ) {
     return this.prisma.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${actor.user.id}::uuid FOR UPDATE`;
       const now = await databaseClock(tx);
@@ -209,16 +231,20 @@ export class QuizshowService {
         throw new ApiException("GAME_LIMIT_REACHED", 409);
       const hostSeat = randomUUID();
       const player = await profileSeat(tx, actor.user.id);
-      const settings = language ? undefined : await tx.userSettings.findUnique({
-        where: { userId: actor.user.id },
-        select: { language: true },
-      });
+      const settings = language
+        ? undefined
+        : await tx.userSettings.findUnique({
+            where: { userId: actor.user.id },
+            select: { language: true },
+          });
       const room = await tx.quizshowRoom.create({
         data: {
           id: requestId,
           code: randomBytes(5).toString("hex").toUpperCase(),
           hostSeat,
-          language: language ?? asLocale(settings?.language.toLowerCase().split("-")[0]),
+          language:
+            language ??
+            asLocale(settings?.language.toLowerCase().split("-")[0]),
           phase: "LOBBY",
           expiresAt: new Date(+now + lobbyMs),
           public: isPublic,
@@ -245,14 +271,12 @@ export class QuizshowService {
         ({ userId }) => userId === actor.user.id,
       );
       if (existing && !existing.removed) return { roomId: room.id };
-      if (
-        existing ||
-        room.phase !== "LOBBY" ||
-        room.expiresAt <= now
-      )
+      if (existing || room.phase !== "LOBBY" || room.expiresAt <= now)
         throw gameNotFound();
       if ("id" in target && !room.public) {
-        const host = room.seats.find(s => s.id === room.hostSeat && !s.removed)?.userId;
+        const host = room.seats.find(
+          (s) => s.id === room.hostSeat && !s.removed,
+        )?.userId;
         const invite = await tx.quizshowInvite.findUnique({
           where: { roomId_userId: { roomId: room.id, userId: actor.user.id } },
         });
@@ -274,9 +298,10 @@ export class QuizshowService {
       )
         throw gameNotFound();
       await tx.quizshowInvite.deleteMany({
-        where: members.length + 1 >= states.settings.capacity
-          ? { roomId: room.id }
-          : { roomId: room.id, userId: actor.user.id },
+        where:
+          members.length + 1 >= states.settings.capacity
+            ? { roomId: room.id }
+            : { roomId: room.id, userId: actor.user.id },
       });
       await tx.quizshowSeat.create({
         data: {
@@ -355,8 +380,15 @@ export class QuizshowService {
         if (room.phase === "LOBBY" && room.expiresAt <= now)
           throw gameNotFound();
         const seat = own(room, actor);
+        const state = showStateSchema.parse(room.state);
         return {
-          frame: await frame(tx, room, showStateSchema.parse(room.state), seat, +now),
+          frame: frame(
+            room,
+            state,
+            seat,
+            +now,
+            await publicPlayers(tx, room, state, +now),
+          ),
           seat,
           now,
         };
@@ -377,6 +409,49 @@ export class QuizshowService {
       if (self) self.connected = true;
     }
     return view.frame;
+  }
+
+  // One consistent room read per SSE tick. Authorization and private projections
+  // remain per connection, including multiple sessions of the same account.
+  async streamFrames(actors: GameActor[], id: string) {
+    const { views, touches, now } = await this.prisma.db.$transaction(
+      async (tx) => {
+        const now = await databaseClock(tx);
+        const room = await loadRoom(tx, id);
+        if (room.phase === "LOBBY" && room.expiresAt <= now)
+          throw gameNotFound();
+        const state = showStateSchema.parse(room.state);
+        const seats = new Map<GameActor, QuizshowSeat>();
+        const touches = new Map<string, string>();
+        for (const actor of await verifiedViewers(tx, actors, now)) {
+          const seat = room.seats.find(
+            (entry) => !entry.removed && entry.userId === actor.user.id,
+          );
+          if (!seat) continue;
+          seats.set(actor, seat);
+          if (+now - +seat.seenAt >= 10_000) {
+            touches.set(seat.id, actor.user.id);
+            seat.seenAt = now;
+          }
+        }
+        const players = await publicPlayers(tx, room, state, +now);
+        const views = new Map<GameActor, ShowFrame>();
+        for (const [actor, seat] of seats)
+          views.set(actor, frame(room, state, seat, +now, players));
+        return { views, touches, now };
+      },
+      { isolationLevel: "RepeatableRead" },
+    );
+    if (touches.size)
+      await this.prisma.db.quizshowSeat.updateMany({
+        where: {
+          removed: false,
+          seenAt: { lte: new Date(+now - 10_000) },
+          OR: [...touches].map(([id, userId]) => ({ id, userId })),
+        },
+        data: { seenAt: now },
+      });
+    return views;
   }
 
   change(actor: GameActor, id: string, action: ShowAction) {
@@ -407,7 +482,12 @@ export class QuizshowService {
               playShowAction(state, phase, seat.id, action, +now);
               if (action.kind === "joker" && action.joker === "swap") {
                 const entry = state.questions[state.round - 1]!;
-                await rememberShowFact(tx, [actor.user.id], entry.spareFact ?? entry.spare!.id, now);
+                await rememberShowFact(
+                  tx,
+                  [actor.user.id],
+                  entry.spareFact ?? entry.spare!.id,
+                  now,
+                );
               }
             }
             break;
@@ -478,7 +558,13 @@ export class QuizshowService {
         }
         await this.advance(tx, room, state, phase, now);
         const updated = await loadRoom(tx, id);
-        return frame(tx, updated, state, own(updated, actor), +now);
+        return frame(
+          updated,
+          state,
+          own(updated, actor),
+          +now,
+          await publicPlayers(tx, updated, state, +now),
+        );
       },
       { timeout: 12_000 },
     );
@@ -531,9 +617,17 @@ export class QuizshowService {
     );
     if (state.round !== previousRound)
       phase = await this.checkRound(tx, state, phase, now);
-    if (phase === "QUESTION" && (room.phase === "LOBBY" || previousRound !== state.round)) {
+    if (
+      phase === "QUESTION" &&
+      (room.phase === "LOBBY" || previousRound !== state.round)
+    ) {
       const entry = state.questions[state.round - 1]!;
-      await rememberShowFact(tx, participants(room), entry.primaryFact ?? entry.primary.id, now);
+      await rememberShowFact(
+        tx,
+        participants(room),
+        entry.primaryFact ?? entry.primary.id,
+        now,
+      );
     }
     if (phase === "RESULTS" && room.phase !== phase) {
       const rows = standings(room, state, +now).map(
@@ -547,10 +641,15 @@ export class QuizshowService {
           used,
         }),
       );
-      await grantCoins(tx,"show:"+room.id+":"+state.run,rows.map(row=>({
-        userId:room.seats.find(seat=>seat.id===row.id)?.userId??null,
-        correct:row.correct,incorrect:0
-      })));
+      await grantCoins(
+        tx,
+        "show:" + room.id + ":" + state.run,
+        rows.map((row) => ({
+          userId: room.seats.find((seat) => seat.id === row.id)?.userId ?? null,
+          correct: row.correct,
+          incorrect: 0,
+        })),
+      );
       await tx.quizshowResult.create({
         data: {
           roomId: room.id,

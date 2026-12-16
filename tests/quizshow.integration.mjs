@@ -310,9 +310,12 @@ test(
       },
     );
     assert.equal(progress.status, 200);
+    assert.deepEqual(progress.data.quizshow, {
+      matches: 2, correct: 20, reached: 15, secured: 15,
+    });
     assert.deepEqual(progress.data.milestones, {
       correct: 20,
-      bestCombo: 15,
+      bestCombo: 0,
       pyramid: 15,
       worlds: 0,
       xp: 200,

@@ -1,4 +1,4 @@
-import {verifiedSessionRole} from "../auth/factor-session.js";
+import { verifiedSessionRole } from "../auth/factor-session.js";
 import { randomUUID } from "node:crypto";
 import { Prisma, type Match } from "@prisma/client";
 import {
@@ -34,7 +34,8 @@ export const gameNotFound = () => new ApiException("GAME_NOT_FOUND", 404);
 const managed = (match: Match | null): match is ManagedMatch =>
   match !== null && match.gamePhase !== null && match.creatorId !== null;
 
-export type EngineConfig = GameConfig | TrainingConfig | OnlineGameConfig | PyramidGameConfig;
+export type EngineConfig =
+  GameConfig | TrainingConfig | OnlineGameConfig | PyramidGameConfig;
 export type EngineMode = EngineConfig["mode"];
 export async function readMatch(
   tx: Tx,
@@ -58,7 +59,47 @@ export function ownParticipant(tx: Tx, matchId: string, userId: string) {
       return participant;
     });
 }
-export async function account(tx: Tx, actor: GameActor, now: Date, allowGuest = false) {
+const gameSessionFields = {
+  id: true,
+  userId: true,
+  verifiedRole: true,
+  factorVerifiedAt: true,
+  lastSeenAt: true,
+  user: {
+    select: { status: true, emailVerified: true, role: true, guest: true },
+  },
+} as const;
+type GameSession = Prisma.AuthenticationSessionGetPayload<{
+  select: typeof gameSessionFields;
+}>;
+function validSession(
+  session: GameSession,
+  actor: GameActor,
+  now: Date,
+  allowGuest: boolean,
+) {
+  return (
+    session.userId === actor.user.id &&
+    session.user.status === "ACTIVE" &&
+    session.user.guest === Boolean(actor.user.guest) &&
+    (session.user.emailVerified ||
+      (session.user.guest &&
+        allowGuest &&
+        +session.lastSeenAt + idleFor(false) > +now))
+  );
+}
+const controlState = (tx: Tx) =>
+  tx.platformControl.findUnique({
+    where: { id: 1 },
+    select: { maintenance: true },
+  });
+
+export async function account(
+  tx: Tx,
+  actor: GameActor,
+  now: Date,
+  allowGuest = false,
+) {
   const [session, control] = await Promise.all([
     tx.authenticationSession.findFirst({
       where: {
@@ -66,37 +107,49 @@ export async function account(tx: Tx, actor: GameActor, now: Date, allowGuest = 
         userId: actor.user.id,
         expiresAt: { gt: now },
       },
-      select: {
-        verifiedRole: true,
-        factorVerifiedAt:true,
-        lastSeenAt: true,
-        user: { select: { status: true, emailVerified: true, role: true, guest: true } },
-      },
+      select: gameSessionFields,
     }),
-    tx.platformControl.findUnique({
-      where: { id: 1 },
-      select: { maintenance: true },
-    }),
+    controlState(tx),
   ]);
-  if (
-    !session ||
-    session.user.status !== "ACTIVE" ||
-    session.user.guest !== Boolean(actor.user.guest) ||
-    !(session.user.emailVerified || (
-      session.user.guest && allowGuest && +session.lastSeenAt + idleFor(false) > +now
-    ))
-  )
+  if (!session || !validSession(session, actor, now, allowGuest))
     throw new ApiException("UNAUTHENTICATED", 401);
   if (control?.maintenance) throw new ApiException("SERVICE_UNAVAILABLE", 503);
-  return session.user.role === verifiedSessionRole(session) ? session.user.role : "PLAYER";
+  return session.user.role === verifiedSessionRole(session)
+    ? session.user.role
+    : "PLAYER";
+}
+
+// Check the same account constraints as account(), once per read transaction.
+// Stream viewers have no privileged actions and guest sessions are disallowed.
+export async function verifiedViewers(tx: Tx, actors: GameActor[], now: Date) {
+  const [sessions, control] = await Promise.all([
+    tx.authenticationSession.findMany({
+      where: {
+        id: { in: actors.map((actor) => actor.sessionId) },
+        expiresAt: { gt: now },
+      },
+      select: gameSessionFields,
+    }),
+    controlState(tx),
+  ]);
+  if (control?.maintenance) throw new ApiException("SERVICE_UNAVAILABLE", 503);
+  const bySession = new Map(sessions.map((session) => [session.id, session]));
+  return actors.filter((actor) => {
+    const session = bySession.get(actor.sessionId);
+    return session && validSession(session, actor, now, false);
+  });
 }
 export function storedConfig(match: ManagedMatch) {
   switch (match.mode) {
-    case "TRAINING": return trainingConfigSchema.parse(match.gameConfig);
+    case "TRAINING":
+      return trainingConfigSchema.parse(match.gameConfig);
     case "RANKED":
-    case "UNRANKED": return onlineGameConfigSchema.parse(match.gameConfig);
-    case "PYRAMID": return pyramidGameConfigSchema.parse(match.gameConfig);
-    default: return gameConfigSchema.parse(match.gameConfig);
+    case "UNRANKED":
+      return onlineGameConfigSchema.parse(match.gameConfig);
+    case "PYRAMID":
+      return pyramidGameConfigSchema.parse(match.gameConfig);
+    default:
+      return gameConfigSchema.parse(match.gameConfig);
   }
 }
 export type Round = NonNullable<Awaited<ReturnType<typeof loadRound>>>;

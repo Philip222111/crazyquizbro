@@ -15,6 +15,7 @@ import {
   QUIZSHOW_PATH,
   showActionSchema,
   type ShowAction,
+  type ShowFrame,
 } from "@mindclash/shared/quizshow";
 import { z } from "zod";
 import {
@@ -27,7 +28,7 @@ import { Envelope } from "../common/envelope.js";
 import { RateWindowException } from "../common/errors.js";
 import { CONFIG, type RuntimeConfig } from "../config/runtime-config.js";
 import { QuizshowService } from "./quizshow.service.js";
-import { gameNotFound } from "./store.js";
+import { gameNotFound, type GameActor } from "./store.js";
 
 const id = z.uuid().transform((value) => value.toLowerCase());
 class ShowRoom {
@@ -35,7 +36,11 @@ class ShowRoom {
   declare id: string;
 }
 class CreateShow {
-  static schema = z.strictObject({ requestId: id, public: z.boolean().optional(), language: z.enum(supportedLocales).optional() });
+  static schema = z.strictObject({
+    requestId: id,
+    public: z.boolean().optional(),
+    language: z.enum(supportedLocales).optional(),
+  });
   declare requestId: string;
   declare public?: boolean;
   declare language?: Locale;
@@ -59,9 +64,17 @@ class ShowCommand {
   declare action: ShowAction;
 }
 
+type Listener = {
+  actor: GameActor;
+  publish: (frame: ShowFrame) => void;
+  stop: () => void;
+};
+type LiveRoom = { listeners: Set<Listener>; timer?: NodeJS.Timeout };
+
 @Controller(QUIZSHOW_PATH)
 @UseGuards(AuthOriginGuard, AuthGuard)
 export class QuizshowController {
+  private readonly rooms = new Map<string, LiveRoom>();
   private readonly streams = new Map<string, number>();
   constructor(
     @Inject(CONFIG) private readonly config: RuntimeConfig,
@@ -83,7 +96,10 @@ export class QuizshowController {
 
   @Post("rooms")
   @Envelope()
-  async create(@Req() request: Request, @Body() { requestId, language, public: isPublic }: CreateShow) {
+  async create(
+    @Req() request: Request,
+    @Body() { requestId, language, public: isPublic }: CreateShow,
+  ) {
     const actor = this.actor(request);
     await this.security.limit(
       "quizshow-create",
@@ -126,6 +142,43 @@ export class QuizshowController {
     return this.game.change(this.actor(request), id, action);
   }
 
+  private subscribe(id: string, listener: Listener) {
+    let room = this.rooms.get(id);
+    if (!room) {
+      const active: LiveRoom = { listeners: new Set() };
+      room = active;
+      this.rooms.set(id, active);
+      const poll = async () => {
+        const listeners = [...active.listeners];
+        try {
+          const views = await this.game.streamFrames(
+            listeners.map((client) => client.actor),
+            id,
+          );
+          for (const client of listeners) {
+            if (!active.listeners.has(client)) continue;
+            const view = views.get(client.actor);
+            if (view) client.publish(view);
+            else client.stop();
+          }
+        } catch {
+          for (const client of listeners) client.stop();
+        }
+        if (active.listeners.size)
+          active.timer = setTimeout(() => void poll(), 750);
+      };
+      active.timer = setTimeout(() => void poll(), 750);
+    }
+    room.listeners.add(listener);
+    return () => {
+      room.listeners.delete(listener);
+      if (room.listeners.size === 0) {
+        clearTimeout(room.timer);
+        this.rooms.delete(id);
+      }
+    };
+  }
+
   @Get(":id/live")
   async live(
     @Req() request: Request,
@@ -138,12 +191,12 @@ export class QuizshowController {
     if (count >= 3 || (this.streams.size >= 500 && !count))
       throw new RateWindowException(5);
     this.streams.set(userId, count + 1);
-    let timer: NodeJS.Timeout | undefined;
+    let unsubscribe: (() => void) | undefined;
     let closed = false;
     const close = () => {
       if (closed) return;
       closed = true;
-      clearTimeout(timer);
+      unsubscribe?.();
       const remaining = (this.streams.get(userId) ?? 1) - 1;
       if (remaining) this.streams.set(userId, remaining);
       else this.streams.delete(userId);
@@ -162,28 +215,31 @@ export class QuizshowController {
         `${state.version}:${state.players.map(({ connected }) => Number(connected)).join("")}`;
       let latest = signature(first);
       let sentAt = Date.now();
-      const write = (state: typeof first) => {
-        if (!response.write("data: " + JSON.stringify(state) + "\n\n"))
-          response.end();
+      const stop = () => {
+        if (closed) return;
+        close();
+        response.end();
+      };
+      const write = (state: ShowFrame) => {
+        if (!response.write("data: " + JSON.stringify(state) + "\n\n")) stop();
       };
       write(first);
-      const poll = async () => {
-        if (closed) return;
-        try {
-          const state = await this.game.snapshot(actor, id, true);
-          if (closed) return;
-          if (signature(state) !== latest || Date.now() - sentAt >= 12_000) {
-            latest = signature(state);
+      if (closed) return;
+      unsubscribe = this.subscribe(id, {
+        actor,
+        stop,
+        publish(state) {
+          const signatureNow = signature(state);
+          if (signatureNow !== latest || Date.now() - sentAt >= 12_000) {
+            latest = signatureNow;
             sentAt = Date.now();
             write(state);
-          }
-          timer = setTimeout(() => void poll(), 750);
-        } catch {
-          response.end();
-          close();
-        }
-      };
-      timer = setTimeout(() => void poll(), 750);
+          } else if (
+            !response.write("event: heartbeat\ndata: " + state.version + "\n\n")
+          )
+            stop();
+        },
+      });
     } catch (error) {
       close();
       throw error;
