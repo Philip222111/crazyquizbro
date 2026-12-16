@@ -1,13 +1,12 @@
 import { MessageText, useI18n } from "../i18n/LanguageProvider";
-import { Component, useState, type ReactNode } from "react";
-import { ArrowUpRight, Newspaper, RadioTower } from "lucide-react";
-import { Link, useLocation, useOutletContext } from "react-router-dom";
+import { Component, lazy, Suspense, useState, type ReactNode } from "react";
+import { useLocation, useOutletContext } from "react-router-dom";
 import type { OwnProfile } from "@mindclash/shared";
-import { networkLabels, type ShellContext } from "../app/Shell";
-import { Card, StatusBadge, Switch, type Tone } from "../components/ui";
+import type { ShellContext } from "../app/Shell";
+import { Card, StatusBadge, Switch } from "../components/ui";
 import { ResponsiveStack } from "../components/layout";
 import { DashboardHero } from "./DashboardHero";
-import { QuickPlaySection, GameModeShowcase } from "./ModeCards";
+
 import { KnowledgeDiscovery } from "./KnowledgeDiscovery";
 import {
   DailyChallenges,
@@ -24,6 +23,12 @@ import { usePlayer } from "../profiles/PlayerProvider";
 import "../profiles/profiles.css";
 import "./dashboard.css";
 
+const TrainingSummary = lazy(() =>
+  import("../profiles/TrainingSummary").then((module) => ({
+    default: module.TrainingSummary,
+  })),
+);
+
 const unavailable = { state: "unavailable" } as const;
 const guestData: DashboardData = {
   visitor: { kind: "guest" },
@@ -34,40 +39,6 @@ const guestData: DashboardData = {
   events: unavailable,
   training: unavailable,
 };
-
-const publicUpdates = [
-  {
-    title: "MINDCLASH lässt sich erkunden",
-    description:
-      "Die Navigation verbindet Spielmodi, Wissensuniversum und weitere Bereiche. Im Systemstatus siehst du, ob das Backend bereit ist.",
-    path: "/system",
-    action: "Systemstatus öffnen",
-  },
-];
-
-function UpdateFeed() {
-  const { t, label } = useI18n();
-  return (
-    <Card className="dash-widget">
-      <h2 className="widget-title">
-        <Newspaper size={18} aria-hidden="true" />
-        {t("Spielupdates")}
-      </h2>
-      <ul className="widget-feed">
-        {publicUpdates.map((update) => (
-          <li key={update.title}>
-            <strong>{label(update.title)}</strong>
-            <p>{label(update.description)}</p>
-            <Link to={update.path}>
-              {label(update.action)}{" "}
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}
 
 class WidgetBoundary extends Component<
   { children: ReactNode },
@@ -98,14 +69,6 @@ function readCompact() {
     return false;
   }
 }
-const networkTone = {
-  ready: "success",
-  checking: "info",
-  degraded: "warning",
-  unreachable: "danger",
-  offline: "warning",
-} satisfies Record<ShellContext["network"], Tone>;
-
 export function Dashboard({
   data,
   preview = false,
@@ -117,7 +80,7 @@ export function Dashboard({
   accountId?: string;
   profile?: OwnProfile;
 }) {
-  const { t, label } = useI18n();
+  const { t } = useI18n();
   const { network } = useOutletContext<ShellContext>();
   const [compact, setCompact] = useState(readCompact);
   function toggleCompact() {
@@ -139,14 +102,14 @@ export function Dashboard({
             {t("Persönliche Beispieldaten")}
           </p>
         )}
-        <DashboardHero visitor={data.visitor} />
-        <QuickPlaySection
-          recentMode={
-            data.visitor.kind === "guest" || data.visitor.kind === "account"
-              ? undefined
-              : data.visitor.player.recentMode
-          }
-        />
+        <DashboardHero visitor={data.visitor}>
+          <Switch
+            label={t("Kompakte Ansicht")}
+            checked={compact}
+            onChange={toggleCompact}
+          />
+        </DashboardHero>
+
         <div className="dash-columns">
           <WidgetBoundary>
             <KnowledgeDiscovery
@@ -157,68 +120,65 @@ export function Dashboard({
                   ? profile.knowledge.favorites
                   : undefined
               }
+              compact={compact}
               offline={network === "offline"}
             />
           </WidgetBoundary>
           <div className="dash-rail">
+            {accountId && (
+              <Suspense fallback={<p role="status">{t("Wird geladen …")}</p>}>
+                <TrainingSummary key={accountId} account={accountId} />
+              </Suspense>
+            )}
             <WidgetBoundary>
               <PlayerProgress visitor={data.visitor} profile={profile} />
             </WidgetBoundary>
-            <WidgetBoundary>
-              <DailyChallenges data={data.challenges} />
-            </WidgetBoundary>
+            {data.challenges.state !== "unavailable" && (
+              <WidgetBoundary>
+                <DailyChallenges data={data.challenges} />
+              </WidgetBoundary>
+            )}
           </div>
         </div>
-        <GameModeShowcase />
-        <section className="dash-section" aria-labelledby="extras-title">
-          <div className="dash-section-head">
-            <h2 id="extras-title">{t("Aktivitäten und Updates")}</h2>
-            <Switch
-              label={t("Kompakte Ansicht")}
-              checked={compact}
-              onChange={toggleCompact}
-            />
-          </div>
-          <div className="dash-widgets">
-            {!compact && (
-              <>
-                <WidgetBoundary>
-                  <KnowledgeDnaPreview data={data.knowledge} />
-                </WidgetBoundary>
-                <WidgetBoundary>
-                  <MatchHistoryPreview data={data.matches} />
-                </WidgetBoundary>
-                <WidgetBoundary>
-                  <SocialPreview data={data.friends} />
-                </WidgetBoundary>
-                <WidgetBoundary>
-                  <TrainingPreview data={data.training} />
-                </WidgetBoundary>
-                <WidgetBoundary>
-                  <EventPreview data={data.events} />
-                </WidgetBoundary>
-              </>
-            )}
-            <WidgetBoundary>
-              <UpdateFeed />
-            </WidgetBoundary>
-            <Card className="dash-widget">
-              <h2 className="widget-title">
-                <RadioTower size={18} aria-hidden="true" />
-                {t("Verbindungsstatus")}
-              </h2>
-              <div role="status">
-                <StatusBadge tone={networkTone[network]}>
-                  {label(networkLabels[network])}
-                </StatusBadge>
-              </div>
-              <Link to="/system">
-                {t("Systemdetails")}{" "}
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </Link>
-            </Card>
-          </div>
-        </section>
+
+        {preview && !compact && (
+          <section className="dash-section" aria-labelledby="extras-title">
+            <div className="dash-section-head">
+              <h2 id="extras-title">{t("Aktivitäten und Updates")}</h2>
+            </div>
+            <div className="dash-widgets">
+              {!compact && (
+                <>
+                  {data.knowledge.state !== "unavailable" && (
+                    <WidgetBoundary>
+                      <KnowledgeDnaPreview data={data.knowledge} />
+                    </WidgetBoundary>
+                  )}
+                  {data.matches.state !== "unavailable" && (
+                    <WidgetBoundary>
+                      <MatchHistoryPreview data={data.matches} />
+                    </WidgetBoundary>
+                  )}
+                  {data.friends.state !== "unavailable" && (
+                    <WidgetBoundary>
+                      <SocialPreview data={data.friends} />
+                    </WidgetBoundary>
+                  )}
+                  {data.training.state !== "unavailable" && (
+                    <WidgetBoundary>
+                      <TrainingPreview data={data.training} />
+                    </WidgetBoundary>
+                  )}
+                  {data.events.state !== "unavailable" && (
+                    <WidgetBoundary>
+                      <EventPreview data={data.events} />
+                    </WidgetBoundary>
+                  )}
+                </>
+              )}
+            </div>
+          </section>
+        )}
       </ResponsiveStack>
     </article>
   );

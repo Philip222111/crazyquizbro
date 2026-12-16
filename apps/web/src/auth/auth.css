@@ -1,9 +1,8 @@
 .auth-card {
   display: grid;
   gap: 1rem;
-  background:
-    radial-gradient(ellipse at top right, #302759 0, transparent 60%),
-    var(--card);
+  background: var(--surface);
+  border-top: 2px solid var(--text);
 }
 .auth-brand {
   width: min(14rem, 100%);
@@ -32,9 +31,9 @@
   width: 100%;
   min-height: 2.75rem;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border, #566483);
+  border: 1px solid var(--control-border);
   border-radius: 0.4rem;
-  background: var(--card, #121723);
+  background: var(--surface);
   color: inherit;
 }
 .auth-password {
@@ -51,10 +50,10 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--accent, #a99bff);
+  color: var(--primary-light);
 }
 .auth-fields [role="alert"] {
-  color: #ffc4d0;
+  color: var(--danger);
 }
 .auth-session-list {
   display: grid;

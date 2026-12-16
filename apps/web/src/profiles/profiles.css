@@ -1,7 +1,7 @@
 .profile-hero {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--radius);
   isolation: isolate;
   overflow: hidden;
 }
@@ -9,11 +9,11 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 840 / 220;
+  aspect-ratio: 7 / 1;
   object-fit: cover;
 }
 .profile-hero > .profile-banner {
-  min-height: 144px;
+  min-height: 84px;
 }
 .profile-hero-body {
   position: relative;
@@ -51,7 +51,7 @@
   overflow-wrap: anywhere;
 }
 .player-identity strong {
-  color: var(--profile-accent, #ddd5ff);
+  color: var(--text);
   font-size: 1.15rem;
 }
 .player-identity span,
@@ -72,17 +72,17 @@
   appearance: none;
   border: 0;
   border-radius: 999px;
-  background: #29364c;
+  background: var(--raised);
   overflow: hidden;
 }
 .profile-completeness progress::-webkit-progress-bar {
-  background: #29364c;
+  background: var(--raised);
 }
 .profile-completeness progress::-webkit-progress-value {
-  background: #ad98ff;
+  background: var(--primary);
 }
 .profile-completeness progress::-moz-progress-bar {
-  background: #ad98ff;
+  background: var(--primary);
 }
 .profile-fieldset {
   min-width: 0;
@@ -118,7 +118,7 @@
   min-height: 2.75rem;
 }
 .profile-form [role="alert"] {
-  color: #ffc4d0;
+  color: var(--danger);
 }
 .profile-editor-preview {
   display: grid;
@@ -149,8 +149,8 @@
   border-radius: 0.45rem;
 }
 .cosmetic-grid button[aria-pressed="true"] {
-  border-color: #bba5ff;
-  outline: 1px solid #bba5ff;
+  border-color: var(--primary);
+  outline: 1px solid var(--primary);
 }
 .cosmetic-banners .profile-banner {
   min-height: 60px;
@@ -169,6 +169,7 @@
   gap: 0.3rem;
 }
 .profile-order button {
+  color: var(--text);
   min-height: 2.75rem;
   min-width: 2.75rem;
   padding-inline: 0.5rem;
@@ -189,8 +190,8 @@
   gap: 0.35rem;
   padding: 0.3rem 0.6rem;
   min-height: 2.75rem;
-  border: 1px solid var(--world-primary);
-  color: var(--world-accent);
+  border-bottom: 2px solid var(--world-primary);
+  color: var(--text);
   border-radius: 0.45rem;
 }
 .knowledge-signature {
@@ -211,4 +212,55 @@
 .profile-guest-integration {
   display: grid;
   gap: 0.65rem;
+}
+
+.profile-training-summary dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin-top: var(--space-3);
+}
+.profile-training-summary dt {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.profile-training-summary dd {
+  font-size: var(--text-section);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  margin: 0;
+}
+.profile-hero {
+  border-bottom: 3px solid var(--profile-accent, var(--primary));
+}
+
+.profile-order button:hover:not(:disabled),
+.cosmetic-grid button:hover:not(:disabled) {
+  background: var(--raised);
+  color: var(--text);
+}
+
+@media (min-width: 680px) {
+  .profile-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(10rem, 2fr);
+    align-items: stretch;
+  }
+  .profile-hero > .profile-banner {
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
+    min-height: 9rem;
+    object-fit: cover;
+  }
+  .profile-hero-body {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    margin: 0;
+    padding: var(--space-5);
+  }
+  .profile-hero-body .player-identity {
+    padding: 0;
+  }
 }

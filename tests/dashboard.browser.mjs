@@ -6,7 +6,11 @@ import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
-import { launchBrowser, germanContext, germanPage } from "./browser-fixture.mjs";
+import {
+  launchBrowser,
+  germanContext,
+  germanPage,
+} from "./browser-fixture.mjs";
 import { scratchDatabase } from "./database-fixture.mjs";
 import { startBackend } from "./realtime-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
@@ -111,7 +115,7 @@ test(
     });
     await page.goto(origin);
     await page
-      .getByRole("heading", { level: 1, name: /Dein Wissen/ })
+      .getByRole("heading", { level: 1, name: /Schnellstart/ })
       .waitFor();
     await page
       .getByRole("status")
@@ -155,8 +159,9 @@ test(
       .waitFor();
     await checkLayout(page, "gast", true);
 
-    await page.getByRole("link", { name: "Wissenswelten ansehen" }).click();
-    assert.equal(new URL(page.url()).hash, "#wissenswelten");
+    await page.getByRole("link", { name: "Zum Wissensuniversum" }).click();
+    await page.waitForURL("**/universe");
+    await page.goBack();
     await page.getByRole("link", { name: "Spielmodi entdecken" }).focus();
     await page.keyboard.press("Enter");
     await page.waitForURL("**/play");
@@ -178,10 +183,9 @@ test(
       .waitFor();
     await page.goto(origin);
     await page
-      .locator(".quick-modes")
-      .getByRole("link", { name: /Private Lobby/ })
+      .getByRole("link", { name: "Training öffnen", exact: true })
       .click();
-    await page.waitForURL("**/play/private");
+    await page.waitForURL("**/training");
     await page.goto(origin);
     const compact = page.getByRole("switch", { name: "Kompakte Ansicht" });
     await compact.check();
@@ -194,7 +198,7 @@ test(
     await compact.uncheck();
     assert.equal(
       await page
-        .locator(".mode-card")
+        .locator(".dash-hero .ds-button")
         .first()
         .evaluate((node) => getComputedStyle(node).transitionDuration),
       "0s",

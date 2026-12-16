@@ -1,6 +1,6 @@
 .app-frame {
   display: grid;
-  grid-template-columns: 235px minmax(0, 1fr);
+  grid-template-columns: 204px minmax(0, 1fr);
   min-height: 100dvh;
   background: var(--background);
   font-family: var(--font-body);
@@ -37,7 +37,7 @@
 }
 .rail h2,
 .drawer-links h2 {
-  font-size: 0.72rem;
+  font-size: var(--text-sm);
   color: var(--muted);
   margin: 10px 0;
 }
@@ -46,9 +46,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 34px;
+  min-height: var(--touch-target);
   padding: 6px 9px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
 }
 .rail nav a:hover,
 .guest a:hover,
@@ -56,6 +56,8 @@
   background: var(--raised);
 }
 .app-frame [aria-current="page"] {
+  box-shadow: inset 3px 0 0 var(--primary);
+  font-weight: var(--weight-bold);
   color: var(--primary-light);
   background: var(--raised);
 }
@@ -134,7 +136,7 @@
 }
 .guest [role="alert"] {
   max-width: 18rem;
-  color: #ffc4d0;
+  color: var(--danger);
 }
 .guest div {
   position: absolute;
@@ -158,8 +160,7 @@
   padding: 0 clamp(16px, 4vw, 60px);
 }
 .app-page h1 {
-  font-size: clamp(2rem, 4vw, 4rem);
-  letter-spacing: -0.045em;
+  font: var(--weight-bold) var(--text-page) / 1.08 var(--font-display);
   overflow-wrap: anywhere;
 }
 .app-page > header {
@@ -241,6 +242,8 @@
 }
 .skip {
   position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
   transform: translateY(-130%);
   z-index: 9;
   background: var(--raised);
@@ -254,8 +257,7 @@
   outline-offset: 2px;
 }
 #page:focus-visible {
-  outline: 1px solid color-mix(in srgb, var(--secondary) 56%, var(--border));
-  outline-offset: -1px;
+  outline: 0;
 }
 [data-motion="true"] *,
 [data-motion="true"] *::before,
@@ -374,4 +376,53 @@
 }
 .app-page[data-layout="full"] {
   max-width: none;
+}
+
+@media (min-width: 801px) {
+  .app-page[data-layout="settings"] .ds-stack {
+    display: grid;
+    grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+    align-items: start;
+  }
+  .settings-nav {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .app-page[data-layout="settings"] .ds-stack > .ds-card {
+    grid-column: 2;
+  }
+}
+@media (max-width: 580px) {
+  .app-top .network {
+    font-size: 0;
+    gap: 0;
+    margin-left: auto;
+  }
+  .app-top .network svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.rail nav a svg {
+  flex-shrink: 0;
+}
+.rail nav a span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 580px) {
+  .app-top > span {
+    display: none;
+  }
+  .app-top .guest summary,
+  .app-top .network {
+    min-width: var(--touch-target);
+    justify-content: center;
+  }
+  .app-top {
+    column-gap: var(--space-1);
+  }
 }

@@ -79,7 +79,7 @@ test(
     const user = credentials();
     const other = credentials();
     await page.goto(origin);
-    await page.getByRole("heading", { name: /Dein Wissen/ }).waitFor();
+    await page.getByRole("heading", { name: /Schnellstart/ }).waitFor();
     await page.goto(origin + "/register");
     await page
       .getByRole("heading", { name: "Registrieren", exact: true })
