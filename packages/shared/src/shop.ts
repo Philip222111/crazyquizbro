@@ -54,7 +54,14 @@ export const shopCommand = z.strictObject({
     .refine((id) => cosmeticById.has(id)),
 });
 export type ShopCommand = z.infer<typeof shopCommand>;
-export type ShopState = { balance: number; owned: string[]; outfit: Outfit };
+export const shopStateSchema = z.object({
+  balance: z.number().int().nonnegative(),
+  owned: z.array(z.string().max(64)),
+  outfit: z.partialRecord(z.enum(slots), z.string().max(64)),
+}).refine(({owned, outfit}) => Object.entries(outfit).every(
+  ([slot, item]) => cosmeticById.get(item)?.slot === slot && owned.includes(item),
+));
+export type ShopState = z.infer<typeof shopStateSchema>;
 export const masteryGoal = 8;
 export const masteryBonus = 10;
 export function gameCoins(correct: number, incorrect: number) {

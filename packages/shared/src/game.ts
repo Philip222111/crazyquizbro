@@ -51,10 +51,20 @@ export type PyramidProgress = {
   roundCleared: boolean | null;
 };
 export type MatchTeam = "A" | "B";
-export type QueueState =
-  | { status: "idle" }
-  | { status: "waiting"; mode: OnlineGameConfig["mode"]; capacity: number; language: Locale; expiresAt: string }
-  | { status: "matched"; matchId: string };
+export const invitationCountSchema = z.object({count:z.number().int().nonnegative()});
+export const queueStateSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("idle") }),
+  z.object({
+    status: z.literal("waiting"),
+    mode: z.enum(["RANKED", "UNRANKED"]),
+    capacity: z.number().refine(n => teamCapacities.some(size => size === n)),
+    language: z.enum(supportedLocales),
+    expiresAt: z.iso.datetime(),
+  }),
+  z.object({ status: z.literal("matched"), matchId: z.uuid() }),
+]);
+export type QueueState = z.infer<typeof queueStateSchema>;
+export const playFeaturesSchema = z.object({ training: z.boolean(), online: z.boolean() });
 export type CorePlayer = { id: string; username: string; displayName: string };
 export type CoreLobby = { matchId: string; code: string };
 export type CoreFriend = CorePlayer & {
@@ -71,25 +81,59 @@ export type CoreSocial = {
 };
 export type DailyPuzzle = {
   day: number;
-  kind: "collect" | "share" | "laps";
+  kind: "collect" | "share" | "laps" | "calendar" | "queue" | "triangle" | "doubling";
   a:number;
   b:number;
   options:number[];
 };
 export type DailyReveal = {correct:number; equation:string};
-export type CoreRank = { position: number; value: number; matches: number };
-// Fraction of completed Ranked matches won in the selected period.
-export type CoreLeaderboard = (CoreRank & CorePlayer & { winRate: number | null })[];
-export type ModeStats = {
-  matches: number;
-  wins: number;
-  losses: number;
-  accuracy: number | null;
-};
-export type CoreProgress = ModeStats & {
+const coreRankSchema = z.object({
+  position: z.int().positive(),
+  value: z.int(),
+  matches: z.int().positive(),
+});
+export type CoreRank = z.infer<typeof coreRankSchema>;
+const outcomesSchema = z.object({
+  wins: z.int().nonnegative(),
+  draws: z.int().nonnegative(),
+  losses: z.int().nonnegative(),
+});
+const leaderboardRow = coreRankSchema.extend({
+  id: z.uuid(),
+  username: z.string().min(1),
+  displayName: z.string().min(1),
+  winRate: z.number().min(0).max(1).nullable(),
+  outcomes: outcomesSchema.nullable(),
+}).refine(({ winRate, outcomes }) => {
+  if (outcomes === null) return winRate === null;
+  const count = outcomes.wins + outcomes.draws + outcomes.losses;
+  return count > 0 && winRate !== null && Math.abs(winRate - outcomes.wins / count) < 1e-9;
+});
+export const leaderboardSchema = z.array(leaderboardRow).max(100);
+export type CoreLeaderboard = z.infer<typeof leaderboardSchema>;
+export const seasonSchema = z.object({
+  start: z.iso.datetime(),
+  end: z.iso.datetime(),
+  rows: leaderboardSchema,
+}).refine(({ start, end }) => Date.parse(start) < Date.parse(end));
+export const personalSeasonSchema = seasonSchema.safeExtend({ own: leaderboardRow.nullable() });
+const modeStatsSchema = z.object({
+  matches: z.int().nonnegative(),
+  wins: z.int().nonnegative(),
+  losses: z.int().nonnegative(),
+  accuracy: z.int().min(0).max(100).nullable(),
+});
+export type ModeStats = z.infer<typeof modeStatsSchema>;
+export const progressSummarySchema = modeStatsSchema.extend({
+  rank: coreRankSchema.nullable(),
+  savedRating: z.int().nonnegative().nullable(),
+  byMode: z.object({ ranked: modeStatsSchema, unranked: modeStatsSchema }),
+});
+export type ProgressSummary = z.infer<typeof progressSummarySchema>;
+export const categorySampleSize = 10;
+export type CoreProgress = ProgressSummary & {
   milestones: {correct:number; bestCombo:number; worlds:number; pyramid:number; xp:number; level:number; nextLevel:number};
-  rank: CoreRank | null;
-  byMode: Record<"ranked" | "unranked", ModeStats>;
+  quizshow: { matches: number; correct: number; reached: number; secured: number };
   history: {
     matchId: string;
     mode: OnlineGameConfig["mode"] | "SOLO" | "TRAINING" | "PYRAMID";
@@ -343,7 +387,29 @@ export interface GameSnapshot {
       | (GameEvaluation & { correctOptionId: string; explanation: string; language?: Locale });
   };
 }
+export const reportReasonSchema = z.enum(["SOLUTION", "WORDING", "TRANSLATION", "EXPLANATION"]);
+export type ReportReason = z.infer<typeof reportReasonSchema>;
+export const reportTicketSchema = z.strictObject({
+  id, status: z.enum(["OPEN","CLOSED"]),
+});
+export type ReportTicket = z.infer<typeof reportTicketSchema>;
+export const reviewEntrySchema = z.strictObject({
+  number: z.number().int().min(1).max(gameLimits.questions),
+  question: z.string().min(1),
+  selected: z.string().nullable(),
+  outcome: z.enum(["CORRECT", "INCORRECT", "TIMEOUT"]),
+  solution: z.string().min(1),
+  explanation: z.string().min(1),
+  language: z.enum(supportedLocales),
+  revision: z.number().int().positive(),
+  ticket: reportTicketSchema.nullable(),
+  topic: z.strictObject({ id, name: z.string(), slug: z.string() }),
+});
+export const reviewSchema = z.array(reviewEntrySchema).max(gameLimits.questions);
+export type ReviewEntry = z.infer<typeof reviewEntrySchema>;
 export interface GameResult {
+  review?: ReviewEntry[];
+  practiceEnabled?: boolean;
   coins?: number;
   matchId: string;
   version: number;
@@ -353,5 +419,7 @@ export interface GameResult {
   own: { correct: number; incorrect: number; timeout: number };
   scoring: MatchScoreSummary | null;
   ratingDelta?: number;
+  ratingBefore?: number;
+  ratingAfter?: number;
   pyramid?: PyramidProgress;
 }
