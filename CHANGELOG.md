@@ -1,5 +1,11 @@
 # Änderungen
 
+## MC-009-M1 · Weiche Bewegungen
+
+- Gleitende Markierung des aktiven Eintrags in der Kopfzeile, der mobilen Leiste, den Einstellungen und Tabs.
+- Gestaffelter Seiteneintritt und weiche Übergänge für Dialoge und Menüs.
+- Neue Tokens für Markierung, Eintritt und Staffelung. „Reduziert“, „Deaktiviert“ und die Systemeinstellung bleiben wirksam. [Abnahme](docs/acceptance/MOTION_REFINEMENT.md)
+
 ## Task 19.1 · Projektstabilisierung
 
 - Integrationsstand über Tasks 01–19 mit zusammengeführter Dokumentationshistorie.

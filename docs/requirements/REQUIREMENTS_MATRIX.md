@@ -1060,3 +1060,17 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 | QA-02 | [Alle Hauptwelten spielbar](TASK_WORLD_PLAY.md) · [Abnahme und Grenzen](../acceptance/WORLD_PLAY.md) · 24 englische Welten im Training geprüft. |
 | QA-03 | [Internationaler Bestand](TASK_ORDERED_IMPROVEMENTS.md) · [Erstprüfung](../acceptance/ORDERED_BANK.md) · [Zweite Auswahl](../acceptance/WORLD_REVIEW.md) · 18’671 Kandidaten, Umfang und Sprachfreigaben offen. |
 | QA-04 bis QA-17 | [Beauftragte Reihenfolge](TASK_ORDERED_IMPROVEMENTS.md) · Ausstehend. |
+
+## MC-009-M1 · Weiche Bewegungen
+
+[Auftrag vom 16. Dezember 2026](sources/MOTION_REFINEMENT_WORK_ORDER.md) · [Abnahme](../acceptance/MOTION_REFINEMENT.md) · [Regeln](../MOTION_SYSTEM.md)
+
+| Kennung | Umsetzung und Nachweis |
+| --- | --- |
+| MC-009-M1-01 | Die Markierung gleitet in der Kopfzeile und in der mobilen Navigation. [Browserprüfung einschliesslich Freunde](../../tests/motion.browser.mjs) |
+| MC-009-M1-02 | Einstellungen und Tabs nutzen die gemeinsame Markierung. Die aktuelle Weltensuche verwendet unabhängige Filter. |
+| MC-009-M1-03 | Die Seitenabschnitte erscheinen nach einem Routenwechsel gestaffelt. |
+| MC-009-M1-04 | Zustandswechsel für Dialoge, Menüs und Eingaben folgen den [Komponentenregeln](../../apps/web/src/design-system/components.css). |
+| MC-009-M1-05 | Reduzierte Bewegung, deaktivierte Bewegung und Systemvorgaben werden im Browser geprüft. |
+| MC-009-M1-06 | Zeiten und Verlauf kommen aus [Tokens](../../apps/web/src/design-system/tokens.css). Keine zusätzliche Abhängigkeit. |
+| MC-009-M1-07 | [Vorschau und Deployment](../DEPLOYMENT_PREPARATION.md) für den aktuellen Stand. Die [frühere Anleitung](../VERCEL_BRANCH_PREVIEW.md) betrifft den alten Redesign-Branch. |

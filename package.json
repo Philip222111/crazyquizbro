@@ -29,6 +29,7 @@
     "test:realtime:browser": "corepack pnpm build:base && node --env-file-if-exists=.env --test tests/realtime-browser.integration.mjs",
     "test:design": "corepack pnpm --filter @mindclash/shared build && corepack pnpm --filter @mindclash/web build && node --test tests/design-system.browser.mjs",
     "test:realtime:load": "corepack pnpm build:base && node --env-file-if-exists=.env --test tests/realtime-load.integration.mjs",
+    "test:motion": "corepack pnpm --filter @mindclash/shared build && corepack pnpm --filter @mindclash/web build && node --test tests/motion.browser.mjs",
     "test:navigation": "corepack pnpm --filter @mindclash/shared build && corepack pnpm --filter @mindclash/web build && node --test tests/navigation.browser.mjs",
     "laptop": "node scripts/laptop.mjs",
     "env:init": "node scripts/local-env.mjs",

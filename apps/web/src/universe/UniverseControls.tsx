@@ -1,4 +1,5 @@
 import { useI18n } from "../i18n/LanguageProvider";
+import { SlidingIndicator } from "../design-system/SlidingIndicator";
 import {
   Compass,
   ChevronDown,
@@ -66,6 +67,7 @@ export function UniverseControls({
           )}
         </div>
         <div className="ku-views" role="group" aria-label={t("Darstellung")}>
+          <SlidingIndicator selector='[aria-pressed="true"]' watch={view} />
           {views.map(({ id, label, icon: Icon }) => (
             <Button
               key={id}

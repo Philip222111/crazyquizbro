@@ -1,3 +1,4 @@
+import { SlidingIndicator } from "../design-system/SlidingIndicator";
 import { LanguageProvider, useI18n } from "../i18n/LanguageProvider";
 import { Environment } from "../environments/Environment";
 import {
@@ -58,6 +59,7 @@ export type ShellContext = {
   network: NetworkStatus;
 };
 function MainNavigation() {
+  const { pathname } = useLocation();
   const { label, t } = useI18n();
   const features = useCoreFeatures();
   const { home, worlds, play, ranking, friends } = coreNavigation;
@@ -66,6 +68,10 @@ function MainNavigation() {
     : [home, play, worlds];
   return (
     <nav className="app-nav" aria-label={t("Hauptnavigation")}>
+      <SlidingIndicator
+        selector='[aria-current="page"]'
+        watch={pathname + items.length}
+      />
       {items.map(([url, title, Icon]) => (
         <NavLink
           className={url === play[0] ? "app-nav-play" : undefined}

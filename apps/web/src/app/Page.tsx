@@ -1,3 +1,4 @@
+import { SlidingIndicator } from "../design-system/SlidingIndicator";
 import { useI18n } from "../i18n/LanguageProvider";
 import {
   Link,
@@ -51,6 +52,10 @@ export default function Page() {
       {path === "/settings" ? (
         <>
           <nav className="settings-nav">
+            <SlidingIndicator
+              selector='[aria-current="page"]'
+              watch={section}
+            />
             {sections.map((s) => (
               <Link
                 aria-current={s === section ? "page" : undefined}
@@ -69,10 +74,7 @@ export default function Page() {
               </div>
             ) : section === "Gameplay" ? (
               <>
-                <DisplayOptions
-                  value={context.prefs}
-                  change={context.update}
-                />
+                <DisplayOptions value={context.prefs} change={context.update} />
                 <Switch
                   label={t("Tastaturhinweise und Zifferntasten")}
                   checked={shortcuts}

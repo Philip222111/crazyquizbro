@@ -1,4 +1,5 @@
 import { useI18n } from "../i18n/LanguageProvider";
+import { SlidingIndicator } from "../design-system/SlidingIndicator";
 import {
   useEffect,
   useId,
@@ -590,6 +591,7 @@ export function Tabs({
   return (
     <div className="ds-tabs">
       <div role="tablist" aria-label={label}>
+        <SlidingIndicator selector='[aria-selected="true"]' watch={selected} />
         {tabs.map((tab, position) => (
           <button
             type="button"

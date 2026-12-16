@@ -6,6 +6,7 @@ Hier liegen die aus den Chat-Anlagen übernommenen vollständigen Aufträge für
 
 | Quelle | Herkunft und Umfang | SHA-256 mit LF |
 | --- | --- | --- |
+| [MOTION_REFINEMENT_WORK_ORDER.md](MOTION_REFINEMENT_WORK_ORDER.md) | Chat-Nachricht vom 16. Dezember 2026 mit Folgeentscheidung zur Basis. Quelle für MC-009-M1. | `bf0b69759915d7992c527ee45cbfa3d601914af9ef0413b70d4ee152bba73c25` |
 | [PROJECT_REVIEW_TASK_19_WORK_ORDER.md](PROJECT_REVIEW_TASK_19_WORK_ORDER.md) | User-Textanlage des Gesamtprojekt-Reviews. Auftrag zur Bestandsaufnahme. | `003d37b9597b29f2073cc5ecc5ddfaf18e9fa7c47a0790a7f291b6c0de213d35` |
 | [REQUIREMENTS_DOCUMENTATION_WORK_ORDER.md](REQUIREMENTS_DOCUMENTATION_WORK_ORDER.md) | User-Nachricht zur Verwaltung der Anforderungsdokumentation. Quelle für MC-014–MC-021. | `3748d1a140ab12057684cd8e3f6f24d8405124d684e9c34ab9e5d1d246738f27` |
 | [TASK_15_ORIGINAL.md](TASK_15_ORIGINAL.md) | Vollständige User-Textanlage des entsprechenden Haupttasks. | `bd1fa981acb75566dc7f978feb9106562706ff3565f7c0f55af05d64740bae42` |

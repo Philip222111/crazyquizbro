@@ -154,3 +154,7 @@ Zum Produktziel fehlt zusätzlich eine vollständige übergreifende Ursprungsspe
 | 14. Dezember 2026 | LOCAL-ADMIN-01–LOCAL-ADMIN-03 | Das Admin-Panel entfällt im lokalen Betrieb. Die Kontoeinstellungen übernehmen die Zwei-Faktor-Verwaltung. | [Folgeauftrag im Chat](TASK_ADMIN_UI_REMOVAL.md) |
 | 14. Dezember 2026 | GUEST-01–GUEST-03 | Eine Gastsitzung öffnet Bot-Training im Spieleinstieg und aus dem Wissensuniversum. | [Folgeauftrag im Chat](TASK_GUEST_TRAINING.md) |
 | 14. Dezember 2026 | ROUND-01–ROUND-03 | Nach dem Einloggen endet der persönliche Countdown. Der Server wertet aus, sobald die letzte erforderliche Antwort vorliegt oder die Frist abläuft. | [Folgeauftrag im Chat](TASK_ROUND_ANSWER_LOCK.md) |
+
+## Navigation und Bewegung
+
+[MC-009-M1](sources/MOTION_REFINEMENT_WORK_ORDER.md) ergänzt die aktuellen [Gestaltungsregeln](../../DESIGN.md). [Integrationsprüfung](../acceptance/MOTION_REFINEMENT.md)
