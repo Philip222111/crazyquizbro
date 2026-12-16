@@ -211,3 +211,114 @@
     transform: none;
   }
 }
+
+/* ── Gleitende Navigation und weiche Zustandswechsel ───────────────────────
+   Zeiten und Easing stammen aus tokens.css. Die Stufe „reduziert“ verkürzt
+   die Tokens weiter unten, „aus“ und prefers-reduced-motion schalten alle
+   Übergänge ab. Aktive Einträge bleiben in jeder Stufe sofort erkennbar. */
+.rail nav,
+.settings-nav {
+  position: relative;
+  isolation: isolate;
+}
+.bottom {
+  isolation: isolate;
+}
+.rail nav .ds-indicator,
+.settings-nav .ds-indicator {
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.app-frame .bottom > .ds-indicator {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: var(--raised);
+  box-shadow: inset 0 3px 0 var(--primary);
+}
+.app-frame [data-indicator="on"] [aria-current="page"] {
+  background: transparent;
+  box-shadow: none;
+}
+.rail nav a,
+.drawer-links a,
+.settings-nav a,
+.guest a,
+.app-frame .bottom > :is(a, button) {
+  transition:
+    color var(--motion-ui) var(--ease),
+    background-color var(--motion-ui) var(--ease);
+}
+.rail nav a svg,
+.app-frame .bottom > a svg {
+  transition: transform var(--motion-indicator) var(--ease-glide);
+}
+.rail nav a:hover svg {
+  transform: translateX(2px);
+}
+.app-frame .bottom > [aria-current="page"] svg {
+  transform: translateY(-2px);
+}
+.guest[open] > div {
+  transform-origin: top right;
+  animation: ds-pop var(--motion-ui) var(--ease-glide);
+}
+.app-frame {
+  transition: grid-template-columns var(--motion-card) var(--ease-glide);
+}
+/* Beschriftungen erst nach dem Aufklappen zeigen, damit sie in der noch
+   schmalen Leiste nicht kurz umbrechen (useRailReveal). */
+.app-frame[data-rail-motion="expand"] .rail :is(h2, nav span) {
+  display: none;
+}
+.route-progress:has(span)::before {
+  animation-timing-function: var(--ease-glide);
+}
+
+/* Gestaffelter Einstieg nach einem Routenwechsel (usePageMotion). Nur
+   Seitenblöcke bewegen sich; Navigation und Kopfzeile bleiben ruhig. */
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+#page[data-entering="true"] > * > :not(.ds-stack),
+#page[data-entering="true"] .app-page > .ds-stack > * {
+  animation: motion-rise var(--motion-enter) var(--ease-glide) backwards;
+  animation-delay: calc(var(--motion-stagger) * var(--motion-order, 0));
+}
+#page[data-entering="true"] > * > :nth-child(2),
+#page[data-entering="true"] .app-page > .ds-stack > :nth-child(1) {
+  --motion-order: 1;
+}
+#page[data-entering="true"] > * > :nth-child(3),
+#page[data-entering="true"] .app-page > .ds-stack > :nth-child(2) {
+  --motion-order: 2;
+}
+#page[data-entering="true"] > * > :nth-child(4),
+#page[data-entering="true"] .app-page > .ds-stack > :nth-child(3) {
+  --motion-order: 3;
+}
+#page[data-entering="true"] > * > :nth-child(5),
+#page[data-entering="true"] .app-page > .ds-stack > :nth-child(4) {
+  --motion-order: 4;
+}
+#page[data-entering="true"] > * > :nth-child(n + 6),
+#page[data-entering="true"] .app-page > .ds-stack > :nth-child(n + 5) {
+  --motion-order: 5;
+}
+
+.app-frame[data-motion-level="reduced"] {
+  --motion-indicator: 100ms;
+  --motion-enter: 0ms;
+  --motion-stagger: 0ms;
+}
+.app-frame[data-motion="true"] {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-frame {
+    transition: none;
+  }
+}

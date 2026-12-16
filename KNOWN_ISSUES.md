@@ -135,3 +135,22 @@ Für die Import-CLI fehlt eine eigene autorisierte Redaktionssitzung. In der reg
 ## Redesign · mobile Startleistung
 
 Der mobile LCP des Dashboards verfehlt in der gedrosselten lokalen Messreihe weiterhin das Ziel von ungefähr 2,5 s. Ein zusätzlicher Download der kontogebundenen Trainingsstatistik für Gäste wurde entfernt. Feldwerte für INP, manuelle Screenreader- und physische Gerätetests sind offen. [Messbedingungen und Zahlen](docs/design/PERFORMANCE.md)
+
+## MC-009-M1 · Vercel-Vorschau des Redesign-Stands
+
+Die Vercel-Vorschauen der Redesign-Commits melden „Deployment has failed“. Das gilt zum Beispiel für `39b37c9` und `2428bbb`. Die Vorschauen von `feat/final-green-19-2-f` laufen durch. Die Build-Logs liegen im Vercel-Team des Projektinhabers und waren aus dieser Umgebung nicht einsehbar.
+
+Lokal ist die wahrscheinliche Ursache nachgestellt. Mit `VERCEL=1` und ohne `VITE_API_URL` bricht `pnpm --filter @mindclash/web build` mit dieser Meldung ab: „Set VITE_API_URL to the public HTTPS origin of the MINDCLASH API.“ Die Prüfung steht in `apps/web/vite.config.ts`. Auf `feat/final-green-19-2-f` ersetzt eine Same-Origin-Weiterleitung über `vercel.ts` diese Variable.
+
+Es gibt zwei Möglichkeiten, über die der Projektinhaber entscheidet:
+
+- Er setzt `VITE_API_URL` im Vercel-Projekt für Preview.
+- Die Same-Origin-Konfiguration wird mit der Integration von Pull Request 20 übernommen.
+
+Ohne Backend zeigt die lokale Vorschau alle Bewegungen. [Anleitung](docs/acceptance/MOTION_REFINEMENT.md#lokale-vorschau-und-prüfung)
+
+Weitere offene Punkte:
+
+- Schliessanimationen für Dialoge, Drawer und Menüs fehlen.
+- Firefox und WebKit sind nicht geprüft.
+- Die Übertragung der „Header“-Menübuttons auf die Sidebar wartet auf Bestätigung.

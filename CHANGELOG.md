@@ -1,5 +1,11 @@
 # Änderungen
 
+## MC-009-M1 · Weiche Bewegungen
+
+- Gleitende Markierung des aktiven Eintrags in Sidebar, mobiler Leiste, Einstellungen, Wissensuniversum und Tabs.
+- Gestaffelter Seiteneintritt, weiche Overlays und eine Sidebar, die ohne umbrechende Beschriftung ausklappt.
+- Neue Tokens für Markierung, Eintritt und Staffelung. „Reduziert“, „Deaktiviert“ und die Systemeinstellung bleiben wirksam. [Abnahme](docs/acceptance/MOTION_REFINEMENT.md)
+
 ## Task 19.1 · Projektstabilisierung
 
 - Integrationsstand über Tasks 01–19 mit zusammengeführter Dokumentationshistorie.

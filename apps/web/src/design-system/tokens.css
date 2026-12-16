@@ -74,8 +74,12 @@
   --motion-feedback: 260ms;
   --motion-game: 560ms;
   --motion-background: 6s;
+  --motion-indicator: 280ms;
+  --motion-enter: 320ms;
+  --motion-stagger: 45ms;
   --ease-out: cubic-bezier(0.2, 0.75, 0.2, 1);
   --ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: var(--motion-ui);
   --duration: var(--motion-feedback);
   --ease: var(--ease-out);

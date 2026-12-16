@@ -155,7 +155,16 @@
   color: var(--ku-mint);
 }
 .ku-views {
+  position: relative;
+  isolation: isolate;
   gap: 0.15rem;
+}
+.ku-views .ds-indicator {
+  border: 1px solid var(--ku-mint);
+}
+.ku-page .ku-views[data-indicator="on"] .ds-button[aria-pressed="true"] {
+  border-color: transparent;
+  background: transparent;
 }
 .ku-page .ds-button {
   min-height: 44px;

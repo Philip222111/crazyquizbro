@@ -44,10 +44,12 @@ import {
 } from "../settings/display";
 import {
   playControl,
+  revealRailAfterMotion,
   useAudioPage,
   usePageMotion,
   useVisualViewport,
 } from "../design-system/usePageFeedback";
+import { SlidingIndicator } from "../design-system/SlidingIndicator";
 const ProfileAvatar = lazy(() =>
   import("../profiles/ProfileArt").then((module) => ({
     default: module.ProfileAvatar,
@@ -217,6 +219,8 @@ function ApplicationShell() {
   }, []);
   function update(patch: Partial<DisplaySettings>) {
     const next = { ...prefs, ...patch };
+    if (prefs.collapsed && next.collapsed === false)
+      revealRailAfterMotion(frame.current, next.motion);
     setPrefs(next);
     void audio.play("success");
     try {
@@ -267,6 +271,7 @@ function ApplicationShell() {
           {prefs.collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
         </button>
         <nav aria-label={t("Hauptnavigation")}>
+          <SlidingIndicator selector='[aria-current="page"]' watch={pathname} />
           <Links compact={prefs.collapsed} />
         </nav>
       </aside>
@@ -367,6 +372,7 @@ function ApplicationShell() {
         </main>
       </div>
       <nav className="bottom" aria-label={t("Mobile Navigation")}>
+        <SlidingIndicator selector='[aria-current="page"]' watch={pathname} />
         {(
           [
             ["/", "Start", House],

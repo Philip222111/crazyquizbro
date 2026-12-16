@@ -71,6 +71,17 @@ export function usePageMotion(
       return;
     const css = getComputedStyle(element);
     const duration = Number.parseFloat(css.getPropertyValue("--motion-page"));
+    // Gestaffelter Einstieg der Seitenblöcke (motion.css, #page[data-entering]).
+    // Attribut neu setzen, damit wiederverwendete Blöcke erneut einsteigen.
+    delete element.dataset.entering;
+    void element.offsetWidth;
+    element.dataset.entering = "true";
+    const entering = window.setTimeout(
+      () => delete element.dataset.entering,
+      Number.parseFloat(css.getPropertyValue("--motion-enter")) +
+        6 * Number.parseFloat(css.getPropertyValue("--motion-stagger")) +
+        60,
+    );
     const animation = element.animate(
       [
         { opacity: 0.86, transform: "translateY(4px)" },
@@ -84,6 +95,8 @@ export function usePageMotion(
     );
     const cancel = () => {
       animation.cancel();
+      window.clearTimeout(entering);
+      delete element.dataset.entering;
     };
     reduced.addEventListener("change", cancel);
     document.addEventListener("visibilitychange", cancel);
@@ -122,3 +135,33 @@ export function useVisualViewport(node: RefObject<HTMLDivElement | null>) {
     };
   }, [node]);
 }
+
+/**
+ * Blendet die Beschriftungen der Seitenleiste aus, solange sie nach dem
+ * Aufklappen noch auf ihre volle Breite gleitet (motion.css). Bei reduzierter
+ * oder ausgeschalteter Bewegung gibt es keine Gleitphase und nichts zu tun.
+ */
+export function revealRailAfterMotion(
+  frame: HTMLElement | null,
+  motion: DisplaySettings["motion"],
+) {
+  if (
+    !frame ||
+    motion !== "full" ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return;
+  const duration = Number.parseFloat(
+    getComputedStyle(frame).getPropertyValue("--motion-card"),
+  );
+  frame.dataset.railMotion = "expand";
+  window.clearTimeout(railTimers.get(frame));
+  railTimers.set(
+    frame,
+    window.setTimeout(() => {
+      delete frame.dataset.railMotion;
+      railTimers.delete(frame);
+    }, duration),
+  );
+}
+const railTimers = new WeakMap<HTMLElement, number>();

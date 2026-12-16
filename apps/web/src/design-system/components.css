@@ -76,6 +76,9 @@
   line-height: 1.2;
   transition:
     background var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease),
     transform var(--duration-fast) var(--ease);
 }
 .ds-button--primary {
@@ -153,6 +156,9 @@ fieldset.ds-stack legend {
   border-radius: var(--radius-sm);
   font: inherit;
   color: var(--text);
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
 }
 .ds-input[aria-invalid="true"] {
   border-color: var(--danger);
@@ -183,6 +189,9 @@ fieldset.ds-stack legend {
   border-radius: 20px;
   border: 1px solid var(--control-border);
   background: var(--raised);
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease);
 }
 .ds-switch span::before {
   content: "";
@@ -192,7 +201,9 @@ fieldset.ds-stack legend {
   width: 14px;
   border-radius: 50%;
   background: var(--muted);
-  transition: transform var(--duration-fast);
+  transition:
+    transform var(--duration-fast) var(--ease-glide),
+    background-color var(--duration-fast) var(--ease);
 }
 .ds-switch input:checked + span {
   background: var(--primary-solid);
@@ -335,6 +346,45 @@ fieldset.ds-stack legend {
     transform: translateY(6px);
   }
 }
+@keyframes ds-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes ds-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ds-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+/* Gleitende Auswahlmarkierung (SlidingIndicator.tsx). Der Container setzt
+   position und isolation; die Form passt der jeweilige Container an. */
+.ds-indicator {
+  position: absolute;
+  z-index: -1;
+  top: var(--indicator-y, 0);
+  left: var(--indicator-x, 0);
+  width: var(--indicator-w, 0);
+  height: var(--indicator-h, 0);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  pointer-events: none;
+  opacity: 0;
+}
+.ds-indicator:is([data-state="static"], [data-state="ready"]) {
+  opacity: 1;
+}
+.ds-indicator[data-state="ready"] {
+  transition-property: left, top, width, height;
+  transition-duration: var(--motion-indicator);
+  transition-timing-function: var(--ease-glide);
+}
 .ds-dialog {
   color: var(--text);
   background: var(--card);
@@ -359,6 +409,9 @@ fieldset.ds-stack legend {
 .ds-dialog::backdrop {
   background: var(--overlay);
 }
+.ds-dialog[open]::backdrop {
+  animation: ds-fade var(--motion-dialog) var(--ease-out);
+}
 .ds-dialog--modal {
   width: min(calc(100% - 2rem), 36rem);
 }
@@ -369,6 +422,9 @@ fieldset.ds-stack legend {
   padding-block: max(var(--space-4), env(safe-area-inset-top))
     max(var(--space-4), env(safe-area-inset-bottom));
   border-radius: var(--radius) 0 0 var(--radius);
+}
+.ds-dialog.ds-dialog--drawer[open] {
+  animation: ds-slide-in var(--motion-dialog) var(--ease-glide);
 }
 .ds-dialog-heading {
   display: flex;
@@ -405,6 +461,13 @@ fieldset.ds-stack legend {
   box-shadow: var(--shadow);
   color: var(--text);
 }
+.ds-dropdown[open] > .ds-dropdown-items {
+  transform-origin: top left;
+  animation: ds-pop var(--motion-ui) var(--ease-glide);
+}
+.ds-accordion[open] > div {
+  animation: ds-enter var(--motion-ui) var(--ease);
+}
 .ds-dropdown-items {
   display: grid;
   width: max-content;
@@ -420,6 +483,8 @@ fieldset.ds-stack legend {
   visibility: visible;
 }
 .ds-tabs [role="tablist"] {
+  position: relative;
+  isolation: isolate;
   display: flex;
   border-bottom: 1px solid var(--border);
 }
@@ -428,6 +493,15 @@ fieldset.ds-stack legend {
   padding: var(--space-2) var(--space-3);
   border-bottom: 2px solid transparent;
   color: var(--muted);
+  transition: color var(--duration-fast) var(--ease);
+}
+.ds-tabs .ds-indicator {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--primary-light);
+}
+.ds-tabs [data-indicator="on"] [aria-selected="true"] {
+  border-bottom-color: transparent;
 }
 .ds-tabs [aria-selected="true"] {
   border-bottom-color: var(--primary-light);
@@ -649,8 +723,14 @@ fieldset.ds-stack legend {
   .ds-spinner,
   .ds-skeleton,
   .ds-dialog[open],
+  .ds-dialog[open]::backdrop,
+  .ds-dropdown[open] > .ds-dropdown-items,
+  .ds-accordion[open] > div,
   .ds-toast {
     animation: none;
+  }
+  .ds-indicator {
+    transition: none;
   }
 }
 

@@ -936,3 +936,17 @@ Die spätere Task 54 übernimmt diese Architektur und dieselben sechs Sprachen. 
 ## MC-009-R1 · Projektweite visuelle Revision
 
 Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für Tasks 06–10, 12–14, 18 und 19 sowie zukünftige Oberflächen. [Verbindliche Definition](../../DESIGN.md) · [Originalauftrag](sources/GLOBAL_ANTI_SLOP_REDESIGN_WORK_ORDER.md) · [Abnahmestand](../acceptance/GLOBAL_REDESIGN_ACCEPTANCE.md)
+
+## MC-009-M1 · Weiche Bewegungen
+
+Folgeauftrag vom 16. Dezember 2026 innerhalb von MC-009-R1. Basis ist `feat/mindclash-global-anti-slop-redesign` bei `39b37c9`, Arbeitsbranch `claude/sleepy-cray-vhgzre`. Der Auftrag nennt die Menübuttons im Header. Auf dieser Basis liegt die Hauptnavigation in der Sidebar und in der mobilen Leiste. M1-01 überträgt den Wunsch auf diese Navigation. Diese Auslegung ist eine **Rekonstruktion zur Bestätigung** durch den Projektinhaber. [Originalauftrag](sources/MOTION_REFINEMENT_WORK_ORDER.md) · [Abnahme](../acceptance/MOTION_REFINEMENT.md)
+
+| ID | Anforderung | Nachweis und offener Schritt |
+| --- | --- | --- |
+| MC-009-M1-01 | Die Markierung des aktiven Menüeintrags gleitet zum gewählten Eintrag. Gilt für Sidebar und mobile Leiste. | `tests/motion.browser.mjs` Teil 1 und 2 zeichnen Zwischenpositionen auf. Sechs Sprachen lokal gemessen. Chromium bestanden. |
+| MC-009-M1-02 | Gleiches Verhalten für Einstellungsnavigation, Tabs und Ansichtswahl im Wissensuniversum | Teil 1 und 3 bestanden. Tabs nur im Entwicklungs-Showcase per Tastatur lokal geprüft. |
+| MC-009-M1-03 | Neue Seiten bauen sich weich und gestaffelt auf, ohne den Routeninhalt neu zu montieren | Teil 1 prüft Eintrittszustand und Animation der Überschrift. Phase 2 bestanden. |
+| MC-009-M1-04 | Drawer, Dialoghintergrund, Dropdown, Akkordeon und Gastmenü öffnen weich. Sidebar klappt ohne umbrechende Beschriftung aus. | Drawer und Sidebar in Teil 1 und 2 automatisiert. Übrige Overlays per Sichtprüfung. Schliessanimationen offen. |
+| MC-009-M1-05 | Stufe „Deaktiviert“ und die Systemeinstellung für reduzierte Bewegung entfernen Übergänge. Aktiver Zustand bleibt sofort lesbar. Stufe „Reduziert“ verkürzt. | Teil 4 bestanden für „Deaktiviert“ und Systemeinstellung. Die Verkürzung bei „Reduziert“ ist nur per Code-Review belegt. |
+| MC-009-M1-06 | Dauer und Verlauf stammen aus Tokens. Keine neue Abhängigkeit. | `tokens.css`, [Bewegungssystem](../MOTION_SYSTEM.md) |
+| MC-009-M1-07 | Vorschau des Branches erklären | Lokale Vorschau dokumentiert. Die Vercel-Vorschau scheitert an fehlendem `VITE_API_URL`. Die Entscheidung liegt beim Projektinhaber. [Bekannte Probleme](../../KNOWN_ISSUES.md#mc-009-m1--vercel-vorschau-des-redesign-stands) |

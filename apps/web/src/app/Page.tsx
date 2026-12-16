@@ -22,6 +22,7 @@ import type { ShellContext } from "./Shell";
 import { AudioOptions, DisplayOptions } from "../settings/SettingsOptions";
 import { AccountPanel } from "../auth/AccountPanel";
 import { ProfileSettingsPanel } from "../profiles/ProfileSettings";
+import { SlidingIndicator } from "../design-system/SlidingIndicator";
 export default function Page() {
   const { t, label } = useI18n();
   const { pathname } = useLocation();
@@ -52,6 +53,10 @@ export default function Page() {
       ) : path === "/settings" ? (
         <>
           <nav className="settings-nav">
+            <SlidingIndicator
+              selector='[aria-current="page"]'
+              watch={section}
+            />
             {sections.map((s) => (
               <Link
                 aria-current={s === section ? "page" : undefined}

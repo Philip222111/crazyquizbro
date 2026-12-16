@@ -1,5 +1,9 @@
 # Prüfberichte
 
+## MC-009-M1 · Weiche Bewegungen
+
+Die Basis `39b37c9` bestand vor den Änderungen Build, Typprüfung, Lint, 56/56 Unit-Tests und alle ausgeführten Browserprüfungen. Nachher bestanden Typprüfung, Lint, Build, 56/56 Unit-Tests und der Vercel-Webbuild-Test 1/1. Der neue Bewegungstest bestand 4/4 Teilprüfungen in Chromium. Die Browserregression bestand vollständig: Navigation, Redesign, Sprachwahl, Universum, Training, Match, Profile, Registrierung und Admin-Gestaltung je 1/1, Designsystem 3/3, Phase 2 3/3 und Dashboard 2/2. Die Markierung wurde in sechs Sprachen bei zwei Breiten gemessen. Firefox, WebKit, physische Geräte und die datenbankgestützten Admin- und Fragensuiten wurden nicht ausgeführt. [Abnahme und Grenzen](docs/acceptance/MOTION_REFINEMENT.md)
+
 ## Task 19.1 · Projektstabilisierung
 
 Die aktuelle Matrix enthält die Nachweise für Clean Build, Workspace-Auflösung, PostgreSQL, isolierten Vollimport, Mehrinstanz-HTTP, die Browser-Spielerreise und die verbleibenden Prüfgrenzen. Die GitHub-Workflow-Ausführung blieb auf Wunsch ausgesetzt. [Aktuelle Prüfung und Messwerte](docs/PROJECT_STABILIZATION_TASK_19_1.md)

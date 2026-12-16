@@ -30,6 +30,7 @@
     "test:design": "corepack pnpm --filter @mindclash/shared build && corepack pnpm --filter @mindclash/web build && node --test tests/design-system.browser.mjs",
     "test:realtime:load": "corepack pnpm build:base && node --env-file-if-exists=.env --test tests/realtime-load.integration.mjs",
     "test:navigation": "corepack pnpm --filter @mindclash/shared build && corepack pnpm --filter @mindclash/web build && node --test tests/navigation.browser.mjs",
+    "test:motion": "corepack pnpm --filter @mindclash/shared build && corepack pnpm --filter @mindclash/web build && node --test tests/motion.browser.mjs",
     "env:init": "node scripts/local-env.mjs",
     "infra:test:up": "docker compose --env-file .env -f infrastructure/compose.test.yaml up -d --wait && docker compose --env-file .env -f infrastructure/compose.realtime-test.yaml up -d --wait && docker compose -f infrastructure/compose.auth-test.yaml up -d --wait",
     "infra:test:down": "docker compose -f infrastructure/compose.auth-test.yaml down && docker compose --env-file .env -f infrastructure/compose.realtime-test.yaml down && docker compose --env-file .env -f infrastructure/compose.test.yaml down",
