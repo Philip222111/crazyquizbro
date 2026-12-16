@@ -89,7 +89,7 @@ export default function Page() {
             ) : section === "Konto" ? (
               <AccountPanel />
             ) : (
-              <ProfileSettingsPanel section="Datenschutz" compact />
+              <ProfileSettingsPanel section="Datenschutz" />
             )}
           </Card>
         </>
