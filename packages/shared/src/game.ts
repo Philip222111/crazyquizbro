@@ -78,7 +78,8 @@ export type DailyPuzzle = {
 };
 export type DailyReveal = {correct:number; equation:string};
 export type CoreRank = { position: number; value: number; matches: number };
-export type CoreLeaderboard = (CoreRank & CorePlayer)[];
+// Fraction of completed Ranked matches won in the selected period.
+export type CoreLeaderboard = (CoreRank & CorePlayer & { winRate: number | null })[];
 export type ModeStats = {
   matches: number;
   wins: number;
