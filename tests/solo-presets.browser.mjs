@@ -1,3 +1,4 @@
+import { checkAction } from "./action-style.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { launchBrowser } from "./browser-fixture.mjs";
@@ -63,9 +64,24 @@ test(
           await fits();
           await answer.waitFor({ state: "hidden" });
         }
+        const replay = page.locator(".match-finish .result-actions .ds-button--primary");
+        await checkAction(replay, "primary");
+        await checkAction(page.locator(".match-finish .match-return"), "outline");
+        if (page.viewportSize().width >= 1000) {
+          assert.ok(await replay.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight), language);
+        }
+        if (process.env.RESULT_SHOTS) {
+          await page.screenshot({path: process.env.RESULT_SHOTS + "/" + language + ".png"});
+        }
         await page.locator(".answer-review summary").click();
         assert.equal(await page.locator(".answer-review li").count(), 5);
         await fits();
+        if (i === 0) {
+          const previous = page.url();
+          await replay.click();
+          await page.waitForURL(url => url.href !== previous && url.pathname.startsWith("/match/"));
+          await page.locator(".match-answer").first().waitFor();
+        }
         await page.goto(base + "/shop");
         await page.locator(".budget-filter input").check();
         await fits();

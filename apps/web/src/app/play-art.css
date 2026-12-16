@@ -12,7 +12,33 @@
 .core-world-filter .core-search input { flex: 1; }
 .core-setup .core-form { gap: 1rem; }
 .core-setup .core-form label { font-weight: 650; font-size: .9rem; }
-.core-setup .core-form select { font-weight: 500; font-size: 1rem; }
+.core-setup .core-form select {
+  min-width: 0;
+  min-height: var(--action-height);
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--action-line);
+  border-radius: var(--action-radius);
+  background-color: var(--action-surface);
+  color: var(--text);
+  font: 650 1rem / 1.3 var(--font-body);
+  cursor: pointer;
+}
+.core-setup .core-form select:hover:enabled { border-color: var(--primary-light); }
+.core-setup .core-form select:disabled { color: var(--disabled-text); cursor: wait; }
+.core-page.core-worlds .core-world-hero:has(.core-world-actions) {
+  padding: clamp(1rem, 2.25vw, 2rem);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 1rem;
+}
+@media (max-width: 64rem) {
+  .core-page.core-worlds .core-world-hero:has(.core-world-actions) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .core-setup:has(.core-setup-head) > .ds-button--primary { width: 100%; min-height: 3.1rem; }
 
 .core-home .dash-hero, .core-configuration .mode-entry {

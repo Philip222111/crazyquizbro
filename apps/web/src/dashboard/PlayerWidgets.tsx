@@ -121,7 +121,7 @@ export function PlayerProgress({
               )}
             </p>
             <div className="ds-actions">
-              <Link to="/login">{t("Anmelden")}</Link>
+              <Link className="ds-button ds-button--primary" to="/login">{t("Anmelden")}</Link>
               <Link to="/register">{t("Registrieren")}</Link>
             </div>
           </div>

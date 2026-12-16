@@ -1,6 +1,6 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { gameCoins, masteryGoal } from "@mindclash/shared/game";
-import {Link as ShopLink} from "react-router-dom";
+import { MatchReward } from "./MatchReward";
 import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
 import {
@@ -341,12 +341,14 @@ export function Preparation({
 }
 
 export function MatchCompletion({
+  children,
   snapshot,
   result,
   resultError,
   refresh,
 }: {
   snapshot: GameSnapshot;
+  children: ReactNode;
   result?: GameResult;
   resultError?: string;
   refresh: () => void;
@@ -369,6 +371,7 @@ export function MatchCompletion({
               ? t("Dieser Match wurde vorzeitig beendet.")
               : t("Der Match konnte nicht regulär abgeschlossen werden.")}
         </p>
+        {children}
       </section>
     );
   const own = result?.scoring?.own;
@@ -384,6 +387,7 @@ export function MatchCompletion({
       <h1>{t(pyramid
         ? pyramid.cleared === snapshot.totalRounds ? "Spitze erreicht!" : "Pyramidenversuch beendet"
         : "Match abgeschlossen")}</h1>
+      {!result && children}
       {resultError && (
         <div role="alert">
           {resultError}{" "}
@@ -409,7 +413,8 @@ export function MatchCompletion({
           {result.own.correct >= masteryGoal && result.coins === gameCoins(result.own.correct, result.own.incorrect) && (
             <p>{t("Spielziel erreicht · 10 Bonus-Coins enthalten")}</p>
           )}
-          {result.coins!==undefined&&result.coins>0&&<ShopLink className="ds-button ds-button--outline" to="/shop">+{result.coins} {t("Coins gesammelt")} · {t("Itemshop")}</ShopLink>}
+          <MatchReward coins={result.coins} />
+          {children}
           <dl className="match-rules">
             <div>
               <dt>{t("Richtig")}</dt>

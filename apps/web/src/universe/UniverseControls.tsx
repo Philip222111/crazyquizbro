@@ -66,7 +66,7 @@ export function UniverseControls({
             </IconButton>
           )}
         </div>
-        <div className="ku-views" role="group" aria-label={t("Darstellung")}>
+        <div className="ku-views ds-segments" role="group" aria-label={t("Darstellung")}>
           <SlidingIndicator selector='[aria-pressed="true"]' watch={view} />
           {views.map(({ id, label, icon: Icon }) => (
             <Button

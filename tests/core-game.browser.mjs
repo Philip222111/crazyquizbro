@@ -1,3 +1,4 @@
+import { checkAction, checkSelection } from "./action-style.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
@@ -66,6 +67,8 @@ test(
     await guestPage.locator('.mode-gallery a[href="/play?modus=training"]').click();
     const guestEntry = guestPage.getByRole("button", { name: "Als Gast spielen" });
     await guestEntry.waitFor();
+    await checkAction(guestPage.locator(".core-configuration a[href^='/login']"), "primary");
+    await checkAction(guestEntry, "outline");
     assert.equal(await guestPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await guestPage.goto(origin + "/universe");
     const playableFilter = guestPage.getByRole("button", { name: "Nur spielbar" });
@@ -78,6 +81,8 @@ test(
     await guestWorld.click();
     await guestPage.locator(".world-language").waitFor();
     assert.match(await guestPage.locator(".world-language").innerText(), /Deutsch/);
+    await checkAction(guestPage.getByRole("link", { name: "Thema spielen" }), "primary");
+    await checkAction(guestPage.locator(".core-world-actions button"), "outline");
     await guestPage.getByRole("link", { name: "Thema spielen" }).click();
     await guestPage.locator(".core-configuration:focus").waitFor();
     await guestEntry.focus();
@@ -188,6 +193,8 @@ test(
     assert.equal(await playerPage.getByText("Backend bereit").count(), 0);
     assert.equal(await playerPage.locator(".core-modes, .dash-worlds").count(), 0);
     await playerPage.locator(".flight .quick-play button").waitFor();
+    await checkAction(playerPage.locator(".quick-play button"), "primary");
+    await captureLobby(playerPage, "home");
     await playerPage.locator(".daily-grid button").first().press("Enter");
     await playerPage.locator(".daily-reason").waitFor();
     const tip = playerPage.locator(".tip-card p");
@@ -384,6 +391,13 @@ test(
     await db.equipment.create({
       data: { userId: editor.id, slot: "suit", item: "suit.ion" },
     });
+    await playerPage.goto(origin + "/leaderboards");
+    const standings = playerPage.locator(".core-standings .ds-segments");
+    await checkSelection(standings);
+    await standings.getByRole("button", { name: "Quartalssaison" }).press("Enter");
+    await checkSelection(standings);
+    await playerPage.getByRole("heading", { name: "Quartalssaison" }).waitFor();
+    await captureLobby(playerPage, "standings");
     await playerPage.goto(origin + "/play?modus=unranked");
     for (const mode of ["ranked", "unranked"]) {
       await playerPage.goto(origin + "/play?modus=" + mode);
@@ -579,6 +593,8 @@ test(
     await playerPage.goto(origin + "/play?modus=pyramid");
     await playerPage.getByText("15 Stufen · 1 bis 10 Spieler").waitFor();
     await playerPage.locator(".entry-directory").waitFor();
+    await checkSelection(playerPage.locator(".entry-visibility"));
+    await checkAction(playerPage.getByRole("button", { name: "Lobby erstellen" }), "primary");
     await captureLobby(playerPage, "pyramid");
     await playerPage.locator(".focus-code").click();
     assert.equal(
@@ -588,6 +604,8 @@ test(
     await playerPage
       .locator(".join-lobby input")
       .fill(origin + "/play?modus=unranked&code=AABBCCDDEE");
+    await checkAction(playerPage.getByRole("button", { name: "Lobby erstellen" }), "outline");
+    await checkAction(playerPage.locator(".join-lobby button[type=submit]"), "primary");
     await playerPage.locator(".join-lobby input").press("Enter");
     await playerPage.locator("#invite-error").waitFor();
     await playerPage.locator(".join-lobby input").fill("");
@@ -770,6 +788,9 @@ test(
       .getByRole("button", { name: "Stufe sichern und aussteigen" })
       .click();
     await editorPage.getByRole("heading", { name: "Siegerehrung" }).waitFor();
+    await checkAction(playerPage.getByRole("button", { name: "Revanche" }), "primary");
+    await checkAction(playerPage.locator('.show-results a[href="/play"]'), "outline");
+    await captureLobby(playerPage, "results");
     assert.ok(
       await editorPage.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

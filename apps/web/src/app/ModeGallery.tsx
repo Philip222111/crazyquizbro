@@ -56,7 +56,7 @@ export function ModeHeading({ configured }: { configured: boolean }) {
           }
         }}
       >
-        <summary>
+        <summary className="ds-button ds-button--outline">
           <Play aria-hidden="true" size={15} fill="currentColor" />
           {t("So spielst du")}
         </summary>

@@ -1,3 +1,4 @@
+import { checkAction } from "./action-style.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
@@ -137,6 +138,8 @@ test(
       }
       if (language !== "en") continue;
       assert.equal(await tabs.count(), 4);
+      await checkAction(page.locator(".friend-heading .friend-add"), "primary");
+      await checkAction(page.locator(".friend-challenge:enabled").first(), "outline");
       assert.equal(await rows.count(), 4);
       assert.equal(await page.locator(".friend-challenge:enabled").count(), 1);
       await page.setViewportSize({ width: 1280, height: 860 });

@@ -55,22 +55,10 @@
   font-size: clamp(1rem, 1.3vw, 1.125rem);
   color: #e1dffb;
 }
-.core-friends .friend-add {
-  background: var(--launch);
-  color: var(--launch-ink);
-  border: 1px solid transparent;
-  text-shadow: none;
-  font-weight: 800;
-  border-radius: var(--radius-sm);
-  padding: 0.7rem 1.15rem;
-}
 .friend-heading .friend-add {
   min-height: 3.25rem;
   min-width: 11.5rem;
   font-size: 1.125rem;
-}
-.core-friends .friend-add:hover:not(:disabled) {
-  background: var(--launch-hover);
 }
 .friend-search {
   border: 1px solid var(--control-border);
@@ -119,29 +107,11 @@ p.friend-panel {
   padding-block: 1rem;
 }
 .friend-panel [role="tablist"] {
-  gap: clamp(0.5rem, 1.5vw, 1.8rem);
-  border-color: var(--line);
+  margin-top: 1rem;
 }
 .friend-panel .ds-tabs [role="tab"] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  min-width: 0;
-  min-height: 4rem;
-  border: none;
-  background: transparent;
-  border-radius: 0;
-  padding: 0.65rem 1.15rem;
-  font-size: 1.125rem;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-.friend-panel [role="tab"]:hover {
-  color: var(--text);
-}
-.friend-panel .ds-tabs .ds-indicator {
-  box-shadow: inset 0 -4px var(--launch);
+  gap: 0.55rem;
+  padding: 0.65rem 1rem;
 }
 .friend-panel .ds-tab-count {
   padding: 0.12rem 0.55rem;
@@ -284,23 +254,6 @@ p.friend-panel {
 }
 .friend-row .friend-challenge {
   grid-column: 4;
-  color: var(--launch);
-  border: 2px solid currentColor;
-  background: transparent;
-  font-weight: 750;
-  min-height: 44px;
-}
-.friend-row .friend-challenge:hover:not(:disabled) {
-  background: var(--launch);
-  color: var(--launch-ink);
-  border-color: var(--launch);
-}
-.friend-row .friend-challenge:disabled {
-  color: var(--disabled-text);
-  border-color: var(--line);
-  opacity: 1;
-  cursor: not-allowed;
-  background: var(--card);
 }
 .friend-more.ds-button {
   color: var(--text);

@@ -141,7 +141,7 @@ function Wardrobe({ id }: { id: string }) {
           {t("Zur Lobby")}
         </Link>
         <button
-          className="wallet"
+          className="ds-button ds-button--reward wallet"
           disabled={pending}
           onClick={() => open("coins")}
           aria-label={
@@ -158,7 +158,7 @@ function Wardrobe({ id }: { id: string }) {
       </div>
       <div className="market-title">
         <h1>{t("Itemshop")}</h1>
-        <div className="market-tabs">
+        <div className="market-tabs ds-segments">
           {tabs.map(([view, text, Icon]) => (
             <button
               key={view}
@@ -175,7 +175,7 @@ function Wardrobe({ id }: { id: string }) {
       {error && (
         <div role="alert" className="shop-error">
           {t("Shop nicht erreichbar. Bitte erneut laden.")}{" "}
-          <button className="ds-button" onClick={reload}>
+          <button className="ds-button ds-button--outline" onClick={reload}>
             {t("Erneut laden")}
           </button>
         </div>
@@ -256,7 +256,7 @@ function Wardrobe({ id }: { id: string }) {
                   <div className="missing">
                     {t("Fehlende Coins")} {coin(shortfall)}
                   </div>
-                  <Link className="shop-buy" to="/play?modus=training">
+                  <Link className="ds-button ds-button--primary shop-buy" to="/play?modus=training">
                     <Trophy size={17} />
                     {t("Coins erspielen")}
                   </Link>
@@ -268,7 +268,7 @@ function Wardrobe({ id }: { id: string }) {
                       {t("Guthaben nach dem Kauf")} {coin(shop.balance - price)}
                     </span>
                   )}
-                  <button className="shop-buy" onClick={() => void apply()}>
+                  <button className="ds-button ds-button--primary shop-buy" onClick={() => void apply()}>
                     {owned(selected)
                       ? t("Anlegen")
                       : confirm
@@ -277,7 +277,7 @@ function Wardrobe({ id }: { id: string }) {
                     {!owned(selected) && coin(price)}
                   </button>
                   {confirm && (
-                    <button className="withdraw" onClick={() => ask(undefined)}>
+                    <button className="ds-button ds-button--outline withdraw" onClick={() => ask(undefined)}>
                       {t("Abbrechen")}
                     </button>
                   )}

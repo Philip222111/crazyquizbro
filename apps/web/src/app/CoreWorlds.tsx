@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronRight, Play, Search, Star } from "lucide-react";
+import { ArrowRight, ChevronRight, Play, Search, Star } from "lucide-react";
 import { type CategoryNode } from "@mindclash/shared";
 import { CategoryCard } from "../components/gaming";
 import { Button, Card } from "../components/ui";
@@ -170,8 +170,8 @@ export default function CoreWorlds() {
                 className="ds-button ds-button--primary"
                 to={"/play?modus=training&welt=" + encodeURIComponent(playableTopic.id)}
               >
-                <Play size={16} aria-hidden="true" />
                 {playableTopic !== current && playableTopic.name + " · "}{t("Thema spielen")}
+                <ArrowRight size={18} aria-hidden />
               </Link>
             )}
             <Button

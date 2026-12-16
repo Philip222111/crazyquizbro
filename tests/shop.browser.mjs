@@ -1,3 +1,4 @@
+import { checkAction, checkSelection } from "./action-style.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { launchBrowser } from "./browser-fixture.mjs";
@@ -98,6 +99,8 @@ test(
     await p.locator(".filters button").nth(slots.indexOf("suit")).click();
     await p.locator('[data-item="suit.ion"]').click();
     const buy = p.locator("button.shop-buy");
+    await checkAction(buy, "primary");
+    await checkSelection(p.locator(".market-tabs"));
     await buy.click();
     await p.locator(".withdraw").click();
     assert.equal(

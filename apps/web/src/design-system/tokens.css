@@ -33,7 +33,14 @@
   --primary-light: light-dark(#463298, #c9c0ff);
   --launch: #ff906e;
   --launch-hover: #ffb29e;
-  --launch-ink: #221227;
+  --action-fill: #ce393e;
+  --action-hover: #bb3037;
+  --action-edge: #ff8076;
+  --action-ink: #fff;
+  --action-line: light-dark(#625989, #aca4d2);
+  --action-surface: light-dark(#fafaff, #19192f);
+  --action-radius: var(--radius-sm);
+  --action-height: max(var(--touch-target), 2.875rem);
   --text: light-dark(#171b36, #f4f3ff);
   --muted: light-dark(#4f5874, #b6bdd9);
   --disabled-text: light-dark(#5c6379, #a7aec9);

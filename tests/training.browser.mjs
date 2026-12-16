@@ -1,3 +1,4 @@
+import { checkAction } from "./action-style.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -511,7 +512,10 @@ test(
       await env.database.db.matchResult.count({ where: { matchId } }),
       2,
     );
-    await page.getByRole("button", { name: "Noch einmal spielen" }).click();
+    const replayButton = page.getByRole("button", { name: "Noch einmal spielen" });
+    await checkAction(replayButton, "primary");
+    await checkAction(page.locator(".match-return"), "outline");
+    await replayButton.click();
     await page.getByRole("heading", { name: "Matchvorbereitung" }).waitFor();
     const replayId = page.url().split("/").at(-1);
     assert.notEqual(replayId, matchId);

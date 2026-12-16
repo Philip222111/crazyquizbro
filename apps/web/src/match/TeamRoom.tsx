@@ -87,7 +87,7 @@ export function TeamRoom({
       roster={<Participants snapshot={snapshot} showScores={false} />}
       action={<PreparationAction snapshot={snapshot} session={session} />}
       back={
-        <Button variant="outline" onClick={leave}>
+        <Button variant="danger" onClick={leave}>
           <ArrowLeft size={18} aria-hidden />
           {t("Match verlassen")}
         </Button>

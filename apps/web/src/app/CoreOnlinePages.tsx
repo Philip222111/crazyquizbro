@@ -6,7 +6,7 @@ import {
   type CoreLeaderboard,
   type CoreRank,
 } from "@mindclash/shared/game";
-import { ShieldHalf, Swords } from "lucide-react";
+import { ShieldHalf, Swords, Trophy } from "lucide-react";
 import { RankEmblem } from "../components/gaming";
 import { useAuth } from "../auth/AuthProvider";
 import { Button, Card } from "../components/ui";
@@ -333,13 +333,13 @@ export function CoreRanking() {
   return (
     <article className="core-page core-standings">
       <h1>{t("Rangliste")}</h1>
-      <div className="ds-actions">
-        <Button variant={season ? "outline" : "primary"} aria-pressed={!season} onClick={() => setSeason(false)}>
+      <div className="ds-segments" role="group" aria-label={t("Rangliste")}>
+        <button type="button" aria-pressed={!season} onClick={() => setSeason(false)}>
           {t("Globale Rangliste")}
-        </Button>
-        <Button variant={season ? "primary" : "outline"} aria-pressed={season} onClick={() => setSeason(true)}>
+        </button>
+        <button type="button" aria-pressed={season} onClick={() => setSeason(true)}>
           {t("Quartalssaison")}
-        </Button>
+        </button>
       </div>
       {!season && <CoreProgress rankOnly />}
       <Card className="core-table">
@@ -358,9 +358,13 @@ export function CoreRanking() {
         ) : !result.value ? (
           <p role="status">{t("Wird geladen …")}</p>
         ) : !result.value.rows.length ? (
-          <p>
-            {t("Für die öffentliche Rangliste gibt es noch keine Einträge.")}
-          </p>
+          <div className="standings-empty">
+            <Trophy size={36} aria-hidden />
+            <p>{t("Für die öffentliche Rangliste gibt es noch keine Einträge.")}</p>
+            <Link className="ds-button ds-button--outline" to="/play?modus=ranked">
+              <Swords size={18} aria-hidden /> {t("Ranked")}
+            </Link>
+          </div>
         ) : (
           <table>
             <thead>

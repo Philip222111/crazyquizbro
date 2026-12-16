@@ -136,7 +136,7 @@ function MatchAccess({
         </h1>
         {state.status === "guest" && (
           <Link
-            className="ds-button"
+            className="ds-button ds-button--primary"
             to={"/login?weiter=" + encodeURIComponent(location.pathname)}
           >
             {t("Anmelden")}
@@ -184,7 +184,6 @@ function MatchArena({ account, id }: { account: string; id: string }) {
   const category = snapshot?.round?.category;
   const training = snapshot?.presentation.trainingMode;
   const botTraining = training === "BOT_DUEL" || training === "BOT_ARENA";
-  const trainingReplay = botTraining || training === "CATEGORY_TRAINING" || training === "DIFFICULTY_TRAINING";
   const gameMode = snapshot?.presentation.mode;
   const pyramid = snapshot?.presentation.pyramid;
   const teamSize = snapshot?.presentation.teamSize;
@@ -272,7 +271,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
           </IconButton>
           <IconButton
             label={t("Match verlassen")}
-            variant="ghost"
+            variant="danger"
             onClick={(event) => {
               event.currentTarget.focus({ preventScroll: true });
               leave();
@@ -329,7 +328,24 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                       result={result}
                       resultError={resultError}
                       refresh={session.refresh}
-                    />
+                    >
+                      <div className="ds-actions result-actions">
+                        {gameMode === "TRAINING" && result && (
+                          <RepeatTraining account={account} matchId={id} />
+                        )}
+                        {(gameMode === "UNRANKED" || gameMode === "PYRAMID") && result && <Rematch account={account} matchId={id} />}
+                        {gameMode === "RANKED" && result && (
+                          <>
+                            <Link className="ds-button ds-button--primary" to={`/play?modus=ranked&format=${teamSize ?? 1}`}>{t("Erneut suchen")}</Link>
+                            <Rematch account={account} matchId={id} ranked />
+                          </>
+                        )}
+                        <Link className="match-return ds-button ds-button--outline" to={exitPath}>
+                          <ArrowLeft size={18} aria-hidden />
+                          {gameMode === "REFERENCE" ? t("Zur Übersicht") : t("Spielmodi")}
+                        </Link>
+                      </div>
+                    </MatchCompletion>
                     {snapshot.phase === "COMPLETED" && result && <AnswerReview entries={session.review} total={snapshot.totalRounds} />}
                   </>
                 ) : snapshot.phase === "WAITING_FOR_PLAYERS" ||
@@ -397,23 +413,6 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                   )}
               </div>
             </div>)}
-            {completed && (
-              <div className="ds-actions">
-                {trainingReplay && result && (
-                  <RepeatTraining account={account} matchId={id} />
-                )}
-                {(gameMode === "UNRANKED" || gameMode === "PYRAMID") && result && <Rematch account={account} matchId={id} />}
-                {gameMode === "RANKED" && result && (
-                  <>
-                    <Link className="ds-button ds-button--primary" to={`/play?modus=ranked&format=${teamSize ?? 1}`}>{t("Erneut suchen")}</Link>
-                    <Rematch account={account} matchId={id} ranked />
-                  </>
-                )}
-                <Link className="match-return" to={exitPath}>
-                  {gameMode === "REFERENCE" ? t("Zur Übersicht") : t("Spielen")}
-                </Link>
-              </div>
-            )}
           </>
         )}
       </main>
@@ -466,7 +465,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
             <Button variant="outline" onClick={() => setOverlay(undefined)}>
               {t("Weiterspielen")}
             </Button>
-            <Button onClick={() => void navigate(exitPath)}>
+            <Button variant="danger" onClick={() => void navigate(exitPath)}>
               {t("Zur Übersicht")}
             </Button>
             {canCancel && (

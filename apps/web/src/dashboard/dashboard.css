@@ -57,18 +57,6 @@
 }
 .dash-hero-actions a { max-width: 100%; overflow-wrap: anywhere; }
 .dash-hero-actions .ds-button { min-height: 48px; }
-.dash-hero-actions .ds-button--primary {
-  background: var(--launch);
-  border-color: var(--launch);
-  color: var(--launch-ink);
-}
-.dash-hero-actions .ds-button--primary:hover { background: var(--launch-hover); }
-.dash-hero-actions .ds-button--outline {
-  background: #151831;
-  border-color: #8b94bd;
-  color: #f8f7ff;
-}
-.dash-hero-actions .ds-button--outline:hover { background: #2d335a; }
 .dash-hero-jump {
   display: inline-flex;
   align-items: center;
@@ -96,7 +84,7 @@
   text-transform: uppercase;
 }
 .dash-section-head a,
-.dash-widget a {
+.dash-widget a:not(.ds-button) {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -105,7 +93,7 @@
   font-size: var(--text-sm);
 }
 .dash-section-head a:hover,
-.dash-widget a:hover {
+.dash-widget a:not(.ds-button):hover {
   text-decoration: underline;
 }
 .dash-intro {
