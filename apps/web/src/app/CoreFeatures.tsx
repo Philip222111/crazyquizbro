@@ -1,49 +1,47 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { coreApi } from "./core-api";
 
 const off = { training: false, online: false, checking: true, failed: false };
-const CoreFeatures = createContext(off);
+const CoreFeatures = createContext({ ...off, reload: () => {} });
 export const useCoreFeatures = () => useContext(CoreFeatures);
 
 export function CoreFeatureProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState(off);
+  const request = useRef<AbortController | null>(null);
+  const reload = useCallback(() => {
+    if (request.current || document.hidden) return;
+    const controller = new AbortController();
+    request.current = controller;
+    void coreApi.features(controller.signal).then(
+      ({ training, online }) => {
+        if (!controller.signal.aborted)
+          setState({ training, online, checking: false, failed: false });
+      },
+      () => {
+        // Preserve in-progress configuration across a transient discovery failure.
+        if (!controller.signal.aborted)
+          setState(previous => ({ ...previous, checking: false, failed: true }));
+      },
+    ).finally(() => {
+      if (request.current === controller) request.current = null;
+    });
+  }, []);
   useEffect(() => {
-    let request: AbortController | undefined;
-    const refresh = () => {
-      if (request || document.hidden) return;
-      const controller = new AbortController();
-      request = controller;
-      void coreApi.features(controller.signal).then(
-        (features) => {
-          if (!controller.signal.aborted)
-            setState({ ...features, checking: false, failed: false });
-        },
-        () => {
-          if (!controller.signal.aborted)
-            setState({ ...off, checking: false, failed: true });
-        },
-      ).finally(() => {
-        request = undefined;
-      });
-    };
-    refresh();
-    window.addEventListener("online", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    const interval = setInterval(refresh, 30_000);
+    reload();
+    window.addEventListener("online", reload);
+    document.addEventListener("visibilitychange", reload);
+    const interval = setInterval(reload, 30_000);
     return () => {
-      request?.abort();
-      window.removeEventListener("online", refresh);
-      document.removeEventListener("visibilitychange", refresh);
+      request.current?.abort();
+      request.current = null;
+      window.removeEventListener("online", reload);
+      document.removeEventListener("visibilitychange", reload);
       clearInterval(interval);
     };
-  }, []);
+  }, [reload]);
   return (
-    <CoreFeatures.Provider value={state}>{children}</CoreFeatures.Provider>
+    <CoreFeatures.Provider value={{ ...state, reload }}>
+      {children}
+    </CoreFeatures.Provider>
   );
 }

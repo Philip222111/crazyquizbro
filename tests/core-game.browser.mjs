@@ -67,8 +67,8 @@ test(
     await guestPage.locator('.mode-gallery a[href="/play?modus=training"]').click();
     const guestEntry = guestPage.getByRole("button", { name: "Als Gast spielen" });
     await guestEntry.waitFor();
-    await checkAction(guestPage.locator(".core-configuration a[href^='/login']"), "primary");
-    await checkAction(guestEntry, "outline");
+    await checkAction(guestPage.locator(".core-configuration a[href^='/login']"), "outline");
+    await checkAction(guestEntry, "primary");
     assert.equal(await guestPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await guestPage.goto(origin + "/universe");
     const playableFilter = guestPage.getByRole("button", { name: "Nur spielbar" });
@@ -166,7 +166,7 @@ test(
     const intro = playerPage.getByRole("dialog", { name: "Dein Profil in der Rangliste" });
     await intro.getByText("Für Ranked brauchst du ein öffentliches Profil.").waitFor();
     await intro.getByText(/Pyramide, Training und Unranked/).waitFor();
-    await intro.getByRole("button", { name: "Anonym spielen" }).click();
+    await intro.getByRole("button", { name: "Privat spielen" }).click();
     await intro.waitFor({ state: "hidden" });
     await playerPage
       .getByRole("heading", { name: "Bereit zum Abheben?" })
@@ -217,7 +217,7 @@ test(
 
     await editorPage.setViewportSize({ width: 320, height: 740 });
     await editorPage.goto(origin);
-    await editorPage.getByRole("button", { name: "Anonym spielen" }).click();
+    await editorPage.getByRole("button", { name: "Privat spielen" }).click();
     await editorPage.locator("dialog[open]").waitFor({ state: "hidden" });
     await editorPage.locator(".flight .quick-play button").waitFor();
     assert.equal(await editorPage.locator(".core-modes, .dash-worlds").count(), 0);
@@ -429,7 +429,7 @@ test(
     });
     await playerPage.goto(origin + "/leaderboards");
     const prompt = playerPage.getByRole("dialog", { name: "Dein Profil in der Rangliste" });
-    await playerPage.getByRole("button", { name: /Profil.*Anonym/ }).click();
+    await playerPage.getByRole("button", { name: "Privates Profil" }).click();
     await prompt.waitFor();
     await captureLobby(playerPage, "choice");
     await prompt.getByRole("button", { name: "Öffentlich spielen" }).click();
@@ -448,11 +448,11 @@ test(
     await playerPage.locator(".season-dates").waitFor();
     assert.equal(await rate.textContent(), formattedRate("de", 1));
     await playerPage.reload();
-    await playerPage.getByRole("button", { name: /Profil.*Öffentlich/ }).waitFor();
+    await playerPage.getByRole("button", { name: "Öffentliches Profil" }).waitFor();
     assert.equal(await prompt.count(), 0);
     await editorPage.goto(origin + "/leaderboards");
-    await editorPage.getByRole("button", { name: /Profil.*Anonym/ }).click();
-    const anonymous = editorPage.getByRole("button", { name: "Anonym spielen" });
+    await editorPage.getByRole("button", { name: "Privates Profil" }).click();
+    const anonymous = editorPage.getByRole("button", { name: "Privat spielen" });
     await anonymous.waitFor();
     const decisions = editorPage.locator(".ranking-options button");
     assert.equal(await decisions.count(), 2);
@@ -465,7 +465,7 @@ test(
     await anonymous.click();
     await anonymous.waitFor({ state: "hidden" });
     await editorPage.reload();
-    await editorPage.getByRole("button", { name: /Profil.*Anonym/ }).waitFor();
+    await editorPage.getByRole("button", { name: "Privates Profil" }).waitFor();
     await editorPage.locator(".ranking-player").waitFor();
     assert.equal(await editorPage.locator(".ranking-table tbody tr").count(), 1);
     assert.equal(await editorPage.locator("dialog[open]").count(), 0);
@@ -503,7 +503,7 @@ test(
       data: { userId: player.id, mode: "RANKED", capacity: 2, language: "de",
         rating: 1042, queuedAt: new Date(), expiresAt: new Date(Date.now() + 60000) },
     });
-    await playerPage.getByRole("button", { name: /Profil.*Öffentlich/ }).click();
+    await playerPage.getByRole("button", { name: "Öffentliches Profil" }).click();
     await prompt.getByRole("link", { name: "Datenschutz" }).click();
     const publicSetting = playerPage.getByRole("checkbox", { name: "Öffentliches Spielerprofil" });
     await publicSetting.waitFor();
@@ -515,7 +515,7 @@ test(
     await editorPage.reload();
     await editorPage.getByText("Dieses Spielerprofil ist öffentlich nicht verfügbar.").waitFor();
     await playerPage.goto(origin + "/leaderboards");
-    await playerPage.getByRole("button", { name: /Profil.*Anonym/ }).waitFor();
+    await playerPage.getByRole("button", { name: "Privates Profil" }).waitFor();
     await playerPage.locator(".standings-empty").waitFor();
     assert.equal(await db.coreQueue.count({ where: { userId: player.id } }), 0);
     assert.equal(await playerLink.count(), 0);

@@ -32,10 +32,12 @@ test("public lobby and play page during a cold start", async (t) => {
   page.setDefaultTimeout(8000);
   const gate = Promise.withResolvers();
   let calls = 0;
+  let unavailable = false;
   await page.route("**/api/**", async (route) => {
     if (route.request().url().endsWith("/play/features")) {
       calls++;
       await gate.promise;
+      if (unavailable) return route.fulfill({ status: 503, json: {} });
       return route.fulfill({
         json: { data: { training: true, online: true } },
       });
@@ -54,7 +56,7 @@ test("public lobby and play page during a cold start", async (t) => {
       return route.fulfill({
         json: {
           data: [
-            { id: "fixture", username: "test_player_with_long_name", displayName: "TestspielerMitLangemNamen", value: 1870, matches: 212, position: 1 },
+            { id: "00000000-0000-4000-8000-000000000001", winRate: null, outcomes: null, username: "test_player_with_long_name", displayName: "TestspielerMitLangemNamen", value: 1870, matches: 212, position: 1 },
           ],
         },
       });
@@ -88,6 +90,36 @@ test("public lobby and play page during a cold start", async (t) => {
   assert.deepEqual(await locker.boundingBox(), rect);
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await scan(), "none");
+  assert.ok((await locker.getAttribute("aria-label")).includes(await locker.innerText()));
+  for (const [width, height] of [[320,568],[360,640],[390,844]]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(async () => {await document.fonts.ready; window.scrollTo(0,0)});
+    const play = page.locator(".quick-play button");
+    assert.ok(await play.evaluate(button => {
+      const {left,top,right,bottom} = button.getBoundingClientRect();
+      return [left+14,(left+right)/2,right-14].every(x =>
+        [top+8,(top+bottom)/2,bottom-8].every(y =>
+          button.contains(document.elementFromPoint(x,y))));
+    }), "Unobstructed quick start at " + width);
+  }
+  unavailable = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await page.locator(".flight-info [role=alert]").waitFor();
+  unavailable = false;
+  await page.locator(".flight-info [role=alert] button").click();
+  await page.locator(".quick-play button").waitFor();
+  await page.goto(origin + "/play?modus=training");
+  const config = page.locator(".core-configuration");
+  await config.waitFor();
+  await config.evaluate(node => node.dataset.preserved = "yes");
+  unavailable = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  const retry = page.locator(".core-play-layout > [role=alert] button");
+  await retry.waitFor();
+  unavailable = false;
+  await retry.click();
+  await retry.waitFor({state:"hidden"});
+  assert.equal(await config.getAttribute("data-preserved"), "yes");
   const labels = new Set();
   for (const locale of ["en", "de", "fr", "it", "es", "pt"]) {
     await page.evaluate(

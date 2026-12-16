@@ -22,10 +22,12 @@ import { ChevronDown, ShoppingBag, UserRound } from "lucide-react";
 import { Toast } from "../components/ui";
 import { getHealth } from "../system-data";
 import { PlatformNotice, usePlatform } from "./PlatformNotice";
+import { modeNames, playMode } from "./playMode";
 import { coreNavigation } from "./catalog";
 import { CoreFeatureProvider, useCoreFeatures } from "./CoreFeatures";
 import { audio } from "../audio/AudioService";
 import { AuthProvider, useAuth } from "../auth/AuthProvider";
+import { PlayStatus } from "./PlayStatus";
 import { RankingVisibility } from "./RankingVisibility";
 import { PlayerProvider, usePlayer } from "../profiles/PlayerProvider";
 import { useAuthAction } from "../auth/AuthFields";
@@ -66,7 +68,7 @@ function MainNavigation() {
   const { home, worlds, play, ranking, friends } = coreNavigation;
   const items = features.online
     ? [home, worlds, play, ranking, friends]
-    : [home, play, worlds];
+    : [home, worlds, play];
   return (
     <nav className="app-nav" aria-label={t("Hauptnavigation")}>
       <SlidingIndicator
@@ -92,15 +94,17 @@ function MainNavigation() {
 function useNetwork() {
   const [status, setStatus] = useState<NetworkStatus>("checking");
   useEffect(() => {
-    let controller: AbortController;
+    let controller: AbortController | undefined;
     function refresh() {
-      controller?.abort();
-      controller = new AbortController();
-      const { signal } = controller;
       if (!navigator.onLine) {
+        controller?.abort();
+        controller = undefined;
         setStatus("offline");
         return;
       }
+      if (controller || document.hidden) return;
+      controller = new AbortController();
+      const { signal } = controller;
       void getHealth(signal).then(
         (v) => {
           if (!signal.aborted)
@@ -109,15 +113,19 @@ function useNetwork() {
         () => {
           if (!signal.aborted) setStatus("unreachable");
         },
-      );
+      ).finally(() => {
+        if (controller?.signal === signal) controller = undefined;
+      });
     }
     refresh();
+    document.addEventListener("visibilitychange", refresh);
     const interval = setInterval(refresh, 30000);
     window.addEventListener("online", refresh);
     window.addEventListener("offline", refresh);
     return () => {
       clearInterval(interval);
-      controller.abort();
+      controller?.abort();
+      document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("online", refresh);
       window.removeEventListener("offline", refresh);
     };
@@ -166,11 +174,15 @@ function ApplicationShell() {
   const [prefs, setPrefs] = useState(readDisplay);
   const network = useNetwork();
   const [toast, setToast] = useState<string>();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const platform = usePlatform();
   const busy = useNavigation().state === "loading";
   const matches = useMatches();
-  const title = label(String(matches.at(-1)?.handle || "Seite nicht gefunden"));
+  const mode = pathname === "/play" && playMode(
+    new URLSearchParams(search),
+    auth.state.status === "guest" && features.training && !features.online,
+  );
+  const title = mode ? t(modeNames[mode]) : label(String(matches.at(-1)?.handle || "Seite nicht gefunden"));
   const content = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
   const frame = useRef<HTMLDivElement>(null);
@@ -298,6 +310,7 @@ function ApplicationShell() {
                   [
                     ["/profile", "Profil"],
                     ["/settings", "Einstellungen"],
+                    ["/help", "Hilfe und Datenschutz"],
                     ...(auth.state.status === "authenticated"
                       ? ([
                           ["/settings?bereich=Konto", "Kontoeinstellungen"],
@@ -361,6 +374,10 @@ function ApplicationShell() {
               {pathname === "/" && features.online && profile?.emailVerified &&
                 profile.visibilityChosen === false && !profile.privacy.publicProfile && (
                   <RankingVisibility key={profile.id} profile={profile} placement="intro" />
+                )}
+              {features.online && profile?.emailVerified && pathname !== "/friends" &&
+                !/^\/(?:match|quizshow)\//.test(pathname) && (
+                  <PlayStatus key={profile.id} account={profile.id} duel={mode === "ranked" || mode === "unranked"} />
                 )}
               <Outlet
                 context={{ prefs, update, network } satisfies ShellContext}

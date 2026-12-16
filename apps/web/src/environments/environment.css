@@ -47,6 +47,11 @@ body > [role="status"]:first-child {
     translate 1.6s ease-in-out,
     transform-origin 1.6s ease-in-out;
 }
+/* Keep the trophy to the right when portrait framing crops the edges.
+   Never pan beyond the left edge of a wide image. */
+.env-plate:is([data-scene="ranked"], [data-scene="leaderboard"]) .env-framing {
+  translate: min(0px, calc(78cqw - 50%)) -50%;
+}
 .env-image {
   background: var(--plate) center / 100% 100% no-repeat;
 }
@@ -299,15 +304,30 @@ body > [role="status"]:first-child {
     color-mix(in srgb, var(--surface) 72%, transparent)
   );
 }
-.app-frame:has(> .environment) .core-page .core-configuration .mode-entry {
+.app-frame:has(> .environment) .core-page .core-configuration .mode-entry,
+.app-frame:has(> .environment) .core-page .core-configuration .lobby-entry,
+.app-frame:has(> .environment) .core-standings > .ds-card {
+  background: linear-gradient(120deg, var(--card), var(--surface) 60%);
+}
+.app-frame:has(> .environment)
+  :is(.rank-heading, .core-play[data-overview="false"] .play-title) {
+  position: relative;
+  isolation: isolate;
+}
+.app-frame:has(> .environment)
+  :is(.rank-heading, .core-play[data-overview="false"] .play-title)::before {
+  content: "";
+  position: absolute;
+  inset: -0.5rem -0.65rem;
+  z-index: -1;
   background: linear-gradient(
-    100deg,
-    #090c22cf,
-    #090d2685 40%,
-    #090d2630 64%,
-    #090b2069
+    105deg,
+    var(--background),
+    color-mix(in srgb, var(--background) 86%, transparent) min(22rem, 82%),
+    transparent
   );
-  text-shadow: 0 1px 6px #060618;
+  border-radius: var(--radius);
+  pointer-events: none;
 }
 .app-frame:has(> .environment) .mode-entry::before {
   opacity: 0.2;
@@ -332,7 +352,7 @@ body > [role="status"]:first-child {
   border-color: transparent;
 }
 .app-frame:has(> .environment) .mode-entry > p {
-  color: #f0efff;
+  color: var(--text);
 }
 .app-frame:has(> .environment) .core-home .dash-section-head a,
 .app-frame:has(> .environment) .shop-top > a {
@@ -365,8 +385,7 @@ body > [role="status"]:first-child {
   color: var(--text);
 }
 @media (min-width: 64rem) {
-  .app-frame:has(> .environment)
-    :is(.core-friends > .ds-card:has(> a), .core-table:has(> p:not([role]))) {
+  .app-frame:has(> .environment) .core-friends > .ds-card:has(> a) {
     background: linear-gradient(
       100deg,
       color-mix(in srgb, var(--surface) 92%, transparent) 16rem,

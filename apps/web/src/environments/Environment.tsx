@@ -171,7 +171,7 @@ function SceneStack({
   const reduce = useMedia(reduced);
   const animate =
     !quiet && !reduce && prefs.motion === "full" && prefs.background === "full";
-  const small = compact && id !== "ranked";
+  const small = compact;
   const url = "/environments/" + id + (small ? "-compact" : "") + ".webp";
   const [base, setBase] = useState<Asset>();
   const [incoming, setIncoming] = useState<Asset>();

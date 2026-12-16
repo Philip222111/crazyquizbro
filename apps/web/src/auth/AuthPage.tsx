@@ -1,5 +1,4 @@
 import { useI18n } from "../i18n/LanguageProvider";
-import { LanguageSelect } from "../i18n/LanguageSelect";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -94,12 +93,6 @@ function AuthForm({ title, path }: { title: string; path: string }) {
   return (
     <PageLayout title={label(title)} variant="auth">
       <Card className="auth-card">
-        {login && <LanguageSelect />}
-        <img
-          className="auth-brand"
-          src="/branding/mindclash-horizontal.svg"
-          alt="MINDCLASH"
-        />
         {login && locationState?.passwordChanged && (
           <p role="status">
             {t("Dein Passwort wurde geändert. Melde dich erneut an.")}
@@ -268,7 +261,8 @@ function AuthForm({ title, path }: { title: string; path: string }) {
               <p>
                 {t(
                   "Wir verwenden deine E-Mail-Adresse zur Kontoverifizierung und Wiederherstellung.",
-                )}
+                )}{" "}
+                <Link to="/help" target="_blank" rel="noopener noreferrer">{t("Hilfe und Datenschutz")}</Link>
               </p>
             )}
             {action.error && <p role="alert">{label(action.error)}</p>}
