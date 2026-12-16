@@ -25,7 +25,7 @@ import {
   House,
   Swords,
   Globe,
-  Users,
+  Target,
   Wifi,
 } from "lucide-react";
 import { Drawer, Toast } from "../components/ui";
@@ -67,6 +67,15 @@ export type ShellContext = {
   update: (patch: Partial<DisplaySettings>) => void;
   network: NetworkStatus;
 };
+const destinations = new Set([
+  "/",
+  "/play",
+  "/training",
+  "/universe",
+  "/profile",
+  "/settings",
+]);
+
 function Links({
   compact = false,
   done,
@@ -77,24 +86,28 @@ function Links({
   const { label } = useI18n();
   return (
     <>
-      {groups.map(([group, items]) => (
-        <section key={group}>
-          <h2>{label(group)}</h2>
-          {items.map(([url, title, Icon]) => (
-            <NavLink
-              key={url}
-              to={url}
-              end={url === "/"}
-              title={compact ? label(title) : undefined}
-              aria-label={label(title)}
-              onClick={done}
-            >
-              <Icon size={17} />
-              <span>{label(title)}</span>
-            </NavLink>
-          ))}
-        </section>
-      ))}
+      {groups
+        .filter(([, items]) => items.some(([url]) => destinations.has(url)))
+        .map(([group, items]) => (
+          <section key={group}>
+            <h2>{label(group)}</h2>
+            {items
+              .filter(([url]) => destinations.has(url))
+              .map(([url, title, Icon]) => (
+                <NavLink
+                  key={url}
+                  to={url}
+                  end={url === "/"}
+                  title={compact ? label(title) : undefined}
+                  aria-label={label(title)}
+                  onClick={done}
+                >
+                  <Icon size={17} />
+                  <span>{label(title)}</span>
+                </NavLink>
+              ))}
+          </section>
+        ))}
     </>
   );
 }
@@ -272,7 +285,7 @@ function ApplicationShell() {
           </span>
           <Link className="network" to="/system">
             <Wifi size={15} aria-hidden="true" />
-            {label(networkLabels[network])}
+            <span role="status">{label(networkLabels[network])}</span>
           </Link>
           <LanguageSelect />
           <details key={pathname} className="guest">
@@ -359,7 +372,7 @@ function ApplicationShell() {
             ["/", "Start", House],
             ["/play", "Spielen", Swords],
             ["/universe", "Wissen", Globe],
-            ["/friends", "Freunde", Users],
+            ["/training", "Üben", Target],
           ] as const
         ).map(([url, name, Icon]) => (
           <NavLink key={url} to={url} end={url === "/"}>

@@ -109,19 +109,14 @@ export function PlayerProgress({
   const { t } = useI18n();
   return (
     <Card className="dash-profile">
-      <WidgetHeading icon={Shield}>{t("Spielerfortschritt")}</WidgetHeading>
+      {visitor.kind !== "guest" && (
+        <WidgetHeading icon={Shield}>{t("Spielerfortschritt")}</WidgetHeading>
+      )}
       {visitor.kind === "guest" ? (
         <div className="dash-profile-guest">
-          <span className="dash-emblem">
-            <Shield size={28} aria-hidden="true" />
-          </span>
           <div>
-            <strong>{t("Gastprofil")}</strong>
-            <p>
-              {t(
-                "Dein Spielfortschritt erscheint hier, sobald Matches verfügbar sind.",
-              )}
-            </p>
+            <h2>{t("Gastprofil")}</h2>
+            <p>{t("Melde dich an, um dein Spielerprofil zu öffnen.")}</p>
             <div className="ds-actions">
               <Link to="/login">{t("Anmelden")}</Link>
               <Link to="/register">{t("Registrieren")}</Link>

@@ -3,21 +3,10 @@ import { LanguageSelect } from "../i18n/LanguageSelect";
 import { PlayerProvider } from "../profiles/PlayerProvider";
 import { LanguageProvider } from "../i18n/LanguageProvider";
 import { FactorGate } from "../auth/FactorGate";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { type ReactNode } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
-import {
-  Activity,
-  ChartColumn,
-  Flag,
-  FolderTree,
-  History,
-  LayoutDashboard,
-  Megaphone,
-  Settings,
-  Shield,
-  Users,
-} from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import {
   adminRights,
   allowed,
@@ -33,22 +22,38 @@ import { Announcements, Controls } from "./AdminPlatform";
 import "./admin.css";
 const QuestionsWorkspace = lazy(() => import("./questions/QuestionsWorkspace"));
 
-const pages = [
-  ["", "Platform Control Center", LayoutDashboard, "admin.dashboard.read"],
-  ["users", "Benutzer", Users, "users.read"],
-  ["roles", "Berechtigungen", Shield, "roles.manage"],
-  ["categories", "Kategorien", FolderTree, "categories.read"],
-  ["questions", "Fragen", ChartColumn, "questions.read"],
-  ["content-health", "Content Health Center", ChartColumn, "questions.read"],
-  ["moderation", "Moderation", Flag, "moderation.manage"],
-  ["security", "Security Center", Shield, "security.read"],
-  ["audit-log", "Audit-Protokoll", History, "audit.read"],
-  ["system", "Systemstatus", Activity, "system.read"],
-  ["settings", "Plattformkonfiguration", Settings, "platform.manage"],
-  ["features", "Features", Settings, "platform.manage"],
-  ["announcements", "Ankündigungen", Megaphone, "platform.manage"],
-  ["maintenance", "Wartungsmodus", Activity, "platform.manage"],
-] as const;
+const navigation: { title: string; pages: [string, string, AdminRight][] }[] = [
+  {
+    title: "Verwaltung",
+    pages: [
+      ["", "Platform Control Center", "admin.dashboard.read"],
+      ["users", "Benutzer", "users.read"],
+      ["moderation", "Moderation", "moderation.manage"],
+      ["roles", "Berechtigungen", "roles.manage"],
+    ],
+  },
+  {
+    title: "Fragenverwaltung",
+    pages: [
+      ["questions", "Fragen", "questions.read"],
+      ["content-health", "Content Health Center", "questions.read"],
+      ["categories", "Kategorien", "categories.read"],
+    ],
+  },
+  {
+    title: "Plattformkonfiguration",
+    pages: [
+      ["security", "Security Center", "security.read"],
+      ["audit-log", "Audit-Protokoll", "audit.read"],
+      ["system", "Systemstatus", "system.read"],
+      ["settings", "Plattformkonfiguration", "platform.manage"],
+      ["features", "Features", "platform.manage"],
+      ["announcements", "Ankündigungen", "platform.manage"],
+      ["maintenance", "Wartungsmodus", "platform.manage"],
+    ],
+  },
+];
+const pages = navigation.flatMap((group) => group.pages);
 
 export default function Admin() {
   return (
@@ -64,6 +69,7 @@ export default function Admin() {
 function AdminLayout() {
   const { t, label: localized } = useI18n();
   const { state } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
   if (state.status === "initializing")
     return (
       <main className="admin-content" role="status">
@@ -86,70 +92,110 @@ function AdminLayout() {
   const admin = state.user;
   return (
     <FactorGate key={admin.id} owner={admin.id}>
-      <div className="admin-app">
-        <aside className="admin-sidebar">
-          <Link to="/admin" className="admin-brand">
-            <img src="/favicon.svg" alt="" /> MINDCLASH
-          </Link>
-          <nav aria-label={t("Verwaltung")}>
-            {pages
-              .filter(([, , , right]) => allowed(admin.role, right))
-              .map(([path, label, Icon]) => (
-                <NavLink
-                  key={path}
-                  end={!path}
-                  to={"/admin" + (path ? "/" + path : "")}
-                >
-                  <Icon size={17} aria-hidden="true" />
-                  {localized(label)}
-                </NavLink>
-              ))}
-          </nav>
-        </aside>
-        <div className="admin-workspace">
-          <header className="admin-header">
-            <LanguageSelect />
-            <Link to="/">{t("Zur Plattform")}</Link>
-            <span>
-              {admin.displayName} · {admin.role}
-            </span>
-          </header>
-          <main className="admin-content">
-            <Routes>
-              {pages.map(([path, title, , right]) => (
+      {(manageSecurity) => (
+        <div className="admin-app">
+          <aside className="admin-sidebar">
+            <Link to="/admin" className="admin-brand">
+              <img src="/favicon.svg" alt="" /> MINDCLASH
+            </Link>
+            <nav aria-label={t("Verwaltung")}>
+              <button
+                type="button"
+                className="admin-menu-toggle"
+                aria-expanded={menuOpen}
+                aria-controls="admin-destinations"
+                onClick={() => setMenuOpen(!menuOpen)}
+              >
+                {t("Verwaltung")} <ChevronDown size={16} aria-hidden="true" />
+              </button>
+              <div
+                id="admin-destinations"
+                className="admin-destinations"
+                data-open={menuOpen}
+              >
+                {navigation.map((group) => {
+                  const visible = group.pages.filter(([, , right]) =>
+                    allowed(admin.role, right),
+                  );
+                  return (
+                    visible.length > 0 && (
+                      <ul key={group.title} aria-label={localized(group.title)}>
+                        {visible.map(([path, label]) => (
+                          <li key={path}>
+                            <NavLink
+                              end={!path}
+                              to={"/admin" + (path ? "/" + path : "")}
+                              onClick={() => {
+                                if (menuOpen) {
+                                  setMenuOpen(false);
+                                  requestAnimationFrame(() =>
+                                    document
+                                      .getElementById("admin-work")
+                                      ?.focus(),
+                                  );
+                                }
+                              }}
+                            >
+                              {localized(label)}
+                            </NavLink>
+                          </li>
+                        ))}
+                      </ul>
+                    )
+                  );
+                })}
+              </div>
+            </nav>
+          </aside>
+          <div className="admin-workspace">
+            <header className="admin-header">
+              <LanguageSelect />
+              <Link to="/">{t("Zur Plattform")}</Link>
+              {manageSecurity}
+              <span>
+                {admin.displayName} · {admin.role}
+              </span>
+            </header>
+            <main id="admin-work" className="admin-content" tabIndex={-1}>
+              <Routes>
+                {pages.map(([path, title, right]) => (
+                  <Route
+                    key={path}
+                    path={path === "questions" ? "questions/*" : path || "/"}
+                    element={
+                      <AdminPage
+                        key={path}
+                        admin={admin}
+                        title={localized(title)}
+                        right={right}
+                        path={path}
+                      />
+                    }
+                  />
+                ))}
                 <Route
-                  key={path}
-                  path={path === "questions" ? "questions/*" : path || "/"}
+                  path="users/:id"
+                  element={<UserDetail admin={admin} />}
+                />
+                <Route
+                  path="categories/:id"
+                  element={<CategoryDetail admin={admin} />}
+                />
+                <Route
+                  path="moderation/:id"
+                  element={<ReportDetail admin={admin} />}
+                />
+                <Route
+                  path="*"
                   element={
-                    <AdminPage
-                      key={path}
-                      admin={admin}
-                      title={localized(title)}
-                      right={right}
-                      path={path}
-                    />
+                    <Heading title={t("Administrationsseite nicht gefunden")} />
                   }
                 />
-              ))}
-              <Route path="users/:id" element={<UserDetail admin={admin} />} />
-              <Route
-                path="categories/:id"
-                element={<CategoryDetail admin={admin} />}
-              />
-              <Route
-                path="moderation/:id"
-                element={<ReportDetail admin={admin} />}
-              />
-              <Route
-                path="*"
-                element={
-                  <Heading title={t("Administrationsseite nicht gefunden")} />
-                }
-              />
-            </Routes>
-          </main>
+              </Routes>
+            </main>
+          </div>
         </div>
-      </div>
+      )}
     </FactorGate>
   );
 }

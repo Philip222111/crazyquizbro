@@ -77,11 +77,6 @@ function AuthForm({ title, path }: { title: string; path: string }) {
     <PageLayout title={label(title)} variant="auth">
       <Card className="auth-card">
         {login && <LanguageSelect />}
-        <img
-          className="auth-brand"
-          src="/branding/mindclash-horizontal.svg"
-          alt="MINDCLASH"
-        />
         {login && locationState?.passwordChanged && (
           <p role="status">
             {t("Dein Passwort wurde geändert. Melde dich erneut an.")}

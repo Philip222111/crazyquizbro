@@ -89,3 +89,7 @@ Das [Designsystem](./docs/DESIGN_SYSTEM.md) ist im Vite-Entwicklungsserver unter
 Für den Frontendtest nach der Installation `pnpm test:navigation` und `pnpm test:design` ausführen. Für Chromium ausserhalb der Chrome-Standardinstallation `BROWSER_EXECUTABLE` setzen. `NAV_SCREENSHOT_DIR` legt optional den Ausgabeordner für vier Screenshots fest.
 
 Für die Phase-2-Matrix `pnpm infra:test:up`, `pnpm build` und `pnpm test:phase2` ausführen. `PHASE2_SCREENSHOT_DIR` legt den Ausgabeordner für die Screenshots fest. [Browser und Prüfbedingungen](docs/BROWSER_COMPATIBILITY.md)
+
+## Gestaltung
+
+Für jede Änderung an einer Produktoberfläche gilt die [verbindliche Gestaltungsdefinition](DESIGN.md). Die [Routenübersicht und visuellen Nachweise](docs/design/ROUTES.md) dokumentieren die globale Revision.

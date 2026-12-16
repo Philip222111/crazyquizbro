@@ -64,7 +64,7 @@ test(
     });
     const vite = await createServer({
       root: fileURLToPath(root),
-      server: { host: "127.0.0.1", port, strictPort: true },
+      server: { host: "127.0.0.1", port, strictPort: true, hmr: false },
     });
     await vite.listen();
     t.after(() => vite.close());

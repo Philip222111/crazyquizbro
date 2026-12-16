@@ -88,6 +88,7 @@ test("six languages switch without navigation, persist for guests, and follow th
   const guest = await device();
   await guest.goto(origin + "/login");
   const header = guest.locator(".app-top select");
+  await header.waitFor();
   assert.deepEqual(
     await header
       .locator("option")

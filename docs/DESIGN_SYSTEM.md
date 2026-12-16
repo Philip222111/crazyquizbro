@@ -1,5 +1,9 @@
 # MINDCLASH-Designsystem
 
+## Gestalterische Revision vom 10. Dezember 2026
+
+Für neue und geänderte Oberflächen gilt [DESIGN.md](../DESIGN.md). Die historischen Beschreibungen in den folgenden Abschnitten dokumentieren den ursprünglichen Stand. Farben, Typografie, Layout und Effekte richten sich jetzt nach der [Art Direction](design/ART_DIRECTION.md).
+
 Das Designsystem verbindet dunkelblaue Flächen mit violetten Aktionen, Cyan für technische Informationen und kantiger, klarer Geometrie. Die visuelle Hierarchie entsteht aus Typografie, Flächen und Abständen. Verläufe und Leuchteffekte bleiben auf Marke, ausgewählten Gaming-Flächen und integralen Fortschrittsanzeigen begrenzt.
 
 ## Entwicklung und Tests

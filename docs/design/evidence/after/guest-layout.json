@@ -1,0 +1,472 @@
+[
+  {
+    "path": "/",
+    "errors": [],
+    "title": "Quick start",
+    "metrics": {
+      "lcp": 412,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/play",
+    "errors": [],
+    "title": "Play",
+    "metrics": {
+      "lcp": 336,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/universe",
+    "errors": [],
+    "title": "Knowledge universe",
+    "metrics": {
+      "lcp": 64,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/register",
+    "errors": [],
+    "title": "Register",
+    "metrics": {
+      "lcp": 100,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/login",
+    "errors": [],
+    "title": "Sign in",
+    "metrics": {
+      "lcp": 76,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/forgot-password",
+    "errors": [],
+    "title": "Forgot password",
+    "metrics": {
+      "lcp": 68,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/reset-password",
+    "errors": [],
+    "title": "Reset password",
+    "metrics": {
+      "lcp": 60,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/verify-email",
+    "errors": [],
+    "title": "Verify email address",
+    "metrics": {
+      "lcp": 64,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/settings",
+    "errors": [],
+    "title": "Settings",
+    "metrics": {
+      "lcp": 72,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/profile",
+    "errors": [],
+    "title": "Profile",
+    "metrics": {
+      "lcp": 76,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/training",
+    "errors": [],
+    "title": "Training centre",
+    "metrics": {
+      "lcp": 68,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/play/bots",
+    "errors": [],
+    "title": "Bot training",
+    "metrics": {
+      "lcp": 72,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/admin",
+    "errors": [],
+    "title": "No administrator access",
+    "metrics": {
+      "lcp": 84,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/offline",
+    "errors": [],
+    "title": "Offline",
+    "metrics": {
+      "lcp": 76,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/system",
+    "errors": [],
+    "title": "System status",
+    "metrics": {
+      "lcp": 76,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/maintenance",
+    "errors": [],
+    "title": "Maintenance",
+    "metrics": {
+      "lcp": 76,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/error",
+    "errors": [],
+    "title": "Application error",
+    "metrics": {
+      "lcp": 84,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/leaderboards",
+    "errors": [],
+    "title": "Leaderboards",
+    "metrics": {
+      "lcp": 88,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/statistics",
+    "errors": [],
+    "title": "Statistics",
+    "metrics": {
+      "lcp": 88,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/achievements",
+    "errors": [],
+    "title": "Achievements",
+    "metrics": {
+      "lcp": 88,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/friends",
+    "errors": [],
+    "title": "Friends",
+    "metrics": {
+      "lcp": 92,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/clans",
+    "errors": [],
+    "title": "Clans",
+    "metrics": {
+      "lcp": 80,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/messages",
+    "errors": [],
+    "title": "Messages",
+    "metrics": {
+      "lcp": 80,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/events",
+    "errors": [],
+    "title": "Events",
+    "metrics": {
+      "lcp": 84,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/laboratory",
+    "errors": [],
+    "title": "Quiz laboratory",
+    "metrics": {
+      "lcp": 80,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/shop",
+    "errors": [],
+    "title": "Cosmetic shop",
+    "metrics": {
+      "lcp": 88,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/inventory",
+    "errors": [],
+    "title": "Inventory",
+    "metrics": {
+      "lcp": 72,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/play/duel",
+    "errors": [],
+    "title": "Ranked Duel",
+    "metrics": {
+      "lcp": 84,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/play/casual",
+    "errors": [],
+    "title": "Casual",
+    "metrics": {
+      "lcp": 68,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/play/conquest",
+    "errors": [],
+    "title": "Knowledge Conquest",
+    "metrics": {
+      "lcp": 68,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/play/royale",
+    "errors": [],
+    "title": "Knowledge Royale",
+    "metrics": {
+      "lcp": 84,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/play/team",
+    "errors": [],
+    "title": "Team Clash",
+    "metrics": {
+      "lcp": 76,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/play/speedrun",
+    "errors": [],
+    "title": "Speedrun",
+    "metrics": {
+      "lcp": 76,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/play/boss-raid",
+    "errors": [],
+    "title": "Boss Raid",
+    "metrics": {
+      "lcp": 96,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/play/private",
+    "errors": [],
+    "title": "Private Lobby",
+    "metrics": {
+      "lcp": 80,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/profile/design-fixture",
+    "errors": [],
+    "title": "Public profile",
+    "metrics": {
+      "lcp": 104,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/universe/geografie",
+    "errors": [],
+    "title": "Knowledge universe",
+    "metrics": {
+      "lcp": 72,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/missing-route",
+    "errors": [],
+    "title": "Page not found",
+    "metrics": {
+      "lcp": 76,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/settings?bereich=Allgemein",
+    "errors": [],
+    "title": "Settings",
+    "metrics": {
+      "lcp": 72,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/settings?bereich=Sprache",
+    "errors": [],
+    "title": "Settings",
+    "metrics": {
+      "lcp": 68,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/settings?bereich=Profil",
+    "errors": [],
+    "title": "Settings",
+    "metrics": {
+      "lcp": 80,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/settings?bereich=Darstellung",
+    "errors": [],
+    "title": "Settings",
+    "metrics": {
+      "lcp": 68,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/settings?bereich=Audio",
+    "errors": [],
+    "title": "Settings",
+    "metrics": {
+      "lcp": 88,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/settings?bereich=Gameplay",
+    "errors": [],
+    "title": "Settings",
+    "metrics": {
+      "lcp": 100,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/settings?bereich=Datenschutz",
+    "errors": [],
+    "title": "Settings",
+    "metrics": {
+      "lcp": 96,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/settings?bereich=Konto",
+    "errors": [],
+    "title": "Settings",
+    "metrics": {
+      "lcp": 84,
+      "cls": 0
+    },
+    "overflows": []
+  },
+  {
+    "path": "/settings?bereich=Barrierefreiheit",
+    "errors": [],
+    "title": "Settings",
+    "metrics": {
+      "lcp": 72,
+      "cls": 0
+    },
+    "overflows": []
+  }
+]

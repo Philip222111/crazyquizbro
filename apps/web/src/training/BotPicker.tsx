@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { useI18n } from "../i18n/LanguageProvider";
 import { categoryName } from "../i18n/categories";
-import { Bot, ChevronRight } from "lucide-react";
+import { Bot } from "lucide-react";
 import {
   botDifficulties,
   type BotChoice,
   type BotSummary,
 } from "@mindclash/shared/training";
 import { ProfileAvatar } from "../profiles/ProfileArt";
-import { worldStyle } from "../design-system/themes";
 import { Button, Modal } from "../components/ui";
 
 export const behaviorLabels = {
@@ -85,7 +84,7 @@ export function BotPicker({
             >
               {t("Bot")} {i + 1} ·{" "}
               {bots.find((bot) => bot.id === item.personality)?.name ??
-                "Zufall"}
+                t("Zufall")}
             </button>
           ))}
         </nav>
@@ -135,7 +134,6 @@ export function BotPicker({
             className="training-bot"
             key={bot.id}
             type="button"
-            style={worldStyle(bot.avatar)}
             aria-pressed={bot.id === choice.personality}
             disabled={choices.some(
               (other, i) => i !== index && other.personality === bot.id,
@@ -145,19 +143,24 @@ export function BotPicker({
             <ProfileAvatar avatar={bot.avatar} size={42} />
             <strong>{bot.name}</strong>
             <small>{label(behaviorLabels[bot.behavior])}</small>
-            <span>{label(bot.description)}</span>
           </button>
         ))}
       </div>
       {selected && (
-        <p className="training-muted">
-          <ChevronRight size={16} aria-hidden="true" />
-          {selected.name} {t("· Stärken")}{" "}
-          {selected.strengths.map(topic).join(", ") || label("ausgewogen")}{" "}
-          {t("· Schwächen")}{" "}
-          {selected.weaknesses.map(topic).join(", ") ||
-            label("keine Spezialisierung")}
-        </p>
+        <div className="training-opponent" aria-live="polite">
+          <ProfileAvatar avatar={selected.avatar} size={60} />
+          <div>
+            <h3>{selected.name}</h3>
+            <p>{label(selected.description)}</p>
+            <p>
+              {t("Stärken")}{" "}
+              {selected.strengths.map(topic).join(", ") || label("ausgewogen")}{" "}
+              {t("· Schwächen")}{" "}
+              {selected.weaknesses.map(topic).join(", ") ||
+                label("keine Spezialisierung")}
+            </p>
+          </div>
+        </div>
       )}
       <Modal
         open={compare}

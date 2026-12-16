@@ -216,3 +216,7 @@ Technische Referenzabläufe laufen mit autorisierten Testfixtures. Die reguläre
 ### Ergänzung Task 19.2
 
 T19.2-33 bestätigt die kontogebundene Speicherung nachträglich als Pflicht. Sie ist im Produktstand ab 43a6134 umgesetzt. Frühere Hinweise zu lokal gespeicherten Vorlagen beziehen sich auf 19.1. [Prüfstand](../acceptance/TASK_19.md)
+
+## Gestalterische Revision MC-009-R1 · 10. Dezember 2026
+
+Bei Änderungen dieser Task gelten [DESIGN.md](../../DESIGN.md) und der [autorisierte Redesign-Auftrag](sources/GLOBAL_ANTI_SLOP_REDESIGN_WORK_ORDER.md). Sie ersetzen frühere Stilvorgaben für Farbwelt, Effekte, Typografie und Komposition. Die dokumentierten funktionalen Abnahmekriterien und Sicherheitsverträge gelten weiterhin.

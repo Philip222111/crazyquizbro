@@ -78,3 +78,7 @@ Task 15 erstellt den Startpool. Die Match-Engine und Medienauswertung folgen sp�
 **T19.2-C.1 (9. Dezember 2026).** Der Inhaber autorisiert für seine lokale Entwicklung einen explizit konfigurierten, 2FA-geschützten Solo-Redaktionsweg. Er verlangt Beleg-, Versions- und Kategorieprüfung, eine bewusste Sammelentscheidung, separate Veröffentlichung und transaktionales Audit. Die unabhängige Regel T14-003 gilt weiter für die reguläre Redaktion. [Verbindlicher Auftrag, Abschnitte 3–11](sources/TASK_19_2_C_1_WORK_ORDER.md)
 
 Die Kennungen bleiben bei Bestätigung oder Korrektur erhalten. Fehlende Originale und Änderungen werden nach den [Dokumentationsregeln](README.md) nachgetragen.
+
+## Gestalterische Revision MC-009-R1 · 10. Dezember 2026
+
+Bei Änderungen dieser Task gelten [DESIGN.md](../../DESIGN.md) und der [autorisierte Redesign-Auftrag](sources/GLOBAL_ANTI_SLOP_REDESIGN_WORK_ORDER.md). Sie ersetzen frühere Stilvorgaben für Farbwelt, Effekte, Typografie und Komposition. Die dokumentierten funktionalen Abnahmekriterien und Sicherheitsverträge gelten weiterhin.

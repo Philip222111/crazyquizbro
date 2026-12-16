@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import type { ScoringStrategyId } from "@mindclash/shared/scoring";
 import { Button } from "../components/ui";
 import { errorLabel, matchApi, uncertain } from "./api";
-import { MatchAuth } from "./MatchPage";
+import { MatchAuth, MatchBrand } from "./MatchPage";
 
 export default function MatchLab() {
   return (
@@ -52,11 +52,7 @@ function ReferenceForm({ account }: { account: string }) {
   return (
     <main className="match-shell">
       <section className="match-stage match-standalone">
-        <img
-          className="match-brand"
-          src="/branding/mindclash-horizontal.svg"
-          alt="MINDCLASH"
-        />
+        <MatchBrand />
         <h1>Match-Testlabor</h1>
         <p>
           Startet einen Einzelspieler-Referenzmatch mit freigegebenen Fragen der

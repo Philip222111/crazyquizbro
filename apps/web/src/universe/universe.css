@@ -2,9 +2,9 @@
   padding-block: 0;
 }
 .ku-page {
-  --ku-mint: #8aeadb;
-  --ku-line: #334462;
-  --ku-surface: #111a2a;
+  --ku-mint: var(--primary-light);
+  --ku-line: var(--border);
+  --ku-surface: var(--surface);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
@@ -26,40 +26,17 @@
   display: none;
 }
 .ku-page mark {
-  color: #071721;
+  color: var(--surface);
   background: var(--ku-mint);
   border-radius: 0.12rem;
 }
 .ku-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: 1rem;
-  min-height: 11rem;
-  padding: clamp(1rem, 2.4vw, 1.9rem);
-  border: 1px solid #385471;
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(ellipse at 87% 30%, #183a50 0%, transparent 58%),
-    linear-gradient(120deg, #101d32, #0d1527 70%);
-}
-.ku-hero::before {
-  content: "";
-  position: absolute;
-  inset: -62% -3% -39% 43%;
-  z-index: -1;
-  transform: rotate(-18deg);
-  border-radius: 50%;
-  background: repeating-radial-gradient(
-    ellipse at center,
-    transparent 0 32px,
-    #70c0dd36 33px,
-    transparent 34px 52px
-  );
-  mask-image: radial-gradient(ellipse, #000 15%, transparent 72%);
+  gap: var(--space-4);
+  padding: var(--space-4) 0 var(--space-6);
+  border-bottom: 2px solid var(--text);
 }
 .ku-page p.ku-eyebrow {
   display: flex;
@@ -75,7 +52,7 @@
 .ku-detail h1 {
   margin-block: 0.55rem;
   font-weight: 800;
-  font-size: clamp(2rem, 5vw, 4.8rem);
+  font-size: var(--text-page);
   line-height: 1.02;
   letter-spacing: -0.055em;
 }
@@ -95,8 +72,8 @@
 .ku-hero-stats div {
   display: grid;
   gap: 0.25rem;
-  background: #111d2fe6;
-  border: 1px solid #415976;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   min-width: 0;
   padding: 0.65rem;
@@ -106,7 +83,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
-  color: #cbd9e9;
+  color: var(--muted);
   font-size: var(--text-xs);
   overflow-wrap: anywhere;
 }
@@ -160,9 +137,9 @@
   flex: 1 1 18rem;
   min-width: 0;
   padding-inline: 0.7rem 0.2rem;
-  border: 1px solid #526783;
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
-  background: #0c1526;
+  background: var(--surface);
 }
 .ku-search input {
   flex: 1;
@@ -171,7 +148,7 @@
   color: var(--text);
 }
 .ku-search input::placeholder {
-  color: #9cafc9;
+  color: var(--muted);
 }
 .ku-search svg {
   flex: none;
@@ -185,23 +162,23 @@
   text-align: left;
 }
 .ku-page .ds-button--outline {
-  background: #17263b;
+  background: var(--surface);
 }
 .ku-page .ds-button--outline:hover:not(:disabled) {
   border-color: var(--ku-mint);
-  background: #223854;
+  background: var(--raised);
 }
 .ku-page .ds-button[aria-pressed="true"] {
   border-color: var(--ku-mint);
-  background: #1b3a45;
-  color: #c9fff3;
+  background: var(--raised);
+  color: var(--text);
 }
 .ku-page select {
   min-height: 44px;
   padding: 0.55rem 0.5rem;
-  border: 1px solid #526783;
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
-  background: #121f32;
+  background: var(--surface);
   color: var(--text);
 }
 .ku-filters label,
@@ -248,18 +225,18 @@
   min-height: 41px;
   text-align: left;
   padding: 0.45rem 0.65rem;
-  color: #d1dded;
-  background: #19263b;
+  color: var(--text);
+  background: var(--surface);
   border: 1px solid transparent;
   font-size: var(--text-xs);
 }
 .ku-sector-buttons button[aria-pressed="true"] {
   border-color: var(--sector, var(--ku-mint));
-  background: #273852;
+  background: var(--raised);
 }
 .ku-sector-buttons button:hover {
   border-color: var(--sector, var(--ku-mint));
-  background: #273852;
+  background: var(--raised);
 }
 .ku-sector-buttons i {
   background: var(--sector);
@@ -312,13 +289,7 @@
   top: 0.8rem;
 }
 .ku-atlas {
-  background-color: #080f20;
-  background-image: radial-gradient(
-    circle at center,
-    #172c4b 0%,
-    #0b1528 56%,
-    #070d1b 100%
-  );
+  background: var(--surface);
   overflow: hidden;
 }
 .ku-map-heading {
@@ -327,10 +298,10 @@
   gap: 0.35rem 1rem;
   flex-wrap: wrap;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid #2b3c59;
+  border-bottom: 1px solid var(--border);
 }
 .ku-map-heading span {
-  color: #aebfd8;
+  color: var(--muted);
   font-size: var(--text-xs);
 }
 .ku-viewport {
@@ -342,16 +313,7 @@
   touch-action: none;
   isolation: isolate;
   user-select: none;
-  background-image:
-    radial-gradient(circle at 12% 28%, #aac2e866 0 1px, transparent 1.5px),
-    radial-gradient(circle at 68% 65%, #aac2e855 0 1px, transparent 1.5px),
-    linear-gradient(90deg, #5672931b 1px, transparent 1px),
-    linear-gradient(#5672931b 1px, transparent 1px);
-  background-size:
-    147px 149px,
-    91px 103px,
-    30px 30px,
-    30px 30px;
+  background: var(--background);
 }
 .ku-viewport[data-dragging="true"] {
   cursor: grabbing;
@@ -374,7 +336,7 @@
   stroke-width: 1;
 }
 .ku-orbits :is(ellipse, circle) {
-  stroke: #83a2ce60;
+  stroke: var(--control-border);
   stroke-dasharray: 3 5;
 }
 .ku-orbit-line {
@@ -391,17 +353,17 @@
   justify-items: center;
   gap: 0.3rem;
   font: 700 12px var(--font-mono);
-  color: #d8e8ff;
+  color: var(--text);
   pointer-events: none;
 }
 .ku-core img {
-  filter: drop-shadow(0 0 17px #81acdabb);
+  filter: none;
 }
 .ku-sector-label {
   position: absolute;
   border-left: 2px solid var(--sector);
   padding-left: 0.45rem;
-  color: var(--sector);
+  color: var(--text);
   font: 700 13px var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -418,7 +380,7 @@
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
-  color: #e9f0ff;
+  color: var(--text);
   font-size: 15px;
   line-height: 1.15;
 }
@@ -431,8 +393,8 @@
   outline-offset: 2px;
 }
 .ku-planet-name {
-  color: #e9f0ff;
-  background: #111d33;
+  color: var(--text);
+  background: var(--surface);
   border-radius: 0.25rem;
   max-width: 100%;
   padding: 0.12rem 0.25rem;
@@ -447,110 +409,29 @@
   font-size: 11px;
 }
 .ku-planet[aria-pressed="true"] .ku-planet-name {
-  color: #071e20;
+  color: var(--surface);
   background: var(--ku-mint);
 }
 .ku-orb {
-  position: relative;
-  isolation: isolate;
   display: inline-grid;
+  position: relative;
   place-items: center;
-  width: 3.2rem;
-  aspect-ratio: 1;
-  flex: none;
-  border: 1px solid var(--world-accent);
-  color: var(--world-accent);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 28% 22%,
-    color-mix(in srgb, var(--world-primary) 52%, #1b293e),
-    #121b32 76%
-  );
-  box-shadow:
-    inset -5px -8px 12px #080f245c,
-    0 0 14px color-mix(in srgb, var(--world-primary) 30%, transparent);
-  transition: transform var(--duration-fast) var(--ease);
-}
-.ku-orb > svg {
-  width: 50%;
-  height: 50%;
-  filter: drop-shadow(0 1px 2px #080c1b);
+  min-width: 2.7rem;
+  height: 2.35rem;
+  padding-inline: 0.3rem;
+  border: 1px solid var(--control-border);
+  border-bottom: 3px solid var(--primary);
+  background: var(--surface);
+  color: var(--primary-light);
+  font: var(--weight-bold) 1.05rem / 1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 .ku-orb .ku-orb-favorite {
   position: absolute;
-  top: -2px;
-  right: -4px;
-  width: 0.8rem;
-  height: 0.8rem;
-  color: #ffe6a3;
-}
-.ku-orb-pattern {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  opacity: 0.29;
-  background: repeating-linear-gradient(
-    25deg,
-    transparent 0 8px,
-    currentColor 9px,
-    transparent 10px 14px
-  );
-}
-.ku-orb[data-sector="kosmos"] .ku-orb-pattern {
-  background: repeating-radial-gradient(
-    ellipse at 22% 31%,
-    transparent 0 7px,
-    currentColor 8px,
-    transparent 9px 15px
-  );
-}
-.ku-orb[data-sector="zukunft"] .ku-orb-pattern {
-  background:
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 6px,
-      currentColor 7px,
-      transparent 8px 12px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 7px,
-      currentColor 8px,
-      transparent 9px 15px
-    );
-}
-.ku-orb[data-sector="kultur"] .ku-orb-pattern {
-  background: radial-gradient(circle, currentColor 1px, transparent 2px)
-    center/7px 7px;
-}
-.ku-orb[data-sector="alltag"] .ku-orb-pattern {
-  background: repeating-linear-gradient(
-    135deg,
-    currentColor 0 1px,
-    transparent 2px 8px
-  );
-}
-.ku-orb[data-sector="wettbewerb"] .ku-orb-pattern {
-  background: conic-gradient(
-    from 25deg,
-    currentColor,
-    transparent 10%,
-    currentColor 12%,
-    transparent 25%,
-    currentColor 30%,
-    transparent 70%,
-    currentColor 85%,
-    transparent
-  );
-}
-.ku-planet:is(:hover, [aria-pressed="true"]) .ku-orb,
-.ku-result:hover .ku-orb {
-  transform: translateY(-2px) scale(1.07);
-}
-.ku-planet[aria-pressed="true"] .ku-orb {
-  outline: 2px solid var(--ku-mint);
-  outline-offset: 3px;
+  top: -0.35rem;
+  right: -0.35rem;
+  background: var(--surface);
+  color: var(--primary);
 }
 .ku-map-tools {
   display: flex;
@@ -559,8 +440,8 @@
   flex-wrap: wrap;
   gap: 0.3rem;
   padding: 0.65rem;
-  border-top: 1px solid #2b3c59;
-  background: #101b2c;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
 }
 .ku-zoom {
   min-width: 3.2rem;
@@ -585,6 +466,7 @@
   min-width: 0;
 }
 .ku-page .ku-result {
+  color: var(--text);
   display: flex;
   gap: 0.8rem;
   width: 100%;
@@ -602,7 +484,7 @@
 }
 .ku-page .ku-result:is(:hover, [aria-pressed="true"]) {
   border-color: var(--ku-mint);
-  background: #1a2d42;
+  background: var(--raised);
 }
 .ku-result-copy {
   display: grid;
@@ -636,9 +518,7 @@
   padding: clamp(0.8rem, 2vw, 1.5rem);
 }
 .ku-detail .ku-detail-copy {
-  background:
-    radial-gradient(ellipse at 80% 0%, #1d3b52, transparent 68%),
-    var(--ku-surface);
+  background: var(--surface);
 }
 .ku-detail-heading {
   display: flex;
@@ -682,7 +562,7 @@
   align-items: center;
   min-height: 44px;
   padding: 0.6rem;
-  background: #18263c;
+  background: var(--surface);
   border: 1px solid var(--ku-line);
   border-radius: var(--radius-sm);
 }
@@ -722,7 +602,7 @@
 .ku-selection-items li,
 .ku-compare-items li {
   padding: 0.35rem 0.55rem;
-  background: #18263a;
+  background: var(--surface);
   border: 1px solid var(--ku-line);
   border-radius: var(--radius-sm);
   min-width: 0;
@@ -813,5 +693,33 @@
   .ku-page :is(.ku-map, .ku-orb, .ku-roulette-result, .ku-result) {
     animation: none;
     transition: none;
+  }
+}
+
+.ku-hero-stats div {
+  border: 0;
+  border-inline-start: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+.ku-hero-stats dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ku-detail .ku-orb {
+  height: auto;
+  min-height: 3rem;
+  width: auto;
+}
+.ku-orbits line {
+  stroke: var(--primary);
+}
+.ku-sector-label {
+  text-transform: none;
+  letter-spacing: normal;
+}
+@media (max-width: 840px) {
+  .ku-hero {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

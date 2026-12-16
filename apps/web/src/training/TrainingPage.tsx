@@ -1,14 +1,6 @@
 import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import {
-  ArrowRight,
-  Bot,
-  Crosshair,
-  Flag,
-  Orbit,
-  Timer,
-  Zap,
-} from "lucide-react";
+
 import {
   Link,
   useLocation,
@@ -40,14 +32,6 @@ import { SavedTrainingPresets } from "./SavedTrainingPresets";
 import { TrainingStats } from "./TrainingStats";
 import "./training.css";
 
-const modeIcons = {
-  SOLO_STANDARD: Zap,
-  SOLO_RELAXED: Timer,
-  CATEGORY_TRAINING: Orbit,
-  DIFFICULTY_TRAINING: Crosshair,
-  BOT_DUEL: Bot,
-  BOT_ARENA: Flag,
-};
 const difficultyLabels = {
   EASY: "Einfach",
   MEDIUM: "Mittel",
@@ -335,357 +319,384 @@ function TrainingCenter({
   const locked = busy || retry;
   return (
     <div className="training-hub">
-      <section className="training-hero">
+      <section className="training-hero" aria-labelledby="training-quick">
         <div>
-          <h2>{t("Dein nächstes Training")}</h2>
-          <p>
-            {t(
-              "Wissenswelten gezielt wiederholen oder echte Duelle gegen computergesteuerte Gegner spielen.",
-            )}
+          <h2 id="training-quick">{t("Dein nächstes Training")}</h2>
+          <p className="training-spec">
+            <span>
+              {label(trainingModeCatalog[quickTraining.trainingMode].name)}
+            </span>
+            <span>
+              {quickTraining.questionCount} {t("Fragen")}
+            </span>
+            <span>
+              {quickTraining.answerMs / 1000} {t("Sekunden")}
+            </span>
           </p>
-          <div className="training-actions">
-            <Button
-              disabled={locked}
-              onClick={() => void check(quickTraining, true)}
-            >
-              <Zap size={18} aria-hidden="true" />{" "}
-              {t("Schnelltraining starten")}
-            </Button>
-            <Button
-              disabled={locked}
-              variant="outline"
-              onClick={() => {
-                choose(quickTraining);
-                void check(quickTraining, false);
-              }}
-            >
-              {t("Schnelltraining konfigurieren")}
-            </Button>
-          </div>
         </div>
-        <div className="training-hero-sigil" aria-hidden="true">
-          <Orbit strokeWidth={0.9} />
+        <div className="training-actions">
+          <Button
+            disabled={locked}
+            onClick={() => void check(quickTraining, true)}
+          >
+            {t("Schnelltraining starten")}
+          </Button>
+          <Button
+            disabled={locked}
+            variant="outline"
+            onClick={() => {
+              choose(quickTraining);
+              document.getElementById("training-config")?.focus();
+              void check(quickTraining, false);
+            }}
+          >
+            {t("Schnelltraining konfigurieren")}
+          </Button>
         </div>
       </section>
-      <section aria-labelledby="training-modes" className="training-panel">
-        <h2 id="training-modes">{t("Trainingsmodus")}</h2>
-        <div className="training-modes">
-          {trainingModes.map((mode) => {
-            const Icon = modeIcons[mode];
-            return (
-              <button
-                className="training-mode"
-                disabled={locked}
-                key={mode}
-                type="button"
-                aria-pressed={config.trainingMode === mode}
-                onClick={() => choose(changeMode(config, mode))}
-              >
-                <Icon aria-hidden="true" />
-                <strong>{label(trainingModeCatalog[mode].name)}</strong>
-                <span>{label(trainingModeCatalog[mode].description)}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-      <section className="training-panel" aria-labelledby="training-config">
-        <div className="training-section-head">
-          <div>
-            <h2 id="training-config">{t("Match konfigurieren")}</h2>
-            <p>{t("Single Choice · Ungewertet")}</p>
+      <div className="training-workbench">
+        <section aria-labelledby="training-modes" className="training-panel">
+          <h2 id="training-modes">{t("Trainingsmodus")}</h2>
+          <div className="training-modes">
+            {trainingModes.map((mode) => {
+              return (
+                <button
+                  className="training-mode"
+                  disabled={locked}
+                  key={mode}
+                  type="button"
+                  aria-pressed={config.trainingMode === mode}
+                  onClick={() => choose(changeMode(config, mode))}
+                >
+                  <span className="training-selection" aria-hidden="true" />
+                  <strong>{label(trainingModeCatalog[mode].name)}</strong>
+                  <span>{label(trainingModeCatalog[mode].description)}</span>
+                </button>
+              );
+            })}
           </div>
-          <label className="training-field">
-            {t("Vorlage")}
-            <select
+        </section>
+        <div className="training-setup">
+          <section className="training-panel" aria-labelledby="training-config">
+            <div className="training-section-head">
+              <div>
+                <h2 id="training-config" tabIndex={-1}>
+                  {t("Match konfigurieren")}
+                </h2>
+                <p>{t("Single Choice · Ungewertet")}</p>
+              </div>
+              <label className="training-field">
+                {t("Vorlage")}
+                <select
+                  disabled={locked}
+                  value=""
+                  onChange={(event) => {
+                    const preset = catalog.presets[Number(event.target.value)];
+                    if (preset) {
+                      const next = changeMode(
+                        config,
+                        preset.config.trainingMode,
+                      );
+                      choose({
+                        ...next,
+                        ...preset.config,
+                        difficulties:
+                          "difficulties" in preset.config
+                            ? [...preset.config.difficulties]
+                            : next.difficulties,
+                        bots:
+                          "bots" in preset.config
+                            ? [...preset.config.bots]
+                            : next.bots,
+                      });
+                    }
+                  }}
+                >
+                  <option value="">{t("Vorlage auswählen")}</option>
+                  {catalog.presets.map((item, i) => (
+                    <option value={i} key={item.name}>
+                      {label(item.name)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <SavedTrainingPresets
+              account={account}
+              config={config}
               disabled={locked}
-              value=""
-              onChange={(event) => {
-                const preset = catalog.presets[Number(event.target.value)];
-                if (preset) {
-                  const next = changeMode(config, preset.config.trainingMode);
-                  choose({
-                    ...next,
-                    ...preset.config,
-                    difficulties:
-                      "difficulties" in preset.config
-                        ? [...preset.config.difficulties]
-                        : next.difficulties,
-                    bots:
-                      "bots" in preset.config
-                        ? [...preset.config.bots]
-                        : next.bots,
-                  });
-                }
+              onLoad={(saved) => {
+                choose(saved);
+                if (saved.rootIds.length || saved.categoryIds.length)
+                  setTopicsOpen(true);
               }}
-            >
-              <option value="">{t("Vorlage auswählen")}</option>
-              {catalog.presets.map((item, i) => (
-                <option value={i} key={item.name}>
-                  {label(item.name)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <SavedTrainingPresets
-          account={account}
-          config={config}
-          disabled={locked}
-          onLoad={(saved) => {
-            choose(saved);
-            if (saved.rootIds.length || saved.categoryIds.length)
-              setTopicsOpen(true);
-          }}
-        />
-        <div className="training-form">
-          <label className="training-field">
-            {t("Fragenanzahl")}
-            <select
-              disabled={locked}
-              value={config.questionCount}
-              onChange={(event) =>
-                patch({ questionCount: Number(event.target.value) })
-              }
-            >
-              {[...new Set([5, 10, 15, 20, 30, config.questionCount])]
-                .sort((a, b) => a - b)
-                .map((value) => (
-                  <option key={value} value={value}>
-                    {value} {t("Fragen")}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label className="training-field">
-            {t("Antwortzeit")}
-            <select
-              disabled={relaxed || locked}
-              value={config.answerMs}
-              onChange={(event) =>
-                patch({ answerMs: Number(event.target.value) })
-              }
-            >
-              {trainingTimes
-                .filter((value) =>
-                  relaxed ? value === 120000 : value < 120000,
-                )
-                .map((value) => (
-                  <option key={value} value={value}>
-                    {value / 1000} {t("Sekunden")}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label className="training-field">
-            {t("Bewertung")}
-            <select
-              disabled={relaxed || locked}
-              value={config.scoringStrategy}
-              onChange={(event) =>
-                patch({
-                  scoringStrategy:
-                    event.target.value === "PURE_ACCURACY"
-                      ? "PURE_ACCURACY"
-                      : "STANDARD",
-                })
-              }
-            >
-              <option value="STANDARD">
-                {t("Standard · Basis, Tempo und Combo")}
-              </option>
-              <option value="PURE_ACCURACY">
-                {t("Pure Accuracy · Basispunkte")}
-              </option>
-            </select>
-          </label>
-          {config.trainingMode === "BOT_ARENA" && (
-            <label className="training-field">
-              {t("Anzahl Computergegner")}
-              <select
-                disabled={locked}
-                value={config.bots.length}
-                onChange={(event) => {
-                  const bots = config.bots.slice(0, Number(event.target.value));
-                  if (bots.length < Number(event.target.value))
-                    bots.push({ personality: null, difficulty: "CASUAL" });
-                  patch({ bots });
-                }}
-              >
-                <option value={2}>{t("2 Bots")}</option>
-                <option value={3}>{t("3 Bots")}</option>
-              </select>
-            </label>
-          )}
-        </div>
-        <fieldset className="training-choices" disabled={locked}>
-          <legend>{t("Frageschwierigkeit")}</legend>
-          {difficulties.map((item) => (
-            <label key={item}>
-              <input
-                type="checkbox"
-                checked={config.difficulties.includes(item)}
-                onChange={() =>
-                  patch({
-                    difficulties: config.difficulties.includes(item)
-                      ? config.difficulties.filter((level) => level !== item)
-                      : [...config.difficulties, item],
-                  })
-                }
-              />
-              {label(difficultyLabels[item])}
-            </label>
-          ))}
-          <label>
-            <input
-              type="checkbox"
-              checked={config.ascending}
-              onChange={(event) => patch({ ascending: event.target.checked })}
-            />{" "}
-            {t("Aufsteigend")}
-          </label>
-          {!config.bots.length && (
-            <label>
-              <input
-                type="checkbox"
-                checked={config.reviewMistakes}
-                onChange={(event) =>
-                  patch({ reviewMistakes: event.target.checked })
-                }
-              />{" "}
-              {t("Früher falsch beantwortete Fragen")}
-            </label>
-          )}
-        </fieldset>
-        <Button
-          variant="outline"
-          aria-expanded={topicsOpen}
-          disabled={locked}
-          onClick={() => setTopicsOpen(!topicsOpen)}
-        >
-          {t("Wissenswelten")}{" "}
-          {config.rootIds.length + config.categoryIds.length || "· alle"}
-        </Button>
-        {topicsOpen && (
-          <div className="training-topics">
-            <div className="training-actions">
-              <Button
-                disabled={locked}
-                variant="ghost"
-                onClick={() => patch({ rootIds: [], categoryIds: [] })}
-              >
-                {t("Alle Wissenswelten")}
-              </Button>
-              {Boolean(profile?.knowledge.favorites.length) && (
-                <Button
+            />
+            <div className="training-form">
+              <label className="training-field">
+                {t("Fragenanzahl")}
+                <select
                   disabled={locked}
-                  variant="ghost"
-                  onClick={() =>
-                    choose(
-                      withTopics(config, profile!.knowledge.favorites, nodes),
-                    )
+                  value={config.questionCount}
+                  onChange={(event) =>
+                    patch({ questionCount: Number(event.target.value) })
                   }
                 >
-                  {t("Favoriten übernehmen")}
-                </Button>
-              )}
-              {Boolean(profile?.knowledge.loadout.length) && (
-                <Button
-                  disabled={locked}
-                  variant="ghost"
-                  onClick={() =>
-                    choose(
-                      withTopics(config, profile!.knowledge.loadout, nodes),
-                    )
+                  {[...new Set([5, 10, 15, 20, 30, config.questionCount])]
+                    .sort((a, b) => a - b)
+                    .map((value) => (
+                      <option key={value} value={value}>
+                        {value} {t("Fragen")}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <label className="training-field">
+                {t("Antwortzeit")}
+                <select
+                  disabled={relaxed || locked}
+                  value={config.answerMs}
+                  onChange={(event) =>
+                    patch({ answerMs: Number(event.target.value) })
                   }
                 >
-                  {t("Themen-Loadout übernehmen")}
-                </Button>
+                  {trainingTimes
+                    .filter((value) =>
+                      relaxed ? value === 120000 : value < 120000,
+                    )
+                    .map((value) => (
+                      <option key={value} value={value}>
+                        {value / 1000} {t("Sekunden")}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <label className="training-field">
+                {t("Bewertung")}
+                <select
+                  disabled={relaxed || locked}
+                  value={config.scoringStrategy}
+                  onChange={(event) =>
+                    patch({
+                      scoringStrategy:
+                        event.target.value === "PURE_ACCURACY"
+                          ? "PURE_ACCURACY"
+                          : "STANDARD",
+                    })
+                  }
+                >
+                  <option value="STANDARD">
+                    {t("Standard · Basis, Tempo und Combo")}
+                  </option>
+                  <option value="PURE_ACCURACY">
+                    {t("Pure Accuracy · Basispunkte")}
+                  </option>
+                </select>
+              </label>
+              {config.trainingMode === "BOT_ARENA" && (
+                <label className="training-field">
+                  {t("Anzahl Computergegner")}
+                  <select
+                    disabled={locked}
+                    value={config.bots.length}
+                    onChange={(event) => {
+                      const bots = config.bots.slice(
+                        0,
+                        Number(event.target.value),
+                      );
+                      if (bots.length < Number(event.target.value))
+                        bots.push({ personality: null, difficulty: "CASUAL" });
+                      patch({ bots });
+                    }}
+                  >
+                    <option value={2}>{t("2 Bots")}</option>
+                    <option value={3}>{t("3 Bots")}</option>
+                  </select>
+                </label>
               )}
             </div>
-            <fieldset className="training-topic-options" disabled={locked}>
-              <legend>{t("Bis zu zwölf aktive Themen")}</legend>
-              {nodes.map((node) => (
-                <label data-child={!!node.parentId} key={node.id}>
+            <fieldset className="training-choices" disabled={locked}>
+              <legend>{t("Frageschwierigkeit")}</legend>
+              {difficulties.map((item) => (
+                <label key={item}>
                   <input
                     type="checkbox"
-                    checked={
-                      config.rootIds.includes(node.id) ||
-                      config.categoryIds.includes(node.id)
+                    checked={config.difficulties.includes(item)}
+                    onChange={() =>
+                      patch({
+                        difficulties: config.difficulties.includes(item)
+                          ? config.difficulties.filter(
+                              (level) => level !== item,
+                            )
+                          : [...config.difficulties, item],
+                      })
                     }
-                    onChange={() => topicChange(node.id)}
                   />
-                  {node.name}
+                  {label(difficultyLabels[item])}
                 </label>
               ))}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={config.ascending}
+                  onChange={(event) =>
+                    patch({ ascending: event.target.checked })
+                  }
+                />{" "}
+                {t("Aufsteigend")}
+              </label>
+              {!config.bots.length && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={config.reviewMistakes}
+                    onChange={(event) =>
+                      patch({ reviewMistakes: event.target.checked })
+                    }
+                  />{" "}
+                  {t("Früher falsch beantwortete Fragen")}
+                </label>
+              )}
             </fieldset>
-          </div>
-        )}
-      </section>
-      {!!config.bots.length && (
-        <BotPicker
-          bots={catalog.bots}
-          choices={config.bots}
-          update={(bots) => patch({ bots })}
-        />
-      )}
-      <section
-        className="training-panel training-actions"
-        aria-label={t("Training starten")}
-      >
-        <Button disabled={locked} onClick={() => void check(config, true)}>
-          {t("Training starten")} <ArrowRight size={18} aria-hidden="true" />
-        </Button>
-        <Button
-          variant="outline"
-          disabled={locked}
-          onClick={() => void check(config, false)}
-        >
-          {t("Fragenbestand prüfen")}
-        </Button>
-        {stats?.lastConfig && (
-          <Button
-            variant="ghost"
-            disabled={locked}
-            onClick={() => choose(stats.lastConfig!)}
+            <Button
+              variant="outline"
+              aria-expanded={topicsOpen}
+              disabled={locked}
+              onClick={() => setTopicsOpen(!topicsOpen)}
+            >
+              {config.rootIds.length + config.categoryIds.length
+                ? t("Wissenswelten") +
+                  " · " +
+                  (config.rootIds.length + config.categoryIds.length)
+                : t("Alle Wissenswelten")}
+            </Button>
+            {topicsOpen && (
+              <div className="training-topics">
+                <div className="training-actions">
+                  <Button
+                    disabled={locked}
+                    variant="ghost"
+                    onClick={() => patch({ rootIds: [], categoryIds: [] })}
+                  >
+                    {t("Alle Wissenswelten")}
+                  </Button>
+                  {Boolean(profile?.knowledge.favorites.length) && (
+                    <Button
+                      disabled={locked}
+                      variant="ghost"
+                      onClick={() =>
+                        choose(
+                          withTopics(
+                            config,
+                            profile!.knowledge.favorites,
+                            nodes,
+                          ),
+                        )
+                      }
+                    >
+                      {t("Favoriten übernehmen")}
+                    </Button>
+                  )}
+                  {Boolean(profile?.knowledge.loadout.length) && (
+                    <Button
+                      disabled={locked}
+                      variant="ghost"
+                      onClick={() =>
+                        choose(
+                          withTopics(config, profile!.knowledge.loadout, nodes),
+                        )
+                      }
+                    >
+                      {t("Themen-Loadout übernehmen")}
+                    </Button>
+                  )}
+                </div>
+                <fieldset className="training-topic-options" disabled={locked}>
+                  <legend>{t("Bis zu zwölf aktive Themen")}</legend>
+                  {nodes.map((node) => (
+                    <label data-child={!!node.parentId} key={node.id}>
+                      <input
+                        type="checkbox"
+                        checked={
+                          config.rootIds.includes(node.id) ||
+                          config.categoryIds.includes(node.id)
+                        }
+                        onChange={() => topicChange(node.id)}
+                      />
+                      {node.name}
+                    </label>
+                  ))}
+                </fieldset>
+              </div>
+            )}
+          </section>
+          {!!config.bots.length && (
+            <BotPicker
+              bots={catalog.bots}
+              choices={config.bots}
+              update={(bots) => patch({ bots })}
+            />
+          )}
+          <section
+            className="training-panel training-actions"
+            aria-label={t("Training starten")}
           >
-            {t("Letzte Konfiguration laden")}
-          </Button>
-        )}
-        {availability && (
-          <p role="status">
-            {availability.canStart
-              ? t("{count} geeignete Fragen gefunden.", {
-                  count: availability.available,
-                })
-              : t(
-                  "Zu wenige freigegebene Fragen. Maximal {count} Fragen mit dieser Konfiguration.",
-                  { count: availability.maximum },
-                )}
-          </p>
-        )}
-        {availability && !availability.canStart && availability.maximum > 0 && (
-          <Button
-            variant="outline"
-            disabled={locked}
-            onClick={() => patch({ questionCount: availability.maximum })}
-          >
-            {availability.maximum} {t("verfügbare Fragen übernehmen")}
-          </Button>
-        )}
-        {notice && <p role="alert">{label(notice)}</p>}
-        {retry && intent.current && (
-          <Button
-            disabled={busy}
-            variant="outline"
-            onClick={() =>
-              void run(intent.current!.key, intent.current!.execute)
-            }
-          >
-            {t("Dieselbe Anfrage wiederholen")}
-          </Button>
-        )}
-      </section>
+            <Button disabled={locked} onClick={() => void check(config, true)}>
+              {t("Training starten")}
+            </Button>
+            <Button
+              variant="outline"
+              disabled={locked}
+              onClick={() => void check(config, false)}
+            >
+              {t("Fragenbestand prüfen")}
+            </Button>
+            {stats?.lastConfig && (
+              <Button
+                variant="ghost"
+                disabled={locked}
+                onClick={() => choose(stats.lastConfig!)}
+              >
+                {t("Letzte Konfiguration laden")}
+              </Button>
+            )}
+            {availability && (
+              <p role="status">
+                {availability.canStart
+                  ? t("{count} geeignete Fragen gefunden.", {
+                      count: availability.available,
+                    })
+                  : t(
+                      "Zu wenige freigegebene Fragen. Maximal {count} Fragen mit dieser Konfiguration.",
+                      { count: availability.maximum },
+                    )}
+              </p>
+            )}
+            {availability &&
+              !availability.canStart &&
+              availability.maximum > 0 && (
+                <Button
+                  variant="outline"
+                  disabled={locked}
+                  onClick={() => patch({ questionCount: availability.maximum })}
+                >
+                  {availability.maximum} {t("verfügbare Fragen übernehmen")}
+                </Button>
+              )}
+            {notice && <p role="alert">{label(notice)}</p>}
+            {retry && intent.current && (
+              <Button
+                disabled={busy}
+                variant="outline"
+                onClick={() =>
+                  void run(intent.current!.key, intent.current!.execute)
+                }
+              >
+                {t("Dieselbe Anfrage wiederholen")}
+              </Button>
+            )}
+          </section>
+        </div>
+      </div>
       <TrainingStats stats={stats} repeat={repeat} busy={locked} />
     </div>
   );

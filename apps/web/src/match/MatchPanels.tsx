@@ -1,15 +1,5 @@
 import { useI18n } from "../i18n/LanguageProvider";
-import {
-  Check,
-  Circle,
-  Clock3,
-  Crosshair,
-  Flag,
-  Radio,
-  Swords,
-  UsersRound,
-  X,
-} from "lucide-react";
+import { Check, Clock3, Radio, X } from "lucide-react";
 import { profileAccents, profileDefaults } from "@mindclash/shared";
 import type {
   AnswerOutcome,
@@ -92,16 +82,18 @@ export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
                 ? X
                 : outcome === "TIMEOUT"
                   ? Clock3
-                  : active
-                    ? Crosshair
-                    : Circle;
+                  : null;
           return (
             <li
               key={n}
               data-outcome={outcome ?? (active ? "current" : "pending")}
               aria-current={active ? "step" : undefined}
             >
-              <Icon size={12} aria-hidden="true" />
+              {Icon ? (
+                <Icon size={14} aria-hidden="true" />
+              ) : (
+                <b aria-hidden="true">{n}</b>
+              )}
               <span className="match-sr">
                 {t("Runde")} {n},{" "}
                 {outcome
@@ -132,8 +124,7 @@ export function Participants({ snapshot }: { snapshot: GameSnapshot }) {
   return (
     <aside className="match-participants" aria-labelledby="match-participants">
       <h2 id="match-participants">
-        <UsersRound size={17} aria-hidden="true" /> {t("Teilnehmer")}{" "}
-        <span>{ordered.length}</span>
+        {t("Teilnehmer")} <span>{ordered.length}</span>
       </h2>
       <ul>
         {ordered.map(
@@ -217,7 +208,6 @@ export function Preparation({
         : undefined;
   return (
     <section className="match-stage match-preparation">
-      <Swords className="match-stage-emblem" size={42} aria-hidden="true" />
       <h1>{t("Matchvorbereitung")}</h1>
       <p>
         {snapshot.scoring?.strategy === "PURE_ACCURACY"
@@ -305,7 +295,6 @@ export function MatchCompletion({
   if (snapshot.phase !== "COMPLETED")
     return (
       <section className="match-stage match-finish">
-        <Flag className="match-stage-emblem" size={42} aria-hidden="true" />
         <h1>
           {snapshot.phase === "CANCELLED"
             ? t("Match abgebrochen")
@@ -327,7 +316,6 @@ export function MatchCompletion({
   );
   return (
     <section className="match-stage match-finish">
-      <Flag className="match-stage-emblem" size={42} aria-hidden="true" />
       <h1>{t("Match abgeschlossen")}</h1>
       {resultError && (
         <div role="alert">

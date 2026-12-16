@@ -74,3 +74,7 @@ Der Browserrouter verbindet einen zentralen Routenkatalog mit dem persistenten [
 ## Sprachpräferenz und kanonische Redaktion
 
 Die Sprache ist eine Kontoeinstellung. Gäste speichern sie im Browser. Kategorie-IDs, Berechtigungen, Audit-Aktionen, die serverseitige Wertung und die Zuordnung zu stabilen Antworten gelten sprachübergreifend. Die Engine fixiert Sprachfassung und Revision bei der Matchanlage. [Lokalisierung](docs/LOCALIZATION_ARCHITECTURE.md) · [Redaktion und historische Revisionen](docs/QUESTION_TRANSLATION_WORKFLOW.md)
+
+## Frontend · globale Gestaltungsrevision
+
+Die bestehende React-Routenstruktur teilt semantische Tokens und UI-Komponenten. App-Shell, Weltregister, Spielvorbereitung, Match und Administration wählen eigene Layouts nach Aufgabe. Die dunkle Matchpalette ist innerhalb der Match-Shell gekapselt. Kontobezogene Statistik verwendet die vorhandene Trainings-API und wird für angemeldete Spieler geladen. [Verbindliche Regeln](DESIGN.md)

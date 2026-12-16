@@ -131,3 +131,7 @@ Der Gastzustand hat keine serverseitige Sitzung. 27 benannte Seiten zeigen ihren
 ## Task 19.2-C · BLOCKED_EXTERNAL
 
 Für die Import-CLI fehlt eine eigene autorisierte Redaktionssitzung. In der regulären DB existiert ein bestätigter ADMIN mit eingerichtetem Faktor. Die unabhängige Review verbietet die eigene Freigabe als Autor oder letzter Bearbeiter. 0/6 reguläre Spielabnahmen, Ergebnis- und Statistiknachweise sowie Matchscreenshots ausstehend. Die technische Wiederholung der Basis- und Folgerevisionen bestand im isolierten Stack. [Auflösung und Nachweise](docs/acceptance/TASK_19_2_C.md)
+
+## Redesign · mobile Startleistung
+
+Der mobile LCP des Dashboards verfehlt in der gedrosselten lokalen Messreihe weiterhin das Ziel von ungefähr 2,5 s. Ein zusätzlicher Download der kontogebundenen Trainingsstatistik für Gäste wurde entfernt. Feldwerte für INP, manuelle Screenreader- und physische Gerätetests sind offen. [Messbedingungen und Zahlen](docs/design/PERFORMANCE.md)

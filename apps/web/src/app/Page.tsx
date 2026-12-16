@@ -48,7 +48,7 @@ export default function Page() {
       title={username ? label(title) + " · " + username : label(title)}
     >
       {path === "/play" ? (
-        <GameModeShowcase standalone />
+        <GameModeShowcase />
       ) : path === "/settings" ? (
         <>
           <nav className="settings-nav">

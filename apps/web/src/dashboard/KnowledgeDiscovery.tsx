@@ -7,15 +7,17 @@ import { CategoryCard } from "../components/gaming";
 import { Button, Card, Skeleton } from "../components/ui";
 import { getFeaturedCategories } from "../system-data";
 import type { WidgetData } from "./contracts";
-import { categoryPath } from "../universe/catalog";
+import { categoryPath, worldIndex } from "../universe/catalog";
 import { readFavoriteIds } from "../universe/preferences";
 
 export function KnowledgeDiscovery({
   offline,
+  compact,
   accountId,
   favorites,
 }: {
   offline: boolean;
+  compact: boolean;
   accountId?: string;
   favorites?: readonly string[];
 }) {
@@ -110,10 +112,15 @@ export function KnowledgeDiscovery({
             <div className="dash-worlds">
               {result.items.map(({ id, slug, name, description }) => (
                 <Link key={id} to={categoryPath(slug)}>
+                  {worldIndex(slug) && (
+                    <span className="dash-world-index" aria-hidden="true">
+                      {worldIndex(slug)}
+                    </span>
+                  )}
                   <CategoryCard
                     slug={slug}
                     title={name}
-                    description={description}
+                    description={compact ? undefined : description}
                   />
                 </Link>
               ))}

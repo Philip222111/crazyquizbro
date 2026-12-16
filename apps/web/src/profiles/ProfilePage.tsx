@@ -16,6 +16,7 @@ import {
 import { ProfileEditor } from "./ProfileEditor";
 import { usePlayer } from "./PlayerProvider";
 import "./profiles.css";
+import { TrainingSummary } from "./TrainingSummary";
 import { ReportProfile } from "./ReportProfile";
 
 function ProfileHero({ player }: { player: PublicPlayer }) {
@@ -173,7 +174,7 @@ export default function ProfilePage() {
 }
 
 function OwnProfileView() {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   const { state } = useAuth();
   const player = usePlayer();
   const [params, setParams] = useSearchParams();
@@ -194,10 +195,12 @@ function OwnProfileView() {
           <p
             role={player.error || state.status === "error" ? "alert" : "status"}
           >
-            {player.error ??
-              (state.status === "error"
-                ? "Deine Sitzung konnte nicht geprüft werden."
-                : "Spielerprofil wird geladen …")}
+            {label(
+              player.error ??
+                (state.status === "error"
+                  ? "Deine Sitzung konnte nicht geprüft werden."
+                  : "Spielerprofil wird geladen …"),
+            )}
           </p>
           {player.error && (
             <button onClick={player.reload}>{t("Erneut laden")}</button>
@@ -269,10 +272,7 @@ function OwnProfileView() {
             }}
             own
           />
-          <Card>
-            <h2>{t("Spielfortschritt")}</h2>
-            <p>{t("Ränge, Erfolge und Spielhistorie sind geplant.")}</p>
-          </Card>
+          <TrainingSummary key={"training-" + profile.id} account={profile.id} />
         </>
       )}
     </PageLayout>

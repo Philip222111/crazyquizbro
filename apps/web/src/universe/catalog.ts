@@ -51,6 +51,15 @@ const sectorBySlug = new Map<string, Sector>(
   ),
 );
 
+// Stable across sorting, translation and filtering. Unknown worlds keep their own icon.
+export function worldIndex(slug: string) {
+  const sector = sectorBySlug.get(slug);
+  if (!sector || sector.id === "weitere") return undefined;
+  const family = sectors.findIndex((item) => item.id === sector.id);
+  const position = sector.slugs.findIndex((item) => item === slug);
+  return String.fromCharCode(65 + family) + (position + 1);
+}
+
 export type CatalogEntry = {
   node: CategoryNode;
   rootSlug: string;

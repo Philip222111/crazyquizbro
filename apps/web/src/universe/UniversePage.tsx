@@ -1,6 +1,5 @@
 import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Aperture, Radio, Star } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { CategoryNode } from "@mindclash/shared";
 import { Button, EmptyState, ErrorState, LoadingState } from "../components/ui";
@@ -110,21 +109,15 @@ function UniverseHero({
       {roots !== undefined && (
         <dl className="ku-hero-stats">
           <div>
-            <dt>
-              <Aperture size={16} aria-hidden="true" /> {t("Wissenswelten")}
-            </dt>
+            <dt>{t("Wissenswelten")}</dt>
             <dd>{roots}</dd>
           </div>
           <div>
-            <dt>
-              <Radio size={16} aria-hidden="true" /> {t("Unterkategorien")}
-            </dt>
+            <dt>{t("Unterkategorien")}</dt>
             <dd>{topics}</dd>
           </div>
           <div>
-            <dt>
-              <Star size={16} aria-hidden="true" /> {t("Favoriten")}
-            </dt>
+            <dt>{t("Favoriten")}</dt>
             <dd>{favorites}</dd>
           </div>
         </dl>

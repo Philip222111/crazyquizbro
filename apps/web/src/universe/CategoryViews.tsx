@@ -37,7 +37,7 @@ export function CategoryResults({
   favorites: ReadonlySet<string>;
   onSelect: (entry: CatalogEntry) => void;
 }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   return (
     <ul className={view === "cards" ? "ku-result-grid" : "ku-result-list"}>
       {entries.map((entry) => (
@@ -63,7 +63,7 @@ export function CategoryResults({
                 </span>
               )}
               <small>
-                {entry.sector.label} ·{" "}
+                {label(entry.sector.label)} ·{" "}
                 {entry.node.parentId
                   ? t("Unterkategorie")
                   : t("Hauptkategorie")}
@@ -190,7 +190,7 @@ export function CategoryDetail({
   actions: CategoryActions;
   close?: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   const parent = entry.node.parentId
     ? catalog.byId.get(entry.node.parentId)
     : undefined;
@@ -200,7 +200,7 @@ export function CategoryDetail({
       <div className="ku-detail-copy">
         {close ? (
           <div className="ku-inspector-top">
-            <span>{entry.sector.label}</span>
+            <span>{label(entry.sector.label)}</span>
             <IconButton
               variant="ghost"
               label={t("Kategorie-Panel schliessen")}
@@ -212,7 +212,7 @@ export function CategoryDetail({
         ) : (
           <Link className="ku-back" to={parent?.path ?? "/universe"}>
             <ChevronLeft size={17} aria-hidden="true" />
-            {parent?.node.name ?? "Zum Wissensuniversum"}
+            {parent?.node.name ?? t("Zum Wissensuniversum")}
           </Link>
         )}
         <div className="ku-detail-heading">
@@ -221,7 +221,9 @@ export function CategoryDetail({
             favorite={actions.favorites.has(entry.node.id)}
           />
           <div>
-            {!close && <p className="ku-eyebrow">{entry.sector.label}</p>}
+            {!close && (
+              <p className="ku-eyebrow">{label(entry.sector.label)}</p>
+            )}
             <Title id="ku-category-title" tabIndex={-1}>
               {entry.node.name}
             </Title>
@@ -263,7 +265,7 @@ export function KnowledgeSelection({
   resetLoadout: () => void;
   staleFavorites: readonly string[];
 }) {
-  const { t } = useI18n();
+  const { t, label } = useI18n();
   const loadout = actions.loadout;
   const compare = actions.compare;
   return (
@@ -348,7 +350,7 @@ export function KnowledgeSelection({
                       <X size={16} />
                     </IconButton>
                   </div>
-                  <p>{entry.sector.label}</p>
+                  <p>{label(entry.sector.label)}</p>
                   <p>{entry.node.description}</p>
                   <p>
                     {entry.node.children.length

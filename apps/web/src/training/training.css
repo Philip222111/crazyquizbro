@@ -1,77 +1,48 @@
 .training-hub {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-8);
+  max-width: 88rem;
   min-width: 0;
 }
-.training-panel,
-.training-hero {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: clamp(1rem, 2.4vw, 1.7rem);
-  background: var(--surface);
+.training-panel {
   min-width: 0;
 }
-.training-panel h2 {
-  font-size: 1.32rem;
-  font-weight: var(--weight-bold);
-  margin: 0 0 0.65rem;
+.training-panel h2,
+.training-hero h2 {
+  color: var(--text);
+  font: var(--weight-bold) clamp(1.2rem, 2vw, 1.6rem)/1.2 var(--font-body);
+  margin: 0 0 var(--space-2);
 }
 .training-panel p {
   color: var(--muted);
   margin: 0.5rem 0;
 }
 .training-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  min-height: 15rem;
-  gap: 1rem;
-  background:
-    radial-gradient(
-      ellipse at 87% 18%,
-      color-mix(in srgb, var(--primary) 24%, transparent),
-      transparent 68%
-    ),
-    var(--surface);
-  border-top-color: var(--primary);
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--surface);
+  border-block: 1px solid var(--border);
 }
-.training-hero h2 {
-  font-size: clamp(1.8rem, 5vw, 3.3rem);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  font-weight: 780;
-  margin: 0;
-}
-.training-hero p {
-  color: var(--muted);
-  max-width: 55ch;
-  margin: 0.8rem 0 1.2rem;
-}
-.training-hero-sigil {
-  min-height: 11rem;
-  display: grid;
-  place-items: center;
-  color: var(--primary-light);
-  background: repeating-radial-gradient(
-    circle at center,
-    transparent 0 23px,
-    var(--grid-line) 24px 25px
-  );
-}
-.training-hero-sigil svg {
-  width: min(70%, 10rem);
-  height: auto;
-}
+.training-spec,
 .training-actions,
 .training-section-head {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.65rem;
+  gap: var(--space-3);
 }
-.training-section-head {
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
+.training-spec {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.training-spec span + span {
+  border-inline-start: 1px solid var(--control-border);
+  padding-inline-start: var(--space-3);
 }
 .training-actions > p {
   flex-basis: 100%;
@@ -79,52 +50,110 @@
 .training-actions a {
   color: var(--primary-light);
 }
+.training-workbench {
+  display: grid;
+  grid-template-columns: minmax(13rem, 0.73fr) minmax(0, 2fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+}
+.training-setup {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-6);
+}
+.training-setup > .training-panel + .training-panel,
+.training-hub > .training-panel:last-child {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: var(--space-5);
+}
+.training-section-head {
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: var(--space-4);
+}
 .training-modes,
 .training-bots,
 .training-form,
 .training-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
-  gap: 0.68rem;
+  min-width: 0;
+}
+.training-bots,
+.training-form,
+.training-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
 }
 .training-mode,
 .training-bot {
   display: grid;
-  justify-items: start;
-  align-content: start;
-  text-align: left;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: 0.2rem;
+  text-align: start;
   min-width: 0;
-  gap: 0.38rem;
-  padding: 0.88rem;
-  min-height: 88px;
-  background: var(--card);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius);
+  min-height: 3.75rem;
+  padding: 0.75rem 0.65rem;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
 }
-.training-mode:not(:disabled):hover,
-.training-bot:not(:disabled):hover,
-.training-mode[aria-pressed="true"],
-.training-bot[aria-pressed="true"] {
-  background: color-mix(
-    in srgb,
-    var(--world-primary, var(--primary)) 19%,
-    var(--card)
-  );
-  border-color: var(--world-accent, var(--primary-light));
+.training-mode strong,
+.training-bot strong {
+  line-height: 1.3;
 }
-.training-mode svg,
-.training-bot > svg {
-  color: var(--world-accent, var(--primary-light));
-}
-.training-mode span,
-.training-bot span {
-  color: var(--muted);
-  line-height: 1.38;
-  font-size: 0.85rem;
-  font-weight: 450;
-}
+.training-mode > span:last-child,
 .training-bot small {
-  color: var(--world-accent, var(--primary-light));
+  grid-column: 2;
+  font-weight: 450;
+  line-height: 1.35;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.training-selection {
+  grid-row: span 2;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid var(--control-border);
+  border-radius: 50%;
+}
+.training-mode[aria-pressed="true"] .training-selection {
+  background: var(--primary);
+  outline: 1px solid var(--primary);
+  outline-offset: 2px;
+  border-color: var(--surface);
+}
+.training-mode:is([aria-pressed="true"], :hover:not(:disabled)),
+.training-bot:is([aria-pressed="true"], :hover:not(:disabled)) {
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+}
+.training-bot[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--primary);
+}
+.training-bot > :first-child {
+  grid-row: span 2;
+  justify-self: center;
+}
+.training-opponent {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  background: var(--surface);
+  border-block: 1px solid var(--border);
+}
+.training-opponent > :first-child {
+  flex: none;
+}
+.training-opponent h3 {
+  margin: 0;
+  font-weight: var(--weight-bold);
 }
 .training-field {
   display: grid;
@@ -183,10 +212,15 @@
 }
 .training-topics,
 .training-preset-panel {
-  margin-top: 0.7rem;
-  padding: 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  margin-block: var(--space-4);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--border);
+}
+.training-preset-panel summary,
+.training-panel > details summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
 }
 .training-topic-options {
   display: grid;
@@ -218,10 +252,8 @@
   margin: 0.8rem 0;
 }
 .training-stats div {
-  background: var(--card);
-  padding: 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--border);
 }
 .training-stats dt {
   color: var(--muted);
@@ -249,30 +281,53 @@
   gap: 0.5rem;
 }
 .training-muted {
-  display: flex;
-  gap: 0.35rem;
-  align-items: center;
   color: var(--muted);
-  flex-wrap: wrap;
+  line-height: var(--leading-body);
 }
 .training-panel [role="alert"] {
   color: var(--legendary);
 }
-@media (max-width: 650px) {
-  .training-hero {
+
+@media (max-width: 900px) {
+  .training-workbench {
     grid-template-columns: minmax(0, 1fr);
-    min-height: auto;
   }
-  .training-hero-sigil {
-    display: none;
-  }
-  .training-modes,
-  .training-bots {
+  .training-modes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .training-mode,
+}
+@media (max-width: 550px) {
+  .training-hub,
+  .training-workbench,
+  .training-setup {
+    gap: var(--space-5);
+  }
+  .training-hero {
+    padding: var(--space-4);
+  }
+  .training-modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .training-mode {
+    min-height: 44px;
+  }
+  .training-mode > span:last-child {
+    grid-column: 2;
+  }
+  .training-bots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
   .training-bot {
-    padding: 0.62rem;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .training-bot > :first-child {
+    grid-row: auto;
+    justify-self: start;
+  }
+  .training-bot small {
+    grid-column: 1;
   }
   .training-choices {
     gap: 0.3rem 0.65rem;

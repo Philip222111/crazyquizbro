@@ -152,7 +152,7 @@ test(
     });
     const vite = await createServer({
       root: fileURLToPath(root),
-      server: { host: "127.0.0.1", port, strictPort: true },
+      server: { host: "127.0.0.1", port, strictPort: true, hmr: false },
     });
     await vite.listen();
     t.after(() => vite.close());
@@ -461,7 +461,7 @@ test(
 
     await active(4);
     for (const width of [
-      320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1366, 1440, 1920, 2560,
+      320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1366, 1440, 1920, 2560, 3440,
     ]) {
       await page.setViewportSize({
         width,
@@ -615,7 +615,7 @@ test(
         preparationNavigationMs: Math.round(initialLoad),
         keyboardToAcknowledgementMs: Math.round(clickMs),
         snapshots: snapshots.length,
-        checkedWidths: 13,
+        checkedWidths: 14,
         axeViolations: 0,
       }),
     );

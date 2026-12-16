@@ -4,12 +4,9 @@ import { Link } from "react-router-dom";
 import { Dialog } from "../components/ui";
 
 export function Heading({ title }: { title: string }) {
-  const { t, label } = useI18n();
+  const { label } = useI18n();
   return (
     <header className="admin-heading">
-      <nav aria-label={t("Brotkrümel")}>
-        <Link to="/admin">{t("Verwaltung")}</Link>
-      </nav>
       <h1>{label(title)}</h1>
     </header>
   );
@@ -84,7 +81,11 @@ export function Table({
         <thead>
           <tr>
             {columns.map((key) => (
-              <th scope="col" key={key}>
+              <th
+                scope="col"
+                key={key}
+                data-numeric={typeof rows[0]?.[key] === "number" || undefined}
+              >
                 {label(labels[key] ?? key)}
               </th>
             ))}
@@ -95,7 +96,10 @@ export function Table({
           {rows.map((row, i) => (
             <tr key={String(row.id ?? i)}>
               {columns.map((key) => (
-                <td key={key}>
+                <td
+                  key={key}
+                  data-numeric={typeof row[key] === "number" || undefined}
+                >
                   {key === "details" &&
                   row[key] &&
                   typeof row[key] === "object" ? (
@@ -103,6 +107,8 @@ export function Table({
                       <summary>{t("Änderung anzeigen")}</summary>
                       <code>{JSON.stringify(row[key])}</code>
                     </details>
+                  ) : typeof row[key] === "boolean" ? (
+                    label(display(row[key]))
                   ) : (
                     display(row[key])
                   )}
@@ -190,7 +196,11 @@ export function Fields({ data, keys }: { data: Row; keys: string[] }) {
       {keys.map((key) => (
         <div key={key}>
           <dt>{label(labels[key] ?? key)}</dt>
-          <dd>{display(data[key])}</dd>
+          <dd>
+            {typeof data[key] === "boolean"
+              ? label(display(data[key]))
+              : display(data[key])}
+          </dd>
         </div>
       ))}
     </dl>

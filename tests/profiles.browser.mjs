@@ -274,6 +274,7 @@ test(
       .getByText("Helvetia Testspiel", { exact: true })
       .first()
       .waitFor();
+    await page.locator(".dash-worlds .ds-world").first().waitFor();
     await shot(page, "dashboard-mit-profil");
     await page.goto(origin + "/settings?bereich=Allgemein");
     await page
@@ -281,6 +282,11 @@ test(
         name: "Wissensinteressen auf meinem Dashboard anzeigen",
       })
       .waitFor();
+    await page
+      .getByRole("checkbox", {
+        name: "Wissensinteressen auf meinem Dashboard anzeigen",
+      })
+      .scrollIntoViewIfNeeded();
     await shot(page, "profileinstellungen");
     await page.goto(origin + "/settings?bereich=Konto");
     await page.getByRole("heading", { name: "Aktive Sitzungen" }).waitFor();
