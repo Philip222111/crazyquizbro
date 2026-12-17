@@ -1,4 +1,12 @@
 import {
+  current,
+  openCase,
+  rename,
+  checkExisting,
+  conflict,
+} from "../names/store.js";
+import { policy } from "../names/policy.js";
+import {
   Controller,
   Get,
   Param,
@@ -27,6 +35,7 @@ import { ListQuery, Id, Measure } from "./admin.dto.js";
 const account = {
   id: true,
   username: true,
+  nameVersion: true,
   role: true,
   status: true,
   emailVerified: true,
@@ -121,6 +130,7 @@ export class UserAdmin {
   @Post(":id/actions")
   @Requires("users.read")
   change(@Req() request: Request, @Param() { id }: Id, @Body() input: Measure) {
+    id = id.toLowerCase();
     const { action, reason, role, until } = input;
     if (action !== "note" && !input.password)
       throw new ApiException("VALIDATION_FAILED", 400);
@@ -184,20 +194,49 @@ export class UserAdmin {
         if (action === "role") {
           if (target.status !== "ACTIVE" || !target.emailVerified)
             throw new ApiException("CONFLICT", 409);
-          await tx.user.update({ where: { id }, data: { role } });
+          await tx.user.update({
+            where: { id },
+            data: { role, nameDismissed: null },
+          });
+          if (role === "PLAYER" || role === "EDITOR") {
+            const rules = await policy(tx);
+            await checkExisting(tx, id, target.nameVersion, true, rules.hash);
+          }
         }
         if (transition || action === "role" || action === "revoke") {
           await tx.authenticationSession.deleteMany({ where: { userId: id } });
           if (action === "suspend" || action === "disable")
             await tx.authenticationToken.deleteMany({ where: { userId: id } });
         }
-        if (action === "clear-bio" || action === "reset-name") {
+        if (action === "reset-name") {
+          if (input.nameVersion !== target.nameVersion) conflict();
+          const user = await current(tx, id);
+          const row = await openCase(tx, user, "MANUAL");
+          if (
+            await tx.nameReport.findUnique({
+              where: {
+                caseId_reporterId: {
+                  caseId: row.id,
+                  reporterId: actor.user.id,
+                },
+              },
+            })
+          )
+            throw new ApiException("FORBIDDEN", 403);
+          await rename(
+            tx,
+            user,
+            row,
+            "DISPLAY",
+            "MANUAL",
+            reason,
+            actor.user.id,
+          );
+        }
+        if (action === "clear-bio") {
           await tx.playerProfile.updateMany({
             where: { userId: id },
-            data:
-              action === "clear-bio"
-                ? { bio: null }
-                : { displayName: target.username },
+            data: { bio: null },
           });
           await tx.userSettings.updateMany({
             where: { userId: id },
@@ -208,7 +247,7 @@ export class UserAdmin {
           action,
           "user",
           id,
-          reason,
+          action === "reset-name" ? "NAME_RESET" : reason,
           transition
             ? {
                 previousStatus: transition[0],

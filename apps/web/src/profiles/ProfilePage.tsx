@@ -85,6 +85,18 @@ function PublicView({
     );
     return () => controller.abort();
   }, [username, owner, attempt]);
+  useEffect(() => {
+    if (owner) return; // Private previews follow the profile revision.
+    const refresh = () => {
+      if (!document.hidden) retry((previous) => previous + 1);
+    };
+    const timer = window.setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [owner]);
   if (result.kind === "loading")
     return (
       <Card>
@@ -197,7 +209,7 @@ function OwnProfileView() {
               {t("Zurück zum eigenen Profil")}
             </button>
           </div>
-          <PublicView key={profile.id} owner={profile.id} />
+          <PublicView key={profile.id + profile.revision} owner={profile.id} />
         </>
       ) : (
         <>

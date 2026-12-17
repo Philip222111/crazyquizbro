@@ -8,6 +8,7 @@ export const API_ERROR_MESSAGES = {
   INVALID_CREDENTIALS:
     "Die Zugangsdaten sind ungültig oder das Konto ist nicht verfügbar.",
   EMAIL_VERIFICATION_REQUIRED: "Bestätige zuerst deine E-Mail-Adresse.",
+  NAME_FORBIDDEN: "Dieser Name ist nicht erlaubt. Bitte wähle einen anderen Namen.",
   USERNAME_TAKEN: "Dieser Benutzername ist bereits vergeben.",
   INVALID_AUTH_TOKEN:
     "Der Link ist ungültig, abgelaufen oder bereits verwendet.",

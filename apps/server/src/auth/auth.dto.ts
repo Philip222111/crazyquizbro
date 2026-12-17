@@ -5,17 +5,12 @@ import {
   type Locale,
   normalizeUsername,
   passwordLimits,
-  validUsername,
   validNewPassword,
 } from "@mindclash/shared";
 import { secretPattern } from "./security.js";
 
 const email = z.string().max(254).trim().toLowerCase().pipe(z.email());
-const username = z
-  .string()
-  .max(96)
-  .refine(validUsername)
-  .transform(normalizeUsername);
+const username = z.string().min(1).max(96);
 const suppliedPassword = z.string().min(1).max(passwordLimits.max);
 const newPassword = suppliedPassword
   .min(passwordLimits.min)

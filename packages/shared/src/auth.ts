@@ -38,6 +38,7 @@ export type AuthUser = {
   displayName: string;
   role: AuthRole;
   guest?: true;
+  nameChange?: "USERNAME" | "DISPLAY" | "BOTH";
 };
 export type AuthSession = {
   id: string;

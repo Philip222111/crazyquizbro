@@ -1,3 +1,4 @@
+import { reportName } from "../names/report.js";
 import {
   Body,
   Controller,
@@ -57,7 +58,12 @@ async function reportingOptions(
     );
   const target = await tx.user.findFirst({
     where: { id: targetId, status: "ACTIVE", emailVerified: true, OR: visible },
-    select: { id: true },
+    select: {
+      id: true,
+      username: true,
+      nameVersion: true,
+      profile: { select: { displayName: true } },
+    },
   });
   const last = await tx.profileReport.findFirst({
     where: { reporterId, targetId },
@@ -67,6 +73,22 @@ async function reportingOptions(
   const pending = last?.status === "OPEN" || last?.status === "ASSIGNED";
   return {
     available: Boolean(target),
+    ...(target
+      ? {
+          nameVersion: target.nameVersion,
+          username: target.username,
+          displayName: target.profile?.displayName ?? target.username,
+          namePending: Boolean(
+            await tx.nameReport.findFirst({
+              where: {
+                reporterId,
+                case: { targetId, version: target.nameVersion },
+              },
+              select: { caseId: true },
+            }),
+          ),
+        }
+      : {}),
     pending,
     canAppeal: Boolean(
       social &&
@@ -101,6 +123,7 @@ export class ProfileReporting {
   ) {}
   @Get(":id/reports/options")
   async options(@Req() request: Request, @Param() { id }: Id) {
+    id = id.toLowerCase();
     const reporterId = requestIdentity(request).user.id;
     await this.security.limit(
       "report-options",
@@ -116,6 +139,7 @@ export class ProfileReporting {
     @Param() { id }: Id,
     @Body() input: ReportInput,
   ) {
+    id = id.toLowerCase();
     const actor = requestIdentity(request);
     if (id === actor.user.id) throw new ApiException("VALIDATION_FAILED", 400);
     await this.security.limit(
@@ -125,10 +149,17 @@ export class ProfileReporting {
       5,
     );
     return this.prisma.db.$transaction(async (tx) => {
-      await lockUser(tx, actor.user.id);
+      if (input.reason === "NAME") {
+        for (const uid of [id, actor.user.id].sort()) await lockUser(tx, uid);
+      } else await lockUser(tx, actor.user.id);
       // A concurrent account deletion must not recreate scrubbed details.
       const reporter = await tx.user.findFirst({
-        where: { id: actor.user.id, status: "ACTIVE", emailVerified: true },
+        where: {
+          id: actor.user.id,
+          status: "ACTIVE",
+          emailVerified: true,
+          guest: false,
+        },
         select: { id: true },
       });
       if (!reporter) throw new ApiException("UNAUTHENTICATED", 401);
@@ -136,13 +167,24 @@ export class ProfileReporting {
         tx,
         actor.user.id,
         id,
-        input.reason.startsWith("SOCIAL_"),
+        input.reason === "NAME" || input.reason.startsWith("SOCIAL_"),
       );
+      if (input.reason === "NAME" && input.nameVersion !== undefined) {
+        if (!options.available)
+          throw new ApiException("RESOURCE_NOT_FOUND", 404);
+        await reportName(tx, id, actor.user.id, input.nameVersion);
+        return { received: true };
+      }
       if (options.pending) throw new ApiException("CONFLICT", 409);
       if (input.reason === appeal ? !options.canAppeal : !options.available)
         throw new ApiException("RESOURCE_NOT_FOUND", 404);
       await tx.profileReport.create({
-        data: { targetId: id, reporterId: actor.user.id, ...input },
+        data: {
+          targetId: id,
+          reporterId: actor.user.id,
+          reason: input.reason,
+          detail: input.detail,
+        },
       });
       return { received: true };
     });
@@ -279,12 +321,7 @@ export class Moderation {
             throw new ApiException("FORBIDDEN", 403);
           await tx.playerProfile.updateMany({
             where: { userId: row.targetId },
-            data:
-              input.remove === "bio"
-                ? { bio: null }
-                : input.remove === "avatar"
-                  ? { avatarRef: null }
-                  : { displayName: target.username },
+            data: input.remove === "bio" ? { bio: null } : { avatarRef: null },
           });
           await tx.userSettings.updateMany({
             where: { userId: row.targetId },

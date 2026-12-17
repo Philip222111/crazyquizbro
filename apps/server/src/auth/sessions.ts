@@ -1,3 +1,4 @@
+import { pruneNames } from "../names/retention.js";
 import { verifiedSessionRole } from "./factor-session.js";
 import {
   Injectable,
@@ -12,6 +13,7 @@ import { day, digest, hour, minute, newSecret } from "./security.js";
 const userSelection = {
   id: true,
   username: true,
+  nameChange: true,
   role: true,
   status: true,
   emailVerified: true,
@@ -25,6 +27,9 @@ export function publicUser(
   return {
     id: user.id,
     username: user.username,
+    ...(user.nameChange
+      ? { nameChange: user.nameChange as AuthUser["nameChange"] }
+      : {}),
     role: user.role,
     displayName: user.profile?.displayName ?? user.username,
     ...(user.guest ? { guest: true } : {}),
@@ -83,6 +88,7 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
             }),
           ]),
         )
+        .then(() => this.prisma.db.$transaction((tx) => pruneNames(tx, now)))
         .catch(() => {});
     }, hour);
     this.cleanup.unref();

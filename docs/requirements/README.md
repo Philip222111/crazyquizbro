@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[NAME-01 bis NAME-12 · Automatische Moderation von Spielernamen](TASK_NAME_MODERATION.md) · [Abnahme und Grenzen](../acceptance/NAME_MODERATION.md)
+
 [LOGIN-01 bis LOGIN-12 · Anmeldung und 2FA](TASK_LOGIN_2FA.md) · [Abnahme](../acceptance/LOGIN_2FA.md)
 
 [SEC-01 bis SEC-05 · Sicherheitsverbesserungen](TASK_SECURITY_HARDENING.md) · [Abnahme](../acceptance/SECURITY_HARDENING.md)

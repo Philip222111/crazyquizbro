@@ -1,3 +1,5 @@
+import { selectLogin } from "../names/selection.js";
+import { queueReview } from "../names/store.js";
 import { LoginProof } from "./login-proof.js";
 import { newEmailProof } from "./email-proof.js";
 import { Injectable } from "@nestjs/common";
@@ -30,33 +32,45 @@ export class Accounts {
 
   async register(input: z.infer<typeof RegisterDto.schema>) {
     await this.mail.checkConfigured();
-    const { username, email, password } = input;
+    const { email, password } = input;
     const passwordHash = await this.security.hashPassword(password);
     const proof = newEmailProof(email);
     try {
-      const user = await this.prisma.db.user.create({
-        data: {
-          username,
-          email,
-          passwordHash,
-          status: "PENDING_VERIFICATION",
-          profile: { create: { displayName: username } },
-          settings: { create: { language: input.language ?? "en" } },
-          authTokens: {
-            create: {
-              purpose: "VERIFY_EMAIL",
-              ...proof.data,
+      const user = await this.prisma.db.$transaction(async (tx) => {
+        const { username, displayName, result } = await selectLogin(
+          tx,
+          input.username,
+          "PLAYER",
+        );
+        const created = await tx.user.create({
+          data: {
+            username,
+            email,
+            passwordHash,
+            status: "PENDING_VERIFICATION",
+            profile: { create: { displayName } },
+            settings: { create: { language: input.language ?? "en" } },
+            authTokens: {
+              create: {
+                purpose: "VERIFY_EMAIL",
+                ...proof.data,
+              },
             },
           },
-        },
-        select: { id: true },
+          select: { id: true },
+        });
+        await queueReview(tx, created.id, result);
+        return created;
       });
       await this.security.event("registered", user.id);
       this.mail.send(email, "verification", input.language, proof.code);
     } catch (error) {
       if (
-        !(error instanceof Prisma.PrismaClientKnownRequestError) ||
-        error.code !== "P2002"
+        !(error instanceof ApiException && error.code === "USERNAME_TAKEN") &&
+        !(
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === "P2002"
+        )
       )
         throw error;
       // A conflict must not disclose which account field was taken.

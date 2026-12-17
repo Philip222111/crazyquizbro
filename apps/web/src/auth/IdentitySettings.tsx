@@ -1,7 +1,8 @@
 import { useI18n } from "../i18n/LanguageProvider";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button, Dialog } from "../components/ui";
-import { validUsername, type OwnProfile } from "@mindclash/shared";
+import type { OwnProfile } from "@mindclash/shared";
 import { useAuth } from "./AuthProvider";
 import { authApi } from "./auth-api";
 import { usePlayer } from "../profiles/PlayerProvider";
@@ -12,11 +13,27 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
   const { label: localizedMessage, t, label: localized } = useI18n();
   const auth = useAuth();
   const player = usePlayer();
-  const [open, setOpen] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const requested =
+    params.get("name") === "1" &&
+    auth.state.status === "authenticated" &&
+    (auth.state.user.nameChange === "BOTH" ||
+      auth.state.user.nameChange === "USERNAME");
+  const [manual, setManual] = useState(false);
+  const open = requested || manual;
   const [factorOpen, setFactorOpen] = useState(false);
   const [mode, setMode] = useState("username");
   const [message, setMessage] = useState("");
   const action = useAuthAction();
+  function closeEditor() {
+    setManual(false);
+    setMode("username");
+    if (requested) {
+      const next = new URLSearchParams(params);
+      next.delete("name");
+      setParams(next, { replace: true });
+    }
+  }
   return (
     <section>
       <h3>{t("Benutzername und E-Mail ändern")}</h3>
@@ -52,7 +69,7 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
         type="button"
         className="ds-button ds-button--outline"
         onClick={() => {
-          setOpen(true);
+          setManual(true);
           setMessage("");
         }}
       >
@@ -63,7 +80,7 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
         open={open}
         title={t("Kontodaten ändern")}
         close={() => {
-          if (!action.pending) setOpen(false);
+          if (!action.pending) closeEditor();
         }}
       >
         {open && (
@@ -75,10 +92,6 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
               void action.run(async () => {
                 setMessage("");
                 const value = get("value");
-                if (mode === "username" && !validUsername(value))
-                  throw new Error(
-                    "Wähle einen gültigen, nicht reservierten Benutzernamen.",
-                  );
                 await authApi.changeIdentity(profile.id, {
                   password: get("password"),
                   ...(mode === "username"
@@ -88,8 +101,7 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
                       : { resend: mode === "resend" }),
                 });
                 form.reset();
-                setOpen(false);
-                setMode("username");
+                closeEditor();
                 await auth.refresh();
                 player.reload();
                 setMessage(

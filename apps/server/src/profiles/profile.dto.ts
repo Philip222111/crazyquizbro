@@ -19,26 +19,14 @@ const cosmetic = z
 const accent = z.enum(
   Object.keys(profileAccents) as (keyof typeof profileAccents)[],
 );
-const displayName = z
+// Syntax follows the server-side policy check so blocked obfuscations get
+// the same non-disclosing error as conventionally spelled names.
+const displayName = z.string().min(1).max(100).trim();
+export const displaySyntax = z
   .string()
-  .max(100)
-  .transform((value) => value.normalize("NFKC").trim())
-  .pipe(
-    z
-      .string()
-      .min(2)
-      .max(playerLimits.displayName)
-      .regex(/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._'’-]*$/u)
-      .refine(
-        (value) =>
-          !/(?:^|\s)(?:admin(?:istrator)?|moderator|support|mindclash|system)\d*(?:\s|$)/i.test(
-            value
-              .normalize("NFKD")
-              .replace(/\p{M}/gu, "")
-              .replace(/[._'’-]+/g, " "),
-          ),
-      ),
-  );
+  .min(2)
+  .max(playerLimits.displayName)
+  .regex(/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._'’-]*$/u);
 const bio = z
   .string()
   .max(playerLimits.bio + 30)

@@ -167,6 +167,31 @@ export default function Shell() {
   );
 }
 
+function NameChangeNotice() {
+  const { state } = useAuth();
+  const { t } = useI18n();
+  const change = state.status === "authenticated" && state.user.nameChange;
+  if (!change) return null;
+  const display = change === "DISPLAY";
+  return (
+    <aside className="ds-card ds-actions name-change-notice">
+      <p role="status">
+        {t(
+          "Dein Spielername wurde automatisch geändert, da er gegen unsere Namensrichtlinien verstossen hat. Du kannst kostenlos einen neuen, zulässigen Namen auswählen.",
+        )}
+      </p>
+      <Link
+        className="ds-button ds-button--outline"
+        to={
+          display ? "/profile?bearbeiten=1" : "/settings?bereich=Konto&name=1"
+        }
+      >
+        {display ? t("Anzeigename ändern") : t("Benutzername ändern")}
+      </Link>
+    </aside>
+  );
+}
+
 function ApplicationShell() {
   const { t, label } = useI18n();
   const { profile } = usePlayer();
@@ -373,6 +398,9 @@ function ApplicationShell() {
             <PlatformNotice platform={platform} />
           ) : (
             <>
+              {!/^\/(?:match|quizshow)\//.test(pathname) && (
+                <NameChangeNotice />
+              )}
               {platform &&
                 (pathname === "/" ||
                   (pathname === "/maintenance" && platform.maintenance)) &&

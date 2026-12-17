@@ -1,3 +1,4 @@
+import { NameAdmin, visibleNameCases } from "../names/admin.js";
 import {
   Body,
   Controller,
@@ -137,6 +138,7 @@ class PlatformAdmin {
       categories,
       questions,
       reports,
+      nameCases,
       recent,
       roots,
       contentGaps,
@@ -158,6 +160,14 @@ class PlatformAdmin {
             where: {
               ...visibleReports(requestIdentity(request)),
               status: { in: ["OPEN", "ASSIGNED"] },
+            },
+          })
+        : 0,
+      allowed(requestIdentity(request).user.role, "moderation.manage")
+        ? db.nameCase.count({
+            where: {
+              ...visibleNameCases(requestIdentity(request)),
+              status: "OPEN",
             },
           })
         : 0,
@@ -203,7 +213,7 @@ class PlatformAdmin {
       accounts,
       categories,
       questions,
-      openReports: reports,
+      openReports: reports + nameCases,
       recent,
       roots,
       emptyCategories: contentGaps[0].emptyCategories,
@@ -381,6 +391,7 @@ class PlatformAdmin {
     SoloAdmin,
     Moderation,
     ProfileReporting,
+    NameAdmin,
     QuestionReports,
   ],
   providers: [
