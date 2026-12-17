@@ -1,3 +1,4 @@
+import { checkPublicAssets } from "./public-assets";
 import { hostedApiOrigin } from "./hosting";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -53,14 +54,28 @@ export default defineConfig(({ command, mode, isPreview }) => {
 
   return {
     envDir,
-    plugins: [react(), tailwind(), browserTest && isolateTestServer()],
+    plugins: [
+      {
+        name: "mindclash-public-assets",
+        configResolved(config) {
+          if (config.publicDir && !isPreview) checkPublicAssets(config.publicDir);
+        },
+      },
+      react(),
+      tailwind(),
+      browserTest && isolateTestServer(),
+    ],
     server: {
       fs: {
         // Extend Vite's default deny list with the local editorial checkout.
         deny: [
           ".env",
           ".env.*",
-          "*.{crt,pem}",
+          ".npmrc",
+          ".netrc",
+          "*.{crt,pem,key,p12,pfx}",
+          "**/.ssh/**",
+          "**/.aws/**",
           "**/.git/**",
           "**/content/questions/**",
         ],

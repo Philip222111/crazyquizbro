@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
@@ -139,4 +150,40 @@ test("hosted browser policy restricts scripts, framing and API destinations", as
     "https://account@api.example",
   ])
     assert.throws(() => webHeaders(invalid), /public HTTPS origin/);
+});
+
+test("Vite checks public assets before dev and build, including nested files and links", async (t) => {
+  const fixture = await mkdtemp(join(tmpdir(), "mindclash-public-"));
+  t.after(() => rm(fixture, { recursive: true, force: true }));
+  const web = new URL("apps/web/", root);
+  const require = createRequire(new URL("package.json", web));
+  const { resolveConfig } = await import(
+    pathToFileURL(require.resolve("vite")).href
+  );
+  const nested = join(fixture, "media");
+  await mkdir(nested);
+  await writeFile(join(nested, "cover.webp"), "fixture");
+  const options = { root: fileURLToPath(web), publicDir: fixture };
+  await resolveConfig(options, "build");
+  for (const file of [
+    ".env",
+    ".hidden.png",
+    "credentials.key",
+    "questions.json",
+    "script.js",
+  ]) {
+    const path = join(nested, file);
+    await writeFile(path, "fixture");
+    for (const command of ["serve", "build"])
+      await assert.rejects(
+        resolveConfig(options, command),
+        /Unexpected public asset/,
+      );
+    await unlink(path);
+  }
+  await symlink(nested, join(fixture, "linked"), "junction");
+  await assert.rejects(
+    resolveConfig(options, "build"),
+    /Unexpected public asset/,
+  );
 });
