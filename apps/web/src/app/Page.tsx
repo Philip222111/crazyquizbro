@@ -1,3 +1,4 @@
+import { useAuth } from "../auth/AuthProvider";
 import { SettingsOverview } from "../settings/SettingsOverview";
 import { readAudio } from "../audio/audio-settings";
 import { useI18n } from "../i18n/LanguageProvider";
@@ -28,6 +29,7 @@ import { useState } from "react";
 import { readShortcuts, saveShortcuts } from "../settings/shortcuts";
 export default function Page() {
   const { t, label } = useI18n();
+  const { state } = useAuth();
   const { pathname } = useLocation();
   const matches = useMatches();
   const title = String(matches.at(-1)?.handle);
@@ -65,6 +67,9 @@ export default function Page() {
             {section === "Allgemein" ? (
               <div className="settings-options">
                 <LanguageSelect />
+                {state.status === "authenticated" && (
+                  <ProfileSettingsPanel section="Allgemein" />
+                )}
               </div>
             ) : section === "Gameplay" ? (
               <>
@@ -77,6 +82,9 @@ export default function Page() {
                     saveShortcuts(event.target.checked);
                   }}
                 />
+                {state.status === "authenticated" && (
+                  <ProfileSettingsPanel section="Gameplay" />
+                )}
               </>
             ) : section === "Audio" ? (
               <AudioOptions compact onSettingsChange={setSound} />

@@ -60,7 +60,7 @@ export function ProfileSettingsPanel({ section, compact = false }: { section: st
     );
   return (
     <SettingsForm
-      key={player.profile.id + ":" + section}
+      key={player.profile.id + ":" + section + ":" + player.profile.settings.language}
       profile={player.profile}
       section={section}
       compact={compact}
@@ -149,7 +149,6 @@ function SettingsForm({
           />
         ) : (
           <>
-            <LanguageSelect />
             <label className="profile-checkbox">
               <input
                 type="checkbox"

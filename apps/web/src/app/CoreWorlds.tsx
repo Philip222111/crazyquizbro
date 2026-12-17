@@ -1,3 +1,5 @@
+import { GuestKnowledgeImport } from "../profiles/GuestKnowledgeImport";
+import "../profiles/profiles.css";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ChevronRight, Play, Search, Star } from "lucide-react";
@@ -215,6 +217,7 @@ export default function CoreWorlds() {
           </div>
         )}
       </header>
+      {account && !detail && <GuestKnowledgeImport />}
       {prefs.error && <p role="alert">{label(prefs.error)}</p>}
       {worlds.failed ? (
         <Card>
