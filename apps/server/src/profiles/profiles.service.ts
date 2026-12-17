@@ -11,6 +11,9 @@ import {
   participantScoreSchema,
 } from "@mindclash/shared/scoring";
 import { trainingStatistics } from "../game/training-statistics.js";
+import { displaySyntax } from "./profile.dto.js";
+import { current, queueReview, selfChange } from "../names/store.js";
+import { validateNames } from "../names/policy.js";
 import { randomBytes } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { Prisma, type PlayerCategoryKind } from "@prisma/client";
@@ -170,6 +173,21 @@ export class ProfilesService {
       if (updated.count !== 1) throw new ApiException("PROFILE_CHANGED", 409);
       if (input.edit) {
         const { displayName, bio, avatar, banner, accent } = input.edit;
+        const user = await current(tx, userId);
+        // A bio or avatar edit does not select a new name. Respect manual
+        // reversals for an unchanged spelling, and never consume a credit.
+        if (user.displayName !== displayName || !user.profile) {
+          const verdict = await validateNames(
+            tx,
+            displayName,
+            displayName,
+            identity.verifiedRole === user.role ? user.role : "PLAYER",
+          );
+          if (!displaySyntax.safeParse(displayName).success)
+            throw new ApiException("VALIDATION_FAILED", 400);
+          await selfChange(tx, user, user.username, displayName);
+          await queueReview(tx, userId, verdict);
+        }
         const data = {
           displayName,
           bio: bio || null,
@@ -495,6 +513,13 @@ export class ProfilesService {
       )
         throw new ApiException("FORBIDDEN", 403);
       await tx.pendingEmailChange.deleteMany({ where: { userId: id } });
+      await tx.nameReport.deleteMany({ where: { reporterId: id } });
+      await tx.nameCase.deleteMany({ where: { targetId: id } });
+      await tx.nameHistory.deleteMany({ where: { targetId: id } });
+      await tx.nameHistory.updateMany({
+        where: { moderatorId: id },
+        data: { moderatorId: null },
+      });
       await tx.usernameClaim.updateMany({
         where: { userId: id },
         data: { userId: null, name: null },
@@ -504,6 +529,8 @@ export class ProfilesService {
         where: { id, passwordHash: user.passwordHash, status: "ACTIVE" },
         data: {
           status: "ANONYMIZED",
+          nameChange: null,
+          nameDismissed: null,
           username: alias,
           email: alias + "@accounts.invalid",
           passwordHash: null,

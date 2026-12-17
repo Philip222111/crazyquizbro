@@ -24,7 +24,8 @@ type Snapshot = { owner: string; profile?: OwnProfile; error?: string };
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
   const { state, refresh, signedOut } = useAuth();
-  const owner = state.status === "authenticated" ? state.user.id : undefined;
+  const user = state.status === "authenticated" ? state.user : undefined;
+  const owner = user?.id;
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [pendingOwner, setPendingOwner] = useState<string>();
   const request = useRef<AbortController | null>(null);
@@ -83,7 +84,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       request.current?.abort();
       window.removeEventListener("focus", reload);
     };
-  }, [owner, reload]);
+  }, [owner, reload, user?.username, user?.displayName]);
 
   async function save(input: ProfileUpdate) {
     if (!owner)
@@ -97,7 +98,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     try {
       const result = await profileApi.update(owner, input);
       if (result.id !== owner) throw new ApiClientError("invalid");
-      if (generation.current === currentGeneration) store(result);
+      if (generation.current === currentGeneration) {
+        store(result);
+        if (result.displayName !== user?.displayName) void refresh();
+      }
       return result;
     } catch (error) {
       if (

@@ -1,0 +1,353 @@
+Implementiere in meinem bestehenden Spiel ein vollständiges,
+kostenloses System zur automatischen Moderation von Spielernamen.
+
+Analysiere zuerst die bestehende Projektstruktur, Datenbank,
+Spieleraccounts, Namensvergabe und das bestehende Report-System.
+Integriere die Funktionen in die vorhandene Architektur und
+behalte das bestehende UI-Design bei.
+
+1. AUTOMATISCHER NAMENSFILTER
+
+Überprüfe jeden Spielernamen bei:
+- Registrierung
+- Charaktererstellung
+- Namensänderung
+- Überprüfung gemeldeter Spielernamen
+- Überprüfung bereits existierender Spielernamen
+
+Die Überprüfung muss serverseitig beziehungsweise in der
+vertrauenswürdigen Backend-Logik stattfinden.
+
+Bei einem verbotenen Namen erscheint folgende Meldung:
+
+„Dieser Name ist nicht erlaubt. Bitte wähle einen anderen Namen.“
+
+Der Name darf nicht gespeichert werden.
+Zeige nicht an, welches Wort den Filter ausgelöst hat.
+
+2. VORGEFERTIGTE BLACKLIST
+
+Erstelle eine umfangreiche, direkt einsatzbereite Blacklist
+mit tatsächlich hinterlegten Begriffen und nicht nur einer
+leeren Vorlage oder wenigen Beispielwörtern.
+
+Berücksichtige folgende Kategorien:
+- Nationalsozialismus
+- Rassismus
+- Antisemitismus
+- Extremismus
+- Terrorismusverherrlichung
+- Homophobe Beleidigungen
+- Diskriminierende Begriffe
+- Sexuelle und pornografische Begriffe
+- Schwere Beleidigungen
+- Menschenverachtende Begriffe
+- Gewaltverherrlichung
+- Bekannte extremistische Abkürzungen und Codes
+- Missbrauch offizieller Spielernamen
+- Vortäuschung von Administratoren oder Moderatoren
+
+Beispiele für zu sperrende Begriffe:
+- Hitler
+- AdolfHitler
+- HeilHitler
+- SiegHeil
+- Nazi
+- Neonazi
+- WhitePower
+- NHH (als eigenständige Abkürzung)
+- Admin
+- Administrator
+- Moderator
+- GameMaster
+- System
+- Support
+
+Reservierte Teamnamen dürfen nur von entsprechend
+autorisierten Accounts verwendet werden.
+
+Erweitere die Liste selbstständig um weitere bekannte
+problematische Begriffe.
+
+Unterstütze mindestens folgende Sprachen:
+- Deutsch
+- Schweizerdeutsch
+- Englisch
+- Französisch
+- Italienisch
+- Spanisch
+- Portugiesisch
+- Türkisch
+
+Verwende nach Möglichkeit geeignete kostenlose
+Open-Source-Wortlisten mit kompatiblen Lizenzen.
+Dokumentiere verwendete Quellen und Lizenzen.
+Speichere die Listen lokal im Projekt.
+
+Verwende getrennte Regeln für:
+- Verbotene Wortbestandteile
+- Verbotene vollständige Namen
+- Verbotene Wortkombinationen
+- Kontextabhängige Begriffe
+- Reservierte Systemnamen
+- Erlaubte Ausnahmen (Whitelist)
+
+Sperre kurze Abkürzungen und mehrdeutige Zahlencodes nicht
+pauschal als Bestandteil harmloser Namen.
+
+3. INTELLIGENTE UMGEHUNGSERKENNUNG
+
+Implementiere eine Normalisierung des Namens vor der Prüfung.
+
+Erkenne unter anderem:
+- Gross- und Kleinschreibung
+- Leerzeichen
+- Punkte und Unterstriche
+- Sonderzeichen
+- Unsichtbare Unicode-Zeichen
+- Vergleichbare Unicode-Buchstaben (Homoglyphen)
+- Wiederholte Buchstaben
+- Leetspeak
+- Zahlen als Buchstabenersatz
+- Manipulierte Schreibweisen
+- Zusätzliche Zahlen und Zeichen am Anfang oder Ende
+
+Berücksichtige beispielsweise:
+0 = o
+1 = i oder l
+3 = e
+4 = a
+5 = s
+7 = t
+8 = b
+@ = a
+$ = s
+! = i
++ = t
+
+Erzeuge mehrere begrenzte Vergleichsvarianten, ohne eine
+unbegrenzte Anzahl an Kombinationen zu berechnen.
+
+Folgende Namen müssen beispielsweise erkannt werden:
+
+Hitler
+H1tler
+H1tl3r
+H!tl3r
+H.i.t.l.e.r
+H_i_t_l_e_r
+Hiiitler
+Hitler123
+123Hitler
+xXHitlerXx
+Ｈｉｔｌｅｒ
+H i t l e r
+
+Verändere dabei nicht die ursprünglich gewünschte
+Schreibweise eines erlaubten Spielernamens.
+
+Verhindere Fehlentscheidungen durch eine Whitelist,
+Wortgrenzen und unterschiedliche Regeltypen.
+Unscharfe Treffer dürfen nicht automatisch zu einer
+Bestrafung führen.
+
+4. REPORT-SYSTEM FÜR SPIELERNAMEN
+
+Ergänze im bestehenden Spielerprofil beziehungsweise
+Spielermenü die Meldeoption:
+
+„Unangemessener Spielername“
+
+Falls noch kein Report-System existiert, implementiere
+die dafür benötigte Funktionalität.
+
+Speichere bei einer Meldung:
+- ID des gemeldeten Spielers
+- ID des meldenden Spielers
+- Gemeldeten Spielernamen
+- Version des Spielernamens
+- Datum und Uhrzeit
+- Meldegrund
+- Bearbeitungsstatus
+
+Verhindere:
+- Selbstmeldungen
+- Mehrfachmeldungen desselben Namens durch denselben Account
+- Report-Spam
+- Manipulation über den Client
+- Missbrauch durch koordinierte Massenmeldungen
+
+5. AUTOMATISCHE ÜBERPRÜFUNG VON REPORTS
+
+Implementiere folgende konfigurierbare Standardregeln:
+
+- Jeder Report löst eine erneute Namensprüfung aus.
+- Ab 3 unterschiedlichen berechtigten meldenden Accounts
+  innerhalb von 7 Tagen wird eine vertiefte Prüfung ausgelöst.
+- Ab 5 unterschiedlichen meldenden Accounts erhält der
+  Fall erhöhte Moderationspriorität.
+
+WICHTIG:
+Die Anzahl der Reports allein darf niemals zu einer
+automatischen Umbenennung führen.
+
+Eine automatische Umbenennung erfolgt nur, wenn:
+- Der Name eindeutig gegen eine hinterlegte Regel verstösst
+  oder
+- Ein autorisierter Moderator den Verstoss bestätigt.
+
+Bei unklaren Fällen wird der Name zur manuellen Überprüfung
+vorgemerkt.
+
+Überprüfe vor jeder Massnahme, ob der gemeldete Name
+noch aktuell ist. Alte Reports dürfen keinen inzwischen
+geänderten, erlaubten Namen bestrafen.
+
+6. AUTOMATISCHE UMBENENNUNG
+
+Wird ein verbotener Name bestätigt, benenne den Spieler
+automatisch in einen neutralen Namen um.
+
+Beispiele:
+Spieler123
+Spieler482
+Spieler7391
+Spieler58294
+
+Generiere eine zufällige Nummer und stelle sicher, dass
+der neue Name eindeutig und verfügbar ist.
+
+Beachte dabei:
+- Keine doppelten Spielernamen
+- Bestehende Namenslängen und Zeichenregeln einhalten
+- Sichere Vergabe auch bei gleichzeitigen Umbenennungen
+- Keine Veränderung der internen Spieler-ID
+- Kein Verlust von Fortschritt, Inventar oder Käufen
+- Keine Veränderung von Freundschaften oder Clans
+- Aktualisierung von Ranglisten, Profilen und Caches
+- Aktualisierung bei bereits eingeloggten Spielern
+- Keine erneute automatische Umbenennung desselben Falls
+
+Der Spieler erhält beim nächsten Login oder unmittelbar
+im Spiel folgende Nachricht:
+
+„Dein Spielername wurde automatisch geändert, da er gegen
+unsere Namensrichtlinien verstossen hat. Du kannst kostenlos
+einen neuen, zulässigen Namen auswählen.“
+
+Gewähre dem Spieler einmalig pro bestätigter Umbenennung
+eine kostenlose Namensänderung, auch wenn diese normalerweise
+kostenpflichtig ist.
+
+7. BEREITS EXISTIERENDE SPIELERNAMEN
+
+Implementiere eine Funktion, mit der alle bereits
+existierenden Spielernamen überprüft werden können.
+
+- Prüfung in ressourcenschonenden Batches
+- Eindeutige Regelverstösse automatisch umbenennen
+- Unsichere Treffer zur manuellen Prüfung vormerken
+- Bereits überprüfte Fälle nicht mehrfach bestrafen
+- Erneute Prüfung nach einer Aktualisierung der Blacklist
+- Keine unnötige Belastung des Gameservers
+
+Implementiere einen Vorschaumodus (Dry Run), der zuerst
+anzeigt, welche Namen betroffen wären.
+
+Führe während der Entwicklung keine Massenänderungen an
+echten Produktionsaccounts durch. Stelle die geprüfte
+Funktion zur kontrollierten Aktivierung bereit.
+
+8. MODERATIONSVERWALTUNG
+
+Falls ein Admin-Panel existiert, integriere folgende
+Funktionen dort. Andernfalls erstelle eine einfache,
+zugriffsgeschützte Moderationsverwaltung.
+
+- Gemeldete Spielernamen anzeigen
+- Anzahl unterschiedlicher Meldungen anzeigen
+- Meldungen bestätigen oder ablehnen
+- Spieler automatisch umbenennen
+- Fehlentscheidungen rückgängig machen
+- Begriffe zur Blacklist hinzufügen
+- Begriffe von der Blacklist entfernen
+- Ausnahmen zur Whitelist hinzufügen
+- Namenshistorie einsehen
+- Geschlossene Fälle einsehen
+
+Nur autorisierte Moderatoren dürfen darauf zugreifen.
+
+9. PROTOKOLLIERUNG
+
+Protokolliere jede automatische und manuelle Umbenennung:
+
+- Spieler-ID
+- Alter Name
+- Neuer Name
+- Datum und Uhrzeit
+- Ausgelöste Regel
+- Grund der Umbenennung
+- Automatische oder manuelle Entscheidung
+- Verantwortlicher Moderator, falls vorhanden
+
+Schütze diese Daten vor unberechtigtem Zugriff und
+implementiere eine konfigurierbare Aufbewahrungsdauer.
+
+10. PERFORMANCE UND KOSTEN
+
+Das gesamte System muss ohne kostenpflichtige externe
+Dienste funktionieren.
+
+- Keine kostenpflichtigen APIs
+- Keine externe KI erforderlich
+- Kein zusätzlicher KI-Server
+- Keine externen Anfragen pro Namensprüfung
+- Lokale Wortlisten
+- Effiziente Suchalgorithmen
+- Serverseitiges Caching
+- Konfigurierbare Regeln und Schwellenwerte
+- Erweiterbare Blacklist ohne Änderung des Filtercodes
+- Keine permanente Überprüfung pro Frame oder Spieltick
+
+11. TESTS UND QUALITÄTSSICHERUNG
+
+Erstelle und führe automatisierte Tests durch für:
+
+- Verbotene Namen
+- Manipulierte Schreibweisen
+- Unicode-Tricks
+- Harmlose Namen
+- Falsch-positive Treffer
+- Mehrsprachige Begriffe
+- Reservierte Teamnamen
+- Report-Spam
+- Unberechtigte Massenmeldungen
+- Automatische Umbenennungen
+- Namenskollisionen
+- Gleichzeitige Namensänderungen
+- Kostenlose erneute Namenswahl
+- Bestehende Spieleraccounts
+- Erhalt sämtlicher Spielerdaten und Fortschritte
+
+12. ABSCHLUSS
+
+Implementiere das System vollständig in meinem bestehenden
+Projekt. Liefere nicht nur Beispielcode oder eine Anleitung.
+
+Nimm alle notwendigen Codeänderungen, Datenbankmigrationen,
+UI-Erweiterungen und Konfigurationen vor.
+
+Vermeide unnötige Änderungen an anderen Spielfunktionen.
+
+Erstelle abschliessend eine Übersicht:
+- Welche Dateien geändert wurden
+- Welche Funktionen implementiert wurden
+- Wie viele Begriffe pro Sprache hinterlegt wurden
+- Wo ich die Blacklist bearbeiten kann
+- Wo ich die Report-Grenzwerte ändern kann
+- Wie ich bestehende Spielernamen überprüfen kann
+- Welche Tests erfolgreich waren
+- Welche Einschränkungen noch bestehen
+
+Behaupte keine vollständige Erkennungsgenauigkeit.
+Dokumentiere fehlende Sprachabdeckung und offene Punkte.

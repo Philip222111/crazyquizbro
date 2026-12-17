@@ -75,12 +75,14 @@ export class Measure {
     password: password.optional(),
     role: roles.optional(),
     until: date.optional(),
+    nameVersion: z.number().int().positive().optional(),
   });
   declare action: z.infer<typeof Measure.schema>["action"];
   declare reason: string;
   declare password?: string;
   declare role?: z.infer<typeof roles>;
   declare until?: Date;
+  declare nameVersion?: number;
 }
 export class CategoryChange {
   static schema = z.strictObject({
@@ -196,20 +198,27 @@ export class AnnouncementChange {
   declare reason: string;
 }
 export class ReportInput {
-  static schema = z.strictObject({
-    reason: z.enum([
-      "NAME",
-      "BIO",
-      "AVATAR",
-      "IMPERSONATION",
-      "OTHER",
-      "SOCIAL_HARASSMENT",
-      "SOCIAL_SPAM",
-      "SOCIAL_OTHER",
-      "SOCIAL_APPEAL",
-    ]),
-    detail: text(400),
-  });
+  static schema = z
+    .strictObject({
+      reason: z.enum([
+        "NAME",
+        "BIO",
+        "AVATAR",
+        "IMPERSONATION",
+        "OTHER",
+        "SOCIAL_HARASSMENT",
+        "SOCIAL_SPAM",
+        "SOCIAL_OTHER",
+        "SOCIAL_APPEAL",
+      ]),
+      detail: text(400),
+      nameVersion: z.number().int().positive().max(2147483647).optional(),
+    })
+    .refine(
+      (input) =>
+        (input.reason === "NAME") === (input.nameVersion !== undefined),
+    );
+  declare nameVersion?: number;
   declare reason: string;
   declare detail: string;
 }
@@ -228,11 +237,11 @@ export class ReportDecision {
     reason,
     priority: z.number().int().min(0).max(2),
     updatedAt: date,
-    remove: z.enum(["none", "bio", "name", "avatar"]).default("none"),
+    remove: z.enum(["none", "bio", "avatar"]).default("none"),
   });
   declare action: "assign" | "resolve" | "reject";
   declare reason: string;
   declare priority: number;
   declare updatedAt: Date;
-  declare remove: "none" | "bio" | "name" | "avatar";
+  declare remove: "none" | "bio" | "avatar";
 }

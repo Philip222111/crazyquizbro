@@ -1,7 +1,7 @@
 import { useI18n } from "../i18n/LanguageProvider";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import type { AuthSession } from "@mindclash/shared";
+import { allowed, type AuthSession } from "@mindclash/shared";
 import { useAuth } from "./AuthProvider";
 import { IdentitySettings } from "./IdentitySettings";
 import { authApi } from "./auth-api";
@@ -14,6 +14,8 @@ import {
   useAuthAction,
 } from "./AuthFields";
 import "./auth.css";
+
+const NameModeration = lazy(() => import("../moderation/NameModeration"));
 
 export function AccountPanel() {
   const { t } = useI18n();
@@ -54,7 +56,7 @@ export function AccountPanel() {
 
 function AccountSecurity({ account }: { account: string }) {
   const { label: localizedMessage, t, locale } = useI18n();
-  const { refresh, signedOut } = useAuth();
+  const { refresh, signedOut, state } = useAuth();
   const { profile } = usePlayer();
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<AuthSession[]>();
@@ -101,6 +103,16 @@ function AccountSecurity({ account }: { account: string }) {
         </p>
       )}
       {profile && <IdentitySettings profile={profile} />}
+      {state.status === "authenticated" &&
+        allowed(state.user.role, "moderation.manage") && (
+          <Suspense fallback={<p role="status">{t("Wird geladen …")}</p>}>
+            <NameModeration
+              key={state.user.role}
+              owner={account}
+              admin={state.user.role === "ADMIN"}
+            />
+          </Suspense>
+        )}
       <h3>{t("Passwort ändern")}</h3>
       <form
         className="auth-fields"

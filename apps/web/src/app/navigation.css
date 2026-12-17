@@ -267,6 +267,14 @@
 .guest a:hover {
   background: var(--surface);
 }
+.name-change-notice {
+  max-width: 68rem;
+  margin: var(--space-3) auto;
+}
+.name-change-notice > p {
+  flex: 1 1 32rem;
+  overflow-wrap: anywhere;
+}
 .trial-notice {
   padding: 0.3rem 1rem;
   text-align: center;

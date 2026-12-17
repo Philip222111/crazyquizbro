@@ -1,3 +1,5 @@
+import { current, queueReview, selfChange } from "../names/store.js";
+import { selectLogin } from "../names/selection.js";
 import { Injectable } from "@nestjs/common";
 import { type Prisma } from "@prisma/client";
 import { PrismaService } from "../database/prisma.service.js";
@@ -70,23 +72,31 @@ export class AccountChanges {
       if (!(await this.security.matches(input.password, user.passwordHash)))
         throw new ApiException("INVALID_CREDENTIALS", 401);
       if (input.username) {
+        const old = await current(tx, userId);
+        const { username, displayName, result } = await selectLogin(
+          tx,
+          input.username,
+          user.role,
+          userId,
+        );
         if (
           await tx.usernameClaim.findUnique({
-            where: { key: digest(input.username) },
+            where: { key: digest(username) },
           })
         )
           throw new ApiException("USERNAME_TAKEN", 409);
-        await tx.user.update({
-          where: { id: userId },
-          data: { username: input.username },
-        });
+        const sync =
+          old.displayName.normalize("NFKC").toLowerCase() === old.username;
+        await selfChange(
+          tx,
+          old,
+          username,
+          sync ? displayName : old.displayName,
+        );
+        await queueReview(tx, userId, result);
         await tx.userSettings.updateMany({
           where: { userId },
           data: { revision: { increment: 1 } },
-        });
-        await tx.playerProfile.updateMany({
-          where: { userId, displayName: user.username },
-          data: { displayName: input.username },
         });
         await tx.securityEvent.create({
           data: { userId, type: "username_changed" },

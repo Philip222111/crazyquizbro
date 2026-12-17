@@ -31,6 +31,11 @@ function readUser(value: unknown): AuthUser {
     username: item.username,
     displayName: item.displayName,
     role,
+    ...(item.nameChange === "USERNAME" ||
+    item.nameChange === "DISPLAY" ||
+    item.nameChange === "BOTH"
+      ? { nameChange: item.nameChange }
+      : {}),
     ...(item.guest === true ? { guest: true } : {}),
   };
 }

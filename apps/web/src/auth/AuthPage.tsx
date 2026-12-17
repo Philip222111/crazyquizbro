@@ -8,7 +8,7 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
-import { type AuthUser, validUsername } from "@mindclash/shared";
+import type { AuthUser } from "@mindclash/shared";
 import { MailWarning, RefreshCw } from "lucide-react";
 import { PageLayout } from "../app/PageLayout";
 import { Card } from "../components/ui";
@@ -216,10 +216,6 @@ function AuthForm({ title, path }: { title: string; path: string }) {
                     void navigate("/verify-email", { replace: true });
                   } else setChallenge(step);
                 } else if (register) {
-                  if (!validUsername(name))
-                    throw new Error(
-                      "Wähle einen Benutzernamen mit 3 bis 24 gültigen Zeichen.",
-                    );
                   await authApi.action("register", {
                     username: name,
                     language: locale,
@@ -288,11 +284,9 @@ function AuthForm({ title, path }: { title: string; path: string }) {
                   required
                 />
                 <small id="username-rule">
-                  {name && !validUsername(name)
-                    ? t("Dieser Benutzername entspricht den Regeln noch nicht.")
-                    : t(
-                        "3–24 Buchstaben, Zahlen, Bindestriche oder Unterstriche.",
-                      )}
+                  {t(
+                    "3–24 Buchstaben, Zahlen, Bindestriche oder Unterstriche.",
+                  )}
                 </small>
               </div>
             )}

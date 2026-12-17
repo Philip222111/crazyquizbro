@@ -132,6 +132,12 @@ enum Outcome {
 }
 
 model User {
+  nameVersion Int @default(1)
+  nameChange String? @db.VarChar(10)
+  nameDismissed String? @db.VarChar(64)
+  nameCases NameCase[]
+  nameReports NameReport[]
+  nameChanges NameHistory[]
   questionReports QuestionReport[]
   id            String        @id @default(uuid()) @db.Uuid
   email         String        @unique @db.VarChar(254)
@@ -906,4 +912,60 @@ model QuestionReport {
 
   @@unique([reporterId, questionId, questionVersion])
   @@index([status, createdAt])
+}
+
+// One immutable snapshot per generation. All reporters share the case decision.
+model NameCase {
+  id String @id @default(uuid()) @db.Uuid
+  targetId String @db.Uuid
+  target User @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  version Int
+  username String @db.VarChar(32)
+  displayName String @db.VarChar(80)
+  rule String @db.VarChar(256)
+  status String @default("OPEN") @db.VarChar(16)
+  priority Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  reports NameReport[]
+  @@unique([targetId, version])
+  @@index([status, priority, updatedAt])
+}
+
+model NameReport {
+  caseId String @db.Uuid
+  case NameCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  reporterId String @db.Uuid
+  reporter User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason String @default("NAME") @db.VarChar(16)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@id([caseId, reporterId])
+  @@index([reporterId,createdAt])
+  @@index([caseId,createdAt])
+}
+
+model NameHistory {
+  id String @id @default(uuid()) @db.Uuid
+  targetId String @db.Uuid
+  target User @relation(fields: [targetId],references:[id],onDelete:Cascade)
+  version Int
+  oldUsername String @db.VarChar(32)
+  newUsername String @db.VarChar(32)
+  oldDisplayName String @db.VarChar(80)
+  newDisplayName String @db.VarChar(80)
+  oldCredit String? @db.VarChar(10)
+  kind String @db.VarChar(16)
+  rule String @db.VarChar(256)
+  reason String @db.VarChar(400)
+  moderatorId String? @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([targetId,version])
+  @@index([createdAt])
+}
+
+model NameRuleOverride {
+  kind String @db.VarChar(16)
+  term String @db.VarChar(64)
+  enabled Boolean
+  @@id([kind,term])
 }

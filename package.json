@@ -19,6 +19,8 @@
     "test:web-build": "node --experimental-strip-types --test tests/web-build.mjs",
     "format": "prettier --write .",
     "db:generate": "node scripts/database.mjs generate",
+    "test:names": "corepack pnpm build:base && node --env-file-if-exists=.env --test --test-concurrency=1 tests/account-names.test.mjs tests/name-filter.test.mjs tests/names.integration.mjs tests/names-scan.integration.mjs tests/name-player.browser.mjs tests/names-moderation.browser.mjs",
+    "names:scan": "node --env-file-if-exists=.env scripts/scan-names.mjs",
     "db:migrate": "node --experimental-strip-types scripts/database.mjs migrate",
     "db:studio": "node --experimental-strip-types scripts/database.mjs studio",
     "db:status": "node --experimental-strip-types scripts/database.mjs status",

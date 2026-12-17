@@ -1,3 +1,5 @@
+import { validateNames } from "../names/policy.js";
+import { queueReview, reserveNeutral } from "../names/store.js";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { PrismaService } from "./prisma.service.js";
 
@@ -31,14 +33,29 @@ export class UserDataService {
     const displayName = input.displayName.trim();
     if (!displayName || displayName.length > 80)
       throw new BadRequestException("Invalid display name");
-    return this.prisma.db.user.create({
-      data: {
-        ...normalizeIdentity(input.email, input.username),
-        passwordHash: input.passwordHash,
-        profile: { create: { displayName } },
-        settings: { create: {} },
-      },
-      select: { id: true, username: true, profile: true },
+    return this.prisma.db.$transaction(async (tx) => {
+      const result = await validateNames(
+        tx,
+        input.username,
+        displayName,
+        "PLAYER",
+      );
+      if (
+        !(await reserveNeutral(tx, input.username.trim())) ||
+        !(await reserveNeutral(tx, displayName))
+      )
+        throw new BadRequestException();
+      const created = await tx.user.create({
+        data: {
+          ...normalizeIdentity(input.email, input.username),
+          passwordHash: input.passwordHash,
+          profile: { create: { displayName } },
+          settings: { create: {} },
+        },
+        select: { id: true, username: true, profile: true },
+      });
+      await queueReview(tx, created.id, result);
+      return created;
     });
   }
 }

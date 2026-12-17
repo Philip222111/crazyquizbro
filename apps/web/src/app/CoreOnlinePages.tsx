@@ -427,8 +427,16 @@ export function CoreRanking() {
         ? coreApi.season(signal, viewer)
         : { rows: await coreApi.leaderboard(signal) },
     features.online
-      ? [season, profile?.id, profile?.privacy.publicProfile].join(":")
+      ? [
+          season,
+          profile?.id,
+          profile?.privacy.publicProfile,
+          profile?.displayName,
+          profile?.username,
+        ].join(":")
       : "",
+    // The personal season endpoint touches session activity. Only poll public boards.
+    season && viewer ? 0 : 60_000,
   );
   const dates = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
