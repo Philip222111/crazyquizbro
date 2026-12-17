@@ -1,5 +1,5 @@
 import { checkPublicAssets } from "./public-assets";
-import { hostedApiOrigin } from "./hosting";
+import { hostedApiOrigin } from "../../vercel";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

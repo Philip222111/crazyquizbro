@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { REALTIME_PATH } from "../packages/shared/dist/index.js";
-import { webHeaders } from "../apps/web/hosting.ts";
+import { webHeaders } from "../vercel.ts";
 import { launchBrowser } from "./browser-fixture.mjs";
 
 const web = new URL("../apps/web/", import.meta.url);

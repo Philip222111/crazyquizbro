@@ -20,6 +20,15 @@ const root = new URL("../", import.meta.url);
 const { config: deployment } = await import("../vercel.ts");
 const apiOrigin = "https://api.mindclash.example";
 
+test("hosting config loads in isolation before workspace installation", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "mindclash-vercel-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const configPath = join(dir, "vercel.ts");
+  await writeFile(configPath, await readFile(new URL("vercel.ts", root)));
+  const { config } = await import(pathToFileURL(configPath).href);
+  assert.deepEqual(JSON.parse(JSON.stringify(config)), deployment);
+});
+
 test("Hosting routes proxy API and Socket.IO requests to the configured Render origin", async (t) => {
   const previous = process.env.MINDCLASH_RENDER_ORIGIN;
   t.after(() => {
@@ -111,7 +120,7 @@ test("the Vercel build command builds the Shared dependency and an SPA bundle", 
 });
 
 test("hosted browser policy restricts scripts, framing and API destinations", async () => {
-  const { webHeaders } = await import("../apps/web/hosting.ts");
+  const { webHeaders } = await import("../vercel.ts");
   const headers = (origin) =>
     Object.fromEntries(
       webHeaders(origin).map(({ key, value }) => [key, value]),
