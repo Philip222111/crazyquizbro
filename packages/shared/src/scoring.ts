@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./schema-runtime.js";
 import { questionDifficulties } from "./questions.js";
 
 export const scoringStrategies = ["STANDARD", "PURE_ACCURACY"] as const;

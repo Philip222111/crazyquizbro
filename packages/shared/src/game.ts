@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./schema-runtime.js";
 export * from "./shop.js";
 import { supportedLocales, type Locale } from "./locales.js";
 import { API_V1 } from "./api.js";

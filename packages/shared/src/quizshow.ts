@@ -1,7 +1,7 @@
 import { supportedLocales } from "./locales.js";
 import { questionDifficulties } from "./questions.js";
 import { slots } from "./shop.js";
-import { z } from "zod";
+import { z } from "./schema-runtime.js";
 import { CORE_PATH } from "./game.js";
 
 export const QUIZSHOW_PATH = CORE_PATH + "/quizshow";

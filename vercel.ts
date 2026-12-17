@@ -1,3 +1,5 @@
+import { webHeaders } from "./apps/web/hosting.ts";
+
 // Keep the API on the web origin so host-only session cookies work on the
 // free provider domains. Configure only after Render assigns our hostname.
 const backend = process.env.MINDCLASH_RENDER_ORIGIN;
@@ -10,6 +12,12 @@ export const config = {
   installCommand: "pnpm install --frozen-lockfile",
   buildCommand: "pnpm run build:web-release",
   outputDirectory: "apps/web/dist",
+  headers: [
+    {
+      source: "/(.*)",
+      headers: webHeaders(process.env.VITE_API_URL ?? "same-origin"),
+    },
+  ],
   rewrites: [
     ...(backend
       ? [

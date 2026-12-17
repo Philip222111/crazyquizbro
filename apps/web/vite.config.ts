@@ -1,3 +1,4 @@
+import { hostedApiOrigin } from "./hosting";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -47,21 +48,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
     command === "serve" && !isPreview && !!process.env.NODE_TEST_CONTEXT;
   if (command === "build" && process.env.VERCEL === "1") {
     const { VITE_API_URL } = loadEnv(mode, envDir, "VITE_");
-    const api =
-      VITE_API_URL && URL.canParse(VITE_API_URL)
-        ? new URL(VITE_API_URL)
-        : undefined;
-    if (VITE_API_URL !== "same-origin" && (
-      api?.protocol !== "https:" ||
-      api.username ||
-      api.password ||
-      api.href !== api.origin + "/" ||
-      /^(localhost|127\.|0\.|\[)/i.test(api.hostname)
-    )) {
-      throw new Error(
-        "Set VITE_API_URL to the public HTTPS origin of the MINDCLASH API.",
-      );
-    }
+    hostedApiOrigin(VITE_API_URL);
   }
 
   return {

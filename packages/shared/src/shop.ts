@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./schema-runtime.js";
 
 // Codes form part of the purchase ledger. Keep item keys stable when extending a collection.
 const collections = {

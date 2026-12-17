@@ -98,3 +98,45 @@ test("the Vercel build command builds the Shared dependency and an SPA bundle", 
     /mindclash-editorial-private-sentinel/,
   );
 });
+
+test("hosted browser policy restricts scripts, framing and API destinations", async () => {
+  const { webHeaders } = await import("../apps/web/hosting.ts");
+  const headers = (origin) =>
+    Object.fromEntries(
+      webHeaders(origin).map(({ key, value }) => [key, value]),
+    );
+  assert.equal(deployment.headers[0].source, "/(.*)");
+  assert.deepEqual(
+    deployment.headers[0].headers,
+    webHeaders(process.env.VITE_API_URL ?? "same-origin"),
+  );
+  const local = headers("same-origin");
+  assert.equal(local["Referrer-Policy"], "no-referrer");
+  assert.equal(local["X-Frame-Options"], "DENY");
+  assert.equal(local["X-Content-Type-Options"], "nosniff");
+  const directives = local["Content-Security-Policy"].split("; ");
+  for (const rule of [
+    "default-src 'none'",
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+    "script-src 'self'",
+    "form-action 'self'",
+    "connect-src 'self'",
+  ])
+    assert.ok(directives.includes(rule), rule);
+  const external = headers(apiOrigin + ":8443")["Content-Security-Policy"];
+  assert.ok(
+    external
+      .split("; ")
+      .includes(
+        "connect-src 'self' https://api.mindclash.example:8443 wss://api.mindclash.example:8443",
+      ),
+  );
+  for (const invalid of [
+    "http://localhost",
+    "https://*.example",
+    apiOrigin + "/v1",
+    "https://account@api.example",
+  ])
+    assert.throws(() => webHeaders(invalid), /public HTTPS origin/);
+});
