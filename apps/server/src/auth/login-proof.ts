@@ -161,6 +161,12 @@ export class LoginProof {
         if (recoveryCodes) method = "setup";
       } else {
         method = await this.factors.consume(tx, user.secondFactor, input.code);
+        // Do not strand an owner who needs one more proof to replace a lost phone.
+        if (
+          method === "recovery" &&
+          user.secondFactor?.recoveryHashes.length === 1
+        )
+          recoveryCodes = await this.factors.renewCodes(tx, userId);
       }
       if (!method) {
         await tx.loginChallenge.update({

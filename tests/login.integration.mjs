@@ -263,3 +263,62 @@ test("a restart preserves verification, password proof and active session but lo
       "credential must not appear in backend logs",
     );
 });
+
+test("last recovery code permits one-time renewal and a verified device replacement", async (t) => {
+  const {
+    server,
+    database: { db },
+  } = await authEnvironment(t);
+  const user = credentials();
+  await registerVerified(server, user);
+  const begin = () =>
+    request(server, "login", {
+      body: { identity: user.email, password: user.password },
+    });
+  const finish = (proof, code) =>
+    request(server, "login/complete", {
+      cookie: proof.cookie,
+      body: { challenge: proof.data.challenge, code },
+    });
+  const setup = await begin();
+  const enrolled = await finish(setup, token(setup.data.secret));
+  const factor = await db.secondFactor.findFirstOrThrow();
+  await db.secondFactor.update({
+    where: { userId: factor.userId },
+    data: { recoveryHashes: factor.recoveryHashes.slice(-1) },
+  });
+  const last = enrolled.data.recoveryCodes.at(-1);
+  const restored = await finish(await begin(), last);
+  assert.equal(restored.status, 200);
+  assert.equal(restored.data.recoveryCodes.length, 10);
+  assert.equal((await finish(await begin(), last)).status, 401);
+  const replace = (body) =>
+    request(server, "factor", { cookie: restored.cookie, body });
+  const pending = await replace({
+    action: "setup",
+    password: user.password,
+    code: restored.data.recoveryCodes[0],
+  });
+  assert.equal(pending.status, 201);
+  assert.equal(
+    (await db.secondFactor.findFirstOrThrow()).secret,
+    factor.secret,
+  );
+  const confirmed = await replace({
+    action: "confirm",
+    code: token(pending.data.secret),
+  });
+  assert.equal(confirmed.status, 201);
+  assert.notEqual(
+    (await db.secondFactor.findFirstOrThrow()).secret,
+    factor.secret,
+  );
+  assert.equal(
+    (await finish(await begin(), restored.data.recoveryCodes[1])).status,
+    401,
+  );
+  assert.equal(
+    (await request(server, "me", { cookie: restored.cookie })).status,
+    401,
+  );
+});

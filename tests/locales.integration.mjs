@@ -82,7 +82,7 @@ test(
 );
 
 test(
-  "all seven transactional messages reach Mailpit in each configured language",
+  "all nine transactional messages reach Mailpit in each configured language",
   { timeout: 80_000 },
   async () => {
     const { AuthMail } =
@@ -113,25 +113,37 @@ test(
       "requested",
       "confirmChange",
       "emailChanged",
+      "factor",
+      "recovery",
     ];
     for (const language of Object.keys(subjects)) {
       const { default: messages } = await import(
         "../apps/server/dist/auth/mail/" + language + ".js"
       );
       const email = "i18n-" + randomUUID() + "@example.test";
-      for (const kind of kinds)
+      const inbox = "http://127.0.0.1:18025/api/v1/";
+      const deliveredToAddress = async () => {
+        const response = await fetch(
+          inbox + "search?query=" + encodeURIComponent("to:" + email),
+        );
+        return (await response.json()).messages;
+      };
+      for (const [index, kind] of kinds.entries()) {
+        // Keep the localization check below the transport's eight concurrent sends.
+        if (index === 5)
+          await until(
+            async () => (await deliveredToAddress()).length === index,
+            8000,
+          );
         transport.send(
           email,
           kind,
           language,
           Object.hasOwn(routes, kind) ? "fixture-token" : undefined,
         );
-      const inbox = "http://127.0.0.1:18025/api/v1/";
+      }
       const received = await until(async () => {
-        const response = await fetch(
-          inbox + "search?query=" + encodeURIComponent("to:" + email),
-        );
-        const { messages } = await response.json();
+        const messages = await deliveredToAddress();
         return messages.length === kinds.length ? messages : null;
       }, 8000);
       for (const kind of kinds) {

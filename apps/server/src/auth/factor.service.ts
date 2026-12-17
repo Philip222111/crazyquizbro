@@ -59,6 +59,20 @@ export class FactorService {
     return "totp";
   }
 
+  async renewCodes(tx: Tx, userId: string) {
+    const recoveryCodes = codes();
+    await tx.secondFactor.update({
+      where: { userId },
+      data: {
+        recoveryHashes: recoveryCodes.map(digest),
+        pending: null,
+        pendingUntil: null,
+        pendingSession: null,
+      },
+    });
+    return recoveryCodes;
+  }
+
   async activate(tx: Tx, id: string, encrypted: string, code: string) {
     const step = acceptedStep(open(encrypted, id), code, null);
     if (step === null) return undefined;
@@ -177,18 +191,11 @@ export class FactorService {
             const method = await this.consume(tx, factor, input.code ?? "");
             if (!method) denied();
             event = action + "." + method;
-            if (action === "renew") {
-              recoveryCodes = codes();
-              await tx.secondFactor.update({
-                where: { userId: id },
-                data: {
-                  recoveryHashes: recoveryCodes.map(digest),
-                  pending: null,
-                  pendingUntil: null,
-                  pendingSession: null,
-                },
-              });
-            }
+            if (
+              action === "renew" ||
+              (method === "recovery" && factor?.recoveryHashes.length === 1)
+            )
+              recoveryCodes = await this.renewCodes(tx, id);
           }
           cookie = newSecret();
           if (action !== "verify" || event.endsWith(".recovery")) {

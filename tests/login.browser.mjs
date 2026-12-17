@@ -13,30 +13,34 @@ import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import { completeBrowser } from "./login-browser-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
 
+async function environment(t) {
+  const port = await freePort();
+  const origin = "http://127.0.0.1:" + port;
+  const {
+    server,
+    database: { db },
+  } = await authEnvironment(t, origin);
+  const web = new URL("../apps/web/", import.meta.url);
+  const require = createRequire(new URL("package.json", web));
+  const { createServer } = await import(
+    pathToFileURL(require.resolve("vite")).href
+  );
+  const vite = await createServer({
+    root: fileURLToPath(web),
+    define: { "import.meta.env.VITE_API_URL": JSON.stringify(server.base) },
+    server: { host: "127.0.0.1", port, strictPort: true },
+  });
+  await vite.listen();
+  t.after(() => vite.close());
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  return { origin, browser, server, db };
+}
 test(
   "mobile verification, correction, interrupted proof and restart on the sign-in page",
   { timeout: 100000 },
   async (t) => {
-    const port = await freePort();
-    const origin = "http://127.0.0.1:" + port;
-    const {
-      server,
-      database: { db },
-    } = await authEnvironment(t, origin);
-    const web = new URL("../apps/web/", import.meta.url);
-    const require = createRequire(new URL("package.json", web));
-    const { createServer } = await import(
-      pathToFileURL(require.resolve("vite")).href
-    );
-    const vite = await createServer({
-      root: fileURLToPath(web),
-      define: { "import.meta.env.VITE_API_URL": JSON.stringify(server.base) },
-      server: { host: "127.0.0.1", port, strictPort: true },
-    });
-    await vite.listen();
-    t.after(() => vite.close());
-    const browser = await launchBrowser();
-    t.after(() => browser.close());
+    const { origin, browser, server, db } = await environment(t);
     const context = await germanContext(browser, {
       baseURL: origin,
       viewport: { width: 320, height: 760 },
@@ -118,5 +122,61 @@ test(
     await page.waitForURL(origin + "/");
     assert.equal(await page.locator(".auth-backups").count(), 0);
     assert.deepEqual(errors, []);
+  },
+);
+
+test(
+  "all six locales complete registration, verification and authenticator setup on mobile",
+  { timeout: 120000 },
+  async (t) => {
+    const { browser, origin } = await environment(t);
+    const titles = new Set();
+    for (const language of ["en", "de", "fr", "it", "es", "pt"]) {
+      const page = await browser.newPage({
+        baseURL: origin,
+        viewport: { width: 360, height: 800 },
+      });
+      page.setDefaultTimeout(12000);
+      const player = credentials();
+      await page.addInitScript(
+        (lang) => localStorage.setItem("mindclash.locale", lang),
+        language,
+      );
+      await page.goto("/register");
+      await page.waitForFunction(
+        (lang) => document.documentElement.lang === lang,
+        language,
+      );
+      const field = (name) => page.locator('main [name="' + name + '"]');
+      const noOverflow = async () =>
+        assert.equal(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          true,
+          language,
+        );
+      await field("username").fill(player.username);
+      await field("email").fill(player.email);
+      await field("password").fill(player.password);
+      await field("confirmPassword").fill(player.password);
+      await field("confirmPassword").press("Enter");
+      await field("code").waitFor();
+      await noOverflow();
+      await field("code").fill(await mailCode(player.email));
+      await field("code").press("Enter");
+      assert.equal(await field("identity").inputValue(), player.email);
+      await field("password").fill(player.password);
+      await field("password").press("Enter");
+      await page.locator(".setup-key svg").waitFor();
+      titles.add(await page.locator(".setup-key p").first().textContent());
+      await completeBrowser(page, player);
+      await page.waitForURL(origin + "/");
+      await page.locator(".pilot-name").waitFor();
+      await noOverflow();
+      assert.equal(await page.locator("html").getAttribute("lang"), language);
+      await page.close();
+    }
+    assert.equal(titles.size, 6);
   },
 );
