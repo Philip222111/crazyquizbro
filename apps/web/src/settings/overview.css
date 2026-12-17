@@ -1,0 +1,52 @@
+.settings-nav a > :is(svg, [data-value]),
+.app-page .settings-return {
+  display: none;
+}
+@media (max-width: 42rem) {
+  .app-page .settings-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-1);
+    border-radius: var(--radius);
+    background: var(--surface);
+    scroll-margin-top: calc(var(--chrome-height, 4rem) + 1rem);
+  }
+  .app-page .settings-nav a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border-color: transparent;
+    min-block-size: max(var(--touch-target), 3.25rem);
+    overflow-wrap: anywhere;
+  }
+  .settings-nav a > :is(svg, [data-value]) {
+    display: block;
+  }
+  .settings-nav svg {
+    color: var(--primary-light);
+  }
+  .settings-nav [data-value]::before {
+    content: attr(data-value);
+  }
+  .settings-nav [data-value] {
+    color: var(--muted);
+    text-align: end;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+  .app-page .settings-return {
+    display: inline-flex;
+    justify-self: start;
+  }
+  #settings-detail {
+    scroll-margin-block: calc(var(--chrome-height, 4rem) + 1rem);
+  }
+}
+@media (forced-colors: active) {
+  .settings-nav a[aria-current] {
+    outline: 2px solid Highlight;
+  }
+}

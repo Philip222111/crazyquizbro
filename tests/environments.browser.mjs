@@ -22,7 +22,7 @@ const names = [
 test("Ten original environments and their compact versions are packaged locally", () => {
   const originals = new Set();
   for (const name of names) {
-    for (const suffix of name === "ranked" ? [""] : ["", "-compact"]) {
+    for (const suffix of ["", "-compact"]) {
       const data = readFileSync(
         new URL(
           "../apps/web/public/environments/" + name + suffix + ".webp",
@@ -30,7 +30,7 @@ test("Ten original environments and their compact versions are packaged locally"
         ),
       );
       assert.equal(data.toString("ascii", 8, 12), "WEBP");
-      assert.ok(data.length < (suffix ? 150000 : 1600000));
+      assert.ok(data.length < (suffix ? 150000 : 400000));
       const fingerprint = createHash("sha256").update(data).digest("hex");
       assert.ok(!originals.has(fingerprint));
       originals.add(fingerprint);
@@ -83,13 +83,16 @@ test(
     await page.goto(base + "/");
     await scene(page, "home");
     await page.locator(".flight .pilot").waitFor();
-    assert.equal(await page.locator(".core-home :is(.core-modes, .dash-worlds)").count(), 0);
+    assert.equal(
+      await page.locator(".core-home :is(.core-modes, .dash-worlds)").count(),
+      0,
+    );
     assert.deepEqual([...assets], ["/environments/home.webp"]);
     assert.ok((await page.locator(".env-water").count()) >= 2);
     const mark = page.locator(".app-mark");
     const start = await mark.boundingBox();
     await page.locator('.app-nav a[href="/play"]').click();
-    await scene(page,"home");
+    await scene(page, "home");
     const ranked = page.locator('a[href="/play?modus=ranked"]');
     await ranked.focus();
     await ranked.press("Enter");
@@ -212,7 +215,7 @@ test(
       await page
         .locator(".env-image")
         .evaluate((el) => getComputedStyle(el).backgroundImage),
-      /ranked.webp/,
+      /ranked-compact\.webp/,
     );
     await page.setViewportSize({ width: 320, height: 676 });
     await scene(page, "ranked");

@@ -59,9 +59,16 @@ export function setupHttp(
 ) {
   const expressApp: Express = app.getHttpAdapter().getInstance();
   expressApp.disable("x-powered-by");
+  expressApp.disable("etag");
   expressApp.set("trust proxy", false);
   expressApp.set("query parser", "simple");
   app.use(trackRequests(logger));
+  // Include parser errors, rate limits and unmatched routes before any guards.
+  const preventStorage: RequestHandler = (_request, response, next) => {
+    response.setHeader("Cache-Control", "no-store");
+    next();
+  };
+  app.use(preventStorage);
   app.use(
     helmet({
       strictTransportSecurity:

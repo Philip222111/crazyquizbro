@@ -6,6 +6,7 @@ import {
   normalizeUsername,
   passwordLimits,
   validUsername,
+  validNewPassword,
 } from "@mindclash/shared";
 import { secretPattern } from "./security.js";
 
@@ -16,7 +17,9 @@ const username = z
   .refine(validUsername)
   .transform(normalizeUsername);
 const suppliedPassword = z.string().min(1).max(passwordLimits.max);
-const newPassword = suppliedPassword.min(passwordLimits.min);
+const newPassword = suppliedPassword
+  .min(passwordLimits.min)
+  .refine(validNewPassword);
 const token = z.string().regex(secretPattern);
 
 export class RegisterDto {
@@ -81,6 +84,23 @@ export class EmailDto {
   declare email: string;
   static schema = z.strictObject({ email });
 }
+export class VerifyEmailDto {
+  static schema = z.union([
+    z.strictObject({ email, code: z.string().regex(/^\d{6}$/) }),
+    z.strictObject({ token }),
+  ]);
+  declare email: string;
+  declare code: string;
+  declare token?: string;
+}
+export class CorrectEmailDto {
+  static schema = z
+    .strictObject({ email, newEmail: email, password: suppliedPassword })
+    .refine((v) => v.email !== v.newEmail);
+  declare email: string;
+  declare newEmail: string;
+  declare password: string;
+}
 export class TokenDto {
   @ApiProperty({ writeOnly: true })
   declare token: string;
@@ -123,4 +143,13 @@ export class SessionDto {
 }
 export class EmptyDto {
   static schema = z.strictObject({});
+}
+
+export class CompleteLoginDto {
+  declare challenge: string;
+  declare code: string;
+  static schema = z.strictObject({
+    challenge: z.uuid(),
+    code: z.string().regex(/^(?:[0-9]{6}|[0-9a-f]{32})$/i),
+  });
 }

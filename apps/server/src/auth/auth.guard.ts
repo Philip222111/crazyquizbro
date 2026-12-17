@@ -17,6 +17,12 @@ const rolesKey = Symbol("roles");
 const guestKey = Symbol("allowGuest");
 type AuthRequest = Request & { [identityKey]?: Identity };
 
+export function assertExpectedAccount(request: Request, identity: Identity) {
+  const expected = request.headers["x-mindclash-account"];
+  if (expected !== undefined && expected !== identity.user.id)
+    throw new ApiException("PROFILE_CHANGED", 409);
+}
+
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
@@ -38,9 +44,7 @@ export class AuthGuard implements CanActivate {
       ])
     )
       throw new ApiException("FORBIDDEN", 403);
-    const expectedOwner = request.headers["x-mindclash-account"];
-    if (expectedOwner !== undefined && expectedOwner !== identity.user.id)
-      throw new ApiException("PROFILE_CHANGED", 409);
+    assertExpectedAccount(request, identity);
     request[identityKey] = identity;
     return true;
   }

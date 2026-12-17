@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
@@ -9,7 +20,16 @@ const root = new URL("../", import.meta.url);
 const { config: deployment } = await import("../vercel.ts");
 const apiOrigin = "https://api.mindclash.example";
 
-test("Hosting routes only proxy API requests to a configured Render origin", async (t) => {
+test("hosting config loads in isolation before workspace installation", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "mindclash-vercel-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const configPath = join(dir, "vercel.ts");
+  await writeFile(configPath, await readFile(new URL("vercel.ts", root)));
+  const { config } = await import(pathToFileURL(configPath).href);
+  assert.deepEqual(JSON.parse(JSON.stringify(config)), deployment);
+});
+
+test("Hosting routes proxy API and Socket.IO requests to the configured Render origin", async (t) => {
   const previous = process.env.MINDCLASH_RENDER_ORIGIN;
   t.after(() => {
     if (previous === undefined) delete process.env.MINDCLASH_RENDER_ORIGIN;
@@ -21,7 +41,12 @@ test("Hosting routes only proxy API requests to a configured Render origin", asy
     source: "/api/:path*",
     destination: "https://example.onrender.com/api/:path*",
   });
-  process.env.MINDCLASH_RENDER_ORIGIN = "https://example.onrender.com.bad.invalid";
+  assert.deepEqual(config.rewrites[1], {
+    source: "/realtime/socket.io/:path*",
+    destination: "https://example.onrender.com/realtime/socket.io/:path*",
+  });
+  process.env.MINDCLASH_RENDER_ORIGIN =
+    "https://example.onrender.com.bad.invalid";
   await assert.rejects(import("../vercel.ts?invalid"), /HTTPS Render origin/);
 });
 
@@ -91,5 +116,83 @@ test("the Vercel build command builds the Shared dependency and an SPA bundle", 
   assert.doesNotMatch(
     await privatePath.text(),
     /mindclash-editorial-private-sentinel/,
+  );
+});
+
+test("hosted browser policy restricts scripts, framing and API destinations", async () => {
+  const { webHeaders } = await import("../vercel.ts");
+  const headers = (origin) =>
+    Object.fromEntries(
+      webHeaders(origin).map(({ key, value }) => [key, value]),
+    );
+  assert.equal(deployment.headers[0].source, "/(.*)");
+  assert.deepEqual(
+    deployment.headers[0].headers,
+    webHeaders(process.env.VITE_API_URL ?? "same-origin"),
+  );
+  const local = headers("same-origin");
+  assert.equal(local["Referrer-Policy"], "no-referrer");
+  assert.equal(local["X-Frame-Options"], "DENY");
+  assert.equal(local["X-Content-Type-Options"], "nosniff");
+  const directives = local["Content-Security-Policy"].split("; ");
+  for (const rule of [
+    "default-src 'none'",
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+    "script-src 'self'",
+    "form-action 'self'",
+    "connect-src 'self'",
+  ])
+    assert.ok(directives.includes(rule), rule);
+  const external = headers(apiOrigin + ":8443")["Content-Security-Policy"];
+  assert.ok(
+    external
+      .split("; ")
+      .includes(
+        "connect-src 'self' https://api.mindclash.example:8443 wss://api.mindclash.example:8443",
+      ),
+  );
+  for (const invalid of [
+    "http://localhost",
+    "https://*.example",
+    apiOrigin + "/v1",
+    "https://account@api.example",
+  ])
+    assert.throws(() => webHeaders(invalid), /public HTTPS origin/);
+});
+
+test("Vite checks public assets before dev and build, including nested files and links", async (t) => {
+  const fixture = await mkdtemp(join(tmpdir(), "mindclash-public-"));
+  t.after(() => rm(fixture, { recursive: true, force: true }));
+  const web = new URL("apps/web/", root);
+  const require = createRequire(new URL("package.json", web));
+  const { resolveConfig } = await import(
+    pathToFileURL(require.resolve("vite")).href
+  );
+  const nested = join(fixture, "media");
+  await mkdir(nested);
+  await writeFile(join(nested, "cover.webp"), "fixture");
+  const options = { root: fileURLToPath(web), publicDir: fixture };
+  await resolveConfig(options, "build");
+  for (const file of [
+    ".env",
+    ".hidden.png",
+    "credentials.key",
+    "questions.json",
+    "script.js",
+  ]) {
+    const path = join(nested, file);
+    await writeFile(path, "fixture");
+    for (const command of ["serve", "build"])
+      await assert.rejects(
+        resolveConfig(options, command),
+        /Unexpected public asset/,
+      );
+    await unlink(path);
+  }
+  await symlink(nested, join(fixture, "linked"), "junction");
+  await assert.rejects(
+    resolveConfig(options, "build"),
+    /Unexpected public asset/,
   );
 });

@@ -1,3 +1,4 @@
+import { completeBrowser } from "./login-browser-fixture.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -10,6 +11,7 @@ import {
   authEnvironment,
   credentials,
   mailLink,
+  mailCode,
   registerVerified,
 } from "./auth-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
@@ -79,16 +81,20 @@ test(
     const user = credentials();
     const other = credentials();
     const accountName = (view, who) =>
-      view.locator("details.guest summary").getByText(who.username, { exact: true });
+      view
+        .locator("details.guest summary")
+        .getByText(who.username, { exact: true });
     await page.goto(origin);
     await page
       .getByRole("heading", { name: "Bereit zum Abheben?", exact: true })
       .waitFor();
     // Test the disconnected state before continuing through real Mailpit.
     const statusRoute = "**/api/v1/auth/mail-status";
-    await page.route(statusRoute, (route) => route.fulfill({
-      json: { success: true, data: { available: false } },
-    }));
+    await page.route(statusRoute, (route) =>
+      route.fulfill({
+        json: { success: true, data: { available: false } },
+      }),
+    );
     await page.goto(origin + "/register");
     await page.locator(".auth-mail-notice").waitFor();
     assert.equal(await page.locator("input[type=password]").count(), 0);
@@ -96,14 +102,17 @@ test(
     if (browser.browserType().name() === "chromium")
       await checkAccessibility(page);
     await page.unroute(statusRoute);
-    await page.getByRole("button", {name: "Erneut prüfen"}).press("Enter");
+    await page.getByRole("button", { name: "Erneut prüfen" }).press("Enter");
     await page.locator("#registration-username").waitFor();
     await page
       .getByRole("heading", { name: "Registrieren", exact: true })
       .waitFor();
     if (browser.browserType().name() === "chromium")
       await checkAccessibility(page);
-    assert.equal(await page.locator('input[type="password"][minlength="8"]').count(),2);
+    assert.equal(
+      await page.locator('input[type="password"][minlength="8"]').count(),
+      2,
+    );
     await screenshot(page, "registrierung-390x844");
     await page.getByLabel("Benutzername", { exact: true }).fill(user.username);
     await page.getByLabel("E-Mail-Adresse", { exact: true }).fill(user.email);
@@ -124,7 +133,11 @@ test(
     await page.getByLabel("Passwort bestätigen").fill(user.password);
     await page.getByRole("button", { name: "Konto erstellen" }).click();
     await page.waitForURL("**/verify-email?bestaetigung=1");
-    await page.goto(await mailLink(user.email, "/verify-email"));
+    assert.equal(
+      await page.locator('input[name="email"]').inputValue(),
+      user.email,
+    );
+    await page.locator('input[name="code"]').fill(await mailCode(user.email));
     await page
       .getByRole("button", { name: "E-Mail-Adresse bestätigen", exact: true })
       .waitFor();
@@ -135,6 +148,10 @@ test(
       .click();
     await page.getByText("Deine E-Mail-Adresse wurde bestätigt.").waitFor();
 
+    assert.equal(
+      await page.locator('input[name="identity"]').inputValue(),
+      user.email,
+    );
     await page.goto(origin + "/login?weiter=https://other.test");
     await loginButton(page).waitFor();
     for (const [width, height] of [
@@ -158,6 +175,7 @@ test(
     await page.getByRole("checkbox", { name: "Angemeldet bleiben" }).check();
     await loginButton(page).focus();
     await page.keyboard.press("Enter");
+    await completeBrowser(page, user);
     await page.waitForURL(origin + "/");
     await accountName(page, user).waitFor();
     assert.equal(new URL(page.url()).pathname, "/");
@@ -191,8 +209,14 @@ test(
     await otherPage.goto(origin + "/login");
     await fillCredentials(otherPage, other);
     await loginButton(otherPage).click();
+    await completeBrowser(otherPage, other);
     await accountName(otherPage, other).waitFor();
     assert.equal(await accountName(otherPage, user).count(), 0);
+    const accountRequests = [];
+    page.on("request", (request) => {
+      if (/\/auth\/(sessions|logout)$/.test(new URL(request.url()).pathname))
+        accountRequests.push(request.headers()["x-mindclash-account"]);
+    });
     await page.goto(origin + "/settings?bereich=Konto");
     await page.getByText("Diese Sitzung", { exact: true }).waitFor();
     await screenshot(page, "sitzungsuebersicht-1920x1080");
@@ -207,6 +231,9 @@ test(
       )
       .waitFor();
 
+    assert.ok(accountRequests.length >= 2);
+    assert.ok(accountRequests[0]);
+    assert.ok(accountRequests.every((id) => id === accountRequests[0]));
     await page.goto(origin + "/forgot-password");
     await page.getByRole("heading", { name: "Passwort vergessen" }).waitFor();
     await screenshot(page, "passwort-vergessen-1920x1080");
@@ -233,8 +260,40 @@ test(
     await page.getByRole("alert").filter({ hasText: "ungültig" }).waitFor();
     await fillCredentials(page, user, newer);
     await loginButton(page).click();
+    await completeBrowser(page, user);
     await accountName(page, user).waitFor();
     await otherPage.reload();
     await accountName(otherPage, other).waitFor();
+
+    // A second tab changes the shared login while the first tab's menu is open.
+    const openLogout = async (view) => {
+      const menu = view.locator("details.guest");
+      await menu.locator("summary").click();
+      return menu.getByRole("button", { name: "Abmelden" });
+    };
+    const oldLogout = await openLogout(page);
+    const secondTab = await a.newPage();
+    secondTab.setDefaultTimeout(10000);
+    await secondTab.goto(origin);
+    await accountName(secondTab, user).waitFor();
+    await (await openLogout(secondTab)).click();
+    await accountName(secondTab, user).waitFor({ state: "detached" });
+    await secondTab.goto(origin + "/login");
+    await fillCredentials(secondTab, other);
+    await loginButton(secondTab).click();
+    await completeBrowser(secondTab, other);
+    await accountName(secondTab, other).waitFor();
+    await accountName(page, user).waitFor();
+    const logoutResponse = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/auth/logout") &&
+        response.request().method() === "POST",
+    );
+    // Trigger the pending action before a window focus refresh can run.
+    await oldLogout.evaluate((button) => button.click());
+    assert.equal((await logoutResponse).status(), 409);
+    await accountName(page, other).waitFor();
+    await secondTab.reload();
+    await accountName(secondTab, other).waitFor();
   },
 );

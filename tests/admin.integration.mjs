@@ -6,7 +6,7 @@ import {
   registerVerified,
   request as authRequest,
 } from "./auth-fixture.mjs";
-import { enroll } from "./factor-fixture.mjs";
+import { enrolled } from "./factor-fixture.mjs";
 import { loginCookie, profileRequest } from "./profile-fixture.mjs";
 import { ORIGIN } from "./realtime-fixture.mjs";
 const prefix = "/api/v1/admin/";
@@ -52,7 +52,7 @@ export async function adminIdentities(env) {
     identities[role] = {
       ...user,
       id: row.id,
-      ...(role==="PLAYER" ? {cookie:initialCookie} : await enroll(env.server,user,initialCookie)),
+      ...(role==="PLAYER" ? {cookie:initialCookie} : await enrolled(user,initialCookie)),
     };
   }
   return identities;
@@ -316,7 +316,7 @@ test(
         select: { id: true },
       })
     ).id;
-    const {cookie:secondCookie} = await enroll(other,second,await loginCookie(other,second));
+    const {cookie:secondCookie} = await enrolled(second,await loginCookie(other,second));
     await env.database.db
       .$executeRaw`ALTER TABLE "AdminAuditEvent" ADD CONSTRAINT isolated_audit_failure CHECK(reason <> 'Abbruchtest')`;
     const invalid = await adminRequest(

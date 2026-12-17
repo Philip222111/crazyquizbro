@@ -1,0 +1,349 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Timer } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { masteryGoal } from "@mindclash/shared/game";
+import { soloPresets } from "@mindclash/shared/training";
+import {
+  alternativeSelection,
+  botCounts,
+  botLevels,
+  counts,
+  difficulty,
+  trainingConfig,
+  trainingSelection,
+  type TrainingFormat,
+  type TrainingRequest,
+} from "./trainingSelection";
+import { useTrainingAvailability } from "./useTrainingAvailability";
+import { Button, Card } from "../components/ui";
+import { topicPlayable } from "./topicAvailability";
+import { useI18n } from "../i18n/LanguageProvider";
+import { errorLabel, uncertain } from "../match/api";
+import { trainingApi } from "../training/api";
+import { useCoreWorlds, flattenWorlds } from "./CoreWorlds";
+import { OpenTriviaCredit } from "./QuestionLanguage";
+
+function savedOptions(account: string): unknown {
+  try {
+    return JSON.parse(
+      localStorage.getItem("mindclash.core." + account + ".training") ?? "{}",
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+export function LocalPlay({
+  account,
+  request,
+}: {
+  account: string;
+  request: TrainingRequest;
+}) {
+  const { t, label, locale: language, busy: languageBusy } = useI18n();
+  const navigate = useNavigate();
+  const worlds = useCoreWorlds();
+  const [selection, setSelection] = useState(() =>
+    trainingSelection(savedOptions(account), request),
+  );
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const pending = useRef<{ key: string; id: string } | undefined>(undefined);
+  const running = useRef<AbortController | undefined>(undefined);
+  useEffect(() => () => running.current?.abort(), []);
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "mindclash.core." + account + ".training",
+        JSON.stringify(selection),
+      );
+    } catch {
+      /* Preference stays available for the current visit. */
+    }
+  }, [account, selection]);
+  const topics = flattenWorlds(worlds.nodes ?? []);
+  const topic = topics.find(({ id }) => id === selection.topic);
+  const [format, setFormat] = useState<TrainingFormat>("bots");
+  const count =
+    format === "sprint" ? soloPresets.sprint.questionCount : selection.count;
+  const formats = {
+    bots: "15 Sekunden pro Frage · Standard-Punkte",
+    sprint: "Blitz · 5 Fragen, je 5 Sekunden",
+    relaxed: "Entspannt · 2 Minuten, nur richtige Antworten zählen",
+  } as const;
+  const config = languageBusy
+    ? undefined
+    : trainingConfig(selection, format, language, topic);
+  const checked = useTrainingAvailability(account, config);
+  const invalid = !!selection.topic && !!worlds.nodes && !topic;
+  const alternative = invalid
+    ? { ...selection, topic: "", count: 5 as const, level: "all" as const }
+    : checked.available !== undefined
+      ? alternativeSelection(selection, count, checked.available)
+      : undefined;
+  const samePool =
+    alternative &&
+    alternative.topic === selection.topic &&
+    alternative.level === selection.level;
+  const broader = useTrainingAvailability(
+    account,
+    alternative && !languageBusy && !samePool
+      ? trainingConfig(alternative, format, language)
+      : undefined,
+  );
+  const shortOnSprint =
+    format === "sprint" &&
+    checked.available !== undefined &&
+    checked.available < count;
+  const relaxed = useTrainingAvailability(
+    account,
+    shortOnSprint && !languageBusy && !invalid
+      ? trainingConfig({ ...selection, count: 5 }, "relaxed", language, topic)
+      : undefined,
+  );
+  const canStart = !!config && (checked.available ?? 0) >= count;
+  async function launch() {
+    if (!config || !canStart || running.current) return;
+    const selectionKey = JSON.stringify(config);
+    const controller = new AbortController();
+    running.current = controller;
+    if (pending.current?.key !== selectionKey)
+      pending.current = { key: selectionKey, id: crypto.randomUUID() };
+    setBusy(true);
+    setNotice("");
+    try {
+      const match = await trainingApi.start(
+        account,
+        config,
+        pending.current.id,
+        controller.signal,
+      );
+      if (!controller.signal.aborted) void navigate("/match/" + match.matchId);
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        if (!uncertain(error)) pending.current = undefined;
+        setNotice(errorLabel(error));
+      }
+    } finally {
+      running.current = undefined;
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }
+  return (
+    <Card className="core-panel core-setup">
+      <div className="core-setup-head">
+        <h2>{t("Training")}</h2>
+        <p>
+          <Timer size={16} aria-hidden="true" /> {t(formats[format])}
+        </p>
+      </div>
+      <fieldset className="core-form" disabled={busy}>
+        <label>
+          {t("Trainingsvariante")}
+          <select
+            value={format}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === "bots" || value === "sprint" || value === "relaxed")
+                setFormat(value);
+            }}
+          >
+            <option value="bots">{t("Training mit Bots")}</option>
+            <option value="sprint">{t("Solo · Blitz")}</option>
+            <option value="relaxed">{t("Solo · Entspannt")}</option>
+          </select>
+        </label>
+        <label>
+          {t("Fragenanzahl")}
+          <select
+            value={count}
+            disabled={format === "sprint"}
+            onChange={(event) => {
+              const count = counts.find(
+                (item) => String(item) === event.target.value,
+              );
+              if (count) setSelection({ ...selection, count });
+            }}
+          >
+            {counts.map((item) => (
+              <option
+                key={item}
+                disabled={
+                  checked.available !== undefined && checked.available < item
+                }
+              >
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("Frageschwierigkeit")}
+          <select
+            value={selection.level}
+            onChange={(event) => {
+              const level = difficulty.find(
+                ([id]) => id === event.target.value,
+              )?.[0];
+              if (level) setSelection({ ...selection, level });
+            }}
+          >
+            {difficulty.map(([id, name]) => (
+              <option key={id} value={id}>
+                {label(name)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("Thema")}
+          <select
+            value={topic?.id ?? ""}
+            onChange={(event) =>
+              setSelection({
+                ...selection,
+                topic: event.target.value,
+                count: 5,
+                level: "all",
+              })
+            }
+          >
+            <option value="">{t("Alle Wissenswelten")}</option>
+            {topics.map((item) => (
+              <option
+                key={item.id}
+                value={item.id}
+                disabled={topicPlayable(item, language) === false}
+              >
+                {item.parentId ? "↳ " : ""}
+                {item.name}
+                {topicPlayable(item, language) === undefined &&
+                  " · " + t("Bestand unbekannt")}
+              </option>
+            ))}
+          </select>
+        </label>
+        {format === "bots" && (
+          <>
+            <label>
+              {t("Anzahl Computergegner")}
+              <select
+                value={selection.bots}
+                onChange={(event) => {
+                  const bots = botCounts.find(
+                    (item) => String(item) === event.target.value,
+                  );
+                  if (bots) setSelection({ ...selection, bots });
+                }}
+              >
+                {botCounts.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("Stärke der Bots")}
+              <select
+                value={selection.opponent}
+                onChange={(event) => {
+                  const opponent = botLevels.find(
+                    ([id]) => id === event.target.value,
+                  )?.[0];
+                  if (opponent) setSelection({ ...selection, opponent });
+                }}
+              >
+                {botLevels.map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {label(name)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
+      </fieldset>
+      {language === "en" && <OpenTriviaCredit />}
+      {worlds.failed && (
+        <p role="alert">
+          {t("Die Wissenswelten konnten nicht geladen werden.")}{" "}
+          <Button variant="outline" onClick={worlds.reload}>
+            {t("Erneut laden")}
+          </Button>
+        </p>
+      )}
+      {invalid ? (
+        <p role="alert">{t("Diese Seite ist nicht verfügbar.")}</p>
+      ) : checked.error ? (
+        <p role="alert">
+          {label(checked.error)}{" "}
+          <Button variant="outline" onClick={checked.reload}>
+            {t("Erneut laden")}
+          </Button>
+        </p>
+      ) : (
+        <p role="status">
+          {checked.available !== undefined
+            ? t("{count} Fragen für diese Auswahl verfügbar.", {
+                count: checked.available,
+              })
+            : t("Fragenbestand wird geprüft …")}
+        </p>
+      )}
+      {shortOnSprint && (relaxed.available ?? 0) >= 5 && (
+        <Button
+          data-relaxed-fallback=""
+          variant="outline"
+          onClick={() => {
+            setSelection({ ...selection, count: 5 });
+            setFormat("relaxed");
+          }}
+        >
+          {t("Solo · Entspannt")} · 5 {t("Fragen")}
+        </Button>
+      )}
+      {alternative && (samePool || (broader.available ?? 0) >= 5) && (
+        <Button variant="outline" onClick={() => setSelection(alternative)}>
+          {!samePool && t("Alle Wissenswelten") + " · "}
+          {samePool ? "5 " + t("Fragen") : t("5 Fragen · Alle Stufen")}
+        </Button>
+      )}
+      {alternative && !samePool && broader.error && (
+        <Button variant="outline" onClick={broader.reload}>
+          {t("Fragenbestand prüfen")}
+        </Button>
+      )}
+      {((checked.available !== undefined &&
+        checked.available < 5 &&
+        !alternative) ||
+        (alternative &&
+          !samePool &&
+          broader.available !== undefined &&
+          broader.available < 5)) && (
+        <p>
+          {t(
+            "Für diese Konfiguration sind zu wenige freigegebene Fragen verfügbar.",
+          )}
+        </p>
+      )}
+      <p>
+        {count >= masteryGoal
+          ? t(
+              "Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.",
+            )
+          : t("Für den Bonus brauchst du 10 oder 20 Fragen.")}
+      </p>
+      {notice && <p role="alert">{label(notice)}</p>}
+      <Button
+        loading={
+          busy ||
+          (!!config && checked.available === undefined && !checked.error)
+        }
+        disabled={!canStart}
+        onClick={() => void launch()}
+      >
+        {busy ? t("Wird geladen …") : t("Spiel starten")}
+        {!busy && canStart && <ArrowRight size={18} aria-hidden />}
+      </Button>
+    </Card>
+  );
+}

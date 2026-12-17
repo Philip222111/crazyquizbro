@@ -1,44 +1,30 @@
+import { equation, verifiedSteps } from "./calculation";
 import { PuzzleText } from "../components/PuzzleText";
 import { useState } from "react";
 import { BookOpen, Check, ChevronDown, Clock3, X } from "lucide-react";
-import type { GameSnapshot } from "@mindclash/shared/game";
+import { PracticeTopic } from "./PracticeTopic";
+import { ReportQuestion } from "./ReportQuestion";
+import type { ReportTicket, ReviewEntry } from "@mindclash/shared/game";
 import { useI18n } from "../i18n/LanguageProvider";
 import { outcomeLabels } from "./MatchPanels";
 
-export function releasedAnswer(round: GameSnapshot["round"]) {
-  if (
-    !round?.question ||
-    !round.resolution ||
-    (round.phase !== "RESOLVED" && round.phase !== "COMPLETED")
-  )
-    return;
-  const { question, resolution } = round;
-  const correct = question.options.find(
-    (o) => o.id === resolution.correctOptionId,
-  );
-  if (!correct) return;
-  return {
-    number: round.number,
-    question: question.text,
-    outcome: resolution.outcome,
-    selected: question.options.find((o) => o.id === resolution.selectedOptionId)
-      ?.text,
-    solution: correct.text,
-    explanation: resolution.explanation,
-  };
-}
-export type ReviewEntry = NonNullable<ReturnType<typeof releasedAnswer>>;
-
 export function AnswerReview({
+  account,
+  matchId,
+  practiceEnabled,
   entries,
   total,
 }: {
+  account: string;
+  matchId: string;
+  practiceEnabled: boolean;
   entries: ReviewEntry[];
   total: number;
 }) {
   const { t, label } = useI18n();
   const [errorsOnly, filter] = useState(false);
-  if (!entries.length) return null;
+  const [reports, update] = useState<Record<number, ReportTicket>>({});
+  if (!total) return null;
   const mistakes = entries.filter((e) => e.outcome !== "CORRECT");
   const visible = errorsOnly ? mistakes : entries;
   return (
@@ -49,11 +35,7 @@ export function AnswerReview({
         <ChevronDown size={18} aria-hidden="true" />
       </summary>
       {entries.length < total && (
-        <p>
-          {t(
-            "Hier siehst du nur die Auflösungen, die seit dem letzten Laden angekommen sind.",
-          )}
-        </p>
+        <p>{t("Eine vorgesehene Frage ist nicht mehr verfügbar.")}</p>
       )}
       {mistakes.length > 0 && (
         <label>
@@ -64,6 +46,13 @@ export function AnswerReview({
           />
           {t("Nur Fehler und Zeitüberschreitungen")} ({mistakes.length})
         </label>
+      )}
+      {practiceEnabled && mistakes.length >= 2 && (
+        <PracticeTopic
+          account={account}
+          matchId={matchId}
+          mistakes={mistakes}
+        />
       )}
       <ol>
         {visible.map((item) => {
@@ -80,22 +69,58 @@ export function AnswerReview({
                 {t("Runde")} {item.number} ·{" "}
                 {label(outcomeLabels[item.outcome])}
               </div>
-              <h2><PuzzleText text={item.question} /></h2>
+              <h2 lang={item.language}>
+                <PuzzleText text={item.question} />
+              </h2>
               <dl>
                 <dt>{t("Deine Antwort")}</dt>
-                <dd><PuzzleText text={item.selected ?? t("Keine Antwort")} /></dd>
+                <dd lang={item.selected ? item.language : undefined}>
+                  <PuzzleText text={item.selected ?? t("Keine Antwort")} />
+                </dd>
                 {item.outcome !== "CORRECT" && (
                   <>
                     <dt>{t("Richtige Lösung")}</dt>
-                    <dd><PuzzleText text={item.solution} /></dd>
+                    <dd lang={item.language}>
+                      <PuzzleText text={item.solution} />
+                    </dd>
                   </>
                 )}
               </dl>
-              {item.explanation && <p><PuzzleText text={item.explanation} /></p>}
+              {item.explanation && (
+                <p lang={item.language}>
+                  <PuzzleText text={item.explanation} />
+                </p>
+              )}
+              <Calculation item={item} />
+              <ReportQuestion
+                account={account}
+                matchId={matchId}
+                item={item}
+                ticket={reports[item.number] ?? item.ticket}
+                onReport={(ticket) =>
+                  update((current) => ({ ...current, [item.number]: ticket }))
+                }
+              />
             </li>
           );
         })}
       </ol>
     </details>
+  );
+}
+
+function Calculation({ item }: { item: ReviewEntry }) {
+  const { t } = useI18n();
+  const steps = verifiedSteps(item.explanation, item.solution);
+  if (!steps.length) return null;
+  return (
+    <div className="review-calculation">
+      <strong>{t("Rechenschritte")}</strong>
+      {steps.map((step, index) => (
+        <p key={index} dir="ltr">
+          {equation(step)}
+        </p>
+      ))}
+    </div>
   );
 }

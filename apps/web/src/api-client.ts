@@ -27,6 +27,7 @@ export class ApiClientError extends Error {
     readonly kind: "timeout" | "network" | "response" | "invalid",
     readonly status?: number,
     readonly code?: ApiErrorCode,
+    readonly retryAfterMs?: number,
   ) {
     super(
       kind === "timeout"
@@ -140,7 +141,20 @@ async function request<T>(
         continue;
       }
       const payload: unknown = await response.json().catch(() => undefined);
-      throw new ApiClientError("response", response.status, errorCode(payload));
+      const header =
+        response.status === 429 ? response.headers.get("retry-after") : null;
+      const wait =
+        header && /^\d+$/.test(header)
+          ? Number(header) * 1000
+          : header
+            ? Date.parse(header) - Date.now()
+            : NaN;
+      throw new ApiClientError(
+        "response",
+        response.status,
+        errorCode(payload),
+        Number.isFinite(wait) && wait > 0 ? wait : undefined,
+      );
     }
   } catch (error) {
     if (options.signal?.aborted) throw options.signal.reason;

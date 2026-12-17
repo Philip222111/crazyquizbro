@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   SlidersHorizontal,
-  Layers,
+  Shield,
   Timer,
   Bot,
 } from "lucide-react";
@@ -11,6 +11,9 @@ import {
   coreTrainingDifficulties,
   trainingConfigSchema,
 } from "@mindclash/shared/training";
+import { ApiClientError } from "../api-client";
+import { useTrainingAvailability } from "./useTrainingAvailability";
+import { trainingConfig, trainingSelection } from "./trainingSelection";
 import { useAuth } from "../auth/AuthProvider";
 import { useAuthAction } from "../auth/AuthFields";
 import { authApi } from "../auth/auth-api";
@@ -38,8 +41,35 @@ export function QuickPlay() {
         ? state.trainingPlayer
         : null;
 
+  const [firstVisit] = useState(() => {
+    try {
+      return localStorage.getItem("mindclash.playedQuick") !== "1";
+    } catch {
+      return true;
+    }
+  });
+  const [insufficient, setInsufficient] = useState<string>();
+  const needsAlternative =
+    !!player && insufficient === player.id + "/" + language;
+  const fallback = useTrainingAvailability(
+    player?.id ?? "",
+    needsAlternative
+      ? trainingConfig(
+          trainingSelection(undefined, {
+            topic: null,
+            opponent: null,
+            mastery: false,
+            quickFallback: true,
+          }),
+          "bots",
+          language,
+        )
+      : undefined,
+  );
+
   async function start() {
     if (player === null) return;
+    setInsufficient(undefined);
     const controller = new AbortController();
     active.current = controller;
     const user = player ?? (await authApi.guest());
@@ -63,9 +93,22 @@ export function QuickPlay() {
         request.current.id,
         controller.signal,
       );
-      if (!controller.signal.aborted) void navigate("/match/" + match.matchId);
+      if (!controller.signal.aborted) {
+        try {
+          localStorage.setItem("mindclash.playedQuick", "1");
+        } catch {
+          /* Keep showing full rules. */
+        }
+        void navigate("/match/" + match.matchId);
+      }
     } catch (error) {
       if (!uncertain(error)) request.current = null;
+      if (
+        !controller.signal.aborted &&
+        error instanceof ApiClientError &&
+        error.code === "GAME_POOL_INSUFFICIENT"
+      )
+        setInsufficient(key);
       throw error;
     }
   }
@@ -73,15 +116,18 @@ export function QuickPlay() {
     <div className="quick-play">
       <span id="quick-rules">
         <span>
-          <Layers />5 {t("Fragen")}
+          <Bot aria-hidden />
+          {firstVisit
+            ? t("5 Quizfragen gegen einen Bot")
+            : "5 " + t("Fragen") + " · " + t("Bot-Duell")}
         </span>
         <span>
-          <Timer />
-          15 {t("s")}
+          <Timer aria-hidden />
+          {t("15 s pro Frage")}
         </span>
         <span>
-          <Bot />
-          {t("Bot-Duell")}
+          <Shield aria-hidden />
+          {t("Ohne Rangpunkte")}
         </span>
       </span>
       <button
@@ -95,13 +141,20 @@ export function QuickPlay() {
         <ArrowRight aria-hidden />
       </button>
       {action.error && <p role="alert">{action.error}</p>}
+      {needsAlternative && (fallback.available ?? 0) >= 5 && (
+        <Link
+          className="ds-button ds-button--outline"
+          to="/play?modus=training&goal=quick"
+        >
+          {t("5 Fragen · Alle Stufen")}
+        </Link>
+      )}
       <Link to="/play">
         <SlidersHorizontal size={15} aria-hidden="true" />
         {t("Modus wechseln")}
       </Link>
-      {(openTriviaOnly || import.meta.env.VITE_PUBLIC_TRIAL === "true") && language === "en" && (
-        <OpenTriviaCredit language={nativeNames.en} />
-      )}
+      {(openTriviaOnly || import.meta.env.VITE_PUBLIC_TRIAL === "true") &&
+        language === "en" && <OpenTriviaCredit language={nativeNames.en} />}
     </div>
   );
 }

@@ -1,0 +1,75 @@
+/* Sized dialogs keep their title and actions outside a single scroll region. */
+.ds-dialog[data-size] {
+  --dialog-width: 36rem;
+  --dialog-gutter: clamp(0.75rem, 3vw, 1.4rem);
+  width: min(var(--dialog-width), 100% - 1.5rem);
+  max-height: min(
+    56rem,
+    92dvh,
+    100dvh - max(1.5rem, env(safe-area-inset-top) + env(safe-area-inset-bottom))
+  );
+  padding: 0;
+  background: var(--surface);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ds-dialog[data-size="compact"] {
+  --dialog-width: 30rem;
+}
+.ds-dialog[data-size="wide"] {
+  --dialog-width: 43rem;
+}
+.ds-dialog[data-size][open] {
+  display: flex;
+  flex-direction: column;
+}
+.ds-dialog[data-size] .ds-dialog-heading {
+  flex: none;
+  gap: var(--space-2);
+  padding: clamp(0.65rem, 3vw, 1.15rem) var(--dialog-gutter);
+  border-block-end: 1px solid var(--border);
+  margin: 0;
+  max-block-size: 36dvh;
+  overflow: auto;
+}
+.ds-dialog[data-size] .ds-dialog-heading h3 {
+  margin: 0;
+  font: 700 clamp(1.25rem, 4vw, 1.8rem)/1.15 var(--font-display);
+  letter-spacing: -0.025em;
+  min-inline-size: 0;
+}
+.ds-dialog[data-size] .ds-dialog-heading button {
+  flex: none;
+}
+.ds-dialog-scroll {
+  min-height: 0;
+  min-width: 0;
+  padding: var(--dialog-gutter);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-border) transparent;
+}
+.ds-dialog-actions {
+  flex: none;
+  padding: clamp(0.7rem, 3vw, 0.95rem) var(--dialog-gutter);
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.ds-dialog-actions .ds-button {
+  padding: var(--space-2);
+  min-height: 3rem;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* At extreme zoom or a short landscape height, the whole dialog must scroll. */
+@media (max-height: 24rem) {
+  .ds-dialog[data-size][open] {
+    display: block;
+    overflow: auto;
+  }
+}

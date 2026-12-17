@@ -5,9 +5,9 @@ services:
     runtime: node
     region: frankfurt
     plan: free
-    branch: feat/final-green-19-2-f
+    branch: main
     autoDeployTrigger: off
-    buildCommand: corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm build:base
+    buildCommand: corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm build:base && node scripts/quality-release-build.mjs api
     startCommand: corepack pnpm --filter @mindclash/server exec prisma migrate deploy && node apps/server/dist/main.js
     healthCheckPath: /api/health/ready
     envVars:
@@ -19,6 +19,8 @@ services:
         value: 0.0.0.0
       - key: WEB_ORIGIN
         value: https://crazyquizbro-beryl.vercel.app
+      - key: MINDCLASH_RELEASE_SHA
+        sync: false
       - key: DATABASE_URL
         sync: false
       - key: REDIS_URL

@@ -1,15 +1,15 @@
 # HOST-03 · Weiterarbeiten auf einem zweiten Gerät
 
-[Öffentlicher Spieltest](https://crazyquizbro-beryl.vercel.app) · [Prüfstand](acceptance/FREE_HOSTING.md) · 15. Dezember 2026
+[Aktueller Prüf- und Freigabestand](QUALITY_RELEASE.md) · [Historischer Spieltest](acceptance/FREE_HOSTING.md) · 16. Dezember 2026
 
 Zum Spielen genügt ein Browser. Die Sprachauswahl steht oben. Eine Gastsitzung ist an dieses Browserprofil gebunden. Der Spieltest enthält ungeprüfte Entwürfe. Ein Git-Klon überträgt weder Sitzungen noch persönliche Konten, Spielstände, E-Mail-Zugang oder Zwei-Faktor-Schlüssel.
 
 ## Schnellstart nach QUAL-09
 
-Für einen neuen Rechner Git mit Zugriff auf beide Repositories, Node.js 22 ab 22.14 mit Corepack und Docker Desktop im Linux-Modus installieren. Bei Docker Desktop warten, bis die Engine läuft. Für GitHub als berechtigter Benutzer anmelden. Alle folgenden Befehle in einem **neuen, leeren Arbeitsordner** ausserhalb von OneDrive ausführen. Der Standardbranch `main` enthält frühere Stände.
+Für einen neuen Rechner Git mit Zugriff auf beide Repositories, Node.js 22 ab 22.14 mit Corepack und Docker Desktop im Linux-Modus installieren. Bei Docker Desktop warten, bis die Engine läuft. Für GitHub als berechtigter Benutzer anmelden. Alle folgenden Befehle in einem **neuen, leeren Arbeitsordner** ausserhalb von OneDrive ausführen. Der Integrationsbranch ist `main`. Die Befehle holen seinen aktuellen Stand. Eine bestimmte Revision reproduzieren lässt sich mit den zusätzlichen Schritten im [Release-Protokoll](QUALITY_RELEASE.md).
 
 ```powershell
-git clone --branch feat/final-green-19-2-f https://github.com/Philip222111/crazyquizbro.git
+git clone --branch main https://github.com/Philip222111/crazyquizbro.git
 Set-Location crazyquizbro
 corepack pnpm laptop
 ```
@@ -20,9 +20,9 @@ Auf die Meldung **MINDCLASH bereit** warten. Die erste Vite-Adresse kann währen
 
 **Weiterarbeiten** · In Codex den Ordner `crazyquizbro` öffnen. In einem neuen Chat kannst du diesen Auftrag einfügen.
 
-> Lies AGENTS.md, docs/DEVICE_HANDOFF.md und docs/acceptance/QUALITY_ROLLOUT.md. Vergleiche zuerst beide Entwicklungsbranches mit GitHub und erhalte lokale Änderungen. Prüfe den Start mit corepack pnpm laptop. Die technische Fortsetzung von QUAL-01 bis QUAL-09 ist auf dem Entwicklungsbranch. Die unabhängige Prüfung von 5’681 möglichen Varianten im privaten Vorschlag, BANK-04 und die öffentliche Abnahme bleiben offen. Keine automatischen Inhaltsfreigaben, Live-Deployments oder Änderungen an persönlichen Konten.
+> Lies AGENTS.md, docs/DEVICE_HANDOFF.md und docs/acceptance/QUALITY_ROLLOUT.md. Vergleiche zuerst beide Arbeitsbäume mit GitHub und erhalte lokale Änderungen. Prüfe den Start mit corepack pnpm laptop. Der laufende Qualitätsumbau liegt auf feat/quality-overhaul und ist bis zur Integration separat zu prüfen. Die unabhängige Prüfung von 5’681 möglichen Varianten im privaten Vorschlag, BANK-04 und die öffentliche Abnahme bleiben offen. Keine automatischen Inhaltsfreigaben, Live-Deployments oder Änderungen an persönlichen Konten.
 
-**Späterer Start** · Im App-Ordner reicht `corepack pnpm laptop`. Das Kommando wechselt keinen bestehenden Branch und führt kein automatisches Pull aus. Für einen Gerätewechsel vorher eigene Änderungen committen und auf den Entwicklungsbranch pushen. Auf dem Zielrechner bei sauberen Arbeitsbäumen mit `git pull --ff-only` und `git -C ../mindclash-content pull --ff-only` aktualisieren. Vor dem Beenden mit Strg+C den Server stoppen. Mit `corepack pnpm infra:down` die lokalen Dienste beenden. Das Datenvolume und die dazugehörige `.env` behalten.
+**Späterer Start** · Im App-Ordner reicht `corepack pnpm laptop`. Das Kommando wechselt keinen bestehenden Branch und führt kein automatisches Pull aus. Für einen Gerätewechsel vorher eigene Änderungen committen und auf den jeweiligen Entwicklungsbranch pushen. Änderungen an main über einen Pull Request integrieren. Auf dem Zielrechner bei sauberen Arbeitsbäumen mit `git pull --ff-only` und `git -C ../mindclash-content pull --ff-only` aktualisieren. Vor dem Beenden mit Strg+C den Server stoppen. Mit `corepack pnpm infra:down` die lokalen Dienste beenden. Das Datenvolume und die dazugehörige `.env` behalten.
 
 **Wenn der Start anhält** · Eine alte `.env` oder ein anderer privater Branch wird absichtlich nicht überschrieben. In diesem Fall einen neuen gemeinsamen Arbeitsordner wählen. Unter Windows verwendet der Schnellstart einen lokalen Paketordner `.pnpm-store`. Bei einer Dateisperre den Vorgang nach Freigabe der Datei wiederholen. Die Ports 3000, 5173, 5432, 6379, 1025 und 8025 müssen lokal verfügbar sein. Für diesen Startweg ist kein Cloud-Schlüssel erforderlich. Keinen Seed vorab starten.
 
@@ -30,10 +30,10 @@ Auf die Meldung **MINDCLASH bereit** warten. Die erste Vite-Adresse kann währen
 
 ## Alternative manuelle Ersteinrichtung in einem anderen frischen Klon
 
-Auf dem zweiten Gerät Git mit Zugriff auf das private Content-Repository, Node 22.14 oder eine neuere Version der 22er-Reihe mit Corepack und Docker Compose verwenden. In einem neuen Ordner die beiden **Entwicklungsbranches** nebeneinander auschecken. Die Codebasis verwendet pnpm 10.28.2. Die Fragen mit Lösungen bleiben im privaten Nachbarordner.
+Auf dem zweiten Gerät Git mit Zugriff auf das private Content-Repository, Node 22.14 oder eine neuere Version der 22er-Reihe mit Corepack und Docker Compose verwenden. In einem neuen Ordner beide **Repositories** nebeneinander auschecken. Die Codebasis verwendet pnpm 10.28.2. Die Fragen mit Lösungen bleiben im privaten Nachbarordner.
 
 ```powershell
-git clone --branch feat/final-green-19-2-f https://github.com/Philip222111/crazyquizbro.git
+git clone --branch main https://github.com/Philip222111/crazyquizbro.git
 git clone --branch feat/world-question-bank https://github.com/Philip222111/mindclash-content.git
 Set-Location crazyquizbro
 corepack pnpm install --frozen-lockfile
@@ -74,6 +74,8 @@ Nach dem Speichern den geprüften Testbranch auf Render neu bereitstellen. `GET 
 
 Bei [Fehler 525](https://help.brevo.com/hc/de/articles/115000188150-Fehlerbehebung-Probleme-mit-Brevo-SMTP) hat Brevo die ausgehende IP gesperrt. In [Brevo](https://app.brevo.com/security/authorised_ips) die Zeit des eigenen SMTP-Versuchs mit dem Serverprotokoll abgleichen. In Render beim Dienst unter **Connect → Outbound** prüfen, ob die Adresse zum Dienst passt. Nur die eindeutig zugeordnete einzelne Adresse freigeben. Die [ausgehenden Adressbereiche bei Render](https://render.com/docs/outbound-ip-addresses) sind innerhalb der Region geteilt und die verwendete Adresse kann wechseln. Die IP-Sperre aktiviert lassen. Nach mindestens zehn Sekunden den Status erneut prüfen. Eine reine IP-Freigabe erfordert kein weiteres Deployment.
 
-## Bereitstellung
+## Historische Testkonfiguration vom 15. Dezember 2026
+
+Den Live-Stand vor jeder freigegebenen Änderung getrennt feststellen. [Revisionsprüfung und Schalter](QUALITY_RELEASE.md)
 
 Frontend auf Vercel Hobby im Projekt crazyquizbro mit VITE_API_URL=same-origin, VITE_API_TIMEOUT_MS=60000, VITE_PUBLIC_TRIAL=true und MINDCLASH_RENDER_ORIGIN=https://mindclash-quiz-api.onrender.com. Preview-Builds sind geschützt. API auf Render Free in Frankfurt mit WEB_ORIGIN=https://crazyquizbro-beryl.vercel.app, Neon und Upstash. Auto-Deploy ist auf Render aus. Änderungen zuerst auf dem Entwicklungsbranch prüfen und über den vorgesehenen PR-Prozess integrieren. Die laufende Test-URL ist kein Nachweis einer Integration in main.

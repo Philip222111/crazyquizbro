@@ -82,7 +82,9 @@ export class AuthSecurity {
       "player-snapshot:" + userId,
     );
     if (totalHits > this.config.rateMax) {
-      const remaining = resetTime ? resetTime.getTime() - Date.now() : this.config.rateWindowMs;
+      const remaining = resetTime
+        ? resetTime.getTime() - Date.now()
+        : this.config.rateWindowMs;
       throw new RateWindowException(Math.max(1, Math.ceil(remaining / 1000)));
     }
   }
@@ -110,7 +112,11 @@ export class AuthSecurity {
     );
     if (retryMs !== 0) {
       this.logger.event("WARN", "auth.rate_limited", { action });
-      throw new RateWindowException(typeof retryMs === "number" && retryMs > 0 ? Math.ceil(retryMs/1000) : 900);
+      throw new RateWindowException(
+        typeof retryMs === "number" && retryMs > 0
+          ? Math.ceil(retryMs / 1000)
+          : 900,
+      );
     }
   }
 
@@ -143,8 +149,18 @@ export class AuthSecurity {
       : "mindclash_session";
   }
 
-  cookie(header?: string) {
-    const prefix = this.cookieName + "=";
+  setProof(response: Response, nonce?: string) {
+    const name = this.cookieName + "-proof";
+    if (nonce)
+      response.cookie(name, nonce, {
+        ...this.cookieOptions,
+        maxAge: 5 * minute,
+      });
+    else response.clearCookie(name, this.cookieOptions);
+  }
+
+  cookie(header?: string, proof = false) {
+    const prefix = this.cookieName + (proof ? "-proof" : "") + "=";
     const cookies = header
       ?.split(";")
       .map((part) => part.trim())

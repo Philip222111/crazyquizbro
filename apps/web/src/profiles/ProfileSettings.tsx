@@ -25,7 +25,7 @@ const labels: Record<keyof ProfilePrivacy, string> = {
 };
 
 export function ProfileSettingsPanel({ section, compact = false }: { section: string; compact?: boolean }) {
-  const { t } = useI18n();
+  const { t,label } = useI18n();
   const { state } = useAuth();
   const player = usePlayer();
   if (section === "Sprache") return <LanguageSelect />;
@@ -46,10 +46,10 @@ export function ProfileSettingsPanel({ section, compact = false }: { section: st
     return (
       <div>
         <p role={player.error || state.status === "error" ? "alert" : "status"}>
-          {player.error ??
-            (state.status === "error"
-              ? "Die Sitzung konnte nicht geprüft werden."
-              : "Kontodaten werden geladen …")}
+          {player.error ? label(player.error) :
+            state.status === "error"
+              ? t("Die Sitzung konnte nicht geprüft werden.")
+              : t("Kontodaten werden geladen …")}
         </p>
         {player.error && (
           <button type="button" onClick={player.reload}>
@@ -60,7 +60,7 @@ export function ProfileSettingsPanel({ section, compact = false }: { section: st
     );
   return (
     <SettingsForm
-      key={player.profile.id + ":" + section}
+      key={player.profile.id + ":" + section + ":" + player.profile.settings.language}
       profile={player.profile}
       section={section}
       compact={compact}
@@ -149,7 +149,6 @@ function SettingsForm({
           />
         ) : (
           <>
-            <LanguageSelect />
             <label className="profile-checkbox">
               <input
                 type="checkbox"

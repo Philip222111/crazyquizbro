@@ -35,28 +35,36 @@ import { listLobbyFriends, sendLobbyInvite } from "./lobby-invitations.js";
 import { CoreOnline } from "./core-online.js";
 import {
   changeSocial,
+  invitationCount,
   searchPlayers,
   social,
   type SocialAction,
 } from "./core-social.js";
-import { leaderboard, progress, seasonBoard } from "./core-rating.js";
+import {
+  leaderboard,
+  progress,
+  progressSummary,
+  seasonBoard,
+} from "./core-rating.js";
 import { coreQuestionLanguages } from "./questions.js";
 import { gameNotFound } from "./store.js";
 
-import {inventory,changeEquipment} from "./shop.js";
-import {dailyPuzzle} from "./daily-puzzle.js";
+import { inventory, changeEquipment } from "./shop.js";
+import { dailyPuzzle } from "./daily-puzzle.js";
 
 class PuzzleAnswer {
-  static schema = z.strictObject({day:z.number().int(), choice:z.number().int().min(0).max(3)});
-  declare day:number;
-  declare choice:number;
+  static schema = z.strictObject({
+    day: z.number().int(),
+    choice: z.number().int().min(0).max(3),
+  });
+  declare day: number;
+  declare choice: number;
 }
 
-
 class ShopInput {
-  static schema=shopCommand;
+  static schema = shopCommand;
   declare action: ShopCommand["action"];
-  declare item:string;
+  declare item: string;
 }
 const id = z.uuid().transform((value) => value.toLowerCase());
 const capacity = z.literal(teamCapacities);
@@ -109,7 +117,9 @@ class PlayerInput {
   declare userId: string;
 }
 class LobbyKindInput {
-  static schema = z.strictObject({ kind: z.enum(["match", "show"]).default("match") });
+  static schema = z.strictObject({
+    kind: z.enum(["match", "show"]).default("match"),
+  });
   declare kind: LobbyKind;
 }
 class InviteInput {
@@ -148,22 +158,26 @@ export class CoreController {
   }
 
   @Get("daily")
-  puzzle(){
+  puzzle() {
     return dailyPuzzle().question;
   }
 
   @Post("daily")
-  answerPuzzle(@Body() answer:PuzzleAnswer){
-    const {question,reveal}=dailyPuzzle();
-    if(answer.day!==question.day) throw gameNotFound();
-    return {...reveal, right:answer.choice===reveal.correct};
+  answerPuzzle(@Body() answer: PuzzleAnswer) {
+    const { question, reveal } = dailyPuzzle();
+    if (answer.day !== question.day) throw gameNotFound();
+    return { ...reveal, right: answer.choice === reveal.correct };
   }
 
   @Get("question-languages")
   @AllowGuest()
   @UseGuards(AuthOriginGuard, AuthGuard)
   questionLanguages(@Req() request: Request) {
-    return this.online.read(this.actor(request, false), coreQuestionLanguages, true);
+    return this.online.read(
+      this.actor(request, false),
+      coreQuestionLanguages,
+      true,
+    );
   }
 
   private actor(request: Request, online = true) {
@@ -189,17 +203,28 @@ export class CoreController {
   @Get("shop")
   @AllowGuest()
   @UseGuards(AuthOriginGuard, AuthGuard)
-  shop(@Req() request: Request){
-    return this.online.read(this.actor(request,false),(tx,_now,userId)=>inventory(tx,userId),true);
+  shop(@Req() request: Request) {
+    return this.online.read(
+      this.actor(request, false),
+      (tx, _now, userId) => inventory(tx, userId),
+      true,
+    );
   }
 
   @Post("shop")
   @AllowGuest()
   @UseGuards(AuthOriginGuard, AuthGuard)
-  async purchase(@Req() request:Request,@Body() input:ShopInput){
-    const actor=this.actor(request,false);
-    await this.security.limit("core-shop",request.ip??"unknown",actor.user.id,60);
-    return this.online.shopWrite(actor,(tx,id)=>changeEquipment(tx,id,input));
+  async purchase(@Req() request: Request, @Body() input: ShopInput) {
+    const actor = this.actor(request, false);
+    await this.security.limit(
+      "core-shop",
+      request.ip ?? "unknown",
+      actor.user.id,
+      60,
+    );
+    return this.online.shopWrite(actor, (tx, id) =>
+      changeEquipment(tx, id, input),
+    );
   }
 
   @Get("progress")
@@ -207,6 +232,23 @@ export class CoreController {
   progress(@Req() request: Request) {
     return this.online.read(this.actor(request, false), (tx, _now, userId) =>
       progress(tx, userId),
+    );
+  }
+
+  @Get("progress/summary")
+  @UseGuards(AuthOriginGuard, AuthGuard)
+  summary(@Req() request: Request) {
+    return this.online.read(this.actor(request, false), (tx, _now, userId) =>
+      progressSummary(tx, userId),
+    );
+  }
+
+  @Get("leaderboard/season/me")
+  @UseGuards(AuthOriginGuard, AuthGuard)
+  personalSeason(@Req() request: Request) {
+    if (!this.features().online) throw gameNotFound();
+    return this.online.read(this.actor(request, false), (tx, now, userId) =>
+      seasonBoard(tx, now, userId),
     );
   }
 
@@ -283,8 +325,9 @@ export class CoreController {
     @Param() { matchId }: MatchParam,
     @Body() { userId, kind }: InviteInput,
   ) {
-    return this.online.write(await this.limit(request, "invite"), (tx, now, host) =>
-      sendLobbyInvite(tx, now, host, kind, matchId, userId),
+    return this.online.write(
+      await this.limit(request, "invite"),
+      (tx, now, host) => sendLobbyInvite(tx, now, host, kind, matchId, userId),
     );
   }
   @Post("lobbies/:matchId/join")
@@ -310,6 +353,11 @@ export class CoreController {
       await this.limit(request, "search", 40),
       (tx, _now, userId) => searchPlayers(tx, userId, q),
     );
+  }
+  @Get("invitation-count")
+  @UseGuards(AuthOriginGuard, AuthGuard)
+  invitationCount(@Req() request: Request) {
+    return this.online.read(this.actor(request), invitationCount);
   }
   @Get("friends")
   @UseGuards(AuthOriginGuard, AuthGuard)

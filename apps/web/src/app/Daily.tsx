@@ -5,12 +5,53 @@ import type { DailyPuzzle, DailyReveal } from "@mindclash/shared/game";
 import { useI18n } from "../i18n/LanguageProvider";
 import { coreApi } from "./core-api";
 
+const dayMs = 86_400_000;
+function NextPuzzle({ day }: { day: number }) {
+  const { t, locale } = useI18n();
+  const next = new Date((day + 1) * dayMs);
+  const time = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  }).format(next);
+  return (
+    <div className="daily-next">
+      <small>{t("Übung · Antwort nur in diesem Tab")}</small>
+      <br />
+      <small>
+        <time dateTime={next.toISOString()}>
+          {t("Nächstes Rätsel · {time}", { time })}
+        </time>
+      </small>
+    </div>
+  );
+}
+
 const prompts = {
   collect:
     "Nova findet auf jedem von {a} Planeten {b} Kristalle. Wie viele sind es insgesamt?",
   share:
     "{a} Kristalle werden gleichmässig auf {b} Schiffe verteilt. Wie viele pro Schiff?",
   laps: "Nova braucht {a} Minuten pro Runde. Wie lange dauern {b} Runden mit einer Pause von 5 Minuten?",
+  calendar: "Wie viele Monate sind {a} Kalenderjahre und {b} Monate?",
+  queue:
+    "Vor Nova warten {a} Personen, hinter ihr {b}. Wie viele Personen stehen insgesamt an?",
+  triangle:
+    "Zwei Winkel eines ebenen Dreiecks messen {a}° und {b}°. Wie gross ist der dritte Winkel in Grad?",
+  doubling:
+    "Ein Kristall verdoppelt sein Volumen alle {b} Stunden. Nach {a} Stunden ist der Tank voll. Nach wie vielen Stunden war er halb voll?",
+} as const;
+
+const reasons = {
+  collect: "Auf jedem Planeten sind gleich viele Kristalle.",
+  share: "Teile die Gesamtzahl durch die Anzahl der Schiffe.",
+  laps: "Addiere die Pause einmal zur gesamten Flugzeit.",
+  calendar: "Ein Kalenderjahr hat zwölf Monate.",
+  queue: "Zähle Nova selbst mit.",
+  triangle: "Die drei Innenwinkel ergeben zusammen 180°.",
+  doubling: "Eine Verdopplung vor dem vollen Tank war er halb voll.",
 } as const;
 
 function Puzzle({ account }: { account: string }) {
@@ -31,6 +72,15 @@ function Puzzle({ account }: { account: string }) {
       try {
         const next = await coreApi.daily(current.signal);
         if (current.signal.aborted) return;
+        if (
+          !Object.hasOwn(prompts, next.kind) ||
+          !Number.isSafeInteger(next.day) ||
+          !Array.isArray(next.options) ||
+          next.options.length !== 4
+        ) {
+          setError(true);
+          return;
+        }
         let saved: string | null = null;
         try {
           saved = sessionStorage.getItem(storageKey);
@@ -39,7 +89,7 @@ function Puzzle({ account }: { account: string }) {
         }
         if (
           saved?.startsWith(next.day + "/") &&
-          /^[0-3]$/.test(saved.split("/")[1] ?? "")
+          /^[0-3]$/.test(saved.slice(saved.indexOf("/") + 1))
         ) {
           const choice = Number(saved.split("/")[1]);
           const reveal = await coreApi.solve(next.day, choice, current.signal);
@@ -52,19 +102,25 @@ function Puzzle({ account }: { account: string }) {
       }
     }
     void load();
-    const midnight = setTimeout(
-      () => {
-        setResult(undefined);
-        setQuestion(undefined);
-        setError(false);
-        setPending(false);
-        retry((n) => n + 1);
-      },
-      86400000 - (Date.now() % 86400000) + 2000,
-    );
+    const rollover = (Math.floor(Date.now() / dayMs) + 1) * dayMs;
+    function refresh() {
+      if (current.signal.aborted) return;
+      current.abort();
+      setResult(undefined);
+      setQuestion(undefined);
+      setError(false);
+      setPending(false);
+      retry((n) => n + 1);
+    }
+    function resume() {
+      if (!document.hidden && Date.now() >= rollover) refresh();
+    }
+    const midnight = setTimeout(refresh, Math.max(0, rollover - Date.now()));
+    document.addEventListener("visibilitychange", resume);
     return () => {
       current.abort();
       clearTimeout(midnight);
+      document.removeEventListener("visibilitychange", resume);
     };
   }, [storageKey, attempt]);
   async function choose(choice: number) {
@@ -139,9 +195,10 @@ function Puzzle({ account }: { account: string }) {
               <b>
                 {t(result.right ? "Richtig" : "Falsch")} · {result.equation}
               </b>
-              <small>{t("Neues Rätsel morgen")}</small>
+              <span>{t(reasons[question.kind])}</span>
             </div>
           )}
+          <NextPuzzle day={question.day} />
         </>
       )}
     </section>

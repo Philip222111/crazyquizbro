@@ -1,7 +1,15 @@
 import { selectedVariant } from "@mindclash/shared/game";
-import { Shirt, Play, UserRound, Coins, Swords } from "lucide-react";
+import {
+  CircleCheck,
+  Shirt,
+  Play,
+  UserRound,
+  Coins,
+  Swords,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
+import { Button } from "../components/ui";
 import { QuickPlay } from "./QuickPlay";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useCoreFeatures } from "./CoreFeatures";
@@ -10,15 +18,21 @@ import { Daily } from "./Daily";
 import { LaunchSite } from "./LaunchSite";
 import "./flight.css";
 
-import { useInventory, useShopAccount, suits } from "./useInventory";
+import {
+  useInventory,
+  useOutfitReturn,
+  useShopAccount,
+  suits,
+} from "./useInventory";
 import { colors } from "./Gear";
 
 export function FlightDeck({ name }: { name: string }) {
   const { t } = useI18n();
-  const { state } = useAuth();
-  const { training, online } = useCoreFeatures();
+  const { state, refresh } = useAuth();
+  const { training, online, checking, failed, reload } = useCoreFeatures();
   const account = useShopAccount();
-  const { shop } = useInventory(account);
+  const { shop, error, reload: reloadShop } = useInventory(account);
+  const newOutfit = useOutfitReturn(account, shop);
   const suit = selectedVariant(shop?.outfit ?? {}, "suit");
   return (
     <section
@@ -26,7 +40,12 @@ export function FlightDeck({ name }: { name: string }) {
       style={colors(shop?.outfit ?? {})}
       data-suit={suit}
       onPointerMove={({ currentTarget, clientX, pointerType }) => {
-        if (pointerType !== "mouse") return;
+        if (
+          pointerType !== "mouse" ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          !currentTarget.closest('[data-motion-level="full"]')
+        )
+          return;
         const { left, width } = currentTarget.getBoundingClientRect();
         currentTarget.style.setProperty(
           "--drift",
@@ -41,10 +60,22 @@ export function FlightDeck({ name }: { name: string }) {
       <section className="flight-info lounge-panel">
         <div className="duel-label">
           <Swords aria-hidden />
-          {t("Schnellduell")}
+          {t(training && !failed ? "Schnellduell" : "Spielen")}
         </div>
         <h1 id="core-hero">{t("Bereit zum Abheben?")}</h1>
-        {training ? (
+        {checking ? (
+          <p role="status">{t("Wird geladen …")}</p>
+        ) : failed ? (
+          <div role="alert">
+            <p>{t("Die Spielmodi konnten nicht geladen werden.")}</p>
+            <Button onClick={reload}>{t("Erneut laden")}</Button>
+          </div>
+        ) : state.status === "error" ? (
+          <div role="alert">
+            <p>{t("Die Sitzung konnte nicht geprüft werden.")}</p>
+            <Button onClick={() => void refresh()}>{t("Erneut prüfen")}</Button>
+          </div>
+        ) : training ? (
           <QuickPlay />
         ) : online ? (
           <Link className="ds-button ds-button--primary" to="/play">
@@ -52,16 +83,37 @@ export function FlightDeck({ name }: { name: string }) {
             {t("Spielen")}
           </Link>
         ) : (
-          <Link to="/universe">{t("Wissenswelten")}</Link>
+          <>
+            <p role="status">
+              {t("Derzeit sind keine Spielmodi freigeschaltet.")}
+            </p>
+            <Link to="/universe">{t("Wissenswelten")}</Link>
+          </>
         )}
       </section>
-      <div className="flight-center">
+      <div className="flight-center" data-new-outfit={newOutfit}>
         <LaunchSite suit={suit} outfit={shop?.outfit ?? {}} />
-        <strong className="suit-name">{suits[suit]}</strong>
+        <strong className="suit-name">
+          {newOutfit && (
+            <span role="status">
+              <CircleCheck size={18} aria-hidden />
+              <span className="sr-only">{t("Ausgerüstet")}</span>
+            </span>
+          )}
+          {suits[suit]}
+        </strong>
         <Link
           className="locker ds-button ds-button--outline"
           to="/shop?tab=locker"
-          aria-label={t("Anzug") + " · " + suits[suit] + " · " + t("Inventar")}
+          aria-label={
+            t("Outfit anpassen") +
+            " · " +
+            t("Anzug") +
+            " · " +
+            suits[suit] +
+            " · " +
+            t("Inventar")
+          }
         >
           <Shirt size={19} aria-hidden />
           <span>{t("Outfit anpassen")}</span>
@@ -78,8 +130,27 @@ export function FlightDeck({ name }: { name: string }) {
             <CoreProgress compact />
           </>
         ) : state.status === "guest" ? (
-          <GuestResult key={account} account={account} />
+          <>
+            <div className="ds-actions">
+              <Link className="ds-button ds-button--primary" to="/login">
+                {t("Anmelden")}
+              </Link>
+              <Link className="ds-button ds-button--outline" to="/register">
+                {t("Konto erstellen")}
+              </Link>
+            </div>
+            <GuestResult key={account} account={account} />
+          </>
         ) : null}
+        {error && (
+          <div role="alert">
+            {t("Shop nicht erreichbar. Bitte erneut laden.")}{" "}
+            {shop && t("Letzter bestätigter Stand.")}
+            <Button variant="outline" onClick={reloadShop}>
+              {t("Erneut laden")}
+            </Button>
+          </div>
+        )}
         {shop && (
           <Link className="ds-button ds-button--reward shop-entry" to="/shop">
             <Coins aria-hidden size={17} />

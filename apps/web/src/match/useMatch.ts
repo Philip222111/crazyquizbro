@@ -1,4 +1,3 @@
-import {releasedAnswer,type ReviewEntry} from "./AnswerReview";
 import { useEffect, useRef, useState } from "react";
 import type {
   GameAnswer,
@@ -17,10 +16,12 @@ import {
   acceptsSnapshot,
   canAnswer,
   newestEvent,
-  sampleClock,
+  matchClock,
+  nextMatchRead,
   terminal,
   type ClockSample,
 } from "./state";
+import { ApiClientError } from "../api-client";
 import { connectMatch } from "./stream";
 
 type Frame = { snapshot: GameSnapshot; clock: ClockSample };
@@ -38,7 +39,6 @@ type Action = {
 
 export function useMatch(account: string, id: string) {
   const [frame, setFrame] = useState<Frame>();
-  const [review, setReview] = useState<ReviewEntry[]>([]);
   const [result, setResult] = useState<GameResult>();
   const [error, setError] = useState<string>();
   const [resultError, setResultError] = useState<string>();
@@ -65,16 +65,27 @@ export function useMatch(account: string, id: string) {
     let ended = false;
     let resultReady = false;
     let eventCursor = 0;
-    let lastResync = false;
+    let failures = 0;
+    let retryAt = 0;
 
     function schedule() {
       window.clearTimeout(timer);
       if (signal.aborted || ended || document.hidden) return;
-      const waiting = !realtime || lastResync ? 1000 : 5000;
+      const waiting = nextMatchRead(
+        current.current,
+        performance.now(),
+        realtime,
+        failures,
+        retryAt,
+      );
       timer = window.setTimeout(sync, waiting);
     }
     function sync() {
-      if (signal.aborted) return;
+      if (signal.aborted || document.hidden) return;
+      if (retryAt > performance.now()) {
+        schedule();
+        return;
+      }
       if (loading) {
         dirty = true;
         return;
@@ -98,16 +109,13 @@ export function useMatch(account: string, id: string) {
           return;
         const fresh = {
           snapshot: next,
-          clock: sampleClock(next.serverTime, sent, performance.now()),
+          clock: matchClock(current.current, next, sent, performance.now()),
         };
         current.current = fresh;
         setFrame(fresh);
-        // MatchArena is keyed by account and match. Retain only already released
-        // text in that instance, never the option bank or a persistent cache.
-        const entry = releasedAnswer(next.round);
-        if (entry) setReview(old=>old.some(item=>item.number===entry.number)?old:[...old,entry]);
         setError(undefined);
-        lastResync = false;
+        failures = 0;
+        retryAt = 0;
         setLink(realtime ? "live" : "http");
         ended = terminal(next.phase);
         const active = intent.current;
@@ -160,10 +168,12 @@ export function useMatch(account: string, id: string) {
               sync();
             },
             (live) => {
+              if (signal.aborted || ended) return;
+              const wasLive = realtime;
               realtime = live;
               if (!navigator.onLine) setLink("offline");
               else if (live) sync();
-              else if (!ended) {
+              else if (wasLive) {
                 setLink((previous) =>
                   previous === "live" ? "http" : previous,
                 );
@@ -184,13 +194,18 @@ export function useMatch(account: string, id: string) {
         }
         setError(errorLabel(failure));
         setLink(navigator.onLine ? "syncing" : "offline");
-        lastResync = true;
+        failures++;
+        if (failure instanceof ApiClientError && failure.status === 429)
+          retryAt = performance.now() + (failure.retryAfterMs ?? 5000);
       } finally {
         loading = false;
-        if (dirty && !ended && !document.hidden) {
+        if (dirty && !ended && !document.hidden && !failures) {
           dirty = false;
           sync();
-        } else schedule();
+        } else {
+          dirty = false;
+          schedule();
+        }
       }
     }
     function appeared() {
@@ -227,6 +242,7 @@ export function useMatch(account: string, id: string) {
   async function send(command: Intent) {
     const scope = lifecycle.current;
     if (!scope || intent.current?.pending || !navigator.onLine) return;
+    const confirmAnswer = audio.cueForCurrentView("answerLocked");
     showAction({ intent: command, pending: true });
     let message: string | undefined;
     try {
@@ -248,7 +264,7 @@ export function useMatch(account: string, id: string) {
             );
       if (scope.signal.aborted || intent.current?.intent !== command) return;
       showAction({ intent: command, pending: false, version: ack.version });
-      if (command.kind === "answer") void audio.play("answerLocked");
+      if (command.kind === "answer") confirmAnswer();
     } catch (failure) {
       if (scope.signal.aborted || intent.current?.intent !== command) return;
       message = errorLabel(failure);
@@ -305,13 +321,12 @@ export function useMatch(account: string, id: string) {
       prior?.ambiguous &&
       prior.intent.kind === "answer" &&
       active?.snapshot.round?.id === prior.intent.round &&
-      !active.snapshot.round.submitted
+      canAnswer(active.snapshot, active.clock, performance.now())
     )
       void send(prior.intent);
   }
   return {
     frame,
-    review,
     result,
     resultError,
     error,

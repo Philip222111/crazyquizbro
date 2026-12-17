@@ -1,4 +1,5 @@
 import { useI18n } from "../i18n/LanguageProvider";
+import "./dialog.css";
 import { SlidingIndicator } from "../design-system/SlidingIndicator";
 import {
   useEffect,
@@ -28,7 +29,13 @@ import { worldStyle, worldTheme } from "../design-system/themes";
 export type Tone =
   "neutral" | "success" | "danger" | "warning" | "info" | "brand";
 type Variant =
-  "primary" | "secondary" | "ghost" | "outline" | "danger" | "action" | "reward";
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "outline"
+  | "danger"
+  | "action"
+  | "reward";
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   loading?: boolean;
@@ -416,6 +423,7 @@ export function Dialog({
   title,
   children,
   variant = "dialog",
+  size,
 }: {
   open: boolean;
   close: () => void;
@@ -423,6 +431,7 @@ export function Dialog({
   title: string;
   children: ReactNode;
   variant?: "dialog" | "modal" | "drawer";
+  size?: "compact" | "standard" | "wide";
 }) {
   const { t } = useI18n();
   const node = useRef<HTMLDialogElement>(null);
@@ -454,6 +463,7 @@ export function Dialog({
     <dialog
       ref={node}
       className={`ds-dialog ds-dialog--${variant}`}
+      data-size={size}
       aria-labelledby={titleId}
       onClose={onClosed}
       onCancel={(event) => {
@@ -628,7 +638,9 @@ export function Tabs({
             }}
           >
             {tab.label}
-            {tab.count !== undefined && <span className="ds-tab-count">{tab.count}</span>}
+            {tab.count !== undefined && (
+              <span className="ds-tab-count">{tab.count}</span>
+            )}
           </button>
         ))}
       </div>

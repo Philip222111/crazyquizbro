@@ -1,3 +1,4 @@
+import {completeBrowser} from "./login-browser-fixture.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
@@ -18,7 +19,7 @@ import {
   registerVerified,
 } from "./auth-fixture.mjs";
 import { launchBrowser, germanPage } from "./browser-fixture.mjs";
-import { enroll } from "./factor-fixture.mjs";
+import { enrolled } from "./factor-fixture.mjs";
 import { loginCookie } from "./profile-fixture.mjs";
 import { editorialRequest } from "./question-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
@@ -56,7 +57,7 @@ async function publish(t, env) {
     "Autorisierte isolierte technische Spielabnahme",
   );
   const cookie = await loginCookie(env.server, admin, env.origin);
-  const verified = await enroll(env.server, admin, cookie, env.origin);
+  const verified = await enrolled(admin,cookie);
   const dir = await testCatalogDirectory(t);
   const { stdout } = await promisify(execFile)(
     process.execPath,
@@ -186,6 +187,7 @@ test(
       .fill(player.username);
     await page.getByLabel("Passwort", { exact: true }).fill(player.password);
     await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await completeBrowser(page,player);
     await page.waitForURL(origin + "/profile");
     const training = origin + "/dev/training";
     await page.goto(training);

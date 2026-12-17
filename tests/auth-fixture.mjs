@@ -59,6 +59,9 @@ export async function request(server, route, options = {}) {
       ...(csrf ? { "X-Mindclash-Auth": "1" } : {}),
       ...(body ? { "Content-Type": "application/json" } : {}),
       ...(cookie ? { Cookie: cookie } : {}),
+      ...(options.expectedAccount
+        ? { "X-Mindclash-Account": options.expectedAccount }
+        : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -94,14 +97,35 @@ export function linkToken(link) {
   return new URLSearchParams(new URL(link).hash.slice(1)).get("token");
 }
 
+export async function mailCode(email, ...previous) {
+  return until(async () => {
+    const result = await fetch(
+      mail + "/api/v1/search?query=" + encodeURIComponent("to:" + email),
+    );
+    for (const { ID } of (await result.json()).messages) {
+      const { Text } = await (
+        await fetch(mail + "/api/v1/message/" + ID)
+      ).json();
+      const code = Text?.match(/^([0-9]{6})\r?$/m)?.[1];
+      if (code && !previous.includes(code)) return code;
+    }
+    return null;
+  }, 8000);
+}
+
 export async function registerVerified(server, input, origin = ORIGIN) {
   assert.equal(
     (await request(server, "register", { body: input, origin })).status,
     202,
   );
-  const token = linkToken(await mailLink(input.email, "/verify-email"));
+  const code = await mailCode(input.email);
   assert.equal(
-    (await request(server, "verify-email", { body: { token }, origin })).status,
+    (
+      await request(server, "verify-email", {
+        body: { email: input.email, code },
+        origin,
+      })
+    ).status,
     200,
   );
 }

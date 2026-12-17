@@ -105,6 +105,7 @@ export function useUniversePreferences(accountId?: string) {
     favoriteIds,
     loadout,
     view,
+    waitingForAccount: !!accountId && (!player.profile || player.busy),
     error: error || player.error,
     reload: player.reload,
     changeView(next: View) {

@@ -1,6 +1,10 @@
+import { TRAINING_PATH } from "@mindclash/shared/training";
 import {
   GAME_PATH,
   matchPhases,
+  reviewSchema,
+  reportTicketSchema,
+  type ReportReason,
   roundPhases,
   type GameAck,
   type GameAnswer,
@@ -57,7 +61,42 @@ export const matchApi = {
       (value) => {
         const data = versioned(value);
         object(data.own);
+        if (data.review !== undefined) {
+          const review = reviewSchema.safeParse(data.review);
+          if (!review.success) throw new ApiClientError("invalid");
+          data.review = review.data;
+        }
         return data as unknown as GameResult;
+      },
+      options(account, signal),
+    ),
+  practice: (
+    account: string,
+    id: string,
+    topicId: string,
+    requestId: string,
+    signal: AbortSignal,
+  ) =>
+    api.post(
+      TRAINING_PATH + "/matches/" + encodeURIComponent(id) + "/practice",
+      { topicId, requestId },
+      ack,
+      options(account, signal),
+    ),
+  report: (
+    account: string,
+    id: string,
+    number: number,
+    reason: ReportReason,
+    signal: AbortSignal,
+  ) =>
+    api.post(
+      path(id) + "/question-reports",
+      { number, reason },
+      (value) => {
+        const parsed = reportTicketSchema.safeParse(payload(value));
+        if (!parsed.success) throw new ApiClientError("invalid");
+        return parsed.data;
       },
       options(account, signal),
     ),

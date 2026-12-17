@@ -98,8 +98,22 @@ test(
       page.setDefaultTimeout(15000);
       await page.goto(origin + "/play?modus=ranked");
       const search = page.getByRole("button", { name: label });
+      const visibility = page.getByRole("dialog");
+      await visibility.waitFor();
+      assert.equal(await search.count(), 0);
+      await visibility
+        .getByRole("button", {
+          name:
+            language === "en" ? "Play publicly" : "Jogar com perfil público",
+          exact: true,
+        })
+        .click();
+      await visibility.waitFor({ state: "hidden" });
       await search.waitFor();
-      assert.equal(await page.locator(".core-form .language-picker").count(), 0);
+      assert.equal(
+        await page.locator(".core-form .language-picker").count(),
+        0,
+      );
       assert.equal(await page.locator("html").getAttribute("lang"), language);
       await search.click();
       pages.push(page);

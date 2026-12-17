@@ -1,4 +1,8 @@
 export default {
+  expiry: "Ce code expire dans 10 minutes. Ne le partagez pas.",
+  factor: "Authentification à deux facteurs modifiée",
+  recovery: "Connexion avec un code de récupération",
+
   verification: "Confirmez votre adresse e-mail",
   reset: "Réinitialisez votre mot de passe",
   changed: "Mot de passe modifié",

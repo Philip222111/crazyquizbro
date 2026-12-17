@@ -1,3 +1,4 @@
+import {completeBrowser} from "./login-browser-fixture.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
@@ -38,6 +39,7 @@ async function signIn(page, origin, account) {
   await page.locator('input[name="identity"]').fill(account.username);
   await page.locator('input[name="password"]').fill(account.password);
   await page.locator("form button.ds-button--primary").click();
+    await completeBrowser(page,account);
   await page.waitForURL(origin + "/profile");
 }
 
@@ -161,10 +163,19 @@ for (const locale of locales)
               );
             });
           if (path === "/leaderboards") {
-            const choice = page.getByRole("dialog", { name: labels["Dein Profil in der Rangliste"] });
-            await choice.getByRole("button", { name: labels["Öffentlich spielen"] }).waitFor();
-            await choice.getByRole("button", { name: labels["Anonym spielen"] }).waitFor();
-            assert.ok(await choice.evaluate((el) => el.scrollWidth <= el.clientWidth), locale);
+            const choice = page.getByRole("dialog", {
+              name: labels["Dein Profil in der Rangliste"],
+            });
+            await choice
+              .getByRole("button", { name: labels["Öffentlich spielen"] })
+              .waitFor();
+            await choice
+              .getByRole("button", { name: labels["Privat spielen"] })
+              .waitFor();
+            assert.ok(
+              await choice.evaluate((el) => el.scrollWidth <= el.clientWidth),
+              locale,
+            );
           }
           if (path === "/system")
             await page.locator(".category-panel li").first().waitFor();
@@ -222,7 +233,7 @@ for (const locale of locales)
           name: labels["Zwei-Faktor-Sicherheit"],
         });
         await factor
-          .getByLabel(labels["Authenticator- oder Wiederherstellungscode"])
+          .getByRole("button",{name:labels["Wiederherstellungscodes erneuern"]})
           .waitFor();
         await page.keyboard.press("Escape");
         await factor.waitFor({ state: "hidden" });

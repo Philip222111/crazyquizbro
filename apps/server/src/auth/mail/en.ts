@@ -1,4 +1,8 @@
 export default {
+  expiry: "This code expires in 10 minutes. Never share it.",
+  factor: "Two-factor security changed",
+  recovery: "Recovery code used to sign in",
+
   verification: "Confirm your email address",
   reset: "Reset your password",
   changed: "Password changed",

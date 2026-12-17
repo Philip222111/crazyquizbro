@@ -42,7 +42,8 @@ import { QuestionsAdmin } from "./questions/questions-admin.js";
 import { SoloAdmin } from "./questions/solo-admin.js";
 import { publishedQuestionCategories } from "./questions/question-store.js";
 import { ContentAdmin } from "./content-admin.js";
-import { Moderation, ProfileReporting } from "./moderation.js";
+import { QuestionReports } from "./questions/question-reports.js";
+import { Moderation, ProfileReporting, visibleReports } from "./moderation.js";
 import { UserAdmin } from "./user-admin.js";
 
 @Injectable()
@@ -152,16 +153,23 @@ class PlatformAdmin {
         by: ["status"],
         _count: { _all: true, publishedVersion: true },
       }),
-      db.profileReport.count({
-        where: { status: { in: ["OPEN", "ASSIGNED"] } },
-      }),
+      allowed(requestIdentity(request).user.role, "moderation.manage")
+        ? db.profileReport.count({
+            where: {
+              ...visibleReports(requestIdentity(request)),
+              status: { in: ["OPEN", "ASSIGNED"] },
+            },
+          })
+        : 0,
       db.$queryRaw<{ day: string; registrations: number }[]>`
     SELECT to_char(d.bucket,'YYYY-MM-DD') AS "day",count(u.id)::integer registrations
     FROM generate_series(date_trunc('day',now() AT TIME ZONE 'UTC')-interval '13 days',date_trunc('day',now() AT TIME ZONE 'UTC'),interval '1 day') AS d(bucket)
     LEFT JOIN "User" u ON u."createdAt" >= d.bucket AT TIME ZONE 'UTC' AND u."createdAt" < (d.bucket+interval '1 day') AT TIME ZONE 'UTC'
     GROUP BY d.bucket ORDER BY d.bucket`,
       db.category.count({ where: { parentId: null } }),
-      db.$queryRaw<[{ emptyCategories: number; emptyPublishedCategories: number }]>`
+      db.$queryRaw<
+        [{ emptyCategories: number; emptyPublishedCategories: number }]
+      >`
         WITH releases AS (${publishedQuestionCategories})
         SELECT count(*) FILTER (WHERE NOT EXISTS (
                  SELECT 1 FROM "Question" q WHERE q."categoryId" = c.id AND q.status = 'APPROVED'
@@ -373,6 +381,7 @@ class PlatformAdmin {
     SoloAdmin,
     Moderation,
     ProfileReporting,
+    QuestionReports,
   ],
   providers: [
     AdminGuard,

@@ -31,6 +31,7 @@ export async function createMatch(
   pick: (max: number) => number,
   choices?: DuelLanguages,
   facts?: string[],
+  excludeMatch?: string,
 ) {
   const config = {
     ...selection,
@@ -80,6 +81,7 @@ export async function createMatch(
         creatorId,
         members,
         facts,
+        excludeMatch,
       );
   const people: Prisma.MatchParticipantUncheckedCreateWithoutMatchInput[] =
     members.map((playerId) => ({

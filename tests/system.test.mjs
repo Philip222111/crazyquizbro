@@ -52,6 +52,17 @@ test("compiled server serves version and degraded health, enforces origin and re
   const missing = await fetch(url + "/missing");
   assert.equal(missing.status, 404);
   assert.equal((await missing.json()).stack, undefined);
+  const invalid = await fetch(url + API.version, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{",
+  });
+  assert.equal(invalid.status, 400);
+  for (const response of [version, health, invalid, missing]) {
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("etag"), null);
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+  }
 });
 
 test("unreachable PostgreSQL degrades readiness without leaking connection details", async (t) => {

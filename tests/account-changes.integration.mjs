@@ -10,7 +10,7 @@ import {
 } from "./auth-fixture.mjs";
 import { loginCookie, profileRequest } from "./profile-fixture.mjs";
 import { until } from "./realtime-fixture.mjs";
-import { enroll } from "./factor-fixture.mjs";
+import { renameFixture, takeCode } from "./factor-fixture.mjs";
 
 test("old names remain reserved and resolve with current privacy", async (t) => {
   const { server, database } = await authEnvironment(t);
@@ -59,7 +59,7 @@ test("old names remain reserved and resolve with current privacy", async (t) => 
         body: { ...credentials(), username: owner.username },
       })
     ).status,
-    409,
+    202,
   );
   assert.equal(
     (
@@ -69,6 +69,7 @@ test("old names remain reserved and resolve with current privacy", async (t) => 
     ).status,
     401,
   );
+  renameFixture(owner.username,name);
   await loginCookie(server, { ...owner, username: name });
   const race = credentials().username;
   const attempts = await Promise.all([
@@ -193,8 +194,10 @@ test("privileged changes require enrolled session; factor survives confirmed ema
       cookie: c,
       body: { email, password: user.password },
     });
+  await database.db.authenticationSession.updateMany({data:{factorVerifiedAt:new Date(Date.now()-9*3600000)}});
   assert.equal((await change(cookie)).status, 403);
-  const verified = await enroll(server, user, cookie);
+  const verified = await request(server,"factor",{cookie,body:{action:"verify",code:takeCode(user.username)}});
+  assert.equal(verified.status,201);
   const remove = (c) =>
     profileRequest(server, "me/delete-account", {
       cookie: c,
@@ -230,8 +233,10 @@ test("account deletion removes pending changes, factor and all name links", asyn
       method: "POST",
       body: { password: user.password, confirmation: "KONTO LÖSCHEN" },
     });
+  await database.db.authenticationSession.updateMany({data:{factorVerifiedAt:new Date(Date.now()-9*3600000)}});
   assert.equal((await remove(cookie)).status, 403);
-  const verified = await enroll(server, user, cookie);
+  const verified = await request(server,"factor",{cookie,body:{action:"verify",code:takeCode(user.username)}});
+  assert.equal(verified.status,201);
   for (const fields of [
     { username: credentials().username },
     { email: credentials().email },
@@ -267,8 +272,9 @@ test("account deletion removes pending changes, factor and all name links", asyn
         body: { ...credentials(), username: user.username },
       })
     ).status,
-    409,
+    202,
   );
+  assert.equal(await database.db.user.count({where:{username:user.username}}),0);
 });
 
 test("competing mail reservations, account suspension and rate limiting", async (t) => {

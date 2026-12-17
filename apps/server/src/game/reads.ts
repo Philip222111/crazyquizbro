@@ -1,3 +1,4 @@
+import { releasedReview } from "./review.js";
 import { z } from "zod";
 import {
   gameEventTypes,
@@ -97,8 +98,10 @@ export async function snapshot(
 
   const rules = questionHandlers.MULTIPLE_CHOICE;
   const pinned = rules.parse.parse(question.snapshot);
-  const display = config.mode === "RANKED" || config.mode === "UNRANKED"
-    ? await duelDisplay(tx, question.id, participant.id) : undefined;
+  const display =
+    config.mode === "RANKED" || config.mode === "UNRANKED"
+      ? await duelDisplay(tx, question.id, participant.id)
+      : undefined;
   view.question = rules.project(pinned);
   if (display) {
     view.question.text = display.text;
@@ -150,30 +153,53 @@ export async function summary(
   tx: Tx,
   matchId: string,
   userId: string,
+  now: Date,
   modes?: readonly EngineMode[],
 ): Promise<GameResult> {
   const match = await readMatch(tx, matchId, modes);
   const participant = await ownParticipant(tx, matchId, userId);
   if (
     match.gamePhase !== "COMPLETED" ||
+    participant.gamePhase !== "FINISHED" ||
     !match.startedAt ||
     !match.endedAt ||
     match.gameDurationMs === null
   )
     throw stateConflict();
-  const rating = match.mode === "RANKED"
-    ? await tx.matchResult.findUnique({ where: { matchId_participantId: { matchId, participantId: participant.id } }, select: { ratingDelta: true } })
-    : null;
+  const scoring = await storedScoreResult(tx, match, participant.id);
+  const ratingBefore = scoring?.own.ratingBefore;
+  const rating =
+    match.mode === "RANKED"
+      ? await tx.matchResult.findUnique({
+          where: {
+            matchId_participantId: { matchId, participantId: participant.id },
+          },
+          select: { ratingDelta: true },
+        })
+      : null;
   return {
     matchId,
     version: match.gameVersion,
     startedAt: match.startedAt.toISOString(),
     endedAt: match.endedAt.toISOString(),
     durationMs: match.gameDurationMs,
-    coins:(await tx.coinEntry.findUnique({where:{userId_reference:{userId,reference:"game:"+matchId}},select:{amount:true}}))?.amount??0,
-    scoring: await storedScoreResult(tx, match, participant.id),
+    coins:
+      (
+        await tx.coinEntry.findUnique({
+          where: { userId_reference: { userId, reference: "game:" + matchId } },
+          select: { amount: true },
+        })
+      )?.amount ?? 0,
+    practiceEnabled: modes?.includes("TRAINING"),
+    review: await releasedReview(tx, match, participant.id, now),
+    scoring,
+    ...(rating && ratingBefore !== undefined
+      ? { ratingBefore, ratingAfter: ratingBefore + rating.ratingDelta }
+      : {}),
     ...(rating ?? {}),
-    ...(match.mode === "PYRAMID" ? { pyramid: await pyramidProgress(tx, matchId, match.gameRound) } : {}),
+    ...(match.mode === "PYRAMID"
+      ? { pyramid: await pyramidProgress(tx, matchId, match.gameRound) }
+      : {}),
     own: {
       correct: participant.correctCount,
       incorrect: participant.wrongCount,

@@ -8,7 +8,12 @@ import {
   request,
 } from "./auth-fixture.mjs";
 import { loginCookie } from "./profile-fixture.mjs";
-import { token } from "./factor-fixture.mjs";
+import {
+  token,
+  factorFor,
+  saveFactor,
+  loginWithFactor,
+} from "./factor-fixture.mjs";
 import { bootstrapFirstAdmin } from "../scripts/first-admin.mjs";
 
 async function fixture(t) {
@@ -22,7 +27,15 @@ async function fixture(t) {
   const { id } = await db.user.findUniqueOrThrow({
     where: { username: user.username },
   });
-  const initial = await loginCookie(server, user);
+  // Leave two fresh TOTP steps for the two admin sessions below.
+  if (Date.now() % 30000 > 28500)
+    await new Promise((resolve) => setTimeout(resolve, 1550));
+  const initial = (
+    await loginWithFactor(server, {
+      firstOffset: -1,
+      body: { identity: user.email, password: user.password },
+    })
+  ).cookie;
   await assert.rejects(
     bootstrapFirstAdmin(db, user.username, randomUUID(), "Isolierter Test"),
   );
@@ -44,7 +57,7 @@ test(
       fetch(server.base + "/api/v1/admin/dashboard", {
         headers: { Cookie: c },
       });
-    assert.equal((await admin(cookie)).status, 403);
+    assert.equal((await admin(cookie)).status, 200);
     assert.equal(
       (await post(cookie, { action: "setup", password: "incorrect" })).status,
       401,
@@ -52,6 +65,7 @@ test(
     const init = await post(cookie, {
       action: "setup",
       password: user.password,
+      code: factorFor(user.username).recoveryCodes.pop(),
     });
     assert.equal(init.status, 201);
     const secret = init.data.secret;
@@ -69,6 +83,12 @@ test(
     const result = await post(cookie, { action: "confirm", code: first });
     assert.equal(result.status, 201);
     const codes = result.data.recoveryCodes;
+    saveFactor(
+      user.username,
+      secret,
+      codes,
+      Math.floor(Date.now() / 30000) - 1,
+    );
     assert.equal(new Set(codes).size, 10);
     const stored = await db.secondFactor.findUniqueOrThrow({
       where: { userId: id },
@@ -78,7 +98,7 @@ test(
     assert.equal((await admin(cookie)).status, 401);
     assert.equal((await admin(second)).status, 401);
     assert.equal((await admin(result.cookie)).status, 200);
-    const challenge = await loginCookie(other, user);
+    const challenge = result.cookie;
     assert.equal(
       (await post(challenge, { action: "verify", code: first }, other)).status,
       401,
@@ -134,6 +154,7 @@ test(
     const init = await post(cookie, {
       action: "setup",
       password: user.password,
+      code: factorFor(user.username).recoveryCodes.pop(),
     });
     const first = await post(cookie, {
       action: "confirm",
@@ -141,7 +162,7 @@ test(
     });
     assert.equal(first.status, 201);
     const initialCodes = first.data.recoveryCodes;
-    const challenge = await loginCookie(server, user);
+    const challenge = first.cookie;
     const unlock = await post(challenge, {
       action: "verify",
       code: initialCodes[0],
@@ -173,7 +194,7 @@ test(
           code: renew.data.recoveryCodes[0],
         })
       ).status,
-      403,
+      401,
     );
     const next = await post(renew.cookie, {
       action: "setup",

@@ -1,3 +1,4 @@
+import {completeBrowser} from "./login-browser-fixture.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -81,6 +82,7 @@ test(
     await page.locator('input[name="identity"]').fill(user.username);
     await page.locator('input[name="password"]').fill(user.password);
     await page.locator("form button.ds-button--primary").click();
+    await completeBrowser(page,user);
     await page.locator(".showcase .empty-worlds").waitFor();
     assert.equal(await page.locator(".gem").count(), 5);
     assert.equal(await page.locator("[data-earned=true]").count(), 0);

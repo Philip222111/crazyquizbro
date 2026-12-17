@@ -1,3 +1,5 @@
+import {completeBrowser} from "./login-browser-fixture.mjs";
+import {renameFixture} from "./factor-fixture.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -42,8 +44,10 @@ async function signIn(page, origin, user, displayName = user.username) {
   await page.getByLabel("Benutzername oder E-Mail-Adresse").fill(user.username);
   await page.getByLabel("Passwort", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+  await completeBrowser(page,user,{preserve:true});
   await page
-    .getByRole("heading", { level: 1, name: new RegExp(displayName) })
+    .locator("details.guest summary")
+    .getByText(displayName, { exact: true })
     .waitFor();
 }
 
@@ -173,8 +177,11 @@ test(
     await page.getByRole("button", { name: "Geschichte nach oben" }).click();
     await page.getByRole("button", { name: "Profil speichern" }).click();
     await page.getByText("Dein Profil wurde gespeichert.").waitFor();
-    await page.getByText("100 % · 6 von 6 Angaben").waitFor();
     await page.getByRole("button", { name: "Bearbeitung schliessen" }).click();
+    const completeness = page.getByRole("progressbar", { name: "Profil-Vollständigkeit" });
+    await completeness.waitFor();
+    assert.equal(await completeness.getAttribute("value"), "6");
+    assert.equal(await completeness.getAttribute("max"), "6");
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.getByRole("heading", { name: "Wissenspass" }).waitFor();
     await shot(page, "wissenspass-und-signatur");
@@ -274,14 +281,21 @@ test(
       .getByText("Helvetia Testspiel", { exact: true })
       .first()
       .waitFor();
+    const interests = page.getByRole("list", { name: "Persönliche Wissensinteressen" });
+    await interests.waitFor();
     await shot(page, "dashboard-mit-profil");
     await page.goto(origin + "/settings?bereich=Allgemein");
-    await page
-      .getByRole("checkbox", {
-        name: "Wissensinteressen auf meinem Dashboard anzeigen",
-      })
-      .waitFor();
+    const showInterests = page.getByRole("checkbox", {
+      name: "Wissensinteressen auf meinem Dashboard anzeigen",
+    });
+    await showInterests.waitFor();
     await shot(page, "profileinstellungen");
+    await showInterests.uncheck();
+    await page.getByRole("button", { name: "Einstellungen speichern" }).click();
+    await page.getByText("Deine Einstellungen wurden gespeichert.").waitFor();
+    await page.goto(origin);
+    await page.locator(".pilot-name").getByText("Helvetia Testspiel").waitFor();
+    assert.equal(await interests.count(), 0);
     await page.goto(origin + "/settings?bereich=Konto");
     await page.getByRole("heading", { name: "Aktive Sitzungen" }).waitFor();
     await shot(page, "sicherheitsuebersicht");
@@ -298,6 +312,7 @@ test(
     await submit.click();
     await page.getByText("Benutzername geändert.", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Diese Sitzung beenden" }).click();
+    renameFixture(user.username,newName);
     user.username = newName;
     await signIn(page, origin, user, "Helvetia Testspiel");
     await page.goto(origin + "/profile/" + previousName);

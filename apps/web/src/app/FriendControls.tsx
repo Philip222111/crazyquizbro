@@ -11,7 +11,7 @@ import { Button, Dialog, IconButton } from "../components/ui";
 import { worldTheme } from "../design-system/themes";
 import { useI18n } from "../i18n/LanguageProvider";
 import { ReportProfile } from "../profiles/ReportProfile";
-import { useRead } from "./CoreOnlinePages";
+import { useRead } from "./useRead";
 import { coreApi } from "./core-api";
 import { Pilot } from "./Pilot";
 import { OpenTriviaCredit } from "./QuestionLanguage";
@@ -109,15 +109,16 @@ export function AddFriend({
 }) {
   const { t, label } = useI18n();
   const [term, setTerm] = useState(initial);
-  const clean = term.trim().replace(/^@/, "");
-  const [query, setQuery] = useState(clean.length >= 2 ? clean : "");
+  const clean = term.trim();
+  const valid = clean.replace(/^@/, "").length >= 2;
+  const [query, setQuery] = useState(valid ? clean : "");
   const search = useRead(
     (signal) => coreApi.search(account, query, signal),
-    query,
+    query ? account + ":" + query : "",
   );
   const action = useAuthAction();
   const known = [...social.friends, ...social.incoming, ...social.outgoing];
-  const results = clean === query && query.length >= 2;
+  const results = clean === query && valid;
   return (
     <div className="friend-dialog">
       <PlayerSearch
@@ -125,12 +126,22 @@ export function AddFriend({
         term={term}
         update={setTerm}
         submit={() => {
-          if (clean.length < 2) return;
+          if (!valid) return;
           if (query === clean) search.reload();
           else setQuery(clean);
         }}
       />
-      {clean.length < 2 && <p>{t("Mindestens zwei Zeichen eingeben.")}</p>}
+      <p>
+        {t(
+          "@Name sucht den genauen Benutzernamen. Ohne @ findest du auch öffentliche Profile mit diesem Namensanfang.",
+        )}
+      </p>
+      {results && search.value?.length === 20 && (
+        <p role="status">
+          {t("Bis zu 20 Treffer. Gib weitere Buchstaben ein.")}
+        </p>
+      )}
+      {!valid && <p>{t("Mindestens zwei Zeichen eingeben.")}</p>}
       {results &&
         (search.error ? (
           <p role="alert">{label(search.error)}</p>
@@ -234,7 +245,7 @@ export function More({
       >
         {open && (
           <div className="friend-dialog">
-            <ReportProfile id={player.id} />
+            <ReportProfile id={player.id} social />
             {remove && (
               <Button
                 variant="outline"

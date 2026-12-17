@@ -1,3 +1,5 @@
+import { LoginProof } from "./login-proof.js";
+import { EmailProof } from "./email-proof.js";
 import { AccountChanges } from "./account-changes.js";
 import { FactorService } from "./factor.service.js";
 import { FactorController } from "./factor.controller.js";
@@ -15,6 +17,8 @@ import { Sessions } from "./sessions.js";
   imports: [DatabaseModule, RedisModule],
   controllers: [AuthController, FactorController],
   providers: [
+    LoginProof,
+    EmailProof,
     AccountChanges,
     FactorService,
     Accounts,

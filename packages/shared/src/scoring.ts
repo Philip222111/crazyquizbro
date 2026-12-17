@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./schema-runtime.js";
 import { questionDifficulties } from "./questions.js";
 
 export const scoringStrategies = ["STANDARD", "PURE_ACCURACY"] as const;
@@ -38,6 +38,8 @@ export const roundScoreSchema = scoringPolicySchema.extend({
   milestone: z.enum(comboMilestones).nullable(),
 });
 export const participantScoreSchema = scoringPolicySchema.extend({
+  // Settlement metadata is absent for unranked and historical results.
+  ratingBefore: z.int().nonnegative().optional(),
   total: points,
   base: points,
   speedBonus: points,

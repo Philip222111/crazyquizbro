@@ -1,0 +1,94 @@
+import { Link } from "react-router-dom";
+import { Card } from "../components/ui";
+import { useI18n } from "../i18n/LanguageProvider";
+import { PageLayout } from "./PageLayout";
+
+function publicPage(value: string | undefined) {
+  if (!value || !URL.canParse(value)) return;
+  const url = new URL(value);
+  if (url.protocol === "https:" && !url.username && !url.password)
+    return url.href;
+}
+
+export default function Help() {
+  const { t, locale } = useI18n();
+  const pages = [
+    [t("Datenschutzerklärung"), publicPage(import.meta.env.VITE_PRIVACY_URL)],
+    [t("Nutzungsbedingungen"), publicPage(import.meta.env.VITE_TERMS_URL)],
+    [t("Kontakt"), publicPage(import.meta.env.VITE_CONTACT_URL)],
+  ] as const;
+  return (
+    <PageLayout title={t("Hilfe und Datenschutz")}>
+      <Card>
+        <h2>{t("Datenschutz")}</h2>
+        <p>
+          {t(
+            "Wir verwenden deine E-Mail-Adresse zur Kontoverifizierung und Wiederherstellung.",
+          )}
+        </p>
+        <p>
+          {t(
+            "Dein Konto speichert dein Profil, deine Einstellungen und Spielergebnisse. Unter Datenschutz kannst du deine Daten herunterladen und dein Konto löschen.",
+          )}
+        </p>
+        <p>
+          {t(
+            "Mit einem privaten Profil kannst du über deinen vollständigen Benutzernamen gefunden werden. Für Ranked ist ein öffentliches Profil erforderlich.",
+          )}
+        </p>
+        <Link
+          className="ds-button ds-button--outline"
+          to="/settings?bereich=Datenschutz"
+        >
+          {t("Datenschutz")}
+        </Link>
+      </Card>
+      <Card>
+        <h2>{t("Spielen")}</h2>
+        <p>
+          {t(
+            "Der Link zur letzten Gastrunde bleibt beim Neuladen in diesem Tab erhalten. Mit einem Konto sammelst du ab der Anmeldung deine eigene Statistik.",
+          )}
+        </p>
+        <p>
+          {t(
+            "Im Rückblick kannst du Fragen melden. Auf der Freundeseite kannst du Kontakte melden oder blockieren.",
+          )}
+        </p>
+        <div className="ds-actions">
+          <Link className="ds-button ds-button--outline" to="/play">
+            {t("Spielmodi")}
+          </Link>
+          <Link className="ds-button ds-button--outline" to="/forgot-password">
+            {t("Passwort vergessen")}
+          </Link>
+        </div>
+      </Card>
+      {pages.some(([, url]) => url) && (
+        <div className="ds-actions">
+          {pages.map(
+            ([title, url]) =>
+              url && (
+                <a
+                  className="ds-button ds-button--outline"
+                  key={title}
+                  href={url}
+                  rel="noreferrer"
+                >
+                  {title}
+                </a>
+              ),
+          )}
+        </div>
+      )}
+      <small>
+        {t("Stand vom {date}", {
+          date: new Intl.DateTimeFormat(locale, {
+            dateStyle: "long",
+            timeZone: "UTC",
+          }).format(new Date("2026-12-16")),
+        })}
+      </small>
+    </PageLayout>
+  );
+}

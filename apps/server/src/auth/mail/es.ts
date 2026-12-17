@@ -1,4 +1,8 @@
 export default {
+  expiry: "Este código caduca en 10 minutos. No lo compartas.",
+  factor: "Autenticación de dos factores modificada",
+  recovery: "Acceso con código de recuperación",
+
   verification: "Confirma tu dirección de correo electrónico",
   reset: "Restablece tu contraseña",
   changed: "Contraseña modificada",

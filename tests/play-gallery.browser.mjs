@@ -163,7 +163,11 @@ test(
       await page.waitForURL(origin + "/play?modus=" + mode);
       await page.locator(".core-configuration:focus").waitFor();
       assert.equal(await card.getAttribute("aria-current"), "true");
-      await page.locator(".play-title h1 a").click();
+      assert.equal(
+        await page.locator(".play-title h1").innerText(),
+        await card.locator("h2").innerText(),
+      );
+      await page.locator(".play-title > a").click();
       await page.locator(".play-tip").waitFor();
     }
     flags = { online: false, training: true };

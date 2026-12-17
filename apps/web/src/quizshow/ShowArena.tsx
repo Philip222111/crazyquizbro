@@ -2,9 +2,9 @@ import { briefExplanation } from "../match/briefExplanation";
 import { PuzzleText } from "../components/PuzzleText";
 import { MatchReward } from "../match/MatchReward";
 import { Link } from "react-router-dom";
-import {gameCoins} from "@mindclash/shared/game";
+import { gameCoins } from "@mindclash/shared/game";
 import { TimeDial } from "../match/TimeDial";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   Clock3,
@@ -24,6 +24,9 @@ import {
 } from "@mindclash/shared/quizshow";
 import { Button } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
+import { remainingMs, type ShowSample } from "./showSync";
+import { showStandings } from "./showStandings";
+import { showAudio } from "./show-audio";
 import { ProfileAvatar } from "../profiles/ProfileArt";
 
 type Act = (action: ShowAction) => Promise<boolean>;
@@ -144,24 +147,72 @@ function ShowClock({ frame, seconds }: { frame: ShowFrame; seconds: number }) {
   );
 }
 
+// Only the active question needs a tick. Recompute on returning from a
+// suspended tab, and align the next tick with the visible second boundary.
+function useShowSeconds(sample: ShowSample) {
+  const [, redraw] = useState(0);
+  const { frame } = sample;
+  useEffect(() => {
+    if (!frame.timer || frame.paused || frame.submitted) return;
+    let timeout: ReturnType<typeof setTimeout>;
+    function tick() {
+      clearTimeout(timeout);
+      if (document.hidden) return;
+      const left = remainingMs(sample, performance.now());
+      redraw(Math.ceil(left / 1000));
+      if (left > 0) timeout = setTimeout(tick, Math.ceil(left % 1000 || 1000));
+    }
+    tick();
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [sample, frame]);
+  return Math.ceil(remainingMs(sample, performance.now()) / 1000);
+}
+
 export function ShowRound({
-  frame,
-  seconds,
+  sample,
+  sound,
   act,
   busy,
   connected,
 }: {
-  frame: ShowFrame;
-  seconds: number;
+  sample: ShowSample;
+  sound: boolean;
   act: Act;
   busy: boolean;
   connected: boolean;
 }) {
   const { t } = useI18n();
+  const { frame } = sample;
+  const seconds = useShowSeconds(sample);
+  useEffect(() => {
+    if (
+      sound &&
+      frame.settings.effects &&
+      !document.hidden &&
+      !frame.paused &&
+      !frame.submitted &&
+      frame.phase === "QUESTION" &&
+      seconds === 5
+    )
+      void showAudio.play("timeWarning");
+  }, [
+    seconds,
+    frame.phase,
+    frame.paused,
+    frame.submitted,
+    frame.settings.effects,
+    sound,
+  ]);
   const me = frame.players.find(({ id }) => id === frame.own);
   const title = useRef<HTMLHeadingElement>(null);
   const question = frame.question;
-  const solution = question?.options.find(option=>option.id===frame.reveal?.correct);
+  const solution = question?.options.find(
+    (option) => option.id === frame.reveal?.correct,
+  );
   const answering =
     frame.phase === "QUESTION" &&
     !frame.paused &&
@@ -225,16 +276,20 @@ export function ShowRound({
                       : undefined
               }
               disabled={hidden || !answering || busy || !connected}
-              onClick={() =>
+              onClick={() => {
+                if (sound && frame.settings.effects)
+                  void showAudio.play("answerSelected");
                 void act({
                   kind: "answer",
                   round: frame.round,
                   option: option.id,
-                })
-              }
+                });
+              }}
             >
               <strong>{String.fromCharCode(65 + index)}</strong>
-              <span><PuzzleText text={hidden ? "—" : option.text} /></span>
+              <span>
+                <PuzzleText text={hidden ? "—" : option.text} />
+              </span>
               {correct ? (
                 <Check size={20} aria-label={t("Richtig")} />
               ) : frame.reveal && selected ? (
@@ -263,7 +318,20 @@ export function ShowRound({
         </section>
       )}
       {frame.reveal && question && solution && (
-        <p role="status" className="show-explanation" lang={frame.reveal.language}><PuzzleText text={briefExplanation(frame.reveal.explanation,solution.text,frame.reveal.language ?? "en",question.text)} /></p>
+        <p
+          role="status"
+          className="show-explanation"
+          lang={frame.reveal.language}
+        >
+          <PuzzleText
+            text={briefExplanation(
+              frame.reveal.explanation,
+              solution.text,
+              frame.reveal.language ?? "en",
+              question.text,
+            )}
+          />
+        </p>
       )}
       {frame.settings.jokers && me?.status === "ACTIVE" && (
         <fieldset
@@ -331,8 +399,16 @@ export function ShowResults({
 }) {
   const { t, locale } = useI18n();
   const jackpot = frame.players.some(({ status }) => status === "JACKPOT");
-  const coins=gameCoins(frame.players.find(p=>p.id===frame.own)?.correct??0,0);
-  const time = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const coins = gameCoins(
+    frame.players.find((p) => p.id === frame.own)?.correct ?? 0,
+    0,
+  );
+  const time = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
+  const { rank, reason, rows } = showStandings(frame.players, frame.own);
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    title.current?.focus();
+  }, []);
   return (
     <section className="show-panel show-results" data-jackpot={jackpot}>
       {jackpot && (
@@ -344,7 +420,7 @@ export function ShowResults({
         </div>
       )}
       <Trophy size={42} aria-hidden="true" />
-      <h1>
+      <h1 ref={title} tabIndex={-1}>
         {t(
           frame.phase === "CANCELLED"
             ? "Match abgebrochen"
@@ -353,7 +429,14 @@ export function ShowResults({
               : "Siegerehrung",
         )}
       </h1>
-      {frame.phase === "RESULTS" && <MatchReward coins={coins} />}
+      {frame.phase === "RESULTS" && (
+        <div className="show-place">
+          <h2>
+            {t("Dein Platz: {rank} von {count}", { rank, count: rows.length })}
+          </h2>
+          {reason && <span>{t(reason.message, { name: reason.name })}</span>}
+        </div>
+      )}
       <div className="ds-actions result-actions">
         {frame.host && (
           <Button disabled={busy} onClick={() => void act({ kind: "rematch" })}>
@@ -364,17 +447,22 @@ export function ShowResults({
           {t("Spielmodi")}
         </Link>
       </div>
+      {frame.phase === "RESULTS" && <MatchReward coins={coins} />}
       {frame.failure ? (
         <p role="alert">
           {t("Eine vorgesehene Frage ist nicht mehr verfügbar.")}
         </p>
       ) : (
         <ol>
-          {frame.players.map((player) => (
-            <li key={player.id}>
+          {rows.map(({ player, rank }) => (
+            <li key={player.id} value={rank} data-own={player.id === frame.own}>
               <ProfileAvatar avatar={player.avatar} size={42} />
               <div>
-                <strong>{player.name}</strong> · {t(status[player.status])}
+                <strong>
+                  {player.name}
+                  {player.id === frame.own && <> · {t("Du")}</>}
+                </strong>{" "}
+                · {t(status[player.status])}
                 <dl>
                   <div>
                     <dt>{t("Gesicherte Stufe")}</dt>

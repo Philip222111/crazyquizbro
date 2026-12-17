@@ -4,7 +4,7 @@ import fr from "zod/v4/locales/fr.js";
 import it from "zod/v4/locales/it.js";
 import es from "zod/v4/locales/es.js";
 import pt from "zod/v4/locales/pt.js";
-import { z } from "zod";
+import { z } from "./schema-runtime.js";
 import {
   asLocale,
   isLocale,

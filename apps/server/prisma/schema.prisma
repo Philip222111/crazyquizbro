@@ -132,6 +132,7 @@ enum Outcome {
 }
 
 model User {
+  questionReports QuestionReport[]
   id            String        @id @default(uuid()) @db.Uuid
   email         String        @unique @db.VarChar(254)
   username      String        @unique @db.VarChar(32)
@@ -147,6 +148,7 @@ model User {
   settings      UserSettings?
   reviews       QuestionReview[]
   sessions      AuthenticationSession[]
+  loginChallenges LoginChallenge[]
   usernameClaims UsernameClaim[]
   pendingEmail PendingEmailChange?
   secondFactor  SecondFactor?
@@ -374,7 +376,25 @@ model SecondFactor {
   pendingUntil DateTime? @db.Timestamptz(3)
 }
 
+model LoginChallenge {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String @unique @db.Char(64)
+  binding String @db.Char(64)
+  previousHash String? @db.Char(64)
+  setup String?
+  remembered Boolean
+  attempts Int @default(0)
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
 model AuthenticationToken {
+  sentAt DateTime? @db.Timestamptz(3)
+  attempts Int @default(0)
   id String @id @default(uuid()) @db.Uuid
   userId String @db.Uuid
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -478,6 +498,7 @@ model Category {
 }
 
 model Question {
+  reports QuestionReport[]
   id             String           @id @default(uuid()) @db.Uuid
     canonicalAliases QuestionCanonicalAlias[]
   categoryId     String           @db.Uuid
@@ -869,4 +890,20 @@ model QuestionCoverageTarget {
   target Int
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   @@id([categoryId,difficulty])
+}
+
+model QuestionReport {
+  id              String    @id @default(uuid()) @db.Uuid
+  reporterId      String?   @db.Uuid
+  reporter        User?     @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  questionId      String    @db.Uuid
+  question        Question  @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  questionVersion Int
+  language        String    @db.VarChar(2)
+  reason          String    @db.VarChar(20)
+  status          String    @default("OPEN") @db.VarChar(10)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@unique([reporterId, questionId, questionVersion])
+  @@index([status, createdAt])
 }

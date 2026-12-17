@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -7,7 +7,7 @@ import {
   ShoppingBag,
   Shirt,
   Trophy,
-  Plus,
+  Eye,
   Clock3,
 } from "lucide-react";
 import {
@@ -20,6 +20,9 @@ import {
 } from "@mindclash/shared/game";
 import { useAuth } from "../auth/AuthProvider";
 import { useI18n } from "../i18n/LanguageProvider";
+import { equipmentStatus } from "./inventoryUpdate";
+import { previewItem, rememberPreview } from "./shopPreview";
+import { useCoreFeatures } from "./CoreFeatures";
 import { Pilot } from "./Pilot";
 import { suits, useInventory, useShopAccount } from "./useInventory";
 import "./flight.css";
@@ -43,7 +46,7 @@ const classic = (slot: Slot) => cosmeticById.get(slot + ".classic")!;
 const tabs = [
   ["shop", "Itemshop", ShoppingBag],
   ["locker", "Inventar", Shirt],
-  ["coins", "Coins kaufen", Coins],
+  ["coins", "Coin-Vorschau", Coins],
 ] as const;
 type Tab = (typeof tabs)[number][0];
 
@@ -59,10 +62,16 @@ function Wardrobe({ id }: { id: string }) {
   const requested = params.get("tab");
   const tab =
     requested === "locker" || requested === "coins" ? requested : "shop";
-  const [choice, select] = useState<{ view: Tab; item: Cosmetic }>();
+  const features = useCoreFeatures();
+  const [choice, select] = useState<{ view: Tab; item: Cosmetic } | undefined>(
+    () => {
+      const resumed = previewItem(id, state.status === "guest");
+      return resumed ? { view: "shop", item: resumed } : undefined;
+    },
+  );
   const [budget, setBudget] = useState(false);
   const [confirmation, ask] = useState<string>();
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<ReturnType<typeof equipmentStatus>>();
   const outfit = shop?.outfit ?? {};
   const requestedItem =
     choice?.view === tab
@@ -71,18 +80,35 @@ function Wardrobe({ id }: { id: string }) {
         ? (cosmeticById.get(outfit.suit ?? "") ?? classic("suit"))
         : first("suit");
   const { slot } = requestedItem;
+  const filters = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = filters.current;
+    const active = list?.querySelector<HTMLButtonElement>(
+      "[aria-pressed=true]",
+    );
+    if (list && active && list.scrollWidth > list.clientWidth) {
+      list.scrollLeft =
+        active.offsetLeft - (list.clientWidth - active.clientWidth) / 2;
+    }
+  }, [slot, tab]);
   const owned = (item: Cosmetic) =>
     !item.price || shop?.owned.includes(item.id);
   const equipped = (item: Cosmetic) =>
     item.id === (outfit[item.slot] ?? classic(item.slot).id);
   const filtered = tab === "shop" && budget && !!shop;
-  const items = cosmetics.filter(item => item.slot === slot && (
-    tab === "locker" ? owned(item) :
-    filtered ? !owned(item) && item.price <= shop.balance : item.price > 0
-  ));
-  const selected = filtered && !items.includes(requestedItem)
-    ? items[0] ?? cosmeticById.get(outfit[slot] ?? "") ?? classic(slot)
-    : requestedItem;
+  const items = cosmetics.filter(
+    (item) =>
+      item.slot === slot &&
+      (tab === "locker"
+        ? owned(item)
+        : filtered
+          ? !owned(item) && item.price <= shop.balance
+          : item.price > 0),
+  );
+  const selected =
+    filtered && !items.includes(requestedItem)
+      ? (items[0] ?? cosmeticById.get(outfit[slot] ?? "") ?? classic(slot))
+      : requestedItem;
   const { price } = selected;
   const confirm = confirmation === selected.id;
   const preview = { ...outfit, [slot]: selected.id };
@@ -90,7 +116,7 @@ function Wardrobe({ id }: { id: string }) {
   function pick(item: Cosmetic, view: Tab = tab) {
     select({ view, item });
     ask(undefined);
-    setSaved(false);
+    setSaved(undefined);
   }
   function choose(category: Slot, view: Tab = tab) {
     const active = cosmeticById.get(outfit[category] ?? "");
@@ -122,16 +148,16 @@ function Wardrobe({ id }: { id: string }) {
       ask(selected.id);
       return;
     }
-    const ok = await change({
+    const updated = await change({
       action: owned(selected) ? "equip" : "buy",
       item: selected.id,
     });
     ask(undefined);
-    if (ok) {
-      select({view: tab, item: selected});
+    if (updated) {
+      select({ view: tab, item: selected });
       setBudget(false);
     }
-    setSaved(ok);
+    setSaved(updated && equipmentStatus(updated, selected.id));
   }
   return (
     <article className="market">
@@ -147,13 +173,14 @@ function Wardrobe({ id }: { id: string }) {
           aria-label={
             t("Coin-Guthaben") +
             " " +
-            (shop?.balance ?? (id ? "–" : 0)) +
+            (shop ? format.format(shop.balance) : id ? "–" : 0) +
             " · " +
-            t("Coins kaufen")
+            t("Vorschau")
           }
         >
           {!shop && id ? "–" : coin(shop?.balance ?? 0)}
-          <Plus size={16} />
+          <Eye size={16} aria-hidden />
+          {t("Vorschau")}
         </button>
       </div>
       <div className="market-title">
@@ -174,7 +201,16 @@ function Wardrobe({ id }: { id: string }) {
       </div>
       {error && (
         <div role="alert" className="shop-error">
-          {t("Shop nicht erreichbar. Bitte erneut laden.")}{" "}
+          <span>
+            {error === "buy"
+              ? t("Kauf unklar. Prüfe dein Inventar erneut.")
+              : error === "equip"
+                ? t(
+                    "Änderung nicht bestätigt. Prüfe den aktuellen Stand vor dem nächsten Versuch.",
+                  )
+                : t("Shop nicht erreichbar. Bitte erneut laden.")}{" "}
+            {shop && t("Letzter bestätigter Stand.")}
+          </span>
           <button className="ds-button ds-button--outline" onClick={reload}>
             {t("Erneut laden")}
           </button>
@@ -241,7 +277,13 @@ function Wardrobe({ id }: { id: string }) {
               </div>
               {saved && (
                 <span className="purchase-saved" role="status">
-                  {t("Ausrüstung gespeichert.")}
+                  {saved === "equipped"
+                    ? t("Ausrüstung gespeichert.")
+                    : saved === "owned"
+                      ? t("Im Inventar. Zum Tragen bitte anlegen.")
+                      : t(
+                          "Änderung nicht bestätigt. Prüfe den aktuellen Stand vor dem nächsten Versuch.",
+                        )}
                 </span>
               )}
               {error ? null : busy ? (
@@ -256,10 +298,20 @@ function Wardrobe({ id }: { id: string }) {
                   <div className="missing">
                     {t("Fehlende Coins")} {coin(shortfall)}
                   </div>
-                  <Link className="ds-button ds-button--primary shop-buy" to="/play?modus=training">
-                    <Trophy size={17} />
-                    {t("Coins erspielen")}
-                  </Link>
+                  {(features.training || features.online) && (
+                    <Link
+                      className="ds-button ds-button--primary shop-buy"
+                      to={
+                        features.training
+                          ? "/play?modus=training&goal=bonus"
+                          : "/play"
+                      }
+                      onClick={() => rememberPreview(id, selected.id)}
+                    >
+                      <Trophy size={17} />
+                      {t("Coins erspielen")}
+                    </Link>
+                  )}
                 </>
               ) : (
                 <>
@@ -268,7 +320,10 @@ function Wardrobe({ id }: { id: string }) {
                       {t("Guthaben nach dem Kauf")} {coin(shop.balance - price)}
                     </span>
                   )}
-                  <button className="ds-button ds-button--primary shop-buy" onClick={() => void apply()}>
+                  <button
+                    className="ds-button ds-button--primary shop-buy"
+                    onClick={() => void apply()}
+                  >
                     {owned(selected)
                       ? t("Anlegen")
                       : confirm
@@ -277,7 +332,10 @@ function Wardrobe({ id }: { id: string }) {
                     {!owned(selected) && coin(price)}
                   </button>
                   {confirm && (
-                    <button className="ds-button ds-button--outline withdraw" onClick={() => ask(undefined)}>
+                    <button
+                      className="ds-button ds-button--outline withdraw"
+                      onClick={() => ask(undefined)}
+                    >
                       {t("Abbrechen")}
                     </button>
                   )}
@@ -289,7 +347,12 @@ function Wardrobe({ id }: { id: string }) {
             className="shop-catalog"
             aria-label={t(tab === "locker" ? "Inventar" : "Itemshop")}
           >
-            <div className="filters">
+            <div
+              className="filters"
+              role="group"
+              aria-label={t("Kategorie")}
+              ref={filters}
+            >
               {slots.map((category) => (
                 <button
                   key={category}
@@ -303,17 +366,25 @@ function Wardrobe({ id }: { id: string }) {
             </div>
             {tab === "shop" && shop && (
               <label className="budget-filter">
-                <input type="checkbox" checked={budget} disabled={pending}
-                  onChange={event => {
+                <input
+                  type="checkbox"
+                  checked={budget}
+                  disabled={pending}
+                  onChange={(event) => {
                     setBudget(event.currentTarget.checked);
                     pick(selected);
-                  }} />
+                  }}
+                />
                 {t("Nur bezahlbare, neue Items")}
                 <span aria-live="polite">{items.length}</span>
               </label>
             )}
             {filtered && !items.length && (
-              <p role="status">{t("Kein neues Item in dieser Kategorie passt zu deinem Guthaben.")}</p>
+              <p role="status">
+                {t(
+                  "Kein neues Item in dieser Kategorie passt zu deinem Guthaben.",
+                )}
+              </p>
             )}
             <div className="item-grid">
               {items.map((item) => (
@@ -360,12 +431,26 @@ function Wardrobe({ id }: { id: string }) {
         <Coins size={23} />
         <div>
           <strong>{t("Coins erspielen")}</strong>
-          <p>{t("Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.")}</p>
+          <p>
+            {t(
+              "Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.",
+            )}
+          </p>
           <p>
             {t(
               "Nach Spielende bekommst du 10 Coins pro richtiger und 4 pro falscher Antwort. In der Pyramiden-Quizshow gibt es 10 pro geschaffter Stufe.",
             )}
           </p>
+          {features.training && (
+            <Link
+              className="ds-button ds-button--outline"
+              to="/play?modus=training&goal=bonus"
+              onClick={() => rememberPreview(id, selected.id)}
+            >
+              <Trophy size={17} aria-hidden />
+              {t("Training · 10 Fragen")}
+            </Link>
+          )}
           {state.status === "guest" && (
             <p>
               {t("Als Gast behältst du Coins und Käufe nur für diese Sitzung.")}

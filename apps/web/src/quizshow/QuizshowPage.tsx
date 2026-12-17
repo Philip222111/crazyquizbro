@@ -4,13 +4,13 @@ import { Volume2, VolumeX } from "lucide-react";
 import type { ShowAction, ShowFrame } from "@mindclash/shared/quizshow";
 import { MatchAuth } from "../match/MatchPage";
 import { Environment } from "../environments/Environment";
-import { ApiClientError } from "../api-client";
+import { nextSample, watchShow, type ShowSample } from "./showSync";
 import { Button } from "../components/ui";
-import { errorLabel } from "../match/api";
+import { errorLabel, inaccessible } from "../match/api";
 import { useI18n } from "../i18n/LanguageProvider";
 import { readAudio } from "../audio/audio-settings";
 import { readDisplay } from "../settings/display";
-import { showApi } from "./api";
+import { parseShowFrame, showApi } from "./api";
 import { ShowArenaAudio, ShowConnection } from "./ShowSignals";
 import { ShowLadder } from "./ShowLadder";
 import { ShowPlayers, ShowResults, ShowRound } from "./ShowArena";
@@ -19,70 +19,63 @@ import { showAudio } from "./show-audio";
 import "./quizshow.css";
 
 function useShow(account: string, id: string) {
-  const [sample, setSample] = useState<{ frame: ShowFrame; at: number }>();
+  const [sample, setSample] = useState<ShowSample>();
+  const latest = useRef<ShowSample>(undefined);
   const [online, setOnline] = useState(false);
-  const [error, setError] = useState("");
+  const [readError, setReadError] = useState("");
+  const [commandError, setCommandError] = useState("");
   const [busy, setBusy] = useState(false);
   const [attempt, retry] = useState(0);
   const pending = useRef<AbortController>(undefined);
-  const accept = (frame: ShowFrame) =>
-    setSample((previous) =>
-      previous && previous.frame.version > frame.version
-        ? previous
-        : { frame, at: performance.now() },
-    );
+  function accept(frame: ShowFrame) {
+    const next = nextSample(latest.current, frame, performance.now());
+    latest.current = next;
+    setSample(next);
+    setOnline(true);
+    setReadError("");
+  }
   useEffect(() => () => pending.current?.abort(), []);
   useEffect(() => {
-    const controller = new AbortController();
-    const stream = showApi.events(id);
-    let live = false;
-    let timer: ReturnType<typeof setTimeout>;
-    async function refresh() {
-      try {
-        if (!live) {
-          const frame = await showApi.read(account, id, controller.signal);
-          if (!controller.signal.aborted) {
-            accept(frame);
-            setOnline(true);
-            setError("");
-          }
+    const stream =
+      typeof EventSource === "undefined" ? null : showApi.events(id);
+    const feed = watchShow({
+      current: () => latest.current,
+      hidden: () => document.hidden,
+      receive: accept,
+      read: (signal) => showApi.read(account, id, signal),
+      failed(failure) {
+        setOnline(false);
+        setReadError(errorLabel(failure));
+        if (!inaccessible(failure)) return false;
+        latest.current = undefined;
+        setSample(undefined);
+        stream?.close();
+        return true;
+      },
+    });
+    const wake = () => {
+      if (!document.hidden) void feed.refresh();
+    };
+    if (stream) {
+      stream.onmessage = (event: MessageEvent<string>) => {
+        try {
+          feed.message(parseShowFrame(id)(JSON.parse(event.data)));
+        } catch {
+          feed.interrupted();
         }
-      } catch (failure) {
-        if (!controller.signal.aborted && !live) {
-          setOnline(false);
-          setError(errorLabel(failure));
-          if (
-            failure instanceof ApiClientError &&
-            (failure.status === 404 || failure.status === 401)
-          ) {
-            setSample(undefined);
-            stream.close();
-          }
-        }
-      } finally {
-        if (!controller.signal.aborted)
-          timer = setTimeout(() => void refresh(), 10_000);
-      }
+      };
+      stream.addEventListener("heartbeat", (event: MessageEvent<string>) =>
+        feed.heartbeat(Number(event.data)),
+      );
+      stream.onerror = feed.interrupted;
     }
-    stream.onmessage = (event: MessageEvent<string>) => {
-      if (controller.signal.aborted) return;
-      try {
-        accept(JSON.parse(event.data) as ShowFrame);
-        live = true;
-        setOnline(true);
-      } catch {
-        live = false;
-      }
-    };
-    stream.onerror = () => {
-      live = false;
-      setOnline(false);
-    };
-    void refresh();
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("online", wake);
     return () => {
-      controller.abort();
-      stream.close();
-      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("online", wake);
+      feed.close();
+      stream?.close();
     };
   }, [account, id, attempt]);
   async function act(action: ShowAction) {
@@ -90,7 +83,7 @@ function useShow(account: string, id: string) {
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
-    setError("");
+    setCommandError("");
     try {
       const frame = await showApi.change(
         account,
@@ -101,7 +94,7 @@ function useShow(account: string, id: string) {
       if (!controller.signal.aborted) accept(frame);
       return true;
     } catch (failure) {
-      if (!controller.signal.aborted) setError(errorLabel(failure));
+      if (!controller.signal.aborted) setCommandError(errorLabel(failure));
       return false;
     } finally {
       pending.current = undefined;
@@ -111,10 +104,13 @@ function useShow(account: string, id: string) {
   return {
     sample,
     online,
-    error,
+    error: readError || commandError,
     busy,
     act,
-    refresh: () => retry((value) => value + 1),
+    refresh: () => {
+      setCommandError("");
+      retry((value) => value + 1);
+    },
   };
 }
 
@@ -125,26 +121,7 @@ function Studio({ account, id }: { account: string; id: string }) {
   const [sound, setSound] = useState(
     () => readAudio().enabled && !readAudio().muted,
   );
-  const [tick, setTick] = useState(() => performance.now());
   const display = readDisplay();
-  const timed = !!frame?.timer && !frame.paused && !frame.submitted;
-  useEffect(() => {
-    if (!timed) return;
-    const timer = setInterval(() => setTick(performance.now()), 125);
-    return () => clearInterval(timer);
-  }, [timed]);
-  const seconds =
-    frame?.timer && sample
-      ? Math.max(
-          0,
-          Math.ceil(
-            (frame.timer.deadline -
-              frame.serverTime -
-              (frame.paused ? 0 : Math.max(0, tick - sample.at))) /
-              1000,
-          ),
-        )
-      : 0;
   const finished = frame?.phase === "RESULTS" || frame?.phase === "CANCELLED";
   return (
     <div
@@ -198,7 +175,7 @@ function Studio({ account, id }: { account: string; id: string }) {
         )}
         {frame ? (
           <>
-            <ShowArenaAudio frame={frame} sound={sound} seconds={seconds} />
+            <ShowArenaAudio frame={frame} sound={sound} online={online} />
             <div className="show-layout" data-phase={frame.phase}>
               {frame.phase === "LOBBY" ? (
                 <ShowLobby
@@ -220,8 +197,8 @@ function Studio({ account, id }: { account: string; id: string }) {
                       />
                     ) : (
                       <ShowRound
-                        frame={frame}
-                        seconds={seconds}
+                        sample={sample}
+                        sound={sound}
                         act={act}
                         busy={busy}
                         connected={online}

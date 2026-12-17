@@ -1,3 +1,4 @@
+import { SavedCodes, SetupKey } from "./ProofFields";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, object } from "../api-client";
@@ -8,7 +9,13 @@ const path = "/api/v1/auth/factor";
 type Action = "setup" | "confirm" | "verify" | "renew";
 type Status = { enrolled: boolean; verified: boolean };
 const payload = (value: unknown) => object(object(value).data);
-export function FactorSettings({ owner }: { owner: string }) {
+export function FactorSettings({
+  owner,
+  username,
+}: {
+  owner: string;
+  username: string;
+}) {
   const { label: localizedMessage, t } = useI18n();
   const [status, setStatus] = useState<Status>();
   const [manage, setManage] = useState(false);
@@ -100,24 +107,7 @@ export function FactorSettings({ owner }: { owner: string }) {
     }
   }
   if (codes.length)
-    return (
-      <section className="factor-panel">
-        <h3>{t("Wiederherstellungscodes sichern")}</h3>
-        <p>
-          {t(
-            "Bewahre diese zehn Einmalcodes getrennt vom Authenticator auf. Nach dem Schliessen kannst du sie nicht erneut anzeigen.",
-          )}
-        </p>
-        <ul>
-          {codes.map((c) => (
-            <li key={c}>
-              <code>{c}</code>
-            </li>
-          ))}
-        </ul>
-        <Button onClick={() => setCodes([])}>{t("Codes gesichert")}</Button>
-      </section>
-    );
+    return <SavedCodes codes={codes} done={() => setCodes([])} />;
   if (status?.verified && !manage)
     return (
       <div className="ds-actions">
@@ -186,19 +176,7 @@ export function FactorSettings({ owner }: { owner: string }) {
                     ? t("Neue Wiederherstellungscodes")
                     : t("Zweiten Faktor bestätigen")}
             </h3>
-            {secret && (
-              <>
-                <p>
-                  {t(
-                    "Im Authenticator ein zeitbasiertes Konto für MINDCLASH hinzufügen. SHA-1, sechs Ziffern, 30 Sekunden.",
-                  )}
-                </p>
-                <p>
-                  {t("Einrichtungsschlüssel:")}{" "}
-                  <code data-factor-secret>{secret}</code>
-                </p>
-              </>
-            )}
+            {secret && <SetupKey secret={secret} username={username} />}
             {(action === "setup" || action === "renew") && (
               <label>
                 {t("Aktuelles Passwort")}
@@ -219,7 +197,8 @@ export function FactorSettings({ owner }: { owner: string }) {
                 <input
                   autoComplete="one-time-code"
                   spellCheck={false}
-                  maxLength={32}
+                  maxLength={action === "confirm" ? 6 : 32}
+                  inputMode={action === "confirm" ? "numeric" : "text"}
                   required
                   value={code}
                   onChange={(e) => setCode(e.target.value)}

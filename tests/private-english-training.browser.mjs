@@ -1,3 +1,4 @@
+import {completeBrowser} from "./login-browser-fixture.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -30,8 +31,8 @@ async function verifyAccountPreference(page, browser, origin, player) {
     await second.getByLabel("Username or email address").fill(player.username);
     await second.getByLabel("Password", { exact: true }).fill(player.password);
     await second.getByRole("button", { name: "Sign in", exact: true }).click();
-    await second
-      .getByRole("heading", { name: new RegExp(player.username) })
+    await completeBrowser(second,player);
+    await second.locator("details.guest summary").getByText(player.username)
       .waitFor();
     await second.waitForFunction(() => document.documentElement.lang === "fr");
     const persisted = second.waitForResponse(
@@ -188,8 +189,8 @@ for (const language of locales) {
       await page
         .getByRole("button", { name: labels.Anmelden, exact: true })
         .click();
-      await page
-        .getByRole("heading", { name: new RegExp(player.username) })
+      await completeBrowser(page,player);
+    await page.locator("details.guest summary").getByText(player.username)
         .waitFor();
       if (language === "fr")
         await verifyAccountPreference(page, browser, origin, player);

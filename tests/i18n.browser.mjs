@@ -90,7 +90,7 @@ test("six languages switch without navigation, persist for guests, and follow th
   const guest = await device();
   await guest.goto(origin + "/login");
   const language = (page) => page.locator(".locale-select select");
-  const header = guest.locator(".auth-card select");
+  const header = guest.locator(".top-language select");
   await header.waitFor();
   assert.deepEqual(
     await header
@@ -99,17 +99,29 @@ test("six languages switch without navigation, persist for guests, and follow th
     languages,
   );
   assert.equal(await header.inputValue(), "en");
-  const picker = guest.locator(".top-language select");
+  assert.equal(await guest.locator(".auth-card select").count(), 0);
   if (await guest.evaluate(() => CSS.supports("appearance", "base-select"))) {
-    await picker.click();
-    await picker.locator("option").first().waitFor();
-    const flags = await picker.locator("option").evaluateAll(options => options.map(option =>
-      getComputedStyle(option, "::before").backgroundImage.includes("/flags/" + option.value + ".svg")
-      && option.getBoundingClientRect().height >= 44
-    ));
-    assert.deepEqual(flags, languages.map(() => true));
+    await header.click();
+    await header.locator("option").first().waitFor();
+    const flags = await header
+      .locator("option")
+      .evaluateAll((options) =>
+        options.map(
+          (option) =>
+            getComputedStyle(option, "::before").backgroundImage.includes(
+              "/flags/" + option.value + ".svg",
+            ) && option.getBoundingClientRect().height >= 44,
+        ),
+      );
+    assert.deepEqual(
+      flags,
+      languages.map(() => true),
+    );
     await guest.keyboard.press("Escape");
-    assert.equal(await picker.evaluate(select => select.matches(":open")), false);
+    assert.equal(
+      await header.evaluate((select) => select.matches(":open")),
+      false,
+    );
   }
   await guest.evaluate(() => {
     window.localeTestDocument = true;
@@ -129,8 +141,13 @@ test("six languages switch without navigation, persist for guests, and follow th
       locale,
     );
     assert.equal(await guest.locator("h1").textContent(), headings[i]);
-    assert.equal(await guest.locator(".auth-card select").inputValue(), locale);
-    assert.equal(await guest.locator(".top-language .language-flag").getAttribute("data-flag"), locale);
+    assert.equal(await header.inputValue(), locale);
+    assert.equal(
+      await guest
+        .locator(".top-language .language-flag")
+        .getAttribute("data-flag"),
+      locale,
+    );
     assert.equal(await guest.evaluate(() => window.localeTestDocument), true);
     assert.ok(
       await guest.evaluate(
@@ -201,7 +218,9 @@ test("six languages switch without navigation, persist for guests, and follow th
     requested.resolve();
     if (requests.length === 1) await retained.promise;
     try {
-      await route.fulfill({ json: { data: { canStart: false, available: 0, maximum: 0 } } });
+      await route.fulfill({
+        json: { data: { canStart: false, available: 0, maximum: 0 } },
+      });
     } catch (error) {
       if (locale !== "es") throw error;
     }
@@ -210,12 +229,18 @@ test("six languages switch without navigation, persist for guests, and follow th
   await requested.promise;
   try {
     await language(first).selectOption("fr");
-    await first.waitForFunction(() => document.documentElement.lang === "fr" && !document.querySelector(".locale-select select")?.disabled);
+    await first.waitForFunction(
+      () =>
+        document.documentElement.lang === "fr" &&
+        !document.querySelector(".locale-select select")?.disabled,
+    );
     await second.evaluate(() => window.dispatchEvent(new Event("focus")));
     await second.waitForFunction(() => document.documentElement.lang === "fr");
   } finally {
     retained.resolve();
   }
-  await second.getByText("Questions disponibles pour cette sélection : 0.").waitFor();
+  await second
+    .getByText("Questions disponibles pour cette sélection : 0.")
+    .waitFor();
   assert.deepEqual(requests, ["es", "fr"]);
 });

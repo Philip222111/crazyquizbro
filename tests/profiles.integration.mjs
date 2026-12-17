@@ -26,7 +26,7 @@ import { prisma } from "../scripts/database.mjs";
 import { publicProfileSelect } from "../apps/server/dist/profiles/profile-view.js";
 
 test(
-  "migration backfills the profile and preserves existing credentials and session",
+  "migration preserves account credentials and requires fresh MFA for legacy sessions",
   { timeout: 60000 },
   async (t) => {
     const database = scratchDatabase();
@@ -85,19 +85,25 @@ test(
     database.migrate();
     const server = await startBackend(t, undefined, undefined, {
       DATABASE_URL: database.databaseUrl,
+      AUTH_TOTP_KEY:randomBytes(32).toString("base64"),
     });
-    const migrated = await profileRequest(server, "me", {
+    const legacy = await profileRequest(server, "me", {
       cookie: "mindclash_session=" + cookie,
     });
+    assert.equal(legacy.status,401);
+    assert.ok(await database.db.authenticationSession.findUnique({where:{id:session}}));
+    const verified=await loginCookie(server,user);
+    const migrated=await profileRequest(server,"me",{cookie:verified});
     assert.equal(migrated.status, 200);
     assert.equal(migrated.data.id, owner);
     assert.equal(migrated.data.displayName, user.username);
     assert.equal(migrated.data.privacy.publicProfile, false);
-    assert.ok(await loginCookie(server, user));
     const sessions = await database.db.authenticationSession.findMany({
       where: { userId: owner },
     });
-    assert.ok(sessions.some((entry) => entry.id === session));
+    assert.equal(sessions.length,1);
+    assert.ok(sessions[0].factorVerifiedAt);
+    assert.notEqual(sessions[0].id,session);
   },
 );
 
@@ -371,17 +377,130 @@ test(
     );
 
     // Isolated shop fixtures must belong only to the account being removed.
-    await database.db.coinEntry.createMany({data:[
-      {userId:original.id,reference:"game:profile-test",amount:20},
-      {userId:original.id,reference:"item:helmet.crown",amount:-20},
-    ]});
-    await database.db.equipment.create({data:{userId:original.id,slot:"helmet",item:"helmet.crown"}});
+    await database.db.coinEntry.createMany({
+      data: [
+        { userId: original.id, reference: "game:profile-test", amount: 20 },
+        { userId: original.id, reference: "item:helmet.crown", amount: -20 },
+      ],
+    });
+    await database.db.equipment.create({
+      data: { userId: original.id, slot: "helmet", item: "helmet.crown" },
+    });
     const fact = randomUUID();
-    await database.db.quizshowExposure.create({data:{userId:original.id,canonical:fact,seenAt:new Date()}});
+    await database.db.quizshowExposure.create({
+      data: { userId: original.id, canonical: fact, seenAt: new Date() },
+    });
+    const { db } = database;
+    const owner = original.id;
+    const peer = (await read("me", otherCookie)).data.id;
+    const seat = randomUUID();
+    const standing = {
+      id: seat,
+      status: "BANKED",
+      correct: 2,
+      reached: 2,
+      secured: 2,
+      used: [],
+      averageMs: 530,
+    };
+    const room = await db.quizshowRoom.create({
+      data: {
+        code: "PRIVATE1",
+        hostSeat: seat,
+        language: "de",
+        phase: "LOBBY",
+        expiresAt: new Date(Date.now() + 60000),
+        state: { internal: "hidden-test-state" },
+        seats: {
+          create: {
+            id: seat,
+            userId: owner,
+            name: "Test",
+            avatar: "weltraum",
+            seenAt: new Date(),
+          },
+        },
+        invites: { create: { hostId: owner, userId: peer } },
+        results: {
+          create: {
+            run: 1,
+            endedAt: new Date(),
+            standings: [
+              standing,
+              { ...standing, id: randomUUID(), correct: 7 },
+            ],
+          },
+        },
+      },
+    });
+    const match = await db.match.create({
+      data: {
+        mode: "UNRANKED",
+        creatorId: peer,
+        ruleVersion: "test",
+        coreLobby: {
+          create: { code: "PRIVATE2", invites: { create: { userId: owner } } },
+        },
+      },
+    });
+    const question = await db.question.create({
+      data: {
+        categoryId: child.id,
+        type: "MULTIPLE_CHOICE",
+        difficulty: "EASY",
+        language: "de",
+        text: "Testfrage",
+        explanation: "hidden-test-explanation",
+      },
+    });
+    const ticket = await db.questionReport.create({
+      data: {
+        reporterId: owner,
+        questionId: question.id,
+        questionVersion: 1,
+        reason: "WORDING",
+        language: "de",
+      },
+    });
+    await db.coreRating.create({
+      data: { userId: owner, value: 1012, matches: 1 },
+    });
+    await db.coreFriendship.create({
+      data: {
+        id: [owner, peer].sort().join(":"),
+        requesterId: owner,
+        recipientId: peer,
+        accepted: true,
+      },
+    });
+    const ownData = (await read("me/export")).data;
+    assert.equal(ownData.shop.entries.length, 2);
+    assert.equal(ownData.shop.equipment[0].item, "helmet.crown");
+    assert.deepEqual(ownData.multiplayer.rating, { value: 1012, matches: 1 });
+    assert.equal(ownData.multiplayer.relationships[0].recipientId, peer);
+    assert.deepEqual(ownData.multiplayer.matchInvites, [
+      { matchId: match.id, userId: owner },
+    ]);
+    assert.deepEqual(ownData.multiplayer.showInvites, [
+      { roomId: room.id, hostId: owner, userId: peer },
+    ]);
+    assert.deepEqual(
+      ownData.quizshow[0].results.map((row) => row.correct),
+      [2],
+    );
+    assert.deepEqual(
+      ownData.questionReports.map((row) => row.id),
+      [ticket.id],
+    );
+    assert.doesNotMatch(JSON.stringify(ownData), /PRIVATE[12]|hidden-test/);
     const exported = await read("me/export", otherCookie);
+    assert.deepEqual(exported.data.questionReports, []);
     assert.deepEqual(exported.data.quizshowHistory, []);
-    assert.deepEqual((await read("me/export")).data.quizshowHistory.map(q=>q.canonical),[fact]);
-    assert.deepEqual(exported.data.shop,{entries:[],equipment:[]});
+    assert.deepEqual(
+      (await read("me/export")).data.quizshowHistory.map((q) => q.canonical),
+      [fact],
+    );
+    assert.deepEqual(exported.data.shop, { entries: [], equipment: [] });
     assert.equal(exported.data.account.email, other.email);
     assert.ok(exported.data.activity.sessions.length > 0);
     assert.equal(exported.data.activity.status, "ACTIVE");
@@ -453,9 +572,46 @@ test(
       },
     });
     assert.equal(deleted.status, "ANONYMIZED");
-    assert.equal(await database.db.quizshowExposure.count({where:{userId:original.id}}),0);
-    assert.equal(await database.db.coinEntry.count({where:{userId:original.id}}),0);
-    assert.equal(await database.db.equipment.count({where:{userId:original.id}}),0);
+    assert.equal(
+      await database.db.quizshowExposure.count({
+        where: { userId: original.id },
+      }),
+      0,
+    );
+    assert.equal(
+      await database.db.coinEntry.count({ where: { userId: original.id } }),
+      0,
+    );
+    assert.equal(
+      await database.db.equipment.count({ where: { userId: original.id } }),
+      0,
+    );
+    assert.equal(await db.coreFriendship.count(), 0);
+    assert.equal(await db.coreInvite.count(), 0);
+    assert.equal(await db.quizshowInvite.count(), 0);
+    assert.equal(await db.coreRating.count({ where: { userId: owner } }), 0);
+    const priorSeat = await db.quizshowSeat.findUniqueOrThrow({
+      where: { id: seat },
+    });
+    assert.equal(priorSeat.userId, null);
+    assert.equal(priorSeat.name, "Ehemaliger Spieler");
+    assert.equal(priorSeat.removed, true);
+    assert.equal(
+      (await db.quizshowRoom.findUniqueOrThrow({ where: { id: room.id } }))
+        .phase,
+      "CANCELLED",
+    );
+    assert.equal(
+      (await db.questionReport.findUniqueOrThrow({ where: { id: ticket.id } }))
+        .reporterId,
+      null,
+    );
+    assert.equal(
+      (await read("me/export", otherCookie)).data.multiplayer.relationships
+        .length,
+      0,
+    );
+    assert.equal((await read("me/export", cookie)).status, 401);
     assert.equal(deleted.passwordHash, null);
     assert.equal(deleted.profile.displayName, "Ehemaliger Spieler");
     assert.equal(deleted.profile.bio, null);

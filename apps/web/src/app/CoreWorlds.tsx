@@ -1,3 +1,5 @@
+import { GuestKnowledgeImport } from "../profiles/GuestKnowledgeImport";
+import "../profiles/profiles.css";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ChevronRight, Play, Search, Star } from "lucide-react";
@@ -61,6 +63,7 @@ function WorldCard({
   rootSlug,
   context,
   favorite,
+  disabled,
   toggle,
 }: {
   node: CategoryNode;
@@ -68,6 +71,7 @@ function WorldCard({
   rootSlug: string;
   context?: string;
   favorite: boolean;
+  disabled: boolean;
   toggle: () => void;
 }) {
   const { t, locale } = useI18n();
@@ -78,12 +82,19 @@ function WorldCard({
           slug={rootSlug}
           title={node.name}
           heading="h2"
-          description={[context, topicSummary(node, t("In Vorbereitung"), locale)].filter(Boolean).join(" · ")}
+          description={[
+            context,
+            topicSummary(node, t("In Vorbereitung"), locale) ??
+              t("Bestand unbekannt"),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         />
       </Link>
       <Button
         variant="outline"
         aria-pressed={favorite}
+        disabled={disabled}
         onClick={toggle}
         aria-label={t("Favorit: {name}", { name: node.name })}
       >
@@ -103,6 +114,10 @@ export default function CoreWorlds() {
   const { state } = useAuth();
   const account = state.status === "authenticated" ? state.user.id : undefined;
   const prefs = useUniversePreferences(account);
+  const disableFavorites =
+    state.status === "initializing" ||
+    state.status === "error" ||
+    prefs.waitingForAccount;
   const worlds = useCoreWorlds();
   const features = useCoreFeatures();
   const [search, setSearch] = useState("");
@@ -113,13 +128,18 @@ export default function CoreWorlds() {
   const { entries, byPath, byId } = indexCatalog(worlds.nodes ?? [], locale);
   const current = byPath.get(path)?.node;
   const parent = current?.parentId ? byId.get(current.parentId) : undefined;
-  const playableTopic = current && !topicPlayable(current, locale)
-    ? parent?.node
-    : current;
+  const playableTopic =
+    current && topicPlayable(current, locale) === false
+      ? parent?.node
+      : current;
   const visible = filterCatalog(
     entries,
-    { ...initialFilter, query: search, favorites: favoritesOnly,
-      level: playableOnly ? "all" : "auto" },
+    {
+      ...initialFilter,
+      query: search,
+      favorites: favoritesOnly,
+      level: playableOnly ? "all" : "auto",
+    },
     new Set(prefs.favoriteIds),
     locale,
   ).filter(({ node }) => !playableOnly || topicPlayable(node, locale));
@@ -137,6 +157,7 @@ export default function CoreWorlds() {
               : undefined
           }
           favorite={prefs.favoriteIds.includes(node.id)}
+          disabled={disableFavorites}
           toggle={() => prefs.toggleFavorite(node.id)}
         />
       ))}
@@ -159,24 +180,36 @@ export default function CoreWorlds() {
           )}
           <h1>{current?.name ?? t("Wissenswelten")}</h1>
           {current && <p>{current.description}</p>}
-          {current?.trainingCounts && features.training && (
-            <p className="world-language">{topicSummary(current, t("In Vorbereitung"), locale)}</p>
+          {current && features.training && (
+            <p className="world-language">
+              {topicSummary(current, t("In Vorbereitung"), locale) ??
+                t("Bestand unbekannt")}
+            </p>
           )}
         </div>
         {current && (
           <div className="ds-actions core-world-actions">
-            {features.training && playableTopic && topicPlayable(playableTopic, locale) && (
-              <Link
-                className="ds-button ds-button--primary"
-                to={"/play?modus=training&welt=" + encodeURIComponent(playableTopic.id)}
-              >
-                {playableTopic !== current && playableTopic.name + " · "}{t("Thema spielen")}
-                <ArrowRight size={18} aria-hidden />
-              </Link>
-            )}
+            {features.training &&
+              playableTopic &&
+              topicPlayable(playableTopic, locale) !== false && (
+                <Link
+                  className="ds-button ds-button--primary"
+                  to={
+                    "/play?modus=training&welt=" +
+                    encodeURIComponent(playableTopic.id)
+                  }
+                >
+                  {playableTopic !== current && playableTopic.name + " · "}
+                  {topicPlayable(playableTopic, locale)
+                    ? t("Thema spielen")
+                    : t("Fragenbestand prüfen")}
+                  <ArrowRight size={18} aria-hidden />
+                </Link>
+              )}
             <Button
               variant="outline"
               aria-pressed={prefs.favoriteIds.includes(current.id)}
+              disabled={disableFavorites}
               onClick={() => prefs.toggleFavorite(current.id)}
             >
               <Star
@@ -193,6 +226,7 @@ export default function CoreWorlds() {
           </div>
         )}
       </header>
+      {account && !detail && <GuestKnowledgeImport />}
       {prefs.error && <p role="alert">{label(prefs.error)}</p>}
       {worlds.failed ? (
         <Card>
@@ -226,7 +260,11 @@ export default function CoreWorlds() {
               </span>
             </label>
             {features.training && (
-              <Button variant="outline" aria-pressed={playableOnly} onClick={() => setPlayableOnly(!playableOnly)}>
+              <Button
+                variant="outline"
+                aria-pressed={playableOnly}
+                onClick={() => setPlayableOnly(!playableOnly)}
+              >
                 <Play size={16} aria-hidden="true" /> {t("Nur spielbar")}
               </Button>
             )}

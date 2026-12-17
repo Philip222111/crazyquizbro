@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { credentials, registerVerified } from "./auth-fixture.mjs";
-import { enroll } from "./factor-fixture.mjs";
+import { enrolled } from "./factor-fixture.mjs";
 import { loginCookie } from "./profile-fixture.mjs";
 import { ORIGIN } from "./realtime-fixture.mjs";
 
@@ -25,7 +25,7 @@ export async function editorialFixture({ server, database }, origin = ORIGIN, la
     users[name] = {
       ...user,
       id: row.id,
-      ...(role==="PLAYER" ? {cookie:initialCookie} : await enroll(server,user,initialCookie ,origin)),
+      ...(role==="PLAYER" ? {cookie:initialCookie} : await enrolled(user,initialCookie)),
     };
   }
   const category = await database.db.category.create({

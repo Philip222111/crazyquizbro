@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { gameConfigSchema, onlineGameConfigSchema, pyramidGameConfigSchema } from "@mindclash/shared/game";
+import {
+  gameConfigSchema,
+  onlineGameConfigSchema,
+  pyramidGameConfigSchema,
+} from "@mindclash/shared/game";
 import { trainingConfigSchema } from "@mindclash/shared/training";
 import { showJokers, showStatuses } from "@mindclash/shared/quizshow";
 import {
@@ -26,14 +30,24 @@ import {
 
 const exportAnswer = z.object({ optionId: z.uuid() }).nullable().catch(null);
 const exportConfig = z
-  .union([trainingConfigSchema, gameConfigSchema, onlineGameConfigSchema, pyramidGameConfigSchema])
+  .union([
+    trainingConfigSchema,
+    gameConfigSchema,
+    onlineGameConfigSchema,
+    pyramidGameConfigSchema,
+  ])
   .nullable()
   .catch(null);
 const exportScore = participantScoreSchema.nullable().catch(null);
 const exportRound = roundScoreSchema.nullable().catch(null);
 const exportShowStanding = z.object({
-  id: z.uuid(), status: z.enum(showStatuses), reached: z.number(), secured: z.number(),
-  correct: z.number(), averageMs: z.number().nullable(), used: z.array(z.enum(showJokers)),
+  id: z.uuid(),
+  status: z.enum(showStatuses),
+  reached: z.number(),
+  secured: z.number(),
+  correct: z.number(),
+  averageMs: z.number().nullable(),
+  used: z.array(z.enum(showJokers)),
 });
 
 const kinds = {
@@ -304,9 +318,20 @@ export class ProfilesService {
           );
         const quizshow = await tx.quizshowSeat.findMany({
           where: { userId: id },
-          select: { id: true, roomId: true, name: true, avatar: true, room: { select: {
-            results: { select: { run: true, endedAt: true, standings: true }, orderBy: { run: "asc" } },
-          } } },
+          select: {
+            id: true,
+            roomId: true,
+            name: true,
+            avatar: true,
+            room: {
+              select: {
+                results: {
+                  select: { run: true, endedAt: true, standings: true },
+                  orderBy: { run: "asc" },
+                },
+              },
+            },
+          },
         });
         return {
           version: 1,
@@ -315,27 +340,85 @@ export class ProfilesService {
           training,
           trainingStatistics: await trainingStatistics(tx, id),
           shop: {
-            entries: await tx.coinEntry.findMany({where:{userId:id},orderBy:{createdAt:"asc"},select:{reference:true,amount:true,createdAt:true}}),
-            equipment: await tx.equipment.findMany({where:{userId:id},select:{slot:true,item:true}}),
+            entries: await tx.coinEntry.findMany({
+              where: { userId: id },
+              orderBy: { createdAt: "asc" },
+              select: { reference: true, amount: true, createdAt: true },
+            }),
+            equipment: await tx.equipment.findMany({
+              where: { userId: id },
+              select: { slot: true, item: true },
+            }),
           },
           matches,
-          quizshowHistory: await tx.quizshowExposure.findMany({ where: { userId: id }, select: { canonical: true, seenAt: true }, orderBy: { seenAt: "desc" } }),
+          quizshowHistory: await tx.quizshowExposure.findMany({
+            where: { userId: id },
+            select: { canonical: true, seenAt: true },
+            orderBy: { seenAt: "desc" },
+          }),
           quizshow: quizshow.map(({ id, roomId, name, avatar, room }) => ({
-            roomId, name, avatar,
+            roomId,
+            name,
+            avatar,
             results: room.results.flatMap(({ run, endedAt, standings }) => {
-              const own = z.array(exportShowStanding).safeParse(standings).data?.find((entry) => entry.id === id);
+              const own = z
+                .array(exportShowStanding)
+                .safeParse(standings)
+                .data?.find((entry) => entry.id === id);
               return own ? [{ run, endedAt, ...own }] : [];
             }),
           })),
+          questionReports: await tx.questionReport.findMany({
+            where: { reporterId: id },
+            select: {
+              id: true,
+              language: true,
+              questionVersion: true,
+              reason: true,
+              status: true,
+              createdAt: true,
+            },
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          }),
           multiplayer: {
-            rating: await tx.coreRating.findUnique({ where: { userId: id }, select: { value: true, matches: true } }),
+            queue: await tx.coreQueue.findUnique({
+              where: { userId: id },
+              select: {
+                mode: true,
+                language: true,
+                capacity: true,
+                rating: true,
+                queuedAt: true,
+                expiresAt: true,
+                matchId: true,
+              },
+            }),
+            // Exclude lobby codes, host profiles and the room state with pinned questions.
+            matchInvites: await tx.coreInvite.findMany({
+              where: {
+                OR: [{ userId: id }, { lobby: { match: { creatorId: id } } }],
+              },
+              select: { matchId: true, userId: true },
+              orderBy: [{ matchId: "asc" }, { userId: "asc" }],
+            }),
+            showInvites: await tx.quizshowInvite.findMany({
+              where: { OR: [{ userId: id }, { hostId: id }] },
+              select: { roomId: true, hostId: true, userId: true },
+              orderBy: [{ roomId: "asc" }, { userId: "asc" }],
+            }),
+            rating: await tx.coreRating.findUnique({
+              where: { userId: id },
+              select: { value: true, matches: true },
+            }),
             relationships: await tx.coreFriendship.findMany({
               where: { OR: [{ requesterId: id }, { recipientId: id }] },
               select: { requesterId: true, recipientId: true, accepted: true },
               orderBy: { id: "asc" },
             }),
             blocks: await tx.coreBlock.findMany({
-              where: { userId: id }, select: { blockedId: true }, orderBy: { blockedId: "asc" },
+              where: { userId: id },
+              select: { blockedId: true },
+              orderBy: { blockedId: "asc" },
             }),
           },
           activity: await tx.user.findUniqueOrThrow({
@@ -442,14 +525,24 @@ export class ProfilesService {
         },
       });
       await tx.gameCommand.deleteMany({ where: { actorId: id } });
-      await tx.coinEntry.deleteMany({where:{userId:id}});
-      await tx.equipment.deleteMany({where:{userId:id}});
+      await tx.coinEntry.deleteMany({ where: { userId: id } });
+      await tx.equipment.deleteMany({ where: { userId: id } });
       await tx.coreRating.deleteMany({ where: { userId: id } });
       await tx.coreQueue.deleteMany({ where: { userId: id } });
-      await tx.coreBlock.deleteMany({ where: { OR: [{ userId: id }, { blockedId: id }] } });
-      await tx.coreFriendship.deleteMany({ where: { OR: [{ requesterId: id }, { recipientId: id }] } });
-      await tx.quizshowInvite.deleteMany({ where: { OR: [{ userId: id }, { hostId: id }] } });
-      await tx.coreInvite.deleteMany({ where: { OR: [{ userId: id }, { lobby: { match: { creatorId: id } } }] } });
+      await tx.coreBlock.deleteMany({
+        where: { OR: [{ userId: id }, { blockedId: id }] },
+      });
+      await tx.coreFriendship.deleteMany({
+        where: { OR: [{ requesterId: id }, { recipientId: id }] },
+      });
+      await tx.quizshowInvite.deleteMany({
+        where: { OR: [{ userId: id }, { hostId: id }] },
+      });
+      await tx.coreInvite.deleteMany({
+        where: {
+          OR: [{ userId: id }, { lobby: { match: { creatorId: id } } }],
+        },
+      });
       await tx.$executeRaw`
         UPDATE "QuizshowRoom" room SET
           phase = CASE WHEN room."hostSeat" = seat.id THEN 'CANCELLED' ELSE room.phase END,
@@ -459,7 +552,19 @@ export class ProfilesService {
         WHERE seat."userId" = ${id}::uuid AND room.id = seat."roomId"
           AND room.phase IN ('LOBBY', 'QUESTION', 'REVEAL')`;
       await tx.quizshowExposure.deleteMany({ where: { userId: id } });
-      await tx.quizshowSeat.updateMany({ where: { userId: id }, data: { userId: null, removed: true, name: "Ehemaliger Spieler", avatar: "weltraum" } });
+      await tx.quizshowSeat.updateMany({
+        where: { userId: id },
+        data: {
+          userId: null,
+          removed: true,
+          name: "Ehemaliger Spieler",
+          avatar: "weltraum",
+        },
+      });
+      await tx.questionReport.updateMany({
+        where: { reporterId: id },
+        data: { reporterId: null },
+      });
       await tx.profileReport.updateMany({
         where: { reporterId: id },
         data: { detail: "" },
@@ -471,6 +576,7 @@ export class ProfilesService {
       await tx.userSettings.deleteMany({ where: { userId: id } });
       await tx.playerCategoryPreference.deleteMany({ where: { userId: id } });
       await tx.secondFactor.deleteMany({ where: { userId: id } });
+      await tx.loginChallenge.deleteMany({ where: { userId: id } });
       await tx.authenticationToken.deleteMany({ where: { userId: id } });
       await tx.authenticationSession.deleteMany({ where: { userId: id } });
       await tx.securityEvent.updateMany({

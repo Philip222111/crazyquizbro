@@ -44,6 +44,11 @@ class PreviousMatch {
   });
   declare matchId: string;
 }
+class Practice {
+  static schema = gameCommandSchema.extend({ topicId: z.uuid() });
+  declare requestId: string;
+  declare topicId: string;
+}
 class Repeat {
   static schema = gameCommandSchema;
   declare requestId: string;
@@ -110,6 +115,22 @@ export class TrainingController {
       12,
     );
     return this.engine.repeatTraining(actor, matchId, requestId);
+  }
+  @Post("matches/:matchId/practice")
+  async practice(
+    @Req() request: Request,
+    @Param() { matchId }: PreviousMatch,
+    @Body() { requestId, topicId }: Practice,
+  ) {
+    this.enabled();
+    const actor = requestIdentity(request);
+    await this.security.limit(
+      "game-create",
+      request.ip ?? "unknown",
+      actor.user.id,
+      12,
+    );
+    return this.engine.practice(actor, matchId, requestId, topicId);
   }
   @Get("statistics")
   statistics(@Req() request: Request) {

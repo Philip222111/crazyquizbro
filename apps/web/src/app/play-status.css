@@ -1,0 +1,30 @@
+.play-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  margin: 0.5rem auto;
+  padding: 0.25rem 1rem;
+  width: min(100%, 72rem);
+  background: var(--surface);
+  border-inline-start: 0.25rem solid var(--primary);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.play-status a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.play-status time,
+.queue-search time {
+  font-variant-numeric: tabular-nums;
+}
+.queue-search .ds-button {
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

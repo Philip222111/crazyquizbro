@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { PROFILE_PATH, AUTH_PATH } from "../packages/shared/dist/index.js";
-import { request } from "./auth-fixture.mjs";
+import {loginWithFactor} from "./factor-fixture.mjs";
 import { ORIGIN } from "./realtime-fixture.mjs";
 
 export async function seedProfileTopics(database) {
@@ -80,7 +80,7 @@ export async function profileRequest(server, path, options = {}) {
 }
 
 export async function loginCookie(server, user, origin = ORIGIN) {
-  const result = await request(server, "login", {
+  const result = await loginWithFactor(server, {
     origin,
     body: { identity: user.username, password: user.password, remember: true },
   });

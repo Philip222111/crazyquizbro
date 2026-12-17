@@ -1,9 +1,11 @@
 import { useI18n } from "../i18n/LanguageProvider";
 import { useId, useRef, useState, type FormEvent } from "react";
-import { passwordLimits } from "@mindclash/shared";
+import { validNewPassword, passwordLimits } from "@mindclash/shared";
+import { useAuth } from "./AuthProvider";
 import { ApiClientError } from "../api-client";
 
 export function useAuthAction() {
+  const { refresh } = useAuth();
   const { label } = useI18n();
   const lock = useRef(false);
   const [pending, setPending] = useState(false);
@@ -16,6 +18,8 @@ export function useAuthAction() {
     try {
       await action();
     } catch (error) {
+      if (error instanceof ApiClientError && error.code === "PROFILE_CHANGED")
+        void refresh();
       setError(
         error instanceof Error
           ? error.message
@@ -113,8 +117,11 @@ export function checkPassword(get: (name: string) => string) {
     confirmPassword = get("confirmPassword");
   if (password !== confirmPassword)
     throw new Error("Die beiden Passwörter stimmen nicht überein.");
+  if (!validNewPassword(password))
+    throw new Error("Wähle ein längeres, weniger vorhersehbares Passwort.");
   return { password, confirmPassword };
 }
 
 export const expiredSession = (error: unknown) =>
-  error instanceof ApiClientError && error.code === "UNAUTHENTICATED";
+  error instanceof ApiClientError &&
+  (error.code === "UNAUTHENTICATED" || error.code === "PROFILE_CHANGED");

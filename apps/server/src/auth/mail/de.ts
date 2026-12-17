@@ -1,4 +1,8 @@
 export default {
+  expiry: "Dieser Code gilt 10 Minuten. Teile ihn mit niemandem.",
+  factor: "Zwei-Faktor-Sicherheit geändert",
+  recovery: "Wiederherstellungscode für die Anmeldung verwendet",
+
   verification: "E-Mail-Adresse bestätigen",
   reset: "Passwort zurücksetzen",
   changed: "Passwort geändert",

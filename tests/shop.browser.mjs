@@ -27,15 +27,19 @@ test(
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     await p.goto(base);
-    if (external) await p
-      .locator("aside,div[role=status]")
-      .filter({ hasText: "TEST · Drafts" })
-      .first()
-      .waitFor();
+    if (external)
+      await p
+        .locator("aside,div[role=status]")
+        .filter({ hasText: "TEST · Drafts" })
+        .first()
+        .waitFor();
     await p.locator('.flight[data-suit="0"] .locker').waitFor();
     const starts = [];
-    p.on("request", request => {
-      if (request.method() === "POST" && request.url().endsWith("/training/matches"))
+    p.on("request", (request) => {
+      if (
+        request.method() === "POST" &&
+        request.url().endsWith("/training/matches")
+      )
         starts.push(request.postDataJSON().config);
     });
     await p.locator(".quick-play button").click();
@@ -55,8 +59,11 @@ test(
     const total = right * 10 + wrong * 4;
     assert.equal(right + wrong, 5);
     await p.locator(".answer-review summary").click();
-    assert.equal(await p.locator(".answer-review li").count(),5);
-    assert.equal(await p.locator('.answer-review li[data-result="CORRECT"]').count(),right);
+    assert.equal(await p.locator(".answer-review li").count(), 5);
+    assert.equal(
+      await p.locator('.answer-review li[data-result="CORRECT"]').count(),
+      right,
+    );
     await p.locator('.match-finish a[href="/shop"]').click();
     await p
       .locator(".wallet .credits")
@@ -77,9 +84,14 @@ test(
     );
     const budget = p.getByLabel("Only affordable new items");
     await budget.check();
-    const affordable = cosmetics.filter(item => item.slot === "suit" && item.price > 0 && item.price <= total);
+    const affordable = cosmetics.filter(
+      (item) => item.slot === "suit" && item.price > 0 && item.price <= total,
+    );
     assert.equal(await p.locator(".item-tile").count(), affordable.length);
-    assert.equal(await p.locator(".remaining-budget .credits").innerText(), String(total - 20));
+    assert.equal(
+      await p.locator(".remaining-budget .credits").innerText(),
+      String(total - 20),
+    );
     await budget.uncheck();
     let count = 0;
     for (const [i, slot] of slots.entries()) {
@@ -116,7 +128,9 @@ test(
     );
     await budget.check();
     assert.equal(await p.locator('[data-item="suit.ion"]').count(), 0);
-    await p.getByText("No new items in this category fit your budget.").waitFor();
+    await p
+      .getByText("No new items in this category fit your budget.")
+      .waitFor();
     await budget.uncheck();
     await p.reload();
     await p.locator(".wearing").waitFor();
@@ -142,6 +156,25 @@ test(
     );
     await p.locator(".shop-top a").click();
     await p.locator('.flight[data-suit="1"] .pilot').waitFor();
+    await p
+      .locator(".flight-center[data-new-outfit=true] .suit-name [role=status]")
+      .waitFor();
+    await p.setViewportSize({ width: 320, height: 568 });
+    assert.ok(
+      await p.locator(".quick-play button").evaluate((button) => {
+        const rect = button.getBoundingClientRect();
+        return button.contains(
+          document.elementFromPoint(
+            rect.x + rect.width / 2,
+            rect.y + rect.height / 2,
+          ),
+        );
+      }),
+    );
+    await p.reload();
+    await p
+      .locator('.flight[data-suit="1"] .flight-center[data-new-outfit=false]')
+      .waitFor();
     assert.deepEqual(errors, []);
   },
 );

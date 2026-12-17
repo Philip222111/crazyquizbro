@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { JoinCard, JoinShortcut, LobbyArt, useInvitation } from "../lobby/Entry";
+import {
+  JoinCard,
+  JoinShortcut,
+  LobbyArt,
+  useInvitation,
+} from "../lobby/Entry";
+import { QueueClock } from "./QueueClock";
+import { useCoreFeatures } from "./CoreFeatures";
 import { Link } from "react-router-dom";
 import { Swords, Timer } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -28,8 +35,10 @@ export function OnlinePlay({
 }) {
   const { t, label, locale: language, busy: languageBusy } = useI18n();
   const navigate = useNavigate();
+  const { training } = useCoreFeatures();
   const player = usePlayer();
-  const needsPublic = mode === "ranked" && !player.profile?.privacy.publicProfile;
+  const needsPublic =
+    mode === "ranked" && !player.profile?.privacy.publicProfile;
   const invitation = useInvitation(code, "unranked");
   const [capacity, setCapacity] = useState<number>(
     () => teamCapacities.find((value) => String(value / 2) === format) ?? 2,
@@ -37,6 +46,16 @@ export function OnlinePlay({
   const [queue, setQueue] = useState<QueueState>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [pollError, setPollError] = useState("");
+  const [ended, setEnded] = useState(false);
+  const wasWaiting = useRef(false);
+  function acceptQueue(next: QueueState, commanded = false) {
+    setPollError("");
+    if (commanded || next.status !== "idle") setEnded(false);
+    else if (wasWaiting.current) setEnded(true);
+    wasWaiting.current = next.status === "waiting";
+    setQueue(next);
+  }
   const action = useRef<AbortController | undefined>(undefined);
   const revision = useRef(0);
   const lobbyRequest = useRef<
@@ -46,7 +65,10 @@ export function OnlinePlay({
   useEffect(() => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
+    let pending = false;
     async function refresh() {
+      if (document.hidden || pending || controller.signal.aborted) return;
+      pending = true;
       const observed = revision.current;
       try {
         const result = await coreApi.queue(account, controller.signal);
@@ -56,17 +78,30 @@ export function OnlinePlay({
           observed !== revision.current
         )
           return;
-        setQueue(result);
+        acceptQueue(result);
       } catch (reason) {
-        if (!controller.signal.aborted && !action.current)
-          setError(errorLabel(reason));
+        if (
+          !controller.signal.aborted &&
+          !action.current &&
+          observed === revision.current
+        )
+          setPollError(errorLabel(reason));
       } finally {
-        if (!controller.signal.aborted)
+        pending = false;
+        if (!controller.signal.aborted && !document.hidden)
           timer = setTimeout(() => void refresh(), 2200);
       }
     }
+    function wake() {
+      clearTimeout(timer);
+      void refresh();
+    }
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("online", wake);
     void refresh();
     return () => {
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("online", wake);
       clearTimeout(timer);
       controller.abort();
     };
@@ -121,18 +156,50 @@ export function OnlinePlay({
             <span lang={queue.language}>{nativeNames[queue.language]}</span> ·{" "}
             {t("Mitspieler werden gesucht …")}
           </p>
+          <QueueClock key={queue.expiresAt} expiresAt={queue.expiresAt} />
           <Button
             variant="outline"
             disabled={busy}
             onClick={() =>
-              void run((signal) => coreApi.cancel(account, signal), setQueue)
+              void run(
+                (signal) => coreApi.cancel(account, signal),
+                (next) => acceptQueue(next, true),
+              )
             }
           >
             {t("Suche abbrechen")}
           </Button>
+          {training && (
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() =>
+                void run(
+                  (signal) => coreApi.cancel(account, signal),
+                  (next) => {
+                    acceptQueue(next, true);
+                    if (next.status === "idle")
+                      void navigate("/play?modus=training");
+                  },
+                )
+              }
+            >
+              {t("Suche beenden und gegen Bots trainieren")}
+            </Button>
+          )}
         </div>
       ) : (
         <>
+          {ended && (
+            <p role="status">
+              {t("Die Suche ist beendet. Du kannst erneut suchen.")}{" "}
+              {training && (
+                <Link to="/play?modus=training">
+                  {t("Training gegen Bots")}
+                </Link>
+              )}
+            </p>
+          )}
           <div className="entry-grid" data-invite={!!code}>
             {mode === "unranked" && !code && <JoinShortcut />}
             <section className="entry-tile">
@@ -141,14 +208,24 @@ export function OnlinePlay({
               {needsPublic ? (
                 player.profile ? (
                   <>
-                    <p>{t("Für Ranked brauchst du ein öffentliches Profil.")}</p>
+                    <p>
+                      {t("Für Ranked brauchst du ein öffentliches Profil.")}
+                    </p>
                     <div className="entry-buttons">
-                      <RankingVisibility key={player.profile.id} profile={player.profile} placement="ranked" />
+                      <RankingVisibility
+                        key={player.profile.id}
+                        profile={player.profile}
+                        placement="ranked"
+                      />
                     </div>
                   </>
                 ) : player.error ? (
-                  <Button variant="outline" onClick={player.reload}>{t("Erneut laden")}</Button>
-                ) : <p role="status">{t("Wird geladen …")}</p>
+                  <Button variant="outline" onClick={player.reload}>
+                    {t("Erneut laden")}
+                  </Button>
+                ) : (
+                  <p role="status">{t("Wird geladen …")}</p>
+                )
               ) : (
                 <>
                   <fieldset className="core-form" disabled={busy}>
@@ -183,7 +260,7 @@ export function OnlinePlay({
                               signal,
                               language,
                             ),
-                          setQueue,
+                          (next) => acceptQueue(next, true),
                         )
                       }
                     >
@@ -256,6 +333,11 @@ export function OnlinePlay({
           </div>
           {mode === "unranked" && <ModeSummary mode={mode} />}
         </>
+      )}
+      {pollError && (
+        <p role="alert" data-queue-error>
+          {label(pollError)}
+        </p>
       )}
       {error && <p role="alert">{label(error)}</p>}
     </Card>

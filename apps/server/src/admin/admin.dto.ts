@@ -197,7 +197,17 @@ export class AnnouncementChange {
 }
 export class ReportInput {
   static schema = z.strictObject({
-    reason: z.enum(["NAME", "BIO", "AVATAR", "IMPERSONATION", "OTHER"]),
+    reason: z.enum([
+      "NAME",
+      "BIO",
+      "AVATAR",
+      "IMPERSONATION",
+      "OTHER",
+      "SOCIAL_HARASSMENT",
+      "SOCIAL_SPAM",
+      "SOCIAL_OTHER",
+      "SOCIAL_APPEAL",
+    ]),
     detail: text(400),
   });
   declare reason: string;

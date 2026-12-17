@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./schema-runtime.js";
 import { API_V1 } from "./api.js";
 import { gameConfigSchema } from "./game.js";
 import { questionDifficulties } from "./questions.js";

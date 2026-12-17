@@ -11,7 +11,6 @@ import {
   RouterProvider,
   useLocation,
 } from "react-router-dom";
-import Shell from "./app/Shell";
 import { entries } from "./app/catalog";
 import { PageLoading } from "./design-system/PageLoading";
 import { readDisplay } from "./settings/display";
@@ -70,11 +69,38 @@ const dev = import.meta.env.DEV
         : []),
     ]
   : [];
+function GameRecovery() {
+  return (
+    <GuestLanguageProvider>
+      <main className="app-page">
+        <h1>
+          <MessageText id="Anwendungsfehler" />
+        </h1>
+        <div className="ds-actions">
+          <button
+            type="button"
+            className="ds-button ds-button--primary"
+            onClick={() => location.reload()}
+          >
+            <MessageText id="Erneut laden" />
+          </button>
+          <a className="ds-button ds-button--outline" href="/play">
+            <MessageText id="Spielmodi" />
+          </a>
+        </div>
+      </main>
+    </GuestLanguageProvider>
+  );
+}
+
 const router = createBrowserRouter([
   {
     path: "/quizshow/:roomId",
+    errorElement: <GameRecovery />,
     HydrateFallback: PageLoading,
-    lazy: async () => ({ Component: (await import("./quizshow/QuizshowPage")).default }),
+    lazy: async () => ({
+      Component: (await import("./quizshow/QuizshowPage")).default,
+    }),
   },
   ...(dev.length
     ? [
@@ -90,6 +116,7 @@ const router = createBrowserRouter([
     : []),
   {
     path: "/match/:matchId",
+    errorElement: <GameRecovery />,
     HydrateFallback: PageLoading,
     lazy: async () => ({
       Component: (await import("./match/MatchPage")).default,
@@ -107,7 +134,7 @@ const router = createBrowserRouter([
       ]
     : []),
   {
-    Component: Shell,
+    lazy: async () => ({ Component: (await import("./app/Shell")).default }),
     errorElement: (
       <main>
         <h1>
@@ -120,7 +147,16 @@ const router = createBrowserRouter([
     ),
     HydrateFallback: PageLoading,
     children: [
-      {path:"/shop",handle:"Kosmetischer Shop",lazy:async()=>({Component:(await import("./app/Shop")).default})},
+      {
+        path: "/help",
+        handle: "Hilfe und Datenschutz",
+        lazy: async () => ({ Component: (await import("./app/Help")).default }),
+      },
+      {
+        path: "/shop",
+        handle: "Kosmetischer Shop",
+        lazy: async () => ({ Component: (await import("./app/Shop")).default }),
+      },
       ...entries.map(({ path, title }) => ({
         path: path === "/universe" ? "/universe/*" : path,
         handle: title,
@@ -132,9 +168,14 @@ const router = createBrowserRouter([
               : path === "/play"
                 ? play
                 : path === "/friends"
-                  ? async () => ({ Component: (await import("./app/Friends")).default })
+                  ? async () => ({
+                      Component: (await import("./app/Friends")).default,
+                    })
                   : path === "/leaderboards"
-                    ? async () => ({ Component: (await import("./app/CoreOnlinePages")).CoreRanking })
+                    ? async () => ({
+                        Component: (await import("./app/CoreOnlinePages"))
+                          .CoreRanking,
+                      })
                     : authRoutes.has(path)
                       ? authentication
                       : path === "/profile" || path === "/profile/:username"

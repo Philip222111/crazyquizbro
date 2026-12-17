@@ -443,7 +443,25 @@
   font-size: 1.3rem;
   padding-inline: clamp(1rem, 4vw, 4rem);
 }
+@media (width > 72rem) {
+  .game-room[data-tools="false"] {
+    grid-template-columns: clamp(16rem, 25vw, 22rem) minmax(0, 1fr);
+    max-width: 78rem;
+    margin-inline: auto;
+  }
+  .room-counter .room-rules-link {
+    display: none;
+  }
+}
 @media (max-width: 72rem) {
+  .game-room[data-tools="false"] .room-rules {
+    grid-column: 1/-1;
+    justify-self: center;
+    width: min(100%, 36rem);
+  }
+  .room-rules {
+    scroll-margin-block-start: 5rem;
+  }
   .game-room {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
@@ -501,6 +519,9 @@
   }
   .room-rules {
     grid-row: 4;
+  }
+  .game-room[data-tools="false"] .room-rules {
+    grid-row: 3;
   }
   .room-stage {
     gap: 0.8rem;

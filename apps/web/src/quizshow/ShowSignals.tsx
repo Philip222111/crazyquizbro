@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Radio } from "lucide-react";
 import type { ShowFrame } from "@mindclash/shared/quizshow";
 import { useI18n } from "../i18n/LanguageProvider";
+import { useGameAudio } from "../audio/useGameAudio";
 import { readAudio } from "../audio/audio-settings";
 import { showAudio } from "./show-audio";
 
@@ -18,13 +19,18 @@ export function ShowConnection({ online }: { online: boolean }) {
 export function ShowArenaAudio({
   frame,
   sound,
-  seconds,
+  online,
 }: {
+  online: boolean;
   frame: ShowFrame;
   sound: boolean;
-  seconds: number;
 }) {
   const cue = useRef("");
+  const shouldSignal = useGameAudio(
+    showAudio,
+    online,
+    sound && frame.settings.effects,
+  );
   useEffect(() => {
     const settings = readAudio();
     showAudio.configure({
@@ -46,11 +52,12 @@ export function ShowArenaAudio({
     frame.settings.effects,
   ]);
   useEffect(() => {
-    const key = `${frame.phase}:${frame.round}:${frame.reveal?.ownCorrect}`;
+    const signal = shouldSignal();
+    const key = `${frame.phase}:${frame.round}:${frame.reveal?.ownCorrect}:${frame.submitted}`;
     if (cue.current === key) return;
     cue.current = key;
-    if (!sound || !frame.settings.effects) return;
-    if (frame.phase === "REVEAL" && frame.reveal?.ownCorrect !== null)
+    if (!signal) return;
+    if (frame.phase === "REVEAL" && frame.reveal?.ownCorrect != null)
       void showAudio.play(frame.reveal?.ownCorrect ? "correct" : "incorrect");
     else if (frame.phase === "RESULTS")
       void showAudio.play(
@@ -58,18 +65,8 @@ export function ShowArenaAudio({
           ? "victory"
           : "matchEnd",
       );
-    else if (frame.phase === "QUESTION") void showAudio.play("roundStart");
+    else if (frame.phase === "QUESTION")
+      void showAudio.play(frame.submitted ? "answerLocked" : "roundStart");
   }, [frame, sound]);
-  useEffect(() => {
-    if (
-      sound &&
-      frame.settings.effects &&
-      !frame.paused &&
-      !frame.submitted &&
-      frame.phase === "QUESTION" &&
-      seconds === 5
-    )
-      void showAudio.play("timeWarning");
-  }, [seconds, frame.phase, frame.paused, frame.submitted, frame.settings.effects, sound]);
   return null;
 }

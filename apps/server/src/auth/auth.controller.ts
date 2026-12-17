@@ -1,3 +1,5 @@
+import { LoginProof } from "./login-proof.js";
+import { CompleteLoginDto } from "./auth.dto.js";
 import {
   Body,
   Controller,
@@ -19,7 +21,12 @@ import { Envelope } from "../common/envelope.js";
 import { CommonErrors } from "../common/openapi.js";
 import { CONFIG, type RuntimeConfig } from "../config/runtime-config.js";
 import { AccountChanges } from "./account-changes.js";
-import { IdentityChangeDto } from "./auth.dto.js";
+import { EmailProof } from "./email-proof.js";
+import {
+  VerifyEmailDto,
+  CorrectEmailDto,
+  IdentityChangeDto,
+} from "./auth.dto.js";
 import { Accounts } from "./accounts.js";
 import {
   RegisterDto,
@@ -31,7 +38,13 @@ import {
   SessionDto,
   EmptyDto,
 } from "./auth.dto.js";
-import { AllowGuest, AuthGuard, AuthOriginGuard, CurrentUser } from "./auth.guard.js";
+import {
+  AllowGuest,
+  assertExpectedAccount,
+  AuthGuard,
+  AuthOriginGuard,
+  CurrentUser,
+} from "./auth.guard.js";
 import { AuthSecurity } from "./security.js";
 import { Sessions, type Identity } from "./sessions.js";
 
@@ -43,6 +56,8 @@ import { Sessions, type Identity } from "./sessions.js";
 export class AuthController {
   constructor(
     @Inject(CONFIG) private readonly config: RuntimeConfig,
+    private readonly proof: LoginProof,
+    private readonly emails: EmailProof,
     private readonly changes: AccountChanges,
     private readonly accounts: Accounts,
     private readonly sessions: Sessions,
@@ -96,8 +111,26 @@ export class AuthController {
       input,
       this.security.cookie(request.headers.cookie),
     );
-    this.security.setCookie(response, result.secret, input.remember);
-    return result.user;
+    this.security.setProof(response, result.nonce);
+    return result.body;
+  }
+
+  @Post("login/complete")
+  @HttpCode(200)
+  async complete(
+    @Body() input: CompleteLoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.proof.complete(
+      input,
+      this.ip(req),
+      this.security.cookie(req.headers.cookie, true),
+      this.security.cookie(req.headers.cookie),
+    );
+    this.security.setCookie(res, result.secret, result.remember);
+    this.security.setProof(res);
+    return result.body;
   }
 
   @Post("guest")
@@ -141,10 +174,13 @@ export class AuthController {
       false,
     );
     if (identity) {
+      assertExpectedAccount(request, identity);
       await this.sessions.revoke(identity, { id: identity.sessionId });
       await this.security.event("logout", identity.user.id);
     }
+    await this.proof.cancel(this.security.cookie(request.headers.cookie, true));
     this.security.clearCookie(response);
+    this.security.setProof(response);
     return { ended: true };
   }
 
@@ -199,23 +235,45 @@ export class AuthController {
 
   @Post("verify-email")
   @HttpCode(200)
-  async verify(@Body() input: TokenDto, @Req() request: Request) {
-    await this.security.limit("verify", this.ip(request));
-    return this.accounts.verify(input.token);
+  async verify(@Body() input: VerifyEmailDto, @Req() request: Request) {
+    await this.security.limit("verify", this.ip(request), input.email, 12);
+    return input.token
+      ? this.accounts.verify(input.token)
+      : this.emails.verify(input.email, input.code);
+  }
+
+  @Post("correct-email")
+  @HttpCode(202)
+  async correct(@Body() input: CorrectEmailDto, @Req() request: Request) {
+    await this.security.limit(
+      "correct-email",
+      this.ip(request),
+      input.email,
+      4,
+    );
+    await this.security.limit(
+      "correct-destination",
+      this.ip(request),
+      input.newEmail,
+      4,
+    );
+    await this.emails.send(input.email, input);
+    return { accepted: true };
   }
 
   @Post("resend-verification")
   @HttpCode(202)
   async resend(@Body() input: EmailDto, @Req() request: Request) {
     await this.security.limit("resend", this.ip(request), input.email, 3);
-    return this.accounts.request(input.email, "VERIFY_EMAIL");
+    await this.emails.send(input.email);
+    return { accepted: true };
   }
 
   @Post("forgot-password")
   @HttpCode(202)
   async forgot(@Body() input: EmailDto, @Req() request: Request) {
     await this.security.limit("forgot", this.ip(request), input.email, 3);
-    return this.accounts.request(input.email, "RESET_PASSWORD");
+    return this.accounts.request(input.email);
   }
 
   @Post("reset-password")

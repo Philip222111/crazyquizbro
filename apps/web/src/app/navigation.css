@@ -143,8 +143,6 @@
   box-shadow: 0 0 0.45rem color-mix(in srgb, currentColor 50%, transparent);
 }
 .app-nav > .app-nav-play {
-  color: var(--text);
-  border: 1px solid var(--action-line);
   border-radius: var(--action-radius);
 }
 .app-nav > .app-nav-play[aria-current="page"] {
@@ -388,7 +386,7 @@
   transform: none;
 }
 .app-frame :focus-visible {
-  outline: 2px solid var(--secondary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 #page:focus-visible {
@@ -568,13 +566,13 @@
   text-decoration: none;
 }
 .shop-tab {
-  color: #ffdc8f;
-  background: #241c30;
-  border-color: #886b45;
+  color: var(--reward-ink);
+  background: var(--reward-surface);
+  border-color: var(--reward-line);
 }
 .shop-tab:is(:hover, [aria-current]) {
-  background: #ffdc8f;
-  color: #20162c;
+  background: var(--reward-ink);
+  color: var(--reward-surface);
 }
 .language-trigger {
   gap: 0.32rem;
@@ -658,9 +656,19 @@
     max-inline-size: 98rem;
   }
   .app-top .app-nav:has(> a:nth-of-type(5):last-of-type) {
-    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.48fr) minmax(
-        0,
-        1.06fr
-      ) minmax(0, 1.48fr) minmax(0, 0.86fr);
+    grid-template-columns:
+      minmax(0, 0.86fr) minmax(0, 1.48fr) minmax(0, 1.06fr)
+      minmax(0, 1.48fr) minmax(0, 0.86fr);
+  }
+}
+@media (forced-colors: active) {
+  .app-mark img {
+    display: none;
+  }
+  .app-mark::after {
+    content: "MINDCLASH";
+    color: LinkText;
+    font: 800 clamp(0.75rem, 4vw, 1.2rem)/1 var(--font-display);
+    overflow-wrap: anywhere;
   }
 }
