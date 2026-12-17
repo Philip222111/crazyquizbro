@@ -31,7 +31,7 @@ import {
   SessionDto,
   EmptyDto,
 } from "./auth.dto.js";
-import { AllowGuest, AuthGuard, AuthOriginGuard, CurrentUser } from "./auth.guard.js";
+import { AllowGuest, assertExpectedAccount, AuthGuard, AuthOriginGuard, CurrentUser } from "./auth.guard.js";
 import { AuthSecurity } from "./security.js";
 import { Sessions, type Identity } from "./sessions.js";
 
@@ -141,6 +141,7 @@ export class AuthController {
       false,
     );
     if (identity) {
+      assertExpectedAccount(request, identity);
       await this.sessions.revoke(identity, { id: identity.sessionId });
       await this.security.event("logout", identity.user.id);
     }

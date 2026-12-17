@@ -93,7 +93,10 @@ export function AuthProvider({
         authenticated: (user) => change(sessionState(user)),
         signedOut,
         logout: async () => {
-          await authApi.action("logout");
+          const account = state.status === "authenticated"
+            ? state.user.id
+            : state.status === "guest" ? state.trainingPlayer?.id : undefined;
+          if (account) await authApi.accountAction(account, "logout");
           signedOut();
         },
       }}

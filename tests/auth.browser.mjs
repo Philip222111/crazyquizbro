@@ -193,6 +193,11 @@ test(
     await loginButton(otherPage).click();
     await accountName(otherPage, other).waitFor();
     assert.equal(await accountName(otherPage, user).count(), 0);
+    const accountRequests = [];
+    page.on("request", (request) => {
+      if (/\/auth\/(sessions|logout)$/.test(new URL(request.url()).pathname))
+        accountRequests.push(request.headers()["x-mindclash-account"]);
+    });
     await page.goto(origin + "/settings?bereich=Konto");
     await page.getByText("Diese Sitzung", { exact: true }).waitFor();
     await screenshot(page, "sitzungsuebersicht-1920x1080");
@@ -207,6 +212,9 @@ test(
       )
       .waitFor();
 
+    assert.ok(accountRequests.length >= 2);
+    assert.ok(accountRequests[0]);
+    assert.ok(accountRequests.every((id) => id === accountRequests[0]));
     await page.goto(origin + "/forgot-password");
     await page.getByRole("heading", { name: "Passwort vergessen" }).waitFor();
     await screenshot(page, "passwort-vergessen-1920x1080");

@@ -63,19 +63,29 @@ export const authApi = {
   login: (input: { identity: string; password: string; remember: boolean }) =>
     api.post(AUTH_PATH + "/login", input, user, options),
   guest: () => api.post(AUTH_PATH + "/guest", {}, user, options),
-  action: (name: string, body: Record<string, unknown> = {}) =>
+  action: (
+    name: "register" | "reset-password" | "forgot-password" |
+      "resend-verification" | "verify-email" | "confirm-email-change",
+    body: Record<string, unknown>,
+  ) =>
     api.post(AUTH_PATH + "/" + name, body, data, options),
+  accountAction: (
+    expectedAccount: string,
+    name: "logout" | "logout-all" | "logout-others" | "change-password",
+    body: Record<string, unknown> = {},
+  ) =>
+    api.post(AUTH_PATH + "/" + name, body, data, { ...options, expectedAccount }),
   changeIdentity: (expectedAccount: string, body: Record<string, unknown>) =>
     api.post(AUTH_PATH + "/change-identity", body, data, {
       ...options,
       expectedAccount,
     }),
-  sessions: (signal: AbortSignal) =>
-    api.get(AUTH_PATH + "/sessions", sessions, { ...options, signal }),
-  revoke: (id: string) =>
+  sessions: (expectedAccount: string, signal: AbortSignal) =>
+    api.get(AUTH_PATH + "/sessions", sessions, { ...options, expectedAccount, signal }),
+  revoke: (expectedAccount: string, id: string) =>
     api.delete(
       AUTH_PATH + "/sessions/" + encodeURIComponent(id),
       data,
-      options,
+      { ...options, expectedAccount },
     ),
 };

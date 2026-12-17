@@ -59,6 +59,9 @@ export async function request(server, route, options = {}) {
       ...(csrf ? { "X-Mindclash-Auth": "1" } : {}),
       ...(body ? { "Content-Type": "application/json" } : {}),
       ...(cookie ? { Cookie: cookie } : {}),
+      ...(options.expectedAccount
+        ? { "X-Mindclash-Account": options.expectedAccount }
+        : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });

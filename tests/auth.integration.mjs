@@ -159,6 +159,28 @@ test(
     await registerVerified(b, other);
     const foreign = await signIn(b, other.email, other.password);
     const currentId = sessions.data.find((row) => row.current).id;
+    // A tab still shows the other account after a browser-wide login change.
+    const staleTab = { cookie: normal.cookie, expectedAccount: foreign.data.id };
+    for (const [route, options] of [
+      ["sessions", {}],
+      ["sessions/" + currentId, { method: "DELETE" }],
+      ["logout-others", { body: {} }],
+      ["logout-all", { body: {} }],
+      ["logout", { body: {} }],
+      ["change-password", { body: {} }],
+    ]) {
+      const result = await request(b, route, { ...staleTab, ...options });
+      assert.equal(result.status, 409, route);
+      assert.equal(result.code, "PROFILE_CHANGED");
+      assert.equal(result.data, undefined);
+      assert.equal(result.headers.has("set-cookie"), false);
+    }
+    const unchanged = await request(server, "sessions", {
+      cookie: normal.cookie,
+      expectedAccount: normal.data.id,
+    });
+    assert.equal(unchanged.data.length, 2);
+    assert.ok(unchanged.data.some((row) => row.id === currentId && row.current));
     const latencies = [];
     for (let i = 0; i < 12; i++) {
       const start = performance.now();

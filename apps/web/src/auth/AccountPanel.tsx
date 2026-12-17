@@ -49,10 +49,10 @@ export function AccountPanel() {
         </Link>
       </div>
     );
-  return <AccountSecurity key={auth.state.user.id} />;
+  return <AccountSecurity key={auth.state.user.id} account={auth.state.user.id} />;
 }
 
-function AccountSecurity() {
+function AccountSecurity({ account }: { account: string }) {
   const { label: localizedMessage, t, locale } = useI18n();
   const { refresh, signedOut } = useAuth();
   const { profile } = usePlayer();
@@ -63,25 +63,30 @@ function AccountSecurity() {
   const action = useAuthAction();
   useEffect(() => {
     const controller = new AbortController();
-    void authApi.sessions(controller.signal).then(
+    void authApi.sessions(account, controller.signal).then(
       (rows) => {
+        if (controller.signal.aborted) return;
         setLoadError(false);
         setSessions(rows);
       },
       (error: unknown) => {
         if (controller.signal.aborted) return;
+        setSessions(undefined);
         if (expiredSession(error)) void refresh();
         else setLoadError(true);
       },
     );
     return () => controller.abort();
-  }, [revision, refresh]);
+  }, [account, revision, refresh]);
 
   function endSession(kind: "one" | "all" | "others", session?: AuthSession) {
     void action.run(async () => {
-      if (session) await authApi.revoke(session.id);
+      if (session) await authApi.revoke(account, session.id);
       else
-        await authApi.action(kind === "all" ? "logout-all" : "logout-others");
+        await authApi.accountAction(
+          account,
+          kind === "all" ? "logout-all" : "logout-others",
+        );
       if (session?.current || kind === "all") signedOut();
       else setRevision((value) => value + 1);
     });
@@ -102,7 +107,7 @@ function AccountSecurity() {
         onSubmit={(event) => {
           const get = formValues(event);
           void action.run(async () => {
-            await authApi.action("change-password", {
+            await authApi.accountAction(account, "change-password", {
               currentPassword: get("currentPassword"),
               ...checkPassword(get),
             });
