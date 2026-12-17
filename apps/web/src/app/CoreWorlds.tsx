@@ -63,6 +63,7 @@ function WorldCard({
   rootSlug,
   context,
   favorite,
+  disabled,
   toggle,
 }: {
   node: CategoryNode;
@@ -70,6 +71,7 @@ function WorldCard({
   rootSlug: string;
   context?: string;
   favorite: boolean;
+  disabled: boolean;
   toggle: () => void;
 }) {
   const { t, locale } = useI18n();
@@ -92,6 +94,7 @@ function WorldCard({
       <Button
         variant="outline"
         aria-pressed={favorite}
+        disabled={disabled}
         onClick={toggle}
         aria-label={t("Favorit: {name}", { name: node.name })}
       >
@@ -111,6 +114,10 @@ export default function CoreWorlds() {
   const { state } = useAuth();
   const account = state.status === "authenticated" ? state.user.id : undefined;
   const prefs = useUniversePreferences(account);
+  const disableFavorites =
+    state.status === "initializing" ||
+    state.status === "error" ||
+    prefs.waitingForAccount;
   const worlds = useCoreWorlds();
   const features = useCoreFeatures();
   const [search, setSearch] = useState("");
@@ -150,6 +157,7 @@ export default function CoreWorlds() {
               : undefined
           }
           favorite={prefs.favoriteIds.includes(node.id)}
+          disabled={disableFavorites}
           toggle={() => prefs.toggleFavorite(node.id)}
         />
       ))}
@@ -201,6 +209,7 @@ export default function CoreWorlds() {
             <Button
               variant="outline"
               aria-pressed={prefs.favoriteIds.includes(current.id)}
+              disabled={disableFavorites}
               onClick={() => prefs.toggleFavorite(current.id)}
             >
               <Star

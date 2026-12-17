@@ -178,7 +178,7 @@ export class AccountChanges {
         where: { id: userId },
         data: { email, emailVerifiedAt: new Date() },
       });
-      await tx.loginChallenge.deleteMany({where:{userId}});
+      await tx.loginChallenge.deleteMany({ where: { userId } });
       await tx.authenticationToken.deleteMany({ where: { userId } });
       await tx.authenticationSession.deleteMany({ where: { userId } });
       await tx.securityEvent.create({

@@ -1,4 +1,4 @@
-import {completeBrowser} from "./login-browser-fixture.mjs";
+import { completeBrowser } from "./login-browser-fixture.mjs";
 import { checkAction } from "./action-style.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
@@ -66,6 +66,9 @@ test(
       },
     });
     const server = await env.node({
+      // Three browser contexts and the API fixtures share one loopback address.
+      // Use the multi-route test budget. The separate auth limits still apply.
+      RATE_LIMIT_MAX: "350",
       TRAINING_ENABLED: "true",
       CORE_MULTIPLAYER_ENABLED: "true",
     });
@@ -103,7 +106,10 @@ test(
     await page.getByLabel("Passwort bestätigen").fill(player.password);
     await page.getByRole("button", { name: "Konto erstellen" }).click();
     await page.waitForURL("**/verify-email?bestaetigung=1");
-    assert.equal(await page.locator('input[name="email"]').inputValue(),player.email);
+    assert.equal(
+      await page.locator('input[name="email"]').inputValue(),
+      player.email,
+    );
     await page.locator('input[name="code"]').fill(await mailCode(player.email));
     await page
       .getByRole("button", { name: "E-Mail-Adresse bestätigen", exact: true })
@@ -115,7 +121,7 @@ test(
       .fill(player.username);
     await page.getByLabel("Passwort", { exact: true }).fill(player.password);
     await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-    await completeBrowser(page,player);
+    await completeBrowser(page, player);
     await page.locator(".flight .core-progress").waitFor();
 
     const languageSelector = page
@@ -272,8 +278,21 @@ test(
     await page.goto(origin + "/training");
     await page.waitForURL("**/play?modus=training");
     await page.getByLabel("Fragenanzahl").waitFor();
+    const profile = Promise.withResolvers();
+    const pauseProfile = async (route) => {
+      await profile.promise;
+      await route.continue();
+    };
+    await page.route("**/api/v1/profiles/me", pauseProfile);
     await page.goto(origin + "/universe/wissenschaft");
     const favorite = page.getByRole("button", { name: "Favorit", exact: true });
+    try {
+      await favorite.waitFor();
+      assert.equal(await favorite.isDisabled(), true);
+    } finally {
+      profile.resolve();
+      await page.unrouteAll({ behavior: "wait" });
+    }
     await Promise.all([
       page.waitForResponse(
         (r) =>
@@ -344,7 +363,7 @@ test(
       await secondPage
         .getByRole("button", { name: "Anmelden", exact: true })
         .click();
-      await completeBrowser(secondPage,player);
+      await completeBrowser(secondPage, player);
       await secondPage.locator(".flight .core-progress").waitFor();
       await secondPage.goto(origin + "/dev/training");
       await secondPage
@@ -432,6 +451,9 @@ test(
       .waitFor();
     assert.equal(await other.locator(".match-answer").count(), 0);
     await foreign.close();
+    // Match refresh pauses in background tabs. Resume the player after the privacy check.
+    await page.bringToFront();
+    await page.waitForFunction(() => document.visibilityState === "visible");
     await page.getByRole("button", { name: "Bereit melden" }).click();
     await page.getByRole("button", { name: "Match starten" }).click();
     const questions = await getPinned(env.database.db, matchId);
@@ -516,7 +538,9 @@ test(
       await env.database.db.matchResult.count({ where: { matchId } }),
       2,
     );
-    const replayButton = page.getByRole("button", { name: "Noch einmal spielen" });
+    const replayButton = page.getByRole("button", {
+      name: "Noch einmal spielen",
+    });
     await checkAction(replayButton, "primary");
     await checkAction(page.locator(".match-return"), "outline");
     await replayButton.click();
