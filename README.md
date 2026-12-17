@@ -1,6 +1,6 @@
 # MINDCLASH
 
-**Projektstand vom 16. Dezember 2026** · [Betrieb, Revisionen und offene Freigaben](docs/QUALITY_RELEASE.md) · [Neuer Laptop](docs/DEVICE_HANDOFF.md) · [Design](DESIGN.md) · [Qualitätsumbau](docs/acceptance/QUALITY_OVERHAUL.md)
+**Projektstand vom 17. Dezember 2026** · [Betrieb, Revisionen und offene Freigaben](docs/QUALITY_RELEASE.md) · [Neuer Laptop](docs/DEVICE_HANDOFF.md) · [Design](DESIGN.md) · [Qualitätsumbau](docs/acceptance/QUALITY_OVERHAUL.md)
 
 `main` ist die Integrationsbasis. `feat/quality-overhaul` enthält die laufende technische Prüfung. Mit privatem Fragenbestand startet `corepack pnpm laptop` den lokalen Spieltest. Die folgenden Fachberichte dokumentieren auch frühere Stände.
 
@@ -36,7 +36,7 @@ Im Spiel gibt es keine Admin-Oberfläche. Die geschützte Server-API bleibt best
 
 Angemeldete Spieler können unter `/profile` ihr Profil gestalten und die öffentliche Ansicht prüfen. Die Kontoeinstellungen enthalten Datenschutz, Datenexport, Kontolöschung und die geordnete Themenauswahl. [Spielerprofile](docs/PLAYER_PROFILES.md) · [Einstellungen](docs/PLAYER_SETTINGS.md)
 
-Nach `corepack pnpm infra:up` stellt der lokale Stack Mailpit bereit. Registrierungs- und Wiederherstellungsmails erscheinen unter [Mailpit](http://127.0.0.1:8025). [Authentifizierung](docs/AUTHENTICATION.md) · [Prüfanleitung](docs/AUTH_TESTING.md)
+Nach `corepack pnpm infra:up` stellt der lokale Stack Mailpit bereit. Registrierungs- und Wiederherstellungsmails erscheinen unter [Mailpit](http://127.0.0.1:8025). Für Spielerkonten folgt nach dem E-Mail-Code die Anmeldung mit Passwort und Authenticator. Die zehn Ersatzcodes sicher aufbewahren. [Abnahme und Betrieb](docs/acceptance/LOGIN_2FA.md) · [Authentifizierung](docs/AUTHENTICATION.md) · [Prüfanleitung](docs/AUTH_TESTING.md)
 
 ## Entwicklungsumgebung ohne Spielbestand starten
 
