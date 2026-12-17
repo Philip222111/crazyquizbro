@@ -1,0 +1,140 @@
+Überprüfe das gesamte bestehende Authentifizierungs- und Login-System meines Spiels auf Sicherheit, Funktionalität, Benutzerfreundlichkeit und Vollständigkeit.
+
+Analysiere zuerst den bestehenden Code, das Frontend, das Backend, die Datenbank, die API-Endpunkte und die vorhandene Authentifizierungslogik.
+
+Behalte das bestehende Design, die Architektur und bereits funktionierende Features bei. Vermeide unnötige Neuentwicklungen.
+
+Orientiere dich an den aktuellen OWASP Authentication, Multifactor Authentication und Session Management Guidelines.
+
+Überprüfe und implementiere folgenden Ablauf:
+
+1. STARTBILDSCHIRM
+- Sign In und Create Account als getrennte Optionen.
+- Bestehende gültige Sitzungen automatisch erkennen.
+- Bereits angemeldete Spieler direkt ins Hauptmenü weiterleiten.
+
+2. CREATE ACCOUNT
+- Username, E-Mail, Passwort und Passwortbestätigung.
+- Eingaben clientseitig und serverseitig validieren.
+- Doppelte Accounts verhindern.
+- Sichere Passwortanforderungen implementieren.
+- Passwörter sicher mit einem geeigneten Hashverfahren speichern.
+- Account zunächst als unbestätigt erstellen.
+- Bestätigungscode per E-Mail versenden.
+- Keine automatische vollständige Anmeldung nach der Registrierung.
+
+3. E-MAIL-VERIFIZIERUNG
+- Sechsstelligen Bestätigungscode verwenden.
+- Begrenzte Gültigkeitsdauer und einmalige Verwendung.
+- Erneutes Versenden mit Cooldown ermöglichen.
+- Fehlversuche begrenzen.
+- Änderung der E-Mail-Adresse ermöglichen.
+- Nach erfolgreicher Verifizierung eine Bestätigung anzeigen.
+- Anschliessend zum Sign-In-Bildschirm weiterleiten.
+- E-Mail-Adresse automatisch vorausfüllen.
+
+4. SIGN IN
+- Anmeldung über E-Mail und Passwort.
+- Zugangsdaten serverseitig überprüfen.
+- Einheitliche Fehlermeldungen verwenden.
+- Unbestätigte Accounts zur E-Mail-Verifizierung führen, nachdem das Passwort geprüft wurde.
+- Forgot Password und Stay signed in anbieten.
+- Vor abgeschlossener 2FA keinen vollständigen Spielzugriff gewähren.
+
+5. ERSTMALIGE 2FA-EINRICHTUNG
+- Beim ersten erfolgreichen Login verpflichtend einrichten.
+- Standardisierte TOTP-Authenticator-Apps unterstützen.
+- QR-Code und manuellen Einrichtungsschlüssel anzeigen.
+- Sechsstelligen Authenticator-Code bestätigen lassen.
+- 2FA erst nach erfolgreicher Bestätigung aktivieren.
+- Wiederherstellungscodes generieren und einmalig anzeigen.
+- Sichere Speicherung der 2FA-Geheimnisse gewährleisten.
+- Anschliessend direkt ins Hauptmenü weiterleiten.
+
+6. WEITERE ANMELDUNGEN
+- E-Mail und Passwort überprüfen.
+- Anschliessend 2FA-Code abfragen.
+- Ungültige, abgelaufene und bereits verwendete Codes ablehnen.
+- Wiederherstellungscodes als Alternative anbieten.
+- Optional vertrauenswürdige Geräte für 30 Tage unterstützen.
+- Bei neuen Geräten oder verdächtigen Anmeldungen erneut 2FA verlangen.
+
+7. PASSWORT UND ACCOUNT RECOVERY
+- Sichere Passwort-zurücksetzen-Funktion überprüfen.
+- Zeitlich begrenzte, einmalig verwendbare Reset-Tokens.
+- Bestehende 2FA nach Passwortänderung beibehalten.
+- Sichere Wiederherstellung bei verlorenem Authenticator.
+- Sicherheitsrelevante Änderungen per E-Mail melden.
+- Alte Sitzungen bei sicherheitsrelevanten Änderungen widerrufen.
+
+8. SESSION MANAGEMENT UND SICHERHEIT
+- Sichere Session- und Token-Verwaltung.
+- Ablauf und Erneuerung von Sitzungen überprüfen.
+- Logout muss die Sitzung zuverlässig ungültig machen.
+- Rate Limiting gegen zu viele Anmeldeversuche.
+- Schutz vor Account Enumeration.
+- Schutz vor CSRF, XSS und SQL-Injection entsprechend der Architektur.
+- Keine Passwörter, Tokens oder Geheimnisse in Logs speichern.
+- Keine sensiblen Daten im Client hinterlegen.
+- Sämtliche Zugriffsberechtigungen serverseitig prüfen.
+- Geschützte Spielinhalte erst nach vollständig abgeschlossener Authentifizierung freigeben.
+
+9. UI UND UX
+- Bestehenden visuellen Stil des Spiels beibehalten.
+- Einheitliche Buttons, Eingabefelder und Fehlermeldungen.
+- Ladeanimationen während Serveranfragen.
+- Mehrfaches Absenden verhindern.
+- Passwort anzeigen und ausblenden ermöglichen.
+- Enter-Taste zum Bestätigen unterstützen.
+- Automatischen Fokus und Tab-Navigation unterstützen.
+- Einfügen eines vollständigen sechsstelligen Codes ermöglichen.
+- Zurück-Navigation sinnvoll gestalten.
+- Keine Endlosschleifen oder unnötigen Zwischenschritte.
+- Verständliche Fehler- und Erfolgsmeldungen.
+- Bestehendes Übersetzungssystem berücksichtigen.
+
+10. ERWARTETER ABLAUF
+
+Neuer Spieler:
+Create Account → Verify Email → Sign In → Setup 2FA →
+Save Recovery Codes → Hauptmenü
+
+Bestehender Spieler:
+Sign In → Verify 2FA → Hauptmenü
+
+Spieler mit gültiger Sitzung:
+Spiel starten → Hauptmenü
+
+11. VORGEHENSWEISE
+
+- Analysiere zuerst das bestehende System vollständig.
+- Erstelle eine Checkliste mit allen Anforderungen.
+- Kennzeichne jeden Punkt mit:
+  ✅ Bereits korrekt implementiert
+  ⚠️ Teilweise implementiert / verbesserungsbedürftig
+  ❌ Fehlend oder fehlerhaft
+- Priorisiere Sicherheitsprobleme nach Schweregrad.
+- Behebe gefundene Probleme im bestehenden Code.
+- Ergänze fehlende Funktionen.
+- Entferne redundante oder widersprüchliche Logik.
+- Beschädige keine bestehenden Accounts, Spielstände oder Inventare.
+- Führe erforderliche Datenbankänderungen über sichere Migrationen durch.
+- Verwende keine Mock-Daten oder vorgetäuschten Authentifizierungen im Produktivsystem.
+- Ergänze automatisierte Tests und überprüfe alle beschriebenen Abläufe in einer isolierten Testumgebung.
+- Überprüfe auch Fehlerfälle, abgebrochene Registrierungen, Verbindungsabbrüche und Neustarts.
+
+12. ABSCHLUSSBERICHT
+
+Liefere abschliessend:
+- Eine Übersicht über den ursprünglichen Zustand.
+- Alle gefundenen Probleme und deren Priorität.
+- Alle vorgenommenen Änderungen.
+- Eine Liste der bearbeiteten Dateien.
+- Die Ergebnisse der ausgeführten Tests.
+- Noch erforderliche Konfigurationen und Umgebungsvariablen.
+- Verbleibende Risiken und offene Punkte.
+- Eine abschliessende Checkliste aller Anforderungen.
+
+Erkläre keine Funktion als erfolgreich getestet, wenn sie nicht tatsächlich überprüft wurde.
+
+Ziel ist ein professionelles, sicheres, vollständiges und produktionsreifes Login-System für ein modernes Online-Spiel.

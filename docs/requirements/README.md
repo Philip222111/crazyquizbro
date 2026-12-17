@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[LOGIN-01 bis LOGIN-12 · Anmeldung und 2FA](TASK_LOGIN_2FA.md) · [Abnahme](../acceptance/LOGIN_2FA.md)
+
 [SEC-01 bis SEC-05 · Sicherheitsverbesserungen](TASK_SECURITY_HARDENING.md) · [Abnahme](../acceptance/SECURITY_HARDENING.md)
 
 [Q3-001 bis Q3-120 · Qualitätsumbau](TASK_QUALITY_OVERHAUL.md) · [Tests und Grenzen](../acceptance/QUALITY_OVERHAUL.md)
