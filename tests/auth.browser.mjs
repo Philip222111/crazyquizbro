@@ -244,5 +244,34 @@ test(
     await accountName(page, user).waitFor();
     await otherPage.reload();
     await accountName(otherPage, other).waitFor();
+
+    // A second tab changes the shared login while the first tab's menu is open.
+    const openLogout = async (view) => {
+      const menu = view.locator("details.guest");
+      await menu.locator("summary").click();
+      return menu.getByRole("button", { name: "Abmelden" });
+    };
+    const oldLogout = await openLogout(page);
+    const secondTab = await a.newPage();
+    secondTab.setDefaultTimeout(10000);
+    await secondTab.goto(origin);
+    await accountName(secondTab, user).waitFor();
+    await (await openLogout(secondTab)).click();
+    await accountName(secondTab, user).waitFor({ state: "detached" });
+    await secondTab.goto(origin + "/login");
+    await fillCredentials(secondTab, other);
+    await loginButton(secondTab).click();
+    await accountName(secondTab, other).waitFor();
+    await accountName(page, user).waitFor();
+    const logoutResponse = page.waitForResponse(
+      (response) => response.url().endsWith("/auth/logout") &&
+        response.request().method() === "POST",
+    );
+    // Trigger the pending action before a window focus refresh can run.
+    await oldLogout.evaluate((button) => button.click());
+    assert.equal((await logoutResponse).status(), 409);
+    await accountName(page, other).waitFor();
+    await secondTab.reload();
+    await accountName(secondTab, other).waitFor();
   },
 );
