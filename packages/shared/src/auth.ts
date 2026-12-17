@@ -47,3 +47,17 @@ export type AuthSession = {
   remembered: boolean;
   current: boolean;
 };
+
+// Applied only when choosing a new password. Never trim or normalise the credential itself.
+export function validNewPassword(value: string) {
+  if (
+    [...value].length < passwordLimits.min ||
+    value.length > passwordLimits.max
+  )
+    return false;
+  const canonical = value.normalize("NFKC").trim().toLowerCase();
+  if (!canonical || /^(.)\1+$/u.test(canonical)) return false;
+  return !/^(?:password|passwort|motdepasse|contraseña|senha|letmein|welcome|qwerty|qwertz|azerty|iloveyou|mindclash|abc123|12345678(?:9(?:0)?)?|87654321)[\d!@#$%.?_-]*$/u.test(
+    canonical,
+  );
+}

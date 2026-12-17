@@ -7,7 +7,7 @@ import {
 } from "./auth-fixture.mjs";
 import { loginCookie, profileRequest } from "./profile-fixture.mjs";
 import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
-import { enroll } from "./factor-fixture.mjs";
+import { enrolled } from "./factor-fixture.mjs";
 import { CORE_PATH } from "../packages/shared/dist/game.js";
 
 test(
@@ -29,8 +29,7 @@ test(
       data: { role: "MODERATOR" },
       select: { id: true },
     });
-    const mod = await enroll(
-      server,
+    const mod = await enrolled(
       moderator,
       await loginCookie(server, moderator),
     );

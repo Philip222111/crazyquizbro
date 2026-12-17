@@ -1,3 +1,4 @@
+import { LoginProof } from "./login-proof.js";
 import { newEmailProof } from "./email-proof.js";
 import { Injectable } from "@nestjs/common";
 import { Prisma, type AuthenticationTokenPurpose } from "@prisma/client";
@@ -8,7 +9,7 @@ import { type LoginDto, type RegisterDto } from "./auth.dto.js";
 import { AuthMail } from "./mail.service.js";
 import { AuthSecurity, digest, minute, newSecret } from "./security.js";
 import { verifiedSessionRole } from "./factor-session.js";
-import { lockUser, Sessions, type Identity } from "./sessions.js";
+import { lockUser, type Identity } from "./sessions.js";
 
 function invalidToken(): never {
   throw new ApiException("INVALID_AUTH_TOKEN", 400);
@@ -19,7 +20,7 @@ export class Accounts {
   constructor(
     private readonly prisma: PrismaService,
     private readonly security: AuthSecurity,
-    private readonly sessions: Sessions,
+    private readonly proof: LoginProof,
     private readonly mail: AuthMail,
   ) {}
 
@@ -72,6 +73,7 @@ export class Accounts {
         id: true,
         status: true,
         suspendedUntil: true,
+        email: true,
         passwordHash: true,
         emailVerified: true,
       },
@@ -94,16 +96,17 @@ export class Accounts {
       throw new ApiException("INVALID_CREDENTIALS", 401);
     }
     if (!account.emailVerified || account.status === "PENDING_VERIFICATION")
-      throw new ApiException("EMAIL_VERIFICATION_REQUIRED", 403);
-    const session = await this.sessions.create(
+      return {
+        body: { step: "email", email: account.email },
+        nonce: undefined,
+      };
+    return this.proof.begin(
       account.id,
       account.passwordHash,
-      input.remember,
       input.identity,
+      input.remember,
       previous,
     );
-    await this.security.event("login", account.id);
-    return session;
   }
 
   async request(email: string) {
@@ -282,6 +285,7 @@ export class Accounts {
     id: string,
     passwordHash: string,
   ) {
+    await tx.loginChallenge.deleteMany({ where: { userId: id } });
     await tx.pendingEmailChange.deleteMany({ where: { userId: id } });
     await tx.user.update({ where: { id }, data: { passwordHash } });
     await tx.authenticationToken.deleteMany({

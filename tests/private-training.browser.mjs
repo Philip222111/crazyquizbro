@@ -18,7 +18,7 @@ import {
   registerVerified,
 } from "./auth-fixture.mjs";
 import { launchBrowser, germanPage } from "./browser-fixture.mjs";
-import { enroll } from "./factor-fixture.mjs";
+import { enrolled } from "./factor-fixture.mjs";
 import { loginCookie } from "./profile-fixture.mjs";
 import { editorialRequest } from "./question-fixture.mjs";
 import { freePort } from "./system-fixture.mjs";
@@ -56,7 +56,7 @@ async function publish(t, env) {
     "Autorisierte isolierte technische Spielabnahme",
   );
   const cookie = await loginCookie(env.server, admin, env.origin);
-  const verified = await enroll(env.server, admin, cookie, env.origin);
+  const verified = await enrolled(admin,cookie);
   const dir = await testCatalogDirectory(t);
   const { stdout } = await promisify(execFile)(
     process.execPath,

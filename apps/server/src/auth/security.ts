@@ -143,8 +143,14 @@ export class AuthSecurity {
       : "mindclash_session";
   }
 
-  cookie(header?: string) {
-    const prefix = this.cookieName + "=";
+  setProof(response: Response, nonce?:string) {
+    const name=this.cookieName+"-proof";
+    if(nonce) response.cookie(name,nonce,{...this.cookieOptions,maxAge:5*minute});
+    else response.clearCookie(name,this.cookieOptions);
+  }
+
+  cookie(header?: string, proof=false) {
+    const prefix = this.cookieName + (proof?"-proof":"") + "=";
     const cookies = header
       ?.split(";")
       .map((part) => part.trim())

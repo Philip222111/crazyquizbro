@@ -6,6 +6,7 @@ import {
   normalizeUsername,
   passwordLimits,
   validUsername,
+  validNewPassword,
 } from "@mindclash/shared";
 import { secretPattern } from "./security.js";
 
@@ -16,7 +17,9 @@ const username = z
   .refine(validUsername)
   .transform(normalizeUsername);
 const suppliedPassword = z.string().min(1).max(passwordLimits.max);
-const newPassword = suppliedPassword.min(passwordLimits.min);
+const newPassword = suppliedPassword
+  .min(passwordLimits.min)
+  .refine(validNewPassword);
 const token = z.string().regex(secretPattern);
 
 export class RegisterDto {
@@ -140,4 +143,13 @@ export class SessionDto {
 }
 export class EmptyDto {
   static schema = z.strictObject({});
+}
+
+export class CompleteLoginDto {
+  declare challenge: string;
+  declare code: string;
+  static schema = z.strictObject({
+    challenge: z.uuid(),
+    code: z.string().regex(/^(?:[0-9]{6}|[0-9a-f]{32})$/i),
+  });
 }

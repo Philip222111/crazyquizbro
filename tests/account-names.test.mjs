@@ -30,3 +30,23 @@ test("profile customization catalog and knowledge limits", () => {
   assert.equal(playerLimits.interests, 6);
   assert.equal(playerLimits.loadout, 5);
 });
+
+test("new credentials support passphrases and reject trivial repeated and common passwords", async () => {
+  const { validNewPassword } = await import("../packages/shared/dist/index.js");
+  for (const value of [
+    "12345678",
+    "PASSWORD123!",
+    "mindclash2026",
+    "aaaaaaaaaaaa",
+    "   ",
+    "😀😀😀😀",
+    "short",
+  ])
+    assert.equal(validNewPassword(value), false);
+  for (const value of [
+    "Eine eigene lange Passphrase aus vielen Worten",
+    "🧩 Spiel und Spaß!",
+    "v6k3b9Al",
+  ])
+    assert.ok(validNewPassword(value));
+});

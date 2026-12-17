@@ -26,7 +26,7 @@ import { prisma } from "../scripts/database.mjs";
 import { publicProfileSelect } from "../apps/server/dist/profiles/profile-view.js";
 
 test(
-  "migration backfills the profile and preserves existing credentials and session",
+  "migration preserves account credentials and requires fresh MFA for legacy sessions",
   { timeout: 60000 },
   async (t) => {
     const database = scratchDatabase();
@@ -85,19 +85,25 @@ test(
     database.migrate();
     const server = await startBackend(t, undefined, undefined, {
       DATABASE_URL: database.databaseUrl,
+      AUTH_TOTP_KEY:randomBytes(32).toString("base64"),
     });
-    const migrated = await profileRequest(server, "me", {
+    const legacy = await profileRequest(server, "me", {
       cookie: "mindclash_session=" + cookie,
     });
+    assert.equal(legacy.status,401);
+    assert.ok(await database.db.authenticationSession.findUnique({where:{id:session}}));
+    const verified=await loginCookie(server,user);
+    const migrated=await profileRequest(server,"me",{cookie:verified});
     assert.equal(migrated.status, 200);
     assert.equal(migrated.data.id, owner);
     assert.equal(migrated.data.displayName, user.username);
     assert.equal(migrated.data.privacy.publicProfile, false);
-    assert.ok(await loginCookie(server, user));
     const sessions = await database.db.authenticationSession.findMany({
       where: { userId: owner },
     });
-    assert.ok(sessions.some((entry) => entry.id === session));
+    assert.equal(sessions.length,1);
+    assert.ok(sessions[0].factorVerifiedAt);
+    assert.notEqual(sessions[0].id,session);
   },
 );
 

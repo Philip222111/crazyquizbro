@@ -70,6 +70,9 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
                 ],
               },
             }),
+            this.prisma.db.loginChallenge.deleteMany({
+              where: { expiresAt: { lte: now } },
+            }),
             this.prisma.db.pendingEmailChange.deleteMany({
               where: { expiresAt: { lte: now } },
             }),
@@ -90,55 +93,32 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
     clearInterval(this.cleanup);
   }
 
-  async create(
+  async issue(
+    tx: Prisma.TransactionClient,
     userId: string,
-    verifiedHash: string,
     remembered: boolean,
-    loginIdentity: string,
-    previous?: string,
+    previousHash: string | null,
   ) {
-    const secret = newSecret();
-    const result = await this.prisma.db.$transaction(async (tx) => {
-      await lockUser(tx, userId);
-      await tx.user.updateMany({
-        where: {
-          id: userId,
-          status: "SUSPENDED",
-          suspendedUntil: { lte: new Date() },
-        },
-        data: { status: "ACTIVE", suspendedUntil: null },
-      });
-      const user = await tx.user.findUnique({
-        where: { id: userId },
-        select: { ...userSelection, passwordHash: true, email: true },
-      });
-      if (
-        !user ||
-        (loginIdentity.includes("@")
-          ? user.email
-          : user.username
-        ).toLowerCase() !== loginIdentity ||
-        user.passwordHash !== verifiedHash ||
-        user.status !== "ACTIVE" ||
-        user.guest ||
-        !user.emailVerified
-      )
-        throw new ApiException("INVALID_CREDENTIALS", 401);
-      if (previous)
-        await tx.authenticationSession.deleteMany({
-          where: { tokenHash: digest(previous) },
-        });
-      await tx.authenticationSession.create({
-        data: {
-          tokenHash: digest(secret),
-          userId,
-          remembered,
-          expiresAt: new Date(Date.now() + (remembered ? 30 * day : 12 * hour)),
-        },
-      });
-      return publicUser(user);
+    const user = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: userSelection,
     });
-    return { secret, user: result };
+    const secret = newSecret();
+    if (previousHash)
+      await tx.authenticationSession.deleteMany({
+        where: { tokenHash: previousHash },
+      });
+    await tx.authenticationSession.create({
+      data: {
+        tokenHash: digest(secret),
+        userId,
+        remembered,
+        verifiedRole: user.role,
+        factorVerifiedAt: new Date(),
+        expiresAt: new Date(Date.now() + (remembered ? 30 * day : 12 * hour)),
+      },
+    });
+    return { secret, user: publicUser(user) };
   }
 
   async createGuest() {
@@ -195,6 +175,7 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
       +session.expiresAt <= now ||
       +session.lastSeenAt + idleFor(session.remembered) <= now ||
       session.user.status !== "ACTIVE" ||
+      (!session.user.guest && !session.factorVerifiedAt) ||
       !(session.user.emailVerified || session.user.guest)
     )
       return null;
@@ -212,7 +193,11 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
 
   async list(identity: Identity) {
     const entries = await this.prisma.db.authenticationSession.findMany({
-      where: { userId: identity.user.id, expiresAt: { gt: new Date() } },
+      where: {
+        userId: identity.user.id,
+        factorVerifiedAt: { not: null },
+        expiresAt: { gt: new Date() },
+      },
       select: {
         id: true,
         createdAt: true,
@@ -230,14 +215,23 @@ export class Sessions implements OnModuleInit, OnApplicationShutdown {
   }
 
   async revoke(identity: Identity, scope: "all" | "others" | { id: string }) {
+    if (typeof scope === "string")
+      return this.prisma.db.$transaction(async (tx) => {
+        const userId = identity.user.id;
+        await lockUser(tx, userId);
+        await tx.loginChallenge.deleteMany({ where: { userId } });
+        const result = await tx.authenticationSession.deleteMany({
+          where: {
+            userId,
+            ...(scope === "others" ? { id: { not: identity.sessionId } } : {}),
+          },
+        });
+        return result.count;
+      });
     const { count } = await this.prisma.db.authenticationSession.deleteMany({
       where: {
         userId: identity.user.id,
-        ...(scope === "all"
-          ? {}
-          : {
-              id: scope === "others" ? { not: identity.sessionId } : scope.id,
-            }),
+        id: scope.id,
       },
     });
     return count;

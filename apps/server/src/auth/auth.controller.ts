@@ -1,3 +1,5 @@
+import { LoginProof } from "./login-proof.js";
+import { CompleteLoginDto } from "./auth.dto.js";
 import {
   Body,
   Controller,
@@ -54,6 +56,7 @@ import { Sessions, type Identity } from "./sessions.js";
 export class AuthController {
   constructor(
     @Inject(CONFIG) private readonly config: RuntimeConfig,
+    private readonly proof: LoginProof,
     private readonly emails: EmailProof,
     private readonly changes: AccountChanges,
     private readonly accounts: Accounts,
@@ -108,8 +111,26 @@ export class AuthController {
       input,
       this.security.cookie(request.headers.cookie),
     );
-    this.security.setCookie(response, result.secret, input.remember);
-    return result.user;
+    this.security.setProof(response, result.nonce);
+    return result.body;
+  }
+
+  @Post("login/complete")
+  @HttpCode(200)
+  async complete(
+    @Body() input: CompleteLoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.proof.complete(
+      input,
+      this.ip(req),
+      this.security.cookie(req.headers.cookie, true),
+      this.security.cookie(req.headers.cookie),
+    );
+    this.security.setCookie(res, result.secret, result.remember);
+    this.security.setProof(res);
+    return result.body;
   }
 
   @Post("guest")
@@ -157,7 +178,9 @@ export class AuthController {
       await this.sessions.revoke(identity, { id: identity.sessionId });
       await this.security.event("logout", identity.user.id);
     }
+    await this.proof.cancel(this.security.cookie(request.headers.cookie, true));
     this.security.clearCookie(response);
+    this.security.setProof(response);
     return { ended: true };
   }
 

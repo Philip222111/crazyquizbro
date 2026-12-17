@@ -1,3 +1,4 @@
+import { AuthMail } from "./mail.service.js";
 import { Injectable } from "@nestjs/common";
 import { randomBytes } from "node:crypto";
 import type { Prisma, SecondFactor } from "@prisma/client";
@@ -20,9 +21,9 @@ export class FactorService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly security: AuthSecurity,
+    private readonly mail: AuthMail,
   ) {}
   async status(actor: Identity) {
-    if (actor.user.role === "PLAYER") throw new ApiException("FORBIDDEN", 403);
     const factor = await this.prisma.db.secondFactor.findUnique({
       where: { userId: actor.user.id },
       select: { secret: true },
@@ -32,11 +33,11 @@ export class FactorService {
       verified: actor.verifiedRole === actor.user.role,
     };
   }
-  private async consume(tx: Tx, factor: SecondFactor | null, proof: string) {
-    if (!factor?.secret) denied();
+  async consume(tx: Tx, factor: SecondFactor | null, proof: string) {
+    if (!factor?.secret) return undefined;
     if (/^[0-9a-f]{32}$/i.test(proof)) {
       const hash = digest(proof.toLowerCase());
-      if (!factor.recoveryHashes.includes(hash)) denied();
+      if (!factor.recoveryHashes.includes(hash)) return undefined;
       await tx.secondFactor.update({
         where: { userId: factor.userId },
         data: {
@@ -50,12 +51,32 @@ export class FactorService {
       proof,
       factor.lastStep,
     );
-    if (step === null) denied();
+    if (step === null) return undefined;
     await tx.secondFactor.update({
       where: { userId: factor.userId },
       data: { lastStep: step },
     });
     return "totp";
+  }
+
+  async activate(tx: Tx, id: string, encrypted: string, code: string) {
+    const step = acceptedStep(open(encrypted, id), code, null);
+    if (step === null) return undefined;
+    const recoveryCodes = codes();
+    const data = {
+      secret: encrypted,
+      lastStep: step,
+      recoveryHashes: recoveryCodes.map(digest),
+      pending: null,
+      pendingSession: null,
+      pendingUntil: null,
+    };
+    await tx.secondFactor.upsert({
+      where: { userId: id },
+      create: { userId: id, ...data },
+      update: data,
+    });
+    return recoveryCodes;
   }
   async change(
     actor: Identity,
@@ -64,7 +85,6 @@ export class FactorService {
     input: { password?: string; code?: string },
   ) {
     const id = actor.user.id;
-    if (actor.user.role === "PLAYER") throw new ApiException("FORBIDDEN", 403);
     try {
       await this.security.limit("second-factor", ip, id, 10);
       const needsPassword = action === "setup" || action === "renew";
@@ -83,7 +103,7 @@ export class FactorService {
           )))
       )
         denied();
-      return await this.prisma.db.$transaction(async (tx) => {
+      const result = await this.prisma.db.$transaction(async (tx) => {
         await lockUser(tx, id);
         const session = await tx.authenticationSession.findFirst({
           where: {
@@ -94,6 +114,8 @@ export class FactorService {
           include: {
             user: {
               select: {
+                email: true,
+                settings: { select: { language: true } },
                 role: true,
                 status: true,
                 emailVerified: true,
@@ -119,7 +141,11 @@ export class FactorService {
           cookie: string | undefined;
         let event: string = action;
         if (action === "setup") {
-          if (factor?.secret) await this.consume(tx, factor, input.code ?? "");
+          if (
+            factor?.secret &&
+            !(await this.consume(tx, factor, input.code ?? ""))
+          )
+            denied();
           secret = newFactorSecret();
           const pending = {
             pending: seal(secret, id),
@@ -140,27 +166,17 @@ export class FactorService {
               +factor.pendingUntil <= Date.now()
             )
               denied();
-            const step = acceptedStep(
-              open(factor.pending, id),
+            recoveryCodes = await this.activate(
+              tx,
+              id,
+              factor.pending,
               input.code ?? "",
-              null,
             );
-            if (step === null) denied();
-            recoveryCodes = codes();
-            await tx.secondFactor.update({
-              where: { userId: id },
-              data: {
-                secret: factor.pending,
-                lastStep: step,
-                recoveryHashes: recoveryCodes.map(digest),
-                pending: null,
-                pendingSession: null,
-                pendingUntil: null,
-              },
-            });
+            if (!recoveryCodes) denied();
           } else {
-            event =
-              action + "." + (await this.consume(tx, factor, input.code ?? ""));
+            const method = await this.consume(tx, factor, input.code ?? "");
+            if (!method) denied();
+            event = action + "." + method;
             if (action === "renew") {
               recoveryCodes = codes();
               await tx.secondFactor.update({
@@ -175,10 +191,12 @@ export class FactorService {
             }
           }
           cookie = newSecret();
-          if (action !== "verify")
+          if (action !== "verify" || event.endsWith(".recovery")) {
+            await tx.loginChallenge.deleteMany({ where: { userId: id } });
             await tx.authenticationSession.deleteMany({
               where: { userId: id, id: { not: session.id } },
             });
+          }
           await tx.authenticationSession.delete({ where: { id: session.id } });
           await tx.authenticationSession.create({
             data: {
@@ -196,11 +214,21 @@ export class FactorService {
           data: { userId: id, type: "factor." + event },
         });
         return {
+          notify: recoveryCodes
+            ? ("factor" as const)
+            : event.endsWith(".recovery")
+              ? ("recovery" as const)
+              : undefined,
+          email: session.user.email,
+          language: session.user.settings?.language,
           body: { secret, recoveryCodes },
           cookie,
           remember: session.remembered,
         };
       });
+      if (result.notify)
+        this.mail.send(result.email, result.notify, result.language);
+      return result;
     } catch (error) {
       if (error instanceof ApiException && error.getStatus() === 401)
         await this.security.event("factor.denied", id);

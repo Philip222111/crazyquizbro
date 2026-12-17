@@ -1,3 +1,4 @@
+import {loginWithFactor} from "./factor-fixture.mjs";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createRequire } from "node:module";
@@ -34,7 +35,7 @@ test(
       remember = false,
       cookie,
     ) =>
-      request(server, "login", {
+      loginWithFactor(server, {
         cookie,
         body: { identity, password, remember },
       });
@@ -89,7 +90,7 @@ test(
     assert.equal(saved.role, "PLAYER");
     assert.match(saved.passwordHash, /^\$argon2id\$/);
     assert.ok(saved.profile && saved.settings);
-    assert.equal((await signIn(server)).code, "EMAIL_VERIFICATION_REQUIRED");
+    assert.equal((await signIn(server)).data.step, "email");
     assert.equal(
       (await signIn(server, user.email, "unknown")).code,
       "INVALID_CREDENTIALS",
@@ -132,7 +133,7 @@ test(
     assert.equal(normal.status, 200);
     assert.equal(remembered.status, 200);
     assert.match(normal.headers.get("set-cookie"), /HttpOnly; SameSite=Lax/);
-    assert.doesNotMatch(normal.headers.get("set-cookie"), /Max-Age/);
+    assert.doesNotMatch(normal.headers.getSetCookie()[0], /Max-Age/);
     assert.match(remembered.headers.get("set-cookie"), /Max-Age=2592000/);
     assert.equal(
       normal.headers.get("access-control-allow-credentials"),

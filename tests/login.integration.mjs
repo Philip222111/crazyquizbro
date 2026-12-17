@@ -69,3 +69,147 @@ test("pending registration: cooldown, attempts, correction, resumed registration
   );
   assert.equal(await db.user.count({ where: { email } }), 0);
 });
+
+import { registerVerified, mailLink, linkToken } from "./auth-fixture.mjs";
+import { token } from "./factor-fixture.mjs";
+import { profileRequest } from "./profile-fixture.mjs";
+
+test("a password only opens a short login challenge, never a session, across two processes", async (t) => {
+  const {
+    server,
+    node,
+    database: { db },
+  } = await authEnvironment(t);
+  const user = credentials();
+  await registerVerified(server, user);
+  const begin = () =>
+    request(server, "login", {
+      body: { identity: user.email, password: user.password, remember: true },
+    });
+  const complete = (at, step, code) =>
+    request(at, "login/complete", {
+      cookie: step.cookie,
+      body: { challenge: step.data.challenge, code },
+    });
+  const abandoned = await begin();
+  assert.equal(abandoned.data.step, "setup");
+  assert.match(abandoned.cookie, /^mindclash_session-proof=/);
+  assert.equal(await db.authenticationSession.count(), 0);
+  assert.equal(await db.secondFactor.count(), 0);
+  assert.equal(
+    (await request(server, "me", { cookie: abandoned.cookie })).status,
+    401,
+  );
+  assert.equal(
+    (await profileRequest(server, "me", { cookie: abandoned.cookie })).status,
+    401,
+  );
+  const credential = await db.loginChallenge.findFirstOrThrow();
+  assert.ok(!credential.setup.includes(abandoned.data.secret));
+  await db.loginChallenge.update({
+    where: { id: credential.id },
+    data: { expiresAt: new Date(0) },
+  });
+  assert.equal(
+    (await complete(server, abandoned, token(abandoned.data.secret))).status,
+    401,
+  );
+  const first = await begin();
+  const second = await node();
+  const code = token(first.data.secret);
+  const race = await Promise.all(
+    [server, second].map((at) => complete(at, first, code)),
+  );
+  assert.deepEqual(race.map((x) => x.status).sort(), [200, 401]);
+  const ok = race.find((x) => x.status === 200);
+  assert.equal(new Set(ok.data.recoveryCodes).size, 10);
+  assert.match(ok.headers.getSetCookie()[0], /Max-Age=2592000/);
+  assert.equal(
+    (await request(second, "me", { cookie: ok.cookie })).status,
+    200,
+  );
+  const follow = await begin();
+  assert.equal(follow.data.step, "verify");
+  assert.equal(follow.data.secret, undefined);
+  assert.equal((await complete(second, follow, code)).status, 401);
+  assert.equal(
+    (await complete(second, follow, token(first.data.secret, -4))).status,
+    401,
+  );
+  const backup = ok.data.recoveryCodes[0];
+  const recovered = await complete(server, follow, backup);
+  assert.equal(recovered.status, 200);
+  assert.equal(recovered.data.recoveryCodes, undefined);
+  assert.equal(
+    (await request(second, "me", { cookie: ok.cookie })).status,
+    401,
+  );
+  const pending = await begin();
+  assert.equal((await complete(server, pending, backup)).status, 401);
+  await request(server, "forgot-password", { body: { email: user.email } });
+  const reset = linkToken(await mailLink(user.email, "/reset-password"));
+  user.password = credentials().password;
+  const changed = await request(server, "reset-password", {
+    body: {
+      password: user.password,
+      confirmPassword: user.password,
+      token: reset,
+    },
+  });
+  assert.equal(changed.status, 200);
+  assert.equal(
+    (await complete(second, pending, ok.data.recoveryCodes[1])).status,
+    401,
+  );
+  assert.equal(await db.authenticationSession.count(), 0);
+  assert.equal((await begin()).data.step, "verify");
+  assert.equal(await db.secondFactor.count(), 1);
+});
+
+test("failed proofs are counted across retries and a legacy password-only session cannot play", async (t) => {
+  const {
+    server,
+    database: { db },
+  } = await authEnvironment(t);
+  const input = credentials();
+  await registerVerified(server, input);
+  const step = await request(server, "login", {
+    body: { identity: input.email, password: input.password },
+  });
+  const { secret, challenge } = step.data;
+  const invalid = ["000000", "000001", "000002", "000003"].find(
+    (code) => ![-1, 0, 1].some((n) => token(secret, n) === code),
+  );
+  const confirm = (code) =>
+    request(server, "login/complete", {
+      cookie: step.cookie,
+      body: { challenge, code },
+    });
+  for (let n = 0; n < 5; n++)
+    assert.equal((await confirm(invalid)).status, 401);
+  assert.equal((await confirm(token(secret))).status, 401);
+  assert.equal(
+    (await db.loginChallenge.findUniqueOrThrow({ where: { id: challenge } }))
+      .attempts,
+    5,
+  );
+  assert.equal(await db.authenticationSession.count(), 0);
+  const { randomBytes, createHash } = await import("node:crypto");
+  const raw = randomBytes(32).toString("base64url");
+  const user = await db.user.findUniqueOrThrow({
+    where: { email: input.email },
+  });
+  await db.authenticationSession.create({
+    data: {
+      userId: user.id,
+      remembered: false,
+      tokenHash: createHash("sha256").update(raw).digest("hex"),
+      expiresAt: new Date(Date.now() + 60000),
+    },
+  });
+  assert.equal(
+    (await request(server, "me", { cookie: "mindclash_session=" + raw }))
+      .status,
+    401,
+  );
+});
