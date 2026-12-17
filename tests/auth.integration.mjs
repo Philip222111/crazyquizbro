@@ -12,6 +12,7 @@ import {
   credentials,
   linkToken,
   mailLink,
+  mailCode,
   registerVerified,
   request,
 } from "./auth-fixture.mjs";
@@ -25,7 +26,7 @@ test(
     const b = await node();
     const user = credentials();
     user.password = user.confirmPassword = randomBytes(6).toString("base64url");
-    assert.equal(user.password.length,8);
+    assert.equal(user.password.length, 8);
     const signIn = (
       server,
       identity = user.email,
@@ -73,7 +74,7 @@ test(
     ]);
     assert.deepEqual(
       concurrent.map((result) => result.status).sort(),
-      [202, 409],
+      [202, 202],
     );
     assert.equal(
       (await call("register", { ...user, username: credentials().username }))
@@ -97,33 +98,30 @@ test(
       (await signIn(b, credentials().email, "unknown")).code,
       "INVALID_CREDENTIALS",
     );
-    const first = await mailLink(user.email, "/verify-email");
-    assert.equal(
-      (await call("resend-verification", { email: user.email })).status,
-      202,
-    );
-    const second = await mailLink(user.email, "/verify-email", first);
-    assert.equal(
-      (await call("verify-email", { token: linkToken(first) })).status,
-      400,
-    );
+    const first = await mailCode(user.email);
+    const verify = (code) => call("verify-email", { email: user.email, code });
+    const renew = async () => {
+      await database.db.authenticationToken.updateMany({
+        where: { userId: saved.id },
+        data: { sentAt: new Date(0) },
+      });
+      assert.equal(
+        (await call("resend-verification", { email: user.email })).status,
+        202,
+      );
+    };
+    await renew();
+    const second = await mailCode(user.email, first);
+    assert.equal((await verify(first)).status, 400);
     await database.db.authenticationToken.updateMany({
       where: { userId: saved.id },
       data: { expiresAt: new Date(0) },
     });
-    assert.equal(
-      (await call("verify-email", { token: linkToken(second) })).status,
-      400,
-    );
-    assert.equal(
-      (await call("resend-verification", { email: user.email })).status,
-      202,
-    );
-    const verified = linkToken(
-      await mailLink(user.email, "/verify-email", first, second),
-    );
-    assert.equal((await call("verify-email", { token: verified })).status, 200);
-    assert.equal((await call("verify-email", { token: verified })).status, 400);
+    assert.equal((await verify(second)).status, 400);
+    await renew();
+    const verified = await mailCode(user.email, first, second);
+    assert.equal((await verify(verified)).status, 200);
+    assert.equal((await verify(verified)).status, 400);
     const normal = await signIn(server);
     const remembered = await signIn(
       b,
@@ -160,7 +158,10 @@ test(
     const foreign = await signIn(b, other.email, other.password);
     const currentId = sessions.data.find((row) => row.current).id;
     // A tab still shows the other account after a browser-wide login change.
-    const staleTab = { cookie: normal.cookie, expectedAccount: foreign.data.id };
+    const staleTab = {
+      cookie: normal.cookie,
+      expectedAccount: foreign.data.id,
+    };
     for (const [route, options] of [
       ["sessions", {}],
       ["sessions/" + currentId, { method: "DELETE" }],
@@ -180,7 +181,9 @@ test(
       expectedAccount: normal.data.id,
     });
     assert.equal(unchanged.data.length, 2);
-    assert.ok(unchanged.data.some((row) => row.id === currentId && row.current));
+    assert.ok(
+      unchanged.data.some((row) => row.id === currentId && row.current),
+    );
     const latencies = [];
     for (let i = 0; i < 12; i++) {
       const start = performance.now();
@@ -321,8 +324,8 @@ test(
       );
     const limited = await signIn(b, address, "wrong");
     assert.equal(limited.status, 429);
-    const retryAfter=Number(limited.headers.get("retry-after"));
-    assert.ok(retryAfter>=1 && retryAfter<=900);
+    const retryAfter = Number(limited.headers.get("retry-after"));
+    assert.ok(retryAfter >= 1 && retryAfter <= 900);
 
     const downstream = new URL(redis);
     const relay = await proxy(t, Number(downstream.port));
@@ -377,7 +380,13 @@ test("server role guard uses only the resolved server principal", async () => {
   );
   for (const role of ["PLAYER", "MODERATOR", "ADMIN"]) {
     const auth = new AuthGuard(
-      { identify: async () => ({ user: { role }, verifiedRole:role, sessionId: "test-session" }) },
+      {
+        identify: async () => ({
+          user: { role },
+          verifiedRole: role,
+          sessionId: "test-session",
+        }),
+      },
       security,
       new Reflector(),
     );
@@ -425,17 +434,23 @@ test("production cookie policy uses host prefix and rejects malformed or ambiguo
   );
 });
 
-test("Unavailable SMTP prevents registration before writing player or token data", async t=>{
-  const {database,server,node}=await authEnvironment(t,undefined,{AUTH_SMTP_URL:""});
-  const bad=await node({AUTH_SMTP_URL:"smtp://127.0.0.1:1"});
-  for(const api of [server,bad]){
-    assert.deepEqual((await request(api,"mail-status")).data,{available:false});
-    const rejected=await request(api,"register",{body:credentials()});
-    assert.equal(rejected.status,503);
-    assert.equal(rejected.code,"SERVICE_UNAVAILABLE");
+test("Unavailable SMTP prevents registration before writing player or token data", async (t) => {
+  const { database, server, node } = await authEnvironment(t, undefined, {
+    AUTH_SMTP_URL: "",
+  });
+  const bad = await node({ AUTH_SMTP_URL: "smtp://127.0.0.1:1" });
+  for (const api of [server, bad]) {
+    assert.deepEqual((await request(api, "mail-status")).data, {
+      available: false,
+    });
+    const rejected = await request(api, "register", { body: credentials() });
+    assert.equal(rejected.status, 503);
+    assert.equal(rejected.code, "SERVICE_UNAVAILABLE");
   }
-  assert.equal(await database.db.user.count(),0);
-  assert.equal(await database.db.authenticationToken.count(),0);
-  const connected=await node();
-  assert.deepEqual((await request(connected,"mail-status")).data,{available:true});
+  assert.equal(await database.db.user.count(), 0);
+  assert.equal(await database.db.authenticationToken.count(), 0);
+  const connected = await node();
+  assert.deepEqual((await request(connected, "mail-status")).data, {
+    available: true,
+  });
 });

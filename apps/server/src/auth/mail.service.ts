@@ -16,6 +16,8 @@ import { ApiException } from "../common/errors.js";
 import type { JsonLogger } from "../common/logger.js";
 
 type MailKind =
+  | "factor"
+  | "recovery"
   | "verification"
   | "reset"
   | "changed"
@@ -125,23 +127,31 @@ export class AuthMail {
       return;
     }
     const link =
+      kind !== "verification" &&
       token &&
       new URL(
         kind === "confirmChange"
           ? "/verify-email?wechsel=1"
-          : kind === "verification"
-            ? "/verify-email"
-            : "/reset-password",
+          : "/reset-password",
         this.origin,
       );
     if (link) link.hash = new URLSearchParams({ token }).toString();
     const messages = catalog[asLocale(language)];
     const subject = "MINDCLASH · " + messages[kind];
-    const text = link
-      ? [subject, link.href, messages.ignore].join("\n\n")
-      : subject +
-        ". " +
-        (kind === "changed" ? messages.password : messages.security);
+    const text =
+      kind === "verification"
+        ? [
+            subject,
+            token,
+            messages.expiry,
+            new URL("/verify-email", this.origin).href,
+            messages.ignore,
+          ].join("\n\n")
+        : link
+          ? [subject, link.href, messages.ignore].join("\n\n")
+          : subject +
+            ". " +
+            (kind === "changed" ? messages.password : messages.security);
     this.pending++;
     void this.transport
       .sendMail({ from: this.from, to, subject, text })

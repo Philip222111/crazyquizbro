@@ -148,6 +148,7 @@ model User {
   settings      UserSettings?
   reviews       QuestionReview[]
   sessions      AuthenticationSession[]
+  loginChallenges LoginChallenge[]
   usernameClaims UsernameClaim[]
   pendingEmail PendingEmailChange?
   secondFactor  SecondFactor?
@@ -375,7 +376,25 @@ model SecondFactor {
   pendingUntil DateTime? @db.Timestamptz(3)
 }
 
+model LoginChallenge {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String @unique @db.Char(64)
+  binding String @db.Char(64)
+  previousHash String? @db.Char(64)
+  setup String?
+  remembered Boolean
+  attempts Int @default(0)
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
 model AuthenticationToken {
+  sentAt DateTime? @db.Timestamptz(3)
+  attempts Int @default(0)
   id String @id @default(uuid()) @db.Uuid
   userId String @db.Uuid
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -1,3 +1,4 @@
+import { newEmailProof } from "./email-proof.js";
 import { Injectable } from "@nestjs/common";
 import { Prisma, type AuthenticationTokenPurpose } from "@prisma/client";
 import type { z } from "zod";
@@ -5,7 +6,7 @@ import { ApiException } from "../common/errors.js";
 import { PrismaService } from "../database/prisma.service.js";
 import { type LoginDto, type RegisterDto } from "./auth.dto.js";
 import { AuthMail } from "./mail.service.js";
-import { AuthSecurity, day, digest, minute, newSecret } from "./security.js";
+import { AuthSecurity, digest, minute, newSecret } from "./security.js";
 import { verifiedSessionRole } from "./factor-session.js";
 import { lockUser, Sessions, type Identity } from "./sessions.js";
 
@@ -30,7 +31,7 @@ export class Accounts {
     await this.mail.checkConfigured();
     const { username, email, password } = input;
     const passwordHash = await this.security.hashPassword(password);
-    const token = newSecret();
+    const proof = newEmailProof(email);
     try {
       const user = await this.prisma.db.user.create({
         data: {
@@ -43,29 +44,21 @@ export class Accounts {
           authTokens: {
             create: {
               purpose: "VERIFY_EMAIL",
-              tokenHash: digest(token),
-              expiresAt: new Date(Date.now() + day),
+              ...proof.data,
             },
           },
         },
         select: { id: true },
       });
       await this.security.event("registered", user.id);
-      this.mail.send(email, "verification", input.language, token);
+      this.mail.send(email, "verification", input.language, proof.code);
     } catch (error) {
       if (
         !(error instanceof Prisma.PrismaClientKnownRequestError) ||
         error.code !== "P2002"
       )
         throw error;
-      const sameName = await this.prisma.db.user.findFirst({
-        where: { username: { equals: username, mode: "insensitive" } },
-        select: { id: true },
-      });
-      const claimed = await this.prisma.db.usernameClaim.count({
-        where: { key: digest(username) },
-      });
-      if (sameName || claimed) throw new ApiException("USERNAME_TAKEN", 409);
+      // A conflict must not disclose which account field was taken.
     }
     return { accepted: true };
   }
@@ -113,15 +106,16 @@ export class Accounts {
     return session;
   }
 
-  async request(email: string, purpose: AuthenticationTokenPurpose) {
+  async request(email: string) {
     await this.mail.checkConfigured();
-    void this.issue(email, purpose).catch(() =>
+    void this.issue(email).catch(() =>
       this.security.event("mail_request_failed"),
     );
     return { accepted: true };
   }
 
-  private async issue(email: string, purpose: AuthenticationTokenPurpose) {
+  private async issue(email: string) {
+    const purpose = "RESET_PASSWORD";
     const token = newSecret();
     const account = await this.prisma.db.$transaction(async (tx) => {
       const candidate = await tx.user.findFirst({
@@ -147,17 +141,10 @@ export class Accounts {
         user.email.toLowerCase() !== email.toLowerCase()
       )
         return null;
-      const verify = purpose === "VERIFY_EMAIL";
-      if (
-        verify
-          ? user.emailVerified ||
-            !["ACTIVE", "PENDING_VERIFICATION"].includes(user.status)
-          : user.status !== "ACTIVE" || !user.emailVerified
-      )
-        return null;
+      if (user.status !== "ACTIVE" || !user.emailVerified) return null;
       const data = {
         tokenHash: digest(token),
-        expiresAt: new Date(Date.now() + (verify ? day : 30 * minute)),
+        expiresAt: new Date(Date.now() + 30 * minute),
       };
       await tx.authenticationToken.upsert({
         where: { userId_purpose: { userId: user.id, purpose } },
@@ -170,17 +157,9 @@ export class Accounts {
         language: user.settings?.language,
       };
     });
-    await this.security.event(
-      purpose === "VERIFY_EMAIL" ? "verification_requested" : "reset_requested",
-      account?.id,
-    );
+    await this.security.event("reset_requested", account?.id);
     if (account)
-      this.mail.send(
-        account.email,
-        purpose === "VERIFY_EMAIL" ? "verification" : "reset",
-        account.language,
-        token,
-      );
+      this.mail.send(account.email, "reset", account.language, token);
   }
 
   private async consume<T>(

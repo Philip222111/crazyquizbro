@@ -144,7 +144,10 @@ test(
         if (Object.hasOwn(routes, kind)) {
           const link = new URL(body.match(/https?:\/\/\S+/)[0]);
           assert.equal(link.pathname, routes[kind]);
-          assert.equal(link.hash, "#token=fixture-token");
+          assert.equal(
+            link.hash,
+            kind === "verification" ? "" : "#token=fixture-token",
+          );
           assert.ok(body.includes(messages.ignore));
         } else
           assert.ok(

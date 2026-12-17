@@ -81,6 +81,23 @@ export class EmailDto {
   declare email: string;
   static schema = z.strictObject({ email });
 }
+export class VerifyEmailDto {
+  static schema = z.union([
+    z.strictObject({ email, code: z.string().regex(/^\d{6}$/) }),
+    z.strictObject({ token }),
+  ]);
+  declare email: string;
+  declare code: string;
+  declare token?: string;
+}
+export class CorrectEmailDto {
+  static schema = z
+    .strictObject({ email, newEmail: email, password: suppliedPassword })
+    .refine((v) => v.email !== v.newEmail);
+  declare email: string;
+  declare newEmail: string;
+  declare password: string;
+}
 export class TokenDto {
   @ApiProperty({ writeOnly: true })
   declare token: string;
