@@ -73,9 +73,7 @@ export function GuestResult({ account }: { account: string }) {
   );
   if (!id)
     return (
-      <Link className="flight-login" to="/login">
-        {t("Melde dich für deine Spielstatistik an.")}
-      </Link>
+      <span>{t("Melde dich für deine Spielstatistik an.")}</span>
     );
   if (result.error)
     return (

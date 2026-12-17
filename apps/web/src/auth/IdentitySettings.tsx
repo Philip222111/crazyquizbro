@@ -28,26 +28,26 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
           {t("Bestätigung ausstehend:")} {profile.pendingEmail}
         </p>
       )}
-      {auth.state.status === "authenticated" &&
-        auth.state.user.role !== "PLAYER" && (
-          <>
-            <Button variant="outline" onClick={() => setFactorOpen(true)}>
-              {t("Zwei-Faktor-Sicherheit verwalten")}
-            </Button>
-            <Dialog
-              open={factorOpen}
-              title={t("Zwei-Faktor-Sicherheit")}
-              close={() => setFactorOpen(false)}
-            >
-              {factorOpen && (
-                <FactorSettings
-                  key={auth.state.user.id}
-                  owner={auth.state.user.id}
-                />
-              )}
-            </Dialog>
-          </>
-        )}
+      {auth.state.status === "authenticated" && (
+        <>
+          <Button variant="outline" onClick={() => setFactorOpen(true)}>
+            {t("Zwei-Faktor-Sicherheit verwalten")}
+          </Button>
+          <Dialog
+            open={factorOpen}
+            title={t("Zwei-Faktor-Sicherheit")}
+            close={() => setFactorOpen(false)}
+          >
+            {factorOpen && (
+              <FactorSettings
+                key={auth.state.user.id}
+                owner={auth.state.user.id}
+                username={profile.username}
+              />
+            )}
+          </Dialog>
+        </>
+      )}
       <button
         type="button"
         className="ds-button ds-button--outline"

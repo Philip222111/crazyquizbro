@@ -199,7 +199,6 @@ test(
     const next = await post(renew.cookie, {
       action: "setup",
       password: user.password,
-      code: factorFor(user.username).recoveryCodes.pop(),
       code: renew.data.recoveryCodes[0],
     });
     assert.equal(next.status, 201);

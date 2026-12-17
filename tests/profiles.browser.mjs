@@ -1,3 +1,5 @@
+import {completeBrowser} from "./login-browser-fixture.mjs";
+import {renameFixture} from "./factor-fixture.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -42,6 +44,7 @@ async function signIn(page, origin, user, displayName = user.username) {
   await page.getByLabel("Benutzername oder E-Mail-Adresse").fill(user.username);
   await page.getByLabel("Passwort", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+  await completeBrowser(page,user,{preserve:true});
   await page
     .locator("details.guest summary")
     .getByText(displayName, { exact: true })
@@ -309,6 +312,7 @@ test(
     await submit.click();
     await page.getByText("Benutzername geändert.", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Diese Sitzung beenden" }).click();
+    renameFixture(user.username,newName);
     user.username = newName;
     await signIn(page, origin, user, "Helvetia Testspiel");
     await page.goto(origin + "/profile/" + previousName);

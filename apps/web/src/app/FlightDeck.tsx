@@ -130,7 +130,17 @@ export function FlightDeck({ name }: { name: string }) {
             <CoreProgress compact />
           </>
         ) : state.status === "guest" ? (
-          <GuestResult key={account} account={account} />
+          <>
+            <div className="ds-actions">
+              <Link className="ds-button ds-button--primary" to="/login">
+                {t("Anmelden")}
+              </Link>
+              <Link className="ds-button ds-button--outline" to="/register">
+                {t("Konto erstellen")}
+              </Link>
+            </div>
+            <GuestResult key={account} account={account} />
+          </>
         ) : null}
         {error && (
           <div role="alert">

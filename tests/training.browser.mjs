@@ -1,3 +1,4 @@
+import {completeBrowser} from "./login-browser-fixture.mjs";
 import { checkAction } from "./action-style.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
@@ -6,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
-import { authEnvironment, credentials, mailLink } from "./auth-fixture.mjs";
+import { authEnvironment, credentials, mailCode } from "./auth-fixture.mjs";
 import { launchBrowser, germanContext } from "./browser-fixture.mjs";
 import { inspectContent } from "../scripts/question-content.mjs";
 import { editorialFixture, publishPackageSample } from "./question-fixture.mjs";
@@ -102,7 +103,8 @@ test(
     await page.getByLabel("Passwort bestätigen").fill(player.password);
     await page.getByRole("button", { name: "Konto erstellen" }).click();
     await page.waitForURL("**/verify-email?bestaetigung=1");
-    await page.goto(await mailLink(player.email, "/verify-email"));
+    assert.equal(await page.locator('input[name="email"]').inputValue(),player.email);
+    await page.locator('input[name="code"]').fill(await mailCode(player.email));
     await page
       .getByRole("button", { name: "E-Mail-Adresse bestätigen", exact: true })
       .click();
@@ -113,6 +115,7 @@ test(
       .fill(player.username);
     await page.getByLabel("Passwort", { exact: true }).fill(player.password);
     await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await completeBrowser(page,player);
     await page.locator(".flight .core-progress").waitFor();
 
     const languageSelector = page
@@ -341,6 +344,7 @@ test(
       await secondPage
         .getByRole("button", { name: "Anmelden", exact: true })
         .click();
+      await completeBrowser(secondPage,player);
       await secondPage.locator(".flight .core-progress").waitFor();
       await secondPage.goto(origin + "/dev/training");
       await secondPage

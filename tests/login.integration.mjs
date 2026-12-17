@@ -213,3 +213,53 @@ test("failed proofs are counted across retries and a legacy password-only sessio
     401,
   );
 });
+
+test("a restart preserves verification, password proof and active session but logout revokes it", async (t) => {
+  const { server, node } = await authEnvironment(t);
+  const user = credentials();
+  const { email, password } = user;
+  await request(server, "register", { body: user });
+  const code = await mailCode(email);
+  await server.close();
+  const afterMail = await node();
+  assert.equal(
+    (await request(afterMail, "verify-email", { body: { email, code } }))
+      .status,
+    200,
+  );
+  const proof = await request(afterMail, "login", {
+    body: { identity: email, password },
+  });
+  await afterMail.close();
+  const afterPassword = await node();
+  const complete = await request(afterPassword, "login/complete", {
+    cookie: proof.cookie,
+    body: { challenge: proof.data.challenge, code: token(proof.data.secret) },
+  });
+  assert.equal(complete.status, 200);
+  const { cookie } = complete;
+  await afterPassword.close();
+  const fresh = await node();
+  assert.equal((await request(fresh, "me", { cookie })).status, 200);
+  assert.equal(
+    (await request(fresh, "logout", { cookie, body: {} })).status,
+    200,
+  );
+  assert.equal((await request(fresh, "me", { cookie })).status, 401);
+  const logs = [server, afterMail, afterPassword, fresh]
+    .map((p) => p.output())
+    .join("");
+  for (const sensitive of [
+    password,
+    code,
+    proof.data.secret,
+    proof.cookie.split("=")[1],
+    cookie.split("=")[1],
+    ...complete.data.recoveryCodes,
+  ])
+    assert.equal(
+      logs.includes(sensitive),
+      false,
+      "credential must not appear in backend logs",
+    );
+});

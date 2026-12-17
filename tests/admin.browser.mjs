@@ -1,3 +1,4 @@
+import { completeBrowser } from "./login-browser-fixture.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
@@ -13,7 +14,7 @@ import {
   germanPage,
   launchBrowser,
 } from "./browser-fixture.mjs";
-import { token } from "./factor-fixture.mjs";
+
 import { freePort } from "./system-fixture.mjs";
 
 const web = new URL("../apps/web/", import.meta.url);
@@ -63,7 +64,7 @@ test(
         assert.equal(new URL(page.url()).pathname, path);
       }
     }
-    async function signIn(page) {
+    async function signIn(page, recovery) {
       await page.goto(
         origin + "/login?weiter=" + encodeURIComponent(accountPath),
       );
@@ -74,11 +75,13 @@ test(
         .getByLabel("Passwort", { exact: true })
         .fill(operator.password);
       await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+      const codes = await completeBrowser(page, operator, { recovery });
       await page.waitForURL(origin + accountPath);
+      return codes;
     }
 
     await verifyRetiredRoutes(mobile);
-    await signIn(desktop);
+    const firstCodes = await signIn(desktop);
     const manage = desktop.getByRole("button", {
       name: "Zwei-Faktor-Sicherheit verwalten",
     });
@@ -86,17 +89,8 @@ test(
     const dialog = desktop.getByRole("dialog", {
       name: "Zwei-Faktor-Sicherheit",
     });
-    await dialog.getByLabel("Aktuelles Passwort").fill(operator.password);
-    await dialog.getByRole("button", { name: "Einrichtung starten" }).click();
-    const secret = await dialog.locator("[data-factor-secret]").innerText();
-    await dialog.getByLabel("Erster Authenticator-Code").fill(token(secret));
-    await dialog
-      .getByRole("button", { name: "Bestätigen", exact: true })
-      .click();
+    const firstCode = firstCodes[0];
     const code = dialog.locator(".factor-panel li code").first();
-    const firstCode = await code.innerText();
-    assert.equal(await dialog.locator(".factor-panel li code").count(), 10);
-    await dialog.getByRole("button", { name: "Codes gesichert" }).click();
     await dialog
       .getByRole("button", { name: "Wiederherstellungscodes erneuern" })
       .click();
@@ -116,19 +110,13 @@ test(
       await manage.evaluate((button) => document.activeElement === button),
     );
 
-    await signIn(mobile);
+    await signIn(mobile, replacement);
     await mobile
       .getByRole("button", { name: "Zwei-Faktor-Sicherheit verwalten" })
       .click();
     const mobileDialog = mobile.getByRole("dialog", {
       name: "Zwei-Faktor-Sicherheit",
     });
-    await mobileDialog
-      .getByLabel("Authenticator- oder Wiederherstellungscode")
-      .fill(replacement);
-    await mobileDialog
-      .getByRole("button", { name: "Bestätigen", exact: true })
-      .click();
     await mobileDialog
       .getByRole("button", { name: "Wiederherstellungscodes erneuern" })
       .waitFor();

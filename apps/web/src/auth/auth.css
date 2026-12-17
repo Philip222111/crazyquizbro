@@ -127,3 +127,64 @@
 .factor-panel form {
   margin-block: 1rem;
 }
+
+.auth-card,
+.auth-fields,
+.auth-fields label {
+  min-inline-size: 0;
+}
+.setup-key {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  text-align: center;
+}
+.setup-key svg {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.45rem;
+}
+.setup-key code,
+.auth-backups code {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.setup-key code {
+  display: block;
+  padding: 0.5rem;
+  background: var(--surface);
+}
+.auth-backups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+.auth-backups li {
+  padding: 0.45rem;
+  background: var(--surface);
+  border-radius: 0.45rem;
+}
+.auth-digits {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.24em;
+}
+.auth-fields[aria-busy="true"] .ds-button--primary::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth-fields[aria-busy="true"] .ds-button--primary::before {
+    animation: auth-loading 0.8s linear infinite;
+  }
+}
+@keyframes auth-loading {
+  to {
+    transform: rotate(360deg);
+  }
+}

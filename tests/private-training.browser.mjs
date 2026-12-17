@@ -1,3 +1,4 @@
+import {completeBrowser} from "./login-browser-fixture.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
@@ -186,6 +187,7 @@ test(
       .fill(player.username);
     await page.getByLabel("Passwort", { exact: true }).fill(player.password);
     await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await completeBrowser(page,player);
     await page.waitForURL(origin + "/profile");
     const training = origin + "/dev/training";
     await page.goto(training);

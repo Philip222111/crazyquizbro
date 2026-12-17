@@ -1,6 +1,6 @@
 import { useI18n } from "../i18n/LanguageProvider";
 import { useId, useRef, useState, type FormEvent } from "react";
-import { passwordLimits } from "@mindclash/shared";
+import { validNewPassword, passwordLimits } from "@mindclash/shared";
 import { useAuth } from "./AuthProvider";
 import { ApiClientError } from "../api-client";
 
@@ -117,6 +117,8 @@ export function checkPassword(get: (name: string) => string) {
     confirmPassword = get("confirmPassword");
   if (password !== confirmPassword)
     throw new Error("Die beiden Passwörter stimmen nicht überein.");
+  if (!validNewPassword(password))
+    throw new Error("Wähle ein längeres, weniger vorhersehbares Passwort.");
   return { password, confirmPassword };
 }
 

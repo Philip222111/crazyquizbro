@@ -17,6 +17,7 @@ type AuthState =
   | { status: "error" }
   | { status: "authenticated"; user: AuthUser };
 type AuthContext = {
+  emailHint: { current: string };
   state: AuthState;
   refresh: () => Promise<void>;
   authenticated: (user: AuthUser) => void;
@@ -38,6 +39,7 @@ export function AuthProvider({
   children: ReactNode;
   keepSessionOnNetworkError?: boolean;
 }) {
+  const emailHint = useRef("");
   const [state, setState] = useState<AuthState>({ status: "initializing" });
   const active = useRef<AbortController | null>(null);
   const change = useCallback((next: AuthState) => {
@@ -50,8 +52,7 @@ export function AuthProvider({
     active.current = controller;
     try {
       const user = await authApi.me(controller.signal);
-      if (!controller.signal.aborted)
-        setState(sessionState(user));
+      if (!controller.signal.aborted) setState(sessionState(user));
     } catch (error) {
       if (controller.signal.aborted) return;
       setState((current) => {
@@ -89,13 +90,17 @@ export function AuthProvider({
     <context.Provider
       value={{
         state,
+        emailHint,
         refresh,
         authenticated: (user) => change(sessionState(user)),
         signedOut,
         logout: async () => {
-          const account = state.status === "authenticated"
-            ? state.user.id
-            : state.status === "guest" ? state.trainingPlayer?.id : undefined;
+          const account =
+            state.status === "authenticated"
+              ? state.user.id
+              : state.status === "guest"
+                ? state.trainingPlayer?.id
+                : undefined;
           if (account) await authApi.accountAction(account, "logout");
           signedOut();
         },

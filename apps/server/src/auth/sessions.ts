@@ -7,7 +7,6 @@ import {
 import type { Prisma } from "@prisma/client";
 import type { AuthUser } from "@mindclash/shared";
 import { PrismaService } from "../database/prisma.service.js";
-import { ApiException } from "../common/errors.js";
 import { day, digest, hour, minute, newSecret } from "./security.js";
 
 const userSelection = {
