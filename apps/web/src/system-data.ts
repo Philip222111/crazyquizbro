@@ -133,18 +133,26 @@ export async function getCategoryTree(
   reuse = true,
   locale: Locale = defaultLocale,
 ) {
+  return localizeTree(await getCategoryRoots(signal, reuse), locale);
+}
+
+export function localizeTree(roots: CategoryNode[], locale: Locale) {
   const translate = (node: CategoryNode): CategoryNode => ({
     ...localizeCategory(node, locale),
     children: node.children.map(translate),
   });
+  return roots.map(translate);
+}
+
+export async function getCategoryRoots(signal: AbortSignal, reuse = true) {
   signal.throwIfAborted();
   if (reuse && cachedTree && cachedTree.expiresAt > Date.now())
-    return cachedTree.roots.map(translate);
+    return cachedTree.roots;
   const roots = await api.get(CATEGORY_PATH + "/tree", categoryTree, {
     signal,
   });
   cachedTree = { roots, expiresAt: Date.now() + 10000 };
-  return roots.map(translate);
+  return roots;
 }
 
 export async function getFeaturedCategories(

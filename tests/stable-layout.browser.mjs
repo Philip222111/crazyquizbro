@@ -32,7 +32,15 @@ const screens = {
     ".play-guide summary",
     ".sign-in-actions .ds-actions > *",
   ],
-  "/universe": [".core-world-heading", ".core-worlds [role=alert] + button"],
+  "/universe?offline": [
+    ".core-world-heading",
+    ".core-worlds [role=alert] + button",
+  ],
+  "/universe": [
+    ".core-world-heading",
+    ".core-search input",
+    ".core-world-filter button",
+  ],
   "/settings": [".settings-nav a"],
   "/login": [
     'input[name="identity"]',
@@ -115,6 +123,20 @@ test(
             })
           : ok({ right: false, correct: 1, equation: "180 - 40 - 68 = 72" });
       if (path.endsWith("/leaderboard")) return ok([]);
+      if (path.endsWith("/categories/tree") && !page.url().endsWith("?offline"))
+        return ok([
+          {
+            id: "92377b66-c72a-46dd-b5e8-f6c27589c604",
+            slug: "geografie",
+            name: "Geografie",
+            description: "Wissensgebiet: Geografie",
+            iconRef: "",
+            themeColor: "",
+            sortOrder: 0,
+            parentId: null,
+            children: [],
+          },
+        ]);
       return route.fulfill({ status: 401, json: {} });
     });
     const picker = page.locator(".top-language select");
@@ -125,6 +147,11 @@ test(
         for (const selector of controls)
           await page.locator(selector).first().waitFor();
         const selectors = [...shell, ...controls];
+        const search =
+          path === "/universe"
+            ? await page.locator(".core-search input").elementHandle()
+            : null;
+        if (search) await search.fill("geo");
         for (const width of [320, 390, 820, 1024, 1440]) {
           await page.setViewportSize({
             width,
@@ -163,7 +190,13 @@ test(
           assert.ok(
             await guide.evaluate((node) => node === document.activeElement),
           );
-        } else if (path === "/universe") {
+        } else if (search) {
+          assert.equal(
+            await search.evaluate((input) => input.isConnected && input.value),
+            "geo",
+          );
+          await page.locator(".core-world-filter button").last().click();
+        } else if (path === "/universe?offline") {
           await page.locator(".core-worlds [role=alert] + button").click();
           await page.locator(".core-worlds [role=alert]").waitFor();
         } else if (path === "/") {

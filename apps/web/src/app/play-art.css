@@ -8,8 +8,11 @@
 }
 .core-worlds .core-world-filter {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(2, 12rem);
+  grid-template-columns: minmax(0, 1fr) 14rem 12rem;
   width: 100%;
+}
+.core-world-filter .ds-button {
+  padding-inline: 0.4rem;
 }
 @media (max-width: 44rem) {
   .core-worlds .core-world-filter {
@@ -20,7 +23,6 @@
   }
   .core-world-filter .ds-button {
     min-height: calc(2lh + 1.2rem + 2px);
-    padding-inline: 0.4rem;
   }
   .core-world-heading h1 {
     min-height: 2lh;

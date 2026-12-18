@@ -55,7 +55,7 @@
   min-height: 44px;
 }
 .market .wallet {
-  min-width: 6rem;
+  min-width: min(6rem, 100%);
   inline-size: 13.5rem;
   justify-content: space-between;
 }

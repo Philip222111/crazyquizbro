@@ -701,6 +701,10 @@ html {
   }
 }
 @media (forced-colors: active) {
+  .app-nav {
+    background: Canvas;
+    border-color: CanvasText;
+  }
   .app-mark img {
     display: none;
   }
