@@ -1,6 +1,6 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
-[LAY-01 bis LAY-03 · Stabile Bedienung](TASK_STABLE_LAYOUT.md) · 18. Dezember 2026 · Sprachwechsel und Interaktionen ohne springende Oberfläche.
+[LAY-01 bis LAY-03 · Stabile Bedienung](TASK_STABLE_LAYOUT.md) · [Abnahme und Messungen](../acceptance/STABLE_LAYOUT.md)
 
 [NAME-01 bis NAME-12 · Automatische Moderation von Spielernamen](TASK_NAME_MODERATION.md) · [Abnahme und Grenzen](../acceptance/NAME_MODERATION.md)
 

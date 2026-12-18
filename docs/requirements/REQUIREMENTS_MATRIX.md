@@ -1,6 +1,6 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
-[LAY-01 bis LAY-03 · Stabile Bedienung](TASK_STABLE_LAYOUT.md) · Prüfung offen
+[LAY-01 bis LAY-03 · Stabile Bedienung](TASK_STABLE_LAYOUT.md) · [Abnahme und Messungen](../acceptance/STABLE_LAYOUT.md) · [Browsertest](../../tests/stable-layout.browser.mjs)
 
 [NAME-01 bis NAME-12 · Automatische Moderation von Spielernamen](TASK_NAME_MODERATION.md) · [Abnahme und Grenzen](../acceptance/NAME_MODERATION.md)
 
