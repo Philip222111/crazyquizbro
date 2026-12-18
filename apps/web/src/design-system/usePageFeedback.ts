@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -62,6 +63,59 @@ export function useAudioPage(
   }, [path]);
 }
 
+function fade(element: HTMLElement, kind: "route" | "locale" | "panel") {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (
+    reduced.matches ||
+    document.hidden ||
+    !element.animate ||
+    !element.closest('[data-motion-level="full"]')
+  )
+    return;
+
+  const css = getComputedStyle(element);
+  const route = kind === "route";
+  // Production CSS may minify 300ms to .3s. Web Animations expects ms.
+  const duration = css
+    .getPropertyValue(route ? "--motion-page" : "--motion-fade")
+    .trim();
+  const animation = element.animate(
+    [{ opacity: kind === "locale" ? 0.35 : 0.08 }, { opacity: 1 }],
+    {
+      duration:
+        Number.parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000),
+      easing: css.getPropertyValue("--ease-fade").trim(),
+      id: "mindclash-" + kind,
+    },
+  );
+  if (route) element.dataset.entering = "true";
+  function cancel() {
+    animation.onfinish = null;
+    animation.cancel();
+    if (route) delete element.dataset.entering;
+    reduced.removeEventListener("change", cancel);
+    document.removeEventListener("visibilitychange", cancel);
+  }
+  animation.onfinish = cancel;
+  reduced.addEventListener("change", cancel);
+  document.addEventListener("visibilitychange", cancel);
+  return cancel;
+}
+
+// Keep the tab bar, focus and the panel's React state intact during a switch.
+export function usePanelFade(selection: string | number | boolean | undefined) {
+  const node = useRef<HTMLElement | null>(null);
+  const previous = useRef(selection);
+  useLayoutEffect(() => {
+    if (selection === previous.current) return;
+    previous.current = selection;
+    if (node.current) return fade(node.current, "panel");
+  }, [selection]);
+  return useCallback((element: HTMLElement | null) => {
+    node.current = element;
+  }, []);
+}
+
 export function usePageMotion(
   node: RefObject<HTMLElement | null>,
   path: string,
@@ -74,34 +128,14 @@ export function usePageMotion(
     const changed = navigation || previous.current.locale !== locale;
     previous.current = { path, locale };
     const element = node.current;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    if (!changed || motion !== "full" || reduced.matches || !element?.animate)
+    if (
+      !changed ||
+      motion !== "full" ||
+      !element ||
+      /^\/(match|quizshow)\//.test(path)
+    )
       return;
-    const css = getComputedStyle(element);
-    const duration = Number.parseFloat(css.getPropertyValue("--motion-page"));
-    // Start before paint. A locale change keeps the current tree and focus.
-    if (navigation) element.dataset.entering = "true";
-    const animation = element.animate(
-      [{ opacity: navigation ? 0.86 : 0.92 }, { opacity: 1 }],
-      {
-        duration,
-        easing: css.getPropertyValue("--ease-out").trim(),
-        id: navigation ? "mindclash-route" : "mindclash-locale",
-      },
-    );
-    animation.onfinish = () => delete element.dataset.entering;
-    const cancel = () => {
-      animation.onfinish = null;
-      animation.cancel();
-      delete element.dataset.entering;
-    };
-    reduced.addEventListener("change", cancel);
-    document.addEventListener("visibilitychange", cancel);
-    return () => {
-      cancel();
-      reduced.removeEventListener("change", cancel);
-      document.removeEventListener("visibilitychange", cancel);
-    };
+    return fade(element, navigation ? "route" : "locale");
   }, [node, path, motion, locale]);
 }
 

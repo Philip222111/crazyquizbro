@@ -90,6 +90,37 @@ function between(trace, axis, from, to) {
   return trace.some((point) => point[axis] > low && point[axis] < high);
 }
 
+async function assertFade(page, selector, kind, duration) {
+  const sample = await page.locator(selector).evaluate(async (node, id) => {
+    const animation = node.getAnimations().find((item) => item.id === id);
+    if (!animation) return null;
+    const frames = animation.effect.getKeyframes();
+    const ms = animation.effect.getTiming().duration;
+    const start = node.getBoundingClientRect().x;
+    const opacity = [];
+    while (animation.playState === "running") {
+      opacity.push(Number(getComputedStyle(node).opacity));
+      await new Promise(requestAnimationFrame);
+    }
+    return {
+      ms,
+      fadeOnly: frames.every((frame) => !frame.transform && !frame.translate),
+      from: Number(frames[0].opacity),
+      to: Number(getComputedStyle(node).opacity),
+      intermediate: opacity.some(
+        (value) => value > Number(frames[0].opacity) && value < 1,
+      ),
+      shift: node.getBoundingClientRect().x - start,
+    };
+  }, "mindclash-" + kind);
+  assert.ok(sample, kind + " fade missing");
+  assert.equal(sample.ms, duration);
+  assert.ok(sample.fadeOnly && sample.intermediate);
+  assert.ok(sample.from < 0.5);
+  assert.equal(sample.to, 1);
+  assert.ok(Math.abs(sample.shift) <= 1);
+}
+
 test(
   "navigation markers glide between entries and respect every motion level",
   { timeout: 120000 },
@@ -198,6 +229,50 @@ test(
         await settled(page, ".app-nav");
         assert.ok((await offset(page, ".app-nav")) < 1);
         await context.close();
+      },
+    );
+
+    await t.test(
+      "LAY-04 page, tab and language fades leave controls in place",
+      async () => {
+        const page = await browser.newPage({
+          viewport: { width: 390, height: 844 },
+          reducedMotion: "no-preference",
+        });
+        page.setDefaultTimeout(8000);
+        await offline(page);
+        await page.goto(origin + "/");
+        await page.locator(".shop-tab").click();
+        await page.locator(".market-tabs").waitFor();
+        await assertFade(page, "#page", "route", 300);
+        const tabs = page.locator(".market-tabs");
+        const before = await tabs.boundingBox();
+        await tabs.locator("button").last().click();
+        await assertFade(page, ".coin-store", "panel", 240);
+        assert.deepEqual(await tabs.boundingBox(), before);
+        const picker = page.locator(".top-language select");
+        for (const locale of ["de", "fr", "it", "es", "pt", "en"]) {
+          await picker.selectOption(locale);
+          await page.waitForFunction(
+            (lang) => document.documentElement.lang === lang,
+            locale,
+          );
+          await assertFade(page, "#page", "locale", 240);
+        }
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await tabs.locator("button").first().click();
+        await page.locator(".shop-layout").waitFor();
+        await picker.selectOption("de");
+        await page.waitForFunction(
+          () => document.documentElement.lang === "de",
+        );
+        assert.equal(
+          await page.evaluate(() =>
+            document.getAnimations().some((a) => a.id.startsWith("mindclash-")),
+          ),
+          false,
+        );
+        await page.close();
       },
     );
 

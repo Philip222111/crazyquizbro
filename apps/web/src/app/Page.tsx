@@ -1,4 +1,5 @@
 import { useAuth } from "../auth/AuthProvider";
+import { usePanelFade } from "../design-system/usePageFeedback";
 import { SettingsOverview } from "../settings/SettingsOverview";
 import { readAudio } from "../audio/audio-settings";
 import { useI18n } from "../i18n/LanguageProvider";
@@ -41,6 +42,7 @@ export default function Page() {
   const [shortcuts, setShortcuts] = useState(readShortcuts);
   const section =
     sections.find((s) => s === params.get("bereich")) || "Allgemein";
+  const fadePanel = usePanelFade(section);
   const variants: Record<string, PageVariant> = {
     "/settings": "settings",
     "/login": "auth",
@@ -60,7 +62,7 @@ export default function Page() {
             sound={sound}
             display={context.prefs}
           />
-          <Card>
+          <Card ref={fadePanel}>
             <h2 id="settings-detail" tabIndex={-1}>
               {label(section)}
             </h2>

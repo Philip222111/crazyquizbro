@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { usePanelFade } from "../design-system/usePageFeedback";
 import { Link, Navigate } from "react-router-dom";
 import {
   ratingTier,
@@ -412,6 +413,7 @@ export function CoreRanking() {
   const features = useCoreFeatures();
   const { profile } = usePlayer();
   const [season, setSeason] = useState(false);
+  const fadePanel = usePanelFade(season);
   const viewer =
     profile?.emailVerified && profile.privacy.publicProfile
       ? profile.id
@@ -483,7 +485,7 @@ export function CoreRanking() {
           )}
         </p>
       )}
-      <Card className="core-table">
+      <Card ref={fadePanel} className="core-table">
         <h2>{season ? t("Quartalssaison") : t("Globale Rangliste")}</h2>
         <p className="rank-explanation">
           {t(

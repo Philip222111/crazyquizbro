@@ -1,4 +1,5 @@
 import { SignInActions } from "./SignInActions";
+import { usePanelFade } from "../design-system/usePageFeedback";
 import { ModeSummary } from "./CoreOnlinePages";
 import { playMode } from "./playMode";
 import { useEffect, useRef, useState } from "react";
@@ -64,6 +65,7 @@ export default function CorePlay() {
   if (format) next.set("format", format);
   const online = mode !== "training";
   const usable = mode && (online ? features.online : features.training);
+  const fadePanel = usePanelFade(mode);
   const trainingPlayer = state.status === "authenticated" ? state.user : guest;
   const trainingReady = mode === "training" && !!trainingPlayer;
   const panel = useRef<HTMLDivElement>(null);
@@ -73,7 +75,11 @@ export default function CorePlay() {
   return (
     <article className="core-page core-play" data-overview={!usable}>
       <ModeHeading key={mode} selected={usable ? mode : undefined} />
-      <div className="core-play-layout" data-configured={Boolean(usable)}>
+      <div
+        ref={fadePanel}
+        className="core-play-layout"
+        data-configured={Boolean(usable)}
+      >
         {(features.online || features.training) && (
           <ModeGallery selected={usable ? mode : undefined} />
         )}

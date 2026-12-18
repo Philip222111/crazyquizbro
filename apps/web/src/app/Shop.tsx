@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { usePanelFade } from "../design-system/usePageFeedback";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -62,6 +63,7 @@ function Wardrobe({ id }: { id: string }) {
   const requested = params.get("tab");
   const tab =
     requested === "locker" || requested === "coins" ? requested : "shop";
+  const fadePanel = usePanelFade(tab);
   const features = useCoreFeatures();
   const [choice, select] = useState<{ view: Tab; item: Cosmetic } | undefined>(
     () => {
@@ -217,7 +219,7 @@ function Wardrobe({ id }: { id: string }) {
         </div>
       )}
       {tab === "coins" ? (
-        <section className="coin-store">
+        <section ref={fadePanel} className="coin-store">
           <h2>{t("Coin-Pakete")}</h2>
           <p>{t("Nur Vorschau. Zahlungen sind noch nicht verfügbar.")}</p>
           <div>
@@ -253,7 +255,7 @@ function Wardrobe({ id }: { id: string }) {
           </div>
         </section>
       ) : (
-        <div className="shop-layout">
+        <div ref={fadePanel} className="shop-layout">
           <section
             className="dressing"
             data-suit={suit}
