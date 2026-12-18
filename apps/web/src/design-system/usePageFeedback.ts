@@ -1,4 +1,10 @@
-import { useEffect, useRef, type MouseEvent, type RefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type MouseEvent,
+  type RefObject,
+} from "react";
 import { audio } from "../audio/AudioService";
 import { cues, type AudioCue } from "../audio/cues";
 import type { DisplaySettings } from "../settings/display";
@@ -60,42 +66,33 @@ export function usePageMotion(
   node: RefObject<HTMLElement | null>,
   path: string,
   motion: DisplaySettings["motion"],
+  locale: string,
 ) {
-  const previous = useRef(path);
-  useEffect(() => {
-    const changed = previous.current !== path;
-    previous.current = path;
+  const previous = useRef({ path, locale });
+  useLayoutEffect(() => {
+    const navigation = previous.current.path !== path;
+    const changed = navigation || previous.current.locale !== locale;
+    previous.current = { path, locale };
     const element = node.current;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     if (!changed || motion !== "full" || reduced.matches || !element?.animate)
       return;
     const css = getComputedStyle(element);
     const duration = Number.parseFloat(css.getPropertyValue("--motion-page"));
-    // Gestaffelter Einstieg der Seitenblöcke (motion.css, #page[data-entering]).
-    // Attribut neu setzen, damit wiederverwendete Blöcke erneut einsteigen.
-    delete element.dataset.entering;
-    void element.offsetWidth;
-    element.dataset.entering = "true";
-    const entering = window.setTimeout(
-      () => delete element.dataset.entering,
-      Number.parseFloat(css.getPropertyValue("--motion-enter")) +
-        6 * Number.parseFloat(css.getPropertyValue("--motion-stagger")) +
-        60,
-    );
+    // Start before paint. A locale change keeps the current tree and focus.
+    if (navigation) element.dataset.entering = "true";
     const animation = element.animate(
-      [
-        { opacity: 0.86 },
-        { opacity: 1 },
-      ],
+      [{ opacity: navigation ? 0.86 : 0.92 }, { opacity: 1 }],
       {
         duration,
         easing: css.getPropertyValue("--ease-out").trim(),
-        id: "mindclash-route",
+        id: navigation ? "mindclash-route" : "mindclash-locale",
       },
     );
+    animation.onfinish = () => delete element.dataset.entering;
     const cancel = () => {
+      animation.onfinish = null;
       animation.cancel();
-      window.clearTimeout(entering);
       delete element.dataset.entering;
     };
     reduced.addEventListener("change", cancel);
@@ -105,7 +102,7 @@ export function usePageMotion(
       reduced.removeEventListener("change", cancel);
       document.removeEventListener("visibilitychange", cancel);
     };
-  }, [node, path, motion]);
+  }, [node, path, motion, locale]);
 }
 
 export function useVisualViewport(node: RefObject<HTMLDivElement | null>) {

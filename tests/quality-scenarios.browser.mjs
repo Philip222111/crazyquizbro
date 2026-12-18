@@ -16,10 +16,12 @@ import { freePort } from "./system-fixture.mjs";
 
 const web = new URL("../apps/web/", import.meta.url);
 const require = createRequire(new URL("package.json", web));
-const { createServer } = await import(
+const { createServer, normalizePath } = await import(
   pathToFileURL(require.resolve("vite")).href
 );
-const fixture = fileURLToPath(new URL("src/quality-scenes.jsx", web));
+const fixture = normalizePath(
+  fileURLToPath(new URL("src/quality-scenes.jsx", web)),
+);
 const date = new Date("2026-12-16T12:00:00Z");
 let browser, vite, origin;
 

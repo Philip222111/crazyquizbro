@@ -10,6 +10,17 @@
 .core-standings .core-progress {
   margin-top: 0.5rem;
 }
+.core-standings > .ds-segments {
+  display: grid;
+  width: min(100%, 28rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 28rem) {
+  .core-standings > .ds-segments button {
+    min-height: calc(2lh + 1.1rem);
+    padding-inline: 0.4rem;
+  }
+}
 .rank-heading {
   display: flex;
   align-items: center;

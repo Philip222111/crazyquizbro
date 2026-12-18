@@ -7,10 +7,25 @@
   letter-spacing: -0.045em;
 }
 .core-worlds .core-world-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, 12rem);
   width: 100%;
 }
-.core-world-filter label {
-  flex: 1 1 12rem;
+@media (max-width: 44rem) {
+  .core-worlds .core-world-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .core-world-filter label {
+    grid-column: 1/-1;
+  }
+  .core-world-filter .ds-button {
+    min-height: calc(2lh + 1.2rem + 2px);
+    padding-inline: 0.4rem;
+  }
+  .core-world-heading h1 {
+    min-height: 2lh;
+    align-content: center;
+  }
 }
 .core-world-filter .core-search {
   width: 100%;

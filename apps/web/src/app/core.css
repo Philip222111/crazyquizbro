@@ -284,6 +284,14 @@
 .core-world-heading :is(h1, p) {
   margin: 0;
 }
+.core-worlds > .ds-card > [role="alert"] + button {
+  inline-size: min(100%, 10rem);
+}
+@media (max-width: 30rem) {
+  .core-worlds > .ds-card > [role="alert"] {
+    min-block-size: 2lh;
+  }
+}
 .core-world-trail {
   display: flex;
   align-items: center;
@@ -304,9 +312,27 @@
 }
 .sign-in-actions {
   display: grid;
+  width: min(100%, 32rem);
   gap: 1rem;
 }
 .sign-in-actions p { margin: 0; }
+.sign-in-actions .ds-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.75rem), 1fr));
+  width: min(100%, 32rem);
+}
+.friend-empty .sign-in-actions {
+  width: min(100%, 24rem);
+}
+.friend-empty .sign-in-actions .ds-actions {
+  width: min(100%, 13rem);
+}
+@media (max-width: 24rem) {
+  .sign-in-actions p {
+    min-height: 2lh;
+    align-content: center;
+  }
+}
 .friend-empty .sign-in-actions { justify-items: center; }
 .friend-empty .sign-in-actions svg { color: inherit; }
 .standings-empty {

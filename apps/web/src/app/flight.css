@@ -297,6 +297,7 @@ body:has(> [role="status"]:first-child) .core-home .flight {
 }
 .flight .locker {
   bottom: 0;
+  inline-size: 13rem;
   white-space: normal;
   max-inline-size: 100%;
   padding-inline: min(1.35rem, 5%);
@@ -324,6 +325,7 @@ body:has(> [role="status"]:first-child) .core-home .flight {
   min-width: 0;
 }
 .flight-info {
+  container-type: inline-size;
   padding-block: clamp(1.2rem, 2.45vw, 2.7rem);
 }
 .lounge-panel h2,
@@ -365,7 +367,9 @@ body:has(> [role="status"]:first-child) .core-home .flight {
   letter-spacing: 0.08em;
 }
 .flight h1 {
-  font: italic 700 clamp(2.2rem, 4vw, 4rem)/1.07 var(--font-display);
+  font: italic 700 clamp(1.8rem, 13.5cqi, 4rem)/1.07 var(--font-display);
+  min-block-size: 2lh;
+  align-content: center;
   letter-spacing: -0.045em;
   margin: 0;
   text-wrap: balance;
@@ -384,12 +388,20 @@ body:has(> [role="status"]:first-child) .core-home .flight {
   gap: 0.35rem;
 }
 #quick-rules {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  font-size: clamp(var(--text-sm), 1.2vw, var(--text-body));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: clamp(var(--text-sm), 4.6cqi, var(--text-body));
   font-weight: 600;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
+}
+#quick-rules span:first-child {
+  grid-column: 1/-1;
+}
+@container (width < 17rem) {
+  #quick-rules span:first-child {
+    min-block-size: 2lh;
+  }
 }
 #quick-rules span {
   min-inline-size: 0;
@@ -402,10 +414,19 @@ body:has(> [role="status"]:first-child) .core-home .flight {
   height: 1.2em;
 }
 .quick-play > a {
-  justify-self: center;
+  justify-content: center;
   min-height: var(--touch-target);
   color: var(--primary-light);
   text-underline-offset: 5px;
+}
+.quick-credit {
+  min-block-size: 1.5rem;
+  align-content: center;
+}
+@container (width < 17rem) {
+  .quick-credit {
+    min-block-size: 2.5rem;
+  }
 }
 .quick-play .core-question-credit {
   text-align: center;
@@ -415,10 +436,35 @@ body:has(> [role="status"]:first-child) .core-home .flight {
   min-height: clamp(3.5rem, 4.2vw, 4rem);
   font-size: clamp(1rem, 1.45vw, 1.4rem);
 }
+.daily-card {
+  container-type: inline-size;
+  padding-block: 1.15rem;
+}
 .daily-card p {
-  font: 750 clamp(1.18rem, 1.62vw, 1.8rem)/1.24 var(--font-display);
-  margin: 0.82em 0;
+  font: 750 clamp(1rem, 6.35cqi, 1.5rem)/1.24 var(--font-display);
+  margin: 0.6em 0;
+  min-block-size: 4lh;
+  align-content: center;
   text-wrap: pretty;
+}
+.daily-card p[data-long="true"] {
+  min-block-size: 5lh;
+}
+@container (width < 17rem) {
+  .daily-card p[data-long="true"] {
+    min-block-size: 6lh;
+  }
+  .daily-card:has(p[data-long="true"]) .daily-feedback {
+    --answer-lines: 4;
+  }
+}
+.daily-next {
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.daily-next small {
+  display: block;
+  font-size: 0.8rem;
 }
 .daily-grid {
   display: grid;
@@ -453,11 +499,24 @@ body:has(> [role="status"]:first-child) .core-home .flight {
 .daily-grid button[aria-disabled="true"] {
   cursor: default;
 }
-.daily-reason {
-  display: grid;
-  gap: 0.2rem;
-  margin-top: 0.8rem;
+.daily-feedback {
+  margin-top: 0.6rem;
+  min-block-size: calc(var(--answer-lines, 3) * 1lh + var(--time-lines, 2) * 1.08rem + 0.5rem);
+  align-content: center;
+  font-size: 0.9rem;
+  line-height: 1.35;
   color: var(--text);
+}
+@container (width < 18rem) {
+  .daily-feedback {
+    --time-lines: 4;
+  }
+}
+.daily-reason {
+  margin-bottom: 0.5rem;
+}
+.daily-reason b {
+  display: block;
 }
 .tip-card {
   padding-block: 0.75rem 1.2rem;
@@ -598,6 +657,31 @@ body:has(> [role="status"]:first-child) .core-home .flight {
 .flight-account a {
   overflow-wrap: anywhere;
 }
+.flight-account > .ds-actions {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 0.5rem;
+  inline-size: min(100%, 22rem);
+}
+.flight-account > .ds-actions a {
+  padding-inline: 0.4rem;
+  align-self: stretch;
+}
+@media (max-width: 55rem) {
+  .flight-account:has(> .ds-actions) {
+    flex-direction: column;
+    text-align: center;
+  }
+  .flight-account > .ds-actions + span {
+    min-block-size: 2lh;
+    align-content: center;
+  }
+}
+@media (max-width: 23rem) {
+  .flight-account > .ds-actions a {
+    min-block-size: 3.875rem;
+  }
+}
 .stardust {
   position: absolute;
   inset: 0;
@@ -720,7 +804,7 @@ body:has(> [role="status"]:first-child) .core-home .flight {
     grid-template-columns: minmax(0, 1fr);
   }
   .flight h1 {
-    font-size: clamp(2rem, 8vw, 2.8rem);
+    font-size: clamp(1.875rem, 8vw, 2.8rem);
   }
   .flight-info {
     gap: 0.75rem;
