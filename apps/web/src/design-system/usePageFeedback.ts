@@ -1,4 +1,11 @@
-import { useEffect, useRef, type MouseEvent, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type MouseEvent,
+  type RefObject,
+} from "react";
 import { audio } from "../audio/AudioService";
 import { cues, type AudioCue } from "../audio/cues";
 import type { DisplaySettings } from "../settings/display";
@@ -56,56 +63,80 @@ export function useAudioPage(
   }, [path]);
 }
 
+function fade(element: HTMLElement, kind: "route" | "locale" | "panel") {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (
+    reduced.matches ||
+    document.hidden ||
+    !element.animate ||
+    !element.closest('[data-motion-level="full"]')
+  )
+    return;
+
+  const css = getComputedStyle(element);
+  const route = kind === "route";
+  // Production CSS may minify 300ms to .3s. Web Animations expects ms.
+  const duration = css
+    .getPropertyValue(route ? "--motion-page" : "--motion-fade")
+    .trim();
+  const animation = element.animate(
+    [{ opacity: kind === "locale" ? 0.35 : 0.08 }, { opacity: 1 }],
+    {
+      duration:
+        Number.parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000),
+      easing: css.getPropertyValue("--ease-fade").trim(),
+      id: "mindclash-" + kind,
+    },
+  );
+  if (route) element.dataset.entering = "true";
+  function cancel() {
+    animation.onfinish = null;
+    animation.cancel();
+    if (route) delete element.dataset.entering;
+    reduced.removeEventListener("change", cancel);
+    document.removeEventListener("visibilitychange", cancel);
+  }
+  animation.onfinish = cancel;
+  reduced.addEventListener("change", cancel);
+  document.addEventListener("visibilitychange", cancel);
+  return cancel;
+}
+
+// Keep the tab bar, focus and the panel's React state intact during a switch.
+export function usePanelFade(selection: string | number | boolean | undefined) {
+  const node = useRef<HTMLElement | null>(null);
+  const previous = useRef(selection);
+  useLayoutEffect(() => {
+    if (selection === previous.current) return;
+    previous.current = selection;
+    if (node.current) return fade(node.current, "panel");
+  }, [selection]);
+  return useCallback((element: HTMLElement | null) => {
+    node.current = element;
+  }, []);
+}
+
 export function usePageMotion(
   node: RefObject<HTMLElement | null>,
   path: string,
   motion: DisplaySettings["motion"],
+  locale: string,
 ) {
-  const previous = useRef(path);
-  useEffect(() => {
-    const changed = previous.current !== path;
-    previous.current = path;
+  const previous = useRef({ path, locale });
+  useLayoutEffect(() => {
+    const navigation = previous.current.path !== path;
+    const changed = navigation || previous.current.locale !== locale;
+    previous.current = { path, locale };
     const element = node.current;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    if (!changed || motion !== "full" || reduced.matches || !element?.animate)
+    if (
+      !changed ||
+      motion !== "full" ||
+      !element ||
+      /^\/(match|quizshow)\//.test(path)
+    )
       return;
-    const css = getComputedStyle(element);
-    const duration = Number.parseFloat(css.getPropertyValue("--motion-page"));
-    // Gestaffelter Einstieg der Seitenblöcke (motion.css, #page[data-entering]).
-    // Attribut neu setzen, damit wiederverwendete Blöcke erneut einsteigen.
-    delete element.dataset.entering;
-    void element.offsetWidth;
-    element.dataset.entering = "true";
-    const entering = window.setTimeout(
-      () => delete element.dataset.entering,
-      Number.parseFloat(css.getPropertyValue("--motion-enter")) +
-        6 * Number.parseFloat(css.getPropertyValue("--motion-stagger")) +
-        60,
-    );
-    const animation = element.animate(
-      [
-        { opacity: 0.86 },
-        { opacity: 1 },
-      ],
-      {
-        duration,
-        easing: css.getPropertyValue("--ease-out").trim(),
-        id: "mindclash-route",
-      },
-    );
-    const cancel = () => {
-      animation.cancel();
-      window.clearTimeout(entering);
-      delete element.dataset.entering;
-    };
-    reduced.addEventListener("change", cancel);
-    document.addEventListener("visibilitychange", cancel);
-    return () => {
-      cancel();
-      reduced.removeEventListener("change", cancel);
-      document.removeEventListener("visibilitychange", cancel);
-    };
-  }, [node, path, motion]);
+    return fade(element, navigation ? "route" : "locale");
+  }, [node, path, motion, locale]);
 }
 
 export function useVisualViewport(node: RefObject<HTMLDivElement | null>) {

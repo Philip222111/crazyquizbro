@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[LAY-01 bis LAY-05 · Stabile Bedienung und Einblendungen](TASK_STABLE_LAYOUT.md) · [Abnahme und Messungen](../acceptance/STABLE_LAYOUT.md)
+
 [NAME-01 bis NAME-12 · Automatische Moderation von Spielernamen](TASK_NAME_MODERATION.md) · [Abnahme und Grenzen](../acceptance/NAME_MODERATION.md)
 
 [LOGIN-01 bis LOGIN-12 · Anmeldung und 2FA](TASK_LOGIN_2FA.md) · [Abnahme](../acceptance/LOGIN_2FA.md)

@@ -85,14 +85,18 @@ function teams() {
 function invitation() {
   const host = participants[0];
   render(
-    <Room
-      mode="unranked"
-      title="Test"
-      own={host.id}
-      capacity={2}
-      seats={[{ ...host, active: true, host: true, state: "Bereit" }]}
-      invite={{ id: "test-room", account: "test-account", kind: "match" }}
-    />,
+    <MemoryRouter>
+      <AuthProvider>
+        <Room
+          mode="unranked"
+          title="Test"
+          own={host.id}
+          capacity={2}
+          seats={[{ ...host, active: true, host: true, state: "Bereit" }]}
+          invite={{ id: "test-room", account: "test-account", kind: "match" }}
+        />
+      </AuthProvider>
+    </MemoryRouter>,
   );
 }
 

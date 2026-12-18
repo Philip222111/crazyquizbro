@@ -41,7 +41,7 @@
   top: 0;
   list-style: none;
   cursor: pointer;
-  width: fit-content;
+  width: 11.5rem;
   margin-inline-start: auto;
 }
 .play-guide summary::-webkit-details-marker {
@@ -55,11 +55,20 @@
   transform: rotate(90deg);
 }
 .play-instructions {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 0;
+  inset-block-start: 100%;
+  inline-size: min(100%, 43rem);
+  max-block-size: max(7rem, calc(100dvh - var(--dock-clearance, 0px) - 15rem));
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: var(--shadow);
   background: color-mix(in srgb, var(--surface) 97%, transparent);
   border: 1px solid var(--control-border);
   border-radius: var(--radius);
   padding: clamp(0.9rem, 2vw, 1.5rem);
-  margin-top: 1rem;
+  margin-top: 0.5rem;
   text-shadow: none;
   overflow-wrap: anywhere;
 }
@@ -203,6 +212,9 @@
   color: var(--muted);
   font-size: var(--text-sm);
 }
+[data-configured="false"] .choice-copy {
+  min-block-size: clamp(6.75rem, 7.8vw, 7.55rem);
+}
 .play-choice:is(:hover, :focus-visible) {
   border-color: var(--primary);
   box-shadow: var(--shadow);
@@ -333,7 +345,7 @@
     padding-inline-end: 8.6rem;
     font-size: clamp(1.25rem, 5.8vw, 1.7rem);
     text-wrap: balance;
-    min-height: 3rem;
+    min-height: max(3rem, 2lh);
     align-content: center;
   }
   .play-title > a {
@@ -341,6 +353,7 @@
   }
   .play-guide summary {
     max-width: 8.15rem;
+    min-height: 3rem;
     font-size: 0.85rem;
     padding: 0.35rem 0.6rem;
     gap: 0.35rem;
@@ -356,6 +369,9 @@
   }
   .choice-copy {
     padding: 0.15rem 0.5rem 0.45rem;
+  }
+  [data-configured="false"] .choice-copy {
+    min-block-size: 4.5rem;
   }
   .choice-art {
     aspect-ratio: 1.23;
@@ -386,6 +402,7 @@
     height: 1.1rem;
   }
   .play-tip {
+    min-block-size: 2lh;
     gap: 0.3rem;
     font-size: 0.83rem;
     line-height: 1.4;
@@ -411,6 +428,24 @@
   }
   [data-configured="true"] .choice-copy p {
     display: none;
+  }
+}
+@media (max-width: 30rem) {
+  [data-configured="false"] .choice-copy {
+    min-block-size: 5.55rem;
+  }
+}
+@media (max-width: 23.5rem) {
+  [data-configured="false"] .choice-copy {
+    min-block-size: 6.75rem;
+  }
+  .choice-start {
+    min-height: 3rem;
+  }
+}
+@media (max-width: 21rem) {
+  .core-play[data-overview="true"] .play-title h1 {
+    min-block-size: 3lh;
   }
 }
 @media (max-width: 22rem) {

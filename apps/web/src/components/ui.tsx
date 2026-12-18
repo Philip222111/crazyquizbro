@@ -10,6 +10,7 @@ import {
   type CSSProperties,
   type InputHTMLAttributes,
   type ReactNode,
+  type Ref,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
@@ -210,15 +211,17 @@ export function Slider({ label, ...props }: Choice) {
 
 export function Card({
   children,
+  ref,
   className = "",
   style,
 }: {
+  ref?: Ref<HTMLDivElement>;
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
 }) {
   return (
-    <div className={`ds-card ${className}`} style={style}>
+    <div ref={ref} className={`ds-card ${className}`} style={style}>
       {children}
     </div>
   );

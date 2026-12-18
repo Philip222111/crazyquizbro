@@ -1,5 +1,9 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[LAY-01 bis LAY-03 · Stabile Bedienung](TASK_STABLE_LAYOUT.md) · [Abnahme und Messungen](../acceptance/STABLE_LAYOUT.md) · [Browsertest](../../tests/stable-layout.browser.mjs)
+
+[LAY-04 bis LAY-05 · Einblendungen und Veröffentlichung](TASK_STABLE_LAYOUT.md) · [Bewegungstest](../../tests/motion.browser.mjs) · [Abnahme](../acceptance/STABLE_LAYOUT.md) · [Integration und Vercel-Status](https://github.com/Philip222111/crazyquizbro/pull/33)
+
 [NAME-01 bis NAME-12 · Automatische Moderation von Spielernamen](TASK_NAME_MODERATION.md) · [Abnahme und Grenzen](../acceptance/NAME_MODERATION.md)
 
 [LOGIN-01 bis LOGIN-12 · Anmeldung und 2FA](TASK_LOGIN_2FA.md) · [Abnahme](../acceptance/LOGIN_2FA.md)

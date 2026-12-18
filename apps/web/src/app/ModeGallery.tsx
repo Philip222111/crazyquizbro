@@ -9,6 +9,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useEffect, useRef } from "react";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useCoreFeatures } from "./CoreFeatures";
 import { modeNames, type Mode } from "./playMode";
@@ -41,6 +42,24 @@ function useAvailableModes() {
 }
 
 export function ModeHeading({ selected }: { selected?: Mode }) {
+  const guide = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    function dismiss(event: Event) {
+      const panel = guide.current;
+      if (
+        panel?.open &&
+        event.target instanceof Node &&
+        !panel.contains(event.target)
+      )
+        panel.open = false;
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, []);
   const { t } = useI18n();
   const available = useAvailableModes();
   const { online, training } = useCoreFeatures();
@@ -54,6 +73,7 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
       )}
       <h1>{t(selected ? modeNames[selected] : "Wähle deinen Spielmodus")}</h1>
       <details
+        ref={guide}
         className="play-guide"
         onKeyDown={(event) => {
           if (event.key === "Escape" && event.currentTarget.open) {
@@ -66,7 +86,12 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
           <Play aria-hidden="true" size={15} fill="currentColor" />
           {t("So spielst du")}
         </summary>
-        <div className="play-instructions">
+        <div
+          className="play-instructions"
+          tabIndex={0}
+          role="region"
+          aria-label={t("So spielst du")}
+        >
           {training && online && (
             <p>
               {t(

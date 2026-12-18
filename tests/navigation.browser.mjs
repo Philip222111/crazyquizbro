@@ -101,10 +101,11 @@ test("deep links, history, guest navigation and persistent display settings", as
   );
   await page.reload();
   await offlineFeatures;
+  // The shared links keep their order when the two online links appear.
   assert.deepEqual(await navigation.getByRole("link").allTextContents(), [
     "Start",
-    "Spielen",
     "Wissenswelten",
+    "Spielen",
   ]);
   online = true;
 

@@ -1,4 +1,5 @@
 import { SignInActions } from "./SignInActions";
+import { usePanelFade } from "../design-system/usePageFeedback";
 import { useState } from "react";
 import { queueInterval, QueueNotice } from "./PlayStatus";
 import { ReportProfile } from "../profiles/ReportProfile";
@@ -63,6 +64,7 @@ function Friends({ account }: { account: string }) {
       params.get("tab") ?? "",
     ),
   );
+  const fadePanel = usePanelFade(tab);
   function setTab(index: number) {
     setParams(
       index
@@ -335,7 +337,7 @@ function Friends({ account }: { account: string }) {
         </p>
       )}
       {social && (
-        <div className="friend-panel">
+        <div ref={fadePanel} className="friend-panel">
           <Tabs
             label={t("Freunde")}
             selectedIndex={tab}

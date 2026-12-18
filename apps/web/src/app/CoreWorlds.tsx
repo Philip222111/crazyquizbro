@@ -1,6 +1,6 @@
 import { GuestKnowledgeImport } from "../profiles/GuestKnowledgeImport";
 import "../profiles/profiles.css";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ChevronRight, Play, Search, Star } from "lucide-react";
 import { type CategoryNode } from "@mindclash/shared";
@@ -8,7 +8,7 @@ import { CategoryCard } from "../components/gaming";
 import { Button, Card } from "../components/ui";
 import { useAuth } from "../auth/AuthProvider";
 import { useI18n } from "../i18n/LanguageProvider";
-import { getCategoryTree } from "../system-data";
+import { getCategoryRoots, localizeTree } from "../system-data";
 import {
   filterCatalog,
   indexCatalog,
@@ -30,28 +30,30 @@ export function useCoreWorlds() {
   const { locale } = useI18n();
   const [attempt, retry] = useState(0);
   const [result, setResult] = useState<{
-    locale: string;
     attempt: number;
     nodes?: CategoryNode[];
   }>();
   useEffect(() => {
     const controller = new AbortController();
-    void getCategoryTree(controller.signal, true, locale).then(
+    void getCategoryRoots(controller.signal).then(
       (nodes) => {
-        if (!controller.signal.aborted) setResult({ locale, attempt, nodes });
+        if (!controller.signal.aborted) setResult({ attempt, nodes });
       },
       () => {
-        if (!controller.signal.aborted) setResult({ locale, attempt });
+        if (!controller.signal.aborted) setResult({ attempt });
       },
     );
     return () => controller.abort();
-  }, [locale, attempt]);
-  const current =
-    result?.locale === locale && result.attempt === attempt
-      ? result
-      : undefined;
+  }, [attempt]);
+  // Locale changes reuse the loaded tree so the search field stays mounted.
+  const current = result?.attempt === attempt ? result : undefined;
+  const roots = current?.nodes;
+  const nodes = useMemo(
+    () => roots && localizeTree(roots, locale),
+    [roots, locale],
+  );
   return {
-    nodes: current?.nodes,
+    nodes,
     failed: !!current && !current.nodes,
     reload: () => retry((value) => value + 1),
   };

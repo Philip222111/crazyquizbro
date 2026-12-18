@@ -1,3 +1,7 @@
+/* Keep the same content width when a panel or translation adds a scrollbar. */
+html {
+  overflow-y: scroll;
+}
 .app-frame {
   --chrome-height: 4.55rem;
   min-height: 100dvh;
@@ -277,11 +281,18 @@
 }
 .trial-notice {
   padding: 0.3rem 1rem;
+  align-content: center;
+  text-wrap: balance;
   text-align: center;
   color: var(--text);
   background: var(--surface);
   font-size: 0.85rem;
   font-weight: 600;
+}
+@media (max-width: 22rem) {
+  .trial-notice {
+    min-block-size: calc(2lh + 0.6rem);
+  }
 }
 .app-body {
   min-width: 0;
@@ -556,7 +567,10 @@
   min-width: 0;
 }
 .top-actions .guest {
-  max-width: 9rem;
+  inline-size: 9.25rem;
+}
+.top-actions .guest summary {
+  justify-content: center;
 }
 .shop-tab,
 .language-trigger {
@@ -574,6 +588,7 @@
   text-decoration: none;
 }
 .shop-tab {
+  inline-size: 8.25rem;
   color: var(--reward-ink);
   background: var(--reward-surface);
   border-color: var(--reward-line);
@@ -584,6 +599,7 @@
 }
 .language-trigger {
   gap: 0.32rem;
+  inline-size: 6rem;
 }
 .language-trigger select {
   min-inline-size: 0;
@@ -619,10 +635,17 @@
   }
   .app-top .app-nav {
     inline-size: 100%;
-    grid-auto-columns: auto;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .app-nav > a {
+    min-block-size: max(var(--touch-target), calc(2lh + 0.7rem));
   }
 }
 @media (max-width: 1130px) and (min-width: 801px), (max-width: 535px) {
+  .top-actions .guest,
+  .shop-tab {
+    inline-size: var(--touch-target);
+  }
   .top-actions .account-name {
     position: absolute;
     clip-path: inset(50%);
@@ -650,13 +673,21 @@
   }
   .language-trigger {
     padding: 0 0.34rem;
+    inline-size: 3.375rem;
   }
 }
-@media (min-width: 801px) and (max-width: 960px) {
+@media (max-width: 800px) and (min-height: 511px),
+  (max-width: 510px) and (orientation: portrait) {
+  .app-nav > a {
+    min-block-size: max(3.25rem, calc(17px + 0.91rem + 2lh));
+  }
+}
+@media (min-width: 801px) and (max-width: 960px) and (min-height: 511px) {
   .app-top .app-nav > a {
     flex-direction: column;
     gap: 0.2rem;
     font-size: 0.75rem;
+    min-block-size: calc(17px + 0.9rem + 2lh);
   }
 }
 @media (min-width: 1131px) {
@@ -670,6 +701,10 @@
   }
 }
 @media (forced-colors: active) {
+  .app-nav {
+    background: Canvas;
+    border-color: CanvasText;
+  }
   .app-mark img {
     display: none;
   }

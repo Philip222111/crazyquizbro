@@ -19,7 +19,6 @@ function NextPuzzle({ day }: { day: number }) {
   return (
     <div className="daily-next">
       <small>{t("Übung · Antwort nur in diesem Tab")}</small>
-      <br />
       <small>
         <time dateTime={next.toISOString()}>
           {t("Nächstes Rätsel · {time}", { time })}
@@ -163,7 +162,9 @@ function Puzzle({ account }: { account: string }) {
         <p role="status">{t("Wird geladen …")}</p>
       ) : (
         <>
-          <p>{t(prompts[question.kind], { a: question.a, b: question.b })}</p>
+          <p data-long={question.kind === "doubling"}>
+            {t(prompts[question.kind], { a: question.a, b: question.b })}
+          </p>
           <div className="daily-grid">
             {question.options.map((option, i) => (
               <button
@@ -190,15 +191,19 @@ function Puzzle({ account }: { account: string }) {
               </button>
             ))}
           </div>
-          {result && (
-            <div className="daily-reason" role="status">
-              <b>
-                {t(result.right ? "Richtig" : "Falsch")} · {result.equation}
-              </b>
-              <span>{t(reasons[question.kind])}</span>
+          <div className="daily-feedback">
+            <div role="status">
+              {result && (
+                <div className="daily-reason">
+                  <b>
+                    {t(result.right ? "Richtig" : "Falsch")} · {result.equation}
+                  </b>
+                  <span>{t(reasons[question.kind])}</span>
+                </div>
+              )}
             </div>
-          )}
-          <NextPuzzle day={question.day} />
+            <NextPuzzle day={question.day} />
+          </div>
         </>
       )}
     </section>

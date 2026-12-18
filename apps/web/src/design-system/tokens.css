@@ -94,13 +94,13 @@
   --motion-ui: 150ms;
   --motion-card: 185ms;
   --motion-dialog: 220ms;
-  --motion-page: 155ms;
+  --motion-page: 300ms;
+  --motion-fade: 240ms;
+  --ease-fade: cubic-bezier(0.25, 0.1, 0.25, 1);
   --motion-feedback: 260ms;
   --motion-game: 560ms;
   --motion-background: 6s;
   --motion-indicator: 280ms;
-  --motion-enter: 320ms;
-  --motion-stagger: 45ms;
   --ease-out: cubic-bezier(0.2, 0.75, 0.2, 1);
   --ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);

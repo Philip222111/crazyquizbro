@@ -5,6 +5,7 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -193,7 +194,7 @@ function NameChangeNotice() {
 }
 
 function ApplicationShell() {
-  const { t, label } = useI18n();
+  const { t, label, locale } = useI18n();
   const { profile } = usePlayer();
   const auth = useAuth();
   const features = useCoreFeatures();
@@ -220,12 +221,12 @@ function ApplicationShell() {
   const accountMenu = useRef<HTMLDetailsElement>(null);
   const accountTrigger = useRef<HTMLElement>(null);
   useAudioPage(pathname, frame);
-  usePageMotion(content, pathname, prefs.motion);
+  usePageMotion(content, pathname, prefs.motion, locale);
   useVisualViewport(frame);
   useEffect(() => {
     document.title = title + " | MINDCLASH";
   }, [title]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
     if (content.current?.querySelector(".core-configuration:focus")) return;
