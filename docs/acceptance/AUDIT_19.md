@@ -53,3 +53,11 @@ D02 Aufruf, Ausfall und Wiederholung mit 429, 502, 503, 504 und Offline im Brows
 ## Rangprüfung
 
 F05 Der gezielt beendete Testprozess hatte die letzte Buchung noch nicht bestätigt. Nach Rücknahme der Transaktion und Neustart wurden im Zweierspiel genau zwei Resultate sowie zwei Belohnungen erfasst. [Messung und lokaler Aufbau](AUDIT_ONLINE.md).
+
+## H01-R1 · Hilfe vor der Anmeldung
+
+Delegierte [Entscheidung](../requirements/TASK_AUDIT_19.md) vom 20.12.2026 für den Einladungstest in der Schweiz ab 18 Jahren. Für den eigenen Webhost werden die drei Pfade /help/privacy, /help/terms und /help/contact verwendet. Transport und Zielhost folgen der bestehenden Installation. Freigegebene, vollständige HTTPS-Ziele in VITE_PRIVACY_URL, VITE_TERMS_URL und VITE_CONTACT_URL übersteuern die Verweise. Das externe Prüfskript kontrolliert weiterhin die separate Freigabe dieser externen Adressen. Es prüft keine Rechtskonformität.
+
+Das öffentlich sichtbare Projekt hat eine aktive [Fehlerliste](https://github.com/Philip222111/crazyquizbro/issues). Der Kontakttext verweist dorthin nur für unpersönliche technische Fehler. Kontofragen gehen vertraulich an die einladende Testleitung. Beim Öffnen der Kontaktseite erfolgt kein automatischer Abruf bei GitHub. Keine Kontaktdaten aus Konten oder Git-Metadaten übernommen. Keine externe Nachricht verschickt. Der Browsertest tests/operator.browser.mjs besuchte alle drei Seiten mit Rückweg in sechs Sprachen bei 320 Pixeln vor der Registrierung im separaten Fenster und angemeldet mit isoliertem Profil. Die bestehende Prüfung tests/quality-recovery.browser.mjs deckt externe und ungültige Ziele ab.
+
+Vor dem öffentlichen Betrieb die Identität und Kontaktadresse der tatsächlich verantwortlichen Stelle, Empfänger, Dienstleister, mögliche Verarbeitungsländer, Aufbewahrung und rechtliche Prüfung bestätigen. Die Prüfgrundlage bilden die Hinweise des EDÖB zur [Informationspflicht](https://www.edoeb.admin.ch/de/informationspflicht) und zur [Datenschutzerklärung im Internet](https://www.edoeb.admin.ch/de/datenschutzerklaerungen-im-internet). Keine Angabe über nicht verifizierte Betreiber oder einen überwachten privaten Posteingang. Keine öffentliche Auslieferung veranlasst.

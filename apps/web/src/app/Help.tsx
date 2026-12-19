@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { operatorText } from "../i18n/operator";
+import { Link, useParams } from "react-router-dom";
 import { Card } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { PageLayout } from "./PageLayout";
@@ -12,13 +13,97 @@ function publicPage(value: string | undefined) {
 
 export default function Help() {
   const { t, locale } = useI18n();
+  const { section } = useParams();
+  const notice = operatorText[locale];
   const pages = [
-    [t("Datenschutzerklärung"), publicPage(import.meta.env.VITE_PRIVACY_URL)],
-    [t("Nutzungsbedingungen"), publicPage(import.meta.env.VITE_TERMS_URL)],
-    [t("Kontakt"), publicPage(import.meta.env.VITE_CONTACT_URL)],
+    [
+      t("Datenschutzerklärung"),
+      publicPage(import.meta.env.VITE_PRIVACY_URL),
+      "privacy",
+    ],
+    [
+      t("Nutzungsbedingungen"),
+      publicPage(import.meta.env.VITE_TERMS_URL),
+      "terms",
+    ],
+    [t("Kontakt"), publicPage(import.meta.env.VITE_CONTACT_URL), "contact"],
   ] as const;
+  const active = pages.find(([, , slug]) => slug === section);
+  const date = t("Stand vom {date}", {
+    date: new Intl.DateTimeFormat(locale, {
+      dateStyle: "long",
+      timeZone: "UTC",
+    }).format(new Date("2026-12-20")),
+  });
+  if (active) {
+    const [title, , slug] = active;
+    return (
+      <PageLayout title={title}>
+        <Card>
+          <h2>{notice.scope}</h2>
+          {notice[slug].map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+          {slug === "contact" && (
+            <a
+              href="https://github.com/Philip222111/crazyquizbro/issues"
+              rel="noreferrer"
+            >
+              {notice.issues}
+            </a>
+          )}
+          <p>
+            <small>{date}</small>
+          </p>
+          <div className="ds-actions">
+            <Link className="ds-button ds-button--outline" to="/help">
+              {t("Hilfe und Datenschutz")}
+            </Link>
+            {slug !== "contact" && (
+              <Link className="ds-button ds-button--outline" to="/help/contact">
+                {t("Kontakt")}
+              </Link>
+            )}
+            {slug === "privacy" && (
+              <Link
+                className="ds-button ds-button--outline"
+                to="/settings?bereich=Datenschutz"
+              >
+                {t("Datenschutz")}
+              </Link>
+            )}
+          </div>
+        </Card>
+      </PageLayout>
+    );
+  }
   return (
     <PageLayout title={t("Hilfe und Datenschutz")}>
+      <Card>
+        <h2>{notice.scope}</h2>
+        <div className="ds-actions">
+          {pages.map(([title, url, slug]) =>
+            url ? (
+              <a
+                key={slug}
+                className="ds-button ds-button--outline"
+                href={url}
+                rel="noreferrer"
+              >
+                {title}
+              </a>
+            ) : (
+              <Link
+                key={slug}
+                className="ds-button ds-button--outline"
+                to={"/help/" + slug}
+              >
+                {title}
+              </Link>
+            ),
+          )}
+        </div>
+      </Card>
       <Card>
         <h2>{t("Datenschutz")}</h2>
         <p>
@@ -64,31 +149,7 @@ export default function Help() {
           </Link>
         </div>
       </Card>
-      {pages.some(([, url]) => url) && (
-        <div className="ds-actions">
-          {pages.map(
-            ([title, url]) =>
-              url && (
-                <a
-                  className="ds-button ds-button--outline"
-                  key={title}
-                  href={url}
-                  rel="noreferrer"
-                >
-                  {title}
-                </a>
-              ),
-          )}
-        </div>
-      )}
-      <small>
-        {t("Stand vom {date}", {
-          date: new Intl.DateTimeFormat(locale, {
-            dateStyle: "long",
-            timeZone: "UTC",
-          }).format(new Date("2026-12-16")),
-        })}
-      </small>
+      <small>{date}</small>
     </PageLayout>
   );
 }

@@ -1167,4 +1167,4 @@ Stand 20.12.2026. Der [frühere Stand](../acceptance/QUALITY_STATUS.md) bleibt u
 | Q3-115 | [AUD19-H06](../acceptance/AUDIT_ONLINE.md) | Isolierte Sicherung und Migration geprüft. Vollsicherung und Wiederanlaufvorgaben des Betreibers fehlen. |
 | Q3-116 | [AUD19-H07](../acceptance/AUDIT_ONLINE.md) | Acht Alarmzustellungen lokal quittiert. Betriebszuständigkeit und genehmigter Zustellweg ausstehend. |
 | Q3-117 | [AUD19-H02](../acceptance/AUDIT_19.md) | Isolierte Konten und Mailpit. Der externe Versandweg muss separat freigegeben und geprüft werden. |
-| Q3-119 | [AUD19-H01](../acceptance/AUDIT_19.md) | Drei Betreiberziele und die dazugehörigen Entscheidungen fehlen. Ungültige Adressen werden abgewiesen. |
+| Q3-119 | [AUD19-H01](../acceptance/AUDIT_19.md) | Drei eigene Testseiten in sechs Sprachen geprüft. AUD19-H01-R1 benennt Region, Testgruppe und Anlaufstellen. Bestätigung der Rechts- und Betriebsangaben bleibt offen. |
