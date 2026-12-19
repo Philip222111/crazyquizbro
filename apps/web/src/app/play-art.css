@@ -120,6 +120,18 @@
 
   color-scheme: dark;
 }
+/* Longer access notes grow below the actions when switching languages. */
+.core-play-layout[data-configured="true"]
+  .core-configuration
+  .mode-entry:has(.mode-requirements) {
+  justify-content: start;
+  align-content: start;
+}
+.mode-requirements {
+  max-width: 58ch;
+  font-size: 0.9rem;
+  margin: 1rem 0 0;
+}
 .core-page .core-modes .mode-card {
   background: var(--surface);
   border-color: var(--border);

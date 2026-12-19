@@ -33,6 +33,25 @@ export type TrainingRequest = {
   opponent: string | null;
 };
 
+// A link with its own rules must never inherit a five-second sprint.
+export function trainingFormat(
+  value: unknown,
+  request: TrainingRequest,
+): TrainingFormat {
+  if (
+    request.topic ||
+    request.quickFallback ||
+    request.mastery ||
+    botLevels.some(([id]) => id === request.opponent)
+  )
+    return "bots";
+  if (!value || typeof value !== "object" || !("format" in value))
+    return "bots";
+  return value.format === "sprint" || value.format === "relaxed"
+    ? value.format
+    : "bots";
+}
+
 export function trainingSelection(
   value: unknown,
   request: TrainingRequest,

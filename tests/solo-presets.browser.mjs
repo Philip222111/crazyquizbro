@@ -46,6 +46,8 @@ test(
             has: page.getByText("20", { exact: true }),
           }).selectOption({label: "5"});
         }
+        await page.reload();
+        assert.equal(await page.locator(".core-form select").first().inputValue(), preset);
         const [sent] = await Promise.all([
           page.waitForRequest(r => r.method() === "POST" && r.url().endsWith("/training/matches")),
           page.locator(".core-setup > button.ds-button--primary").click(),

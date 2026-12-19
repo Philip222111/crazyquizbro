@@ -62,6 +62,50 @@ async function isolated(t) {
   });
   return { page, account };
 }
+test("E02 restored variant survives navigation and is scoped to one player", async (t) => {
+  const { page, account } = await isolated(t);
+  await page.route("**/training/availability", (route) =>
+    ok(route, { available: 20 }),
+  );
+  const path = "/play?modus=training";
+  const controls = page.locator(".core-form select");
+  const format = controls.first();
+  const start = page.locator(".core-setup > button.ds-button--primary:enabled");
+  await page.goto(path);
+  const player = account.id;
+  for (const name of ["relaxed", "bots", "sprint"]) {
+    await format.selectOption(name);
+    if (name !== "sprint") await controls.nth(1).selectOption("20");
+    await start.waitFor();
+    await page.reload();
+    assert.equal(await format.inputValue(), name);
+    assert.equal(
+      await controls.nth(1).inputValue(),
+      name === "sprint" ? "5" : "20",
+    );
+    await page.goto("/play");
+    await page.goBack();
+    assert.equal(await format.inputValue(), name);
+  }
+  account.id = "other-guest";
+  await page.reload();
+  assert.equal(await format.inputValue(), "bots");
+  account.id = player;
+  await page.reload();
+  assert.equal(await format.inputValue(), "sprint");
+  await page.addInitScript(() => {
+    const original = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      if (key.endsWith(".training"))
+        throw new DOMException("Unavailable", "SecurityError");
+      return original.call(this, key);
+    };
+  });
+  await page.reload();
+  assert.equal(await format.inputValue(), "bots");
+  await format.selectOption("relaxed");
+  await start.waitFor();
+});
 test("unknown inventory is checked, wider options require proof and short rounds give bonus guidance", async (t) => {
   const { page } = await isolated(t);
   let globalCount = 12;

@@ -11,7 +11,7 @@ import {
   difficulty,
   trainingConfig,
   trainingSelection,
-  type TrainingFormat,
+  trainingFormat,
   type TrainingRequest,
 } from "./trainingSelection";
 import { useTrainingAvailability } from "./useTrainingAvailability";
@@ -43,8 +43,10 @@ export function LocalPlay({
   const { t, label, locale: language, busy: languageBusy } = useI18n();
   const navigate = useNavigate();
   const worlds = useCoreWorlds();
+  const [saved] = useState(() => savedOptions(account));
+  const [format, setFormat] = useState(() => trainingFormat(saved, request));
   const [selection, setSelection] = useState(() =>
-    trainingSelection(savedOptions(account), request),
+    trainingSelection(saved, request),
   );
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -55,15 +57,14 @@ export function LocalPlay({
     try {
       localStorage.setItem(
         "mindclash.core." + account + ".training",
-        JSON.stringify(selection),
+        JSON.stringify({ ...selection, format }),
       );
     } catch {
       /* Preference stays available for the current visit. */
     }
-  }, [account, selection]);
+  }, [account, selection, format]);
   const topics = flattenWorlds(worlds.nodes ?? []);
   const topic = topics.find(({ id }) => id === selection.topic);
-  const [format, setFormat] = useState<TrainingFormat>("bots");
   const count =
     format === "sprint" ? soloPresets.sprint.questionCount : selection.count;
   const formats = {

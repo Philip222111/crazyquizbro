@@ -225,3 +225,38 @@ test(
     }
   },
 );
+
+test("E01 logo stays visible, clickable and keyboard operable across grid breakpoints", async (t) => {
+  const port = await freePort();
+  const server = await createServer({
+    root: fileURLToPath(web),
+    define: { "import.meta.env.VITE_API_URL": '"same-origin"' },
+    server: { host: "127.0.0.1", port, strictPort: true },
+  });
+  await server.listen();
+  t.after(() => server.close());
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    baseURL: "http://127.0.0.1:" + port,
+    reducedMotion: "reduce",
+  });
+  await page.route("**/api/**", (route) =>
+    route.fulfill({ status: 401, json: {} }),
+  );
+  const logo = page.locator(".app-mark");
+  await page.goto("/play");
+  await logo.locator("img").evaluate((img) => img.decode());
+  for (const width of [
+    320, 360, 390, 430, 768, 820, 1024, 1280, 1440, 1920, 2560, 3440,
+  ]) {
+    await page.setViewportSize({ width, height: 800 });
+    const box = await logo.locator("img").boundingBox();
+    assert.ok(box && box.width >= 44 && box.height > 0, String(width));
+    await logo.click({ trial: true });
+    await logo.focus();
+    assert.ok(await logo.evaluate((el) => el === document.activeElement));
+  }
+  await logo.press("Enter");
+  await page.waitForURL("http://127.0.0.1:" + port + "/");
+});
