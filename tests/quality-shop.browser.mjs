@@ -62,6 +62,165 @@ async function isolated(t) {
   });
   return { page, account };
 }
+test("B13 topic thresholds, search, favorites, locale changes and explicit parent fallback", async (t) => {
+  const { page } = await isolated(t);
+  const levels = [0, 1, 4, 5, 9, 10, 19, 20];
+  const locales = ["en", "de", "fr", "it", "es", "pt"];
+  const children = levels.map((count, i) => ({
+    ...topic,
+    name: "Inventory " + count,
+    slug: "inventory-" + count,
+    id: "92377b66-c72a-46dd-b5e8-f6c27589c61" + i,
+    parentId: topic.id,
+    trainingCounts: Object.fromEntries(
+      locales.map((language, j) => [language, levels[(i + j) % levels.length]]),
+    ),
+  }));
+  const imported = {
+    ...topic,
+    name: "Geography",
+    slug: "opentdb-22",
+    parentId: topic.id,
+    id: "92377b66-c72a-46dd-b5e8-f6c27589c690",
+    trainingCounts: {},
+  };
+  const root = {
+    ...topic,
+    trainingCounts: Object.fromEntries(locales.map((lang) => [lang, 50])),
+    children: [...children, imported],
+  };
+  await page.route("**/categories/tree", (r) => ok(r, [root]));
+  await page.route("**/environments/*.webp", (r) => r.abort("failed"));
+  let parentAvailable = 50;
+  await page.route("**/training/availability", (r) => {
+    const { language, categoryIds, rootIds } = r.request().postDataJSON();
+    const child = root.children.find((c) => c.id === categoryIds[0]);
+    return ok(r, {
+      available: child
+        ? (child.trainingCounts[language] ?? 0)
+        : rootIds.length
+          ? parentAvailable
+          : 100,
+    });
+  });
+  const starts = [];
+  await page.route("**/training/matches", (r) => {
+    starts.push(r.request().postDataJSON().config);
+    return unavailable(r);
+  });
+  await page.goto("/universe");
+  const input = page.locator(".core-search input");
+  const toggle = page.locator(".core-world-filter button");
+  const cards = page.locator(".core-world");
+  await input.fill("inventory");
+  await cards.nth(7).waitFor();
+  for (const child of children) {
+    const card = cards.filter({
+      has: page.locator('a[href$="/' + child.slug + '"]'),
+    });
+    await card.locator("button").click();
+  }
+  await toggle.last().click();
+  assert.equal(await cards.count(), 8);
+  for (const lang of locales) {
+    await page.locator(".top-language select").selectOption(lang);
+    await page.waitForFunction(
+      (language) => document.documentElement.lang === language,
+      lang,
+    );
+    assert.equal(await input.inputValue(), "inventory");
+    for (const child of children) {
+      const count = child.trainingCounts[lang];
+      const card = page.locator('.core-world a[href$="/' + child.slug + '"]');
+      assert.ok(
+        (await card.locator("p").innerText()).includes(
+          count < 5 ? count + "/5" : "· " + count,
+        ),
+        lang + " " + count,
+      );
+    }
+    await toggle.first().click();
+    assert.equal(await cards.count(), 5);
+    for (const child of children) {
+      assert.equal(
+        await page
+          .locator('.core-world a[href$="/' + child.slug + '"]')
+          .count(),
+        Number(child.trainingCounts[lang] >= 5),
+      );
+    }
+    await toggle.first().click();
+    assert.equal(await cards.count(), 8);
+  }
+  await page.locator(".top-language select").selectOption("en");
+  await page.waitForFunction(() => document.documentElement.lang === "en");
+  const training = "/play?modus=training&welt=";
+  const topicInput = page.locator(".core-form select").nth(3);
+  const start = page.locator(".core-setup > button.ds-button--primary");
+  for (const child of [...children, imported]) {
+    const count = child.trainingCounts.en ?? 0;
+    await page.goto("/universe/quality/" + child.slug);
+    const link = page.locator(".core-world-actions a");
+    assert.equal(
+      await link.getAttribute("href"),
+      training + (count < 5 ? topic.id : child.id),
+    );
+    if (count < 5) assert.match(await link.innerText(), /Quality/);
+    await page.goto(training + child.id);
+    await page
+      .locator('.core-form option[value="' + child.id + '"]')
+      .waitFor({ state: "attached" });
+    await page
+      .locator('.core-setup [role="status"]')
+      .filter({ hasText: new RegExp(count + " questions") })
+      .waitFor();
+    assert.equal(await topicInput.inputValue(), child.id);
+    assert.equal(await start.isEnabled(), count >= 5);
+    for (const n of [5, 10, 20]) {
+      const option = page
+        .locator(".core-form select")
+        .nth(1)
+        .locator("option")
+        .filter({ hasText: new RegExp("^" + n + "$") });
+      assert.equal(await option.isDisabled(), count < n);
+    }
+    if (count < 5) {
+      await page.locator("button[data-parent-topic]").waitFor();
+      assert.equal(await topicInput.inputValue(), child.id);
+    }
+  }
+  assert.deepEqual(starts, []);
+  await page.locator("button[data-parent-topic]").click();
+  await page
+    .locator('.core-setup [role="status"]')
+    .filter({ hasText: /50 questions/ })
+    .waitFor();
+  assert.equal(await topicInput.inputValue(), topic.id);
+  await start.click();
+  await page.locator(".core-setup [role=alert]").waitFor();
+  assert.equal(starts.length, 1);
+  assert.deepEqual(starts[0].rootIds, [topic.id]);
+  assert.deepEqual(starts[0].categoryIds, []);
+  // Stale discovery totals must not cause an unverified world switch.
+  parentAvailable = 4;
+  const limited = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/training/availability") &&
+      response.request().postDataJSON().rootIds?.includes(topic.id),
+  );
+  await page.goto(training + imported.id);
+  await limited;
+  await page
+    .locator(".core-setup button.ds-button--outline")
+    .filter({ hasText: /All/ })
+    .first()
+    .waitFor();
+  assert.equal(await topicInput.inputValue(), imported.id);
+  assert.equal(await page.locator("button[data-parent-topic]").count(), 0);
+  assert.equal(await start.isDisabled(), true);
+  assert.equal(starts.length, 1);
+});
+
 test("E02 restored variant survives navigation and is scoped to one player", async (t) => {
   const { page, account } = await isolated(t);
   await page.route("**/training/availability", (route) =>

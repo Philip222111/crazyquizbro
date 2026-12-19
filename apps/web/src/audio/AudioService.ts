@@ -192,13 +192,15 @@ export class AudioService {
     this.context = undefined;
     this.buses = undefined;
     this.resume = undefined;
-    this.cueStarted.clear();
-    this.nextCue = 0;
     void context?.close().catch(() => {});
   }
 
   private stopNotes() {
     this.generation++;
+    // Suspended contexts can retain their clock position. Cancelled notes
+    // must not suppress the first legitimate cue after focus or unmute.
+    this.nextCue = 0;
+    this.cueStarted.clear();
     for (const oscillator of this.notes) {
       try {
         oscillator.stop();

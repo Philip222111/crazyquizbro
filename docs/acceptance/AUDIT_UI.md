@@ -2,6 +2,32 @@
 
 Stand 20.12.2026. Lokale Prüfung unter Windows mit temporären Browserprofilen, kontrollierten Antworten und getrennten PostgreSQL-Testschemata. Es wurden keine persönlichen Profile, Gastpartien oder Ranglisten verändert. Die Anwendungsänderungen betreffen Darstellung, Eingaben und Navigation. Die Serverregeln für Anmeldung, Freigaben, Zeit, Auswertung, Bots und Rang bleiben unverändert.
 
+## B13 · Themenbestand und Wechsel der Wissenswelt
+
+Die [Zählung des veröffentlichten Bestands](AUDIT_BANK.md) erfasst 24 Zusatzthemen mit leeren Sprachzählern. Die Zuordnung folgt dem [Importkatalog](../../scripts/content-importers/opentdb/catalog.mjs). Für alle 24 gilt dieselbe Regel. Die englischen Einzelfassungen bleiben der jeweiligen Quelle zugeordnet. Im gemeinsamen Testbestand zählt der [Server](../../apps/server/src/game/questions.ts) nur freigegebene, spielbare Gruppen mit allen sechs Fassungen derselben Kennung, Kategorie und Stufe. Ein übersetzter Kategoriename erzeugt keine zusätzlichen Fragen. Kein Import, keine Änderung der Freigaberegel.
+
+| Oberwelt | Zusatzthemen und Open-Trivia-IDs |
+| --- | --- |
+| Kuriositäten | Allgemeinwissen 9, Prominente 26 |
+| Literatur | Bücher 10, Comics 29 |
+| Film und Serien | Film 11, Fernsehen 14, Anime und Manga 31, Zeichentrick und Animation 32 |
+| Musik | Musik 12 |
+| Kunst und Kultur | Musical und Theater 13, Kunst 25 |
+| Gaming | Videospiele 15, Brettspiele 16 |
+| Wissenschaft | Wissenschaft und Natur 17 |
+| Technologie | Computer 18, Fahrzeuge 28, Geräte 30 |
+| Mathematik | Mathematik 19 |
+| Mystery | Mythologie 20 |
+| Sport | Sport 21 |
+| Geografie | Geografie 22 |
+| Geschichte | Geschichte 23 |
+| Politik | Politik 24 |
+| Natur und Tiere | Tiere 27 |
+
+Der vorhandene Filter «Nur spielbar» lässt ab fünf Fragen die jeweilige Sprache zu. Bei leerer Sprachzählung oder weniger als fünf Aufgaben zeigt die Karte die verfügbare Zahl im Verhältnis zu den benötigten fünf. Fehlt die Bestandsinformation selbst, bleibt die Anzeige «Bestand unbekannt». Das gilt auch für «Optische Täuschungen». Auf der Detailseite trägt der alternative Einstieg den Namen der Oberwelt. Ein direkter Trainingseinstieg bleibt beim ausgewählten Unterthema. Die gesonderte Prüfung der Oberwelt berücksichtigt Sprache, Zeit und alle Stufen. Erst nach Wahl der Alternative ändert sich die Auswahl. Der Start verlangt einen weiteren Klick.
+
+Die Browserprüfung in `tests/quality-shop.browser.mjs` nutzt 0, 1, 4, 5, 9, 10, 19 und 20 als wechselnde Sprachzähler sowie einen leeren Zähler für die Importkategorie 22. Sie prüft Suche, Favoriten, den Spielbarkeitsfilter, Detail- und Trainingslinks, erlaubte Fragenzahlen und die übermittelte Oberwelt. Bei gesperrten Umgebungsbildern bleibt der Einstieg verfügbar. Dabei zeigte sich in Firefox ein Fehler beim Drücken des Favoritensterns. Die Taste sprang um 23 px nach unten, wodurch die Themenkarte den Klick erhielt. Die Zentrierung in `core.css` ist nun unabhängig von der Animation beim Drücken.
+
 ## E01 bis E05
 
 - **E01** Die verlinkte SVG-Grafik hatte in Firefox trotz geladener Datei eine Breite von 0. Die Marke erhält im Navigationsraster eine eigene Breite. Der Test prüft Grafik, Abmessungen, Tastaturfokus, erreichbare Klickfläche und den Weg zur Startseite. Alle neun zuvor abgebrochenen Firefox-Layoutfälle durchlaufen die Messung bis zum Ende. Die Positionsgrenze bleibt bei 1 px.
@@ -21,11 +47,11 @@ Ein separat geöffneter Tab bildet keine Duplikation durch das Browsermenü ab. 
 
 ## G01 bis G06
 
-- **G01** In Chromium, Firefox und WebKit wurden jeweils 17 Layout- und Bewegungstests bestanden. Die Logo-Prüfung umfasst 320, 360, 390, 430, 768, 820, 1’024, 1’280, 1’440, 1’920, 2’560 und 3’440 CSS-Pixel. Weitere Prüfungen verwenden ausgewählte Ansichtsgrössen. Mobilansichten im Desktop-Browser sind Emulation. Physische iOS- und Android-Geräte samt Tastatur, Drehung und sicheren Bildschirmrändern bleiben offen.
-- **G02 · offen** Tastatur, Fokus, Dialogrückkehr und Statusmeldungen wurden automatisiert geprüft. Es liegt kein beobachteter Durchlauf mit hörbarem Screenreader vor.
-- **G03** Bei 200 % Schrift und erzwungenen Systemfarben führen Tab und Umschalt-Tab in en, de, fr, it, es und pt durch die Antwortfelder. Die Prüfung umfasst Sichtbarkeit am Fokuspunkt, abgeschnittene Inhalte, horizontales Überlaufen und Auswahl mit Eingabetaste oder Leertaste. Weitere deutsche Szenarien prüfen den Rücksprung mit Escape nach Einladungsfehler, Shop und Rangliste.
+- **G01** In Chromium, Firefox und WebKit wurden jeweils 17 Layout- und Bewegungstests bestanden. Die Logo-Prüfung umfasst 320, 360, 390, 430, 768, 820, 1’024, 1’280, 1’440, 1’920, 2’560 und 3’440 CSS-Pixel. Alle drei Browser prüften ausserdem eine Antwort und das Öffnen der Auswertung per Touch bei 390 × 844, 844 × 390, 390 × 430 und 320 × 640. Mobilansichten im Desktop-Browser sind Emulation. Physische iOS- und Android-Geräte samt Tastatur, Drehung und sicheren Bildschirmrändern bleiben offen.
+- **G02 · offen** Tastatur, Fokus, Dialogrückkehr und Statusmeldungen wurden automatisiert geprüft. Die Uhr hat `aria-live="off"`. Die gesonderte Statusmeldung kündigt bei zwölf Sekunden Laufzeit nur zehn und fünf Sekunden sowie den Ablauf an. Der Barrierefreiheitsbaum enthält den Lösungshinweis erst nach der Auflösung. Es liegt kein beobachteter Durchlauf mit hörbarem Screenreader vor.
+- **G03** Bei 200 % Schrift und erzwungenen Systemfarben führen Tab und Umschalt-Tab in en, de, fr, it, es und pt durch die Antwortfelder. Die Prüfung umfasst Sichtbarkeit am Fokuspunkt, abgeschnittene Inhalte, horizontales Überlaufen und Auswahl mit Eingabetaste oder Leertaste. Weitere deutsche Szenarien prüfen den Rücksprung mit Escape nach Einladungsfehler, Shop und Rangliste. Bei Sprachwechsel über einen zweiten Tab in allen sechs Sprachen blieben der Fokus der Weltensuche, der Text, die Markierung von Zeichen 2 bis 7 und die Scrollposition in allen drei Browsern erhalten.
 - **G04** Zusätzlich zu Guthaben und Kaufaktion enthalten die Bildprüfungen acht geprüfte Referenzen für Start, Weltendetail, Training, Mehrspielerlobby, aktive Antworten, Auflösung, Ergebnis und Ladefehler. Grundlage sind deutsche Testdaten in Chromium bei 390 × 844, feste Uhr, geladene Schriften und reduzierte Bewegung. Die Referenzen speichern pro Ausschnitt 32 × 12 Pixel. Ein Raster aus neun Punkten prüft Mitte und Randbereiche des Bedienelements. Eine absichtlich verdeckte Kaufaktion muss sowohl an der Trefferprüfung als auch am Bildvergleich scheitern.
-- **G05 · teilweise** Der Test beobachtet die Tonereignisse und sichtbaren Bestätigungen. Die Hörprobe mit Lautsprecher und Kopfhörer auf realen Geräten steht aus.
+- **G05 · teilweise** Firefox unterdrückte bei Rückkehr gelegentlich das erste Ereignis, weil die unterbrochene Audiouhr noch die zeitliche Sperre bereits abgebrochener Töne enthielt. Das Stoppen löscht jetzt auch diese Sperre. Die Web-Audio-Prüfung nutzt die aktuellen Navigationsziele Gameplay und Start. Chrome und Firefox prüften native Tonerzeugung, Lautstärke, Stummschaltung, erneutes Laden und doppelte Bestätigung. WebKit bot unter Windows keinen `AudioContext`. Hier wurde das Verhalten ohne Ton geprüft. Die Hörprobe mit Lautsprecher und Kopfhörer auf realen Geräten steht aus.
 - **G06** Die Bewegungstests vergleichen die auf Millisekunden normalisierten CSS-Zeiten in der Produktionsausgabe mit 300 ms für Seiten sowie 240 ms für Sprache und Reiter. Sie prüfen auch die reduzierte und deaktivierte Bewegung. Die Frage schliesst in 20 kontrollierten Abläufen mit und ohne Hintergrundlast sowie einem Echtzeitdurchlauf einmal. Eine physische Energiemessung ist damit nicht abgedeckt.
 
 ## I04 · Wiederverwendbare Farben
@@ -36,7 +62,7 @@ Der Zwischenstand Q3 nannte 345 unterschiedliche Hexschreibweisen. Die Textsuche
 
 ## K16 bis K19
 
-- **K16** Der vorhandene Vektorastronaut mit Ausrüstung zeigt Rakete, Schloss, Pokal, Herz, Handschlag oder Krone. Die bestätigte Eingabe signalisiert keine Richtigkeit. Sieg, Niederlage und Unentschieden stammen aus dem bestätigten Ergebnis. Die statische Darstellung erhält die Symbole und bleibt bei 320 px ausserhalb der Antworten. Für den persönlichen Rekord steht `PilotReaction` mit `mood="record"` bereit.
+- **K16** Der vorhandene Vektorastronaut mit Ausrüstung zeigt Rakete, Schloss, Pokal, Herz, Handschlag oder Krone. Die bestätigte Eingabe signalisiert keine Richtigkeit. Sieg, Niederlage und Unentschieden stammen aus dem bestätigten Ergebnis. Die statische Darstellung erhält die Symbole und bleibt bei 320 px ausserhalb der Antworten. Die Krone in `StudyPanel` setzt einen bestätigten verbesserten Rekord der aktuellen Partie voraus.
 - **K17** Die Weltendetailseite verbindet den lokalisierten Namen und das Symbol mit der vorhandenen Planetenposition. Die Lichtfarbe folgt der Welt. Alle 24 Welten verfügen über unterscheidbare Symbole, eigene Akzentwerte und eine Planetenposition. Die Grafik wird unabhängig vom Inhalt dekodiert. Erzwungene Systemfarben und niedrige Qualität schalten den Hintergrund aus.
 - **K18** Die Eingabe löst den Auswahlton aus. Die erste Serverbestätigung derselben Frage löst den Schlosston aus, unabhängig davon, ob zuerst die HTTP-Antwort oder das Live-Update eintrifft. Die Auflösung steuert den Ergebniston der Frage. Der Übergang zum abgeschlossenen Match löst den Abschlusston aus. Die erste Synchronisierung nach Verbindungsverlust setzt den Vergleichsstand neu. Der Browser prüft beide Empfangsreihenfolgen, doppelte Versionen, stumme Auswertung, Verbindungsabbruch und erneuten Abschluss.
 - **K19** Name, Bot-Kennzeichnung, Stufe und Verhaltensprofil bleiben während der Runde sichtbar. Vier unterschiedliche Symbole begleiten die übersetzten Spielweisen. Der Status zeigt nur die serverseitig bestätigte Antwortabgabe. Die bestehende Simulation vergleicht zusätzlich Treffer und Zeit nach Verhaltensprofil. Bei allen fünf Stufen antworteten tempoorientierte Bots im Median vor ausgeglichenen und diese vor methodischen Bots.

@@ -447,7 +447,7 @@ test(
       Number(hasAudio),
     );
 
-    await page.getByRole("link", { name: "Darstellung", exact: true }).click();
+    await page.getByRole("link", { name: "Gameplay", exact: true }).click();
     await page.getByLabel("Grafikqualität").selectOption("low");
     await page.getByLabel("Animationen", { exact: true }).selectOption("off");
     await page.getByLabel("Hintergrundeffekte").selectOption("reduced");
@@ -468,7 +468,7 @@ test(
       .getByRole("navigation", { name: "Hauptnavigation" })
       .getByRole("link", { name: "Spielen", exact: true })
       .click();
-    await page.getByRole("heading", { name: "Spielen", level: 1 }).waitFor();
+    await page.getByRole("heading", { name: "Wähle deinen Spielmodus", level: 1 }).waitFor();
     assert.equal(await page.evaluate(() => window.motionTrace.length), 0);
     await page.evaluate(() =>
       localStorage.setItem(
@@ -483,9 +483,9 @@ test(
     );
     await page
       .getByRole("navigation", { name: "Hauptnavigation" })
-      .getByRole("link", { name: "Dashboard", exact: true })
+      .getByRole("link", { name: "Start", exact: true })
       .click();
-    await page.getByRole("heading", { name: "Dashboard", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Bereit zum Abheben?", exact: true }).waitFor();
     await page.waitForFunction(() => window.motionTrace.length > 0);
     const motions = await page.evaluate(() => window.motionTrace.length);
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -493,7 +493,7 @@ test(
       .getByRole("navigation", { name: "Hauptnavigation" })
       .getByRole("link", { name: "Spielen", exact: true })
       .click();
-    await page.getByRole("heading", { name: "Spielen", level: 1 }).waitFor();
+    await page.getByRole("heading", { name: "Wähle deinen Spielmodus", level: 1 }).waitFor();
     assert.equal(await page.evaluate(() => window.motionTrace.length), motions);
     assert.ok(
       await page.evaluate(() =>

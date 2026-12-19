@@ -529,7 +529,8 @@
 .core-page .ds-world :is(h2,h3) { font: 700 1rem/1.25 var(--font-display); margin: 0; overflow-wrap: anywhere; }
 .core-world > button {
   top: 50%;
-  transform: translateY(-50%);
+  /* Keep centering independent of the pressed-state transform. */
+  translate: 0 -50%;
   border-radius: var(--action-radius);
   background: var(--action-surface);
 }

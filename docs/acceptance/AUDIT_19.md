@@ -41,3 +41,7 @@ Die Anfragelast der synthetischen Profilsuite löste HTTP 429 aus. Die isolierte
 ## I01 und I03 · Verträge und Zuständigkeiten
 
 Die gemeinsamen Antwortschemata prüfen Training (Katalog, Verfügbarkeit, Statistiken, Lernen und Befehle), Match (Zustand, Ergebnis, Befehlsbestätigung und bestehendes Meldeticket) sowie öffentliche und eigene Profile, Bearbeitung, Vorschau, Löschbestätigung und Export. Der Export prüft die Version 1 und die Konto-ID. Öffentliche Profile verwerfen unbekannte Felder. Historische Antworten ohne schemaVersion bleiben lesbar. Der Client behandelt ungültige Antworten über die vorhandenen Fehlerpfade. Verifikation mit tests/audit-contracts.test.mjs, tests/training.integration.mjs und acht Browserdateien für Profile, Lernen, Freunde, Spielernamen, Sprachen, Warteschlange, visuelle Prüfung und Szenarien. Die Browsergruppe ergab 37/37. [I03](AUDIT_ONLINE.md) begründet die gemeinsamen Beschriftungen und den Erhalt der übrigen Module.
+
+## Grenzfälle beim Einstieg
+
+B13 unter 5 Aufgaben zeigt den verfügbaren Anteil, ab 5 ist der Einstieg möglich. Der explizite Wechsel zur Oberwelt bleibt wählbar. G03 mit Textauswahl und zweitem Tab in allen sechs Sprachen geprüft. Ausführliche Nachweise unter [Bedienung](AUDIT_UI.md).

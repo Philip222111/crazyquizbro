@@ -51,7 +51,7 @@ before(async () => {
           if (id.endsWith("/src/start.ts"))
             return source.replace(
               'import("./main")',
-              '(location.pathname === "/isolated" ? import("./quality-scenes.jsx") : import("./main"))',
+              '(location.pathname === "/isolated" ? import("./quality-scenes.jsx").catch(error => { window.sceneError = error.message; throw error; }) : import("./main"))',
             );
         },
       },
@@ -67,17 +67,26 @@ after(async () => {
 
 async function scenario(
   t,
-  { app = false, fake = false, width = 390, height = 844, locale = "de" } = {},
+  {
+    app = false,
+    fake = false,
+    width = 390,
+    height = 844,
+    locale = "de",
+    hasTouch = false,
+  } = {},
 ) {
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     baseURL: origin,
     viewport: { width, height },
+    hasTouch,
     reducedMotion: "reduce",
   });
+  const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   t.after(async () => {
-    await page.close();
+    await context.close();
     assert.deepEqual(errors, []);
   });
   page.setDefaultTimeout(25000);
@@ -92,7 +101,8 @@ async function scenario(
   }
   if (app) return page;
   await page.goto("/isolated");
-  await page.waitForFunction(() => !!window.scenes, null, { polling: 50 });
+  await page.waitForFunction(() => !!window.scenes || !!window.sceneError, null, { polling: 50 });
+  assert.equal(await page.evaluate(()=>window.sceneError),undefined);
   return page;
 }
 
@@ -162,6 +172,126 @@ test("Q3-104 real wall-clock deadline closes answers exactly once", async (t) =>
 });
 
 const ok = (route, data) => route.fulfill({ json: { success: true, data } });
+
+test("G01 emulated taps in portrait, landscape and a shortened viewport", async (t) => {
+  const page = await scenario(t, { hasTouch: true });
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [390, 430],
+    [320, 640],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await openQuestion(page, 60000);
+    const button = page.locator(".match-answer").last();
+    const box = await button.boundingBox();
+    assert.ok(box.height >= 44 && box.width >= 44);
+    await button.tap();
+    assert.deepEqual(await page.evaluate(() => window.probe.answers), ["4"]);
+    await page.evaluate(() => window.scenes.result());
+    const review = page.locator(".answer-review summary");
+    await review.tap();
+    await page.locator(".answer-review li").waitFor();
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+});
+
+test("G02 accessible tree and clock announcements only expose confirmed states", async (t) => {
+  const page = await scenario(t, { fake: true });
+  await openQuestion(page, 12000);
+  const timer = page.getByRole("timer");
+  assert.equal(await timer.getAttribute("aria-live"), "off");
+  const status = page.locator(".match-clock [role=status]");
+  for (const second of [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]) {
+    await page.clock.runFor(1000);
+    const message = await status.textContent();
+    if (second === 0) assert.match(message, /abgelaufen/);
+    else if (second === 5 || second === 10)
+      assert.match(message, new RegExp("^" + second + " Sekunden"));
+    else assert.equal(message, "");
+  }
+  const tree = () => page.locator(".match-question").ariaSnapshot();
+  assert.doesNotMatch(await tree(), /Richtige Lösung|innerste Planet/);
+  await page.evaluate(() => window.scenes.question(60000, "locked"));
+  await page
+    .locator(".match-submission [role=status]")
+    .filter({ hasText: /gespeichert/ })
+    .waitFor();
+  assert.match(await tree(), /Merkur Gespeichert/);
+  assert.doesNotMatch(await tree(), /Richtige Lösung|innerste Planet/);
+  await page.evaluate(() => window.scenes.question(60000, "resolved"));
+  await page
+    .locator('.answer-reveal [role=status][aria-atomic="true"]')
+    .waitFor();
+  assert.match(await tree(), /Merkur Richtige Lösung/);
+});
+
+test("G03 a locale update from a second tab preserves the active search field, selection and scroll", async (t) => {
+  const page = await scenario(t, { app: true, width: 390, height: 590 });
+  const second = await page.context().newPage();
+  await second.route("**/locale-test", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: "<!doctype html><title>Locale test</title>",
+    }),
+  );
+  await second.goto("/locale-test");
+  await page.bringToFront();
+  await page.route("**/play/features", (r) =>
+    ok(r, { training: true, online: true }),
+  );
+  await page.route("**/categories/tree", (r) =>
+    ok(
+      r,
+      Array.from({ length: 14 }, (_, i) => ({
+        id: "92377b66-c72a-46dd-b5e8-f6c27589c6" + String(10 + i),
+        name: "Inventory " + i,
+        slug: "inventory-" + i,
+        description: "",
+        themeColor: "",
+        iconRef: "",
+        parentId: null,
+        children: [],
+        sortOrder: i,
+      })),
+    ),
+  );
+  await page.goto("/universe");
+  await enlarge(page);
+  const input = page.locator(".core-search input");
+  await input.fill("inventory");
+  await page.locator(".core-world").nth(13).waitFor();
+  await input.evaluate((el) => {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    el.setSelectionRange(2, 7);
+  });
+  const selection = () =>
+    input.evaluate((el) => [
+      document.activeElement === el,
+      el.value,
+      el.selectionStart,
+      el.selectionEnd,
+      scrollY,
+    ]);
+  const initial = await selection();
+  assert.deepEqual(initial.slice(0, 4), [true, "inventory", 2, 7]);
+  for (const locale of ["en", "fr", "it", "es", "pt", "de"]) {
+    await second.evaluate(
+      (lang) => localStorage.setItem("mindclash.locale", lang),
+      locale,
+    );
+    await page.waitForFunction(
+      (lang) => document.documentElement.lang === lang,
+      locale,
+    );
+    assert.deepEqual(await selection(), initial, locale);
+    await focusVisible(input);
+  }
+});
 
 test("Q3-105 start: keyboard activates the training configuration", async (t) => {
   const page = await scenario(t, { app: true });
@@ -469,6 +599,17 @@ test("G04 stable visual references for eight guest and multiplayer states", asyn
     );
     await assertUncovered(control);
     await verifyImage(area, auditReferences[name]);
+    if (await control.isEnabled()) {
+      const { width, height } = await control.boundingBox();
+      for (const [x, y] of [
+        [12, 8],
+        [width / 2, height / 2],
+        [width - 12, height - 8],
+      ]) {
+        // Exercise Playwright's real hit testing without submitting the answer.
+        await control.click({ position: { x, y }, trial: true, timeout: 2000 });
+      }
+    }
   };
   const page = await appPage(t, "/");
   await page.locator('[data-scene="home"]').waitFor();
