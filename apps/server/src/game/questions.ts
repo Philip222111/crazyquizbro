@@ -173,9 +173,7 @@ export function timedQuestion(mode: keyof typeof readingLimits) {
     AND ${prompt} + qopts.characters <= ${limit.total})`;
 }
 
-export function eligibleReleases(date: Date, format: EngineConfig["format"]) {
-  const day = eligibilityDay(date);
-  return Prisma.sql`
+const releaseRows = Prisma.sql`
     FROM "Question" q
     ${releaseFields}
     LEFT JOIN "QuestionCanonicalAlias" alias ON alias."questionId"=q.id AND alias.version=q."publishedVersion"
@@ -192,10 +190,15 @@ export function eligibleReleases(date: Date, format: EngineConfig["format"]) {
       ) answer
     ) qopts
     WHERE q."publishedVersion" IS NOT NULL
-      AND q."developmentKey" IS NULL AND q.status NOT IN ('ARCHIVED','REJECTED')
+      AND q."developmentKey" IS NULL AND q.status NOT IN ('ARCHIVED','REJECTED')`;
+
+const validOptions = Prisma.sql`qopts.total BETWEEN 2 AND 6 AND qopts.correct = 1`;
+
+export function eligibleReleases(date: Date, format: EngineConfig["format"]) {
+  const day = eligibilityDay(date);
+  return Prisma.sql`${releaseRows}
       AND ${sharedCatalogue(day)}
-      AND qopts.total BETWEEN 2 AND 6
-      AND qopts.correct = 1
+      AND ${validOptions}
       AND ${usableRelease(day, format)}`;
 }
 
@@ -255,11 +258,33 @@ export async function trainingInventory(
   const rows = await tx.$queryRaw<
     { topic: string; language: Locale; count: number }[]
   >`
-    ${categories}, links AS MATERIALIZED (${topicLinks}), pool AS MATERIALIZED (
+    ${categories}, links AS MATERIALIZED (${topicLinks}),
+    -- This read already visits every locale. Retain the narrow projection for
+    -- the six-language grouping instead of scanning full revisions twice.
+    candidates AS MATERIALIZED (
       SELECT a.root, a.id, release.source AS source,
-        split_part(lower(release.language),'-',1) AS language,
+        release.language AS code, release.difficulty AS level,
+        release.editorial->'international'->>'canonicalId' AS fact,
+        release.editorial->'international'->'languageSpecific' = 'false'::jsonb AS shared,
+        ${validOptions} AS playable,
         ${canonicalRelease} AS canonical
-      ${eligibleReleases(date, "MULTIPLE_CHOICE")}
+      ${releaseRows}
+        AND ${usableRelease(eligibilityDay(date), "MULTIPLE_CHOICE")}
+    ), pool AS (
+      SELECT root, id, source, split_part(lower(code),'-',1) AS language, canonical
+      FROM candidates
+      WHERE playable AND (
+        NOT EXISTS (SELECT 1 FROM "TrialFingerprint")
+        OR (shared AND code = ANY(${[...supportedLocales]}::text[])
+          AND (fact,id,level) IN (
+            SELECT fact,id,level FROM candidates
+            WHERE shared AND code = ANY(${[...supportedLocales]}::text[])
+            GROUP BY fact,id,level
+            HAVING count(*)=${supportedLocales.length}
+              AND count(DISTINCT code)=${supportedLocales.length}
+          )
+        )
+      )
     )
     SELECT topic, language, count(DISTINCT canonical)::int AS count
     FROM pool LEFT JOIN links ON links.source = pool.source

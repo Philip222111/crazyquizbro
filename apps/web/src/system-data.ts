@@ -127,6 +127,26 @@ function categoryTree(value: unknown): CategoryNode[] {
 }
 
 let cachedTree: { roots: CategoryNode[]; expiresAt: number } | undefined;
+let pendingTree: ReturnType<typeof loadTree> | undefined;
+
+function loadTree() {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const result = api.get(CATEGORY_PATH + "/tree", categoryTree, { signal })
+    .then((roots) => {
+      // A cancelled read must never replace a newer projection, even if the
+      // transport has finished transferring the body when cancellation arrives.
+      signal.throwIfAborted();
+      cachedTree = roots.length
+        ? { roots, expiresAt: Date.now() + 10_000 }
+        : undefined;
+      return roots;
+    })
+    .finally(() => {
+      if (pendingTree?.controller === controller) pendingTree = undefined;
+    });
+  return { controller, result, readers: 0 };
+}
 
 export async function getCategoryTree(
   signal: AbortSignal,
@@ -146,13 +166,23 @@ export function localizeTree(roots: CategoryNode[], locale: Locale) {
 
 export async function getCategoryRoots(signal: AbortSignal, reuse = true) {
   signal.throwIfAborted();
-  if (reuse && cachedTree && cachedTree.expiresAt > Date.now())
+  if (!pendingTree && reuse && cachedTree && cachedTree.expiresAt > Date.now())
     return cachedTree.roots;
-  const roots = await api.get(CATEGORY_PATH + "/tree", categoryTree, {
-    signal,
+  const read = pendingTree ??= loadTree();
+  read.readers++;
+  return new Promise<CategoryNode[]>((resolve, reject) => {
+    function abort() {
+      reject(signal.reason);
+      if (--read.readers === 0 && pendingTree === read) {
+        pendingTree = undefined;
+        read.controller.abort();
+      }
+    }
+    signal.addEventListener("abort", abort, { once: true });
+    void read.result.then(resolve, reject).finally(() => {
+      signal.removeEventListener("abort", abort);
+    });
   });
-  cachedTree = { roots, expiresAt: Date.now() + 10000 };
-  return roots;
 }
 
 export async function getFeaturedCategories(

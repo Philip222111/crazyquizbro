@@ -1,11 +1,18 @@
 import { useLocation } from "react-router-dom";
-import { KnowledgePassport } from "../profiles/ProfileArt";
-import "../profiles/profiles.css";
+import { lazy, Suspense } from "react";
 import { useAuth } from "../auth/AuthProvider";
 import { usePlayer } from "../profiles/PlayerProvider";
 import { useI18n } from "../i18n/LanguageProvider";
 import { FlightDeck } from "./FlightDeck";
 import "./core.css";
+
+const KnowledgePassport = lazy(async () => {
+  const [art] = await Promise.all([
+    import("../profiles/ProfileArt"),
+    import("../profiles/profiles.css"),
+  ]);
+  return { default: art.KnowledgePassport };
+});
 
 export default function CoreHome() {
   const { t } = useI18n();
@@ -28,7 +35,9 @@ export default function CoreHome() {
         profile?.id === state.user.id &&
         profile.settings.showInterestsOnDashboard &&
         profile.interestTopics.length > 0 && (
-          <KnowledgePassport topics={profile.interestTopics} />
+          <Suspense fallback={null}>
+            <KnowledgePassport topics={profile.interestTopics} />
+          </Suspense>
         )}
     </article>
   );

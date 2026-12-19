@@ -99,7 +99,20 @@ export class CategoriesService {
     () => trainingInventory(this.prisma.db, new Date()), 10_000,
   );
 
-  async tree(depth = CATEGORY_TREE_MAX_DEPTH) {
+  // Collapse bursts from simultaneous clients. Only share in-flight reads:
+  // permissions, matching and cached topic totals have separate lifetimes.
+  private readonly pendingTrees = new Map<number, Promise<CategoryNode[]>>();
+
+  tree(depth = CATEGORY_TREE_MAX_DEPTH) {
+    let read = this.pendingTrees.get(depth);
+    if (!read) {
+      read = this.loadTree(depth).finally(() => this.pendingTrees.delete(depth));
+      this.pendingTrees.set(depth, read);
+    }
+    return read;
+  }
+
+  private async loadTree(depth: number) {
     const rows = await this.prisma.db.$queryRaw<PublicCategory[]>`
       WITH RECURSIVE tree AS (
         SELECT id, 1 AS depth FROM "Category" WHERE active AND "parentId" IS NULL

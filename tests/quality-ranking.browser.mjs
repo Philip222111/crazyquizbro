@@ -7,7 +7,7 @@ import { freePort } from "./system-fixture.mjs";
 
 const web = new URL("../apps/web/", import.meta.url);
 const require = createRequire(new URL("package.json", web));
-const { createServer } = await import(
+const { createServer, normalizePath } = await import(
   pathToFileURL(require.resolve("vite")).href
 );
 
@@ -103,7 +103,9 @@ test("Q3-066/067 responsive, keyboard-operable outcome details in all six locale
 test("Q3-083/095 only the current read key can publish, hidden tabs suspend polling", async (t) => {
   const port = await freePort();
   const origin = "http://127.0.0.1:" + port;
-  const module = fileURLToPath(new URL("src/quality-ranking-probe.js", web));
+  const module = normalizePath(
+    fileURLToPath(new URL("src/quality-ranking-probe.js", web)),
+  );
   const vite = await createServer({
     root: fileURLToPath(web),
     define: { "import.meta.env.VITE_API_URL": '"same-origin"' },
