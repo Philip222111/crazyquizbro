@@ -1,3 +1,5 @@
+import { ModeBest } from "../training/Progress";
+import { useLearning } from "../training/useLearning";
 import {
   ArrowLeft,
   ArrowRight,
@@ -121,6 +123,7 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
 }
 
 export function ModeGallery({ selected }: { selected?: Mode }) {
+  const stats = useLearning(!selected);
   const { t } = useI18n();
   const available = useAvailableModes();
   return (
@@ -137,6 +140,7 @@ export function ModeGallery({ selected }: { selected?: Mode }) {
           <div className="choice-copy">
             <h2>{t(title)}</h2>
             <p>{t(description)}</p>
+            {!selected && <ModeBest id={id} value={stats.value} />}
             {!selected && id !== "ranked" && (
               <p className="choice-effect">{t("Ohne Rangpunkte")}</p>
             )}

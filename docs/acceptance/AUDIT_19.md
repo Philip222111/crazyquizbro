@@ -33,3 +33,7 @@ I05 verlinkt 31 historische Nachweise zu ihren geprüften Git-Objekten auf 884a1
 ## Konten, Schnittstellen und Lernen
 
 Die Anfragelast der synthetischen Profilsuite löste HTTP 429 aus. Die isolierte Instanz nutzt jetzt wie die Moderationssuite 500 Anfragen pro Zeitfenster. Die Anwendungslimits sind unverändert. Der Lauf mit beiden Trainingsintegrationen und der Profilsuite bestand nach der Anpassung. In den Zeittests haben nur die zwei kurzlebigen Testsitzungen eine längere Gültigkeit. Die Fälle prüfen 24, 72 und 168 Stunden, die Millisekunde vor Fälligkeit, Auswahl nach Sprache, getrennte Spieler und vier richtige Wiederholungen.
+
+## Bedienung und Spielrückmeldungen
+
+[E01–E05, G01–G06, I04, K16–19](AUDIT_UI.md) enthält die lokalen Ergebnisse und Grenzen. K16 ist inzwischen auch an die bestätigte persönliche Bestleistung gebunden. Die Shop-Schätzung in c6e6908 nutzt zwei Beispielszenarien und den tatsächlichen Kontostand. Die Commitzeile beschreibt den Bezug zur eigenen Historie fälschlich.

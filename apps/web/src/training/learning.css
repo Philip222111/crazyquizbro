@@ -1,0 +1,110 @@
+.study-panel {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  margin-block: 1rem;
+  background: linear-gradient(125deg, var(--raised), var(--surface) 65%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(0.875rem, 3vw, 1.6rem);
+  overflow-wrap: anywhere;
+}
+.study-panel header,
+.study-panel footer,
+.study-panel li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.study-panel ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.study-panel li {
+  border-top: 1px solid var(--border);
+  padding-block: 0.75rem;
+}
+.study-panel h2,
+.study-panel p {
+  margin: 0;
+  line-height: 1.4;
+}
+.study-panel h2 {
+  font: 800 clamp(1.125rem, 3vw, 1.45rem)/1.25 var(--font-display);
+}
+.study-panel p {
+  margin-bottom: 0.625rem;
+}
+.study-panel .ds-button {
+  height: auto;
+  white-space: normal;
+  max-width: 100%;
+  justify-self: start;
+}
+.study-panel small,
+.study-world,
+.choice-copy small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.study-panel b,
+.goal-panel header strong {
+  color: var(--legendary);
+}
+.study-panel progress {
+  max-width: 100%;
+  width: 7rem;
+  accent-color: var(--legendary);
+}
+.goal-panel li > span {
+  flex: 1 1 10rem;
+}
+.study-panel summary {
+  cursor: pointer;
+  min-height: var(--touch-target);
+  font-weight: 700;
+  padding-block: 0.75rem;
+}
+.study-panel details {
+  border-top: 1px solid var(--border);
+}
+.study-panel select,
+.study-title select {
+  width: auto;
+  max-width: 100%;
+  min-height: var(--touch-target);
+  color: inherit;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  padding: 0.5rem;
+}
+.study-panel *,
+.study-title {
+  min-width: 0;
+}
+.study-panel a:not(.ds-button) {
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.study-world small {
+  display: block;
+  font-size: var(--text-xs);
+}
+.core-world:has(.study-world) > a {
+  block-size: auto;
+}
+.core-world:has(.study-world) > button {
+  top: 2.5rem;
+}
+.core-world .study-world {
+  padding: 0.5rem;
+}

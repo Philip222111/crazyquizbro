@@ -1,3 +1,6 @@
+import { WorldProgress } from "../training/Progress";
+import { useLearning } from "../training/useLearning";
+import type { Learning } from "@mindclash/shared/learning";
 import { GuestKnowledgeImport } from "../profiles/GuestKnowledgeImport";
 import "../profiles/profiles.css";
 import { useEffect, useMemo, useState } from "react";
@@ -61,6 +64,7 @@ export function useCoreWorlds() {
 }
 
 function WorldCard({
+  progress,
   node,
   path,
   rootSlug,
@@ -69,6 +73,7 @@ function WorldCard({
   disabled,
   toggle,
 }: {
+  progress?: Learning["worlds"][number];
   node: CategoryNode;
   path: string;
   rootSlug: string;
@@ -94,6 +99,7 @@ function WorldCard({
             .join(" · ")}
         />
       </Link>
+      <WorldProgress row={progress} />
       <Button
         variant="outline"
         aria-pressed={favorite}
@@ -122,6 +128,7 @@ export default function CoreWorlds() {
     state.status === "error" ||
     prefs.waitingForAccount;
   const worlds = useCoreWorlds();
+  const progress = useLearning().value?.worlds;
   const features = useCoreFeatures();
   const [search, setSearch] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -152,6 +159,7 @@ export default function CoreWorlds() {
     <div className="dash-worlds">
       {items.map(({ node, path, rootSlug }) => (
         <WorldCard
+          progress={progress?.find((w) => w.id === node.id)}
           key={node.id}
           node={node}
           path={path}
@@ -190,6 +198,9 @@ export default function CoreWorlds() {
             {current?.name ?? t("Wissenswelten")}
           </h1>
           {current && <p>{current.description}</p>}
+          {current && (
+            <WorldProgress row={progress?.find((w) => w.id === current.id)} />
+          )}
           {current && features.training && (
             <p className="world-language">
               {topicSummary(current, t("In Vorbereitung"), locale) ??

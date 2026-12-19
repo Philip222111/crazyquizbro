@@ -1,3 +1,4 @@
+import { StudyPanel } from "../training/StudyPanel";
 import { AnswerReview } from "./AnswerReview";
 import { playAccess } from "../i18n/playAccess";
 import { Environment } from "../environments/Environment";
@@ -380,6 +381,18 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                           }
                         />
                       )}
+                      {snapshot.phase === "COMPLETED" &&
+                        result &&
+                        gameMode !== "REFERENCE" && (
+                          <StudyPanel
+                            key={account + id}
+                            matchId={id}
+                            perfect={
+                              result.own.correct > 0 &&
+                              result.own.incorrect + result.own.timeout === 0
+                            }
+                          />
+                        )}
                     </>
                   ) : snapshot.phase === "WAITING_FOR_PLAYERS" ||
                     snapshot.phase === "READY" ? (

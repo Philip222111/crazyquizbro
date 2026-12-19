@@ -6,6 +6,7 @@ import { useI18n } from "../i18n/LanguageProvider";
 import { FlightDeck } from "./FlightDeck";
 import "./core.css";
 
+const Goals = lazy(() => import("../training/Progress"));
 const KnowledgePassport = lazy(async () => {
   const [art] = await Promise.all([
     import("../profiles/ProfileArt"),
@@ -27,10 +28,17 @@ export default function CoreHome() {
     <article className="core-page core-home">
       {state.status === "guest" && navigation?.accountRemoved === true && (
         <p role="status">
-          {t("Dein Konto wurde anonymisiert und deine Sitzungen wurden beendet.")}
+          {t(
+            "Dein Konto wurde anonymisiert und deine Sitzungen wurden beendet.",
+          )}
         </p>
       )}
       <FlightDeck name={name} />
+      {state.status === "authenticated" && (
+        <Suspense fallback={null}>
+          <Goals />
+        </Suspense>
+      )}
       {state.status === "authenticated" &&
         profile?.id === state.user.id &&
         profile.settings.showInterestsOnDashboard &&

@@ -1,15 +1,7 @@
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
-import { test } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { launchBrowser } from "./browser-fixture.mjs";
-import { freePort } from "./system-fixture.mjs";
-import { checkAction } from "./action-style.mjs";
-const web = new URL("../apps/web/", import.meta.url);
-const require = createRequire(new URL("package.json", web));
-const { createServer } = await import(
-  pathToFileURL(require.resolve("vite")).href
-);
+import {test} from "node:test";
+import {fixture} from "./personal-browser-fixture.mjs";
+import {checkAction} from "./action-style.mjs";
 const shots = process.env.VISUAL_CAPTURE;
 const capture = async (page, name) => {
   if (shots)
@@ -18,108 +10,6 @@ const capture = async (page, name) => {
       animations: "disabled",
     });
 };
-
-async function fixture(t) {
-  const port = await freePort();
-  const server = await createServer({
-    root: fileURLToPath(web),
-    define: { "import.meta.env.VITE_API_URL": '"same-origin"' },
-    server: { host: "127.0.0.1", port, strictPort: true },
-  });
-  await server.listen();
-  t.after(() => server.close());
-  const browser = await launchBrowser();
-  t.after(() => browser.close());
-  const page = await browser.newPage({
-    viewport: { width: 1366, height: 850 },
-    baseURL: "http://127.0.0.1:" + port,
-    reducedMotion: "reduce",
-  });
-  page.setDefaultTimeout(20000);
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  t.after(() => assert.deepEqual(errors, []));
-  const user = {
-    id: "00000000-0000-4000-8000-000000000001",
-    username: "test",
-    displayName: "Testpilot",
-    role: "PLAYER",
-  };
-  const stats = { matches: 10, wins: 7, losses: 3, accuracy: 70 };
-  const rank = { position: 1, value: 1240, matches: 10 };
-  let loggedIn = false,
-    language = "de";
-  await page.addInitScript(() => {
-    if (!localStorage.getItem("mindclash.locale"))
-      localStorage.setItem("mindclash.locale", "de");
-  });
-  await page.route("**/api/**", (route) => {
-    const path = new URL(route.request().url()).pathname;
-    const ok = (data) => route.fulfill({ json: { success: true, data } });
-    if (path.endsWith("/auth/me") && loggedIn) return ok(user);
-    if (path.endsWith("/profiles/me") && loggedIn) {
-      if (route.request().method() === "PATCH") {
-        assert.equal(
-          route.request().postDataJSON().privacy.publicProfile,
-          true,
-        );
-        loggedIn = true;
-      }
-      return ok({
-        ...user,
-        avatar: "weltraum",
-        banner: "weltraum",
-        accent: "violett",
-        knowledge: { interests: [], favorites: [], loadout: [] },
-        privacy: { publicProfile: loggedIn !== "private" },
-        settings: { language },
-        edit: {},
-        revision: 1,
-        email: "test@example.test",
-        emailVerified: true,
-        interestTopics: [],
-      });
-    }
-    if (path.endsWith("/categories/tree")) return ok([]);
-    if (path.endsWith("/training/availability")) return ok({ available: 20 });
-    if (path.endsWith("/play/features"))
-      return ok({ training: true, online: true });
-    if (path.endsWith("/play/queue")) return ok({ status: "idle" });
-    if (path.endsWith("/play/daily"))
-      return ok({ day: 1, kind: "share", a: 24, b: 6, options: [3, 4, 5, 6] });
-    if (path.endsWith("/play/shop"))
-      return ok({ balance: 105, owned: [], outfit: {} });
-    if (path.endsWith("/play/progress/summary"))
-      return ok({
-        ...stats,
-        rank,
-        savedRating: 1240,
-        byMode: { ranked: stats, unranked: stats },
-      });
-    if (path.endsWith("/play/leaderboard"))
-      return ok([
-        {
-          ...rank,
-          ...user,
-          winRate: 0.7,
-          outcomes: { wins: 7, losses: 3, draws: 0 },
-        },
-      ]);
-    return route.fulfill({ status: 401, json: {} });
-  });
-  async function visit(path, ready, account = false, code = "de") {
-    loggedIn = account;
-    language = code;
-    await page.goto(path);
-    await page.locator(ready).first().waitFor();
-    await page.waitForFunction(
-      (lang) => document.documentElement.lang === lang,
-      language,
-    );
-    await page.evaluate(() => document.fonts.ready);
-  }
-  return { page, visit };
-}
 
 test("E05 guest and verified private/public profiles retain the chosen mode", async (t) => {
   const { page, visit } = await fixture(t);
