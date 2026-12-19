@@ -15,3 +15,13 @@ A02 testet LF und CRLF einschliesslich fehlender und aktivierter Schalter. A03 e
 ## E01–05 · Einstieg
 
 E01 Navigation, Layout und Bewegung mit jeweils 17/17 Tests in Chromium, Firefox und WebKit nach Breitenkorrektur. E02 prüft Kontowechsel, nicht verfügbaren Speicher und Neuladen. Sechs isolierte Gäste spielten in sechs Sprachen nach dem Neuladen 30 Fragen. E05 zusätzlich im Anmeldeablauf einen verlorenen Weiterleitungsparameter korrigiert. Zwei Login-Browsertests bestanden. E03 Erstnutzerprüfung bleibt offen. Die neuen Prüfungen in tests/stable-layout.browser.mjs, tests/login.browser.mjs, tests/quality-shop.browser.mjs und tests/solo-presets.browser.mjs mit Node im Testsystem ausführen.
+
+## B und C · Zwischenstand
+
+Die öffentliche Erhebung bestätigt die Lücken aus der Liste, die ersten Abrufe scheiterten mit 504 und 500. Die privaten Skripte scripts/audit-bank.mjs und scripts/audit-bank-review.mjs liefern Auswertung und Einzelbögen für die menschliche Prüfung. Synthetische Prüffälle tests/audit-bank-review.test.mjs 4/4. Die Q3-Prüfung mit isoliertem Bestand und Wiederholungsschutz bestand beide Tests. 144 isolierte Trainingsstarts sind kein Nachweis einer redaktionellen Freigabe.
+
+## H und I · Konten und Projektnachweise
+
+H01 node --env-file=.env scripts/check-help-pages.mjs meldet alle drei fehlenden HTTPS-Ziele ausschliesslich per Variablenname. Test tests/audit-help.test.mjs bestanden. Die Betreiber müssen freigegebene Adressen und Zuständigkeit bereitstellen. H02 bis H04, H06 und H08 kombiniert 30/31, Ausfall bei der alten Fixture des Wiederherstellungstests. Untertests zu Login, Wiederherstellung, Mailpit, Moderation, Profilauskunft, Löschung und Browserrichtlinie bestanden mit isolierten Konten. Externe Mailzustellung, Betreiberzugänge und Produktivmigrationen sind nicht belegt.
+
+I05 verlinkt 31 historische Nachweise zu ihren geprüften Git-Objekten auf 884a149. Für Vercel und Faktoreinstellungen sind aktuelle Implementierungen referenziert. tests/requirements-links.test.mjs prüft alle lokalen Dateilinks unter docs/requirements und bestand nach der Korrektur. I06 aktueller Branch feat/abschluss-audit-19, Integration über main. Aktive Modi Training, Pyramide, Unranked und Ranked. Einstieg gemäss [Gerätewechsel](../DEVICE_HANDOFF.md) und [Freigabe](../QUALITY_RELEASE.md). Die Originale 01–14 bleiben als Rekonstruktion gekennzeichnet.

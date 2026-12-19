@@ -1,5 +1,9 @@
 # Wiederaufnahme · Final Green 2.0
 
+**20.12.2026** · [Aktueller Arbeitsstand AUD19](AUDIT_19.md). Für die Fortsetzung gilt feat/abschluss-audit-19. Der folgende Eintrag dokumentiert den historischen Stand.
+
+## Archiv vom Dezember 2026
+
 Arbeite auf `feat/final-green-19-2-f`. Der Entwurf [PR #20](https://github.com/Philip222111/crazyquizbro/pull/20) bündelt den auf main fehlenden Stand. Vor Änderungen lokale und entfernte SHAs vergleichen. Die [Aufgabenstellung](../requirements/sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt), [Einzelentscheidungen](../FINAL_FUNCTIONAL_ACCEPTANCE_TASKS_01_19.md) und der [Ausführungsplan](FINAL_GREEN_EXECUTION_PLAN.md) geben den Umfang vor.
 
 Der Folgeauftrag vom 12. Dezember 2026 aktualisiert die aktiven Core-Spielmodi. Die Abnahme dokumentiert die Koop-Pyramide, die vier Teamformate und die lokale Migration. [CORE-12 bis CORE-15](CORE_PYRAMID_AND_TEAMS.md)
