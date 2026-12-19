@@ -48,6 +48,8 @@ export function selectedVariant(outfit: Outfit, slot: Slot) {
 }
 export const shopCommand = z.strictObject({
   action: z.enum(["buy", "equip"]),
+  // Only a precondition for the displayed quote. Older clients omit it.
+  expectedPrice: z.number().int().positive().optional(),
   item: z
     .string()
     .max(64)
@@ -57,6 +59,9 @@ export type ShopCommand = z.infer<typeof shopCommand>;
 export const shopStateSchema = z
   .object({
     balance: z.number().int().nonnegative(),
+    prices: z
+      .record(z.string().max(64), z.number().int().positive())
+      .optional(),
     owned: z.array(z.string().max(64)),
     outfit: z.partialRecord(z.enum(slots), z.string().max(64)),
   })

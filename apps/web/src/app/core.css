@@ -41,7 +41,7 @@
   min-block-size: clamp(14rem, 24vw, 22rem);
   padding: clamp(1rem, 3.5vw, 2.55rem);
   align-items: center;
-  border-color: #514481;
+  border-color: var(--scene-border);
   box-shadow: var(--shadow);
 }
 

@@ -13,6 +13,7 @@ import { seasonBoard } from "../apps/server/dist/game/core-rating.js";
 import { GameEngine } from "../apps/server/dist/game/engine.js";
 import {
   CORE_PATH,
+  cosmetics,
   GAME_PATH,
   ratingTier,
 } from "../packages/shared/dist/game.js";
@@ -104,7 +105,13 @@ test(
     const guest = await request(server, "guest", { body: {} });
     assert.equal(guest.status, 200);
     assert.equal(guest.data.guest, true);
+    const prices = Object.fromEntries(
+      cosmetics
+        .filter((item) => item.price)
+        .map((item) => [item.id, item.price]),
+    );
     assert.deepEqual(await good(guest, "/shop"), {
+      prices,
       balance: 0,
       owned: [],
       outfit: {},
@@ -509,8 +516,25 @@ test(
       (await game(editor, "/" + duel.matchId + "/result")).data.coins,
       40,
     );
-    await Promise.all([buy("paint.ember"), buy("paint.ember")]);
+    for (const expectedPrice of [19, 21]) {
+      const stale = await core(player, "/shop", {
+        action: "buy",
+        item: "paint.ember",
+        expectedPrice,
+      });
+      assert.equal(stale.status, 409);
+      assert.equal((await good(player, "/shop")).balance, 220);
+    }
+    await Promise.all([
+      good(player, "/shop", {
+        action: "buy",
+        item: "paint.ember",
+        expectedPrice: 20,
+      }),
+      buy("paint.ember"),
+    ]);
     assert.deepEqual(await good(player, "/shop"), {
+      prices,
       balance: 200,
       owned: ["paint.ember"],
       outfit: { paint: "paint.ember" },

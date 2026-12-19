@@ -160,25 +160,12 @@
   pointer-events: none;
 }
 .ascent-pilot {
-  --suit: #ff6859;
-  --bright: #ffdb85;
-  --shade: #a32966;
   position: absolute;
   width: 20%;
   aspect-ratio: 0.8;
   top: 0;
   left: 0;
   translate: -50% -91%;
-}
-.ascent-pilot[data-suit="1"] {
-  --suit: #2ee6cb;
-  --bright: #ccfffd;
-  --shade: #1267a0;
-}
-.ascent-pilot[data-suit="2"] {
-  --suit: #efa5ff;
-  --bright: #ffeeb7;
-  --shade: #7631e7;
 }
 .ascent-pilot .pilot {
   display: block;

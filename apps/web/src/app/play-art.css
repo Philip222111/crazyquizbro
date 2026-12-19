@@ -84,9 +84,9 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #101127;
-  color: #f8f8ff;
-  border: 1px solid #353654;
+  background: var(--scene-surface);
+  color: var(--scene-text);
+  border: 1px solid var(--scene-divider);
   box-shadow: none;
 }
 .core-home .dash-hero::before,
@@ -108,7 +108,7 @@
 }
 .core-home .dash-hero-copy > p {
   max-width: 32ch;
-  color: #c3c4dd;
+  color: var(--scene-muted);
 }
 .core-home .dash-hero-actions .ds-button {
   box-shadow: none;
@@ -116,7 +116,7 @@
   gap: 0.8rem;
 }
 .core-page .core-configuration .mode-entry {
-  background: #101127;
+  background: var(--scene-surface);
 
   color-scheme: dark;
 }

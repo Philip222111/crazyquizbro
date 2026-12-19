@@ -1,7 +1,4 @@
 .flight {
-  --bright: #ffdb85;
-  --suit: #ff6859;
-  --shade: #a32966;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -14,16 +11,6 @@
 
   color-scheme: dark;
   color: var(--text);
-}
-.flight[data-suit="1"] {
-  --bright: #ccfffd;
-  --suit: #2ee6cb;
-  --shade: #1267a0;
-}
-.flight[data-suit="2"] {
-  --bright: #ffeeb7;
-  --suit: #efa5ff;
-  --shade: #7631e7;
 }
 .launch-site {
   pointer-events: none;

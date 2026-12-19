@@ -199,7 +199,7 @@
   background: color-mix(in srgb, currentColor 16%, var(--surface));
 }
 .match-progress li[data-outcome="current"] b {
-  color: #12112b;
+  color: var(--scene-on-accent);
   background: var(--arena-accent);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--arena-accent) 18%, transparent);
 }
@@ -999,7 +999,7 @@
 }
 .match-explanation header strong > span {
   font: 500 0.85rem var(--font-body, sans-serif);
-  color: #e0e3f7;
+  color: var(--scene-text);
   margin-inline-end: 0.35rem;
 }
 .match-explanation header h2 {
@@ -1017,7 +1017,7 @@
 .match-explanation p {
   margin: 0.45rem 0 0;
   line-height: 1.5;
-  color: #e0e3f7;
+  color: var(--scene-text);
 }
 .match-question > .match-breakdown {
   display: flex;

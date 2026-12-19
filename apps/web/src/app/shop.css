@@ -103,21 +103,6 @@
   gap: clamp(0.8rem, 2vw, 1.6rem);
   align-items: start;
 }
-.market [data-suit] {
-  --bright: #ffdb85;
-  --suit: #ff6859;
-  --shade: #a32966;
-}
-.market [data-suit="1"] {
-  --bright: #ccfffd;
-  --suit: #2ee6cb;
-  --shade: #1267a0;
-}
-.market [data-suit="2"] {
-  --bright: #ffeeb7;
-  --suit: #efa5ff;
-  --shade: #7631e7;
-}
 .dressing {
   position: sticky;
   top: 5.5rem;
@@ -252,6 +237,17 @@
   color: var(--warning);
   flex-wrap: wrap;
 }
+.shop-estimate {
+  color: var(--muted);
+  margin: 0;
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+.shop-estimate strong {
+  display: block;
+  color: var(--text);
+  font-size: var(--text-sm);
+}
 .purchase-saved {
   font-size: 0.85rem;
   color: var(--success);
@@ -378,7 +374,7 @@
 }
 .pack {
   background: radial-gradient(ellipse at 50% 18%, #724980, #191c3b 72%);
-  color: #fff;
+  color: var(--action-ink);
   display: grid;
   justify-items: center;
   gap: 1.1rem;
@@ -393,7 +389,7 @@
 }
 .pack svg {
   grid-area: 1/1;
-  color: #ffdc74;
+  color: var(--reward-ink);
   fill: #b47216;
 }
 .pack strong {
@@ -403,7 +399,7 @@
 .pack span {
   font-weight: 700;
   padding: 0.5rem 0.8rem;
-  background: #ffffff12;
+  background: color-mix(in srgb, var(--action-ink) 7%, transparent);
   border-radius: 2rem;
 }
 @media (prefers-reduced-motion: no-preference) {

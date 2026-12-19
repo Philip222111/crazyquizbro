@@ -56,7 +56,7 @@
   overflow-wrap: anywhere;
 }
 .player-identity strong {
-  color: light-dark(color-mix(in srgb, var(--profile-accent, var(--primary)) 45%, #10231b), var(--profile-accent, var(--text)));
+  color: light-dark(color-mix(in srgb, var(--profile-accent, var(--primary)) 45%, var(--world-ink-base)), var(--profile-accent, var(--text)));
   font-size: 1.15rem;
 }
 .player-identity span,
