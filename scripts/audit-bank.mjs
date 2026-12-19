@@ -18,6 +18,7 @@ const snapshots = {
   original: "66b42cb02104711febf805fef791edc827976680fd73b91fcf81f16b8e80eafd",
   q3: "85fd8a78f8698fb3a6b95f8823f478a6fc1f63c0997691c44996e0e2923377a8",
   aud19: "ac3a730cca101e07d6d5f978df559a7f2508760d41d8321eba982d1fd121c85a",
+  aud19plus: "78d069f6f9349fed5db0bcf7e131d6e5e89d80043a4457591046129776f7f7cd",
 };
 function save(file, value) {
   writeFileSync(file, JSON.stringify(value) + "\n", {

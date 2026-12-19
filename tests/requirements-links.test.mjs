@@ -19,3 +19,21 @@ test("local file links in requirements still resolve after archive and route cha
   }
   assert.deepEqual(failures, []);
 });
+
+test("the audit links all 33 unfinished Q3 entries to durable evidence", () => {
+  const status = readFileSync("docs/acceptance/QUALITY_STATUS.md", "utf8");
+  const matrix = readFileSync(
+    "docs/requirements/REQUIREMENTS_MATRIX.md",
+    "utf8",
+  );
+  const expected = [
+    ...status.matchAll(/^\| (Q3-\d+) \| [^|]+ \| (?:Teilweise|Offen) \|/gm),
+  ].map((m) => m[1]);
+  const actual = [
+    ...matrix.matchAll(
+      /^\| (Q3-\d+) \| \[AUD19-\w+\]\(\.\.\/acceptance\/AUDIT_\w+\.md\)/gm,
+    ),
+  ].map((m) => m[1]);
+  assert.equal(expected.length, 33);
+  assert.deepEqual(actual, expected);
+});
