@@ -45,3 +45,11 @@ Die gemeinsamen Antwortschemata prüfen Training (Katalog, Verfügbarkeit, Stati
 ## Grenzfälle beim Einstieg
 
 B13 unter 5 Aufgaben zeigt den verfügbaren Anteil, ab 5 ist der Einstieg möglich. Der explizite Wechsel zur Oberwelt bleibt wählbar. G03 mit Textauswahl und zweitem Tab in allen sechs Sprachen geprüft. Ausführliche Nachweise unter [Bedienung](AUDIT_UI.md).
+
+## Onlinebetrieb
+
+D02 Aufruf, Ausfall und Wiederholung mit 429, 502, 503, 504 und Offline im Browser sowie mit mehreren Lesern und Abbruch getestet. Die Nachweise für Suche, Pyramide, Team, isolierte Kontolöschung und die noch ausstehenden Messungen am Proxy stehen im [Betriebsbericht](AUDIT_ONLINE.md). Die Simulation des Matchmakings zeigt besonders bei acht Teilnehmenden ein Risiko langer Wartezeiten. Keine Änderung der Spielregeln.
+
+## Rangprüfung
+
+F05 Der gezielt beendete Testprozess hatte die letzte Buchung noch nicht bestätigt. Nach Rücknahme der Transaktion und Neustart wurden im Zweierspiel genau zwei Resultate sowie zwei Belohnungen erfasst. [Messung und lokaler Aufbau](AUDIT_ONLINE.md).

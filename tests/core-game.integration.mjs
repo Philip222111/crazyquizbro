@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { fork } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
 import { test } from "node:test";
+import { until } from "./realtime-fixture.mjs";
 import { authEnvironment, request } from "./auth-fixture.mjs";
 import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
 import {
@@ -17,6 +20,48 @@ import {
   GAME_PATH,
   ratingTier,
 } from "../packages/shared/dist/game.js";
+
+async function interruptRankedWorker({ db, schema }, due) {
+  assert.match(schema, /^test_[a-f0-9]{32}$/);
+  await db.$executeRaw`CREATE TABLE "RankedTestGuard" (id int)`;
+  await db.$executeRaw`CREATE OR REPLACE FUNCTION reject_ranked_settlement() RETURNS TRIGGER LANGUAGE plpgsql AS $$
+    BEGIN IF NEW.type = 'MATCH_SCORE_FINALIZED' THEN LOCK TABLE "RankedTestGuard" IN ACCESS EXCLUSIVE MODE; END IF; RETURN NEW; END $$`;
+  await db.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`LOCK TABLE "RankedTestGuard" IN ACCESS SHARE MODE`;
+      const child = fork(
+        new URL("./ranked-settlement-worker.mjs", import.meta.url),
+        [schema, due.toISOString()],
+        {
+          env: { ...process.env, NODE_ENV: "test" },
+          windowsHide: true,
+          stdio: ["ignore", "ignore", "ignore", "ipc"],
+        },
+      );
+      const stopped = once(child, "exit");
+      try {
+        // Wait for the worker to reach the transaction's final event. Only
+        // inspect locks on this fixture's table, never another database session.
+        await until(
+          async () => {
+            const [row] = await tx.$queryRaw`SELECT EXISTS (
+          SELECT 1 FROM pg_locks WHERE relation='"RankedTestGuard"'::regclass
+            AND mode='AccessExclusiveLock' AND NOT granted
+        ) AS waiting`;
+            return row.waiting;
+          },
+          10000,
+          30,
+        );
+        assert.ok(child.kill("SIGKILL"));
+      } finally {
+        if (!child.killed && child.exitCode === null) child.kill("SIGKILL");
+        await stopped;
+      }
+    },
+    { timeout: 15000 },
+  );
+}
 
 test(
   "Core V1 verifies private lobbies, rematches, rating, matchmaking, and account privacy",
@@ -253,7 +298,13 @@ test(
         assert.deepEqual(await ratings(), original);
         assert.equal(await coins(), 0);
         assert.equal(await db.matchResult.count({ where: { matchId } }), 0);
+        await interruptRankedWorker(env.database, time);
+        // Dropping the trigger waits for the killed connection to release
+        // its transactional lock before inspecting the persisted state.
         await db.$executeRaw`DROP TRIGGER reject_ranked_settlement ON "GameEvent"`;
+        assert.deepEqual(await ratings(), original);
+        assert.equal(await coins(), 0);
+        assert.equal(await db.matchResult.count({ where: { matchId } }), 0);
         const recover = () =>
           new GameEngine(env.database, async () => time, undefined, undefined, [
             "RANKED",
