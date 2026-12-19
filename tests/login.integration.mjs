@@ -123,6 +123,22 @@ test("a password only opens a short login challenge, never a session, across two
   assert.deepEqual(race.map((x) => x.status).sort(), [200, 401]);
   const ok = race.find((x) => x.status === 200);
   assert.equal(new Set(ok.data.recoveryCodes).size, 10);
+  // Cancelling just the second-factor dialog on another node must neither
+  // spend a recovery code nor invalidate an already completed login.
+  const cancelled = await begin();
+  assert.equal(
+    (await request(second, "logout", { body: {}, cookie: cancelled.cookie }))
+      .status,
+    200,
+  );
+  assert.equal(
+    await db.loginChallenge.count({ where: { id: cancelled.data.challenge } }),
+    0,
+  );
+  assert.equal(
+    (await complete(server, cancelled, ok.data.recoveryCodes[0])).status,
+    401,
+  );
   assert.match(ok.headers.getSetCookie()[0], /Max-Age=2592000/);
   assert.equal(
     (await request(second, "me", { cookie: ok.cookie })).status,
@@ -137,7 +153,15 @@ test("a password only opens a short login challenge, never a session, across two
     401,
   );
   const backup = ok.data.recoveryCodes[0];
-  const recovered = await complete(server, follow, backup);
+  const attempts = await Promise.all(
+    [server, second].map((at) => complete(at, follow, backup)),
+  );
+  assert.deepEqual(attempts.map((result) => result.status).sort(), [200, 401]);
+  const recovered = attempts.find((result) => result.status === 200);
+  assert.equal(
+    (await db.secondFactor.findFirstOrThrow()).recoveryHashes.length,
+    9,
+  );
   assert.equal(recovered.status, 200);
   assert.equal(recovered.data.recoveryCodes, undefined);
   assert.equal(

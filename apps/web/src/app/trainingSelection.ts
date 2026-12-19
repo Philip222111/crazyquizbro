@@ -30,6 +30,7 @@ export type TrainingRequest = {
   topic: string | null;
   mastery: boolean;
   quickFallback?: boolean;
+  botsOnly?: boolean;
   opponent: string | null;
 };
 
@@ -41,6 +42,7 @@ export function trainingFormat(
   if (
     request.topic ||
     request.quickFallback ||
+    request.botsOnly ||
     request.mastery ||
     botLevels.some(([id]) => id === request.opponent)
   )

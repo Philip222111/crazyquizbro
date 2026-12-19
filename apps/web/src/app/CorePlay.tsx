@@ -48,6 +48,7 @@ export default function CorePlay() {
     topic,
     mastery: params.get("goal") === "bonus",
     quickFallback: params.get("goal") === "quick",
+    botsOnly: params.get("goal") === "bots",
     opponent: params.get("bot"),
   };
   const mode = playMode(
@@ -59,6 +60,7 @@ export default function CorePlay() {
   const next = new URLSearchParams();
   if (mode) next.set("modus", mode);
   if (request.quickFallback) next.set("goal", "quick");
+  if (request.botsOnly) next.set("goal", "bots");
   if (request.mastery) next.set("goal", "bonus");
   if (request.opponent) next.set("bot", request.opponent);
   if (topic) next.set("welt", topic);

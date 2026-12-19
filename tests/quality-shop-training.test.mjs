@@ -25,6 +25,7 @@ test("restored solo formats ignore old or invalid storage and respect explicit s
     for (const override of [
       { topic: "world" },
       { mastery: true },
+      { botsOnly: true },
       { quickFallback: true },
       { opponent: "ROOKIE" },
     ])

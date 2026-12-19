@@ -178,7 +178,8 @@ test(
     const exported = await api(player, "/api/v1/profiles/me/export");
     assert.equal(exported.status, 200);
     assert.equal(
-      exported.data.matches.find(({ match }) => match.id === partial).match.gameConfig.mode,
+      exported.data.matches.find(({ match }) => match.id === partial).match
+        .gameConfig.mode,
       "PYRAMID",
     );
 
@@ -287,9 +288,53 @@ test(
     });
     assert.equal(privateTeam.status, 201);
     const { matchId: id, code } = privateTeam.data;
-    for (const actor of actors.slice(1, 8)) await core.joinCode(actor, code);
-    for (const actor of actors.slice(0, 8)) await change(actor, id, "ready");
+    await assert.rejects(core.joinCode(actors[1], "invalid"), {
+      code: "GAME_NOT_FOUND",
+    });
+    const joined = actors.slice(0, 7);
+    for (const actor of joined.slice(1)) await core.joinCode(actor, code);
+    const last = actors.slice(7, 9);
+    const race = await Promise.allSettled(
+      last.map((actor) => core.joinCode(actor, code)),
+    );
+    const winner = race.findIndex((result) => result.status === "fulfilled");
+    assert.notEqual(winner, -1);
+    assert.equal(race[1 - winner].reason.code, "GAME_LIMIT_REACHED");
+    joined.push(last[winner]);
+    const repeated = await Promise.all([
+      core.joinCode(last[winner], code),
+      core.joinInvite(last[winner], id),
+    ]);
+    assert.deepEqual(repeated, [{ matchId: id }, { matchId: id }]);
+    assert.equal(
+      await db.matchParticipant.count({ where: { matchId: id } }),
+      8,
+    );
+    await assert.rejects(core.joinInvite(last[1 - winner], id), {
+      code: "GAME_NOT_FOUND",
+    });
+    for (const actor of joined) await change(actor, id, "ready");
+    await assert.rejects(change(joined[1], id, "cancel"), {
+      code: "FORBIDDEN",
+    });
     await change(actors[0], id, "start");
-    assert.equal((await engine.get(actors[0], id)).presentation.teamSize, 4);
+    const assigned = await db.matchParticipant.findMany({
+      where: { matchId: id },
+    });
+    for (const actor of joined) {
+      const { presentation } = await engine.get(actor, id);
+      assert.equal(presentation.teamSize, 4);
+      assert.equal(
+        presentation.ownParticipantId,
+        assigned.find((row) => row.playerId === actor.user.id).id,
+      );
+      assert.equal(presentation.participants.length, 8);
+      for (const member of presentation.participants) {
+        assert.equal(
+          member.team,
+          assigned.find((row) => row.id === member.id).team,
+        );
+      }
+    }
   },
 );

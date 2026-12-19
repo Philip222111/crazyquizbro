@@ -44,6 +44,9 @@ test("Search recovers from polling faults, expires without requeue, honors a mat
   let requests = 0;
   let count = 1;
   const id = "12345678-1234-4000-8000-123456789000";
+  let cancel = { status: "idle" };
+  let cancellations = 0;
+  let trainingStarts = 0;
   const user = {
     id: "fixture-account",
     username: "fixture",
@@ -54,6 +57,11 @@ test("Search recovers from polling faults, expires without requeue, honors a mat
   await page.route("**/api/**", async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname.split("/").at(-1);
+    if (path === "cancel" && req.method() === "POST") {
+      queue = cancel;
+      cancellations++;
+    }
+    if (path === "matches" && req.method() === "POST") trainingStarts++;
     if (path === "queue" && req.method() === "POST") {
       requests++;
       return route.fulfill({
@@ -71,13 +79,30 @@ test("Search recovers from polling faults, expires without requeue, honors a mat
             ...user,
             email: "test@example.invalid",
             emailVerified: true,
-            interestTopics: [],             trainingPresets: [], visibilityChosen:true, updatedAt:"2026-01-01T00:00:00Z", complete:1,joinedAt:"2026-01-01T00:00:00Z",
+            interestTopics: [],
+            trainingPresets: [],
+            visibilityChosen: true,
+            updatedAt: "2026-01-01T00:00:00Z",
+            complete: 1,
+            joinedAt: "2026-01-01T00:00:00Z",
             avatar: "weltraum",
             banner: "weltraum",
             accent: "violett",
             revision: 1,
-            privacy: {publicProfile:false,bio:false,signature:false,interests:false,joinedAt:false},
-            edit: {displayName:user.displayName,bio:"",avatar:null,banner:null,accent:"violett"},
+            privacy: {
+              publicProfile: false,
+              bio: false,
+              signature: false,
+              interests: false,
+              joinedAt: false,
+            },
+            edit: {
+              displayName: user.displayName,
+              bio: "",
+              avatar: null,
+              banner: null,
+              accent: "violett",
+            },
             knowledge: { favorites: [], loadout: [], interests: [] },
             settings: { language, showInterestsOnDashboard: true },
           }
@@ -90,7 +115,21 @@ test("Search recovers from polling faults, expires without requeue, honors a mat
         invitations: [{ matchId: id, host: "Luna" }],
       },
       "invitation-count": { count },
-      cancel: { status: "matched", matchId: id },
+      cancel,
+      tree: [
+        {
+          id,
+          slug: "fixture",
+          name: "Fixture",
+          parentId: null,
+          description: "",
+          iconRef: "",
+          themeColor: "",
+          sortOrder: 0,
+          children: [],
+        },
+      ],
+      availability: { available: 20 },
       queue,
       "question-languages": { online: ["en", "de"] },
       players: [],
@@ -124,6 +163,10 @@ test("Search recovers from polling faults, expires without requeue, honors a mat
   queue = { status: "idle" };
   await wake();
   await page.getByText("Search ended.", { exact: false }).waitFor();
+  const botsLink = page.locator(
+    '.lobby-entry [role="status"] a[href*="training"]',
+  );
+  assert.ok((await botsLink.getAttribute("href")).includes("goal=bots"));
   assert.equal(requests, 0);
   await page.locator(".entry-buttons button").first().click();
   await page.locator(".lobby-entry > p[role=alert]").waitFor();
@@ -134,6 +177,34 @@ test("Search recovers from polling faults, expires without requeue, honors a mat
   await next;
   assert.equal(await page.locator(".lobby-entry > p[role=alert]").count(), 1);
   assert.equal(requests, 1);
+  await page.evaluate((id) => {
+    localStorage.setItem(
+      "mindclash.core." + id + ".training",
+      JSON.stringify({
+        format: "relaxed",
+        count: 20,
+        bots: 3,
+        opponent: "EXPERT",
+        level: "hard",
+      }),
+    );
+  }, user.id);
+  queue = waiting;
+  await wake();
+  await page.locator(".queue-search button").last().click();
+  await page.waitForURL("**/play?modus=training&goal=bots");
+  const controls = page.locator('.core-form:has(option[value="bots"]) select');
+  assert.equal(await controls.first().inputValue(), "bots");
+  assert.equal(await controls.nth(1).inputValue(), "20");
+  assert.equal(await controls.nth(-2).inputValue(), "3");
+  assert.equal(await controls.last().inputValue(), "EXPERT");
+  assert.equal(cancellations, 1);
+  assert.equal(trainingStarts, 0);
+  await page.goto(origin + "/play?modus=training&welt=" + id + "&fragen=5");
+  assert.equal(await controls.nth(1).inputValue(), "5");
+  assert.equal(await controls.nth(-2).inputValue(), "3");
+  assert.equal(await controls.last().inputValue(), "EXPERT");
+  cancel = { status: "matched", matchId: id };
   queue = waiting;
   await page.goto(origin + "/settings");
   await page.locator(".play-status time").waitFor();
@@ -146,5 +217,7 @@ test("Search recovers from polling faults, expires without requeue, honors a mat
   await page.locator(".play-status a").click();
   await page.getByRole("button", { name: /stop searching/i }).click();
   await page.waitForURL("**/match/" + id);
+  assert.equal(cancellations, 2);
+  assert.equal(trainingStarts, 0);
   assert.deepEqual(errors, []);
 });
