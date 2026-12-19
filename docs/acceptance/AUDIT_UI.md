@@ -74,6 +74,8 @@ Ein separat geöffneter Tab bildet keine Duplikation durch das Browsermenü ab. 
 
 ## G01 bis G06
 
+Bei der Freundesliste verlor WebKit den Fokus nach einem Mausklick auf «Weitere Aktionen» und Escape. Die Schaltfläche erhält vor dem Öffnen den Fokus, damit der Dialog ihn beim Schliessen korrekt zurückgeben kann. Die Wiederholungsprüfung für G01 und G03 bestand in Chromium, Firefox und WebKit. Sie deckte die Freundesliste in allen sechs Sprachen bei 320, 390 und 1’672 CSS-Pixeln ab. Hinzu kamen die Rückkehr zu «Weitere Aktionen», «Herausfordern» nach einem Einladungsfehler und «Freund hinzufügen» nach erfolgloser Suche sowie ein leeres Ergebnis mit 200 % Schriftgrösse. Verwendet wurden ausschliesslich isolierte Testkontakte.
+
 - **G01** In Chromium, Firefox und WebKit wurden jeweils 17 Layout- und Bewegungstests bestanden. Die Logo-Prüfung umfasst 320, 360, 390, 430, 768, 820, 1’024, 1’280, 1’440, 1’920, 2’560 und 3’440 CSS-Pixel. Alle drei Browser prüften ausserdem eine Antwort und das Öffnen der Auswertung per Touch bei 390 × 844, 844 × 390, 390 × 430 und 320 × 640. Mobilansichten im Desktop-Browser sind Emulation. Physische iOS- und Android-Geräte samt Tastatur, Drehung und sicheren Bildschirmrändern bleiben offen.
 - **G02 · offen** Tastatur, Fokus, Dialogrückkehr und Statusmeldungen wurden automatisiert geprüft. Die Uhr hat `aria-live="off"`. Die gesonderte Statusmeldung kündigt bei zwölf Sekunden Laufzeit nur zehn und fünf Sekunden sowie den Ablauf an. Der Barrierefreiheitsbaum enthält den Lösungshinweis erst nach der Auflösung. Es liegt kein beobachteter Durchlauf mit hörbarem Screenreader vor.
 - **G03** Bei 200 % Schrift und erzwungenen Systemfarben führen Tab und Umschalt-Tab in en, de, fr, it, es und pt durch die Antwortfelder. Die Prüfung umfasst Sichtbarkeit am Fokuspunkt, abgeschnittene Inhalte, horizontales Überlaufen und Auswahl mit Eingabetaste oder Leertaste. Weitere deutsche Szenarien prüfen den Rücksprung mit Escape nach Einladungsfehler, Shop und Rangliste. Bei Sprachwechsel über einen zweiten Tab in allen sechs Sprachen blieben der Fokus der Weltensuche, der Text, die Markierung von Zeichen 2 bis 7 und die Scrollposition in allen drei Browsern erhalten.
@@ -112,6 +114,7 @@ Die Befehle setzen die gebauten Projektpakete und die isolierte lokale Testumgeb
 corepack pnpm --filter @mindclash/web check
 node scripts/ui-colors.mjs
 node scripts/bot-balancing.mjs
+node --experimental-strip-types --test tests/friends.browser.mjs
 SHOW_SAMPLE_MS=2500 node --experimental-strip-types --test --test-concurrency=1 tests/show-performance.browser.mjs tests/quality-show.browser.mjs
 node --experimental-strip-types --test --test-concurrency=1 tests/stable-layout.browser.mjs tests/motion.browser.mjs
 node --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/solo-presets.browser.mjs tests/login.browser.mjs
