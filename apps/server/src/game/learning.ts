@@ -1,3 +1,4 @@
+import { initialRating } from "@mindclash/shared/game";
 import { Prisma } from "@prisma/client";
 import { learningSchema, type Learning } from "@mindclash/shared/learning";
 import type { Tx } from "./store.js";
@@ -44,7 +45,7 @@ export async function learning(
 ): Promise<Learning> {
   const { day, week, season, month } = goalPeriods(now);
   const games = Prisma.sql`
- SELECT m.id,m.mode,m."ruleVersion" AS rules,m."endedAt" AS ended,m."gameConfig" AS cfg,p.id AS participant,
+ SELECT m.id,m.mode,jsonb_build_array(m."ruleVersion",m."scoringVersion") AS rules,m."endedAt" AS ended,m."gameConfig" AS cfg,p.id AS participant,
  p.score, p."correctCount" AS correct,p."wrongCount" AS wrong,p."timeoutCount" AS expired,
  mr."ratingDelta" AS delta,mr.outcome
  FROM "MatchParticipant" p JOIN "Match" m ON m.id=p."matchId"
@@ -64,7 +65,6 @@ export async function learning(
       md: number;
       sm: number;
       sd: number;
-      pyramid: number;
     }[]
   >`
  WITH g AS (${games})
@@ -78,11 +78,23 @@ export async function learning(
  count(*) FILTER(WHERE mode='RANKED' AND ended>=${month})::int AS mm,
  coalesce(sum(delta) FILTER(WHERE mode='RANKED' AND ended>=${month}),0)::int AS md,
  count(*) FILTER(WHERE mode='RANKED' AND ended>=${season})::int AS sm,
- coalesce(sum(delta) FILTER(WHERE mode='RANKED' AND ended>=${season}),0)::int AS sd,
- (SELECT coalesce(max((entry->>'reached')::int),0) FROM "QuizshowSeat" s JOIN "QuizshowResult" qr ON qr."roomId"=s."roomId"
- CROSS JOIN LATERAL jsonb_array_elements(qr.standings) entry WHERE s."userId"=${user}::uuid AND entry->>'id'=s.id::text) AS pyramid
+ coalesce(sum(delta) FILTER(WHERE mode='RANKED' AND ended>=${season}),0)::int AS sd
  FROM g`;
   if (!counts) throw new Error("Missing aggregate");
+  const [show] = await tx.$queryRaw<
+    { roomId: string; run: number; improved: boolean; reached: number }[]
+  >`
+ WITH own AS (
+ SELECT qr."roomId",qr.run,qr."endedAt",entry->'rules' AS rules,(entry->>'reached')::int AS reached
+ FROM "QuizshowSeat" s JOIN "QuizshowResult" qr ON qr."roomId"=s."roomId"
+ CROSS JOIN LATERAL jsonb_array_elements(qr.standings) entry
+ WHERE s."userId"=${user}::uuid AND entry->>'id'=s.id::text AND entry ? 'rules' AND qr."endedAt"<=${now}
+ ), peers AS (
+ SELECT *,max(reached) OVER(ORDER BY "endedAt","roomId",run ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS prior
+ FROM own WHERE rules=(SELECT rules FROM own ORDER BY "endedAt" DESC,"roomId" DESC,run DESC LIMIT 1)
+ )
+ SELECT "roomId",run,reached,prior IS NOT NULL AND reached>prior AS improved
+ FROM peers ORDER BY reached DESC,"endedAt","roomId",run LIMIT 1`;
   const records = await tx.$queryRaw<Learning["records"]>`
  WITH g AS (${games}), scores AS (
  SELECT *, max(score) OVER (PARTITION BY mode, rules, cfg-'language'-'autoStart'-'lobby'
@@ -133,13 +145,18 @@ export async function learning(
     weekWorlds: worlds.filter((w) => w.last >= week).length,
     perfect: counts.perfect,
     seasonWins: counts.wins,
-    pyramid: counts.pyramid,
+    pyramid: show?.reached ?? 0,
+    pyramidBest: show ?? null,
     records,
     pace,
     trends: {
       week: rankTrend(counts.rating, counts.wm, counts.wd),
       month: rankTrend(counts.rating, counts.mm, counts.md),
-      season: rankTrend(counts.rating, counts.sm, counts.sd),
+      season: rankTrend(
+        counts.sm ? initialRating + counts.sd : null,
+        counts.sm,
+        counts.sd,
+      ),
     },
     worlds: worlds.map((w) => ({
       ...w,

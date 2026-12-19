@@ -189,3 +189,48 @@ test("K01–K15 private goals, records, mastery, training and scheduled review i
   await visit("/", ".flight-account", false);
   assert.equal(await page.locator(".goal-panel").count(), 0);
 });
+
+test("K01–03 server midnight and weekly reset stay consistent across tabs, reload and a distant browser timezone", async (t) => {
+  const { page, visit, serve } = await fixture(t, {
+    timezoneId: "Pacific/Auckland",
+  });
+  const second = await page.context().newPage();
+  await second.route("**/api/**", serve);
+  const base = {
+    schemaVersion: 1,
+    perfect: 0,
+    seasonWins: 0,
+    pyramid: 0,
+    trends: { week: null, month: null, season: null },
+    records: [],
+    worlds: [],
+    pace: [],
+  };
+  const entries = [
+    { asOf: "2026-12-20T23:59:59.200Z", today: 1, weekDays: 3, weekWorlds: 3 },
+    { asOf: "2026-12-21T00:00:00.500Z", today: 0, weekDays: 0, weekWorlds: 0 },
+  ];
+  for (const tab of [page, second]) {
+    let n = 0;
+    await tab.route("**/training/learning", (r) =>
+      r.fulfill({
+        json: {
+          success: true,
+          data: { ...base, ...entries[Math.min(n++, 1)] },
+        },
+      }),
+    );
+  }
+  await visit("/", ".goal-panel", true, "de");
+  const stars = (tab) => tab.locator(".goal-panel header strong");
+  await stars(page).filter({ hasText: /3\/3/ }).waitFor();
+  await second.goto("/");
+  await stars(second).filter({ hasText: /3\/3/ }).waitFor();
+  for (const tab of [page, second]) {
+    await tab.bringToFront();
+    await stars(tab).filter({ hasText: /0\/3/ }).waitFor();
+    await tab.reload();
+    await stars(tab).filter({ hasText: /0\/3/ }).waitFor();
+  }
+  await second.close();
+});

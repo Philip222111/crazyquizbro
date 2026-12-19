@@ -28,6 +28,33 @@ Der vorhandene Filter «Nur spielbar» lässt ab fünf Fragen die jeweilige Spra
 
 Die Browserprüfung in `tests/quality-shop.browser.mjs` nutzt 0, 1, 4, 5, 9, 10, 19 und 20 als wechselnde Sprachzähler sowie einen leeren Zähler für die Importkategorie 22. Sie prüft Suche, Favoriten, den Spielbarkeitsfilter, Detail- und Trainingslinks, erlaubte Fragenzahlen und die übermittelte Oberwelt. Bei gesperrten Umgebungsbildern bleibt der Einstieg verfügbar. Dabei zeigte sich in Firefox ein Fehler beim Drücken des Favoritensterns. Die Taste sprang um 23 px nach unten, wodurch die Themenkarte den Klick erhielt. Die Zentrierung in `core.css` ist nun unabhängig von der Animation beim Drücken.
 
+## D04 · Quizshow mit zehn gleichzeitigen Ansichten
+
+Der [Messlauf](../../tests/show-performance.browser.mjs) startete zehn isolierte Browserkontexte in Chrome 159.0.8154.58 mit jeweils 1’024 × 768 CSS-Pixeln. Jede Ansicht war einem anderen Testsitz zugeordnet. Die Weboberfläche lief über Vite mit echtem HTTP und Server-Sent Events. Kontrolliert waren die Raumzustände, die Antworten und der Sichtbarkeitswechsel per `visibilitychange`. Jede Bewegungsstufe umfasste zwei Ein-Frage-Partien im selben Browser mit Raumwechsel ohne Neuladen. Die Messfenster dauerten je 2,5 Sekunden, der gesamte Test 66,4 Sekunden.
+
+Die folgenden Bereiche zeigen jeweils die beiden Messfenster. Die CPU-Spalte gibt verbrauchte CPU-Sekunden der laufenden Chrome-Prozesse pro Sekunde an. Der JavaScript-Speicher ist die Summe der benutzten Heaps aller zehn Ansichten am Fensterende. Die Bildrate misst die mittlere Frequenz der `requestAnimationFrame`-Aufrufe pro sichtbarer Ansicht. Im verdeckten Zustand gab es keinen Messimpuls für die Bildrate und keine Frame-Anforderung der Anwendung.
+
+| Bewegung | Zustand | CPU in Kernen | Heap in MiB | Bilder/s |
+| --- | --- | ---: | ---: | ---: |
+| Voll | Lobby | 0,20–0,27 | 153,0–161,4 | 56,0–60,3 |
+| Voll | Frage | 0,73–0,86 | 178,1–193,9 | 54,9–60,3 |
+| Voll | Verdeckt | 0,11–0,18 | 179,2–213,7 | – |
+| Voll | Auflösung | 0,66–0,75 | 161,7–211,4 | 59,8–60,1 |
+| Reduziert | Lobby | 0,15–0,18 | 160,0–161,8 | 60,4 |
+| Reduziert | Frage | 0,17–0,22 | 187,4–200,5 | 60,0 |
+| Reduziert | Verdeckt | 0,11–0,25 | 175,2–187,6 | – |
+| Reduziert | Auflösung | 0,20–0,41 | 149,0–195,6 | 60,2 |
+| Aus | Lobby | 0,18–0,19 | 151,8–157,3 | 60,3 |
+| Aus | Frage | 0,21–0,23 | 183,1–197,8 | 60,1–60,2 |
+| Aus | Verdeckt | 0,13–0,14 | 202,9–217,9 | – |
+| Aus | Auflösung | 0,19–0,21 | 204,2–254,2 | 60,1–60,2 |
+
+Ein erster Lauf zeigte zehn laufende Animationen beim Ausblenden. Das Studio pausiert nun CSS-Animationen und beendet die Bewegung auf der Leiter. Nach der Korrektur liefen im verdeckten Zustand sowie bei reduzierter oder ausgeschalteter Bewegung jeweils null Animationen. Das Testsystem erkennt die Spieler anhand isolierter Testcookies und verarbeitet den öffentlichen Funktionsabruf ohne Sitzzuordnung. Quellcodeprüfung, ESLint, die Messprüfung und der separate Test für unterbrochene Streams und die stabile Spielerliste bestanden.
+
+Pro Ansicht blieben in Lobby, verdeckter Frage und Auflösung drei Zeitgeber aktiv. Bei sichtbarer Frage waren es vier. In jedem Messfenster bestanden genau zehn Streams mit insgesamt 30 bis 40 Herzschlägen. Nach dem Verlassen blieben null. Innerhalb der 24 Messfenster fiel ein zusätzlicher API-Abruf bei reduzierter Bewegung während der Auflösung an. Die Abrufe zur Rückkehr lagen zwischen den Messfenstern. Alle 60 Zeitvergleiche nach Rückkehr stimmten sekundengenau. Vom Antwortklick bis zum ersten Frame mit bestätigter Eingabe vergingen bei voller Bewegung 28,3 bis 30,2 ms, bei reduzierter 30,4 bis 30,8 ms und bei deaktivierter 31,5 bis 31,6 ms.
+
+Die Kurzprüfung belegt weder langfristig stabilen Speicherbedarf noch Energieverbrauch. Für Q3-109 bleiben 20 Minuten je Modus auf schwacher Hardware mit Strommessung und echten Hintergrundtabs offen. Mit `SHOW_SAMPLE_MS=60000` und `SHOW_GAMES=5` lassen sich für einen ergänzenden automatisierten Vergleich 20 Minuten je Modus einstellen. Auch dabei bleibt die Sichtbarkeit simuliert.
+
 ## E01 bis E05
 
 - **E01** Die verlinkte SVG-Grafik hatte in Firefox trotz geladener Datei eine Breite von 0. Die Marke erhält im Navigationsraster eine eigene Breite. Der Test prüft Grafik, Abmessungen, Tastaturfokus, erreichbare Klickfläche und den Weg zur Startseite. Alle neun zuvor abgebrochenen Firefox-Layoutfälle durchlaufen die Messung bis zum Ende. Die Positionsgrenze bleibt bei 1 px.
@@ -76,3 +103,23 @@ Der Zwischenstand Q3 nannte 345 unterschiedliche Hexschreibweisen. Die Textsuche
 | Mindmaster | 89,70 % | 4’427 ms |
 
 Die 50’000 Versuche entsprechen 5’000 simulierten Partien. Bei Competitive lagen die Mediane für Tempo, Ausgleich, Spezialisierung und Methode bei 6’095, 7’204, 7’218 und 8’263 ms. Atlas traf bei je 2’000 kontrollierten Versuchen 1’709-mal in Geografie und 1’288-mal in Gaming.
+
+## Reproduktion und Ergebnisse
+
+Die Befehle setzen die gebauten Projektpakete und die isolierte lokale Testumgebung des Projekts voraus. `TEST_BROWSER` für die angegebenen Wiederholungen auf `chromium`, `firefox` oder `webkit` setzen. Die Bildreferenzen sind auf Chromium kalibriert.
+
+```sh
+corepack pnpm --filter @mindclash/web check
+node scripts/ui-colors.mjs
+node scripts/bot-balancing.mjs
+SHOW_SAMPLE_MS=2500 node --experimental-strip-types --test --test-concurrency=1 tests/show-performance.browser.mjs tests/quality-show.browser.mjs
+node --experimental-strip-types --test --test-concurrency=1 tests/stable-layout.browser.mjs tests/motion.browser.mjs
+node --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/solo-presets.browser.mjs tests/login.browser.mjs
+node --experimental-strip-types --test --test-concurrency=1 tests/quality-shop.browser.mjs tests/quality-scenarios.browser.mjs tests/quality-daily.browser.mjs tests/quality-visual.browser.mjs
+node --experimental-strip-types --test --test-concurrency=1 --test-name-pattern="G01|G02|G03|K16|K17|K18|K19|Q3-016|Q3-017" tests/quality-scenarios.browser.mjs tests/quality-prefs.browser.mjs
+node --experimental-strip-types --test --test-concurrency=1 --test-name-pattern="B13|Q3-017|real Web Audio" tests/quality-shop.browser.mjs tests/quality-prefs.browser.mjs tests/phase2.browser.mjs
+```
+
+Der kombinierte Chromium-Lauf für Shop, Szenarien, Tagesrätsel und visuelle Prüfungen bestand mit 37/37. Im ersten kombinierten Lauf schlug eine veraltete Erwartung zum Tagesrätsel fehl, und die isolierte Szenarioseite lud bei mehreren Fällen während paralleler Änderungen nicht. Die Prüfung verlangt nun einen anfangs leeren Livebereich, nach der Lösung die Servererklärung und beim Tageswechsel wieder einen leeren Livebereich. Die Szenarioseite meldet zusätzlich Ladefehler direkt. Der vollständige neue Durchlauf endete ohne Fehler.
+
+Die neun ausgewählten Prüfungen zu Einstellungen, Bedienung und Spielrückmeldungen bestanden in allen drei Browsern. Die Web-Audio-Lebenszyklusprüfung bestand in allen drei Browsern mit den oben genannten Einschränkungen. Der B13-Fall bestand in Chrome, Firefox und WebKit einschliesslich des Falls, dass trotz einer höheren Katalogzahl im aktuellen Spielmodus nur vier Fragen in der Oberwelt vorhanden sind. Die Messung mit geladenen Hintergrundgrafiken in Chromium erreichte für normalen Text mindestens 14,67 zu 1 im Ranked-Einstieg und 8,64 zu 1 in der Rangliste. Web-Typprüfung und ESLint für die geänderten TypeScript- und MJS-Dateien liefen ohne Fehler. Die Testdatei `quality-scenes.jsx` wird von der ESLint-Konfiguration nicht erfasst und wurde über die Vite-Browserprüfung ausgeführt.

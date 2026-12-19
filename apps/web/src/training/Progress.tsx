@@ -1,3 +1,7 @@
+import { getCategoryRoots } from "../system-data";
+import { useRead } from "../app/useRead";
+import { topicPlayable } from "../app/topicAvailability";
+import { categoryName } from "../i18n/categories";
 import type { Learning } from "@mindclash/shared/learning";
 import { Star } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -32,7 +36,22 @@ export default function Goals() {
   const text = learningText[locale];
   const status = useLearning();
   const data = status.value;
+  const { value: roots } = useRead(
+    (signal) => getCategoryRoots(signal),
+    data ? "goals" : "",
+  );
   if (!data || status.error) return <LearningRetry status={status} />;
+  const playable = roots?.filter((w) => topicPlayable(w, locale));
+  const day = Math.floor(Date.parse(data.asOf) / 86_400_000);
+  // Keep the daily suggestion stable on reload and prefer a different world
+  // when the remaining objective is breadth.
+  const monday = day - ((day + 3) % 7);
+  const visited = new Set(
+    data.worlds
+      .filter((w) => Date.parse(w.last) >= monday * 86_400_000)
+      .map((w) => w.id),
+  );
+  const daily = playable?.length ? playable[day % playable.length] : undefined;
   const goals = [
     [text.daily, data.today, 1],
     [text.week, data.weekDays, 3],
@@ -40,6 +59,10 @@ export default function Goals() {
   ] as const;
   const stars = goals.filter(([, count, goal]) => count >= goal).length;
   const next = goals.find(([, count, goal]) => count < goal);
+  const topic =
+    next?.[0] === text.breadth
+      ? playable?.find((w) => !visited.has(w.id))
+      : daily;
   return (
     <section className="study-panel goal-panel">
       <header>
@@ -68,11 +91,21 @@ export default function Goals() {
         <small>{text.reset}</small>
         <Link
           className="ds-button ds-button--outline"
-          to={next?.[0] === text.breadth ? "/universe" : "/play?modus=training"}
+          to={
+            topic
+              ? "/play?modus=training&welt=" + topic.id
+              : next?.[0] === text.breadth
+                ? "/universe"
+                : "/play?modus=training"
+          }
         >
-          {next?.[0] === text.breadth
-            ? t("Wissenswelten")
-            : t("Training öffnen")}
+          {topic
+            ? categoryName(topic.slug, locale, topic.name) +
+              " · 5 " +
+              t("Fragen")
+            : next?.[0] === text.breadth
+              ? t("Wissenswelten")
+              : t("Training öffnen")}
         </Link>
       </footer>
     </section>

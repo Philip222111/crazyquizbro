@@ -133,11 +133,9 @@ export class TrainingController {
     return this.engine.practice(actor, matchId, requestId, topicId);
   }
   @Get("learning")
-  async learning(@Req() request: Request) {
+  learning(@Req() request: Request) {
     this.enabled();
-    const actor = requestIdentity(request);
-    await this.security.limit("training-learning",request.ip ?? "unknown",actor.user.id,60);
-    return this.engine.learning(actor);
+    return this.engine.learning(requestIdentity(request));
   }
   @Get("statistics")
   statistics(@Req() request: Request) {

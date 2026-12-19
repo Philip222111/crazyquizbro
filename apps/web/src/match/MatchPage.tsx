@@ -1,3 +1,4 @@
+import { CoreFeatureProvider } from "../app/CoreFeatures";
 import { StudyPanel } from "../training/StudyPanel";
 import { AnswerReview } from "./AnswerReview";
 import { playAccess } from "../i18n/playAccess";
@@ -5,7 +6,7 @@ import { Environment } from "../environments/Environment";
 import { useI18n } from "../i18n/LanguageProvider";
 import { PlayerProvider } from "../profiles/PlayerProvider";
 import { LanguageProvider } from "../i18n/LanguageProvider";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Radio, Settings2 } from "lucide-react";
 import { useMatchCues } from "./useMatchCues";
@@ -120,6 +121,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
   const { label, t, locale } = useI18n();
   const { state } = useAuth();
   const session = useMatch(account, id);
+  const reviewRef = useRef<HTMLDetailsElement>(null);
   const { frame, result, resultError, error, link } = session;
   const snapshot = frame?.snapshot;
   useEffect(() => {
@@ -370,6 +372,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                       </MatchCompletion>
                       {snapshot.phase === "COMPLETED" && result?.review && (
                         <AnswerReview
+                          reviewRef={reviewRef}
                           account={account}
                           matchId={id}
                           practiceEnabled={result.practiceEnabled === true}
@@ -384,14 +387,29 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                       {snapshot.phase === "COMPLETED" &&
                         result &&
                         gameMode !== "REFERENCE" && (
-                          <StudyPanel
-                            key={account + id}
-                            matchId={id}
-                            perfect={
-                              result.own.correct > 0 &&
-                              result.own.incorrect + result.own.timeout === 0
-                            }
-                          />
+                          <CoreFeatureProvider>
+                            <StudyPanel
+                              openReview={
+                                result.review?.some(
+                                  (entry) => entry.explanation,
+                                )
+                                  ? () => {
+                                      const detail = reviewRef.current;
+                                      if (!detail) return;
+                                      detail.open = true;
+                                      detail.querySelector("summary")?.focus();
+                                      detail.scrollIntoView({ block: "start" });
+                                    }
+                                  : undefined
+                              }
+                              key={account + id}
+                              matchId={id}
+                              perfect={
+                                result.own.correct > 0 &&
+                                result.own.incorrect + result.own.timeout === 0
+                              }
+                            />
+                          </CoreFeatureProvider>
                         )}
                     </>
                   ) : snapshot.phase === "WAITING_FOR_PLAYERS" ||

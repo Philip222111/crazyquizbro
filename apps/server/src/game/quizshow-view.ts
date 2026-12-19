@@ -99,6 +99,7 @@ export function frame(
       : null;
   return {
     schemaVersion: 1,
+    ...(phase==="RESULTS"?{resultRun:state.run}:{}),
     id: room.id,
     code: room.code,
     host: room.hostSeat === seat.id,

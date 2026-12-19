@@ -598,6 +598,25 @@ test(
     await latest.click();
     await page.getByRole("heading", { name: "Match abgeschlossen" }).waitFor();
     await page.getByText(/Längste Combo 3/).waitFor();
+    await page.locator(".study-panel").getByRole("button",{name:"Antworten ansehen"}).click();
+    await page.locator("details.answer-review[open] summary:focus").waitFor();
+    await page.locator(".study-review button").click();
+    await page.getByRole("heading", {name:"Matchvorbereitung"}).waitFor();
+    const reviewMatch=page.url().split("/").at(-1);
+    const due=await getPinned(env.database.db,reviewMatch);
+    assert.equal(due.length,2);
+    const errors=await env.database.db.playerAnswer.findMany({
+      where:{matchId,participant:{kind:"HUMAN"},gameOutcome:{in:["TIMEOUT","INCORRECT"]}},
+      select:{matchQuestionId:true}
+    });
+    assert.deepEqual(new Set(due.map(q=>q.questionId)),new Set(questions.filter(q=>errors.some(e=>e.matchQuestionId===q.id)).map(q=>q.questionId)));
+    await page.getByRole("button", {name:"Bereit melden"}).click();
+    await page.getByRole("button", {name:"Match starten"}).click();
+    await page.locator(".match-answer").first().waitFor();
+    assert.equal(await page.locator(".match-resolution").count(),0);
+    await page.getByRole("button", { name: "Match verlassen" }).click();
+    await page.getByRole("button", { name: "Match abbrechen", exact: true }).click();
+    await page.getByRole("heading", { name: "Match abgebrochen" }).waitFor();
     await page.goto(origin + "/dev/training");
     await page
       .getByRole("button", { name: "Letztes Training wiederholen" })

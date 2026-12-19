@@ -523,9 +523,19 @@ export class QuizshowService {
       );
     }
     if (phase === "RESULTS" && room.phase !== phase) {
+      // Freeze only the rules that affect comparability. Never store pinned
+      // questions, options, names or lobby codes in this projection.
+      const rules = {
+        version: 1,
+        seconds: state.settings.seconds,
+        roots: [...state.settings.roots].sort(),
+        jokers: state.settings.jokers,
+        safety: state.settings.safety,
+      };
       const rows = standings(room, state, +now).map(
         ({ id, reached, secured, correct, averageMs, status, used }) => ({
           id,
+          rules,
           reached,
           secured,
           correct,

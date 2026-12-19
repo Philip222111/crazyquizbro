@@ -1,3 +1,6 @@
+import { useLearning } from "../training/useLearning";
+import { PilotReaction } from "../match/PilotReaction";
+import { learningText } from "../i18n/learning";
 import { briefExplanation } from "../match/briefExplanation";
 import { PuzzleText } from "../components/PuzzleText";
 import { MatchReward } from "../match/MatchReward";
@@ -398,6 +401,9 @@ export function ShowResults({
   busy: boolean;
 }) {
   const { t, locale } = useI18n();
+  const best = useLearning(
+    frame.phase === "RESULTS" && frame.resultRun !== undefined,
+  ).value?.pyramidBest;
   const jackpot = frame.players.some(({ status }) => status === "JACKPOT");
   const coins = gameCoins(
     frame.players.find((p) => p.id === frame.own)?.correct ?? 0,
@@ -431,6 +437,13 @@ export function ShowResults({
       </h1>
       {frame.phase === "RESULTS" && (
         <div className="show-place">
+          {best?.improved &&
+            best.roomId === frame.id &&
+            best.run === frame.resultRun && (
+              <p>
+                <PilotReaction mood="record" /> {learningText[locale].newBest}
+              </p>
+            )}
           <h2>
             {t("Dein Platz: {rank} von {count}", { rank, count: rows.length })}
           </h2>

@@ -340,6 +340,12 @@
     opacity: 0;
   }
 }
+.show-studio[data-hidden="true"] *,
+.show-studio[data-hidden="true"] *::before,
+.show-studio[data-hidden="true"] *::after {
+  animation-play-state: paused;
+  transition: none;
+}
 .show-studio[data-motion="reduced"] *,
 .show-studio[data-motion="off"] *,
 .show-studio[data-motion="reduced"] *::before,

@@ -59,6 +59,7 @@ test(
       config,
       {
         timeout = false,
+        delays=[],
         recover = false,
         cancel = false,
         existing,
@@ -125,6 +126,7 @@ test(
           return matchId;
         }
         if (!timeout) {
+          if(delays.length) clock.forward(delays.shift());
           const optionId = pinned.snapshot.options.find(
             ({ isCorrect }) => isCorrect,
           ).id;
@@ -332,6 +334,17 @@ test(
     clock.forward(8 * 86400000);
     assert.equal(await pending(), 0);
     assert.deepEqual((await clock.newWorker().learning(actor)).worlds,(await engine.learning(actor)).worlds);
+    const timed=configuration("SOLO_STANDARD",[],{answerMs:10000,questionCount:5});
+    const timedId=await play(timed,{delays:[102,102,450,1300,9998]});
+    const pace=(await engine.learning(actor)).pace.find(row=>row.mode==="SOLO_STANDARD"&&row.seconds===10);
+    assert.deepEqual(pace,{mode:"SOLO_STANDARD",seconds:10,median:450,answered:5,incorrect:0,timeouts:0});
+    await play(timed,{timeout:true});
+    assert.equal(await pending(),5);
+    const [retired]=await getPinned(db,timedId);
+    await db.question.update({where:{id:retired.questionId},data:{status:"ARCHIVED",publishedVersion:null}});
+    assert.equal(await pending(),4);
+    const fresh=await play({...due,questionCount:4});
+    assert.ok((await getPinned(db,fresh)).every(q=>q.questionId!==retired.questionId));
     const historicalParticipation = () => db.matchParticipant.findFirstOrThrow({
       where: { matchId: solo, playerId: actor.user.id },
       select: {

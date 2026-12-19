@@ -1,3 +1,4 @@
+import { CoreFeatureProvider } from "../app/CoreFeatures";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Volume2, VolumeX } from "lucide-react";
@@ -22,6 +23,7 @@ function useShow(account: string, id: string) {
   const [sample, setSample] = useState<ShowSample>();
   const latest = useRef<ShowSample>(undefined);
   const [online, setOnline] = useState(false);
+  const [hidden, setHidden] = useState(() => document.hidden);
   const [readError, setReadError] = useState("");
   const [commandError, setCommandError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -54,6 +56,7 @@ function useShow(account: string, id: string) {
       },
     });
     const wake = () => {
+      setHidden(document.hidden);
       if (!document.hidden) void feed.refresh();
     };
     if (stream) {
@@ -104,6 +107,7 @@ function useShow(account: string, id: string) {
   return {
     sample,
     online,
+    hidden,
     error: readError || commandError,
     busy,
     act,
@@ -116,7 +120,10 @@ function useShow(account: string, id: string) {
 
 function Studio({ account, id }: { account: string; id: string }) {
   const { t, label } = useI18n();
-  const { sample, online, error, busy, act, refresh } = useShow(account, id);
+  const { sample, online, hidden, error, busy, act, refresh } = useShow(
+    account,
+    id,
+  );
   const frame = sample?.frame;
   const [sound, setSound] = useState(
     () => readAudio().enabled && !readAudio().muted,
@@ -127,6 +134,7 @@ function Studio({ account, id }: { account: string; id: string }) {
     <div
       className="show-studio"
       data-motion={display.motion}
+      data-hidden={hidden}
       data-background={display.background}
     >
       <Environment prefs={display} game="pyramid" />
@@ -190,11 +198,13 @@ function Studio({ account, id }: { account: string; id: string }) {
                 <>
                   <div>
                     {finished ? (
-                      <ShowResults
-                        frame={frame}
-                        act={act}
-                        busy={busy || !online}
-                      />
+                      <CoreFeatureProvider>
+                        <ShowResults
+                          frame={frame}
+                          act={act}
+                          busy={busy || !online}
+                        />
+                      </CoreFeatureProvider>
                     ) : (
                       <ShowRound
                         sample={sample}

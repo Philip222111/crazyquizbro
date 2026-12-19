@@ -117,6 +117,7 @@ const question = z.strictObject({
 export const showFrameSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
+    resultRun:z.int().nonnegative().optional(),
     id: z.uuid(),
     code: z.string().regex(/^[A-F0-9]{10}$/),
     host: z.boolean(),

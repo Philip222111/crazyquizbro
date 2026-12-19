@@ -1,3 +1,5 @@
+import { personalSeasonSchema } from "@mindclash/shared/game";
+import { coreApi } from "../app/core-api";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Learning } from "@mindclash/shared/learning";
@@ -88,11 +90,25 @@ function Accuracy({ value, compact }: { value: Learning; compact: boolean }) {
   );
 }
 
-function Trends({ value, position }: { value: Learning; position?: number }) {
+function Trends({
+  value,
+  position,
+  owner,
+}: {
+  value: Learning;
+  position?: number;
+  owner: string;
+}) {
   const { locale, t } = useI18n();
   const text = learningText[locale];
   const [period, select] = useState<keyof Learning["trends"]>("week");
   const trend = value.trends[period];
+  const season = useRead(
+    async (signal) =>
+      personalSeasonSchema.parse(await coreApi.season(signal, owner)),
+    period === "season" && position !== undefined ? owner + value.asOf : "",
+  ).value;
+  const place = period === "season" ? season?.own?.position : position;
   return (
     <details>
       <summary>
@@ -122,9 +138,9 @@ function Trends({ value, position }: { value: Learning; position?: number }) {
       ) : (
         <p>{text.noRank}</p>
       )}
-      {position !== undefined && (
+      {place !== undefined && (
         <p>
-          {t("Platz")} · {position}
+          {t("Platz")} · {place}
         </p>
       )}
     </details>
@@ -174,11 +190,13 @@ function Pace({ rows }: { rows: Learning["pace"] }) {
   ) : null;
 }
 export function StudyPanel({
+  openReview,
   position,
   matchId,
   perfect,
 }: {
   position?: number;
+  openReview?: () => void;
   matchId?: string;
   perfect?: boolean;
 }) {
@@ -223,12 +241,21 @@ export function StudyPanel({
       {(!compact || !perfect) && (
         <DueReview key={owner + locale} owner={owner} />
       )}
+      {openReview && (
+        <button
+          type="button"
+          className="ds-button ds-button--outline"
+          onClick={openReview}
+        >
+          {t("Antworten ansehen")}
+        </button>
+      )}
       <Accuracy value={value} compact={compact} />
       {compact ? (
         <Link to="/universe">{t("Wissenswelten")}</Link>
       ) : (
         <>
-          {online && <Trends value={value} position={position} />}
+          {online && <Trends value={value} position={position} owner={owner} />}
           <Pace rows={value.pace} />
         </>
       )}

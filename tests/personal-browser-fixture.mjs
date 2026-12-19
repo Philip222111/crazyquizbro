@@ -8,7 +8,7 @@ const require = createRequire(new URL("package.json", web));
 const { createServer } = await import(
   pathToFileURL(require.resolve("vite")).href
 );
-export async function fixture(t) {
+export async function fixture(t, { timezoneId } = {}) {
   const port = await freePort();
   const server = await createServer({
     root: fileURLToPath(web),
@@ -19,11 +19,14 @@ export async function fixture(t) {
   t.after(() => server.close());
   const browser = await launchBrowser();
   t.after(() => browser.close());
-  const page = await browser.newPage({
+  const context = await browser.newContext({
+    timezoneId,
+    screen: { width: 1366, height: 850 },
     viewport: { width: 1366, height: 850 },
     baseURL: "http://127.0.0.1:" + port,
     reducedMotion: "reduce",
   });
+  const page = await context.newPage();
   page.setDefaultTimeout(20000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -42,7 +45,7 @@ export async function fixture(t) {
     if (!localStorage.getItem("mindclash.locale"))
       localStorage.setItem("mindclash.locale", "de");
   });
-  await page.route("**/api/**", (route) => {
+  const serve = (route) => {
     const path = new URL(route.request().url()).pathname;
     const ok = (data) => route.fulfill({ json: { success: true, data } });
     if (path.endsWith("/auth/me") && loggedIn) return ok(user);
@@ -60,8 +63,14 @@ export async function fixture(t) {
         banner: "weltraum",
         accent: "violett",
         knowledge: { interests: [], favorites: [], loadout: [] },
-        privacy: { publicProfile: loggedIn !== "private",bio:false,signature:false,interests:false,joinedAt:false },
-        settings: { language,showInterestsOnDashboard:true },
+        privacy: {
+          publicProfile: loggedIn !== "private",
+          bio: false,
+          signature: false,
+          interests: false,
+          joinedAt: false,
+        },
+        settings: { language, showInterestsOnDashboard: true },
         edit: {
           bio: "",
           avatar: null,
@@ -74,7 +83,10 @@ export async function fixture(t) {
         revision: 1,
         email: "test@example.test",
         emailVerified: true,
-        interestTopics: [],         trainingPresets: [], visibilityChosen:true, updatedAt:"2026-01-01T00:00:00Z",
+        interestTopics: [],
+        trainingPresets: [],
+        visibilityChosen: true,
+        updatedAt: "2026-01-01T00:00:00Z",
       });
     }
     if (path.endsWith("/categories/tree")) return ok([]);
@@ -103,7 +115,8 @@ export async function fixture(t) {
         },
       ]);
     return route.fulfill({ status: 401, json: {} });
-  });
+  };
+  await page.route("**/api/**", serve);
   async function visit(path, ready, account = false, code = "de") {
     loggedIn = account;
     language = code;
@@ -115,5 +128,5 @@ export async function fixture(t) {
     );
     await page.evaluate(() => document.fonts.ready);
   }
-  return { page, visit };
+  return { page, visit, serve };
 }

@@ -22,6 +22,10 @@ export const learningSchema = z.object({
   perfect: n,
   seasonWins: n,
   pyramid: n,
+  pyramidBest: z
+    .object({ roomId: z.uuid(), run: n, improved: z.boolean() })
+    .nullable()
+    .optional(),
   trends: z.object({ week: trend, month: trend, season: trend }),
   records: z.array(record),
   worlds: z.array(
