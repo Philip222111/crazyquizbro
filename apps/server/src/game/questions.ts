@@ -1,3 +1,4 @@
+import { dueFacts } from "./study-review.js";
 import { Prisma } from "@prisma/client";
 import {
   coreMatchRules,
@@ -113,7 +114,9 @@ async function questionFilters(
           ${config.categoryIds.length ? Prisma.sql`OR a.id IN (${uuidList(config.categoryIds)})` : Prisma.empty})`
       : Prisma.sql`${inList(config.rootIds, Prisma.sql`a.root`)} ${inList(config.categoryIds, Prisma.sql`a.id`)}`;
   const mistakes =
-    config.mode === "TRAINING" && config.reviewMistakes
+    config.mode === "TRAINING" && config.spacedReview
+      ? Prisma.sql`AND ${canonicalRelease} IN (${dueFacts(playerId,date)})`
+      : config.mode === "TRAINING" && config.reviewMistakes
       ? Prisma.sql`AND EXISTS (
         SELECT 1 FROM "MatchParticipant" p JOIN "Match" m ON m.id = p."matchId"
         JOIN "PlayerAnswer" pa ON pa."participantId" = p.id

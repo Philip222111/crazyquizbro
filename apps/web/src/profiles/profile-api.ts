@@ -1,3 +1,4 @@
+import { profileResponseSchema } from "@mindclash/shared/responses";
 import {
   PROFILE_PATH,
   profileAccents,
@@ -45,22 +46,7 @@ function publicProfile(value: unknown): PublicPlayer | null {
 
 function ownProfile(value: unknown): OwnProfile {
   const summary = publicProfile(value);
-  const record = object(summary);
-  const knowledge = object(record.knowledge);
-  object(record.privacy);
-  object(record.settings);
-  object(record.edit);
-  if (
-    typeof record.revision !== "number" ||
-    !Number.isInteger(record.revision) ||
-    typeof record.email !== "string" ||
-    typeof record.emailVerified !== "boolean" ||
-    !Array.isArray(record.interestTopics) ||
-    !["favorites", "loadout", "interests"].every((key) => {
-      const ids = knowledge[key];
-      return Array.isArray(ids) && ids.every((id) => typeof id === "string");
-    })
-  )
+  if (!profileResponseSchema.safeParse(summary).success)
     throw new ApiClientError("invalid");
   return summary as OwnProfile;
 }

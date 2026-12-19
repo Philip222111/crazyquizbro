@@ -4,6 +4,11 @@
   "type": "module",
   "version": "0.1.0",
   "exports": {
+    "./learning": { "types": "./dist/learning.d.ts", "default": "./dist/learning.js" },
+    "./responses": {
+      "types": "./dist/responses.d.ts",
+      "default": "./dist/responses.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"

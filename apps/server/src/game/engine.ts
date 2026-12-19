@@ -1,3 +1,4 @@
+import {learning} from "./learning.js";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { Prisma, type UserRole } from "@prisma/client";
 import { isLocale } from "@mindclash/shared";
@@ -245,6 +246,11 @@ export class GameEngine {
     return this.read(actor, (tx, now) =>
       trainingAvailability(tx, config.data, now, actor.user.id),
     );
+  }
+
+  learning(actor: GameActor) {
+    this.ensureMode("TRAINING",actor);
+    return this.read(actor,(tx,now)=>learning(tx,actor.user.id,now));
   }
 
   statistics(actor: GameActor) {

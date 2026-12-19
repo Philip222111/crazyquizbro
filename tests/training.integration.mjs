@@ -300,6 +300,34 @@ test(
     for (const preset of Object.values(soloPresets)) {
       await play({ questionCount: 5, bots: [], autoStart: true, categoryIds: [child.id], ...preset });
     }
+    const learning = await engine.learning(actor);
+    assert.equal(learning.worlds.length,1);
+    assert.equal(learning.worlds[0].facts,5);
+    assert.equal(learning.worlds[0].mastered,false);
+    assert.ok(learning.pace.some(p=>p.timeouts>0));
+    assert.deepEqual((await engine.learning(outsider)).worlds,[]);
+    assert.deepEqual(await engine.learning(actor),learning);
+    assert.ok(!JSON.stringify(learning).includes("correctOption"));
+    const due = {...configuration("SOLO_STANDARD"),reviewMistakes:true,spacedReview:true};
+    assert.equal((await engine.trainingAvailability(outsider,due)).available,0);
+    await db.authenticationSession.updateMany({where:{id:{in:[actor.sessionId,outsider.sessionId]}},data:{expiresAt:new Date(clock.timestamp()+30*86400000)}});
+    const pending = async () => (await engine.trainingAvailability(actor, due)).available;
+    assert.equal(await pending(), 0);
+    await play(configuration("SOLO_STANDARD", [], {questionCount:5}),{timeout:true});
+    assert.equal(await pending(), 5);
+    assert.equal((await engine.trainingAvailability(actor,{...due,language:"pt"})).available, 0);
+    for (const hours of [24,72,168]) {
+      await play({...due, questionCount:5});
+      assert.equal(await pending(), 0);
+      clock.forward(hours * 3600000 - 1);
+      assert.equal(await pending(), 0);
+      clock.forward(1);
+      assert.equal(await pending(), 5);
+    }
+    await play({...due, questionCount:5});
+    clock.forward(8 * 86400000);
+    assert.equal(await pending(), 0);
+    assert.deepEqual((await clock.newWorker().learning(actor)).worlds,(await engine.learning(actor)).worlds);
     const historicalParticipation = () => db.matchParticipant.findFirstOrThrow({
       where: { matchId: solo, playerId: actor.user.id },
       select: {
