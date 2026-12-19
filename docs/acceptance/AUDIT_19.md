@@ -29,3 +29,7 @@ I05 verlinkt 31 historische Nachweise zu ihren geprüften Git-Objekten auf 884a1
 ## Bestand und Spielbetrieb
 
 [B01–C10](AUDIT_BANK.md) dokumentiert die Vergleiche und die Prüfschritte für die Redaktion. Die 35 neuen Aufgaben sind Entwürfe. Die Regressionsläufe für persönliche Verläufe, Tauschen und Sprachwechsel ergänzen die Simulation. [D01–D05, F01–F06, H05–H08 und I02](AUDIT_ONLINE.md) trennt lokale Messungen von offenen Nachweisen an der Zielinstallation.
+
+## Konten, Schnittstellen und Lernen
+
+Die Anfragelast der synthetischen Profilsuite löste HTTP 429 aus. Die isolierte Instanz nutzt jetzt wie die Moderationssuite 500 Anfragen pro Zeitfenster. Die Anwendungslimits sind unverändert. Der Lauf mit beiden Trainingsintegrationen und der Profilsuite bestand nach der Anpassung. In den Zeittests haben nur die zwei kurzlebigen Testsitzungen eine längere Gültigkeit. Die Fälle prüfen 24, 72 und 168 Stunden, die Millisekunde vor Fälligkeit, Auswahl nach Sprache, getrennte Spieler und vier richtige Wiederholungen.

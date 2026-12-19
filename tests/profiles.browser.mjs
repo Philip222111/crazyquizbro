@@ -57,7 +57,7 @@ test(
   async (t) => {
     const port = await freePort();
     const origin = "http://127.0.0.1:" + port;
-    const { server, database } = await authEnvironment(t, origin);
+    const { server, database } = await authEnvironment(t, origin, {RATE_LIMIT_MAX:"500"});
     const { roots } = await seedProfileTopics(database);
     const user = credentials();
     await registerVerified(server, { ...user, language: "de" }, origin);
@@ -336,12 +336,11 @@ test(
     user.email = newEmail;
     await signIn(page, origin, user, "Helvetia Testspiel");
     await page.goto(origin + "/settings?bereich=Datenschutz");
-    const downloaded = page.waitForEvent("download");
-    await page
-      .getByRole("button", { name: "Kontodaten als JSON exportieren" })
-      .click();
+    const exportButton = page.getByRole("button", { name: "Kontodaten als JSON exportieren" });
+    await exportButton.waitFor();
+    const [downloaded] = await Promise.all([page.waitForEvent("download"),exportButton.click()]);
     const exported = JSON.parse(
-      await readFile(await (await downloaded).path(), "utf8"),
+      await readFile(await downloaded.path(), "utf8"),
     );
     assert.equal(exported.account.email, user.email);
     assert.equal(exported.matches.length, 1);
