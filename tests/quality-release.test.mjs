@@ -3,6 +3,20 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { unitReport } from "../scripts/quality-release.mjs";
 
+test("TAP reports retain only test names and lines for escaped Windows paths", () => {
+  const stdout = [
+    "  location: 'C:\\\\Local files\\\\tests\\\\one.test.mjs:3:7'",
+    "  location: 'D:\\work dir\\tests\\two.test.mjs:8:1'",
+    "  location: '/local folder/tests/three.test.mjs:4:2'",
+    "  error: 'private value'",
+  ].join("\r\n");
+  assert.deepEqual(unitReport("quick", { status: 1, stdout }).failures, [
+    "one.test.mjs:3:7",
+    "two.test.mjs:8:1",
+    "three.test.mjs:4:2",
+  ]);
+});
+
 test("quick and full distinguish skipped, failed, incomplete and interrupted suites", () => {
   const result = {
     status: 0,

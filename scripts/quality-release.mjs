@@ -67,7 +67,7 @@ export function unitReport(profile, { status, stdout }) {
   // Retain only public test filenames and positions, never failure details.
   const failures = [
     ...(stdout ?? "").matchAll(
-      /^ +location: .*[/\\](?:tests[/\\])([a-zA-Z0-9_.-]+\.test\.mjs:\d+:\d+)/gm,
+      /^ +location: .*[/\\]tests[/\\]+([a-zA-Z0-9_.-]+\.test\.mjs:\d+:\d+)/gm,
     ),
   ].map((match) => match[1]);
   return { counts, complete, ok, failures };

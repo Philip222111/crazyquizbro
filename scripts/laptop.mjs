@@ -8,7 +8,7 @@ import { parseEnv } from "node:util";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const content = resolve(root, "../mindclash-content");
-const branch = "feat/world-question-bank";
+import { catalogBranch as branch, inspectCatalog } from "./laptop-catalog.mjs";
 const envPath = resolve(root, ".env");
 const pnpm = process.env.npm_execpath;
 
@@ -59,15 +59,9 @@ function setup() {
       content,
     ]);
   }
-  if (
-    !existsSync(resolve(content, ".git")) ||
-    run("git", ["-C", content, "branch", "--show-current"], true) !== branch
-  )
-    throw new Error(
-      "Privaten Nachbarordner mindclash-content und Branch " +
-        branch +
-        " prüfen.",
-    );
+  if (!existsSync(resolve(content, ".git")))
+    throw new Error("Privaten Nachbarordner mindclash-content prüfen.");
+  for (const warning of inspectCatalog(content, run)) console.warn(warning);
   for (const file of [
     "opentdb-verified",
     "world-bank-balanced-2026-12-14/manifest.json",

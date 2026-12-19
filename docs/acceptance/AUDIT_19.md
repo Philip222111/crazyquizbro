@@ -5,3 +5,9 @@
 ## Ausgangspunkt A01
 
 Windows, Node 22.14.0 und pnpm 10.28.2. GitHub main und Codebasis a96f3b7, Arbeitsliste lokal und remote 3d95e70. Der saubere private Zweig stand lokal auf baf55e7 und remote auf b7b483d. Build, Typprüfung und ESLint bestanden vor Produktänderungen. Das Schnellprofil ergab 126 von 129 bestanden, ein Render-Test fehlgeschlagen, zwei private Prüfungen ausgelassen. In der zusammengefassten Fehlerliste fehlte der Pfad. Die Einzelprüfung von Laptop und Release bestätigte 5/6. Docker-Testdienste PostgreSQL, Redis und Mailpit sind unabhängig vom Entwicklungsbestand gestartet. Der Vorgänger LAY bleibt bis zur Browserprüfung einschliesslich Firefox und bis zum Auslieferungsnachweis im jeweiligen Umfang offen.
+
+## A01–A06 · Testgrundlage
+
+LAY-Ausgangsläufe mit Tests für Layout und Bewegung ergaben Chromium 16/16 und WebKit 16/16. In Firefox scheiterten neun Ansichten an .app-mark, dazu der Sammeltest. Dieses Ergebnis reproduziert den Fehler bei unverändertem Vorgängercode. Keine erneute Veröffentlichung.
+
+A02 testet LF und CRLF einschliesslich fehlender und aktivierter Schalter. A03 erkennt auch maskierte Windows-Pfade und gibt nur Testdatei und Position aus. A04 privater Fast-forward auf b7b483d, Prüfvorschau mit Manifest 85fd8a78…3377a8. Vollprofil 130/130 ohne Auslassung auf Arbeitsstand nach 27b44b9. A05 vor dem Laptopstart bei abweichenden Revisionen, lokaler Arbeit und fehlendem Netz warnen, ohne den Bestand zu überschreiben. A02, A03 und A05 mit node --test tests/laptop.test.mjs tests/quality-release*.test.mjs 8/8 bestanden. A06 öffentlicher HOST-03-Prüflauf per MINDCLASH_PUBLIC_SMOKE=1 mit tests/public-host.browser.mjs prüft 17 Einzelpunkte unabhängig. Nur die Mindestmenge blieb rot. Der Sammeltest ist damit erwartungsgemäss ebenfalls rot. Der Mengennachweis verbleibt in B und C.

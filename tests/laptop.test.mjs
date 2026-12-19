@@ -21,6 +21,7 @@ function workspace(t) {
     ".env.example",
     "scripts/local-env.mjs",
     "scripts/laptop.mjs",
+    "scripts/laptop-catalog.mjs",
   ])
     copyFileSync(new URL("../" + file, import.meta.url), join(root, file));
   return {
@@ -37,6 +38,19 @@ function workspace(t) {
       }),
   };
 }
+
+test("catalog preflight distinguishes stale, offline and modified copies without updating them", async () => {
+  const { catalogStatus } = await import("../scripts/laptop-catalog.mjs");
+  const head = "a".repeat(40),
+    branch = "feat/world-question-bank";
+  const check = (changes) =>
+    catalogStatus({ branch, head, remote: head, dirty: false, ...changes });
+  assert.deepEqual(check({}), []);
+  assert.match(check({ remote: null }).join(" "), /offline/i);
+  assert.match(check({ remote: "b".repeat(40) })[0], /aaaaaaaa.*bbbbbbbb/);
+  assert.equal(check({ remote: null, dirty: true }).length, 2);
+  assert.throws(() => check({ branch: "main" }), /Branch/);
+});
 
 test("laptop defaults isolate local data, keep secrets out of output and never overwrite an env", (t) => {
   const { file, run } = workspace(t);
