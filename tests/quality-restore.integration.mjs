@@ -13,6 +13,10 @@ const tables = [
   "User",
   "PlayerProfile",
   "CoreRating",
+  "Category",
+  "Question",
+  "QuestionRevision",
+  "AdminAuditEvent",
   "Match",
   "MatchParticipant",
   "MatchResult",
@@ -29,16 +33,23 @@ function relation(database, table) {
   return `"${database.schema}"."${table}"`;
 }
 
-async function capture(database) {
+async function capture(database, { onSnapshot, migrated = false } = {}) {
   return database.db.$transaction(
     async (tx) => {
       const archive = {};
       for (const table of tables) {
+        // Compare the archived columns byte for byte. The forward migration's
+        // three new moderation columns have their own assertions below.
+        const row =
+          migrated && table === "User"
+            ? "to_jsonb(r) - ARRAY['nameVersion','nameChange','nameDismissed']"
+            : "to_jsonb(r)";
         const [{ rows }] = await tx.$queryRawUnsafe(
-          `SELECT jsonb_agg(to_jsonb(r) ORDER BY to_jsonb(r)::text)::text AS rows FROM ${relation(database, table)} r`,
+          `SELECT jsonb_agg(${row} ORDER BY (${row})::text)::text AS rows FROM ${relation(database, table)} r`,
         );
         assert.ok(rows, "Missing synthetic rows in " + table);
         archive[table] = rows;
+        if (table === "User") await onSnapshot?.();
       }
       return gzipSync(JSON.stringify(archive));
     },
@@ -62,6 +73,34 @@ async function restore(database, bytes, checksum) {
 }
 
 async function seed(db) {
+  const category = await db.category.create({
+    data: {
+      slug: "restore-fixture",
+      name: "Test",
+      description: "Test",
+      iconRef: "test",
+      themeColor: "#112233",
+    },
+  });
+  const question = await db.question.create({
+    data: {
+      categoryId: category.id,
+      type: "MULTIPLE_CHOICE",
+      language: "en",
+      text: "Test draft",
+      difficulty: "EASY",
+      explanation: "Synthetic fixture",
+      revisions: { create: { version: 1, snapshot: { text: "Test draft" } } },
+    },
+  });
+  await db.adminAuditEvent.create({
+    data: {
+      action: "RESTORE_TEST",
+      resource: "question",
+      resourceId: question.id,
+      reason: "Synthetic fixture",
+    },
+  });
   const match = await db.match.create({
     data: {
       mode: "RANKED",
@@ -77,21 +116,26 @@ async function seed(db) {
     ["test_winner", 12],
     ["test_runner_up", -12],
   ]) {
-    const { id: userId } = await db.user.create({
-      data: {
-        username,
-        email: username + "@example.test",
-        emailVerified: true,
-        profile: { create: { displayName: "Restore fixture", experience: 40 } },
-        coreRating: { create: { value: 1000 + delta, matches: 1 } },
-        coins: {
-          create: [
-            { reference: "game:" + match.id, amount: 50 },
-            { reference: "item:suit.ion", amount: -20 },
-          ],
-        },
-        equipment: { create: { slot: "suit", item: "suit.ion" } },
-      },
+    // The current Prisma client includes nameVersion even on legacy creates.
+    // Seed the user through just the columns present at migration 36.
+    const [{ id: userId }] = await db.$queryRaw`
+      INSERT INTO "User" (id, username, email, "emailVerified", "updatedAt")
+      VALUES (gen_random_uuid(), ${username}, ${username + "@example.test"}, true, now())
+      RETURNING id`;
+    await db.playerProfile.create({
+      data: { userId, displayName: "Restore fixture", experience: 40 },
+    });
+    await db.coreRating.create({
+      data: { userId, value: 1000 + delta, matches: 1 },
+    });
+    await db.coinEntry.createMany({
+      data: [
+        { userId, reference: "game:" + match.id, amount: 50 },
+        { userId, reference: "item:suit.ion", amount: -20 },
+      ],
+    });
+    await db.equipment.create({
+      data: { userId, slot: "suit", item: "suit.ion" },
     });
     const outcome = delta > 0 ? "WON" : "LOST";
     const placement = delta > 0 ? 1 : 2;
@@ -151,10 +195,26 @@ test(
 
     prepare(source);
     await seed(source.db);
-    // Writers stop before the snapshot. Losing even one committed row fails the run.
+    // A second connection commits a write between two table reads. The new
+    // audit rows must appear together in the final copy, never in the old view.
+    const initial = await capture(source);
+    const duringWrite = await capture(source, {
+      onSnapshot: () =>
+        source.db.adminAuditEvent.createMany({
+          data: Array.from({ length: 20 }, (_, index) => ({
+            action: "CONCURRENT_TEST",
+            resource: "restore",
+            resourceId: String(index),
+            reason: "Synthetic fixture",
+          })),
+        }),
+    });
+    assert.equal(digest(duringWrite), digest(initial));
+    // Stop writers at cutover. Losing even one committed row fails the run.
     const start = performance.now();
     const bytes = await capture(source);
     const checksum = digest(bytes);
+    assert.notEqual(checksum, digest(initial));
     const backupMs = Math.round(performance.now() - start);
     const outage = performance.now();
     await source.cleanup();
@@ -169,7 +229,18 @@ test(
     assert.equal(digest(await capture(target)), checksum);
     target.migrate();
     assert.equal(await target.db.questionReport.count(), 0);
-    assert.equal(digest(await capture(target)), checksum);
+    assert.equal(digest(await capture(target, { migrated: true })), checksum);
+    assert.equal(
+      await target.db.user.count({
+        where: { nameVersion: 1, nameChange: null, nameDismissed: null },
+      }),
+      2,
+    );
+    assert.equal(await target.db.adminAuditEvent.count(), 21);
+    const revision = await target.db.questionRevision.findFirstOrThrow({
+      include: { question: true },
+    });
+    assert.equal(revision.snapshot.text, revision.question.text);
 
     const ratings = await target.db.coreRating.findMany({
       orderBy: { value: "desc" },

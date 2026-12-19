@@ -2,7 +2,7 @@ import { addFriendDetails } from "./friend-details.js";
 import type { Prisma } from "@prisma/client";
 import { normalizeUsername } from "@mindclash/shared";
 import type { CorePlayer, CoreSocial } from "@mindclash/shared/game";
-import { activePlayer, blockedPairs, friendKey } from "./core-online.js";
+import { activePlayer, blockedPairs, friendKey } from "./online-membership.js";
 import { stateConflict } from "./domain.js";
 import { gameNotFound, type Tx } from "./store.js";
 

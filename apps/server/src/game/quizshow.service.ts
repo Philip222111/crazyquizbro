@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { grantCoins, lobbyOutfits } from "./shop.js";
+import { grantCoins } from "./shop.js";
 import { Injectable } from "@nestjs/common";
-import type { QuizshowRoom, QuizshowSeat } from "@prisma/client";
+import type { QuizshowSeat } from "@prisma/client";
 import {
   asLocale,
   profileCatalog,
@@ -10,17 +10,23 @@ import {
 } from "@mindclash/shared";
 import {
   defaultShowSettings,
-  showPhases,
   type ShowAction,
   type ShowFrame,
   type ShowPhase,
-  type ShowPlayer,
 } from "@mindclash/shared/quizshow";
 import { PrismaService } from "../database/prisma.service.js";
 import { ApiException } from "../common/errors.js";
-import { blockedPairs, requireFriend } from "./core-online.js";
+import { blockedPairs, requireFriend } from "./online-membership.js";
 import { lockMatchmaking } from "../database/matchmaking-lock.js";
-import { questionHandlers, stateConflict } from "./domain.js";
+import {
+  frame,
+  roomPhase,
+  standings,
+  publicPlayers,
+  participants,
+  type Room,
+} from "./quizshow-view.js";
+import { stateConflict } from "./domain.js";
 import { pinShowLanguages } from "./quizshow-languages.js";
 import { rememberShowFact } from "./question-history.js";
 import { canUsePinnedQuestion, quizshowQuestions } from "./questions.js";
@@ -38,18 +44,13 @@ import {
   initialShow,
   nextShowDue,
   openShowRound,
-  personalDeadline,
   playShowAction,
-  roundQuestion,
   showStateSchema,
   type ShowState,
 } from "./quizshow-state.js";
 
 const lobbyMs = 60 * 60_000;
-const offlineMs = 32_000;
 const unavailable = () => new ApiException("FORBIDDEN", 403);
-const roomPhase = (room: QuizshowRoom) =>
-  showPhases.find((phase) => phase === room.phase)!;
 const supportedAvatar = (avatar: string) =>
   profileCatalog.some(([id]) => id === avatar);
 
@@ -74,114 +75,6 @@ async function loadRoom(tx: Tx, id: string, lock = false) {
   });
   if (!room) throw gameNotFound();
   return room;
-}
-type Room = Awaited<ReturnType<typeof loadRoom>>;
-
-function participants(room: Room) {
-  return room.seats.flatMap((s) => (!s.removed && s.userId ? [s.userId] : []));
-}
-
-function standings(room: Room, state: ShowState, now: number): ShowPlayer[] {
-  return room.seats
-    .filter((seat) => !seat.removed || state.players[seat.id])
-    .map((seat) => {
-      const player = state.players[seat.id] ?? emptyPlayer();
-      return {
-        id: seat.id,
-        name: seat.name,
-        avatar: seat.avatar,
-        connected: !seat.removed && now - +seat.seenAt < offlineMs,
-        submitted: !!state.turns[seat.id]?.option,
-        status: player.status,
-        reached: player.reached,
-        secured: player.secured,
-        correct: player.reached,
-        averageMs: player.answers
-          ? Math.round(player.elapsed / player.answers)
-          : null,
-        used: player.used,
-      };
-    })
-    .sort(
-      (a, b) =>
-        b.secured - a.secured ||
-        b.correct - a.correct ||
-        (a.averageMs ?? Infinity) - (b.averageMs ?? Infinity),
-    );
-}
-
-async function publicPlayers(
-  tx: Tx,
-  room: Room,
-  state: ShowState,
-  now: number,
-) {
-  const players = standings(room, state, now);
-  if (room.phase === "LOBBY") {
-    const outfits = await lobbyOutfits(tx, participants(room));
-    for (const player of players) {
-      const user = room.seats.find((s) => s.id === player.id)?.userId;
-      player.host = player.id === room.hostSeat;
-      player.outfit = user ? (outfits.get(user) ?? {}) : {};
-    }
-  }
-  return players;
-}
-
-function frame(
-  room: Room,
-  state: ShowState,
-  seat: QuizshowSeat,
-  now: number,
-  players: ShowPlayer[],
-): ShowFrame {
-  const phase = roomPhase(room);
-  const turn = state.turns[seat.id];
-  const question =
-    phase === "QUESTION" || phase === "REVEAL"
-      ? roundQuestion(state, seat.id)
-      : null;
-  const language = state.languages?.[seat.id] ?? room.language;
-  const display =
-    question && (state.translations?.[question.id]?.[language] ?? question);
-  const deadline =
-    phase === "QUESTION" ? personalDeadline(state, seat.id) : null;
-  const correct =
-    question && phase === "REVEAL"
-      ? questionHandlers.MULTIPLE_CHOICE.correctOption(question)
-      : null;
-  return {
-    schemaVersion: 1,
-    id: room.id,
-    code: room.code,
-    host: room.hostSeat === seat.id,
-    own: seat.id,
-    version: room.version,
-    serverTime: state.paused ?? now,
-    phase,
-    round: state.round,
-    paused: state.paused !== null,
-    settings: state.settings,
-    players,
-    question: display
-      ? questionHandlers.MULTIPLE_CHOICE.project(display)
-      : null,
-    timer:
-      deadline === null ? null : { deadline, total: deadline - state.opened },
-    submitted: turn?.option ?? null,
-    hidden: turn?.hidden ?? [],
-    audience: turn?.audience ?? null,
-    reveal:
-      correct && display
-        ? {
-            correct,
-            explanation: display.explanation,
-            language: asLocale(language),
-            ownCorrect: turn?.option ? turn.option === correct : null,
-          }
-        : null,
-    failure: state.failure,
-  };
 }
 
 function own(room: Room, actor: GameActor) {
