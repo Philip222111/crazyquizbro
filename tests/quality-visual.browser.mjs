@@ -57,14 +57,21 @@ async function fixture(t) {
     const path = new URL(route.request().url()).pathname;
     const ok = (data) => route.fulfill({ json: { success: true, data } });
     if (path.endsWith("/auth/me") && loggedIn) return ok(user);
-    if (path.endsWith("/profiles/me") && loggedIn)
+    if (path.endsWith("/profiles/me") && loggedIn) {
+      if (route.request().method() === "PATCH") {
+        assert.equal(
+          route.request().postDataJSON().privacy.publicProfile,
+          true,
+        );
+        loggedIn = true;
+      }
       return ok({
         ...user,
         avatar: "weltraum",
         banner: "weltraum",
         accent: "violett",
         knowledge: { interests: [], favorites: [], loadout: [] },
-        privacy: { publicProfile: true },
+        privacy: { publicProfile: loggedIn !== "private" },
         settings: { language },
         edit: {},
         revision: 1,
@@ -72,6 +79,9 @@ async function fixture(t) {
         emailVerified: true,
         interestTopics: [],
       });
+    }
+    if (path.endsWith("/categories/tree")) return ok([]);
+    if (path.endsWith("/training/availability")) return ok({ available: 20 });
     if (path.endsWith("/play/features"))
       return ok({ training: true, online: true });
     if (path.endsWith("/play/queue")) return ok({ status: "idle" });
@@ -110,6 +120,44 @@ async function fixture(t) {
   }
   return { page, visit };
 }
+
+test("E05 guest and verified private/public profiles retain the chosen mode", async (t) => {
+  const { page, visit } = await fixture(t);
+  for (const mode of ["training", "pyramid", "unranked", "ranked"]) {
+    const path = "/play?modus=" + mode;
+    await visit(path, ".mode-entry .mode-requirements");
+    const login = await page
+      .locator(".mode-entry .sign-in-actions a")
+      .getAttribute("href");
+    assert.equal(new URL(login, page.url()).searchParams.get("weiter"), path);
+    assert.equal(
+      await page.locator(".mode-entry .sign-in-actions button").count(),
+      Number(mode === "training"),
+    );
+    const note = await page.locator(".mode-requirements").innerText();
+    if (mode === "training") assert.match(note, /Gastrunde/);
+    else assert.match(note, /E-Mail-Adresse/);
+    assert.equal(note.includes("öffentliches Profil"), mode === "ranked");
+    for (const profile of ["private", true]) {
+      const gated = mode === "ranked" && profile === "private";
+      await visit(
+        path,
+        gated ? ".entry-buttons button" : ".core-configuration .core-form",
+        profile,
+      );
+      if (gated) {
+        assert.equal(await page.locator(".entry-tile .core-form").count(), 0);
+        await page
+          .getByRole("button", { name: "Profil für Ranked freigeben" })
+          .click();
+        await page.getByRole("button", { name: "Öffentlich spielen" }).click();
+        await page.locator(".entry-tile .core-form select").waitFor();
+      }
+      assert.equal(new URL(page.url()).search, "?modus=" + mode);
+      assert.equal(await page.locator(".sign-in-actions").count(), 0);
+    }
+  }
+});
 
 // Use actual decoded scene pixels. Measure every pixel under each line box
 // after removing the ink, including glows and gradients behind the text.

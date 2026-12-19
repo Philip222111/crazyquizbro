@@ -10,6 +10,12 @@ import { Room } from "./lobby/Room";
 import { Participants, MatchCompletion } from "./match/MatchPanels";
 import { AnswerReview } from "./match/AnswerReview";
 import { QuestionScreen } from "./match/QuestionScreen";
+import { useMatchCues } from "./match/useMatchCues";
+import { audio } from "./audio/AudioService";
+import { PilotReaction } from "./match/PilotReaction";
+import { worlds } from "./design-system/themes";
+import { planetFor } from "./environments/scenes";
+import { useEffect } from "react";
 import "./app/core.css";
 import "./match/match.css";
 
@@ -22,7 +28,7 @@ function render(scene) {
   );
 }
 
-function question(duration) {
+function question(duration, stage = "active") {
   const clock = { epoch: Date.now(), measuredAt: performance.now() };
   const session = {
     link: "live",
@@ -33,9 +39,19 @@ function question(duration) {
   };
   const round = {
     id: "isolated",
-    phase: "QUESTION_ACTIVE",
+    phase: stage === "resolved" ? "RESOLVED" : "QUESTION_ACTIVE",
     deadlineAt: new Date(clock.epoch + duration).toISOString(),
-    submitted: false,
+    submitted: stage !== "active",
+    myOptionId: stage === "active" ? null : "3",
+    resolution:
+      stage === "resolved"
+        ? {
+            correctOptionId: "3",
+            outcome: "CORRECT",
+            explanation: "Merkur ist der innerste Planet.",
+            language: "de",
+          }
+        : null,
     question: {
       difficulty: "EASY",
       type: "MULTIPLE_CHOICE",
@@ -78,8 +94,20 @@ const presentation = {
   participants,
 };
 
-function teams() {
-  render(<Participants snapshot={{ presentation }} />);
+function teams(behavior, answered = false) {
+  const roster = participants.map((p, i) =>
+    behavior && i === 1
+      ? { ...p, bot: { difficulty: "ROOKIE", behavior, answered } }
+      : p,
+  );
+  render(
+    <Participants
+      snapshot={{
+        presentation: { ...presentation, participants: roster },
+        round: behavior ? { phase: "QUESTION_ACTIVE" } : undefined,
+      }}
+    />,
+  );
 }
 
 function invitation() {
@@ -100,11 +128,18 @@ function invitation() {
   );
 }
 
-function result() {
+function result(outcome = "WON") {
   const standings = participants.map(({ id, team, total }) => ({
     participantId: id,
     total,
-    outcome: team === "A" ? "WON" : "LOST",
+    outcome:
+      team === "A"
+        ? outcome
+        : outcome === "LOST"
+          ? "WON"
+          : outcome === "DRAW"
+            ? "DRAW"
+            : "LOST",
   }));
   const result = {
     ratingBefore: 1000,
@@ -144,5 +179,62 @@ function result() {
   );
 }
 
+function motifs() {
+  render(
+    <>
+      <PilotReaction mood="start" />
+      <PilotReaction mood="record" />
+    </>,
+  );
+}
+
+function CueProbe({ snapshot, connected, enabled, ack, done }) {
+  useMatchCues(snapshot, enabled, connected, ack);
+  useEffect(() => done(window.cues.slice()), [done]);
+  return null;
+}
+
+function signal({
+  version,
+  phase = "ACTIVE",
+  id = "1",
+  submitted = false,
+  resolved = false,
+  connected = true,
+  enabled = true,
+  ack,
+}) {
+  if (!window.cues) {
+    window.cues = [];
+    audio.play = async (cue) => {
+      window.cues.push(cue);
+      return true;
+    };
+  }
+  const snapshot = {
+    version,
+    phase,
+    presentation: {},
+    round: {
+      id,
+      phase: resolved ? "RESOLVED" : "QUESTION_ACTIVE",
+      submitted,
+      resolution: resolved ? { outcome: "CORRECT" } : null,
+    },
+  };
+  return new Promise((done) =>
+    root.render(<CueProbe {...{ snapshot, connected, enabled, ack, done }} />),
+  );
+}
+
+function themes() {
+  return Object.entries(worlds).map(([slug, theme]) => ({
+    slug,
+    icon: theme.icon.displayName,
+    accent: theme.accent,
+    planet: planetFor("/universe/" + slug),
+  }));
+}
+
 await initialLanguageReady;
-window.scenes = { question, teams, invitation, result };
+window.scenes = { question, teams, invitation, result, motifs, signal, themes };

@@ -4,7 +4,12 @@ import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { Check, CircleHelp, Clock3, LockKeyhole, Send, X } from "lucide-react";
-import type { GameQuestion, GameSnapshot } from "@mindclash/shared/game";
+import type {
+  GameQuestion,
+  GameSnapshot,
+  Outfit,
+} from "@mindclash/shared/game";
+import { PilotReaction } from "./PilotReaction";
 import { Button } from "../components/ui";
 import { worldTheme } from "../design-system/themes";
 import { MatchClock } from "./MatchClock";
@@ -128,6 +133,7 @@ const renderers = { MULTIPLE_CHOICE: SingleChoice };
 
 export function QuestionScreen({
   round,
+  outfit,
   score,
   clock,
   duration,
@@ -138,6 +144,7 @@ export function QuestionScreen({
   online,
 }: {
   round: RoundView;
+  outfit?: Outfit;
   score: GameSnapshot["scoring"];
   clock: ClockSample;
   duration: number;
@@ -258,7 +265,7 @@ export function QuestionScreen({
       )}
       {active && locked && (
         <div className="round-seal" aria-hidden="true">
-          <LockKeyhole size={32} strokeWidth={2.6} />
+          <PilotReaction mood="locked" outfit={outfit} />
         </div>
       )}
       <div className="match-question-heading">

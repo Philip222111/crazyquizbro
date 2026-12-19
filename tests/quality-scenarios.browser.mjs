@@ -8,6 +8,7 @@ import { once } from "node:events";
 import { launchBrowser } from "./browser-fixture.mjs";
 import {
   assertUncovered,
+  auditReferences,
   verifyImage,
   walletReference,
   purchaseReference,
@@ -66,7 +67,7 @@ after(async () => {
 
 async function scenario(
   t,
-  { app = false, fake = false, width = 390, height = 844 } = {},
+  { app = false, fake = false, width = 390, height = 844, locale = "de" } = {},
 ) {
   const page = await browser.newPage({
     baseURL: origin,
@@ -80,8 +81,9 @@ async function scenario(
     assert.deepEqual(errors, []);
   });
   page.setDefaultTimeout(25000);
-  await page.addInitScript(() =>
-    localStorage.setItem("mindclash.locale", "de"),
+  await page.addInitScript(
+    (value) => localStorage.setItem("mindclash.locale", value),
+    locale,
   );
   await page.route("**/api/**", (r) => r.fulfill({ status: 401, json: {} }));
   if (fake) {
@@ -308,18 +310,27 @@ async function focusVisible(target) {
   );
 }
 
-test("Q3-108 200% text and forced colors: answers and keyboard focus", async (t) => {
-  const page = await scenario(t, { width: 390, fake: true });
-  await enlarge(page);
-  await openQuestion(page, 30000);
-  const buttons = page.locator(".match-answer");
-  for (let index = 0; index < 4; index++) {
-    await page.keyboard.press("Tab");
-    await focusVisible(buttons.nth(index));
-  }
-  await page.keyboard.press("Enter");
-  assert.deepEqual(await page.evaluate(() => window.probe.answers), ["4"]);
-});
+for (const locale of ["en", "de", "fr", "it", "es", "pt"])
+  test(
+    "Q3-108 200% text and forced colors: answers and keyboard focus in " +
+      locale,
+    async (t) => {
+      const page = await scenario(t, { width: 390, fake: true, locale });
+      await enlarge(page);
+      await openQuestion(page, 30000);
+      const buttons = page.locator(".match-answer");
+      assert.equal(await page.locator("html").getAttribute("lang"), locale);
+      for (let index = 0; index < 4; index++) {
+        await page.keyboard.press("Tab");
+        await focusVisible(buttons.nth(index));
+      }
+      await page.keyboard.press("Shift+Tab");
+      await focusVisible(buttons.nth(2));
+      await page.keyboard.press("Tab");
+      await page.keyboard.press(locale === "en" ? "Space" : "Enter");
+      assert.deepEqual(await page.evaluate(() => window.probe.answers), ["4"]);
+    },
+  );
 
 test("Q3-108 200% text and forced colors: dialog, error and focus return", async (t) => {
   const page = await scenario(t, { width: 390 });
@@ -446,4 +457,209 @@ test("Q3-110 shop wallet and purchase action have stable images and exposed hit 
   await assertUncovered(buy);
   await verifyImage(wallet, walletReference);
   await verifyImage(buy, purchaseReference);
+});
+
+test("G04 stable visual references for eight guest and multiplayer states", async (t) => {
+  const inspect = async (name, area, control) => {
+    await area.waitFor();
+    await area.page().evaluate(() => document.fonts.ready);
+    await area.page().mouse.move(0, 0);
+    await area.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await assertUncovered(control);
+    await verifyImage(area, auditReferences[name]);
+  };
+  const page = await appPage(t, "/");
+  await page.locator('[data-scene="home"]').waitFor();
+  await inspect(
+    "home",
+    page.locator(".flight-info"),
+    page.locator(".quick-play button").first(),
+  );
+  await page.route("**/categories/tree", (route) =>
+    ok(route, [
+      {
+        id: "92377b66-c72a-46dd-b5e8-f6c27589c604",
+        name: "Geografie",
+        slug: "geografie",
+        description: "Wissensgebiet: Geografie",
+        themeColor: "",
+        iconRef: "",
+        parentId: null,
+        children: [],
+        sortOrder: 0,
+        trainingCounts: { de: 20 },
+      },
+    ]),
+  );
+  await page.goto("/universe/geografie");
+  await page.locator('[data-scene="worlds"]').waitFor();
+  await inspect(
+    "world",
+    page.locator(".core-world-hero"),
+    page.locator(".core-world-actions a"),
+  );
+  await page.route("**/training/availability", (route) =>
+    ok(route, { available: 20 }),
+  );
+  await page.goto("/play?modus=training");
+  await page.locator('[data-scene="training"]').waitFor();
+  await page
+    .locator(".core-setup > button.ds-button--primary:enabled")
+    .waitFor();
+  await inspect(
+    "training",
+    page.locator(".core-form"),
+    page.locator(".core-form select").first(),
+  );
+  for (const select of await page.locator(".core-form select").all())
+    await assertUncovered(select);
+  await page.route("**/categories/tree", (route) =>
+    route.fulfill({ status: 401, json: {} }),
+  );
+  await page.goto("/universe");
+  await page.locator('[data-scene="worlds"]').waitFor();
+  await inspect(
+    "error",
+    page.locator(".core-worlds [role=alert]"),
+    page.locator(".core-worlds [role=alert] + button"),
+  );
+  const match = await scenario(t);
+  await match.clock.setFixedTime(date);
+  await match.evaluate(() => window.scenes.invitation());
+  await inspect(
+    "room",
+    match.locator(".room-stage"),
+    match.locator(".room-invite-button"),
+  );
+  await openQuestion(match, 60000);
+  await inspect(
+    "question",
+    match.locator(".match-answers"),
+    match.locator(".match-answer").first(),
+  );
+  await match.evaluate(() => window.scenes.question(60000, "resolved"));
+  await inspect(
+    "reveal",
+    match.locator(".answer-reveal"),
+    match.locator(".match-answer").first(),
+  );
+  await match.evaluate(() => window.scenes.result());
+  await inspect(
+    "result",
+    match.locator(".match-outcome"),
+    match.locator(".answer-review summary"),
+  );
+});
+
+test("K16 static pilot reacts to acceptance and result without covering the answers", async (t) => {
+  const page = await scenario(t, { width: 320 });
+  const reaction = (mood) => page.locator('[data-reaction="' + mood + '"]');
+  await page.evaluate(() => window.scenes.motifs());
+  for (const mood of ["start", "record"]) await reaction(mood).waitFor();
+  await openQuestion(page, 60000);
+  assert.equal(await page.locator("[data-reaction]").count(), 0);
+  await page.evaluate(() => window.scenes.question(60000, "locked"));
+  await reaction("locked").waitFor();
+  assert.equal(await page.locator("[data-resolution]").count(), 0);
+  const astronaut = await reaction("locked").boundingBox();
+  for (const button of await page.locator(".match-answer").all()) {
+    assert.ok(astronaut.y + astronaut.height <= (await button.boundingBox()).y);
+  }
+  for (const mood of ["WON", "DRAW", "LOST"]) {
+    await page.evaluate((value) => window.scenes.result(value), mood);
+    await reaction(mood).waitFor();
+    assert.equal(
+      await reaction(mood).evaluate(
+        (el) => el.getAnimations({ subtree: true }).length,
+      ),
+      0,
+    );
+    assert.equal(await page.locator("[data-reaction]").count(), 1);
+  }
+});
+
+test("K17 all worlds have a distinct symbol and a mapped planet", async (t) => {
+  const page = await scenario(t);
+  const themes = await page.evaluate(() => window.scenes.themes());
+  assert.equal(themes.length, 24);
+  assert.equal(new Set(themes.map((theme) => theme.icon)).size, themes.length);
+  assert.equal(
+    new Set(themes.map((theme) => theme.accent)).size,
+    themes.length,
+  );
+  for (const theme of themes) assert.equal(theme.planet?.length, 2, theme.slug);
+});
+
+test("K18 delayed acknowledgement, duplicate frame, mute, reconnect and final result", async (t) => {
+  const page = await scenario(t);
+  const cues = (state) =>
+    page.evaluate((options) => window.scenes.signal(options), state);
+  assert.deepEqual(await cues({ version: 1 }), []);
+  assert.deepEqual(await cues({ version: 1 }), []);
+  assert.deepEqual(await cues({ version: 1, ack: "1" }), ["answerLocked"]);
+  assert.deepEqual(await cues({ version: 2, submitted: true }), [
+    "answerLocked",
+  ]);
+  assert.deepEqual(await cues({ version: 3, resolved: true }), [
+    "answerLocked",
+    "correct",
+  ]);
+  const untilReturn = ["answerLocked", "correct", "connectionLost"];
+  assert.deepEqual(
+    await cues({ version: 3, resolved: true, connected: false }),
+    untilReturn,
+  );
+  assert.deepEqual(
+    await cues({ version: 4, id: "2", submitted: true }),
+    untilReturn,
+  );
+  assert.deepEqual(
+    await cues({ version: 5, id: "2", ack: "2", submitted: true }),
+    untilReturn,
+  );
+  assert.deepEqual(
+    await cues({ version: 6, id: "2", resolved: true, enabled: false }),
+    untilReturn,
+  );
+  assert.deepEqual(await cues({ version: 7, id: "3" }), [
+    ...untilReturn,
+    "roundStart",
+  ]);
+  const live = [...untilReturn, "roundStart", "answerLocked"];
+  assert.deepEqual(await cues({ version: 8, id: "3", submitted: true }), live);
+  assert.deepEqual(
+    await cues({ version: 8, id: "3", ack: "3", submitted: true }),
+    live,
+  );
+  for (const version of [9, 10])
+    assert.deepEqual(await cues({ version, id: "3", phase: "COMPLETED" }), [
+      ...live,
+      "matchEnd",
+    ]);
+});
+
+test("K19 all four bot styles remain identified during thinking and after submission", async (t) => {
+  const page = await scenario(t);
+  for (const [style, label] of Object.entries({
+    METHODICAL: "Methodisch",
+    SPEED_FOCUSED: "Tempoorientiert",
+    BALANCED: "Ausgeglichen",
+    SPECIALIST: "Spezialisiert",
+  })) {
+    for (const answered of [false, true]) {
+      await page.evaluate(
+        (values) => window.scenes.teams(...values),
+        [style, answered],
+      );
+      const player = page
+        .locator(".match-player")
+        .filter({ hasText: label })
+        .filter({ hasText: answered ? "Antwort abgegeben" : "Überlegt" });
+      await player.waitFor();
+      assert.match(await player.innerText(), /Bot · Rookie/);
+      assert.equal(await player.locator(".match-bot-style svg").count(), 1);
+    }
+  }
 });

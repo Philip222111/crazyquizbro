@@ -1,5 +1,6 @@
 import { memo, useEffect, useState, type CSSProperties } from "react";
 import { useLocation } from "react-router-dom";
+import { worldTheme } from "../design-system/themes";
 import type { DisplaySettings } from "../settings/display";
 import {
   getScene,
@@ -129,7 +130,7 @@ function Plate({
     : 0;
   const style: Style = {
     "--plate": 'url("' + url + '")',
-    "--tint": scene.tint,
+    "--tint": planet ? `var(--world-light, ${scene.tint})` : scene.tint,
     "--shade": scene.shade,
     "--focus": fx + "%",
     "--focus-x": fx + "cqw",
@@ -168,6 +169,8 @@ function SceneStack({
   quiet: boolean;
 }) {
   const compact = useMedia("(max-width: 720px)");
+  const { pathname } = useLocation();
+  const world = id === "worlds" && planet && pathname.split("/")[2];
   const reduce = useMedia(reduced);
   const animate =
     !quiet && !reduce && prefs.motion === "full" && prefs.background === "full";
@@ -225,6 +228,11 @@ function SceneStack({
   return (
     <div
       className="environment"
+      style={
+        world
+          ? ({ "--world-light": worldTheme(world).accent } as CSSProperties)
+          : undefined
+      }
       aria-hidden="true"
       data-animated={animate}
       data-quiet={quiet}

@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ChevronRight, Play, Search, Star } from "lucide-react";
 import { type CategoryNode } from "@mindclash/shared";
 import { CategoryCard } from "../components/gaming";
+import { worldTheme } from "../design-system/themes";
 import { Button, Card } from "../components/ui";
 import { useAuth } from "../auth/AuthProvider";
 import { useI18n } from "../i18n/LanguageProvider";
@@ -128,7 +129,9 @@ export default function CoreWorlds() {
   const path = pathname.replace(/\/$/, "");
   const detail = path !== "/universe";
   const { entries, byPath, byId } = indexCatalog(worlds.nodes ?? [], locale);
-  const current = byPath.get(path)?.node;
+  const entry = byPath.get(path);
+  const current = entry?.node;
+  const world = entry && worldTheme(entry.rootSlug);
   const parent = current?.parentId ? byId.get(current.parentId) : undefined;
   const playableTopic =
     current && topicPlayable(current, locale) === false
@@ -180,7 +183,12 @@ export default function CoreWorlds() {
               )}
             </div>
           )}
-          <h1>{current?.name ?? t("Wissenswelten")}</h1>
+          <h1>
+            {world && (
+              <world.icon aria-hidden size="0.88em" color={world.accent} />
+            )}{" "}
+            {current?.name ?? t("Wissenswelten")}
+          </h1>
           {current && <p>{current.description}</p>}
           {current && features.training && (
             <p className="world-language">

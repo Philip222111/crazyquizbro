@@ -1,0 +1,87 @@
+.match-player small.match-bot-style {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.match-bot-style svg {
+  flex: none;
+}
+.pilot-reaction {
+  --medal: var(--arena-accent, var(--primary-light));
+  position: relative;
+  display: inline-grid;
+  width: 4.5rem;
+  height: 4rem;
+  place-items: center;
+  pointer-events: none;
+  vertical-align: middle;
+}
+.pilot-reaction:is([data-reaction="WON"], [data-reaction="record"]) {
+  --medal: var(--gold, var(--bright));
+}
+.pilot-reaction[data-reaction="LOST"] {
+  --medal: var(--primary-light);
+}
+.pilot-reaction > .pilot {
+  position: static;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: none;
+  translate: none;
+  z-index: auto;
+  animation: none;
+}
+.pilot-reaction .pilot :is(.pilot-head, .pilot-body, .pilot-eyes) {
+  animation: none;
+}
+.pilot-reaction .pilot-head {
+  transform-origin: 0 137px;
+}
+.pilot-reaction[data-reaction="LOST"] .pilot-head {
+  transform: rotate(-8deg);
+}
+.pilot-reaction[data-reaction="DRAW"] .pilot-head {
+  transform: rotate(6deg);
+}
+.pilot-reaction > .reaction-mark {
+  position: absolute;
+  right: -3%;
+  bottom: 0;
+  width: 42%;
+  height: 47%;
+  padding: 4%;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--medal);
+  border: 1px solid currentColor;
+}
+.round-seal .pilot-reaction {
+  width: 90%;
+  height: 90%;
+}
+.match-question .round-seal .pilot-reaction .pilot {
+  width: 100%;
+}
+.match-question .round-seal .pilot-reaction .reaction-mark {
+  width: 42%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .match-shell[data-motion-level="full"][data-hidden="false"]:not(
+      [data-quality="low"]
+    )
+    .pilot-reaction:not([data-reaction="locked"])
+    .pilot-head {
+    animation: pilot-salute 0.52s ease-out;
+  }
+}
+@keyframes pilot-salute {
+  0% {
+    rotate: -12deg;
+  }
+  55% {
+    rotate: 4deg;
+  }
+}

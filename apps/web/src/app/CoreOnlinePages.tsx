@@ -16,6 +16,7 @@ import { Button, Card } from "../components/ui";
 import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
 import { matchApi } from "../match/api";
+import { playAccess } from "../i18n/playAccess";
 import { useCoreFeatures } from "./CoreFeatures";
 import { coreApi } from "./core-api";
 import { usePlayer } from "../profiles/PlayerProvider";
@@ -56,7 +57,7 @@ function Metric({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function GuestResult({ account }: { account: string }) {
-  const { t, label } = useI18n();
+  const { t, label, locale } = useI18n();
   const [id] = useState(() => {
     try {
       return (
@@ -90,11 +91,7 @@ export function GuestResult({ account }: { account: string }) {
       <Link className="flight-login" to={"/match/" + id}>
         {t("Letzte Runde")}
       </Link>
-      <p>
-        {t(
-          "Der Link zur letzten Gastrunde bleibt beim Neuladen in diesem Tab erhalten. Mit einem Konto sammelst du ab der Anmeldung deine eigene Statistik.",
-        )}
-      </p>
+      <p>{playAccess[locale].lastRound}</p>
       <dl className="core-progress">
         <Metric title={t("Richtig")}>{own.correct}</Metric>
         <Metric title={t("Falsch")}>{own.incorrect}</Metric>
