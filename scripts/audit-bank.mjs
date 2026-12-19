@@ -10,12 +10,14 @@ import { worlds } from "./question-content.mjs";
 import { inventory } from "./quality-content-inventory.mjs";
 import { profile, summarize } from "./quality-content-profile.mjs";
 import { blindForm, inspectGroup, ratingForm } from "./audit-bank-review.mjs";
+import { reviseShortlist } from "./audit-bank-shortlist.mjs";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const snapshots = {
   host03: "d61d1b794c66cb45b01a256f1af561158990767d799264c1e6347466bee7e1d0",
   original: "66b42cb02104711febf805fef791edc827976680fd73b91fcf81f16b8e80eafd",
   q3: "85fd8a78f8698fb3a6b95f8823f478a6fc1f63c0997691c44996e0e2923377a8",
+  aud19: "ac3a730cca101e07d6d5f978df559a7f2508760d41d8321eba982d1fd121c85a",
 };
 function save(file, value) {
   writeFileSync(file, JSON.stringify(value) + "\n", {
@@ -28,6 +30,10 @@ function forms(folder, action, world, questions, groups, today, stats, goals) {
   const read = (file) => JSON.parse(readFileSync(file, "utf8"));
   if (action === "prepare") {
     save(ratingsFile, groups.map(ratingForm));
+    save(
+      join(folder, "priorities", world + ".json"),
+      reviseShortlist(questions, today),
+    );
     for (const l of supportedLocales)
       save(
         join(folder, "blind", l, world + ".json"),
@@ -76,6 +82,7 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
   if (action === "prepare") {
     folder = mkdtempSync(join(tmpdir(), "mc-aud19-"));
     mkdirSync(join(folder, "ratings"));
+    mkdirSync(join(folder, "priorities"));
     for (const language of supportedLocales)
       mkdirSync(join(folder, "blind", language), { recursive: true });
   }
@@ -147,6 +154,7 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
         available,
         tiers: pool.tiers,
         trainingCounts: [5, 10, 20].filter((n) => n <= available),
+        trainingByDifficulty: pool.ifReviewedAndPublished.training,
         duelGroups: Object.values(timed.duel).filter((v) => v.available).length,
         quizshowWithSwaps,
         sprint: Object.fromEntries(
