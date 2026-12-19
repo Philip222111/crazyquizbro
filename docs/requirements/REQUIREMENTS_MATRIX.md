@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[AUD19 · A01–Z05 und C-R1](TASK_AUDIT_19.md) · [Abnahme je Arbeitspaket](../acceptance/AUDIT_19.md)
+
 [LAY-01 bis LAY-03 · Stabile Bedienung](TASK_STABLE_LAYOUT.md) · [Abnahme und Messungen](../acceptance/STABLE_LAYOUT.md) · [Browsertest](../../tests/stable-layout.browser.mjs)
 
 [LAY-04 bis LAY-05 · Einblendungen und Veröffentlichung](TASK_STABLE_LAYOUT.md) · [Bewegungstest](../../tests/motion.browser.mjs) · [Abnahme](../acceptance/STABLE_LAYOUT.md) · [Integration und Vercel-Status](https://github.com/Philip222111/crazyquizbro/pull/33)
