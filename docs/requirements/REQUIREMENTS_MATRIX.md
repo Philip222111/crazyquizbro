@@ -1128,3 +1128,43 @@ Der Projektinhaber autorisiert am 10. Dezember 2026 die neue Art Direction für 
 ## RANK-03 · Siegquote in der Rangliste
 
 [Auftrag](TASK_RANKED_WIN_RATE.md) · [Abnahme](../acceptance/RANKED_WIN_RATE.md) · [Ergebnisse und Zeiträume](../../tests/core-game.integration.mjs) · [Browser](../../tests/core-game.browser.mjs)
+
+## AUD19 · Abgleich mit allen 33 offenen oder teilweise erledigten Q3-Prüfungen
+
+Stand 20.12.2026. Der [frühere Stand](../acceptance/QUALITY_STATUS.md) bleibt unverändert. Die Verweise führen zum jeweiligen Prüfbericht. Die Ergebnisse gelten für die isolierte Windows-Umgebung und die ausdrücklich bezeichneten Leseproben des öffentlichen Tests. Eine Produktionsfreigabe wurde nicht erteilt.
+
+| Ausgangspunkt | Prüfung und Beleg | Ergebnis und verbleibende Abnahme |
+|---|---|---|
+| Q3-007 | [AUD19-E03](../acceptance/AUDIT_UI.md) | Fünf unabhängige Erstnutzer fehlen. Ein Erklärtext und automatisierte Duelle liegen vor. |
+| Q3-008 | [AUD19-E04](../acceptance/AUDIT_UI.md) | Lokal geprüft. Tabgrenzen in drei Browsern, Anmeldung und Rückkehr. |
+| Q3-017 | [AUD19-G05](../acceptance/AUDIT_UI.md) | Die Ereignisse sind geprüft. Hörproben mit Kopfhörer und Lautsprechern auf Geräten fehlen. |
+| Q3-033 | [AUD19-C07](../acceptance/AUDIT_BANK.md) | Längenfilter und neue Entwürfe im privaten Prüfbestand. Reale Lesezeiten fehlen. |
+| Q3-040 | [AUD19-C10](../acceptance/AUDIT_BANK.md) | Die private Vorschau ist gesperrt. Einzelentscheidungen je Sprachversion stehen aus. |
+| Q3-041 | [AUD19-B14](../acceptance/AUDIT_BANK.md) | Isolierte Testimporte und Spielstarts bestanden. Freigegebener Bestand und Zielumstellung fehlen. |
+| Q3-042 | [AUD19-B04](../acceptance/AUDIT_BANK.md) | Private Einzelentwürfe überarbeitet. Themenvielfalt und 1’000 zulässige Aufgaben im Livebestand fehlen. |
+| Q3-043 | [AUD19-C01](../acceptance/AUDIT_BANK.md) | Text- und Familienvergleich vorhanden. Fachprüfung der Lernziele bleibt offen. |
+| Q3-044 | [AUD19-C02](../acceptance/AUDIT_BANK.md) | Gleiche Antwortgruppen sind gezählt. Die Redaktion muss plausible Irrtümer einzeln prüfen. |
+| Q3-045 | [AUD19-C03](../acceptance/AUDIT_BANK.md) | Blindlisten liegen privat vor. Unabhängige Bewertungen fehlen. |
+| Q3-046 | [AUD19-C06](../acceptance/AUDIT_BANK.md) | Wilson-Intervalle und Kalibrierungswerkzeug vorhanden. Menschliche Erstversuche fehlen. |
+| Q3-047 | [AUD19-C03](../acceptance/AUDIT_BANK.md) | Sechs Sprachen maschinell verglichen. Gleichwertigkeit und Lesetempo brauchen Sprachkundige. |
+| Q3-048 | [AUD19-C09](../acceptance/AUDIT_BANK.md) | Serverselektion über drei Pools gemessen. Variantenfamilien ausserhalb des geprüften Index bleiben offen. |
+| Q3-050 | [AUD19-C04](../acceptance/AUDIT_BANK.md) | Jede Erklärung benötigt Nachweis eines Lernschritts. Fachliche Abnahme ausstehend. |
+| Q3-051 | [AUD19-C05](../acceptance/AUDIT_BANK.md) | Stichtagsprüfung vorhanden. Quellenalter und Wiedervorlagen brauchen redaktionelle Zuständigkeit. |
+| Q3-081 | [AUD19-D03](../acceptance/AUDIT_ONLINE.md) | Weniger JavaScript in der Gastlobby. Vergleich auf dem schwächeren Zielgerät fehlt. |
+| Q3-086 | [AUD19-D04](../acceptance/AUDIT_UI.md) | Browsermessung mit Vollbesetzung. Hardwaremessung bleibt offen. |
+| Q3-090 | [AUD19-I01](../acceptance/AUDIT_19.md) | Lokale Vertrags- und Negativtests für Profil, Export, Match und Training. |
+| Q3-096 | [AUD19-C04](../acceptance/AUDIT_BANK.md) | Alle Kurztexte technisch durchlaufen. Aussagekraft der Erklärungen bleibt Gegenstand der Einzelprüfung. |
+| Q3-097 | [AUD19-I02](../acceptance/AUDIT_ONLINE.md) | Lokal geprüft. Gegnersuche, Mitgliedschaft und Projektionen getrennt, Transaktionsgrenzen erhalten. |
+| Q3-098 | [AUD19-I04](../acceptance/AUDIT_UI.md) | Lokal geprüft. Semantische Bedienfarben vereinheitlicht und Motivfarben getrennt gezählt. |
+| Q3-106 | [AUD19-G01](../acceptance/AUDIT_UI.md) | Chromium, Firefox und WebKit lokal geprüft. Originalgeräte stehen aus. |
+| Q3-107 | [AUD19-G02](../acceptance/AUDIT_UI.md) | Fokus und Zugänglichkeitsbaum geprüft. Hörbarer Durchlauf mit Screenreader steht aus. |
+| Q3-108 | [AUD19-G03](../acceptance/AUDIT_UI.md) | Lokal geprüft. 200 Prozent Schrift, Systemfarben, Tastatur, Auswahl und Sprachwechsel. |
+| Q3-109 | [AUD19-G06](../acceptance/AUDIT_UI.md) | Zeitgrenzen und reduzierte Bewegung lokal geprüft. Energiedaten vom Gerät fehlen. |
+| Q3-110 | [AUD19-G04](../acceptance/AUDIT_UI.md) | Lokal geprüft. Acht neue Referenzen, Klickpunkte und Negativkontrolle. |
+| Q3-112 | [AUD19-D05](../acceptance/AUDIT_ONLINE.md) | Bis 100 lokale Echtzeitverbindungen geprüft. Für die Produktionsgrenze fehlen freigegebene Messungen. |
+| Q3-113 | [AUD19-H05](../acceptance/AUDIT_ONLINE.md) | Schalter lokal geprüft. Gemeinsame Revisionsbestätigung durch den Betreiber erforderlich. |
+| Q3-114 | [AUD19-F04](../acceptance/AUDIT_ONLINE.md) | Lokaler Proxy und Wiederverbindung geprüft. Zielproxy und Wechsel der Mobilverbindung ausstehend. |
+| Q3-115 | [AUD19-H06](../acceptance/AUDIT_ONLINE.md) | Isolierte Sicherung und Migration geprüft. Vollsicherung und Wiederanlaufvorgaben des Betreibers fehlen. |
+| Q3-116 | [AUD19-H07](../acceptance/AUDIT_ONLINE.md) | Acht Alarmzustellungen lokal quittiert. Betriebszuständigkeit und genehmigter Zustellweg ausstehend. |
+| Q3-117 | [AUD19-H02](../acceptance/AUDIT_19.md) | Isolierte Konten und Mailpit. Der externe Versandweg muss separat freigegeben und geprüft werden. |
+| Q3-119 | [AUD19-H01](../acceptance/AUDIT_19.md) | Drei Betreiberziele und die dazugehörigen Entscheidungen fehlen. Ungültige Adressen werden abgewiesen. |

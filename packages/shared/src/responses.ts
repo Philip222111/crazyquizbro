@@ -2,6 +2,9 @@ import { z } from "./schema-runtime.js";
 import { supportedLocales } from "./locales.js";
 import {
   gameLimits,
+  gameConfigSchema,
+  onlineGameConfigSchema,
+  pyramidGameConfigSchema,
   reviewSchema,
   roundPhases,
   participantPhases,
@@ -261,7 +264,7 @@ export const catalogSchema = z.object({
 const accent = z.enum(
   Object.keys(profileAccents) as (keyof typeof profileAccents)[],
 );
-export const profileResponseSchema = z.looseObject({
+const identitySchema = z.object({
   ...version,
   id: key,
   username: key,
@@ -269,28 +272,36 @@ export const profileResponseSchema = z.looseObject({
   avatar: text,
   banner: text,
   accent,
+});
+export const publicProfileSchema = identitySchema
+  .extend({
+    bio: text.optional(),
+    joinedAt: time.optional(),
+    interests: z.array(topic).optional(),
+    signature: z.array(topic).optional(),
+  })
+  .nullable();
+export const profileResponseSchema = identitySchema.extend({
   revision: count,
   email: text,
   emailVerified: flag,
   pendingEmail: text.nullish(),
-  joinedAt: time.optional(),
-  updatedAt: time.optional(),
-  visibilityChosen: flag.optional(),
-  complete: count.optional(),
-  trainingPresets: savedTrainingPresetsSchema.optional(),
-  edit: z
-    .object({
-      displayName: text,
-      bio: text,
-      avatar: text.nullable(),
-      banner: text.nullable(),
-      accent,
-    })
-    .partial(),
-  privacy: z.partialRecord(z.enum(profileFields), flag),
+  joinedAt: time,
+  updatedAt: time,
+  visibilityChosen: flag,
+  complete: count.max(6),
+  trainingPresets: savedTrainingPresetsSchema,
+  edit: z.object({
+    displayName: text,
+    bio: text,
+    avatar: text.nullable(),
+    banner: text.nullable(),
+    accent,
+  }),
+  privacy: z.record(z.enum(profileFields), flag),
   settings: z.object({
     language: locale,
-    showInterestsOnDashboard: flag.optional(),
+    showInterestsOnDashboard: flag,
   }),
   knowledge: z.object({
     favorites: z.array(key),
@@ -298,4 +309,146 @@ export const profileResponseSchema = z.looseObject({
     interests: z.array(key),
   }),
   interestTopics: z.array(topic),
+});
+
+export const deletedProfileSchema = z.object({
+  ...version,
+  deleted: z.literal(true),
+});
+const matchRef = z.object({
+  id: key,
+  gameConfig: z
+    .union([
+      trainingConfigSchema,
+      gameConfigSchema,
+      onlineGameConfigSchema,
+      pyramidGameConfigSchema,
+    ])
+    .nullable(),
+  gamePhase: key.nullable(),
+  createdAt: time,
+  endedAt: time.nullable(),
+});
+const exportedParticipation = z.object({
+  score: z.int(),
+  correctCount: count,
+  wrongCount: count,
+  timeoutCount: count,
+  longestCombo: count,
+  outcome: key,
+  match: matchRef,
+});
+const created = z.object({ createdAt: time });
+const exportedMatch = exportedParticipation.extend({
+  averageTimeMs: count.nullable(),
+  placement: count.nullable(),
+  team: text.nullable(),
+  joinedAt: time.nullable(),
+  match: matchRef.extend({ mode: key, ranked: flag }),
+  results: z.array(
+    z.object({
+      outcome: key,
+      placement: count.nullable(),
+      experience: z.int(),
+      ratingDelta: z.int(),
+      scoreSummary: participantScoreSchema.nullable(),
+    }),
+  ),
+  answers: z.array(
+    z.object({
+      matchQuestionId: key,
+      attempt: count,
+      answer: z.object({ optionId: z.uuid() }).nullable(),
+      answeredAt: time,
+      responseTimeMs: count,
+      correct: flag.nullable(),
+      gameOutcome: key.nullable(),
+      points: z.int(),
+      scoreBreakdown: roundScoreSchema.nullable(),
+    }),
+  ),
+});
+export const profileExportSchema = z.object({
+  ...version,
+  version: z.literal(1),
+  exportedAt: time,
+  account: profileResponseSchema,
+  training: z.array(exportedParticipation),
+  trainingStatistics: statisticsResponseSchema,
+  shop: z.object({
+    entries: z.array(created.extend({ reference: key, amount: z.int() })),
+    equipment: z.array(z.object({ slot: key, item: key })),
+  }),
+  matches: z.array(exportedMatch),
+  quizshowHistory: z.array(z.object({ canonical: key, seenAt: time })),
+  quizshow: z.array(
+    z.object({
+      roomId: key,
+      name: text,
+      avatar: text,
+      results: z.array(
+        z.object({
+          run: count,
+          endedAt: time,
+          id: key,
+          status: key,
+          reached: count,
+          secured: count,
+          correct: count,
+          averageMs: z.number().nullable(),
+          used: z.array(key),
+        }),
+      ),
+    }),
+  ),
+  questionReports: z.array(
+    created.extend({
+      id: key,
+      language: key,
+      questionVersion: count,
+      reason: key,
+      status: key,
+    }),
+  ),
+  multiplayer: z.object({
+    queue: z
+      .object({
+        mode: key,
+        language: key,
+        capacity: count,
+        rating: z.int(),
+        queuedAt: time,
+        expiresAt: time,
+        matchId: key.nullable(),
+      })
+      .nullable(),
+    matchInvites: z.array(z.object({ matchId: key, userId: key })),
+    showInvites: z.array(z.object({ roomId: key, hostId: key, userId: key })),
+    rating: z.object({ value: z.int(), matches: count }).nullable(),
+    relationships: z.array(
+      z.object({ requesterId: key, recipientId: key, accepted: flag }),
+    ),
+    blocks: z.array(z.object({ blockedId: key })),
+  }),
+  activity: z.object({
+    status: key,
+    role: key,
+    emailVerifiedAt: time.nullable(),
+    sessions: z.array(
+      created.extend({ lastSeenAt: time, expiresAt: time, remembered: flag }),
+    ),
+    submittedReports: z.array(
+      created.extend({ reason: key, status: key, updatedAt: time }),
+    ),
+    auditEntries: z.array(created.extend({ action: key, result: key })),
+    authoredQuestions: z.array(created.extend({ id: key })),
+    editedQuestions: z.array(z.object({ id: key, updatedAt: time })),
+    reviews: z.array(
+      z.object({ version: count, status: key, reviewedAt: time }),
+    ),
+    questionImports: z.array(created),
+    createdGameMatches: z.array(created.extend({ id: key })),
+  }),
+  usernames: z.array(z.object({ name: key, claimedAt: time })),
+  securityEvents: z.array(created.extend({ type: key })),
 });

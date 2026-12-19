@@ -6,12 +6,15 @@ import {
   statisticsResponseSchema,
 } from "@mindclash/shared/responses";
 import { TRAINING_PATH, type TrainingConfig } from "@mindclash/shared/training";
-import { api, object } from "../api-client";
+import { api, object, ApiClientError } from "../api-client";
 
 const decode =
   <T>(schema: { parse: (value: unknown) => T }) =>
-  (value: unknown) =>
-    schema.parse(object(value).data);
+  (value: unknown) => {
+    const response = object(value);
+    if (response.success !== true) throw new ApiClientError("invalid");
+    return schema.parse(response.data);
+  };
 const access = (id: string, signal?: AbortSignal) => ({
   authenticated: true,
   expectedAccount: id,

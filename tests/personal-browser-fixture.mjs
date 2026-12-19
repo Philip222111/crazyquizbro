@@ -60,8 +60,8 @@ export async function fixture(t) {
         banner: "weltraum",
         accent: "violett",
         knowledge: { interests: [], favorites: [], loadout: [] },
-        privacy: { publicProfile: loggedIn !== "private" },
-        settings: { language },
+        privacy: { publicProfile: loggedIn !== "private",bio:false,signature:false,interests:false,joinedAt:false },
+        settings: { language,showInterestsOnDashboard:true },
         edit: {
           bio: "",
           avatar: null,
@@ -74,7 +74,7 @@ export async function fixture(t) {
         revision: 1,
         email: "test@example.test",
         emailVerified: true,
-        interestTopics: [],
+        interestTopics: [],         trainingPresets: [], visibilityChosen:true, updatedAt:"2026-01-01T00:00:00Z",
       });
     }
     if (path.endsWith("/categories/tree")) return ok([]);

@@ -1,7 +1,11 @@
-import { profileResponseSchema } from "@mindclash/shared/responses";
+import {
+  profileResponseSchema,
+  publicProfileSchema,
+  profileExportSchema,
+  deletedProfileSchema,
+} from "@mindclash/shared/responses";
 import {
   PROFILE_PATH,
-  profileAccents,
   type OwnProfile,
   type ProfileUpdate,
   type PublicPlayer,
@@ -17,45 +21,27 @@ function unwrap(value: unknown) {
 }
 
 function publicProfile(value: unknown): PublicPlayer | null {
-  const item = unwrap(value);
-  if (item === null) return null;
-  const player = object(item);
-  if (
-    !["id", "username", "displayName", "avatar", "banner", "accent"].every(
-      (field) => typeof player[field] === "string",
-    ) ||
-    !Object.hasOwn(profileAccents, String(player.accent))
-  )
-    throw new ApiClientError("invalid");
-  for (const field of ["interests", "signature"]) {
-    if (player[field] === undefined) continue;
-    const topics = player[field];
-    if (
-      !Array.isArray(topics) ||
-      topics.some((value: unknown) => {
-        const topic = object(value);
-        return !["id", "slug", "name"].every(
-          (key) => typeof topic[key] === "string",
-        );
-      })
-    )
-      throw new ApiClientError("invalid");
-  }
-  return item as PublicPlayer;
+  return publicProfileSchema.parse(unwrap(value));
 }
-
-function ownProfile(value: unknown): OwnProfile {
-  const summary = publicProfile(value);
-  if (!profileResponseSchema.safeParse(summary).success)
-    throw new ApiClientError("invalid");
-  return summary as OwnProfile;
-}
-
+const ownProfile =
+  (owner: string) =>
+  (value: unknown): OwnProfile => {
+    const result = profileResponseSchema.parse(unwrap(value));
+    if (result.id !== owner) throw new ApiClientError("invalid");
+    return result;
+  };
 export const profileApi = {
   current: (expectedAccount: string, signal: AbortSignal) =>
-    api.get(mine, ownProfile, { ...authenticated, expectedAccount, signal }),
+    api.get(mine, ownProfile(expectedAccount), {
+      ...authenticated,
+      expectedAccount,
+      signal,
+    }),
   update: (expectedAccount: string, data: ProfileUpdate) =>
-    api.patch(mine, data, ownProfile, { ...authenticated, expectedAccount }),
+    api.patch(mine, data, ownProfile(expectedAccount), {
+      ...authenticated,
+      expectedAccount,
+    }),
   public: (username: string, signal: AbortSignal) =>
     api.get(PROFILE_PATH + "/" + encodeURIComponent(username), publicProfile, {
       signal,
@@ -67,10 +53,24 @@ export const profileApi = {
       signal,
     }),
   export: (expectedAccount: string) =>
-    api.get(mine + "/export", unwrap, { ...authenticated, expectedAccount }),
+    api.get(
+      mine + "/export",
+      (value) => {
+        const result = profileExportSchema.parse(unwrap(value));
+        if (result.account.id !== expectedAccount)
+          throw new ApiClientError("invalid");
+        return result;
+      },
+      { ...authenticated, expectedAccount },
+    ),
   remove: (expectedAccount: string, password: string, confirmation: string) =>
-    api.post(mine + "/delete-account", { password, confirmation }, unwrap, {
-      ...authenticated,
-      expectedAccount,
-    }),
+    api.post(
+      mine + "/delete-account",
+      { password, confirmation },
+      (value) => deletedProfileSchema.parse(unwrap(value)),
+      {
+        ...authenticated,
+        expectedAccount,
+      },
+    ),
 };

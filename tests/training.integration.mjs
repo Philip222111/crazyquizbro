@@ -1,3 +1,4 @@
+import {profileExportSchema} from "../packages/shared/dist/responses.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
@@ -238,6 +239,9 @@ test(
     assert.equal(ownResponse.status, 200);
     assert.equal(ownResponse.headers.get("cache-control"), "no-store");
     const ownExport = ownResponse.data;
+    assert.deepEqual(profileExportSchema.parse(ownExport),ownExport);
+    assert.equal(profileExportSchema.safeParse({...ownExport,version:2}).success,false);
+    assert.equal(profileExportSchema.safeParse({...ownExport,activity:{...ownExport.activity,sessions:[{}]}}).success,false);
     const outsiderExport = await exportAccount(users.player.cookie);
     assert.equal(outsiderExport.status, 200);
     assert.deepEqual(outsiderExport.data.matches, []);

@@ -37,3 +37,7 @@ Die Anfragelast der synthetischen Profilsuite löste HTTP 429 aus. Die isolierte
 ## Bedienung und Spielrückmeldungen
 
 [E01–E05, G01–G06, I04, K16–19](AUDIT_UI.md) enthält die lokalen Ergebnisse und Grenzen. K16 ist inzwischen auch an die bestätigte persönliche Bestleistung gebunden. Die Shop-Schätzung in c6e6908 nutzt zwei Beispielszenarien und den tatsächlichen Kontostand. Die Commitzeile beschreibt den Bezug zur eigenen Historie fälschlich.
+
+## I01 und I03 · Verträge und Zuständigkeiten
+
+Die gemeinsamen Antwortschemata prüfen Training (Katalog, Verfügbarkeit, Statistiken, Lernen und Befehle), Match (Zustand, Ergebnis, Befehlsbestätigung und bestehendes Meldeticket) sowie öffentliche und eigene Profile, Bearbeitung, Vorschau, Löschbestätigung und Export. Der Export prüft die Version 1 und die Konto-ID. Öffentliche Profile verwerfen unbekannte Felder. Historische Antworten ohne schemaVersion bleiben lesbar. Der Client behandelt ungültige Antworten über die vorhandenen Fehlerpfade. Verifikation mit tests/audit-contracts.test.mjs, tests/training.integration.mjs und acht Browserdateien für Profile, Lernen, Freunde, Spielernamen, Sprachen, Warteschlange, visuelle Prüfung und Szenarien. Die Browsergruppe ergab 37/37. [I03](AUDIT_ONLINE.md) begründet die gemeinsamen Beschriftungen und den Erhalt der übrigen Module.
