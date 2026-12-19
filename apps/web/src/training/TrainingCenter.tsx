@@ -22,6 +22,8 @@ import {
   type TrainingStatistics,
 } from "@mindclash/shared/training";
 import type { CategoryNode, Locale } from "@mindclash/shared";
+import { questionDifficulties } from "@mindclash/shared/questions";
+import { difficultyLabels } from "../i18n/questionLabels";
 import { getCategoryTree } from "../system-data";
 import { usePlayer } from "../profiles/PlayerProvider";
 import { Button } from "../components/ui";
@@ -39,15 +41,6 @@ const modeIcons = {
   BOT_DUEL: Bot,
   BOT_ARENA: Flag,
 };
-const difficultyLabels = {
-  EASY: "Einfach",
-  MEDIUM: "Mittel",
-  HARD: "Schwierig",
-  EXPERT: "Experte",
-};
-const difficulties = Object.keys(
-  difficultyLabels,
-) as TrainingConfig["difficulties"];
 function changeMode(
   config: TrainingConfig,
   trainingMode: TrainingMode,
@@ -87,6 +80,8 @@ function withTopics(
   };
 }
 
+// The advanced configuration workbench is mounted only at /dev/training.
+// The production /training redirect continues to use the core play flow.
 export default function TrainingCenter({
   account,
   botLane,
@@ -380,7 +375,7 @@ export default function TrainingCenter({
             return (
               <button
                 className="training-mode"
-                  data-mode={mode}
+                data-mode={mode}
                 disabled={locked}
                 key={mode}
                 type="button"
@@ -528,7 +523,7 @@ export default function TrainingCenter({
         </div>
         <fieldset className="training-choices" disabled={locked}>
           <legend>{t("Frageschwierigkeit")}</legend>
-          {difficulties.map((item) => (
+          {questionDifficulties.map((item) => (
             <label key={item}>
               <input
                 type="checkbox"

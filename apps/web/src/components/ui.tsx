@@ -77,18 +77,29 @@ export function IconButton({
 }
 
 type FieldProps = { label: string; hint?: string; error?: string };
+type FieldControl = {
+  id: string;
+  className: "ds-input";
+  "aria-describedby": string | undefined;
+  "aria-invalid": true | undefined;
+};
 function Field({
   label,
   hint,
   error,
   children,
-}: FieldProps & { children: (id: string, hintId?: string) => ReactNode }) {
+}: FieldProps & { children: (control: FieldControl) => ReactNode }) {
   const id = useId();
   const hintId = error || hint ? `${id}-hint` : undefined;
   return (
     <div className="ds-field">
       <label htmlFor={id}>{label}</label>
-      {children(id, hintId)}
+      {children({
+        id,
+        className: "ds-input",
+        "aria-describedby": hintId,
+        "aria-invalid": error ? true : undefined,
+      })}
       {hintId && (
         <small id={hintId} className={error ? "ds-error-text" : undefined}>
           {error || hint}
@@ -108,15 +119,7 @@ export function TextInput({
   }) {
   return (
     <Field label={label} hint={hint} error={error}>
-      {(id, hintId) => (
-        <input
-          {...props}
-          id={id}
-          className="ds-input"
-          aria-describedby={hintId}
-          aria-invalid={!!error || undefined}
-        />
-      )}
+      {(control) => <input {...props} {...control} />}
     </Field>
   );
 }
@@ -138,15 +141,7 @@ export function Textarea({
 }: FieldProps & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id">) {
   return (
     <Field label={label} hint={hint} error={error}>
-      {(id, hintId) => (
-        <textarea
-          {...props}
-          id={id}
-          className="ds-input"
-          aria-describedby={hintId}
-          aria-invalid={!!error || undefined}
-        />
-      )}
+      {(control) => <textarea {...props} {...control} />}
     </Field>
   );
 }
@@ -159,14 +154,8 @@ export function Select({
 }: FieldProps & Omit<SelectHTMLAttributes<HTMLSelectElement>, "id">) {
   return (
     <Field label={label} hint={hint} error={error}>
-      {(id, hintId) => (
-        <select
-          {...props}
-          id={id}
-          className="ds-input"
-          aria-describedby={hintId}
-          aria-invalid={!!error || undefined}
-        >
+      {(control) => (
+        <select {...props} {...control}>
           {children}
         </select>
       )}
@@ -204,7 +193,7 @@ export function Switch({ label, ...props }: Choice) {
 export function Slider({ label, ...props }: Choice) {
   return (
     <Field label={label}>
-      {(id) => <input {...props} id={id} type="range" />}
+      {({ id }) => <input {...props} id={id} type="range" />}
     </Field>
   );
 }

@@ -26,17 +26,40 @@ test("React fields associate validation feedback and loading buttons prevent sub
   t.after(() => server.close());
   const { createElement } = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");
-  const { TextInput, Button } = await server.ssrLoadModule(
-    "/src/components/ui.tsx",
+  const { TextInput, Textarea, Select, Slider, Button } =
+    await server.ssrLoadModule("/src/components/ui.tsx");
+  for (const control of [TextInput, Textarea, Select]) {
+    for (const feedback of [
+      {},
+      { hint: "Optional" },
+      { error: "Required", hint: "Optional" },
+    ]) {
+      const input = renderToStaticMarkup(
+        createElement(control, { label: "Name", ...feedback }),
+      );
+      const id = input.match(
+        /<(?:input|textarea|select)[^>]* id="([^"]+)"/,
+      )?.[1];
+      assert.ok(id);
+      assert.ok(input.includes('for="' + id + '"'));
+      assert.ok(input.includes('class="ds-input"'));
+      assert.equal(input.includes('aria-invalid="true"'), !!feedback.error);
+      assert.equal(
+        input.includes('aria-describedby="' + id + '-hint"'),
+        !!feedback.hint,
+      );
+      assert.equal(input.includes('id="' + id + '-hint"'), !!feedback.hint);
+      assert.equal(
+        input.includes("Optional"),
+        !!feedback.hint && !feedback.error,
+      );
+    }
+  }
+  const range = renderToStaticMarkup(
+    createElement(Slider, { label: "Level", className: "custom" }),
   );
-  const input = renderToStaticMarkup(
-    createElement(TextInput, { label: "Name", error: "Required" }),
-  );
-  const id = input.match(/<input[^>]* id="([^"]+)"/)?.[1];
-  assert.ok(id);
-  assert.ok(input.includes('for="' + id + '"'));
-  assert.ok(input.includes('aria-describedby="' + id + '-hint"'));
-  assert.ok(input.includes('id="' + id + '-hint"'));
+  assert.match(range, /class="custom"/);
+  assert.match(range, /type="range"/);
   const busy = renderToStaticMarkup(
     createElement(Button, { loading: true }, "Save"),
   );

@@ -13,7 +13,7 @@ import { PilotReaction } from "./PilotReaction";
 import { Button } from "../components/ui";
 import { worldTheme } from "../design-system/themes";
 import { MatchClock } from "./MatchClock";
-import { difficultyLabels, outcomeLabels } from "./MatchPanels";
+import { difficultyLabels, outcomeLabels } from "../i18n/questionLabels";
 import { ScoreBreakdown } from "./MatchScore";
 import { remaining, type ClockSample } from "./state";
 import type { MatchSession } from "./useMatch";

@@ -6,7 +6,7 @@ import { PracticeTopic } from "./PracticeTopic";
 import { ReportQuestion } from "./ReportQuestion";
 import type { ReportTicket, ReviewEntry } from "@mindclash/shared/game";
 import { useI18n } from "../i18n/LanguageProvider";
-import { outcomeLabels } from "./MatchPanels";
+import { outcomeLabels } from "../i18n/questionLabels";
 
 export function AnswerReview({
   account,

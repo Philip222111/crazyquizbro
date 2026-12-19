@@ -5,6 +5,7 @@ import { decisiveCriterion } from "./decision";
 import { MatchReward } from "./MatchReward";
 import { PilotReaction } from "./PilotReaction";
 import { categoryName } from "../i18n/categories";
+import { difficultyLabels, outcomeLabels } from "../i18n/questionLabels";
 import { useI18n } from "../i18n/LanguageProvider";
 import {
   Check,
@@ -21,7 +22,6 @@ import {
 } from "lucide-react";
 import { profileAccents, profileDefaults } from "@mindclash/shared";
 import type {
-  AnswerOutcome,
   GameResult,
   GameSnapshot,
   ParticipantPhase,
@@ -38,18 +38,6 @@ const botIcons = {
   SPEED_FOCUSED: Gauge,
   BALANCED: Compass,
   SPECIALIST: Crosshair,
-};
-
-export const difficultyLabels = {
-  EASY: "Einfach",
-  MEDIUM: "Mittel",
-  HARD: "Schwierig",
-  EXPERT: "Experte",
-};
-export const outcomeLabels: Record<AnswerOutcome, string> = {
-  CORRECT: "Richtig",
-  INCORRECT: "Falsch",
-  TIMEOUT: "Zeit abgelaufen",
 };
 
 export const phases: Record<ParticipantPhase, string> = {

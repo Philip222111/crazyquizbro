@@ -1,6 +1,6 @@
 import { useI18n } from "../i18n/LanguageProvider";
 import { categoryName } from "../i18n/categories";
-import { difficultyLabels } from "../match/MatchPanels";
+import { difficultyLabels } from "../i18n/questionLabels";
 import { Link } from "react-router-dom";
 import type { TrainingStatistics } from "@mindclash/shared/training";
 import { Button } from "../components/ui";
