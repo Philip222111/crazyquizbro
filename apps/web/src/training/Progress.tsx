@@ -145,7 +145,7 @@ export function ModeBest({ id, value }: { id: string; value?: Learning }) {
   return record ? (
     <small>
       {text.best} · {record.score} {t("Punkte")} · {record.count} ×{" "}
-      {record.seconds} s
+      {record.seconds} {t("s")}
       {record.teamSize ? " · " + record.teamSize + "v" + record.teamSize : ""}
     </small>
   ) : null;

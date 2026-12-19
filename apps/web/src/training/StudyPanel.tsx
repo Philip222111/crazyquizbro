@@ -168,7 +168,7 @@ function Pace({ rows }: { rows: Learning["pace"] }) {
                         trainingModeCatalog[row.mode as TrainingMode]?.name ??
                           "Training",
                       )}{" "}
-                · {row.seconds} s
+                · {row.seconds} {t("s")}
               </strong>
               <small>
                 {text.answers} {row.answered} · {t("Falsch")} {row.incorrect} ·{" "}
@@ -179,7 +179,7 @@ function Pace({ rows }: { rows: Learning["pace"] }) {
               <b>
                 {row.median === null
                   ? "—"
-                  : (row.median / 1000).toLocaleString(locale) + " s"}
+                  : (row.median / 1000).toLocaleString(locale) + " " + t("s")}
               </b>
               {row.answered < 10 && <small>{text.sample}</small>}
             </div>
