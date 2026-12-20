@@ -1172,3 +1172,7 @@ Stand 20.12.2026. Der [frühere Stand](../acceptance/QUALITY_STATUS.md) bleibt u
 ### AUD19 · 20.12.2026 · lokaler Stand e745a7e
 
 Die [90 Einzelentscheidungen A01–Z05](../acceptance/AUDIT_STATUS.md) führen alle Kennungen des [Auftrags](TASK_AUDIT_19.md) mit Status und Nachweis. [Regression und Wiederaufnahme](../acceptance/AUDIT_19.md) dokumentieren die geprüften Revisionen. Lokal sind 48 Punkte geprüft und 42 offen. Für eine Gesamtfreigabe fehlen insbesondere die unabhängige Inhaltsabnahme, physische Geräte, Nutzerbeobachtungen und Betriebsnachweise. Die private Vorschau def128a bleibt PENDING.
+
+### SHOW85 · 20.12.2026
+
+[SHOW85-01 bis SHOW85-04](TASK_QUIZSHOW_85.md) · [Bestands-, Qualitäts- und Spielprüfung](../acceptance/QUIZSHOW_85.md). Überarbeitung sämtlicher Welten in der privaten Vorschau. Die Abnahme von Vielfalt, Sprache, Stufenpassung und Unterhaltung bleibt je Welt und Sprache offen.
