@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[SHOW85 · Gesamter Fragenbestand und vier Qualitätsziele](TASK_QUIZSHOW_85.md)
+
 [AUD19 · A01–Z05 und C-R1](TASK_AUDIT_19.md) · [Abnahme je Arbeitspaket](../acceptance/AUDIT_19.md)
 
 [LAY-01 bis LAY-05 · Stabile Bedienung und Einblendungen](TASK_STABLE_LAYOUT.md) · [Abnahme und Messungen](../acceptance/STABLE_LAYOUT.md)
