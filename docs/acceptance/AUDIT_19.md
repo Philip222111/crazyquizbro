@@ -1,6 +1,8 @@
-# AUD19 · Laufendes Abnahmeprotokoll ab 20.12.2026
+# AUD19 · Prüfbericht vom 20.12.2026
 
 [Auftrag und Kennungen](../requirements/TASK_AUDIT_19.md) · Entwicklungszweig `feat/abschluss-audit-19` · GitHub Actions ausgesetzt.
+
+**Gesamtabnahme BLOCKIERT.** [Alle 90 Entscheidungen und nächste Prüforte](AUDIT_STATUS.md) · [Gesamtprüfung und Wiederaufnahme](#gesamtpruefung)
 
 ## Ausgangspunkt A01
 
@@ -28,7 +30,7 @@ I05 verlinkt 31 historische Nachweise zu ihren geprüften Git-Objekten auf 884a1
 
 ## Bestand und Spielbetrieb
 
-[B01–C10](AUDIT_BANK.md) dokumentiert die Vergleiche und die Prüfschritte für die Redaktion. Die 35 neuen Aufgaben sind Entwürfe. Die Regressionsläufe für persönliche Verläufe, Tauschen und Sprachwechsel ergänzen die Simulation. [D01–D05, F01–F06, H05–H08 und I02](AUDIT_ONLINE.md) trennt lokale Messungen von offenen Nachweisen an der Zielinstallation.
+[B01–C10](AUDIT_BANK.md) dokumentiert die Vergleiche und die Prüfschritte für die Redaktion. Der Zwischenstand mit 35 Entwürfen wurde später durch den Stand mit 96 neuen Aufgaben ergänzt. Die Regressionsläufe für persönliche Verläufe, Tauschen und Sprachwechsel ergänzen die Simulation. [D01–D05, F01–F06, H05–H08 und I02](AUDIT_ONLINE.md) trennt lokale Messungen von offenen Nachweisen an der Zielinstallation.
 
 ## Konten, Schnittstellen und Lernen
 
@@ -67,3 +69,99 @@ Vor dem öffentlichen Betrieb die Identität und Kontaktadresse der tatsächlich
 Die Umsetzung aller 19 Vorschläge ist im delegierten Umfang lokal geprüft. [Lernen und persönliche Auswertungen](AUDIT_LEARNING.md), [Guthaben und Schätzung](AUDIT_ONLINE.md) sowie [Reaktionen und Darstellung](AUDIT_UI.md) enthalten Regeln und Grenzen. Ausstehende Überprüfungen auf physischen Geräten bleiben unter G und D offen. Keine neue Haupttask.
 
 Bei B14 und C05 wurden Fragenimport, Transaktionsabbruch, mehrsprachige Bindung, Abweisung veralteter Aufgaben, redaktionelle Warteschlange und historische Referenzen überprüft. Der Test tests/question-locales.integration.mjs prüft die letzte gültige UTC-Millisekunde einschliesslich beider Nachbarn. Tests für Spielmechanik, Qualitätsprofil, Fragenimport und Sprachbindung zusammen 11/11 bestanden. tests/training.integration.mjs prüft zusätzlich eine echte Korrektur an einer synthetischen Frage. Die neue Übung bindet Version 2, die frühere Partie bleibt auf Version 1. Beide Trainingstests bestanden.
+
+<a id="gesamtpruefung"></a>
+
+## Z01–Z03 · Ergebnis des Auftrags AUD19 vom 20.12.2026
+
+**BLOCKIERT für die Gesamtfreigabe.** Die [Einzelentscheidungen zu allen 90 Kennungen](AUDIT_STATUS.md) und die [Matrix mit den 33 offenen Q3-Ausgangspunkten](../requirements/REQUIREMENTS_MATRIX.md) ordnen Tests, verbleibende Lücken und Zuständigkeiten zu. Die 48 lokal geprüften Punkte schliessen alle 19 beauftragten K-Funktionen ein. 42 Punkte bleiben offen, darunter die beiden Schritte zur Löschung. Bei B01 mit der Freigabeübersicht des Betreibers fortsetzen. Die erste fachliche Priorität liegt auf Logik, Handwerk und Mathematik. Die zusätzliche Simulation im [Bestandsbericht](AUDIT_BANK.md) findet dort bei über 90 Prozent der Ziehungen eine kürzlich gesehene Aufgabenfamilie.
+
+### Gegenstand und Versionen
+
+Der [Wortlaut und die delegierte H01-Entscheidung](../requirements/sources/AUDIT_19_2026_12_20.md) und [AUD19 mit C-R1, K-R1 und H01-R1](../requirements/TASK_AUDIT_19.md) erhalten die am 20.12. festgelegten Anforderungen. Der Auftrag bleibt innerhalb der Haupttasks 01–19. Es gab keinen Beginn einer Haupttask 20, keine Aktivierung von GitHub Actions, keine Zusammenführung in main und keine Veröffentlichung. Das frühere lokale Admin-Panel bleibt entfernt. Für neue Konten und Gäste gilt Englisch als Hauptmenüsprache.
+
+| Umfang | Stand und Prüfort |
+|---|---|
+| Vorgänger und Ausgang | main a96f3b7, Liste 3d95e70. A01 und E01 enthalten die früheren Fehler und ihre Nachprüfungen. |
+| Anwendung | [Änderungen von 3d95e70 bis e745a7e](https://github.com/Philip222111/crazyquizbro/compare/3d95e7039d0045c623be384e705bde637022406e...e745a7e44786470f3d2bf110826b63182f6066db) auf feat/abschluss-audit-19. 54 neue und 119 geänderte Dateien, keine Löschung. Der Diff zeigt die vollständige Dateiliste. Die anschliessenden Ergänzungen betreffen die Nachweise und deren Tests. |
+| Privater Ausgang | feat/world-question-bank b7b483d, Q3-Manifest 85fd8a78f8698fb3a6b95f8823f478a6fc1f63c0997691c44996e0e2923377a8, sauberer Arbeitsbaum im Vollprofil. |
+| Getrennter Vorschlag | feat/audit-19-content def128a, Manifest 78d069f6f9349fed5db0bcf7e131d6e5e89d80043a4457591046129776f7f7cd. 96 neue Entwürfe und 281 zusätzliche sprachliche Kürzungen. Alle neuen Fassungen PENDING. |
+| Öffentlicher Test | 21’064 je Sprache, acht Welten unter 1’000. Mindestziel um 2’936 verfehlt. Teilweise fehlerhafte oder langsame Erstabrufe. Die öffentlichen Leseprüfungen belegen keine Auslieferung des Entwicklungsstands. |
+| Produktion | Keine Freigabe. Insbesondere sind die Inhaltsprüfung, Geräteabnahme, Zuständigkeiten und die Nachweise des Providers ausstehend. |
+
+### Architektur und Produktentscheidungen
+
+- **Spiel und Konten.** Transaktionen, Zeit, Wertung, Freigabe der Lösung und Preisentscheidung bleiben serverseitig. Die getrennten Module für Suche, Mitgliedschaft und persönliche Projektion sind in [I02 und I03](AUDIT_ONLINE.md) beschrieben. Die gemeinsame Antwortprüfung verwirft ungültige Daten. Die Lernansicht verwendet eigene abgeschlossene Ergebnisse. Der private Vorschlag und Lösungspakete bleiben ausserhalb des Produktprojekts. Keine Datenbankmigration oder neue Laufzeitabhängigkeit für diesen Auftrag.
+- **Produktideen.** Tages- und Wochenziele verwenden UTC und rein kosmetische Erfolge. Titel bleiben lokal pro Konto, Wiederholungstermine richten sich nach 24, 72 und 168 Stunden. Für die Einstufung als beherrscht gelten mindestens 80 Prozent, zehn Familien und drei Partien. [Lernbericht](AUDIT_LEARNING.md), [Kosten und Kauf](AUDIT_ONLINE.md) sowie [Bedienung und Atmosphäre](AUDIT_UI.md) dokumentieren die weiteren Schwellen, Ausnahmen und Nachweise. Diese Entscheidungen wurden innerhalb der beauftragten Produktideen getroffen.
+- **Inhalt.** Für jede Fassung sind sieben begründete Höchstwertungen, ein unabhängiger Blindversuch, Quellen- und Rechtebelege sowie eine persönliche Entscheidung im geschützten Verfahren erforderlich. Im privaten Entwurf ist keine der 144’000 Sprachprüfungen als abgeschlossen nachgewiesen. Die 432 von 432 Blitzkombinationen gelten rechnerisch für mindestens fünf Aufgaben bei freier Stufe. 155 haben keine Reserve. Sie sind keine Zusage für das öffentliche Spiel.
+- **Betrieb.** Schweizer Einladungstest ab 18 Jahren, vertrauliche Anliegen über die Einladung, ausschliesslich unpersönliche technische Meldungen über die öffentliche Fehlerliste. Die Hilfeseiten stellen keine bestätigte rechtliche Betreiberidentität dar. Bei H04 wurden Scan, Rollen und Rücknahmen nur mit synthetischen Konten geprüft. Keine produktive Erstberechtigung vergeben. Private Profile, Anmeldefaktoren, Spielhistorien und Resultate wurden für die Arbeiten weder benötigt noch verändert.
+
+### Z02 · Lokale Regression
+
+Windows, Node 22.14.0, pnpm 10.28.2. Die Anwendung stand beim integrierten Lauf auf e745a7e. Das Vollprofil bestätigte saubere Arbeitsbäume für App und Q3. Die Zahlen sind je Lauf getrennt, da sich die Prüfungen überschneiden.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build, Typprüfung und ESLint | Alle Exitcode 0. Vite meldet für das Hauptpaket 587,58 kB, gzip 192,66 kB. |
+| pnpm audit --prod | Exitcode 0, keine bekannten Schwachstellen gemeldet. |
+| Schnell- und Vollprofil | Schnell 159/161 mit den zwei vorgesehenen privaten Auslassungen. Voll 161/161 ohne Auslassung. |
+| Gruppe A | 47/47. Dazu gehören Anmeldung, Wiederherstellung, Online-Spiel, alle Teamgrössen, Training, Abbruch, Revanche, Sprachwechsel, Pyramide, Shop und Layout. |
+| Gruppe B | 37/37. Kontozugang, sechs Sprachen, visuelle Prüfung, Zeitabläufe, Lesbarkeit, Touch und Browserrichtlinien. |
+| Gruppe C | 12/12. Gespeicherte Trainingswahl, zwei Backend-Prozesse, Wiederaufnahme, Punkte und Abschluss im Spielserver. |
+| Ergänzungsgruppe D | 11/11. Freunde, Profile, Hilfeseiten vor und nach Anmeldung, Lernfortschritt, Namen, Moderation, Bestandsvorschau, Offlinepfad und Shopkosten. |
+| Layout und Bewegung | Nach der Shopkorrektur auf 74cf692 Chromium 17/17, Firefox 17/17 und WebKit 17/17. |
+| Fragen, Inhalte und Fairness | [Belastbarkeit der Entwürfe, Blindbögen, Rechenwege und isolierte Starts](AUDIT_BANK.md). Das technisch geprüfte Q3-Paket und AUD19 Plus getrennt eingesetzt. |
+| Betrieb und Ausfälle | [Einzelversuche](AUDIT_ONLINE.md) mit zwei Serverprozessen, TCP-Unterbruch, harter Beendigung, Wiederanlauf, 100 Verbindungen, Sicherung, Migration, acht quittierten lokalen Alarmmeldungen und simulierten Spielersuchen. Keine Belastungsprobe öffentlicher Dienste. |
+
+Im ersten Durchlauf schlug der Sprachwechsel wegen eines fehlenden Erfolgsfelds fehl. Ein synthetischer Sprint lieferte einen unvollständigen Spielzustand. Nach Anpassung der Testantworten an den echten Vertrag bestanden diese Fälle samt HTTP-Wiederholung und Sperrfrist mit 4/4. Die strikte Validierung blieb erhalten. Die Shopfilter verschoben sich um rund 22 px. Nach Reservieren der nötigen Zeilenhöhe bestand der unveränderte Layouttest. Beim ersten zusätzlichen Moderationslauf war eine lokale Nest-Datei vorübergehend durch Windows gesperrt (EBUSY). Der nächste isolierte Lauf samt Namensfilter bestand mit 7/7. Zwei eingetragene Zeiteinheiten waren zuvor am Sprachtest gescheitert. Sie verwenden jetzt die Übersetzungskataloge.
+
+Physische Geräte, Screenreader, reale Ton- und Energiemessung, Tests mit fünf unvorbereiteten Erstnutzern, unabhängige Sprach- und Fachprüfungen, echte Zustellung und Betreiberfreigaben wurden mangels entsprechender Geräte, Personen und verifizierter Betriebszugänge nicht durch Testdaten ersetzt. Für die kleine Rangsuche 4 gegen 4 lieferte die Simulation keine Partie. Die Regeln wurden dafür nicht verändert.
+
+### Reproduktion und Wiederaufnahme
+
+Im Projektstamm nach [Geräteeinrichtung](../DEVICE_HANDOFF.md) und Bereitstellung der isolierten Testdienste ausführen. Für das Vollprofil vorher gemäss [Betriebsanleitung](../QUALITY_RELEASE.md) die zum Q3-Manifest passende Prüfvorschau erzeugen und im Prozess BALANCED_BANK_TEST_ROOT setzen. Den anderen Bestand ausschliesslich für die im Bestandsbericht benannten Vergleiche nutzen. Lokal startet die Anwendung mit `corepack pnpm dev`. Für Tests eigene Instanzen, Wegwerfschemas und Mailpit verwenden.
+
+~~~powershell
+git status --short --branch
+git rev-parse HEAD
+git ls-remote origin refs/heads/feat/abschluss-audit-19
+git diff --name-status 3d95e70 e745a7e
+corepack pnpm infra:test:up
+corepack pnpm build
+corepack pnpm typecheck
+corepack pnpm lint
+corepack pnpm audit --prod
+$env:CONTENT_TEST_ROOT = (Resolve-Path ../mindclash-content).Path
+node scripts/quality-release.mjs quick
+node scripts/quality-release.mjs full
+# A
+node --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/stable-layout.browser.mjs tests/motion.browser.mjs tests/navigation.browser.mjs tests/play-gallery.browser.mjs tests/core-game.integration.mjs tests/core-game.browser.mjs tests/core-pyramid-teams.integration.mjs tests/quizshow.integration.mjs tests/pyramid-languages.integration.mjs tests/fair-pool.integration.mjs tests/duel-languages.browser.mjs tests/login.integration.mjs tests/training.integration.mjs tests/quality-shop.browser.mjs tests/names.integration.mjs
+# B
+node --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/web-security.browser.mjs tests/quality.browser.mjs tests/quality-scenarios.browser.mjs tests/quality-visual.browser.mjs tests/i18n.browser.mjs tests/login.browser.mjs tests/quality-review-reading.browser.mjs
+# C
+node --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/solo-presets.browser.mjs tests/realtime.integration.mjs tests/scoring.integration.mjs tests/game-engine.integration.mjs
+# D
+node --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/profiles.browser.mjs tests/friends.browser.mjs tests/shop-budget.browser.mjs tests/learning.browser.mjs tests/operator.browser.mjs tests/names-moderation.browser.mjs tests/name-player.browser.mjs tests/names-scan.integration.mjs tests/quality-recovery.browser.mjs
+$previous = $env:TEST_BROWSER
+try {
+  foreach ($engine in 'chromium','firefox','webkit') {
+    $env:TEST_BROWSER = $engine
+    node --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/stable-layout.browser.mjs tests/motion.browser.mjs
+    if ($LASTEXITCODE -ne 0) { throw $engine }
+  }
+} finally {
+  $env:TEST_BROWSER = $previous
+}
+node --test tests/requirements-links.test.mjs
+git diff --check
+~~~
+
+### Ergänzende Mess- und Dokumentationstests
+
+Nach den integrierten Läufen wurden ausschliesslich Nachweise und Tests ergänzt. [Ressourcen je Einstieg](AUDIT_ONLINE.md) erfasst vier Seiten und zwei Cachezustände. Der [Lesbarkeitstest](../../tests/quality-review-reading.browser.mjs) kontrolliert zusätzlich, dass die Auflösung einer synthetischen Multiplikation vor der Antwort fehlt und nach der Bestätigung beide Teilprodukte sowie die Summe zeigt. Er bestand bei 320 px und doppelter Schriftgrösse in allen sechs Sprachen in Chromium, Firefox und WebKit. [Dokumentationstest](../../tests/requirements-links.test.mjs) prüft lokale Anforderungslinks, die 33 Q3-Einträge sowie alle 90 eigenständig auffindbaren AUD19-Entscheidungen.
+
+Gemeinsame Wiederholung mit `node --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/lobby-load.browser.mjs tests/quality-review-reading.browser.mjs tests/requirements-links.test.mjs` bestand 5/5. Der zusätzliche lokale Abgleich prüfte 344 Dateiverweise aus Arbeitsliste, Wiederaufnahmestand und AUD19-Berichten sowie alle 90 Kennungen auf den passenden Abschnitt und Status. Alle 90 ursprünglichen Aufgabenbeschreibungen stimmen mit 3d95e70 überein.
+
+### Z04 und Z05 · Sperre
+
+Die Vollständigkeitsprüfung bezieht sich auf die Dokumentation der Arbeiten. Die Voraussetzungen zur Löschung sind nicht erfüllt. Die Arbeitsliste bleibt erhalten. Die eingehenden Nennungen im Anforderungsarchiv verweisen auf die unveränderlichen Ausgangskriterien und den Auftrag. Alle aktuellen Ergebnisse lassen sich über die Matrix und die Einzelentscheidungen ohne die temporäre Datei erreichen. Bei einer Fortsetzung die protokollierten Revisionen abgleichen, die offenen Nachweise ergänzen und vor einem Pull Request die Regression und die Prüfung der Löschreife wiederholen.

@@ -44,12 +44,9 @@ test("MC-033 | admitted sprint text at 320px and 200% font size, touch targets i
     }, language);
     const matchId = randomUUID();
     const participantId = randomUUID();
-    const options = [
-      "A".repeat(18),
-      "B".repeat(10),
-      "C".repeat(8),
-      "D".repeat(4),
-    ].map((text) => ({ text, id: randomUUID() }));
+    const options = ["A".repeat(18), "B".repeat(10), "C".repeat(8), "4080"].map(
+      (text) => ({ text, id: randomUUID() }),
+    );
     const account = {
       id: randomUUID(),
       username: "fixture",
@@ -99,9 +96,11 @@ test("MC-033 | admitted sprint text at 320px and 200% font size, touch targets i
           round: {
             id: roundId,
             number: 1,
-            phase: "QUESTION_ACTIVE",
+            phase: submitted ? "RESOLVED" : "QUESTION_ACTIVE",
             opensAt: new Date(start).toISOString(),
-            revealUntil: null,
+            revealUntil: submitted
+              ? new Date(start + 30000).toISOString()
+              : null,
             category: null,
             deadlineAt: new Date(start + 5000).toISOString(),
             submitted: !!submitted,
@@ -113,7 +112,16 @@ test("MC-033 | admitted sprint text at 320px and 200% font size, touch targets i
               difficulty: "EASY",
               options,
             },
-            resolution: null,
+            resolution: submitted
+              ? {
+                  outcome: "CORRECT",
+                  responseTimeMs: 250,
+                  selectedOptionId: submitted,
+                  correctOptionId: options.at(-1).id,
+                  explanation: "120 × 34 = 120 × (30 + 4) = 3600 + 480 = 4080.",
+                  language,
+                }
+              : null,
           },
         });
       }
@@ -149,15 +157,27 @@ test("MC-033 | admitted sprint text at 320px and 200% font size, touch targets i
         language,
       );
     }
+    const explanation = page.locator(".match-explanation p");
+    assert.equal(await explanation.count(), 0);
     const sent = page.waitForResponse((r) => r.url().endsWith("/answer"));
     await choices.last().tap();
     await sent;
     assert.ok(Date.now() - start < 5000);
     assert.equal(submitted, options.at(-1).id);
-    assert.deepEqual(errors, []);
-    t.diagnostic(
-      language + " automated touch and scroll " + (Date.now() - start) + "ms",
+    const inputTime = Date.now() - start;
+    await explanation.waitFor();
+    assert.equal(await explanation.getAttribute("lang"), language);
+    assert.match(
+      await explanation.innerText(),
+      /120 × 30 = 3600, 120 × 4 = 480, 3600 \+ 480 = 4080\./,
     );
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      320,
+      language,
+    );
+    assert.deepEqual(errors, []);
+    t.diagnostic(language + " automated touch and scroll " + inputTime + "ms");
     await page.close();
   }
 });

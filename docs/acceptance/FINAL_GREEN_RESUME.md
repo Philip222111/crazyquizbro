@@ -1,6 +1,6 @@
 # Wiederaufnahme · Final Green 2.0
 
-**20.12.2026** · [Aktueller Arbeitsstand AUD19](AUDIT_19.md). Für die Fortsetzung gilt feat/abschluss-audit-19. Der folgende Eintrag dokumentiert den historischen Stand.
+**20.12.2026** · [Aktueller Arbeitsstand AUD19](AUDIT_19.md). Für die Fortsetzung gilt feat/abschluss-audit-19, zuletzt geprüfte Anwendung e745a7e mit Q3 b7b483d und getrenntem privaten Vorschlag def128a. [Nächster offener Punkt B01](AUDIT_STATUS.md#b01). Der folgende Eintrag dokumentiert den historischen Stand.
 
 ## Archiv vom Dezember 2026
 

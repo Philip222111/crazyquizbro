@@ -1168,3 +1168,7 @@ Stand 20.12.2026. Der [frühere Stand](../acceptance/QUALITY_STATUS.md) bleibt u
 | Q3-116 | [AUD19-H07](../acceptance/AUDIT_ONLINE.md) | Acht Alarmzustellungen lokal quittiert. Betriebszuständigkeit und genehmigter Zustellweg ausstehend. |
 | Q3-117 | [AUD19-H02](../acceptance/AUDIT_19.md) | Isolierte Konten und Mailpit. Der externe Versandweg muss separat freigegeben und geprüft werden. |
 | Q3-119 | [AUD19-H01](../acceptance/AUDIT_19.md) | Drei eigene Testseiten in sechs Sprachen geprüft. AUD19-H01-R1 benennt Region, Testgruppe und Anlaufstellen. Bestätigung der Rechts- und Betriebsangaben bleibt offen. |
+
+### AUD19 · 20.12.2026 · lokaler Stand e745a7e
+
+Die [90 Einzelentscheidungen A01–Z05](../acceptance/AUDIT_STATUS.md) führen alle Kennungen des [Auftrags](TASK_AUDIT_19.md) mit Status und Nachweis. [Regression und Wiederaufnahme](../acceptance/AUDIT_19.md) dokumentieren die geprüften Revisionen. Lokal sind 48 Punkte geprüft und 42 offen. Für eine Gesamtfreigabe fehlen insbesondere die unabhängige Inhaltsabnahme, physische Geräte, Nutzerbeobachtungen und Betriebsnachweise. Die private Vorschau def128a bleibt PENDING.

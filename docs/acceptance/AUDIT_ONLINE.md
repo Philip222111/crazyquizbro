@@ -159,3 +159,16 @@ node --experimental-strip-types --env-file=.env --test --test-concurrency=1 test
 ## F03 · Ergänzung zum Verbindungsabbruch am 20.12.2026
 
 Der [Teamtest](../../tests/core-pyramid-teams.integration.mjs) bestand mit zwei Unterbrechungen des authentifizierten Socket.IO-Kanals über einen lokalen TCP-Proxy in 26,8 Sekunden. Der Host behielt bei Ausfall den Sitz. Andere Teilnehmer konnten die Partie weder starten noch abbrechen. Das neue Abonnement holte die verpassten Nachrichten nach. Nach bestätigter Antwort und erneuter Rückkehr blieben Frist, Teilnehmerkennung und Auswahl erhalten. Die Lösung blieb verborgen. Es gab genau eine Buchung und acht belegte Plätze. Nach Ablauf einer Einladung zum Zweierspiel war der Beitritt per Code und Einladungs-ID gesperrt. Die Einladung war aus der Liste entfernt. Der bestehende Test zur Revanche prüft den neuen Gastgeber.
+
+## D03 · Ressourcen je Einstieg am 20.12.2026
+
+Auf dem Anwendungscode e745a7e wurden vier Einstiege jeweils dreimal in einem frischen Chromium-Kontext und ein zweites Mal mit demselben Cache aufgerufen. Die Messung mit lokaler Produktionsvorschau, simuliertem Gast, 390 × 844 CSS-Pixeln, reduzierter Bewegung und vierfach gedrosselter CPU lief parallel zu weiteren Tests. Ziel war jeweils der erste sichtbare Treffer in der Mitte des Schnellstarts, der ersten Moduskarte, des Login-Felds oder der ersten Anmeldeaktion im Training. Zeiten sind Mediane in ms. Die Ressourcengrössen in Bytes stammen aus der Resource Timing API nach Laden der Schriften. JavaScript, Schriftdateien und Bilder sind dekodierte Anteile beim Erstaufruf. Die Übertragung umfasst alle Ressourcen einschliesslich Headern, ohne das Hauptdokument.
+
+| Einstieg | Leer ms | Warm ms | JS | Schriften | Bilder | Übertragen leer | Übertragen warm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| / | 1012 | 514 | 1007621 | 46820 | 64210 | 465759 | 17163 |
+| /play | 858 | 441 | 1072184 | 46820 | 307438 | 742416 | 23161 |
+| /login | 736 | 360 | 964723 | 46820 | 76542 | 458485 | 12661 |
+| /play?modus=training | 755 | 424 | 1072184 | 46820 | 309898 | 744876 | 23161 |
+
+Die Bildermessung umfasst alle dateibasierten Bilder der Seite, darunter die Szenen. Zwischengespeicherte Dateien können im warmen Lauf mit null Bytes ausgewiesen werden. Die Einstiege sind unterschiedlich aufgebaut und unterschiedlich schnell messbar. Der Versuch belegt keine garantierte Eingabezeit auf einem Mobilgerät und keinen Geschwindigkeitsgewinn gegenüber der früheren Messung. Wiederholung mit `node --experimental-strip-types --test tests/lobby-load.browser.mjs`. Testaufbau und Messpunkte sind in [lobby-load.browser.mjs](../../tests/lobby-load.browser.mjs) versioniert.
