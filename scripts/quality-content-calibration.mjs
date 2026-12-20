@@ -17,7 +17,10 @@ const fields = [
   "totalMs",
 ];
 
-function estimate({ attempts: n, correct, totalMs }) {
+// AUD19-C06. Decide sample size before receiving real observations.
+// Timeouts count among attempts and cannot be correct.
+const minimumAttempts = 100;
+function estimate({ attempts: n, correct, totalMs, timeouts }) {
   const p = correct / n;
   const z = 1.95996398454;
   const scale = 1 + (z * z) / n;
@@ -26,7 +29,9 @@ function estimate({ attempts: n, correct, totalMs }) {
     (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / scale;
   return {
     attempts: n,
+    belowMinimum: n < minimumAttempts,
     hitRate: p,
+    timeoutRate: timeouts === undefined ? null : timeouts / n,
     meanMs: totalMs / n,
     wilson95: [Math.max(0, centre - radius), Math.min(1, centre + radius)],
     // A ten percentage point half-width is a triage rule, not a release decision.
@@ -41,7 +46,12 @@ export function calibrate(rows) {
     if (
       !row ||
       typeof row !== "object" ||
-      Object.keys(row).length !== fields.length ||
+      Object.keys(row).length !==
+        fields.length + Number(Object.hasOwn(row, "timeouts")) ||
+      (Object.hasOwn(row, "timeouts") &&
+        (!Number.isSafeInteger(row.timeouts) ||
+          row.timeouts < 0 ||
+          row.timeouts > row.attempts - row.correct)) ||
       !fields.every((key) => Object.hasOwn(row, key)) ||
       !topics.has(row.topic) ||
       !tiers.includes(row.tier) ||
@@ -70,7 +80,15 @@ export function calibrate(rows) {
     const comparison = tiers.slice(1).map((tier, i) => {
       const a = group.levels[tiers[i]],
         b = group.levels[tier];
-      if (!a || !b || a.imprecise || b.imprecise) return "insufficient";
+      if (
+        !a ||
+        !b ||
+        a.belowMinimum ||
+        b.belowMinimum ||
+        a.imprecise ||
+        b.imprecise
+      )
+        return "insufficient";
       if (a.wilson95[1] < b.wilson95[0]) return "inverted";
       if (a.wilson95[0] > b.wilson95[1]) return "ordered";
       return "overlap";

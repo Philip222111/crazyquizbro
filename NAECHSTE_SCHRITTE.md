@@ -54,6 +54,8 @@
 
 **20.12. · F03 und Z02** · Teamraum mit zwei Verbindungsabbrüchen und abgelaufener Einladung bestanden. Auf 8da7a27 Build, Typprüfung, Lint und vollständiges Profil mit 158/158 bestanden. Zwei unvollständige simulierte API-Antworten und den 429-Test an I01 angepasst, Browsergruppe danach 37/37. Bei 320 px verschiebt sich im Shop der Filter. Die Prüfung läuft weiter.
 
+**20.12. · Nachprüfung** · [Shop](docs/acceptance/AUDIT_UI.md) bei 320 px in drei Browsern korrigiert. [B03 und C01/C06](docs/acceptance/AUDIT_BANK.md) 168 erfolgreiche Starts und 126 erwartete Ablehnungen. 5’279 erneute Familienkontakte in der Simulation. Für die Kalibrierung vor Auswertung mindestens 100 unabhängige Erstversuche je Gruppe festgelegt.
+
 ### Gemeinsame Regeln und Quellen
 
 - [Projektregeln](AGENTS.md), [Anforderungskatalog](docs/requirements/README.md), [Originalauftrag 19.2-F](docs/requirements/sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt), [Wiederaufnahme](docs/acceptance/FINAL_GREEN_RESUME.md) und [Anforderungsmatrix](docs/requirements/REQUIREMENTS_MATRIX.md) zusammen mit den späteren Entscheidungen lesen. Die Kennungen dieser Liste dienen der Arbeitsplanung. Sie ersetzen keine vorhandenen Anforderungskennungen.

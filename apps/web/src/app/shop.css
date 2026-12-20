@@ -493,8 +493,13 @@
     min-block-size: 12rem;
   }
   .buy-panel .missing {
-    min-block-size: 2lh;
+    min-block-size: calc(2lh + 0.25rem);
     gap: 0.25rem;
+  }
+  /* The catalogue follows the preview on mobile. Reserve the wrapped
+     estimate without clipping longer labels or enlarged text. */
+  .buy-panel .shop-estimate {
+    min-block-size: 3lh;
   }
   .buy-panel > div > span:first-child,
   .missing {
@@ -558,7 +563,15 @@
     gap: 0.5rem;
   }
 }
+@media (max-width: 430px) {
+  .buy-panel .shop-estimate {
+    min-block-size: 4lh;
+  }
+}
 @media (max-width: 360px) {
+  .buy-panel .missing ~ .shop-buy {
+    min-block-size: calc(2lh + 1.5rem);
+  }
   .coin-store > div {
     grid-template-columns: 1fr;
   }

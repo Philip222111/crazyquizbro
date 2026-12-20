@@ -85,6 +85,49 @@ Eine Zwischenfassung erzeugte zusätzliche Leselastunterschiede zwischen den Spr
 
 **Blitz** · Bei freier Stufenwahl erreichen alle 432 Sprach-Themen-Kombinationen rechnerisch fünf geeignete Fassungen. 155 erreichen genau fünf und haben damit keine Reserve. 250 erreichen zehn, 225 erreichen zwanzig. Nur nach Einzelstufe gezählt schaffen 224 Kombinationen fünf leichte, 229 fünf mittlere, 204 fünf schwere und 131 fünf extreme Fragen. Bei 144 neu vorbereiteten Blindlisten und leeren Prüfbögen meldete die Negativkontrolle null abgeschlossene Sprachprüfungen. Der private Entwurf bleibt PENDING.
 
+### B03 · Spielstarts für die sieben knappen Themen
+
+Der [Unterthementest](../../tests/world-bank-topics.integration.mjs) bestand in 64,5 Sekunden mit der durch die Prüfsumme gebundenen Vorschau AUD19 Plus. Je sieben Unterthemen und sechs Sprachen starteten 5, 10 und 20 Fragen über die echte Trainingslogik. Die 126 Starts und 42 weiteren Blitzstarts prüften Sprache, Bestand und eindeutige kanonische IDs. Bei nur vier, fünf und zehn verfügbaren Aufgaben wurden die jeweils längeren Partien in allen 126 Fällen mit GAME_POOL_INSUFFICIENT abgewiesen. Das Testsystem beendete die Partien nach Kontrolle der gebundenen Aufgaben. Keine Spiele mit realen Spielern und keine Veröffentlichung.
+
+### C01 · Vergleich mit der Q3-Simulation
+
+Der Befehl `summary` wiederholt die [Simulation](../../scripts/quality-content-simulation.mjs) für jede Welt. Je 100 Partien mit zehn Aufgaben wechseln zyklisch die Sprache. Gezählt wird je neuer Aufgabe, ob in den bis zu 50 vorherigen derselbe Gruppenindex, dasselbe deutsche Satzmuster oder dieselbe Optionsmenge vorkam. Die letzte Spalte vergleicht Optionsmengen in der jeweiligen Spielsprache. Alle Zähler können sich überlappen.
+
+| Welt | Familie Q3 | Familie Plus | Anteil Plus | Muster Plus | Optionsmenge DE | In Spielsprache |
+|---|---:|---:|---:|---:|---:|---:|
+| aktualitaet | 28 | 26 | 2,6 % | 26 | 246 | 246 |
+| essen-trinken | 412 | 407 | 40,7 % | 0 | 81 | 81 |
+| film-serien | 0 | 0 | 0,0 % | 0 | 29 | 29 |
+| gaming | 93 | 94 | 9,4 % | 91 | 12 | 12 |
+| geografie | 0 | 0 | 0,0 % | 0 | 95 | 88 |
+| geschichte | 0 | 0 | 0,0 % | 0 | 6 | 6 |
+| handwerk | 968 | 953 | 95,3 % | 930 | 2 | 2 |
+| kunst-kultur | 1 | 1 | 0,1 % | 0 | 10 | 10 |
+| kuriositaeten | 471 | 466 | 46,6 % | 291 | 34 | 34 |
+| literatur | 0 | 0 | 0,0 % | 0 | 2 | 2 |
+| logik-raetsel | 969 | 954 | 95,4 % | 618 | 321 | 321 |
+| mathematik | 942 | 932 | 93,2 % | 336 | 70 | 70 |
+| medizin | 306 | 306 | 30,6 % | 304 | 211 | 211 |
+| musik | 3 | 3 | 0,3 % | 3 | 61 | 60 |
+| mystery | 503 | 501 | 50,1 % | 336 | 16 | 16 |
+| natur-tiere | 0 | 0 | 0,0 % | 0 | 3 | 3 |
+| politik | 0 | 0 | 0,0 % | 0 | 35 | 35 |
+| psychologie | 218 | 218 | 21,8 % | 215 | 19 | 19 |
+| sport | 0 | 0 | 0,0 % | 0 | 3 | 3 |
+| sprachen | 0 | 0 | 0,0 % | 0 | 109 | 109 |
+| technologie | 273 | 268 | 26,8 % | 266 | 148 | 148 |
+| weltraum | 150 | 150 | 15,0 % | 168 | 50 | 50 |
+| wirtschaft | 0 | 0 | 0,0 % | 0 | 12 | 12 |
+| wissenschaft | 0 | 0 | 0,0 % | 0 | 5 | 5 |
+
+Beide Läufe umfassen je 2’400 Partien und 24’000 verschiedene kanonische IDs. Q3 bestätigt die früheren 5’337 Familienkontakte. In der neuen Stichprobe waren es 5’279, entsprechend 22,0 Prozent. Ähnlich geformte Sätze gingen von 3’631 auf 3’584 zurück. Gleiche deutsche Optionsmengen sanken von 1’593 auf 1’580, diejenigen in der Spielsprache von 1’586 auf 1’572. Der bestehende Gruppenindex ist lückenhaft. Werte von null bedeuten keine Garantie für Eigenständigkeit. In Logik, Handwerk und Mathematik liegen die gemessenen Anteile über 90 Prozent. Die 96 Neuentwürfe reichen zur Beseitigung dieser Wiederholungen bei weitem nicht aus. Die Redaktion muss die Lernziele und Rechenwege einzeln vergleichen. Die Simulation ist getrennt vom echten Serverselektor unter C09 zu werten.
+
+### C06 · Messplan vor der Auswertung menschlicher Antworten
+
+Ab 20.12.2026 gelten für die [Auswertung](../../scripts/quality-content-calibration.mjs) mindestens 100 unabhängige menschliche Erstversuche pro Unterthema, Stufe, Sprache und Erfahrungsgruppe. Ein Datensatz fasst eine solche Gruppe zusammen. Nur anonym aggregierte Erstkontakte einlesen. Wiederholungen und Bots vor der Aggregation trennen. Erfasst werden Versuche, Treffer, Summe der Dauer in ms und Zeitüberschreitungen. Zeitüberschreitungen zählen im Nenner und können keine Treffer sein. Bei Altdaten erscheint die fehlende Quote als null im JSON, bei gemessenen null Ausfällen als Zahl 0.
+
+Die Mindestgrösse hält bei einer Trefferquote von 50 Prozent die halbe Breite des 95-%-Wilson-Intervalls unter zehn Prozentpunkten. Kleinere Gruppen und grössere Unsicherheit erlauben keine Reihenfolge. Überlappen Intervalle, bleibt der Befund uneindeutig. Liegt das gesamte Intervall der schwereren Stufe höher, muss die Redaktion Aufgaben, Leselast und Übersetzungen prüfen. Erst nach einer begründeten Änderung die Verteilung erneut messen. Vier synthetische Tests bestanden, einschliesslich 99 gegen 100, fehlender oder unmöglicher Timeoutzahlen und ausgeschlossener Benutzerkennungen.
+
 ## Technische Tests und Wiederholung
 
 - 14 bestehende Tests zum Katalog vorab bestanden, einer mangels Vorschau übersprungen. Private Basis vor Änderungen 8 bestanden, drei an die temporäre Ausgabe gebundene Prüfungen übersprungen. Für AUD19 drei lokale private Prüfungen zu Aufgabenaufbau, Quellen und unabhängiger Nachrechnung ausgewählter Fälle bestanden. Die Strukturprüfung akzeptierte alle Pakete inklusive Vorgängern. Es bestanden sechs neue synthetische Tests für [Einzelprüfung](../../tests/audit-bank-review.test.mjs) und [Priorisierung](../../tests/audit-bank-shortlist.test.mjs). Prettier und ESLint für die neuen Produktdateien erfolgreich.
@@ -114,6 +157,9 @@ $env:AUDIT_BANK_ROOT = $env:AUDIT_FOLLOWUP_ROOT
 $report = node --experimental-strip-types scripts/audit-bank.mjs aud19plus prepare | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or !$report.reviewFolder) { throw "Prüfbögen fehlen" }
 $env:AUDIT_REVIEW_ROOT = $report.reviewFolder
+node --experimental-strip-types scripts/audit-bank.mjs aud19plus summary
+$env:AUDIT_SUBTOPICS_TEST_ROOT = $env:AUDIT_FOLLOWUP_ROOT
+node --max-old-space-size=6144 --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/world-bank-topics.integration.mjs
 node --experimental-strip-types scripts/audit-bank.mjs aud19plus check
 ~~~
 

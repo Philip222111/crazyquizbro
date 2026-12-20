@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { supportedLocales } from "../packages/shared/dist/locales.js";
 import { worlds } from "./question-content.mjs";
+import { simulate } from "./quality-content-simulation.mjs";
 import { inventory } from "./quality-content-inventory.mjs";
 import { profile, summarize } from "./quality-content-profile.mjs";
 import { blindForm, inspectGroup, ratingForm } from "./audit-bank-review.mjs";
@@ -133,6 +134,7 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
     const eligible = facts.filter((f) => !f.filtered);
     result.worlds[world] = {
       tierCounts: inventory(eligible).tiers,
+      ...(action === "summary" ? { simulation: simulate(facts) } : {}),
       facts: facts.length,
       eligibleBeforeReview: eligible.length,
       declaredFamilies: new Set(
