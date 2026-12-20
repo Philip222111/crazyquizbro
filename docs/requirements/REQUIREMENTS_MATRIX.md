@@ -1187,4 +1187,4 @@ Die [90 Einzelentscheidungen A01–Z05](../acceptance/AUDIT_STATUS.md) führen a
 
 ### QL2-T · 21.12.2026
 
-[QL2-T01 bis T03](TASK_QL2_TRIAL.md) · [Testfreigabe](../acceptance/QL2_TRIAL.md). Prüfung läuft.
+[QL2-T01 bis T03](TASK_QL2_TRIAL.md) · [Testfreigabe](../acceptance/QL2_TRIAL.md). T01 bis T03 isoliert bestanden. Online-Nachweis im privaten Inhaltsprojekt unter sources/quizshow-85/trial-live.md. Die reguläre Freigabe bleibt blockiert.
