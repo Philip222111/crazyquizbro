@@ -1179,4 +1179,4 @@ Die [90 Einzelentscheidungen A01–Z05](../acceptance/AUDIT_STATUS.md) führen a
 
 ### QL · 20.12.2026
 
-[QL-01 bis QL-05](TASK_QUIZ_LEITFADEN.md) · [Prüfung und Nachweis](../acceptance/QUIZ_LEITFADEN.md). In Bearbeitung, keine Veröffentlichung.
+[QL-01 bis QL-05](TASK_QUIZ_LEITFADEN.md) · [Prüfung und Nachweis](../acceptance/QUIZ_LEITFADEN.md). Gesamtabgleich für alle 24’000 Plätze im Stand 9ef943ca technisch erfolgt. Einzelbewertungen, unabhängige Quellen- und Sprachabnahme, Zielnoten und echte Lösungsquoten offen. BLOCKIERT für Veröffentlichung.

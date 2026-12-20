@@ -1,7 +1,7 @@
 export const guideManifest =
-  "44b85ca4594f496b6f6121473d1f08014eb383449861cd731edb998953d11cab";
+  "9ef943ca50306b61e59c9fb9065aad7d936a51437218263bab58b7fb50f12934";
 export const guideMap =
-  "26af454b31640d5d45b2160a04d4e90e0811551f2d4cc302077511778d8a9d40";
+  "82ecff96d64708d21c1aa88a2eb0de701050b2e0b344fcfae9306a000ab8cb01";
 // QL. Scores belong to one language revision. A mechanical check is not a vote.
 export const weights = {
   solvability: 20,
