@@ -19,9 +19,17 @@ import {
 } from "./quizshow-quality.mjs";
 import { reviseShortlist } from "./audit-bank-shortlist.mjs";
 
+import {
+  guideManifest,
+  guideMap,
+  blankGuide,
+  assessGuide,
+  calibrateQuestion,
+} from "./question-guide.mjs";
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const snapshots = {
   show85: show85Manifest,
+  guide: guideManifest,
   host03: "d61d1b794c66cb45b01a256f1af561158990767d799264c1e6347466bee7e1d0",
   original: "66b42cb02104711febf805fef791edc827976680fd73b91fcf81f16b8e80eafd",
   q3: "85fd8a78f8698fb3a6b95f8823f478a6fc1f63c0997691c44996e0e2923377a8",
@@ -38,7 +46,20 @@ function forms(folder, action, world, questions, groups, today, stats, goals) {
   const ratingsFile = join(folder, "ratings", world + ".json");
   const read = (file) => JSON.parse(readFileSync(file, "utf8"));
   if (action === "prepare") {
-    save(ratingsFile, groups.map(ratingForm));
+    save(
+      ratingsFile,
+      groups.map((rows) => {
+        const form = ratingForm(rows);
+        if (stats.guide) {
+          for (const l of supportedLocales) {
+            const entry = form.languages[l];
+            entry.guide = blankGuide(entry.version);
+            entry.observed = null;
+          }
+        }
+        return form;
+      }),
+    );
     save(
       join(folder, "priorities", world + ".json"),
       reviseShortlist(questions, today),
@@ -71,7 +92,27 @@ function forms(folder, action, world, questions, groups, today, stats, goals) {
     );
     const { complete, ready } = inspectGroup(rows, sheets, form, today);
     stats.completeVersions += complete;
-    if (ready) {
+    let eligible = ready;
+    if (stats.guide) {
+      for (const l of supportedLocales) {
+        const current = form?.languages?.[l];
+        const version = expected.languages[l].version;
+        const evaluation = assessGuide(current?.guide, version);
+        const key = evaluation.decision;
+        stats.guide[key] = (stats.guide[key] ?? 0) + 1;
+        if (!["ELIGIBLE", "EXCELLENT"].includes(key)) eligible = false;
+        if (current.observed !== null) {
+          const { status } = calibrateQuestion(
+            current.observed,
+            version,
+            rows[0].draft.difficulty,
+          );
+          stats.observed[status] = (stats.observed[status] ?? 0) + 1;
+          if (status === "REVIEW" || status === "RECLASSIFY") eligible = false;
+        }
+      }
+    }
+    if (eligible) {
       const goal = form.learningGoal.trim().toLowerCase();
       goals.set(goal, (goals.get(goal) ?? 0) + 1);
       stats.fullyScored++;
@@ -88,11 +129,13 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
   const bytes = readFileSync(join(root, "manifest.json"));
   if (hash(bytes) !== snapshots[snapshot]) throw new Error("Manifest mismatch");
   const { packages } = JSON.parse(bytes);
-  const preview = snapshot === "show85";
+  const guide = snapshot === "guide";
+  const preview = guide || snapshot === "show85";
   const methods = new Map();
   if (preview) {
     const mapping = readFileSync(join(root, "review-map.json"));
-    if (hash(mapping) !== show85Map) throw new Error("Review map mismatch");
+    if (hash(mapping) !== (guide ? guideMap : show85Map))
+      throw new Error("Review map mismatch");
     for (const entry of JSON.parse(mapping)) {
       if (
         entry.status !== "PENDING" ||
@@ -106,13 +149,18 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
   }
   if (action === "prepare") {
     folder = mkdtempSync(join(tmpdir(), "mc-aud19-"));
-    if (preview) save(join(folder, "panel.json"), blankPanel());
+    if (preview)
+      save(join(folder, "panel.json"), blankPanel(snapshots[snapshot]));
     mkdirSync(join(folder, "ratings"));
     mkdirSync(join(folder, "priorities"));
     for (const language of supportedLocales)
       mkdirSync(join(folder, "blind", language), { recursive: true });
   }
   const checks = { completeVersions: 0, fullyScored: 0 };
+  if (guide) {
+    checks.guide = {};
+    checks.observed = {};
+  }
   const goals = new Map(),
     seen = new Set();
   const result = {
@@ -216,6 +264,7 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
     if (preview)
       result.panel = panelResults(
         JSON.parse(readFileSync(join(folder, "panel.json"), "utf8")),
+        snapshots[snapshot],
       );
     result.individualReview = {
       ...checks,

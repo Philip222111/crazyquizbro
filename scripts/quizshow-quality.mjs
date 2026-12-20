@@ -15,9 +15,9 @@ const keys = (value, names) =>
   names.every((k) => Object.hasOwn(value, k));
 
 // Anonymous panel aggregates, never account details or individual game results.
-export function blankPanel() {
+export function blankPanel(manifest = show85Manifest) {
   return {
-    manifest: show85Manifest,
+    manifest,
     panels: [...worlds.keys()].flatMap((world) =>
       supportedLocales.map((language) => ({
         world,
@@ -30,13 +30,13 @@ export function blankPanel() {
   };
 }
 
-export function panelResults(sheet) {
+export function panelResults(sheet, manifest = show85Manifest) {
   const pending = new Set(
     blankPanel().panels.map((p) => p.world + "/" + p.language),
   );
   if (
     !keys(sheet, ["manifest", "panels"]) ||
-    sheet.manifest !== show85Manifest ||
+    sheet.manifest !== manifest ||
     !Array.isArray(sheet.panels) ||
     sheet.panels.length !== pending.size
   )
