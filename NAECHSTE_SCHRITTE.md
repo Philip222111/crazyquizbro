@@ -6,7 +6,7 @@
 >
 > erstelle mir ein file wo all diese task ersichtlich sinds aufs genauste detail beschrieben füge  das dem projekt zu die nerchsten schritte sollten dann sein all das zu erledigen im file und das file dann wieder zu löschen
 
-**Folgeauftrag SHOW85 vom 20.12.2026** · [Gesamte Fragenüberarbeitung](docs/acceptance/QUIZSHOW_85.md) mit vier getrennten Qualitätszielen. Vorheriger Stand bleibt als Nachweis erhalten. Arbeitsstand der Fragen in der privaten Vorschau, keine Freigabe.
+**Folgeauftrag SHOW85 vom 20.12.2026** · [Gesamte Fragenüberarbeitung](docs/acceptance/QUIZSHOW_85.md) mit vier getrennten Qualitätszielen. Vorheriger Stand bleibt als Nachweis erhalten. Alle 72 Kapitel im ersten privaten Entwurf geprüft, Vorschau ac3a6e1e mit 144 Trainingsstarts. Weitere Redaktion, abschliessende Spieltests und unabhängige Beurteilung offen.
 
 ## Wie es weitergeht
 

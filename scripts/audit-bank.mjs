@@ -11,10 +11,17 @@ import { simulate } from "./quality-content-simulation.mjs";
 import { inventory } from "./quality-content-inventory.mjs";
 import { profile, summarize } from "./quality-content-profile.mjs";
 import { blindForm, inspectGroup, ratingForm } from "./audit-bank-review.mjs";
+import {
+  blankPanel,
+  panelResults,
+  show85Manifest,
+  show85Map,
+} from "./quizshow-quality.mjs";
 import { reviseShortlist } from "./audit-bank-shortlist.mjs";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const snapshots = {
+  show85: show85Manifest,
   host03: "d61d1b794c66cb45b01a256f1af561158990767d799264c1e6347466bee7e1d0",
   original: "66b42cb02104711febf805fef791edc827976680fd73b91fcf81f16b8e80eafd",
   q3: "85fd8a78f8698fb3a6b95f8823f478a6fc1f63c0997691c44996e0e2923377a8",
@@ -81,8 +88,25 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
   const bytes = readFileSync(join(root, "manifest.json"));
   if (hash(bytes) !== snapshots[snapshot]) throw new Error("Manifest mismatch");
   const { packages } = JSON.parse(bytes);
+  const preview = snapshot === "show85";
+  const methods = new Map();
+  if (preview) {
+    const mapping = readFileSync(join(root, "review-map.json"));
+    if (hash(mapping) !== show85Map) throw new Error("Review map mismatch");
+    for (const entry of JSON.parse(mapping)) {
+      if (
+        entry.status !== "PENDING" ||
+        !entry.family ||
+        methods.has(entry.canonicalId) ||
+        entry.langsChanged.length !== supportedLocales.length
+      )
+        throw new Error("Invalid revision");
+      methods.set(entry.canonicalId, entry);
+    }
+  }
   if (action === "prepare") {
     folder = mkdtempSync(join(tmpdir(), "mc-aud19-"));
+    if (preview) save(join(folder, "panel.json"), blankPanel());
     mkdirSync(join(folder, "ratings"));
     mkdirSync(join(folder, "priorities"));
     for (const language of supportedLocales)
@@ -127,6 +151,17 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
       if (seen.has(fact.id) || !worlds.get(world).includes(fact.topic))
         throw new Error("Duplicate or misplaced group");
       seen.add(fact.id);
+      if (preview) {
+        const method = methods.get(fact.id);
+        if (
+          method?.world !== world ||
+          method.topic !== fact.topic ||
+          method.tier !== fact.tier
+        )
+          throw new Error("Review map inconsistent");
+        // Only the private preview simulation uses these family labels.
+        fact.family = method.topic + "/" + method.family;
+      }
     }
     const groups = Object.values(
       Object.groupBy(questions, (row) => row.draft.international.canonicalId),
@@ -175,7 +210,13 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
   }
   if (Object.keys(result.worlds).length !== worlds.size)
     throw new Error("Missing world");
+  if (preview && methods.size !== seen.size)
+    throw new Error("Incomplete review map");
   if (action === "check") {
+    if (preview)
+      result.panel = panelResults(
+        JSON.parse(readFileSync(join(folder, "panel.json"), "utf8")),
+      );
     result.individualReview = {
       ...checks,
       distinctLearningGoals: goals.size,
@@ -203,7 +244,8 @@ if (
     if (
       action === "check" &&
       (report.individualReview.fullyScored !== report.totals.facts ||
-        report.individualReview.unresolvedRepeatedGoals)
+        report.individualReview.unresolvedRepeatedGoals ||
+        report.panel?.met === false)
     )
       process.exitCode = 1;
   } catch {

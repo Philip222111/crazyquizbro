@@ -1,3 +1,4 @@
+import { show85Manifest } from "../scripts/quizshow-quality.mjs";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -9,25 +10,31 @@ import {
   soloPresets,
   trainingConfigSchema,
 } from "../packages/shared/dist/training.js";
-import { contentLocales } from "../scripts/question-content.mjs";
+import { fitsTime } from "../scripts/quality-content-time.mjs";
+import { contentLocales, worlds } from "../scripts/question-content.mjs";
 import { getPinned, actorFor } from "./game-engine-fixture.mjs";
 import { worldBankTestFixture } from "./world-bank-fixture.mjs";
 
 // Opt-in only. The isolated, audited seedPreview fixture never touches a
 // release database. The bank itself stays PENDING throughout the test.
-const root = process.env.AUDIT_SUBTOPICS_TEST_ROOT;
-const topics = [
-  "mystery-optische-taeuschungen",
-  "logik-raetsel-muster",
-  "logik-raetsel-zahlenraetsel",
-  "handwerk-metallbearbeitung",
-  "handwerk-holzbearbeitung",
-  "handwerk-textil",
-  "mathematik-geometrie",
-];
+const show = process.env.SHOW85_TEST_ROOT;
+const root = show || process.env.AUDIT_SUBTOPICS_TEST_ROOT;
+const topics = show
+  ? [...worlds.values()].flat()
+  : [
+      "mystery-optische-taeuschungen",
+      "logik-raetsel-muster",
+      "logik-raetsel-zahlenraetsel",
+      "handwerk-metallbearbeitung",
+      "handwerk-holzbearbeitung",
+      "handwerk-textil",
+      "mathematik-geometrie",
+    ];
 
 test(
-  "AUD19 B03 starts each priority subtopic at 5, 10 and 20 in six locales and refuses shortages",
+  show
+    ? "SHOW85 tests 72 topics at all sizes in six locales with strict shortages"
+    : "AUD19 B03 starts each priority subtopic at 5, 10 and 20 in six locales and refuses shortages",
   { skip: !root, timeout: 900000 },
   async (t) => {
     const digest = createHash("sha256")
@@ -35,7 +42,9 @@ test(
       .digest("hex");
     assert.equal(
       digest,
-      "78d069f6f9349fed5db0bcf7e131d6e5e89d80043a4457591046129776f7f7cd",
+      show
+        ? show85Manifest
+        : "78d069f6f9349fed5db0bcf7e131d6e5e89d80043a4457591046129776f7f7cd",
     );
     const {
       env,
@@ -80,9 +89,15 @@ test(
       );
       const original = ([, group]) =>
         group.get("en").mapped.tags.includes("aud19");
-      const additions = complete.filter(original);
+      const additions = show
+        ? complete
+            .filter(([, group]) =>
+              [...group.values()].every((q) => fitsTime(q.mapped).sprint),
+            )
+            .slice(0, 5)
+        : complete.filter(original);
       assert.equal(additions.length, 5, topic);
-      const others = complete.filter((row) => !original(row));
+      const others = complete.filter((row) => !additions.includes(row));
       assert.ok(others.length >= 15, topic);
       const chosen = [
         ...additions,
@@ -160,7 +175,9 @@ test(
     }
     assert.deepEqual(
       { starts, sprints, shortages },
-      { starts: 126, sprints: 42, shortages: 126 },
+      show
+        ? { starts: 1296, sprints: 432, shortages: 1296 }
+        : { starts: 126, sprints: 42, shortages: 126 },
     );
   },
 );

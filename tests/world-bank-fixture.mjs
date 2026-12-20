@@ -26,21 +26,29 @@ export async function worldBankTestFixture(t, root, language, origin, options) {
   );
   // An empty test schema must receive the original draft before its revision.
   const originals = new Map();
-  if (rows.some(({ identity }) => identity.revision === 2)) {
-    const prior = await inspectContent(join(root, "previous"));
+  let generation = rows;
+  let directory = root;
+  while (generation.some(({ identity }) => identity.revision > 1)) {
+    directory = join(directory, "previous");
+    const prior = await inspectContent(directory);
     assert.equal(prior.issues.filter((i) => i.level === "error").length, 0);
-    for (const { identity, draft } of prior.rows) {
-      assert.equal(identity.revision, 1);
-      assert.ok(!originals.has(identity.key));
-      originals.set(identity.key, { identity, draft });
-    }
-    for (const { identity, draft } of rows) {
-      if (identity.revision !== 2) continue;
-      const original = originals.get(identity.key);
+    const byKey = new Map(prior.rows.map((r) => [r.identity.key, r]));
+    assert.equal(byKey.size, prior.rows.length);
+    const predecessors = [];
+    for (const { identity, draft } of generation) {
+      if (identity.revision === 1) continue;
+      const original = byKey.get(identity.key);
       assert.ok(original, "Missing predecessor in " + identity.world);
-      assert.deepEqual(original.identity, { ...identity, revision: 1 });
+      assert.deepEqual(original.identity, {
+        ...identity,
+        revision: identity.revision - 1,
+      });
       assert.deepEqual(original.draft.international, draft.international);
+      if (!originals.has(identity.key)) originals.set(identity.key, []);
+      originals.get(identity.key).unshift(original);
+      predecessors.push(original);
     }
+    generation = predecessors;
   }
   assert.equal(manifest.packages.length, worlds.size);
   const env = await authEnvironment(t, origin, options);
@@ -86,8 +94,7 @@ export async function worldBankTestFixture(t, root, language, origin, options) {
 
   function publishTestQuestion({ identity, mapped, checked }) {
     return db.$transaction(async (tx) => {
-      if (identity.revision === 2) {
-        const previous = originals.get(identity.key);
+      for (const previous of originals.get(identity.key) ?? []) {
         const draft = { ...previous.draft, categoryId: mapped.categoryId };
         const first = await planContentImport(
           tx,
@@ -97,7 +104,7 @@ export async function worldBankTestFixture(t, root, language, origin, options) {
         );
         assert.equal(
           first.action,
-          "create",
+          previous.identity.revision === 1 ? "create" : "revise",
           "Invalid predecessor in " + identity.world,
         );
         await saveContentImport(tx, draft, previous.identity, editor.id, first);
@@ -105,7 +112,7 @@ export async function worldBankTestFixture(t, root, language, origin, options) {
       const plan = await planContentImport(tx, mapped, identity, importer);
       assert.equal(
         plan.action,
-        identity.revision === 2 ? "revise" : "create",
+        identity.revision > 1 ? "revise" : "create",
         `Import conflict in ${identity.world}`,
       );
       const { id } = await saveContentImport(
