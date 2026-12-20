@@ -6,7 +6,7 @@
 >
 > erstelle mir ein file wo all diese task ersichtlich sinds aufs genauste detail beschrieben füge  das dem projekt zu die nerchsten schritte sollten dann sein all das zu erledigen im file und das file dann wieder zu löschen
 
-**Folgeauftrag SHOW85 vom 20.12.2026** · [Gesamte Fragenüberarbeitung](docs/acceptance/QUIZSHOW_85.md) mit vier getrennten Qualitätszielen. Vorheriger Stand bleibt als Nachweis erhalten. Alle 24’000 Gruppen in 72 Unterkapiteln überarbeitet. Private Vorschau bb419f2b. 144 Trainingsstarts, sechs Sprachen im Browser und fünf private Prüfungen bestanden. Vollständige Einzelabnahme und Bewertung der vier Ziele durch Spieler ausstehend.
+**Folgeauftrag SHOW85 vom 20.12.2026** · [Gesamte Fragenüberarbeitung](docs/acceptance/QUIZSHOW_85.md) mit vier getrennten Qualitätszielen. Vorheriger Stand bleibt als Nachweis erhalten. Alle 24’000 Gruppen in 72 Unterkapiteln überarbeitet. Private Vorschau bb419f2b aus 7018e27. 144 Starts über Welten, 1’296 über Unterthemen, 432 Sprints, 1’296 kontrollierte Ablehnungen, sechs Fragesprachen im Browser und fünf private Prüfungen bestanden. Vollständige Einzelabnahme und Bewertung der vier Ziele durch Spieler ausstehend. Mathematik, Logik und Handwerk zuerst auf abgewandelte Rechenmuster prüfen. Keine Veröffentlichung.
 
 ## Wie es weitergeht
 

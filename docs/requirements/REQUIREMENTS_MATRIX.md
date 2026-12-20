@@ -1175,4 +1175,4 @@ Die [90 Einzelentscheidungen A01–Z05](../acceptance/AUDIT_STATUS.md) führen a
 
 ### SHOW85 · 20.12.2026
 
-[SHOW85-01 bis SHOW85-04](TASK_QUIZSHOW_85.md) · [Bestands-, Qualitäts- und Spielprüfung](../acceptance/QUIZSHOW_85.md). Überarbeitung sämtlicher Welten in der privaten Vorschau. Die Abnahme von Vielfalt, Sprache, Stufenpassung und Unterhaltung bleibt je Welt und Sprache offen.
+[SHOW85-01 bis SHOW85-04](TASK_QUIZSHOW_85.md) · [Bestands-, Qualitäts- und Spielprüfung](../acceptance/QUIZSHOW_85.md). SHOW85-01/04 technisch geprüft auf bb419f2b (24 × 1’000, 144’000 Sprachfassungen, alle Vorgänger zugeordnet). SHOW85-02/03 redaktionell bearbeitet, Stufen und private Vorschau technisch getestet. [Vergleich je Welt und offene Einzelabnahmen](../acceptance/QUIZSHOW_85.md#bestand-je-welt). Die Abnahme von Vielfalt, Sprache, Stufenpassung und Unterhaltung bleibt je Welt und Sprache offen.
