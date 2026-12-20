@@ -122,6 +122,12 @@ Der Befehl `summary` wiederholt die [Simulation](../../scripts/quality-content-s
 
 Beide Läufe umfassen je 2’400 Partien und 24’000 verschiedene kanonische IDs. Q3 bestätigt die früheren 5’337 Familienkontakte. In der neuen Stichprobe waren es 5’279, entsprechend 22,0 Prozent. Ähnlich geformte Sätze gingen von 3’631 auf 3’584 zurück. Gleiche deutsche Optionsmengen sanken von 1’593 auf 1’580, diejenigen in der Spielsprache von 1’586 auf 1’572. Der bestehende Gruppenindex ist lückenhaft. Werte von null bedeuten keine Garantie für Eigenständigkeit. In Logik, Handwerk und Mathematik liegen die gemessenen Anteile über 90 Prozent. Die 96 Neuentwürfe reichen zur Beseitigung dieser Wiederholungen bei weitem nicht aus. Die Redaktion muss die Lernziele und Rechenwege einzeln vergleichen. Die Simulation ist getrennt vom echten Serverselektor unter C09 zu werten.
 
+### C04 · Geprüfte Rechenschritte nach der Auflösung
+
+Die [Kurzerklärung](../../apps/web/src/match/briefExplanation.ts) erkennt eine vollständig veröffentlichte Zerlegung mit zwei Teilprodukten. Vor der sprachspezifischen Erläuterung werden Summe der Faktorenanteile, beide Produkte, Endsumme und Lösung abgeglichen. Die Operanden werden ausschliesslich der freigegebenen Gleichung entnommen. Bei Widerspruch oder unvollständigen Daten bleibt die Originalerklärung erhalten. Der Server sendet vor der Auflösung keine zusätzlichen Daten.
+
+Mit der Q3-Vorschau bestanden [Kurztexte](../../tests/brief-explanation.test.mjs) und [Index](../../tests/quality-content-index.test.mjs) zusammen 9/9. Die bisher geprüften 2’460 Aufgabengruppen und sämtliche 144’000 Kurztexte blieben abgedeckt. 19 weitere Zerlegungen mit 114 Sprachfassungen und zehn Gegenbeispiele wurden geprüft. Die Kurztextprüfung allein bestand mit AUD19 Plus 7/7. Fachliche Einzelprüfung und Bewertung des Lernwerts bleiben offen.
+
 ### C06 · Messplan vor der Auswertung menschlicher Antworten
 
 Ab 20.12.2026 gelten für die [Auswertung](../../scripts/quality-content-calibration.mjs) mindestens 100 unabhängige menschliche Erstversuche pro Unterthema, Stufe, Sprache und Erfahrungsgruppe. Ein Datensatz fasst eine solche Gruppe zusammen. Nur anonym aggregierte Erstkontakte einlesen. Wiederholungen und Bots vor der Aggregation trennen. Erfasst werden Versuche, Treffer, Summe der Dauer in ms und Zeitüberschreitungen. Zeitüberschreitungen zählen im Nenner und können keine Treffer sein. Bei Altdaten erscheint die fehlende Quote als null im JSON, bei gemessenen null Ausfällen als Zahl 0.

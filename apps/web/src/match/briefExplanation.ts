@@ -417,6 +417,43 @@ export function briefExplanation(
     end(
       copy(words).replace(/\$(\d)/g, (_, n: string) => values[Number(n)] ?? ""),
     );
+  // Only the released equation supplies operands. Require the complete
+  // distributive expansion, both partial products and the released answer.
+  // The bounds keep every calculation exact and the explanation short.
+  if (/^\d+ × \d+ = \d+ × \(/u.test(source)) {
+    const factors = source.match(
+      /^([1-9]\d{0,2}) × ([1-9]\d{0,2}) = \1 × \(([1-9]\d{0,2}) \+ ([1-9]\d{0,2})\) = /u,
+    );
+    if (!factors) return source;
+    const a = Number(factors[1]);
+    const b = Number(factors[2]);
+    const left = Number(factors[3]);
+    const right = Number(factors[4]);
+    const x = a * left;
+    const y = a * right;
+    const total = a * b;
+    if (
+      left + right !== b ||
+      solution !== String(total) ||
+      source !== factors[0] + `${x} + ${y} = ${total}.`
+    )
+      return source;
+    return sentence(
+      [
+        "Zerlege $0 in $1 + $2 und multipliziere beide Teile mit $3. $4",
+        "Split $0 into $1 + $2 and multiply both parts by $3. $4",
+        "Décompose $0 en $1 + $2 et multiplie chaque partie par $3. $4",
+        "Scomponi $0 in $1 + $2 e moltiplica entrambe le parti per $3. $4",
+        "Descompón $0 en $1 + $2 y multiplica ambas partes por $3. $4",
+        "Decompõe $0 em $1 + $2 e multiplica as duas partes por $3. $4",
+      ],
+      String(b),
+      String(left),
+      String(right),
+      String(a),
+      `${a} × ${left} = ${x}, ${a} × ${right} = ${y}, ${x} + ${y} = ${total}`,
+    );
+  }
   const gold = source.match(
     /^(?:Olympische Goldmedaille|Olympic gold|Medalla de oro olímpica|Médaille d’or olympique|Medaglia d’oro olimpica|Medalha de ouro olímpica) — (.+)$/u,
   );
