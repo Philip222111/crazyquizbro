@@ -60,6 +60,8 @@
 
 **20.12. · Z01 bis Z03** · [Integrierte Prüfung auf e745a7e](docs/acceptance/AUDIT_19.md) mit Q3 b7b483d und 161/161 im Vollprofil. Alle 33 früheren Restpunkte stehen in der [Matrix](docs/requirements/REQUIREMENTS_MATRIX.md). Lokal sind 48 Punkte geprüft, 42 offen. Die bei den Zeilen genannte Revision bezeichnet den geprüften Anwendungscode. Private Vergleiche und Einzelversuche mit weiteren Ständen sind in den Fachberichten ausgewiesen. Z04 und Z05 bleiben gesperrt.
 
+**20.12. · Letzter Nachweis 656328a** · Nach Ergänzung des Dokumentationstests 162/162 im vollständigen Profil ohne Auslassung. [Prüfbericht](docs/acceptance/AUDIT_19.md) und [Einzelstatus](docs/acceptance/AUDIT_STATUS.md) dauerhaft gesichert. Gesamtfreigabe ausstehend, Fortsetzung bei B01.
+
 ### Gemeinsame Regeln und Quellen
 
 - [Projektregeln](AGENTS.md), [Anforderungskatalog](docs/requirements/README.md), [Originalauftrag 19.2-F](docs/requirements/sources/FINAL_GREEN_UPDATE_2_WORK_ORDER.txt), [Wiederaufnahme](docs/acceptance/FINAL_GREEN_RESUME.md) und [Anforderungsmatrix](docs/requirements/REQUIREMENTS_MATRIX.md) zusammen mit den späteren Entscheidungen lesen. Die Kennungen dieser Liste dienen der Arbeitsplanung. Sie ersetzen keine vorhandenen Anforderungskennungen.

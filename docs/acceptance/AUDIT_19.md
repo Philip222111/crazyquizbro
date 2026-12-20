@@ -162,6 +162,10 @@ Nach den integrierten Läufen wurden ausschliesslich Nachweise und Tests ergänz
 
 Gemeinsame Wiederholung mit `node --experimental-strip-types --env-file=.env --test --test-concurrency=1 tests/lobby-load.browser.mjs tests/quality-review-reading.browser.mjs tests/requirements-links.test.mjs` bestand 5/5. Der zusätzliche lokale Abgleich prüfte 344 Dateiverweise aus Arbeitsliste, Wiederaufnahmestand und AUD19-Berichten sowie alle 90 Kennungen auf den passenden Abschnitt und Status. Alle 90 ursprünglichen Aufgabenbeschreibungen stimmen mit 3d95e70 überein.
 
+### Letzte Nachprüfung des Teststands 656328a
+
+Der [Nachweisstand](https://github.com/Philip222111/crazyquizbro/commit/656328ab3eb243b7265f52eb8986f352d4af5b39) ergänzt gegenüber e745a7e drei Testdateien und Projektdokumentation. Der Anwendungscode ist gleich geblieben. ESLint und die Prüfung der Produktionsabhängigkeiten bestanden. Nach Aufnahme des zusätzlichen Dokumentationstests erreichte das Schnellprofil 160/162 mit zwei vorgesehenen privaten Auslassungen und das Vollprofil **162/162** mit null Auslassungen. Beide Arbeitsbäume meldeten einen sauberen Stand, die private Q3-Revision und das Manifest blieben gleich. Die vier lokalen Regressionsgruppen auf dem identischen Anwendungscode umfassten 107 erfolgreiche Prüfungen.
+
 ### Z04 und Z05 · Sperre
 
 Die Vollständigkeitsprüfung bezieht sich auf die Dokumentation der Arbeiten. Die Voraussetzungen zur Löschung sind nicht erfüllt. Die Arbeitsliste bleibt erhalten. Die eingehenden Nennungen im Anforderungsarchiv verweisen auf die unveränderlichen Ausgangskriterien und den Auftrag. Alle aktuellen Ergebnisse lassen sich über die Matrix und die Einzelentscheidungen ohne die temporäre Datei erreichen. Bei einer Fortsetzung die protokollierten Revisionen abgleichen, die offenen Nachweise ergänzen und vor einem Pull Request die Regression und die Prüfung der Löschreife wiederholen.
