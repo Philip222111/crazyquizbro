@@ -6,7 +6,7 @@
 >
 > erstelle mir ein file wo all diese task ersichtlich sinds aufs genauste detail beschrieben füge  das dem projekt zu die nerchsten schritte sollten dann sein all das zu erledigen im file und das file dann wieder zu löschen
 
-**QL2 vom 20.12.2026** · [Überarbeitung nach dem Bericht](docs/acceptance/QUIZ_REDAKTION.md). 21’069 von 24’000 Plätzen geändert. Alle 144’000 Texte höchstens 140 Zeichen. 17 private Tests bestanden. Spieltests laufen. Die Redaktion, Erstversuche und 144 Welt-Sprach-Bewertungen bleiben offen.
+**QL2 vom 20.–21.12.2026** · [Überarbeitung nach dem Bericht](docs/acceptance/QUIZ_REDAKTION.md). 21’069 von 24’000 Plätzen geändert. Alle 144’000 Texte höchstens 140 Zeichen. 17 private Tests und die 170 Prüfungen des Vollprofils bestanden. Die 144 Starts im Weltentest und die Duellprüfung bestanden ebenfalls. Alle 72 Unterkapitel mit 1’296 Trainingsstarts, 432 Sprintstarts und 1’296 erwarteten Ablehnungen geprüft. Die Redaktion, Erstversuche und 144 Welt-Sprach-Bewertungen bleiben offen.
 
 **Leitfaden QL vom 20.12.2026** · [Einzelprüfung](docs/acceptance/QUIZ_LEITFADEN.md) ausgehend von bb419f2b. Vorgänger geprüft. Gesamtabgleich 9ef943ca gegen bb419f2b abgeschlossen. 22’295 von 24’000 Plätzen geändert. 144’000 Sprachfassungen technisch geprüft. 169 Projekttests, 14 private Prüfungen und beide Spieltests auf dem jeweiligen Prüfstand bestanden. Die Freigabeprüfung sperrt sämtliche Pakete bis zur ausstehenden Einzelabnahme. Reale Lösungsquoten und alle vier Mindestnoten offen.
 

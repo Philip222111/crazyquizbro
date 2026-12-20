@@ -1183,4 +1183,4 @@ Die [90 Einzelentscheidungen A01–Z05](../acceptance/AUDIT_STATUS.md) führen a
 
 ### QL2 · 20.12.2026
 
-[QL2-01 bis QL2-03](TASK_QUIZ_REDAKTION.md) · [Umsetzung und Prüfung](../acceptance/QUIZ_REDAKTION.md). Bearbeitung läuft.
+[QL2-01 bis QL2-03](TASK_QUIZ_REDAKTION.md) · [Umsetzung und Prüfung](../acceptance/QUIZ_REDAKTION.md). Am 21.12.2026 auf 957ca35 und privatem Generator 24404da geprüft. 24’000 Gruppen, 21’069 geänderte Plätze, 17 private Tests, 170 im Vollprofil und beide isolierten Spielprüfungen bestanden. Freigabe BLOCKIERT bis zur unabhängigen Redaktion, Sprach-, Quellen- und Rechteprüfung, Kalibrierung und Bewertung.
