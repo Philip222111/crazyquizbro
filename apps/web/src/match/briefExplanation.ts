@@ -1119,6 +1119,20 @@ export function briefExplanation(
     } else parts.push(segment.trim());
   }
   const first = parts[0] ?? source;
+  // A title can end in a question mark. A calculation can end in a
+  // stand-alone fraction. In either case keep the released reasoning.
+  const summarize = (fragment: string) => {
+    const words = (s: string) =>
+      s
+        .normalize("NFC")
+        .toLowerCase()
+        .replace(/[\p{P}\s]+/gu, "");
+    return end(
+      parts.length > 1 && solution && words(fragment) === words(solution)
+        ? source
+        : fragment,
+    );
+  };
   if (
     (first.includes("(") && !first.includes(")")) ||
     /^.{1,4}\.$/u.test(first)
@@ -1131,7 +1145,7 @@ export function briefExplanation(
     parts[1]!.length > 20
   ) {
     const relevant = parts.find((part) => part.includes(solution));
-    if (relevant) return end(relevant);
+    if (relevant) return summarize(relevant);
   }
-  return end(first);
+  return summarize(first);
 }

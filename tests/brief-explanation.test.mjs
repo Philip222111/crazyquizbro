@@ -4,6 +4,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { briefExplanation as brief } from "../apps/web/src/match/briefExplanation.ts";
 
+test("SHOW85 keeps supporting evidence when a short sentence only repeats the answer", () => {
+  for (const locale of ["en", "de", "fr", "it", "es", "pt"]) {
+    const title = "«Bravo!» → Mira. «Encore» → Leo.";
+    assert.equal(brief(title, "Bravo!", locale, "?"), title);
+    const route = "Pairs. Total outcomes from two independent draws. 3/9.";
+    assert.equal(brief(route, "3/9", locale, "?"), route);
+    assert.equal(
+      brief("Alpha → Beta. Gamma → Delta.", "Beta", locale, "?"),
+      "Alpha → Beta.",
+    );
+  }
+});
+
 test("Authored reasons retain dates, decimals and the relevant sentence", () => {
   assert.equal(
     brief(

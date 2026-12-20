@@ -3,9 +3,9 @@ import { worlds } from "./question-content.mjs";
 
 // Only reproducible, pending drafts. These hashes do not release any content.
 export const show85Manifest =
-  "ac3a6e1e5fd4263335e2a11686b02fc60d52f2c8b946a604a664c66fa2f9616a";
+  "bb419f2b974777c125e7cd36be34325536045997bdcbcb9f4d5b7c815ffff983";
 export const show85Map =
-  "c3e940b68e742871efd40fb804f0541811c06af4b54e447e5ef55a865ad96f3f";
+  "bb801660f0b9e4f763f1c6566c2be9ab633783b8c61b8cc269ea5351d398e77a";
 const axes = ["diversity", "naturalness", "difficultyFit", "fun"];
 const keys = (value, names) =>
   value &&
