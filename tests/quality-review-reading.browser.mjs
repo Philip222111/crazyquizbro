@@ -43,6 +43,7 @@ test("MC-033 | admitted sprint text at 320px and 200% font size, touch targets i
       );
     }, language);
     const matchId = randomUUID();
+    const participantId = randomUUID();
     const options = [
       "A".repeat(18),
       "B".repeat(10),
@@ -71,7 +72,11 @@ test("MC-033 | admitted sprint text at 320px and 200% font size, touch targets i
         start ??= Date.now();
         return ok({
           matchId,
+          ruleVersion: "fixture-v1",
           serverTime: new Date().toISOString(),
+          startedAt: new Date(start).toISOString(),
+          endedAt: null,
+          endReason: null,
           phase: "IN_PROGRESS",
           ownPhase: "ACTIVE",
           version: submitted ? 2 : 1,
@@ -81,6 +86,10 @@ test("MC-033 | admitted sprint text at 320px and 200% font size, touch targets i
           presentation: {
             mode: "TRAINING",
             trainingMode: "SOLO_STANDARD",
+            ownParticipantId: participantId,
+            canStart: false,
+            canCancel: false,
+            comboMultiplierBps: 10000,
             history: [],
             answerMs: 5000,
             categories: [],
@@ -91,11 +100,15 @@ test("MC-033 | admitted sprint text at 320px and 200% font size, touch targets i
             id: roundId,
             number: 1,
             phase: "QUESTION_ACTIVE",
+            opensAt: new Date(start).toISOString(),
+            revealUntil: null,
+            category: null,
             deadlineAt: new Date(start + 5000).toISOString(),
             submitted: !!submitted,
             myOptionId: submitted ?? null,
             question: {
               type: "MULTIPLE_CHOICE",
+              categoryId: "test",
               text: "W".repeat(39) + "?",
               difficulty: "EASY",
               options,

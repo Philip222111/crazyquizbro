@@ -16,38 +16,47 @@ Die folgende Tabelle beschreibt eine **rechnerische Auswahl in privaten Dateien*
 | ORIGINAL-01 | `1673364` · 66b42cb0… | 24’000 | 40 | 4’536 | 72 |
 | Q3 | `b7b483d` · 85fd8a78… | 24’000 | 271 | 4’536 | 72 |
 | AUD19 | `feat/audit-19-content` · `9185389` · ac3a730c… | 24’000 | 296 | 4’536 | 72 |
+| AUD19 Plus | `feat/audit-19-content` · `def128a` · 78d069f6… | 24’000 | 432 | 4’536 | 72 |
 
 Im ORIGINAL-01-Entwurf fehlt für alle 144’000 Fassungen der Quellenabruf im Feld `accessed`. Eine technische Nachrechnung allein ist keine unabhängige Fachprüfung. Die 24’000 Kennungen der privaten Pakete stellen keine 24’000 nachgewiesenen eigenen Lernziele dar.
+
+### Nachzählung am 20.12.2026
+
+Die 24’000 IDs von ORIGINAL-01 sind in der privaten Autorenliste auf 567 Familien in 72 Themen aufgeteilt, mit 12 bis 134 Varianten je Familie. Alle 24’000 Kombinationen von Familie und Variante sind eindeutig. Ein unabhängig überprüftes Lernziel fehlt als eigenes Feld. Im separaten Gruppenindex des Servers sind in jeder der folgenden Vorschauen 193 Gruppen belegt. HOST-03 ordnet 5’883 IDs einer Gruppe zu und lässt 18’117 ohne Zuordnung. Bei Q3 sind es 5’875 und 18’125, bei AUD19 Plus 5’811 und 18’189. Eine der Gruppen hat dort nur noch ein Mitglied. Diese Kennzahlen erlauben keine belastbare Anzahl eigenständiger Lernziele.
+
+Pro Vorschau und Sprache gehören 6’000 IDs zu leicht, 9’600 zu mittel, 6’000 zu schwer und 2’400 zu extrem. Die Zeitvorgaben in dieser Reihenfolge betragen für HOST-03, Q3 und AUD19 Plus 25, 35, 45 und 60 Sekunden. ORIGINAL-01 verwendet 20, 30, 45 und 60 Sekunden. Die sechs Sprachfassungen stimmen überein. Die Blitzprüfung rechnet separat mit der Zeit des Spielmodus.
+
+Bei HOST-03, Q3 und AUD19 Plus haben je 3’774 IDs eine Datumsbindung. Bei 22’644 Sprachfassungen fehlt die Aktualitätsprüfung. Am Stichtag ist keine Frist abgelaufen. Die nächsten Termine sind der 01.06.2027 für 192 IDs, der 14.06.2027 für 143 IDs und der 14.12.2027 für 3’439 IDs. ORIGINAL-01 enthält keine Datumsbindungen.
 
 ## B04–B12 · Einzelvergleich der Welten
 
 **35 individuell verfasste neue Aufgaben mit 210 Fassungen** ersetzen in der privaten AUD19-Vorschau wiederkehrende Vorlagen in je fünf Fällen bei Holz, Metall, Textil, Zahlenrätseln, Mustern, Geometrie und optischen Täuschungen. Eigene Kennungen und stabile Antwort-IDs sichern die Trennung von den bisherigen Fragen. Praktische Anwendungen, geometrische Beziehungen und visuelle Wahrnehmung unterscheiden sich in der jeweiligen Fragestellung. Die Entwürfe zu optischen Täuschungen wurden anhand von [Michael Bachs Fachsammlung](https://michaelbach.de/ot/) erarbeitet. Die privaten Quellen enthalten Einzelnachweise und keine übernommenen Abbildungen. Eine unabhängige Rechte-, Sprach- und Faktenprüfung bleibt erforderlich.
 
-Für jede folgende Zeile haben alle sechs Sprachen dieselben 1’000 gebundenen Kennungen, verteilt auf 250 leichte, 400 mittlere, 250 schwere und 100 extreme Aufgaben in der neuen **Vorschau**. Die dritte Spalte nennt die Stückzahlen der drei Hauptunterthemen der Vorschau. Die letzten beiden Spalten beziehen sich auf deutsche Fassungen innerhalb der jeweiligen Welt. Muster werden nach Vereinheitlichung von Ziffernfolgen gezählt. Gleiche Antwortsets sind die Vorkommen über das erste Auftreten hinaus. Beide Spalten sind Suchhilfen für die Redaktion.
+Für jede folgende Zeile haben alle sechs Sprachen dieselben 1’000 gebundenen Kennungen, verteilt auf 250 leichte, 400 mittlere, 250 schwere und 100 extreme Aufgaben in der **Vorschau AUD19 Plus**. Die dritte Spalte nennt die Stückzahlen der drei Hauptunterthemen der Vorschau. Die letzten beiden Spalten beziehen sich auf deutsche Fassungen innerhalb der jeweiligen Welt. Muster werden nach Vereinheitlichung von Ziffernfolgen gezählt. Gleiche Antwortsets sind die Vorkommen über das erste Auftreten hinaus. Beide Spalten sind Suchhilfen für die Redaktion.
 
 | Welt | Öffentlich je Sprache | Unterthemen im Entwurf | Muster | Gleiche Antwortsets |
 |---|---:|---|---:|---:|
 | Handwerk | 26 | 334/333/333 | 56 | 29 |
-| Logik und Rätsel | 348 | 333/334/333 | 368 | 352 |
-| Mystery | 668 | 333/334/333 | 647 | 53 |
-| Mathematik | 679 | 334/333/333 | 551 | 147 |
+| Logik und Rätsel | 348 | 333/334/333 | 368 | 349 |
+| Mystery | 668 | 333/334/333 | 648 | 53 |
+| Mathematik | 679 | 334/333/333 | 555 | 147 |
 | Psychologie | 777 | 334/333/333 | 781 | 121 |
-| Kuriositäten | 782 | 333/333/334 | 680 | 108 |
-| Technologie | 855 | 334/333/333 | 713 | 221 |
+| Kuriositäten | 782 | 333/333/334 | 685 | 103 |
+| Technologie | 855 | 334/333/333 | 718 | 219 |
 | Gaming | 929 | 333/333/334 | 883 | 77 |
-| Aktualität | 1’000 | 334/333/333 | 815 | 335 |
-| Essen und Trinken | 1’000 | 334/333/333 | 1’000 | 184 |
-| Film und Serien | 1’000 | 333/334/333 | 987 | 117 |
-| Geografie | 1’000 | 333/334/333 | 1’000 | 186 |
+| Aktualität | 1’000 | 334/333/333 | 818 | 335 |
+| Essen und Trinken | 1’000 | 334/333/333 | 1’000 | 183 |
+| Film und Serien | 1’000 | 333/334/333 | 989 | 117 |
+| Geografie | 1’000 | 333/334/333 | 1’000 | 185 |
 | Geschichte | 1’000 | 333/334/333 | 1’000 | 45 |
 | Kunst und Kultur | 1’000 | 333/333/334 | 1’000 | 105 |
 | Literatur | 1’000 | 334/333/333 | 1’000 | 44 |
 | Medizin | 1’000 | 333/333/334 | 690 | 225 |
 | Musik | 1’000 | 333/334/333 | 996 | 260 |
 | Natur und Tiere | 1’000 | 334/333/333 | 1’000 | 51 |
-| Politik | 1’000 | 334/333/333 | 999 | 237 |
+| Politik | 1’000 | 334/333/333 | 999 | 234 |
 | Sport | 1’000 | 334/333/333 | 998 | 75 |
-| Sprachen | 1’000 | 334/333/333 | 1’000 | 277 |
+| Sprachen | 1’000 | 334/333/333 | 1’000 | 272 |
 | Weltraum | 1’000 | 333/334/333 | 761 | 199 |
 | Wirtschaft | 1’000 | 333/333/334 | 1’000 | 86 |
 | Wissenschaft | 1’000 | 333/334/333 | 1’000 | 29 |
@@ -64,17 +73,30 @@ Der öffentliche Fehlbestand beträgt unverändert 2’936 Fragen. In Handwerk s
 
 **Erste Auswertung der Version ac3a730c** · Im Satz von 144’000 Sprachfassungen gehören 26’218 zu wiederkehrenden Satzmustern und 29’537 zu wiederkehrenden Optionsmengen innerhalb einer Welt und Sprache. Hier zählt auch die erste Fassung einer solchen Gruppe. Bei 592 Fassungen war die Leselast auffällig, bei 22’644 steht die Aktualitätsprüfung aus. In 2’798 Fassungen ist die richtige Antwort auffällig lang und in 1’477 erscheint ihr Wortlaut im Fragetext. Das sind überlappende Prüfsignale. Die [Priorisierung](../../scripts/audit-bank-shortlist.mjs) fand für die verbleibenden 136 knappen Blitz-Kombinationen 629 mögliche Kürzungen aus verschiedenen Gruppen bei rechnerisch 635 fehlenden Kurzfassungen. Für Kochtechniken fehlte in jeder Sprache mindestens eine weitere Gruppe. Jeder Vorschlag muss auf Inhalt und tatsächliche Lesedauer geprüft werden.
 
+### Zweite Runde im privaten Zweig
+
+**AUD19 Plus** ergänzt den ersten Entwurf um 61 weitere eigenständig verfasste Aufgaben. 29 ersetzen Vertreter bekannter Aufgabengruppen, 32 ersetzen Fragen mit häufig wiederkehrender Einleitung oder Satzform. Diese Häufigkeit allein belegt keine inhaltliche Gleichheit. Die Neuzugänge behandeln unter anderem Schlussfolgern, Wahrscheinlichkeit, Dateninterpretation, Kochtechniken, Alltagsphysik, Schweizer Institutionen, Kunst, Film, Sprachen und Tierrekorde. Originale und konkrete Quellenbelege liegen ausschliesslich im privaten Projekt.
+
+Damit liegen gegenüber Q3 **96 neue Entwürfe mit 576 Sprachfassungen** vor. Weitere 281 Sprachrevisionen zu 115 vorhandenen Fakten verändern nur Wortlaut und Revisionsnummer. Sie sparen 6’263 Zeichen und zählen als null zusätzliche Lernziele. Gegenüber AUD19 blieben 143’353 Fassungen unverändert. Alle Änderungen behalten Thema und Stufe, damit eine spätere echte Kalibrierung getrennt erfolgen kann.
+
+**Redaktionelle Stichprobe** · Die Autorenkontrolle verglich die Kurzformen mit den Ausgangsformulierungen in allen sechs Sprachen. Verkürzungen mit mehrdeutiger Berufsbezeichnung, unklarer Zuschreibung oder unpräzisem Fachbegriff wurden korrigiert oder ausgeschlossen. Die letzte Fassung enthält 47 verschiedene Kürzungsformen. Die technische Vollprüfung bestätigt bei allen 281 Revisionen den erhaltenen Gegenstand, die unveränderten Antworten, Lösung, Belege und Erläuterung. Auf Englisch entfallen 38, Deutsch 93, Französisch 50, Italienisch 30, Spanisch 34 und Portugiesisch 36. Sieben Satzformen treten mindestens 20-mal auf. Diese Wiederholungen, knappe Formulierungen und reale Lesezeiten müssen Sprachkundige individuell beurteilen.
+
+Eine Zwischenfassung erzeugte zusätzliche Leselastunterschiede zwischen den Sprachen. Die Auswahl schliesst betroffene Gruppen jetzt aus. Neue Originale füllen die verbleibenden Lücken. In keiner der gegenüber AUD19 bearbeiteten Gruppen meldet die Leselastprüfung eine Abweichung. Keine der 647 geänderten Fassungen zeigt eine auffällige Lösungslänge oder den vollständigen Lösungstext nach der Wortprüfung. Im Gesamtbestand verbleiben 26’079 Fassungen in wiederkehrenden Zahlenmustern, 29’399 in wiederkehrenden Optionsgruppen, 591 Hinweise auf Leselastunterschiede, 2’798 auf auffällige Lösungslänge, 1’471 auf Antwortwiederholung und 22’644 ausstehende Aktualitätsprüfungen. Keine dieser Zahlen ersetzt die Einzelentscheidung.
+
+**Blitz** · Bei freier Stufenwahl erreichen alle 432 Sprach-Themen-Kombinationen rechnerisch fünf geeignete Fassungen. 155 erreichen genau fünf und haben damit keine Reserve. 250 erreichen zehn, 225 erreichen zwanzig. Nur nach Einzelstufe gezählt schaffen 224 Kombinationen fünf leichte, 229 fünf mittlere, 204 fünf schwere und 131 fünf extreme Fragen. Bei 144 neu vorbereiteten Blindlisten und leeren Prüfbögen meldete die Negativkontrolle null abgeschlossene Sprachprüfungen. Der private Entwurf bleibt PENDING.
+
 ## Technische Tests und Wiederholung
 
 - 14 bestehende Tests zum Katalog vorab bestanden, einer mangels Vorschau übersprungen. Private Basis vor Änderungen 8 bestanden, drei an die temporäre Ausgabe gebundene Prüfungen übersprungen. Für AUD19 drei lokale private Prüfungen zu Aufgabenaufbau, Quellen und unabhängiger Nachrechnung ausgewählter Fälle bestanden. Die Strukturprüfung akzeptierte alle Pakete inklusive Vorgängern. Es bestanden sechs neue synthetische Tests für [Einzelprüfung](../../tests/audit-bank-review.test.mjs) und [Priorisierung](../../tests/audit-bank-shortlist.test.mjs). Prettier und ESLint für die neuen Produktdateien erfolgreich.
 - [Weltentest](../../tests/world-bank-six.integration.mjs) mit Q3 und AUD19 je einmal in getrennten Schemas bestanden. Je 144 Stichprobenstarts mit fünf ausgewählten Aufgaben pro Welt je Sprache und ein gebundenes Duell. Dies belegt weder den HTTP-Transport aller Batches noch eine menschliche Kontrolle. Die Importplanung ergab 8’018 bzw. 8’017 Batches. Die allgemeine Inhaltsprüfung meldet 64’206 bzw. 63’996 Hinweise auf ähnliche Texte und 22’997 bzw. 23’021 auf gleiche Antwortsets. Die zweite Zahl stieg um 24 und erfordert gezielte Sichtung.
 - [Wiederholungsschutz](../../tests/repetition-simulation.integration.mjs) mit Q3 und dem tatsächlichen Serverselektor bestanden. 1’800 Ziehungen je Pool ergaben bei 2’400, 1’200 und 100 Aufgaben jeweils 0, 600 und 1’700 Wiederholungen sowie 0, 268 und 69 erneute Kontakte mit erfassten Gruppen im letzten 50er-Fenster. Die Simulation bildet keine menschlichen Antworten nach. Sprachwechsel und persönliche Verläufe prüft ergänzend [fair-pool.integration.mjs](../../tests/fair-pool.integration.mjs).
+- Die Endfassung AUD19 Plus bestand sechs private Tests, den vollständigen Änderungstest, sechs synthetische Produkttests, ESLint für die neuen Produktskripte und Tests sowie Prettier. Der isolierte Weltentest bestand nach 91,92 Sekunden. Die Importplanung enthält 8’014 Batches. Die allgemeine Inhaltsprüfung meldete 63’389 Hinweise auf ähnliche Texte und 22’907 Hinweise auf gleiche Antwortsets. Dieser Test prüft die technische Spielbarkeit einer Stichprobe. Er prüft die noch ausstehenden redaktionellen Einzelfreigaben nicht.
 - Die Negativkontrolle mit zunächst leeren Bewertungsbögen ergab null abgeschlossene Bewertungen. Aktuell keine fachliche Abnahme. Für C06 nur unabhängige Erstversuche von Menschen verwenden. Die [Kalibrierung](../../scripts/quality-content-calibration.mjs) meldet eine unpräzise Trefferquote bei mehr als zehn Prozentpunkten halber Breite des 95-%-Wilson-Intervalls. Eine belastbare Spielerstichprobe je Sprache, Thema und Erfahrung fehlt. Keine Umstufung aus den simulierten Daten.
 
-**Lokale Wiederholung** · Nach dem regulären Build und isolierten Testdiensten die Q3-Vorschau gemäss [Betriebsanleitung](../QUALITY_RELEASE.md) erzeugen. Für die zusätzliche Version den privaten Stand `9185389` in einem separaten Arbeitsbaum bereitstellen. PowerShell aus dem Produktstamm ausführen.
+**Lokale Wiederholung** · Nach dem regulären Build und isolierten Testdiensten die Q3-Vorschau gemäss [Betriebsanleitung](../QUALITY_RELEASE.md) erzeugen. Für die zusätzliche Version den privaten Stand `def128a` in einem separaten Arbeitsbaum neben der Anwendung unter `../mindclash-content-audit` bereitstellen oder den Pfad anpassen. PowerShell aus dem Produktstamm ausführen.
 
 ~~~powershell
-node --experimental-strip-types --test tests/audit-bank*.test.mjs
+node --experimental-strip-types --test tests/audit-bank-review.test.mjs tests/audit-bank-shortlist.test.mjs
 node --experimental-strip-types --max-old-space-size=6144 --env-file=.env --test --test-concurrency=1 tests/repetition-simulation.integration.mjs tests/world-bank-six.integration.mjs
 $env:AUDIT_BANK_ROOT = $env:BALANCED_BANK_TEST_ROOT
 node --experimental-strip-types scripts/audit-bank.mjs q3 summary
@@ -83,12 +105,20 @@ node --test "$private/review.test.mjs"
 $bank = node --experimental-strip-types --max-old-space-size=6144 "$private/preview.mjs" | Select-Object -Last 1
 if ($LASTEXITCODE -ne 0 -or $bank -notmatch '^PENDING (.+) [0-9a-f]{64}$') { throw "Keine geprüfte Vorschau" }
 $env:AUDIT_BANK_ROOT = $Matches[1]
-$report = node --experimental-strip-types scripts/audit-bank.mjs aud19 prepare | ConvertFrom-Json
+$next = node --experimental-strip-types --max-old-space-size=6144 "$private/followup.mjs" | Select-Object -Last 1
+if ($LASTEXITCODE -ne 0 -or $next -notmatch '^PENDING (.+) [0-9a-f]{64}$') { throw "Ergänzung fehlt" }
+$env:AUDIT_FOLLOWUP_ROOT = $Matches[1]
+node --experimental-strip-types "$private/verify.mjs"
+if ($LASTEXITCODE -ne 0) { throw "Änderungsprüfung fehlgeschlagen" }
+$env:AUDIT_BANK_ROOT = $env:AUDIT_FOLLOWUP_ROOT
+$report = node --experimental-strip-types scripts/audit-bank.mjs aud19plus prepare | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or !$report.reviewFolder) { throw "Prüfbögen fehlen" }
 $env:AUDIT_REVIEW_ROOT = $report.reviewFolder
-node --experimental-strip-types scripts/audit-bank.mjs aud19 check
+node --experimental-strip-types scripts/audit-bank.mjs aud19plus check
 ~~~
 
-Für den Weltentest der AUD19-Fassung nur im jeweiligen Testprozess `BALANCED_BANK_TEST_ROOT` auf den neuen Ausgabeordner setzen. Das **vollständige Unit-Profil benötigt weiterhin das bisherige Q3-Manifest**. Der neue Vorschlag ist keine freigegebene Aktualisierung des Familienindex. Für HOST-03 und ORIGINAL-01 den passenden privaten Ordner mit Manifest über `AUDIT_BANK_ROOT` angeben und `host03 summary` bzw. `original summary` aufrufen.
+Für den Weltentest der AUD19-Plus-Fassung nur im jeweiligen Testprozess `BALANCED_BANK_TEST_ROOT` auf den neuen Ausgabeordner setzen. Das **vollständige Unit-Profil benötigt weiterhin das bisherige Q3-Manifest**. Der neue Vorschlag ist keine freigegebene Aktualisierung des Familienindex. Für HOST-03 und ORIGINAL-01 den passenden privaten Ordner mit Manifest über `AUDIT_BANK_ROOT` angeben und `host03 summary` bzw. `original summary` aufrufen.
+
+Die vorbereiteten Bögen sind leer. Der Befehl `check` muss dafür mit Exitcode 1 enden und null abgeschlossene Bewertungen melden. Der Weltentest benutzt in seinem isolierten Schema ausdrücklich synthetische Reviewdaten. Sie gelten ausschliesslich für den technischen Test.
 
 **BLOCKIERT für die Gesamtfreigabe** · Alle Entwürfe bleiben PENDING. Die vorherige Vorschau lässt sich durch erneutes Auswählen der ursprünglichen Revision verwenden. Keine öffentliche Migration oder Umschaltung. Vor einem Einsatz sind die unabhängige Fach- und Sprachprüfung aller eingesetzten Versionen, ausreichende Themenvielfalt, messbare Lesbarkeit, belastbare Kalibrierung, persönliche Freigabe, geprüfte Sicherung und die Abnahme des tatsächlich freigegebenen Bestands erforderlich.

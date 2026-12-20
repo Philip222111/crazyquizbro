@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { CORE_PATH } from "../packages/shared/dist/game.js";
+import {
+  AUTH_SOCKET_NAMESPACE,
+  REALTIME_PATH,
+} from "../packages/shared/dist/index.js";
+import {
+  CORE_PATH,
+  GAME_PATH,
+  MATCH_STREAM,
+} from "../packages/shared/dist/game.js";
 import { CoreOnline } from "../apps/server/dist/game/core-online.js";
 import { GameEngine } from "../apps/server/dist/game/engine.js";
 import { authEnvironment } from "./auth-fixture.mjs";
@@ -12,6 +20,7 @@ import {
   subcategory,
 } from "./game-engine-fixture.mjs";
 import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
+import { io, notification, proxy } from "./realtime-fixture.mjs";
 
 test(
   "the pyramid protects votes, keeps rewards, and ranked and unranked form equal teams",
@@ -282,6 +291,52 @@ test(
       }
     }
 
+    // The invitation still exists, but the room deadline has elapsed. Both
+    // entry points must reject the join before the scheduler cleans it up.
+    for (const [from, to, action] of [
+      [player, editor, "request"],
+      [editor, player, "accept"],
+    ]) {
+      const response = await api(from, CORE_PATH + "/friends", {
+        userId: to.id,
+        action,
+      });
+      assert.ok([200, 201].includes(response.status));
+    }
+    const invitation = await api(player, CORE_PATH + "/lobbies", {
+      capacity: 2,
+      inviteUserId: editor.id,
+      requestId: randomUUID(),
+    });
+    assert.equal(invitation.status, 201);
+    const expired = invitation.data.matchId;
+    assert.equal(
+      await db.coreInvite.count({
+        where: { matchId: expired, userId: editor.id },
+      }),
+      1,
+    );
+    await db.match.update({
+      where: { id: expired },
+      data: { gameDueAt: new Date(Date.now() - 1000) },
+    });
+    await assert.rejects(core.joinInvite(actors[1], expired), {
+      code: "GAME_NOT_FOUND",
+    });
+    await assert.rejects(core.joinCode(actors[1], invitation.data.code), {
+      code: "GAME_NOT_FOUND",
+    });
+    assert.equal(
+      await db.matchParticipant.count({ where: { matchId: expired } }),
+      1,
+    );
+    await engine.advanceDue();
+    assert.ok(
+      !(await api(editor, CORE_PATH + "/friends")).data.invitations.some(
+        (i) => i.matchId === expired,
+      ),
+    );
+
     const privateTeam = await api(player, CORE_PATH + "/lobbies", {
       capacity: 8,
       requestId: randomUUID(),
@@ -313,10 +368,64 @@ test(
     await assert.rejects(core.joinInvite(last[1 - winner], id), {
       code: "GAME_NOT_FOUND",
     });
-    for (const actor of joined) await change(actor, id, "ready");
+    // Cut only the authenticated host's local socket, with the rest of the
+    // room intact. The server continues to own the host seat and game state.
+    const route = await proxy(t, env.server.port);
+    const subscribe = async (after, catchUp = false) => {
+      const socket = io(
+        "http://127.0.0.1:" + route.port + AUTH_SOCKET_NAMESPACE,
+        {
+          path: REALTIME_PATH,
+          transports: ["websocket"],
+          forceNew: true,
+          reconnection: false,
+          extraHeaders: { Origin: env.origin, Cookie: player.cookie },
+        },
+      );
+      t.after(() => socket.disconnect());
+      const pending = catchUp
+        ? notification(socket, MATCH_STREAM.events)
+        : null;
+      const ack = await socket
+        .timeout(5000)
+        .emitWithAck(MATCH_STREAM.subscribe, { matchId: id, after });
+      assert.equal(ack.ok, true);
+      if (pending) {
+        const missed = await pending.value;
+        assert.ok(missed.length > 0);
+        assert.deepEqual(missed, await engine.events(actors[0], id, after));
+      }
+      return socket;
+    };
+    const connected = await engine.get(actors[0], id);
+    const firstSocket = await subscribe(connected.version);
+    const lost = notification(firstSocket, "disconnect");
+    route.pause();
+    await lost.value;
+    for (const actor of joined.slice(1)) await change(actor, id, "ready");
+    const waiting = await engine.get(joined[1], id);
+    assert.equal(waiting.presentation.lobby.host, false);
+    assert.equal(waiting.presentation.canStart, false);
+    assert.equal(
+      waiting.presentation.participants.find((row) => row.host).id,
+      connected.presentation.ownParticipantId,
+    );
     await assert.rejects(change(joined[1], id, "cancel"), {
       code: "FORBIDDEN",
     });
+    route.resume();
+    const restoredSocket = await subscribe(connected.version, true);
+    const back = await api(player, GAME_PATH + "/" + id);
+    assert.equal(back.status, 200);
+    assert.equal(back.data.version, waiting.version);
+    assert.equal(back.data.presentation.lobby.host, true);
+    assert.equal(
+      back.data.presentation.ownParticipantId,
+      connected.presentation.ownParticipantId,
+    );
+    await change(actors[0], id, "ready");
+    await assert.rejects(change(joined[1], id, "start"), { code: "FORBIDDEN" });
+    assert.equal((await engine.get(actors[0], id)).presentation.canStart, true);
     await change(actors[0], id, "start");
     const assigned = await db.matchParticipant.findMany({
       where: { matchId: id },
@@ -336,5 +445,37 @@ test(
         );
       }
     }
+    await tick(id);
+    const [first] = await getPinned(db, id);
+    await vote(actors[0], id, first, true);
+    const accepted = await engine.get(actors[0], id);
+    assert.equal(accepted.round.submitted, true);
+    assert.ok(accepted.round.myOptionId);
+    const interrupted = notification(restoredSocket, "disconnect");
+    route.pause();
+    await interrupted.value;
+    await vote(joined[1], id, first, false);
+    route.resume();
+    await subscribe(accepted.version);
+    const resumed = await api(player, GAME_PATH + "/" + id);
+    assert.equal(resumed.status, 200);
+    assert.equal(resumed.data.round.deadlineAt, accepted.round.deadlineAt);
+    assert.equal(resumed.data.round.myOptionId, accepted.round.myOptionId);
+    assert.equal(
+      resumed.data.presentation.ownParticipantId,
+      accepted.presentation.ownParticipantId,
+    );
+    assert.equal(resumed.data.round.resolution, null);
+    assert.equal((await engine.get(joined[2], id)).round.myOptionId, null);
+    assert.equal(
+      await db.matchParticipant.count({ where: { matchId: id } }),
+      8,
+    );
+    assert.equal(
+      await db.playerAnswer.count({
+        where: { participantId: accepted.presentation.ownParticipantId },
+      }),
+      1,
+    );
   },
 );
