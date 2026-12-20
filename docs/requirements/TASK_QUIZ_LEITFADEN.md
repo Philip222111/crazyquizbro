@@ -1,0 +1,11 @@
+# QL · Einzelprüfung nach dem Quizleitfaden
+
+20.12.2026 · Konkretisierung von [SHOW85](TASK_QUIZSHOW_85.md) und [AUD19-C-R1](TASK_AUDIT_19.md) innerhalb der ersten 19 Haupttasks. Grundlage ist die vom Auftraggeber übermittelte Textdatei vom 20.12.2026, privat versioniert in sources/quizshow-85/leitfaden-2026-12-20.txt. SHA-256 des Originalanhangs 7a3b6b65420dbda1a12b2aa47771c27c51d866d7b16b60845f412a595e7337ff. Für die Konkretisierung gilt der folgende Wortlaut des Auftrags.
+
+> Analysiere nochmals alle fragen und gleiche sie mit dem jetzt gesendeten leitfaden ab fragen die nicht in dieses kriteriium passen solltest du direkt ersetzten und passend machen mach das für jede einzelne frage step by step umsicher zu gehen das die fragen niveau bewusst gewählt sind
+
+- QL-01 · Jeden Platz des privaten Stands 7018e27 einzeln mit der Neufassung verknüpfen. Sechs Sprachen getrennt auf Fragetext, Antwortoptionen, Auflösung und Stufe prüfen. Eindeutige Regelverstösse korrigieren oder ersetzen, erneut prüfen und ungesicherte Inhalte zurückhalten.
+- QL-02 · Löseweg, faktische Korrektheit, Eindeutigkeit, Relevanz, Antwortqualität, Verständlichkeit, Stufenpassung und Unterhaltung mit 20/15/15/15/10/10/10/5 Prozent gewichten. Ab 95 hervorragend, ab 85 grundsätzlich geeignet, ab 70 überarbeiten, darunter ablehnen. Faktenfehler und Mehrdeutigkeit sperren unabhängig von der Summe. Faire, internationale Zugänglichkeit, hilfreiche Auflösung und Aktualität mitprüfen. Keine künstlichen Noten für ungeprüfte Merkmale.
+- QL-03 · Willkürliche Statistik- und Datumsfragen, örtliches Detailwissen ohne Herleitung, Antwortverrat, unfaire Tricks und unplausible Ablenkungen entfernen. Schwierigkeit an Bekanntheit und erforderlicher Denkleistung ausrichten.
+- QL-04 · Zielquoten in Prozent 75–95, 55–75, 35–55 und 25–35. Die Verteilung 6’000, 9’600, 6’000 und 2’400 bleibt erhalten. Erstlösungen, Zeit, Fehlantworten, Überspringen, Meldungen und Spielstärke nur anonym aggregiert auswerten. Keine Erhebung an persönlichen Konten und keine Umstufung anhand erfundener Ergebnisse.
+- QL-05 · Vorher/Nachher, Tests, Restmängel und Grenzen [dauerhaft dokumentieren](../acceptance/QUIZ_LEITFADEN.md). Veröffentlichung und frühere persönliche Einzelabnahmen bleiben getrennt.
