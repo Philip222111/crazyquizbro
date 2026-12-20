@@ -1184,3 +1184,7 @@ Die [90 Einzelentscheidungen A01–Z05](../acceptance/AUDIT_STATUS.md) führen a
 ### QL2 · 20.12.2026
 
 [QL2-01 bis QL2-03](TASK_QUIZ_REDAKTION.md) · [Umsetzung und Prüfung](../acceptance/QUIZ_REDAKTION.md). Am 21.12.2026 auf 957ca35 und privatem Generator 24404da geprüft. 24’000 Gruppen, 21’069 geänderte Plätze, 17 private Tests, 170 im Vollprofil und beide isolierten Spielprüfungen bestanden. Freigabe BLOCKIERT bis zur unabhängigen Redaktion, Sprach-, Quellen- und Rechteprüfung, Kalibrierung und Bewertung.
+
+### QL2-T · 21.12.2026
+
+[QL2-T01 bis T03](TASK_QL2_TRIAL.md) · [Testfreigabe](../acceptance/QL2_TRIAL.md). T01 bis T03 isoliert bestanden. Online-Nachweis im privaten Inhaltsprojekt unter sources/quizshow-85/trial-live.md. Die reguläre Freigabe bleibt blockiert.
