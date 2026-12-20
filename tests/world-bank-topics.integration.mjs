@@ -1,4 +1,4 @@
-import { guideManifest } from "../scripts/question-guide.mjs";
+import { guideManifest, guide2Manifest } from "../scripts/question-guide.mjs";
 import { show85Manifest } from "../scripts/quizshow-quality.mjs";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
@@ -18,7 +18,8 @@ import { worldBankTestFixture } from "./world-bank-fixture.mjs";
 
 // Opt-in only. The isolated, audited seedPreview fixture never touches a
 // release database. The bank itself stays PENDING throughout the test.
-const guide = process.env.QL_TEST_ROOT;
+const guide2 = process.env.QL2_TEST_ROOT;
+const guide = guide2 || process.env.QL_TEST_ROOT;
 const show = guide || process.env.SHOW85_TEST_ROOT;
 const root = show || process.env.AUDIT_SUBTOPICS_TEST_ROOT;
 const topics = show
@@ -44,11 +45,13 @@ test(
       .digest("hex");
     assert.equal(
       digest,
-      guide
-        ? guideManifest
-        : show
-          ? show85Manifest
-          : "78d069f6f9349fed5db0bcf7e131d6e5e89d80043a4457591046129776f7f7cd",
+      guide2
+        ? guide2Manifest
+        : guide
+          ? guideManifest
+          : show
+            ? show85Manifest
+            : "78d069f6f9349fed5db0bcf7e131d6e5e89d80043a4457591046129776f7f7cd",
     );
     const {
       env,

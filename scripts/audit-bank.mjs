@@ -17,9 +17,11 @@ import {
   show85Manifest,
   show85Map,
 } from "./quizshow-quality.mjs";
-import { reviseShortlist } from "./audit-bank-shortlist.mjs";
+import { guideMetrics, reviseShortlist } from "./audit-bank-shortlist.mjs";
 
 import {
+  guide2Manifest,
+  guide2Map,
   guideManifest,
   guideMap,
   blankGuide,
@@ -30,6 +32,7 @@ const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const snapshots = {
   show85: show85Manifest,
   guide: guideManifest,
+  guide2: guide2Manifest,
   host03: "d61d1b794c66cb45b01a256f1af561158990767d799264c1e6347466bee7e1d0",
   original: "66b42cb02104711febf805fef791edc827976680fd73b91fcf81f16b8e80eafd",
   q3: "85fd8a78f8698fb3a6b95f8823f478a6fc1f63c0997691c44996e0e2923377a8",
@@ -129,12 +132,15 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
   const bytes = readFileSync(join(root, "manifest.json"));
   if (hash(bytes) !== snapshots[snapshot]) throw new Error("Manifest mismatch");
   const { packages } = JSON.parse(bytes);
-  const guide = snapshot === "guide";
+  const guide = snapshot === "guide" || snapshot === "guide2";
   const preview = guide || snapshot === "show85";
   const methods = new Map();
   if (preview) {
     const mapping = readFileSync(join(root, "review-map.json"));
-    if (hash(mapping) !== (guide ? guideMap : show85Map))
+    if (
+      hash(mapping) !==
+      (snapshot === "guide2" ? guide2Map : guide ? guideMap : show85Map)
+    )
       throw new Error("Review map mismatch");
     for (const entry of JSON.parse(mapping)) {
       if (
@@ -161,6 +167,7 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
     checks.guide = {};
     checks.observed = {};
   }
+  const metrics = guide && action === "summary" ? guideMetrics() : null;
   const goals = new Map(),
     seen = new Set();
   const result = {
@@ -214,6 +221,7 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
     const groups = Object.values(
       Object.groupBy(questions, (row) => row.draft.international.canonicalId),
     );
+    metrics?.add(questions);
     const eligible = facts.filter((f) => !f.filtered);
     result.worlds[world] = {
       tierCounts: inventory(eligible).tiers,
@@ -272,6 +280,7 @@ export function auditBank(root, snapshot, today, action = "summary", folder) {
       unresolvedRepeatedGoals: [...goals.values()].filter((n) => n > 1).length,
     };
   }
+  if (metrics) result.guideMetrics = metrics.report();
   if (action === "prepare") result.reviewFolder = folder;
   return result;
 }

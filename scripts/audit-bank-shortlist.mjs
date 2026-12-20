@@ -8,19 +8,75 @@ import { profile } from "./quality-content-profile.mjs";
 import { blindForm } from "./audit-bank-review.mjs";
 const size = (text) => [...text].length;
 
+// Keep only counts and lengths. Editorial clues are not proof of a defect.
+const words = (text) =>
+  normalizeQuestionText(text).replace(/[^\p{L}\p{N}]+/gu, " ");
+function median(values) {
+  const v = values.toSorted((a, b) => a - b);
+  return (v[Math.floor((v.length - 1) / 2)] + v[Math.floor(v.length / 2)]) / 2;
+}
+export function guideMetrics() {
+  const tiers = new Map(),
+    mentions = [0, 0, 0, 0, 0];
+  let longCorrect = 0,
+    versions = 0;
+  function add(questions) {
+    for (const { draft } of questions) {
+      const { text, language, difficulty, solution } = draft;
+      const { flags } = editorialFlags(draft);
+      versions++;
+      if (flags.includes("LONG_CORRECT")) longCorrect++;
+      if (flags.includes("ANSWER_IN_PROMPT")) {
+        const prompt = " " + words(text) + " ";
+        const matched = solution.options.filter((o) =>
+          prompt.includes(" " + words(o.text).trim() + " "),
+        );
+        mentions[matched.length]++;
+      }
+      if (language !== "de") continue;
+      if (!tiers.has(difficulty))
+        tiers.set(difficulty, { prompt: [], total: [], order: 0, over140: 0 });
+      const entry = tiers.get(difficulty);
+      const n = size(text);
+      entry.prompt.push(n);
+      entry.total.push(
+        n + solution.options.reduce((s, o) => s + size(o.text), 0),
+      );
+      if (n > 140) entry.over140++;
+      if (
+        /in dieser Reihenfolge|der Reihe nach|in derselben Reihenfolge|gleicher Reihenfolge|in der gleichen Reihenfolge/iu.test(
+          text,
+        )
+      )
+        entry.order++;
+    }
+  }
+  function report() {
+    const de = Object.fromEntries(
+      Array.from(tiers, ([level, entry]) => [
+        level,
+        {
+          groups: entry.prompt.length,
+          medianPrompt: median(entry.prompt),
+          medianTotal: median(entry.total),
+          order: entry.order,
+          over140: entry.over140,
+        },
+      ]),
+    );
+    return { versions, longCorrect, mentions: [...mentions], de };
+  }
+  return { add, report };
+}
+
 export function editorialFlags(row) {
-  const prompt =
-    " " +
-    normalizeQuestionText(row.text).replace(/[^\p{L}\p{N}]+/gu, " ") +
-    " ";
+  const prompt = " " + words(row.text) + " ";
   const sizes = row.solution.options.map((o) => size(o.text));
   const targets = row.solution.options.filter((o) => o.correct);
   const flags = [];
   if (targets.length === 1) {
     const text = targets[0].text;
-    const key = normalizeQuestionText(text)
-      .replace(/[^\p{L}\p{N}]+/gu, " ")
-      .trim();
+    const key = words(text).trim();
     if (key.length >= 4 && prompt.includes(" " + key + " "))
       flags.push("ANSWER_IN_PROMPT");
     const maxDistractor = Math.max(

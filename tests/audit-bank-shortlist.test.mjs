@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { supportedLocales } from "../packages/shared/dist/locales.js";
 import {
+  guideMetrics,
   editorialFlags,
   reviseShortlist,
 } from "../scripts/audit-bank-shortlist.mjs";
@@ -64,4 +65,30 @@ test("prioritisation chooses short repairable alternatives with distinct pattern
     JSON.stringify(out),
     /SECRET|Prefix|Long enough|An explanation/,
   );
+});
+
+test("QL2 separates visible sets from lone solution hints and measures German prompts by tier", () => {
+  const aggregate = guideMetrics();
+  const a = sample(1, "Long enough!");
+  const b = sample(2, "Long enough, B, C, D. In dieser Reihenfolge?");
+  aggregate.add(a);
+  aggregate.add(b);
+  const summary = aggregate.report();
+  assert.deepEqual(summary.mentions, [0, 6, 0, 0, 6]);
+  assert.equal(summary.longCorrect, 12);
+  assert.equal(summary.versions, 12);
+  const m = (a[0].draft.text.length + b[0].draft.text.length) / 2;
+  assert.deepEqual(summary.de.EASY, {
+    groups: 2,
+    medianPrompt: m,
+    medianTotal: m + 14,
+    over140: 0,
+    order: 1,
+  });
+  const c = sample(3, "𝔘".repeat(141));
+  for (const { draft } of c) draft.difficulty = "EXPERT";
+  aggregate.add(c);
+  assert.equal(aggregate.report().de.EXPERT.over140, 1);
+  assert.equal(aggregate.report().de.EXPERT.medianPrompt, 141);
+  assert.doesNotMatch(JSON.stringify(aggregate.report()), /Long enough|SECRET/);
 });
