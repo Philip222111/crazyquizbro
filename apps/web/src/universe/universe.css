@@ -41,7 +41,7 @@
   gap: 1rem;
   min-height: clamp(12rem, 23vw, 20rem);
   padding: clamp(1.25rem, 4vw, 3rem);
-  border: 1px solid #66689d;
+  border: 1px solid var(--scene-border);
   border-radius: var(--radius-lg);
   color: var(--text);
   background: var(--surface);
@@ -302,7 +302,7 @@
   border-bottom: 1px solid #2b3c59;
 }
 .ku-map-heading span {
-  color: #aebfd8;
+  color: var(--scene-muted);
   font-size: var(--text-xs);
 }
 .ku-viewport {
@@ -317,8 +317,8 @@
   background-image:
     radial-gradient(circle at 12% 28%, #aac2e866 0 1px, transparent 1.5px),
     radial-gradient(circle at 68% 65%, #aac2e855 0 1px, transparent 1.5px),
-    linear-gradient(90deg, #5672931b 1px, transparent 1px),
-    linear-gradient(#5672931b 1px, transparent 1px);
+    linear-gradient(90deg, var(--map-grid) 1px, transparent 1px),
+    linear-gradient(var(--map-grid) 1px, transparent 1px);
   background-size:
     147px 149px,
     91px 103px,
@@ -363,7 +363,7 @@
   justify-items: center;
   gap: 0.3rem;
   font: 700 12px var(--font-mono);
-  color: #d8e8ff;
+  color: var(--scene-text);
   pointer-events: none;
 }
 .ku-core img {
@@ -390,7 +390,7 @@
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
-  color: #e9f0ff;
+  color: var(--scene-text);
   font-size: 15px;
   line-height: 1.15;
 }
@@ -403,8 +403,8 @@
   outline-offset: 2px;
 }
 .ku-planet-name {
-  color: #e9f0ff;
-  background: #111d33;
+  color: var(--scene-text);
+  background: var(--map-label);
   border-radius: 0.25rem;
   max-width: 100%;
   padding: 0.12rem 0.25rem;
@@ -419,7 +419,7 @@
   font-size: 11px;
 }
 .ku-planet[aria-pressed="true"] .ku-planet-name {
-  color: #071e20;
+  color: var(--scene-on-accent);
   background: var(--ku-mint);
 }
 .ku-orb {
@@ -454,7 +454,7 @@
   right: -4px;
   width: 0.8rem;
   height: 0.8rem;
-  color: #ffe6a3;
+  color: var(--reward-ink);
 }
 .ku-orb-pattern {
   position: absolute;

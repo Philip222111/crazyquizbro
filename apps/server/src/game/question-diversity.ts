@@ -6,7 +6,7 @@ import { questionFamilies } from "./question-families.generated.js";
 // The trial importer deliberately strips editorial metadata. Bucket variants by
 // an opaque digest of the canonical ID so a locale switch keeps the same family.
 // A bucket changes only the draw order. It never decides eligibility or scoring.
-const groups = JSON.stringify(
+export const familyGroups = JSON.stringify(
   Object.fromEntries(
     [...questionFamilies, ...appliedFamilies].flatMap((group, index) =>
       group.split(" ").map((digest) => [digest, index]),
@@ -21,7 +21,7 @@ export function diversityOrder(salt: string, perTier = false) {
   const partition = perTier ? Prisma.sql`difficulty,` : Prisma.empty;
   return Prisma.sql`
     families AS (
-      SELECT key, value AS family FROM jsonb_each_text(${groups}::jsonb)
+      SELECT key, value AS family FROM jsonb_each_text(${familyGroups}::jsonb)
     ), recent_families AS (
       SELECT g.family, min(h.recency) AS last_position
       FROM history h JOIN families g

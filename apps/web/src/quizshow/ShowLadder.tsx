@@ -70,7 +70,7 @@ export function ShowLadder({ frame }: { frame: ShowFrame }) {
   const round = frame.round;
   useEffect(() => {
     const node = pilot.current;
-    if (!node || motion === "rest") return;
+    if (!node || motion === "rest" || document.hidden) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (window.matchMedia("(max-width:760px)").matches)
       podium.current?.scrollIntoView({ block: "nearest" });
@@ -101,9 +101,14 @@ export function ShowLadder({ frame }: { frame: ShowFrame }) {
       move.cancel();
       spin?.cancel();
     };
+    const visibility = () => {
+      if (document.hidden) stop();
+    };
+    document.addEventListener("visibilitychange", visibility);
     reduced.addEventListener("change", stop);
     return () => {
       stop();
+      document.removeEventListener("visibilitychange", visibility);
       reduced.removeEventListener("change", stop);
     };
   }, [motion, reached, round]);

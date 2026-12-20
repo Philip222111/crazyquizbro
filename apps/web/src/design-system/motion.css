@@ -160,8 +160,8 @@
 [data-background="reduced"] .ku-viewport,
 [data-quality="low"] .ku-viewport {
   background-image:
-    linear-gradient(90deg, #5672931b 1px, transparent 1px),
-    linear-gradient(#5672931b 1px, transparent 1px);
+    linear-gradient(90deg, var(--map-grid) 1px, transparent 1px),
+    linear-gradient(var(--map-grid) 1px, transparent 1px);
   background-size: 30px 30px;
 }
 @media (prefers-reduced-motion: reduce) {

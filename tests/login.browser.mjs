@@ -59,12 +59,17 @@ test(
     await page.goto("/");
     await page.locator(".flight-account a[href='/register']").waitFor();
     await page.locator(".flight-account a[href='/login']").click();
+    await page.waitForURL("**/login");
+    const continuation = "/play?modus=unranked&code=TEST42&format=2";
+    const query = "?weiter=" + encodeURIComponent(continuation);
+    await page.goto("/login" + query);
     const field = (name) => page.locator('main [name="' + name + '"]');
     const primary = page.locator(".auth-card form button.ds-button--primary");
     await field("identity").fill(player.email);
     await field("password").fill(player.password);
     await field("password").press("Enter");
-    await page.waitForURL("**/verify-email");
+    await page.waitForURL((url) => url.pathname === "/verify-email");
+    assert.equal(new URL(page.url()).searchParams.get("weiter"), continuation);
     assert.equal(await field("email").inputValue(), player.email);
     await page.getByRole("button", { name: "E-Mail korrigieren" }).click();
     const email = credentials().email;
@@ -87,7 +92,7 @@ test(
     }, code);
     assert.ok(await field("code").evaluate((el) => el.value.length === 6));
     await field("code").press("Enter");
-    await page.waitForURL("**/login");
+    await page.waitForURL(origin + "/login" + query);
     assert.equal(await field("identity").inputValue(), email);
     await field("password").fill(player.password);
     await primary.click();
@@ -117,7 +122,7 @@ test(
     await page.locator(".auth-card [role=alert]").waitFor();
     assert.equal(await db.authenticationSession.count(), 0);
     await completeBrowser(page, player);
-    await page.waitForURL(origin + "/");
+    await page.waitForURL(origin + continuation);
     await page.goto("/login");
     await page.waitForURL(origin + "/");
     assert.equal(await page.locator(".auth-backups").count(), 0);

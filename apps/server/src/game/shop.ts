@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import {
   cosmeticById,
+  cosmetics,
   gameCoins,
   type Outfit,
   type ShopCommand,
@@ -8,6 +9,12 @@ import {
 } from "@mindclash/shared/game";
 import { stateConflict } from "./domain.js";
 import type { Tx } from "./store.js";
+
+const prices = Object.fromEntries(
+  cosmetics
+    .filter((item) => item.price > 0)
+    .map((item) => [item.id, item.price]),
+);
 
 export async function grantCoins(
   tx: Tx,
@@ -59,7 +66,7 @@ export async function inventory(tx: Tx, userId: string): Promise<ShopState> {
     if (entry && entry.slot === slot && owned.includes(item))
       outfit[entry.slot] = item;
   }
-  return { balance: sum._sum.amount ?? 0, owned, outfit };
+  return { balance: sum._sum.amount ?? 0, owned, outfit, prices };
 }
 
 // Caller holds this user's row lock until both the debit and equipment change commit.
@@ -72,7 +79,12 @@ export async function changeEquipment(
   if (!item) throw stateConflict();
   const current = await inventory(tx, userId);
   if (item.price && !current.owned.includes(item.id)) {
-    if (command.action !== "buy" || current.balance < item.price)
+    if (
+      command.action !== "buy" ||
+      current.balance < item.price ||
+      (command.expectedPrice !== undefined &&
+        command.expectedPrice !== item.price)
+    )
       throw stateConflict();
     await tx.coinEntry.create({
       data: { userId, reference: "item:" + item.id, amount: -item.price },

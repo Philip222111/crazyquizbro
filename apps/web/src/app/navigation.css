@@ -36,6 +36,8 @@ html {
   display: inline-flex;
   align-items: center;
   justify-self: start;
+  /* Give the percentage-sized SVG a definite parent width in Firefox. */
+  inline-size: 9.25rem;
   min-inline-size: 0;
   max-inline-size: 100%;
   min-block-size: var(--touch-target);
@@ -434,8 +436,8 @@ html {
     padding-inline-start: max(0.75rem, env(safe-area-inset-left));
     padding-inline-end: max(0.75rem, env(safe-area-inset-right));
   }
-  .app-mark img {
-    inline-size: min(100%, 7.5rem);
+  .app-mark {
+    inline-size: 7.5rem;
   }
   .app-nav,
   .app-nav:has(> a:nth-of-type(3):last-of-type) {

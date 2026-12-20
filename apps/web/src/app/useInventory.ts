@@ -40,11 +40,40 @@ export function useOutfitReturn(id: string, shop?: ShopState) {
   );
 }
 
-export function useInventory(id: string) {
+export function useInventory(id: string, watchPurchases = false) {
   const [current, setCurrent] = useState<Inventory>();
   const [pending, setPending] = useState(false);
   const [attempt, retry] = useState(0);
   const active = useRef<AbortController | null>(null);
+  const channel = useRef<BroadcastChannel | null>(null);
+  const writing = useRef(false);
+  const recheck = useRef(false);
+
+  useEffect(() => {
+    if (!id || !watchPurchases) return;
+    function refresh() {
+      // A concurrent write must finish before a newer inventory is requested.
+      if (writing.current) recheck.current = true;
+      else retry((n) => n + 1);
+    }
+    function visible() {
+      if (document.visibilityState === "visible") refresh();
+    }
+    try {
+      channel.current = new BroadcastChannel("mindclash.inventory");
+      channel.current.onmessage = refresh;
+    } catch {
+      // Privacy settings can block cross-tab messaging. Recheck on return.
+    }
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      channel.current?.close();
+      channel.current = null;
+      document.removeEventListener("visibilitychange", visible);
+      recheck.current = false;
+      writing.current = false;
+    };
+  }, [id, watchPurchases]);
 
   useEffect(() => {
     if (confirmed?.id !== id) confirmed = undefined;
@@ -91,6 +120,7 @@ export function useInventory(id: string) {
       return;
     const controller = new AbortController();
     active.current = controller;
+    writing.current = true;
     setPending(true);
     try {
       const shop = await updateInventory(
@@ -111,6 +141,13 @@ export function useInventory(id: string) {
     } finally {
       if (active.current === controller) {
         active.current = null;
+        writing.current = false;
+        // Only signal invalidation. No identity, balance or item leaves this tab.
+        channel.current?.postMessage("refresh");
+        if (recheck.current) {
+          recheck.current = false;
+          retry((n) => n + 1);
+        }
         setPending(false);
       }
     }

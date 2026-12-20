@@ -1,15 +1,7 @@
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
-import { test } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { launchBrowser } from "./browser-fixture.mjs";
-import { freePort } from "./system-fixture.mjs";
-import { checkAction } from "./action-style.mjs";
-const web = new URL("../apps/web/", import.meta.url);
-const require = createRequire(new URL("package.json", web));
-const { createServer } = await import(
-  pathToFileURL(require.resolve("vite")).href
-);
+import {test} from "node:test";
+import {fixture} from "./personal-browser-fixture.mjs";
+import {checkAction} from "./action-style.mjs";
 const shots = process.env.VISUAL_CAPTURE;
 const capture = async (page, name) => {
   if (shots)
@@ -19,97 +11,43 @@ const capture = async (page, name) => {
     });
 };
 
-async function fixture(t) {
-  const port = await freePort();
-  const server = await createServer({
-    root: fileURLToPath(web),
-    define: { "import.meta.env.VITE_API_URL": '"same-origin"' },
-    server: { host: "127.0.0.1", port, strictPort: true },
-  });
-  await server.listen();
-  t.after(() => server.close());
-  const browser = await launchBrowser();
-  t.after(() => browser.close());
-  const page = await browser.newPage({
-    viewport: { width: 1366, height: 850 },
-    baseURL: "http://127.0.0.1:" + port,
-    reducedMotion: "reduce",
-  });
-  page.setDefaultTimeout(20000);
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  t.after(() => assert.deepEqual(errors, []));
-  const user = {
-    id: "00000000-0000-4000-8000-000000000001",
-    username: "test",
-    displayName: "Testpilot",
-    role: "PLAYER",
-  };
-  const stats = { matches: 10, wins: 7, losses: 3, accuracy: 70 };
-  const rank = { position: 1, value: 1240, matches: 10 };
-  let loggedIn = false,
-    language = "de";
-  await page.addInitScript(() => {
-    if (!localStorage.getItem("mindclash.locale"))
-      localStorage.setItem("mindclash.locale", "de");
-  });
-  await page.route("**/api/**", (route) => {
-    const path = new URL(route.request().url()).pathname;
-    const ok = (data) => route.fulfill({ json: { success: true, data } });
-    if (path.endsWith("/auth/me") && loggedIn) return ok(user);
-    if (path.endsWith("/profiles/me") && loggedIn)
-      return ok({
-        ...user,
-        avatar: "weltraum",
-        banner: "weltraum",
-        accent: "violett",
-        knowledge: { interests: [], favorites: [], loadout: [] },
-        privacy: { publicProfile: true },
-        settings: { language },
-        edit: {},
-        revision: 1,
-        email: "test@example.test",
-        emailVerified: true,
-        interestTopics: [],
-      });
-    if (path.endsWith("/play/features"))
-      return ok({ training: true, online: true });
-    if (path.endsWith("/play/queue")) return ok({ status: "idle" });
-    if (path.endsWith("/play/daily"))
-      return ok({ day: 1, kind: "share", a: 24, b: 6, options: [3, 4, 5, 6] });
-    if (path.endsWith("/play/shop"))
-      return ok({ balance: 105, owned: [], outfit: {} });
-    if (path.endsWith("/play/progress/summary"))
-      return ok({
-        ...stats,
-        rank,
-        savedRating: 1240,
-        byMode: { ranked: stats, unranked: stats },
-      });
-    if (path.endsWith("/play/leaderboard"))
-      return ok([
-        {
-          ...rank,
-          ...user,
-          winRate: 0.7,
-          outcomes: { wins: 7, losses: 3, draws: 0 },
-        },
-      ]);
-    return route.fulfill({ status: 401, json: {} });
-  });
-  async function visit(path, ready, account = false, code = "de") {
-    loggedIn = account;
-    language = code;
-    await page.goto(path);
-    await page.locator(ready).first().waitFor();
-    await page.waitForFunction(
-      (lang) => document.documentElement.lang === lang,
-      language,
+test("E05 guest and verified private/public profiles retain the chosen mode", async (t) => {
+  const { page, visit } = await fixture(t);
+  for (const mode of ["training", "pyramid", "unranked", "ranked"]) {
+    const path = "/play?modus=" + mode;
+    await visit(path, ".mode-entry .mode-requirements");
+    const login = await page
+      .locator(".mode-entry .sign-in-actions a")
+      .getAttribute("href");
+    assert.equal(new URL(login, page.url()).searchParams.get("weiter"), path);
+    assert.equal(
+      await page.locator(".mode-entry .sign-in-actions button").count(),
+      Number(mode === "training"),
     );
-    await page.evaluate(() => document.fonts.ready);
+    const note = await page.locator(".mode-requirements").innerText();
+    if (mode === "training") assert.match(note, /Gastrunde/);
+    else assert.match(note, /E-Mail-Adresse/);
+    assert.equal(note.includes("öffentliches Profil"), mode === "ranked");
+    for (const profile of ["private", true]) {
+      const gated = mode === "ranked" && profile === "private";
+      await visit(
+        path,
+        gated ? ".entry-buttons button" : ".core-configuration .core-form",
+        profile,
+      );
+      if (gated) {
+        assert.equal(await page.locator(".entry-tile .core-form").count(), 0);
+        await page
+          .getByRole("button", { name: "Profil für Ranked freigeben" })
+          .click();
+        await page.getByRole("button", { name: "Öffentlich spielen" }).click();
+        await page.locator(".entry-tile .core-form select").waitFor();
+      }
+      assert.equal(new URL(page.url()).search, "?modus=" + mode);
+      assert.equal(await page.locator(".sign-in-actions").count(), 0);
+    }
   }
-  return { page, visit };
-}
+});
 
 // Use actual decoded scene pixels. Measure every pixel under each line box
 // after removing the ink, including glows and gradients behind the text.

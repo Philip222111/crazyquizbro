@@ -1,16 +1,20 @@
+import { learningSchema } from "@mindclash/shared/learning";
 import {
-  TRAINING_PATH,
-  type BotSummary,
-  type TrainingAvailability,
-  type TrainingConfig,
-  type TrainingStatistics,
-  type trainingPresets,
-} from "@mindclash/shared/training";
-import type { GameAck } from "@mindclash/shared/game";
-import { api, object } from "../api-client";
+  ackResponseSchema,
+  availabilitySchema,
+  catalogSchema,
+  statisticsResponseSchema,
+} from "@mindclash/shared/responses";
+import { TRAINING_PATH, type TrainingConfig } from "@mindclash/shared/training";
+import { api, object, ApiClientError } from "../api-client";
 
-type Catalog = { bots: BotSummary[]; presets: typeof trainingPresets };
-const data = <T>(value: unknown) => object(object(value).data) as unknown as T;
+const decode =
+  <T>(schema: { parse: (value: unknown) => T }) =>
+  (value: unknown) => {
+    const response = object(value);
+    if (response.success !== true) throw new ApiClientError("invalid");
+    return schema.parse(response.data);
+  };
 const access = (id: string, signal?: AbortSignal) => ({
   authenticated: true,
   expectedAccount: id,
@@ -18,19 +22,29 @@ const access = (id: string, signal?: AbortSignal) => ({
   retry: false,
 });
 export const trainingApi = {
+  learning: (id: string, signal: AbortSignal) =>
+    api.get(
+      TRAINING_PATH + "/learning",
+      decode(learningSchema),
+      access(id, signal),
+    ),
   catalog: (id: string, signal: AbortSignal) =>
-    api.get(TRAINING_PATH + "/catalog", data<Catalog>, access(id, signal)),
+    api.get(
+      TRAINING_PATH + "/catalog",
+      decode(catalogSchema),
+      access(id, signal),
+    ),
   statistics: (id: string, signal: AbortSignal) =>
     api.get(
       TRAINING_PATH + "/statistics",
-      data<TrainingStatistics>,
+      decode(statisticsResponseSchema),
       access(id, signal),
     ),
   available: (id: string, config: TrainingConfig, signal: AbortSignal) =>
     api.post(
       TRAINING_PATH + "/availability",
       config,
-      data<TrainingAvailability>,
+      decode(availabilitySchema(config.questionCount)),
       access(id, signal),
     ),
   start: (
@@ -42,7 +56,7 @@ export const trainingApi = {
     api.post(
       TRAINING_PATH + "/matches",
       { config, requestId },
-      data<GameAck>,
+      decode(ackResponseSchema),
       access(id, signal),
     ),
   repeat: (
@@ -54,7 +68,7 @@ export const trainingApi = {
     api.post(
       TRAINING_PATH + "/matches/" + encodeURIComponent(matchId) + "/repeat",
       { requestId },
-      data<GameAck>,
+      decode(ackResponseSchema),
       access(id, signal),
     ),
 };

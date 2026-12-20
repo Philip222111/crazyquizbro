@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Ellipsis, Search, Swords, UserPlus } from "lucide-react";
 import type {
@@ -15,6 +15,15 @@ import { useRead } from "./useRead";
 import { coreApi } from "./core-api";
 import { Pilot } from "./Pilot";
 import { OpenTriviaCredit } from "./QuestionLanguage";
+
+// WebKit may leave focus on the previous field after a pointer click.
+// Dialog records the focused opener before calling showModal().
+export function openFriendDialog(setOpen: (open: boolean) => void) {
+  return (event: MouseEvent<HTMLButtonElement>) => {
+    event.currentTarget.focus({ preventScroll: true });
+    setOpen(true);
+  };
+}
 
 export function Identity({ player }: { player: CoreFriend }) {
   const avatar = player.details?.avatar;
@@ -232,7 +241,7 @@ export function More({
         variant="ghost"
         className="friend-more"
         label={t("Weitere Aktionen für {name}", { name: player.displayName })}
-        onClick={() => setOpen(true)}
+        onClick={openFriendDialog(setOpen)}
       >
         <Ellipsis size={26} aria-hidden="true" />
       </IconButton>
@@ -288,7 +297,7 @@ export function Challenge({
         variant="outline"
         className="friend-challenge"
         disabled={disabled}
-        onClick={() => setOpen(true)}
+        onClick={openFriendDialog(setOpen)}
       >
         {t("Herausfordern")}
       </Button>

@@ -18,37 +18,67 @@ test(
       reducedMotion: "reduce",
     });
     page.setDefaultTimeout(65000);
-    const tree = page.waitForResponse(
-      (r) => r.url() === base + "/api/v1/categories/tree",
-    );
-    await page.goto(base + "/universe");
-    const response = await tree;
-    assert.equal(response.status(), 200);
-    const { data } = await response.json();
-    assert.equal(data.length, 24);
+    let worlds;
+    await t.test("catalog reachable and complete", async () => {
+      const [response] = await Promise.all([
+        page.waitForResponse(
+          (r) => r.url() === base + "/api/v1/categories/tree",
+        ),
+        page.goto(base + "/universe"),
+      ]);
+      assert.equal(response.status(), 200);
+      worlds = (await response.json()).data;
+      assert.equal(new Set(worlds.map((w) => w.slug)).size, 24);
+      assert.equal(worlds.length, 24);
+    });
+    await t.test("equal counts in all six languages", () => {
+      assert.ok(worlds?.length);
+      for (const topic of worlds.flatMap((w) => [w, ...w.children])) {
+        const counts = supportedLocales.map(
+          (l) => topic.trainingCounts[l] ?? 0,
+        );
+        assert.equal(new Set(counts).size, 1, topic.slug);
+      }
+    });
+    await t.test("release target of 1000 playable questions per world", () => {
+      assert.ok(worlds?.length);
+      const short = worlds.filter((w) =>
+        supportedLocales.some((l) => !(w.trainingCounts[l] >= 1000)),
+      );
+      assert.deepEqual(
+        short.map((w) => w.slug),
+        [],
+      );
+    });
     const notices = new Set();
     for (const code of supportedLocales) {
-      assert.ok(
-        data.every((w) => w.trainingCounts[code] >= 1000),
-        code,
-      );
-      await page.locator(".top-language select").selectOption(code);
-      await page.waitForFunction(
-        (l) => document.documentElement.lang.startsWith(l),
-        code,
-      );
-      notices.add(await page.locator(".trial-notice").innerText());
-      assert.ok(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      );
+      await t.test(code + " trial notice", async () => {
+        await page.locator(".top-language select").selectOption(code);
+        await page.waitForFunction(
+          (l) => document.documentElement.lang.startsWith(l),
+          code,
+        );
+        notices.add(await page.locator(".trial-notice").innerText());
+      });
+      await t.test(code + " fits viewport", async () => {
+        assert.equal(await page.locator("html").getAttribute("lang"), code);
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+      });
     }
-    assert.equal(notices.size, 6);
-    await page.goto(base);
-    const start = page.locator(".quick-play button");
-    await start.click({ trial: true });
-    await page.setViewportSize({ width: 1366, height: 768 });
-    await start.click({ trial: true });
+    await t.test("distinct trial labels", () => assert.equal(notices.size, 6));
+    await t.test(
+      "quick start actionable without creating a match",
+      async () => {
+        await page.goto(base);
+        const start = page.locator(".quick-play button");
+        await start.click({ trial: true });
+        await page.setViewportSize({ width: 1366, height: 768 });
+        await start.click({ trial: true });
+      },
+    );
   },
 );

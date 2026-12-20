@@ -1,3 +1,4 @@
+import { learning } from "../apps/server/dist/game/learning.js";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
@@ -304,3 +305,147 @@ test(
     }
   },
 );
+
+test("K01–07 completed solo, ranked and show records distinguish ties, new rules, UTC periods and owners", async (t) => {
+  const {
+    db,
+    ids: [user, other],
+  } = await isolated(t, 2);
+  const base = new Date("2026-12-20T23:59:00Z");
+  const later = (seconds) => new Date(+base + seconds * 1000);
+  const read = (n = 55, owner = user) =>
+    db.$transaction((tx) => learning(tx, owner, later(n)));
+  const insert = async (
+    second,
+    score,
+    answerMs = 15000,
+    language = "de",
+    scoringVersion = "V1",
+  ) => {
+    const matchId = randomUUID(),
+      participantId = randomUUID();
+    await db.match.create({
+      data: {
+        id: matchId,
+        creatorId: user,
+        ruleVersion: "test",
+        scoringVersion,
+        mode: "RANKED",
+        ranked: true,
+        status: "COMPLETED",
+        gamePhase: "COMPLETED",
+        endedAt: later(second),
+        gameConfig: {
+          mode: "RANKED",
+          capacity: 2,
+          language,
+          questionCount: 5,
+          answerMs,
+        },
+      },
+    });
+    await db.matchParticipant.create({
+      data: {
+        id: participantId,
+        matchId,
+        playerId: user,
+        score,
+        correctCount: 5,
+        gamePhase: "FINISHED",
+        outcome: "WON",
+      },
+    });
+    await db.matchResult.create({
+      data: { matchId, participantId, outcome: "WON", ratingDelta: 4 },
+    });
+    await db.coreRating.upsert({
+      where: { userId: user },
+      create: { userId: user, value: 1304, matches: 1 },
+      update: { value: { increment: 4 }, matches: { increment: 1 } },
+    });
+    return matchId;
+  };
+  const start = await insert(1, 25);
+  assert.deepEqual((await read()).records, [
+    {
+      mode: "RANKED",
+      matchId: start,
+      score: 25,
+      count: 5,
+      seconds: 15,
+      improved: false,
+      teamSize: 1,
+    },
+  ]);
+  await insert(2, 25, 15000, "pt");
+  assert.equal((await read()).records[0].matchId, start);
+  const best = await insert(3, 30);
+  assert.equal((await read()).records[0].improved, true);
+  assert.equal((await read()).records[0].matchId, best);
+  await insert(4, 20, 10000);
+  assert.equal((await read()).records[0].improved, false);
+  await insert(5, 35, 15000, "de", "V2");
+  assert.equal((await read()).records[0].improved, false);
+  const snapshot = await read();
+  assert.equal(snapshot.today, 5);
+  assert.equal(snapshot.weekDays, 1);
+  assert.equal(snapshot.perfect, 5);
+  assert.equal(snapshot.seasonWins, 5);
+  assert.equal(snapshot.trends.week.before, 1300);
+  assert.equal(snapshot.trends.season.before, 1000);
+  assert.equal(snapshot.trends.season.after, 1020);
+  assert.equal((await read(60)).today, 0);
+  assert.equal((await read(60)).weekDays, 0);
+  assert.equal((await read(60)).trends.month.matches, 5);
+  assert.deepEqual(await read(), snapshot);
+  assert.equal((await read(55, other)).records.length, 0);
+  const seat = randomUUID(),
+    roomId = randomUUID();
+  await db.quizshowRoom.create({
+    data: {
+      id: roomId,
+      hostSeat: seat,
+      code: "EEEEEEEEEE",
+      language: "en",
+      phase: "RESULTS",
+      expiresAt: later(90),
+      state: {},
+      seats: {
+        create: {
+          id: seat,
+          userId: user,
+          name: "Test",
+          avatar: "test",
+          seenAt: base,
+        },
+      },
+    },
+  });
+  const show = async (run, reached, rules) =>
+    db.quizshowResult.create({
+      data: {
+        roomId,
+        run,
+        endedAt: later(10 + run),
+        standings: [{ id: seat, reached, ...(rules ? { rules } : {}) }],
+      },
+    });
+  await show(1, 15);
+  assert.equal((await read()).pyramidBest, null);
+  await show(2, 10, { jokers: true });
+  await show(3, 10, { jokers: true });
+  assert.equal((await read()).pyramidBest.run, 2);
+  await show(4, 11, { jokers: true });
+  assert.deepEqual((await read()).pyramidBest, {
+    roomId,
+    run: 4,
+    improved: true,
+  });
+  await show(5, 6, { jokers: false });
+  assert.deepEqual((await read()).pyramidBest, {
+    roomId,
+    run: 5,
+    improved: false,
+  });
+  assert.equal((await read(55, other)).pyramid, 0);
+});

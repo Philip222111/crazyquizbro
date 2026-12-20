@@ -71,7 +71,7 @@ test("UTC rotation, tab-only practice and server explanation in two time zones",
         (await time.innerText()).includes(expected),
         await time.innerText(),
       );
-      assert.equal(await page.locator(".daily-card [role=status]").count(), 0);
+      assert.equal(await page.locator(".daily-feedback [role=status]").textContent(), "");
     }
     const tips = first.locator(".tip-card");
     const introduction = await tips.locator("p").innerText();
@@ -83,7 +83,7 @@ test("UTC rotation, tab-only practice and server explanation in two time zones",
       await advance.evaluate((button) => button.matches(":focus-visible")),
     );
     await first.locator(".daily-grid button").first().press("Enter");
-    const result = first.locator(".daily-card [role=status]");
+    const result = first.locator(".daily-card [role=status] .daily-reason");
     await result.waitFor();
     assert.ok((await result.innerText()).includes(start.reveal.equation));
     await first.reload();
@@ -103,7 +103,7 @@ test("UTC rotation, tab-only practice and server explanation in two time zones",
         await page.locator(".daily-grid [aria-disabled=false]").count(),
         4,
       );
-      assert.equal(await page.locator(".daily-card [role=status]").count(), 0);
+      assert.equal(await page.locator(".daily-feedback [role=status]").textContent(), "");
     }
     await context.close();
   }

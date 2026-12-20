@@ -3,10 +3,16 @@ import { gameCoins, masteryGoal } from "@mindclash/shared/game";
 import { BotEscalation } from "./BotEscalation";
 import { decisiveCriterion } from "./decision";
 import { MatchReward } from "./MatchReward";
+import { PilotReaction } from "./PilotReaction";
 import { categoryName } from "../i18n/categories";
+import { difficultyLabels, outcomeLabels } from "../i18n/questionLabels";
 import { useI18n } from "../i18n/LanguageProvider";
 import {
   Check,
+  Compass,
+  Crosshair,
+  Gauge,
+  ListChecks,
   Clock3,
   Flag,
   Radio,
@@ -16,7 +22,6 @@ import {
 } from "lucide-react";
 import { profileAccents, profileDefaults } from "@mindclash/shared";
 import type {
-  AnswerOutcome,
   GameResult,
   GameSnapshot,
   ParticipantPhase,
@@ -28,16 +33,11 @@ import { usePoints } from "./MatchScore";
 import type { MatchSession } from "./useMatch";
 import { difficultyNames, behaviorLabels } from "../training/BotPicker";
 
-export const difficultyLabels = {
-  EASY: "Einfach",
-  MEDIUM: "Mittel",
-  HARD: "Schwierig",
-  EXPERT: "Experte",
-};
-export const outcomeLabels: Record<AnswerOutcome, string> = {
-  CORRECT: "Richtig",
-  INCORRECT: "Falsch",
-  TIMEOUT: "Zeit abgelaufen",
+const botIcons = {
+  METHODICAL: ListChecks,
+  SPEED_FOCUSED: Gauge,
+  BALANCED: Compass,
+  SPECIALIST: Crosshair,
 };
 
 export const phases: Record<ParticipantPhase, string> = {
@@ -172,6 +172,7 @@ export function Participants({
         {ordered.map(
           ({ id, name, phase, avatar, banner, accent, total, bot, team }) => {
             const owned = id === presentation.ownParticipantId;
+            const BotIcon = bot && botIcons[bot.behavior];
             const key = Object.hasOwn(profileAccents, accent)
               ? (accent as keyof typeof profileAccents)
               : profileDefaults.accent;
@@ -191,19 +192,25 @@ export function Participants({
                       : label(phases[phase])}
                   </small>
                   {team && <small>{t("Team {team}", { team })}</small>}
-                  {bot && (
-                    <small>
-                      {snapshot.round?.phase === "QUESTION_ACTIVE"
-                        ? bot.answered
-                          ? t("Antwort abgegeben")
-                          : t("Überlegt")
-                        : snapshot.round?.resolution
-                          ? bot.answered
-                            ? t("Runde abgeschlossen")
-                            : t("Zeit abgelaufen")
-                          : label(behaviorLabels[bot.behavior])}
+                  {bot && BotIcon && (
+                    <small className="match-bot-style">
+                      <BotIcon size={15} aria-hidden="true" />
+                      {label(behaviorLabels[bot.behavior])}
                     </small>
                   )}
+                  {bot &&
+                    (snapshot.round?.phase === "QUESTION_ACTIVE" ||
+                      snapshot.round?.resolution) && (
+                      <small>
+                        {snapshot.round?.phase === "QUESTION_ACTIVE"
+                          ? bot.answered
+                            ? t("Antwort abgegeben")
+                            : t("Überlegt")
+                          : bot.answered
+                            ? t("Runde abgeschlossen")
+                            : t("Zeit abgelaufen")}
+                      </small>
+                    )}
                 </div>
                 {showScores && !presentation.pyramid && (
                   <span
@@ -405,9 +412,16 @@ export function MatchCompletion({
   const pyramid = result?.pyramid;
   const teamGame = !!snapshot.presentation.teamSize;
   const criterion = decisiveCriterion(ranking, snapshot.presentation);
+  const outfit = snapshot.presentation.participants.find(
+    (player) => player.id === snapshot.presentation.ownParticipantId,
+  )?.outfit;
   return (
     <section className="match-stage match-finish">
-      <Flag className="match-stage-emblem" size={42} aria-hidden="true" />
+      {place && place.outcome !== "SOLO" && !pyramid ? (
+        <PilotReaction mood={place.outcome} outfit={outfit} />
+      ) : (
+        <Flag className="match-stage-emblem" size={42} aria-hidden="true" />
+      )}
       <h1>
         {t(
           pyramid

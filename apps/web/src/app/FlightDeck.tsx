@@ -13,7 +13,7 @@ import { Button } from "../components/ui";
 import { QuickPlay } from "./QuickPlay";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useCoreFeatures } from "./CoreFeatures";
-import { CoreProgress, GuestResult } from "./CoreOnlinePages";
+import { lazy, Suspense } from "react";
 import { Daily } from "./Daily";
 import { LaunchSite } from "./LaunchSite";
 import "./flight.css";
@@ -25,6 +25,13 @@ import {
   suits,
 } from "./useInventory";
 import { colors } from "./Gear";
+
+const CoreProgress = lazy(async () => ({
+  default: (await import("./CoreOnlinePages")).CoreProgress,
+}));
+const GuestResult = lazy(async () => ({
+  default: (await import("./CoreOnlinePages")).GuestResult,
+}));
 
 export function FlightDeck({ name }: { name: string }) {
   const { t } = useI18n();
@@ -127,7 +134,9 @@ export function FlightDeck({ name }: { name: string }) {
               <UserRound size={17} aria-hidden />
               <bdi>{name}</bdi>
             </Link>
-            <CoreProgress compact />
+            <Suspense fallback={null}>
+              <CoreProgress compact />
+            </Suspense>
           </>
         ) : state.status === "guest" ? (
           <>
@@ -139,7 +148,13 @@ export function FlightDeck({ name }: { name: string }) {
                 {t("Konto erstellen")}
               </Link>
             </div>
-            <GuestResult key={account} account={account} />
+            {account ? (
+              <Suspense fallback={null}>
+                <GuestResult key={account} account={account} />
+              </Suspense>
+            ) : (
+              <span>{t("Melde dich für deine Spielstatistik an.")}</span>
+            )}
           </>
         ) : null}
         {error && (

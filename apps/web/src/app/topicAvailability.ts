@@ -1,5 +1,5 @@
 import { type Locale, type CategoryNode } from "@mindclash/shared";
-import { nativeNames } from "../i18n/messages";
+import { nativeNames, translate } from "../i18n/messages";
 
 export function topicPlayable(node: CategoryNode, locale: Locale) {
   if (!node.trainingCounts) return undefined;
@@ -12,7 +12,14 @@ export function topicSummary(
   preferred: Locale,
 ) {
   if (!node.trainingCounts) return undefined;
+  const count = node.trainingCounts[preferred] ?? 0;
   return topicPlayable(node, preferred)
-    ? nativeNames[preferred] + " · " + node.trainingCounts[preferred]
-    : empty;
+    ? nativeNames[preferred] + " · " + count
+    : nativeNames[preferred] +
+        " · " +
+        count +
+        "/5 " +
+        translate(preferred, "Fragen") +
+        " · " +
+        empty;
 }

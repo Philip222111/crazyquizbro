@@ -62,12 +62,12 @@
   align-items: center;
   gap: 0.4rem;
   min-height: var(--touch-target);
-  color: #e3ddff;
+  color: var(--scene-focus);
   font-size: var(--text-sm);
   text-underline-offset: 0.2em;
 }
 .dash-hero-jump:hover { text-decoration: underline; }
-.dash-hero :focus-visible { outline-color: #e3ddff; }
+.dash-hero :focus-visible { outline-color: var(--scene-focus); }
 [data-background="off"] .dash-hero::before,
 [data-quality="low"] .dash-hero::before { background: none; }
 .dash-section-head {

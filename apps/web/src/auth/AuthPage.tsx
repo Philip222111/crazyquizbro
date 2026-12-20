@@ -92,6 +92,15 @@ function AuthForm({ title, path }: { title: string; path: string }) {
       /^\/match\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(destination))
       ? destination
       : "/";
+  function continueTo(path: string) {
+    if (next === "/") return path;
+    return (
+      path +
+      (path.includes("?") ? "&" : "?") +
+      "weiter=" +
+      encodeURIComponent(next)
+    );
+  }
   useEffect(() => {
     if (token)
       history.replaceState(
@@ -151,7 +160,11 @@ function AuthForm({ title, path }: { title: string; path: string }) {
           </p>
         )}
         {path === "/verify-email" && !verify ? (
-          <EmailVerification initial={hint} sent={pendingEmail && !!hint} />
+          <EmailVerification
+            initial={hint}
+            sent={pendingEmail && !!hint}
+            loginPath={continueTo("/login")}
+          />
         ) : wantsEmail && mail !== "ready" ? (
           mail === "loading" ? (
             <p role="status">{t("Wird geladen …")}</p>
@@ -191,7 +204,7 @@ function AuthForm({ title, path }: { title: string; path: string }) {
         ) : finished ? (
           <div role="status">
             <p>{label(finished)}</p>
-            <Link to="/login">{t("Zur Anmeldung")}</Link>
+            <Link to={continueTo("/login")}>{t("Zur Anmeldung")}</Link>
           </div>
         ) : reset && !token ? (
           <p role="alert">
@@ -213,7 +226,9 @@ function AuthForm({ title, path }: { title: string; path: string }) {
                   });
                   if (step.step === "email") {
                     auth.emailHint.current = step.email;
-                    void navigate("/verify-email", { replace: true });
+                    void navigate(continueTo("/verify-email"), {
+                      replace: true,
+                    });
                   } else setChallenge(step);
                 } else if (register) {
                   await authApi.action("register", {
@@ -223,7 +238,7 @@ function AuthForm({ title, path }: { title: string; path: string }) {
                     ...checkPassword(get),
                   });
                   auth.emailHint.current = get("email");
-                  void navigate("/verify-email?bestaetigung=1", {
+                  void navigate(continueTo("/verify-email?bestaetigung=1"), {
                     replace: true,
                   });
                 } else if (reset) {
@@ -342,16 +357,18 @@ function AuthForm({ title, path }: { title: string; path: string }) {
         )}
         <nav aria-label={t("Kontoaktionen")} className="auth-links">
           {!login && path !== "/verify-email" && !finished && (
-            <Link to="/login">{t("Zur Anmeldung")}</Link>
+            <Link to={continueTo("/login")}>{t("Zur Anmeldung")}</Link>
           )}
           {login && (
             <>
-              <Link to="/register">{t("Registrieren")}</Link>
+              <Link to={continueTo("/register")}>{t("Registrieren")}</Link>
               <Link to="/forgot-password">{t("Passwort vergessen")}</Link>
             </>
           )}
           {(login || verify) && (
-            <Link to={verificationRequest}>{t("E-Mail-Code anfordern")}</Link>
+            <Link to={continueTo(verificationRequest)}>
+              {t("E-Mail-Code anfordern")}
+            </Link>
           )}
         </nav>
       </Card>

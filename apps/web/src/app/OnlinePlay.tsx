@@ -179,7 +179,7 @@ export function OnlinePlay({
                   (next) => {
                     acceptQueue(next, true);
                     if (next.status === "idle")
-                      void navigate("/play?modus=training");
+                      void navigate("/play?modus=training&goal=bots");
                   },
                 )
               }
@@ -194,7 +194,7 @@ export function OnlinePlay({
             <p role="status">
               {t("Die Suche ist beendet. Du kannst erneut suchen.")}{" "}
               {training && (
-                <Link to="/play?modus=training">
+                <Link to="/play?modus=training&goal=bots">
                   {t("Training gegen Bots")}
                 </Link>
               )}

@@ -132,6 +132,11 @@ export class TrainingController {
     );
     return this.engine.practice(actor, matchId, requestId, topicId);
   }
+  @Get("learning")
+  learning(@Req() request: Request) {
+    this.enabled();
+    return this.engine.learning(requestIdentity(request));
+  }
   @Get("statistics")
   statistics(@Req() request: Request) {
     this.enabled();

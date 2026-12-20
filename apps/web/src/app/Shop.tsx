@@ -21,6 +21,7 @@ import {
 } from "@mindclash/shared/game";
 import { useAuth } from "../auth/AuthProvider";
 import { useI18n } from "../i18n/LanguageProvider";
+import { shopEstimate } from "../i18n/shopEstimate";
 import { equipmentStatus } from "./inventoryUpdate";
 import { previewItem, rememberPreview } from "./shopPreview";
 import { useCoreFeatures } from "./CoreFeatures";
@@ -58,7 +59,7 @@ export default function Shop() {
 function Wardrobe({ id }: { id: string }) {
   const { state } = useAuth();
   const { t, locale } = useI18n();
-  const { shop, pending, change, error, reload } = useInventory(id);
+  const { shop, pending, change, error, reload } = useInventory(id, true);
   const [params, setParams] = useSearchParams();
   const requested = params.get("tab");
   const tab =
@@ -93,6 +94,7 @@ function Wardrobe({ id }: { id: string }) {
         active.offsetLeft - (list.clientWidth - active.clientWidth) / 2;
     }
   }, [slot, tab]);
+  const cost = (item: Cosmetic) => shop?.prices?.[item.id] ?? item.price;
   const owned = (item: Cosmetic) =>
     !item.price || shop?.owned.includes(item.id);
   const equipped = (item: Cosmetic) =>
@@ -104,15 +106,16 @@ function Wardrobe({ id }: { id: string }) {
       (tab === "locker"
         ? owned(item)
         : filtered
-          ? !owned(item) && item.price <= shop.balance
+          ? !owned(item) && cost(item) <= shop.balance
           : item.price > 0),
   );
   const selected =
     filtered && !items.includes(requestedItem)
       ? (items[0] ?? cosmeticById.get(outfit[slot] ?? "") ?? classic(slot))
       : requestedItem;
-  const { price } = selected;
-  const confirm = confirmation === selected.id;
+  const price = cost(selected);
+  const quote = [selected.id, price, shop?.balance].join("/");
+  const confirm = confirmation === quote;
   const preview = { ...outfit, [slot]: selected.id };
   const suit = selectedVariant(preview, "suit");
   function pick(item: Cosmetic, view: Tab = tab) {
@@ -138,6 +141,10 @@ function Wardrobe({ id }: { id: string }) {
   const name = (item: Cosmetic) => (item.price ? item.name : t("Standard"));
   const format = new Intl.NumberFormat(locale);
   const shortfall = price - (shop?.balance ?? 0);
+  const estimate =
+    shortfall > 0 && features.training
+      ? shopEstimate(locale, shortfall)
+      : undefined;
   const busy = pending || state.status === "initializing" || (!!id && !shop);
   const coin = (value: number) => (
     <span className="credits">
@@ -147,12 +154,13 @@ function Wardrobe({ id }: { id: string }) {
   );
   async function apply() {
     if (!owned(selected) && !confirm) {
-      ask(selected.id);
+      ask(quote);
       return;
     }
     const updated = await change({
       action: owned(selected) ? "equip" : "buy",
       item: selected.id,
+      expectedPrice: owned(selected) ? undefined : price,
     });
     ask(undefined);
     if (updated) {
@@ -300,6 +308,12 @@ function Wardrobe({ id }: { id: string }) {
                   <div className="missing">
                     {t("Fehlende Coins")} {coin(shortfall)}
                   </div>
+                  {estimate && (
+                    <p className="shop-estimate" aria-live="polite">
+                      <strong>{estimate.games}</strong>
+                      {estimate.assumption} · {estimate.coins} {t("Coins")}
+                    </p>
+                  )}
                   {(features.training || features.online) && (
                     <Link
                       className="ds-button ds-button--primary shop-buy"
@@ -417,7 +431,7 @@ function Wardrobe({ id }: { id: string }) {
                     ) : owned(item) ? (
                       <span>{t("Gekauft")}</span>
                     ) : (
-                      coin(item.price)
+                      coin(cost(item))
                     )}
                   </span>
                 </button>

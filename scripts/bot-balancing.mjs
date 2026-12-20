@@ -19,6 +19,7 @@ const started = performance.now();
 for (const [index, difficulty] of botDifficulties.entries()) {
   const groups = new Map();
   const personalities = new Map();
+  const behaviors = new Map();
   const times = [];
   let correct = 0,
     timeouts = 0,
@@ -55,6 +56,15 @@ for (const [index, difficulty] of botDifficulties.entries()) {
       if (plan) times.push(plan.delay);
       else timeouts++;
       if (outcome === "CORRECT") correct++;
+      const behavior = behaviors.get(bot.behavior) ?? {
+        attempts: 0,
+        correct: 0,
+        delays: [],
+      };
+      behavior.attempts++;
+      behavior.correct += Number(outcome === "CORRECT");
+      if (plan) behavior.delays.push(plan.delay);
+      behaviors.set(bot.behavior, behavior);
       for (const [map, key] of [
         [groups, "Welt " + question.root],
         [groups, "Stufe " + question.difficulty],
@@ -101,12 +111,31 @@ for (const [index, difficulty] of botDifficulties.entries()) {
     perfect: perfect / 1000,
     breakdown: Object.fromEntries(groups),
     personalities: Object.fromEntries(personalities),
+    behaviors: Object.fromEntries(
+      Array.from(behaviors, ([style, { attempts, correct, delays }]) => [
+        style,
+        {
+          attempts,
+          accuracy: correct / attempts,
+          medianMs: delays.sort((a, b) => a - b)[Math.floor(delays.length / 2)],
+        },
+      ]),
+    ),
   };
   rows.push(row);
   console.log(JSON.stringify(row));
 }
 if (!rows.every((row, i) => !i || row.accuracy > rows[i - 1].accuracy))
   throw new Error("Difficulty accuracy does not increase");
+if (
+  !rows.every(
+    ({ behaviors: b }) =>
+      b.SPEED_FOCUSED.medianMs < b.BALANCED.medianMs &&
+      b.BALANCED.medianMs < b.METHODICAL.medianMs &&
+      b.SPECIALIST.medianMs > 0,
+  )
+)
+  throw new Error("Unexpected bot reaction times");
 console.log(
   JSON.stringify({
     simulations: 50000,

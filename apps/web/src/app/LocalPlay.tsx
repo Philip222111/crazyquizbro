@@ -11,12 +11,13 @@ import {
   difficulty,
   trainingConfig,
   trainingSelection,
-  type TrainingFormat,
+  trainingFormat,
   type TrainingRequest,
 } from "./trainingSelection";
 import { useTrainingAvailability } from "./useTrainingAvailability";
 import { Button, Card } from "../components/ui";
-import { topicPlayable } from "./topicAvailability";
+import { topicPlayable, topicSummary } from "./topicAvailability";
+import { playAccess } from "../i18n/playAccess";
 import { useI18n } from "../i18n/LanguageProvider";
 import { errorLabel, uncertain } from "../match/api";
 import { trainingApi } from "../training/api";
@@ -43,8 +44,10 @@ export function LocalPlay({
   const { t, label, locale: language, busy: languageBusy } = useI18n();
   const navigate = useNavigate();
   const worlds = useCoreWorlds();
+  const [saved] = useState(() => savedOptions(account));
+  const [format, setFormat] = useState(() => trainingFormat(saved, request));
   const [selection, setSelection] = useState(() =>
-    trainingSelection(savedOptions(account), request),
+    trainingSelection(saved, request),
   );
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -55,15 +58,14 @@ export function LocalPlay({
     try {
       localStorage.setItem(
         "mindclash.core." + account + ".training",
-        JSON.stringify(selection),
+        JSON.stringify({ ...selection, format }),
       );
     } catch {
       /* Preference stays available for the current visit. */
     }
-  }, [account, selection]);
+  }, [account, selection, format]);
   const topics = flattenWorlds(worlds.nodes ?? []);
   const topic = topics.find(({ id }) => id === selection.topic);
-  const [format, setFormat] = useState<TrainingFormat>("bots");
   const count =
     format === "sprint" ? soloPresets.sprint.questionCount : selection.count;
   const formats = {
@@ -75,6 +77,26 @@ export function LocalPlay({
     ? undefined
     : trainingConfig(selection, format, language, topic);
   const checked = useTrainingAvailability(account, config);
+  // The discovery count cannot establish eligibility for this language and timer.
+  // Check the broader world separately, without replacing the selected topic.
+  const parent =
+    topic?.parentId &&
+    checked.available !== undefined &&
+    checked.available < count
+      ? topics.find((item) => item.id === topic.parentId)
+      : undefined;
+  const parentSelection = parent && {
+    ...selection,
+    topic: parent.id,
+    count: 5 as const,
+    level: "all" as const,
+  };
+  const parentPool = useTrainingAvailability(
+    account,
+    parentSelection && !languageBusy
+      ? trainingConfig(parentSelection, format, language, parent)
+      : undefined,
+  );
   const invalid = !!selection.topic && !!worlds.nodes && !topic;
   const alternative = invalid
     ? { ...selection, topic: "", count: 5 as const, level: "all" as const }
@@ -219,6 +241,8 @@ export function LocalPlay({
                 {item.name}
                 {topicPlayable(item, language) === undefined &&
                   " · " + t("Bestand unbekannt")}
+                {topicPlayable(item, language) === false &&
+                  " · " + topicSummary(item, t("In Vorbereitung"), language)}
               </option>
             ))}
           </select>
@@ -299,6 +323,22 @@ export function LocalPlay({
           }}
         >
           {t("Solo · Entspannt")} · 5 {t("Fragen")}
+        </Button>
+      )}
+      {parent && parentSelection && (parentPool.available ?? 0) >= 5 && (
+        <Button
+          data-parent-topic={parent.id}
+          variant="outline"
+          disabled={busy}
+          onClick={() => setSelection(parentSelection)}
+        >
+          {playAccess[language].parent} · {parent.name} ·{" "}
+          {t("5 Fragen · Alle Stufen")}
+        </Button>
+      )}
+      {parent && parentPool.error && (
+        <Button variant="outline" onClick={parentPool.reload}>
+          {parent.name} · {t("Fragenbestand prüfen")}
         </Button>
       )}
       {alternative && (samePool || (broader.available ?? 0) >= 5) && (

@@ -1,3 +1,4 @@
+import { profileExportSchema } from "../packages/shared/dist/responses.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
@@ -8,6 +9,7 @@ import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
 import {
   actorFor,
   clockFixture,
+  editFixture,
   getPinned,
   publishFixture,
   subcategory,
@@ -58,6 +60,7 @@ test(
       config,
       {
         timeout = false,
+        delays = [],
         recover = false,
         cancel = false,
         existing,
@@ -124,6 +127,7 @@ test(
           return matchId;
         }
         if (!timeout) {
+          if (delays.length) clock.forward(delays.shift());
           const optionId = pinned.snapshot.options.find(
             ({ isCorrect }) => isCorrect,
           ).id;
@@ -131,13 +135,22 @@ test(
             requestId: id(),
             optionId,
           });
-          assert.equal((await engine.get(actor, matchId)).round.phase, "RESOLVED");
+          assert.equal(
+            (await engine.get(actor, matchId)).round.phase,
+            "RESOLVED",
+          );
           for (const plan of privateRows.filter(({ fireAt }) => !!fireAt)) {
             const simulated = await db.playerAnswer.findFirstOrThrow({
-              where: { matchQuestionId: pinned.id, participantId: plan.participantId },
+              where: {
+                matchQuestionId: pinned.id,
+                participantId: plan.participantId,
+              },
             });
             assert.equal(simulated.answer.optionId, plan.optionId);
-            assert.equal(simulated.responseTimeMs, +plan.fireAt - +new Date(live.round.opensAt));
+            assert.equal(
+              simulated.responseTimeMs,
+              +plan.fireAt - +new Date(live.round.opensAt),
+            );
           }
         }
         for (let step = 0; step < 5; step++) {
@@ -233,11 +246,24 @@ test(
     const { ProfilesService } =
       await import("../apps/server/dist/profiles/profiles.service.js");
     const profiles = new ProfilesService(env.database);
-    const exportAccount = (cookie) => profileRequest(env.server, "me/export", { cookie });
+    const exportAccount = (cookie) =>
+      profileRequest(env.server, "me/export", { cookie });
     const ownResponse = await exportAccount(users.editor.cookie);
     assert.equal(ownResponse.status, 200);
     assert.equal(ownResponse.headers.get("cache-control"), "no-store");
     const ownExport = ownResponse.data;
+    assert.deepEqual(profileExportSchema.parse(ownExport), ownExport);
+    assert.equal(
+      profileExportSchema.safeParse({ ...ownExport, version: 2 }).success,
+      false,
+    );
+    assert.equal(
+      profileExportSchema.safeParse({
+        ...ownExport,
+        activity: { ...ownExport.activity, sessions: [{}] },
+      }).success,
+      false,
+    );
     const outsiderExport = await exportAccount(users.player.cookie);
     assert.equal(outsiderExport.status, 200);
     assert.deepEqual(outsiderExport.data.matches, []);
@@ -296,19 +322,146 @@ test(
       { available: 4, maximum: 4, canStart: true },
     );
 
-    await publishFixture(db, users.editor, users.admin, child.id, { difficulty: "EASY" });
+    const fifth = await publishFixture(
+      db,
+      users.editor,
+      users.admin,
+      child.id,
+      { difficulty: "EASY" },
+    );
     for (const preset of Object.values(soloPresets)) {
-      await play({ questionCount: 5, bots: [], autoStart: true, categoryIds: [child.id], ...preset });
+      await play({
+        questionCount: 5,
+        bots: [],
+        autoStart: true,
+        categoryIds: [child.id],
+        ...preset,
+      });
     }
-    const historicalParticipation = () => db.matchParticipant.findFirstOrThrow({
-      where: { matchId: solo, playerId: actor.user.id },
-      select: {
-        playerId: true,
-        score: true,
-        results: true,
-        answers: { orderBy: { id: "asc" } },
-      },
+    const learning = await engine.learning(actor);
+    assert.equal(learning.worlds.length, 1);
+    assert.equal(learning.worlds[0].facts, 5);
+    assert.equal(learning.worlds[0].mastered, false);
+    assert.ok(learning.pace.some((p) => p.timeouts > 0));
+    assert.deepEqual((await engine.learning(outsider)).worlds, []);
+    assert.deepEqual(await engine.learning(actor), learning);
+    assert.ok(!JSON.stringify(learning).includes("correctOption"));
+    const due = {
+      ...configuration("SOLO_STANDARD"),
+      reviewMistakes: true,
+      spacedReview: true,
+    };
+    assert.equal(
+      (await engine.trainingAvailability(outsider, due)).available,
+      0,
+    );
+    await db.authenticationSession.updateMany({
+      where: { id: { in: [actor.sessionId, outsider.sessionId] } },
+      data: { expiresAt: new Date(clock.timestamp() + 30 * 86400000) },
     });
+    const pending = async () =>
+      (await engine.trainingAvailability(actor, due)).available;
+    assert.equal(await pending(), 0);
+    await play(configuration("SOLO_STANDARD", [], { questionCount: 5 }), {
+      timeout: true,
+    });
+    assert.equal(await pending(), 5);
+    assert.equal(
+      (await engine.trainingAvailability(actor, { ...due, language: "pt" }))
+        .available,
+      0,
+    );
+    for (const hours of [24, 72, 168]) {
+      await play({ ...due, questionCount: 5 });
+      assert.equal(await pending(), 0);
+      clock.forward(hours * 3600000 - 1);
+      assert.equal(await pending(), 0);
+      clock.forward(1);
+      assert.equal(await pending(), 5);
+    }
+    await play({ ...due, questionCount: 5 });
+    clock.forward(8 * 86400000);
+    assert.equal(await pending(), 0);
+    assert.deepEqual(
+      (await clock.newWorker().learning(actor)).worlds,
+      (await engine.learning(actor)).worlds,
+    );
+    const timed = configuration("SOLO_STANDARD", [], {
+      answerMs: 10000,
+      questionCount: 5,
+    });
+    const timedId = await play(timed, { delays: [102, 102, 450, 1300, 9998] });
+    const pace = (await engine.learning(actor)).pace.find(
+      (row) => row.mode === "SOLO_STANDARD" && row.seconds === 10,
+    );
+    assert.deepEqual(pace, {
+      mode: "SOLO_STANDARD",
+      seconds: 10,
+      median: 450,
+      answered: 5,
+      incorrect: 0,
+      timeouts: 0,
+    });
+    await play(timed, { timeout: true });
+    assert.equal(await pending(), 5);
+    const before = await getPinned(db, timedId);
+    const retired = before.find((q) => q.questionId !== fifth.id);
+    const corrected = "Überarbeitetes Beispiel zur isolierten Prüfung.";
+    await editFixture(
+      db,
+      fifth.id,
+      { ...fifth.draft, explanation: corrected },
+      users.editor.id,
+    );
+    assert.equal(await pending(), 5);
+    await db.$transaction(async (tx) => {
+      const where = { id: fifth.id };
+      await tx.question.update({ where, data: { status: "IN_REVIEW" } });
+      const review = await tx.questionReview.create({
+        data: {
+          questionId: fifth.id,
+          version: 2,
+          status: "APPROVED",
+          reviewerId: users.admin.id,
+          comment: "Isolierte Revision",
+        },
+      });
+      await tx.question.update({
+        where,
+        data: { status: "APPROVED", reviewedAt: review.reviewedAt },
+      });
+      await tx.question.update({
+        where,
+        data: { status: "PUBLISHED", publishedVersion: 2 },
+      });
+    });
+    await db.question.update({
+      where: { id: retired.questionId },
+      data: { status: "ARCHIVED", publishedVersion: null },
+    });
+    assert.equal(await pending(), 4);
+    const fresh = await play({ ...due, questionCount: 4 });
+    assert.ok(
+      (await getPinned(db, fresh)).every(
+        (q) => q.questionId !== retired.questionId,
+      ),
+    );
+    const replacement = (await getPinned(db, fresh)).find(
+      (q) => q.questionId === fifth.id,
+    );
+    assert.equal(replacement.questionVersion, 2);
+    assert.equal(replacement.snapshot.explanation, corrected);
+    assert.deepEqual(await getPinned(db, timedId), before);
+    const historicalParticipation = () =>
+      db.matchParticipant.findFirstOrThrow({
+        where: { matchId: solo, playerId: actor.user.id },
+        select: {
+          playerId: true,
+          score: true,
+          results: true,
+          answers: { orderBy: { id: "asc" } },
+        },
+      });
     const history = await historicalParticipation();
     assert.equal(history.results.length, 1);
     assert.equal(history.answers.length, 2);
@@ -320,10 +473,12 @@ test(
     assert.equal(removal.status, 200);
     assert.equal((await exportAccount(users.editor.cookie)).status, 401);
     assert.equal(
-      (await db.user.findUniqueOrThrow({
-        where: { id: actor.user.id },
-        select: { status: true },
-      })).status,
+      (
+        await db.user.findUniqueOrThrow({
+          where: { id: actor.user.id },
+          select: { status: true },
+        })
+      ).status,
       "ANONYMIZED",
     );
     assert.deepEqual(await historicalParticipation(), history);
@@ -380,6 +535,5 @@ test(
       "GAME_POOL_INSUFFICIENT",
     );
     assert.equal((await route(users.player, "statistics")).data.matches, 0);
-
   },
 );

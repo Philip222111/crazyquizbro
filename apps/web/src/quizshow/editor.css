@@ -1,10 +1,10 @@
 .ds-dialog:has(.room-editor) {
-  --editor-edge: #796792;
-  --editor-fill: #221e39;
+  --editor-edge: var(--scene-border);
+  --editor-fill: var(--card);
   color-scheme: dark;
-  color: #f8f6ff;
+  color: var(--scene-text);
   background: linear-gradient(120deg, #1c1933, #101125 75%);
-  border: 1px solid #9380bc;
+  border: 1px solid var(--scene-control-edge);
   box-shadow:
     0 24px 100px #04031399,
     0 0 32px #905deb22;
@@ -24,13 +24,13 @@
 }
 .ds-dialog:has(.room-editor) .ds-dialog-heading button {
   flex: none;
-  color: white;
+  color: var(--action-ink);
   border-radius: 50%;
-  background: #17132ddd;
-  border: 1px solid #9f90bd;
+  background: var(--scene-field);
+  border: 1px solid var(--scene-control-edge);
 }
 .ds-dialog:has(.room-editor) .ds-dialog-heading button:hover {
-  background: #433463;
+  background: var(--scene-control-hover);
 }
 .room-editor,
 .room-editor form {
@@ -58,7 +58,7 @@
 .rule-switches > div,
 .rule-group {
   background: #ffffff07;
-  border: 1px solid #48405f;
+  border: 1px solid var(--scene-divider);
   border-radius: var(--radius-sm);
 }
 .rule-capacity,
@@ -73,7 +73,7 @@
 .rule-group summary svg {
   width: 1.25rem;
   flex: none;
-  color: #cebaff;
+  color: var(--primary-light);
 }
 .rule-grid .entry-visibility svg {
   color: inherit;
@@ -81,7 +81,7 @@
 .room-editor
   .entry-visibility
   button:not(:disabled):hover:not([aria-pressed="true"]) {
-  background: #362c51;
+  background: var(--scene-control);
 }
 .rule-capacity {
   justify-content: space-between;
@@ -91,22 +91,22 @@
   display: grid;
   grid-template-columns: 44px 3.2rem 44px;
   align-items: center;
-  background: #120f22;
+  background: var(--scene-field);
   border-radius: 0.9rem;
   border: 1px solid var(--editor-edge);
 }
 .rule-stepper .ds-button {
-  background: #33274e;
-  color: #eddbff;
+  background: var(--scene-control);
+  color: var(--scene-text);
   border-radius: 0.8rem;
 }
 .rule-stepper .ds-button:enabled:hover {
-  background: #503879;
+  background: var(--scene-control-hover);
 }
 .rule-stepper input {
   appearance: textfield;
   text-align: center;
-  color: white;
+  color: var(--action-ink);
   font-size: 1.25rem;
   font-weight: 800;
   background: transparent;
@@ -143,12 +143,12 @@
 .rule-switches .ds-switch span {
   flex: none;
   order: 1;
-  background: #26243c;
-  border-color: #9389ab;
+  background: var(--scene-control);
+  border-color: var(--scene-control-edge);
 }
 .rule-switches .ds-switch input:checked + span {
-  background: #7947d6;
-  border-color: #c6a8ff;
+  background: var(--scene-selected);
+  border-color: var(--scene-focus);
 }
 .rule-switches .ds-switch input {
   right: 1rem;
@@ -158,8 +158,8 @@
 }
 .rule-switches > div:has(input:enabled):hover,
 .rule-group:not([open]):hover {
-  border-color: #b59cde;
-  background: #33284d;
+  border-color: var(--scene-control-edge);
+  background: var(--scene-control);
 }
 .rule-group {
   margin-top: 0.7rem;
@@ -177,7 +177,7 @@
 }
 .rule-group summary strong {
   margin-left: auto;
-  color: #decaff;
+  color: var(--scene-focus);
   font-size: 0.88rem;
   font-weight: 700;
 }
@@ -189,10 +189,10 @@
   margin: 0;
   padding: 0 1rem 0.7rem;
   font-size: 0.93rem;
-  color: #d1cbe6;
+  color: var(--scene-muted);
 }
 .room-editor [role="alert"] {
-  color: #ffbfae;
+  color: var(--danger);
 }
 .room-editor :is(.rule-worlds, .rule-timers) {
   display: grid;
@@ -208,7 +208,7 @@
   line-height: 1.25;
 }
 .rule-worlds svg {
-  color: var(--world-accent, #decdff);
+  color: var(--world-accent, var(--scene-focus));
   flex: none;
 }
 .rule-worlds .ds-button:first-child,
@@ -234,11 +234,11 @@
   min-height: 44px;
   min-width: 0;
   width: 100%;
-  background: #121227;
-  border: 1px solid #9785bc;
+  background: var(--scene-field);
+  border: 1px solid var(--scene-control-edge);
   border-radius: var(--radius-sm);
   font: inherit;
-  color: #fff;
+  color: var(--action-ink);
 }
 .identity-fields {
   display: grid;
@@ -255,7 +255,7 @@
   opacity: 1;
 }
 .room-editor :focus-visible {
-  outline: 3px solid #dbc2ff;
+  outline: 3px solid var(--scene-focus);
   outline-offset: 2px;
 }
 @media (max-width: 39rem) {

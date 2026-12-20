@@ -13,7 +13,7 @@
 .showcase {
   display: grid;
   min-width: 0;
-  color: #f5f5ff;
+  color: var(--scene-text);
   overflow-wrap: anywhere;
 }
 .showcase h2,
@@ -40,7 +40,7 @@
 }
 .showcase button:hover,
 .showcase button[aria-expanded="true"] {
-  color: #ffae89;
+  color: var(--launch-hover);
 }
 .star-banner {
   display: grid;
@@ -76,9 +76,6 @@
   margin-bottom: 1rem;
 }
 .portrait {
-  --suit: #ff6859;
-  --bright: #ffdb85;
-  --shade: #a32966;
   --shape: polygon(
     18% 0,
     82% 0,
@@ -102,16 +99,6 @@
   );
   display: grid;
   padding: 5px;
-}
-.portrait[data-suit="1"] {
-  --suit: #2ee6cb;
-  --bright: #ccfffd;
-  --shade: #1267a0;
-}
-.portrait[data-suit="2"] {
-  --suit: #efa5ff;
-  --bright: #ffeeb7;
-  --shade: #7631e7;
 }
 .portrait :is(.pilot, .profile-avatar) {
   width: 100%;
@@ -137,7 +124,7 @@
   align-items: center;
 }
 .tagline > div:first-of-type {
-  color: #ffe38b;
+  color: var(--reward-ink);
   font-weight: 650;
   margin: 0.45rem 0 0.95rem;
 }
@@ -149,7 +136,7 @@
   max-width: 21rem;
 }
 .xp-wrap strong {
-  color: #ffaf90;
+  color: var(--launch-hover);
   font-size: 1.17rem;
 }
 .xp-wrap progress {
@@ -163,11 +150,11 @@
   border-radius: 1rem;
   border: 0;
   appearance: none;
-  background: #484769;
+  background: var(--scene-divider);
   overflow: hidden;
 }
 .showcase progress::-webkit-progress-bar {
-  background: #484769;
+  background: var(--scene-divider);
 }
 .showcase progress::-webkit-progress-value {
   background: linear-gradient(90deg, #ff7067, #ffb080);
@@ -194,7 +181,7 @@
   text-shadow: 0 1px 6px #0a0a20;
 }
 .medallion svg {
-  color: #c0bbf6;
+  color: var(--scene-muted);
   filter: drop-shadow(0 0 11px #8a83ff88);
 }
 .showcase .profile-bio {
@@ -226,7 +213,7 @@
   font: 850 clamp(1.4rem, 2.2vw, 2.35rem) var(--font-display);
 }
 .record-line dt {
-  color: #dfdcf8;
+  color: var(--scene-text);
 }
 .showcase-grid {
   display: grid;
@@ -258,7 +245,7 @@
   flex-wrap: wrap;
 }
 .showcase-label button {
-  color: #ffab89;
+  color: var(--launch-hover);
   font-size: 0.95rem;
 }
 .showcase-label button[aria-expanded="true"] svg {
@@ -319,7 +306,7 @@
   opacity: 0.82;
 }
 .showcase-awards small {
-  color: #dcdcf4;
+  color: var(--scene-muted);
   font-size: 0.82rem;
 }
 .showcase-buttons {

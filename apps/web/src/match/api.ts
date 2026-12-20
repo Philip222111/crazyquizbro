@@ -1,15 +1,14 @@
+import {
+  ackResponseSchema,
+  resultResponseSchema,
+  snapshotSchema,
+} from "@mindclash/shared/responses";
 import { TRAINING_PATH } from "@mindclash/shared/training";
 import {
   GAME_PATH,
-  matchPhases,
-  reviewSchema,
   reportTicketSchema,
   type ReportReason,
-  roundPhases,
-  type GameAck,
   type GameAnswer,
-  type GameResult,
-  type GameSnapshot,
 } from "@mindclash/shared/game";
 import type { ScoringStrategyId } from "@mindclash/shared/scoring";
 import { api, ApiClientError, object } from "../api-client";
@@ -20,30 +19,8 @@ const payload = (value: unknown) => {
   if (response.success !== true) throw new ApiClientError("invalid");
   return object(response.data);
 };
-const versioned = (value: unknown) => {
-  const data = payload(value);
-  if (typeof data.matchId !== "string" || !Number.isSafeInteger(data.version))
-    throw new ApiClientError("invalid");
-  return data;
-};
-function snapshot(value: unknown) {
-  const data = versioned(value);
-  const view = object(data.presentation);
-  const round = data.round === null ? null : object(data.round);
-  if (
-    !matchPhases.some((phase) => phase === data.phase) ||
-    typeof data.serverTime !== "string" ||
-    !Number.isFinite(Date.parse(data.serverTime)) ||
-    !Array.isArray(view.participants) ||
-    !Array.isArray(view.history) ||
-    !Array.isArray(view.difficulties) ||
-    !Array.isArray(view.categories) ||
-    (round && !roundPhases.some((phase) => phase === round.phase))
-  )
-    throw new ApiClientError("invalid");
-  return data as unknown as GameSnapshot;
-}
-const ack = (value: unknown) => versioned(value) as unknown as GameAck;
+const snapshot = (body: unknown) => snapshotSchema.parse(payload(body));
+const ack = (body: unknown) => ackResponseSchema.parse(payload(body));
 const path = (id: string) => GAME_PATH + "/" + encodeURIComponent(id);
 const options = (account: string, signal: AbortSignal) => ({
   authenticated: true,
@@ -58,16 +35,7 @@ export const matchApi = {
   result: (account: string, id: string, signal: AbortSignal) =>
     api.get(
       path(id) + "/result",
-      (value) => {
-        const data = versioned(value);
-        object(data.own);
-        if (data.review !== undefined) {
-          const review = reviewSchema.safeParse(data.review);
-          if (!review.success) throw new ApiClientError("invalid");
-          data.review = review.data;
-        }
-        return data as unknown as GameResult;
-      },
+      (value) => resultResponseSchema.parse(payload(value)),
       options(account, signal),
     ),
   practice: (

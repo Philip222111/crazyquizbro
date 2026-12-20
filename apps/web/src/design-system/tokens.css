@@ -61,6 +61,25 @@
   --ally: light-dark(#006c60, #99e1d3);
   --neutral: light-dark(#4a536b, #c2c7e0);
   --legendary: light-dark(#795518, #ffd397);
+  /* Text and controls over dark game artwork stay light in both schemes. */
+  --scene-text: #f6f6ff;
+  --scene-muted: #d1cbe6;
+  --scene-focus: #e3ddff;
+  --scene-surface: #101127;
+  --scene-border: #66689d;
+  --scene-divider: #48405f;
+  --scene-field: #17132d;
+  --scene-control: #33274e;
+  --scene-control-edge: #ad95da;
+  --scene-control-hover: #4c3772;
+  --scene-selected: #7947d6;
+  --scene-on-accent: #12112b;
+  --scene-success: #91ef9e;
+  --scene-success-surface: #134229;
+  --scene-warning: #fdd39f;
+  --map-grid: #5672931b;
+  --map-label: #111d33;
+  --world-ink-base: #10211c;
   --font-body: Manrope, "Segoe UI", system-ui, sans-serif;
   --font-display: "Space Grotesk", Manrope, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
@@ -112,6 +131,23 @@
   --layer-toast: 8;
   --content-max: 100rem;
   --touch-target: 44px;
+}
+
+/* Illustration paints belong to the suit. Inline paint customizations win. */
+[data-suit] {
+  --bright: #ffdb85;
+  --suit: #ff6859;
+  --shade: #a32966;
+}
+[data-suit="1"] {
+  --bright: #ccfffd;
+  --suit: #2ee6cb;
+  --shade: #1267a0;
+}
+[data-suit="2"] {
+  --bright: #ffeeb7;
+  --suit: #efa5ff;
+  --shade: #7631e7;
 }
 
 :root[data-color-scheme="light"] {

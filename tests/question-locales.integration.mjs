@@ -57,6 +57,7 @@ test("six localized releases share one solution and keep the language, order and
       invitees: [],
     });
   const releases = {};
+  let italian;
   const tomorrow = new Date(clock.timestamp() + 86400000)
     .toISOString()
     .slice(0, 10);
@@ -193,6 +194,7 @@ test("six localized releases share one solution and keep the language, order and
       language === "de" ? undefined : language,
     );
     const [question] = await getPinned(db, matchId);
+    if (language === "it") italian = { matchId, snapshot: question.snapshot };
     assert.equal(question.snapshot.language, language);
     assert.equal(question.snapshot.canonicalId, canonicalId);
     assert.equal(question.snapshot.text, releases[language].draft.text);
@@ -239,7 +241,21 @@ test("six localized releases share one solution and keep the language, order and
     editFixture(db, releases.en.id, { ...en, language: "de" }, editor.id),
     /immutable/,
   );
-  const afterExpiry = new Date(clock.timestamp() + 2 * 86400000);
+  const lastValid = Date.parse(tomorrow + "T23:59:59.999Z");
+  const afterExpiry = new Date(lastValid + 1);
+  for (const offset of [-1, 0, 1]) {
+    const inventory = await trainingAvailability(
+      db,
+      config({ language: "it" }),
+      new Date(lastValid + offset),
+      player.id,
+    );
+    assert.equal(inventory.available, offset === 1 ? 0 : 1);
+  }
+  assert.deepEqual(
+    (await getPinned(db, italian.matchId))[0].snapshot,
+    italian.snapshot,
+  );
   const available = async (language) =>
     (
       await trainingAvailability(

@@ -33,12 +33,29 @@ test("six languages switch without navigation, persist for guests, and follow th
     email: "locale@example.invalid",
     emailVerified: true,
     interestTopics: [],
+    trainingPresets: [],
+    visibilityChosen: true,
+    updatedAt: "2026-01-01T00:00:00Z",
+    complete: 1,
+    joinedAt: "2026-01-01T00:00:00Z",
     avatar: "weltraum",
     banner: "weltraum",
     accent: "violett",
     revision: 1,
-    privacy: {},
-    edit: {},
+    privacy: {
+      publicProfile: false,
+      bio: false,
+      signature: false,
+      interests: false,
+      joinedAt: false,
+    },
+    edit: {
+      displayName: user.displayName,
+      bio: "",
+      avatar: null,
+      banner: null,
+      accent: "violett",
+    },
     knowledge: { favorites: [], loadout: [], interests: [] },
     settings: { language: "fr", showInterestsOnDashboard: true },
   };
@@ -219,7 +236,10 @@ test("six languages switch without navigation, persist for guests, and follow th
     if (requests.length === 1) await retained.promise;
     try {
       await route.fulfill({
-        json: { data: { canStart: false, available: 0, maximum: 0 } },
+        json: {
+          success: true,
+          data: { canStart: false, available: 0, maximum: 0 },
+        },
       });
     } catch (error) {
       if (locale !== "es") throw error;

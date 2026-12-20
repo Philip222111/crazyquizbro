@@ -121,6 +121,7 @@ export const trainingConfigSchema = gameConfigSchema
     trainingMode: z.enum(trainingModes),
     bots: z.array(botChoiceSchema).max(3).default([]),
     ascending: z.boolean().default(false),
+    spacedReview: z.literal(true).optional(),
     reviewMistakes: z.boolean().default(false),
     autoStart: z.literal(true).optional(),
   })
@@ -171,6 +172,8 @@ export const trainingConfigSchema = gameConfigSchema
         "scoringStrategy",
         "Entspanntes Training verwendet Pure Accuracy und eine längere Erklärung",
       );
+    if (config.spacedReview && (!config.reviewMistakes || config.trainingMode !== "SOLO_STANDARD"))
+      problem("spacedReview", "Wiederholung nur im Solo-Fehlertraining");
     if (config.reviewMistakes && config.bots.length)
       problem("reviewMistakes", "Fehlertraining ist solo");
   });

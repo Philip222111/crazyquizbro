@@ -21,6 +21,7 @@ import {
   Challenge,
   Identity,
   More,
+  openFriendDialog,
   PlayerSearch,
 } from "./FriendControls";
 import { showApi } from "../quizshow/api";
@@ -274,7 +275,7 @@ function Friends({ account }: { account: string }) {
         <Button
           className="friend-add"
           disabled={!social}
-          onClick={() => setAdd(true)}
+          onClick={openFriendDialog(setAdd)}
         >
           <UserPlus size={23} aria-hidden="true" />
           {t("Freund hinzufügen")}
@@ -363,7 +364,10 @@ function Friends({ account }: { account: string }) {
                     <UsersRound size={42} aria-hidden="true" />
                     <h2>{query ? noMatch : t("Noch keine Freunde")}</h2>
                     {query && (
-                      <Button variant="outline" onClick={() => setAdd(true)}>
+                      <Button
+                        variant="outline"
+                        onClick={openFriendDialog(setAdd)}
+                      >
                         {t("Spieler suchen")}
                       </Button>
                     )}

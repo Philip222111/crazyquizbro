@@ -1,5 +1,13 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[QL2 · Überarbeitung nach der Einzelprüfung](TASK_QUIZ_REDAKTION.md)
+
+[QL · Einzelprüfung nach Quizleitfaden](TASK_QUIZ_LEITFADEN.md)
+
+[SHOW85 · Gesamter Fragenbestand und vier Qualitätsziele](TASK_QUIZSHOW_85.md)
+
+[AUD19 · A01–Z05 und C-R1](TASK_AUDIT_19.md) · [Abnahme je Arbeitspaket](../acceptance/AUDIT_19.md)
+
 [LAY-01 bis LAY-05 · Stabile Bedienung und Einblendungen](TASK_STABLE_LAYOUT.md) · [Abnahme und Messungen](../acceptance/STABLE_LAYOUT.md)
 
 [NAME-01 bis NAME-12 · Automatische Moderation von Spielernamen](TASK_NAME_MODERATION.md) · [Abnahme und Grenzen](../acceptance/NAME_MODERATION.md)

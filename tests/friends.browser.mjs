@@ -76,13 +76,13 @@ test(
               ...user,
               email: "test@example.invalid",
               emailVerified: true,
-              interestTopics: [],
+              interestTopics: [],               trainingPresets: [], visibilityChosen:true, updatedAt:"2026-01-01T00:00:00Z", complete:1,joinedAt:"2026-01-01T00:00:00Z",
               avatar: "weltraum",
               banner: "weltraum",
               accent: "violett",
               revision: 1,
-              privacy: {},
-              edit: {},
+              privacy: {publicProfile:false,bio:false,signature:false,interests:false,joinedAt:false},
+              edit: {displayName:user.displayName,bio:"",avatar:null,banner:null,accent:"violett"},
               knowledge: { favorites: [], loadout: [], interests: [] },
               settings: { language, showInterestsOnDashboard: true },
             }
@@ -169,13 +169,16 @@ test(
         axe.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
         [],
       );
-      await page.locator(".friend-challenge").first().click();
+      const invite = page.locator(".friend-challenge").first();
+      await invite.click();
       await page.getByRole("button", { name: "Send invitation" }).click();
       await page.getByRole("dialog").getByRole("alert").waitFor();
       assert.equal(challenge.inviteUserId, "fixture-glo");
       assert.equal(challenge.capacity, 2);
       assert.equal(challenge.mode, "UNRANKED");
       await page.keyboard.press("Escape");
+      await page.getByRole("dialog").waitFor({ state: "hidden" });
+      assert.ok(await invite.evaluate((n) => n === document.activeElement));
     }
     await page.setViewportSize({ width: 390, height: 844 });
     language = "de";
@@ -184,13 +187,16 @@ test(
     await page.getByText("Privates Profil", { exact: false }).waitFor();
     await overflow();
     assert.equal(await page.locator(".friend-status,.friend-level").count(), 0);
-    await page.getByRole("button", { name: "Freund hinzufügen" }).click();
+    const add = page.getByRole("button", { name: "Freund hinzufügen" });
+    await add.click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("searchbox").fill("Test");
     await dialog.getByRole("button", { name: "Suchen", exact: true }).click();
     await dialog.getByText(/Keine Treffer/).waitFor();
     await overflow();
     await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.ok(await add.evaluate((n) => n === document.activeElement));
     social.friends = [];
     await page.reload();
     await page.getByText("Noch keine Freunde").waitFor();

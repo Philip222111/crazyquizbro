@@ -1,5 +1,19 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import { Prisma } from "@prisma/client";
+import {
+  activePlayer,
+  blockedPairs,
+  friendKey,
+  rankedPlayer,
+  requireFriend,
+} from "./online-membership.js";
+import { selectOpponents, unavailablePlayers } from "./core-opponents.js";
+export {
+  activePlayer,
+  blockedPairs,
+  friendKey,
+  requireFriend,
+  selectOpponents,
+};
 import { Injectable } from "@nestjs/common";
 import { asLocale, type Locale } from "@mindclash/shared";
 import {
@@ -22,11 +36,7 @@ import { PrismaService } from "../database/prisma.service.js";
 import { activeMemberships, createMatch, matchLimit } from "./creation.js";
 import { stateConflict } from "./domain.js";
 import { startCreatedMatch } from "./lifecycle.js";
-import {
-  gameLanguage,
-  sharedDuelPool,
-  trainingAvailability,
-} from "./questions.js";
+import { gameLanguage, trainingAvailability } from "./questions.js";
 import {
   account,
   databaseClock,
@@ -42,51 +52,6 @@ import {
 } from "./store.js";
 
 const waitMs = 3 * 60_000;
-const rankedGap = 250;
-export const activePlayer = {
-  status: "ACTIVE",
-  emailVerified: true,
-  profile: { isNot: null },
-} as const;
-const rankedPlayer = {
-  ...activePlayer,
-  guest: false,
-  settings: { profileVisibility: "PUBLIC" },
-} as const;
-export const friendKey = (one: string, other: string) =>
-  [one, other].sort().join(":");
-
-export async function blockedPairs(
-  tx: Tx,
-  ids: string[],
-  others: string[] = ids,
-) {
-  const rows = await tx.coreBlock.findMany({
-    where: {
-      OR: [
-        { userId: { in: ids }, blockedId: { in: others } },
-        { userId: { in: others }, blockedId: { in: ids } },
-      ],
-    },
-    select: { userId: true, blockedId: true },
-  });
-  return new Set(
-    rows.map(({ userId, blockedId }) => friendKey(userId, blockedId)),
-  );
-}
-
-export async function requireFriend(tx: Tx, id: string, userId: string) {
-  const friendship = await tx.coreFriendship.findUnique({
-    where: { id: friendKey(id, userId) },
-  });
-  if (
-    !friendship?.accepted ||
-    (await blockedPairs(tx, [id], [userId])).size ||
-    !(await tx.user.count({ where: { ...activePlayer, id: userId } }))
-  )
-    throw gameNotFound();
-}
-
 function onlineConfig(
   mode: OnlineGameConfig["mode"],
   capacity: number,
@@ -125,114 +90,6 @@ function activeOnlineMatch(tx: Tx, id: string) {
     select: { matchId: true },
     orderBy: { joinedAt: "desc" },
   });
-}
-
-// Mirror activeOnlineMatch and activeMemberships in one query per page, including
-// invited online players but excluding invitations from the membership quota.
-async function unavailablePlayers(tx: Tx, ids: string[]) {
-  const rows = await tx.$queryRaw<{ playerId: string }[]>`
-    SELECT p."playerId" FROM "MatchParticipant" p JOIN "Match" m ON m.id=p."matchId"
-    WHERE m."gameDueAt" IS NOT NULL AND p."playerId" IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))})
-    GROUP BY p."playerId"
-    HAVING bool_or(m.mode IN ('UNRANKED', 'RANKED', 'PYRAMID'))
-      OR count(*) FILTER (WHERE m."gamePhase" IS NOT NULL AND p."gamePhase" <> 'INVITED')
-         >= ${gameLimits.activePerParticipant}`;
-  return new Set(rows.map(({ playerId }) => playerId));
-}
-
-const pageSize = 64;
-const pageLimit = 4;
-
-// Keyset pagination bounds time under the shared lock. Team constraints must
-// include players chosen on earlier pages, including mutual blocks and languages.
-export async function selectOpponents(
-  tx: Tx,
-  now: Date,
-  id: string,
-  rating: number,
-  config: OnlineGameConfig,
-  language: Locale,
-) {
-  const { mode, capacity } = config;
-  const members = [id];
-  const choices = new Map<string, Locale>([[id, language]]);
-  let facts: string[] | undefined;
-  let lowest = rating;
-  let highest = rating;
-  let cursor: { userId: string; queuedAt: Date } | undefined;
-  for (let page = 0; page < pageLimit; page++) {
-    const pool: {
-      userId: string;
-      rating: number;
-      language: string;
-      queuedAt: Date;
-    }[] = await tx.coreQueue.findMany({
-      where: {
-        userId: { not: id },
-        mode,
-        capacity,
-        matchId: null,
-        expiresAt: { gt: now },
-        user: mode === "RANKED" ? rankedPlayer : activePlayer,
-        ...(cursor
-          ? {
-              OR: [
-                { queuedAt: { gt: cursor.queuedAt } },
-                { queuedAt: cursor.queuedAt, userId: { gt: cursor.userId } },
-              ],
-            }
-          : {}),
-        ...(mode === "RANKED"
-          ? { rating: { gte: rating - rankedGap, lte: rating + rankedGap } }
-          : {}),
-      },
-      orderBy: [{ queuedAt: "asc" }, { userId: "asc" }],
-      take: pageSize,
-      select: { userId: true, rating: true, language: true, queuedAt: true },
-    });
-    if (!pool.length) break;
-    cursor = pool.at(-1);
-    const ids = pool.map((row) => row.userId);
-    const blocked = await blockedPairs(tx, [...members, ...ids]);
-    const unavailable = await unavailablePlayers(tx, ids);
-    const eligible = pool.filter(
-      ({ userId }) =>
-        !unavailable.has(userId) && !blocked.has(friendKey(id, userId)),
-    );
-    const available = new Set([
-      ...choices.values(),
-      ...eligible.map((row) => asLocale(row.language)),
-    ]);
-    const shared =
-      available.size > 1 ? await sharedDuelPool(tx, now, [...available]) : null;
-    for (const {
-      userId,
-      rating: candidate,
-      language: preference,
-    } of eligible) {
-      if (members.some((other) => blocked.has(friendKey(other, userId))))
-        continue;
-      if (
-        mode === "RANKED" &&
-        Math.max(highest, candidate) - Math.min(lowest, candidate) > rankedGap
-      )
-        continue;
-      const code = asLocale(preference);
-      const languages = new Set(choices.values());
-      if (!languages.has(code) && shared) {
-        const common = shared(languages.add(code));
-        if (common.length < config.questionCount) continue;
-        facts = common;
-      }
-      members.push(userId);
-      choices.set(userId, code);
-      lowest = Math.min(lowest, candidate);
-      highest = Math.max(highest, candidate);
-      if (members.length === capacity) return { members, choices, facts };
-    }
-    if (pool.length < pageSize) break;
-  }
-  return { members, choices, facts };
 }
 
 @Injectable()

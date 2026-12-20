@@ -97,6 +97,8 @@ test("Q3-017 game cues across both audio services, mute and returning to a tab",
   const page = await isolated(t);
   await page.goto("/settings?bereich=Audio");
   await page.getByRole("switch", { name: "Activate audio" }).check();
+  const supported = await page.evaluate(() => typeof AudioContext === "function");
+  if (!supported) t.diagnostic("No native AudioContext. Checking silent fallback in both services.");
   const checks = await page.evaluate(async () => {
     const { audio } = await import("/src/audio/AudioService.ts");
     const { showAudio } = await import("/src/quizshow/show-audio.ts");
@@ -127,9 +129,9 @@ test("Q3-017 game cues across both audio services, mute and returning to a tab",
   });
   for (const result of checks)
     assert.deepEqual(result, {
-      input: true,
-      confirmation: true,
-      disconnected: true,
+      input: supported,
+      confirmation: supported,
+      disconnected: supported,
       deferred: 0,
       muted: false,
     });

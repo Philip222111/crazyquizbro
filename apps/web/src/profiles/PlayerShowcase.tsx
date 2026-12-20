@@ -1,3 +1,5 @@
+import { StudyPanel } from "../training/StudyPanel";
+import { learningText } from "../i18n/learning";
 import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { profileAccents, type OwnProfile } from "@mindclash/shared";
@@ -173,12 +175,18 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
   const rank = value?.rank;
   const stats = value?.milestones;
   const [details, select] = useState<"history" | "stats">();
-  const title =
-    value &&
-    stats &&
-    badges(value)
-      .filter(([, , , n, goal]) => n >= goal)
-      .at(-1);
+  const key = "mindclash-title:" + profile.id;
+  const [preferred, choose] = useState(() => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  });
+  const earned = value
+    ? badges(value).filter(([, , , n, goal]) => n >= goal)
+    : [];
+  const title = earned.find((entry) => entry[1] === preferred) ?? earned.at(-1);
   const number = new Intl.NumberFormat(locale);
   const format = (n: number | undefined) =>
     n === undefined ? "—" : number.format(n);
@@ -289,6 +297,29 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
           <div className="showcase-grid">
             <section>
               <Awards value={value} />
+              {title && (
+                <label className="study-title">
+                  {learningText[locale].title}{" "}
+                  <select
+                    value={title[1]}
+                    onChange={(event) => {
+                      const name = event.target.value;
+                      choose(name);
+                      try {
+                        localStorage.setItem(key, name);
+                      } catch {
+                        /* The choice lasts for this page. */
+                      }
+                    }}
+                  >
+                    {earned.map(([, name]) => (
+                      <option key={name} value={name}>
+                        {t(name)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <div className="showcase-buttons">
                 <button
                   aria-expanded={details === "history"}
@@ -364,6 +395,7 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
           )}
         </>
       )}
+      {training && <StudyPanel key={profile.id} position={rank?.position} />}
       {profile.interestTopics.length > 0 && (
         <section className="more-stats">
           <h2>{t("Wissenspass")}</h2>

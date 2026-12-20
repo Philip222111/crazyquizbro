@@ -242,7 +242,6 @@ export function useMatch(account: string, id: string) {
   async function send(command: Intent) {
     const scope = lifecycle.current;
     if (!scope || intent.current?.pending || !navigator.onLine) return;
-    const confirmAnswer = audio.cueForCurrentView("answerLocked");
     showAction({ intent: command, pending: true });
     let message: string | undefined;
     try {
@@ -264,7 +263,6 @@ export function useMatch(account: string, id: string) {
             );
       if (scope.signal.aborted || intent.current?.intent !== command) return;
       showAction({ intent: command, pending: false, version: ack.version });
-      if (command.kind === "answer") confirmAnswer();
     } catch (failure) {
       if (scope.signal.aborted || intent.current?.intent !== command) return;
       message = errorLabel(failure);

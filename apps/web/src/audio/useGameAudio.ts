@@ -28,12 +28,13 @@ export function useGameAudio(
     };
   }, [service]);
   useEffect(() => {
+    if (!connected) baseline.current = true;
     if (wasConnected.current && !connected && enabled && !document.hidden)
       void service.play("connectionLost");
     wasConnected.current = connected;
   }, [service, connected, enabled]);
   return useEffectEvent(() => {
-    if (document.hidden) return false;
+    if (document.hidden || !connected) return false;
     const signal = !baseline.current;
     baseline.current = false;
     return enabled && signal;

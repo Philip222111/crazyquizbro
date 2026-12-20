@@ -11,6 +11,7 @@ import { useAuthAction } from "../auth/AuthFields";
 import { authApi } from "../auth/auth-api";
 import { Button, Card } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
+import { playAccess } from "../i18n/playAccess";
 import { useCoreFeatures } from "./CoreFeatures";
 import { OnlinePlay } from "./OnlinePlay";
 import { PyramidEntry } from "../quizshow/PyramidEntry";
@@ -20,7 +21,7 @@ import "./core.css";
 import "./play-art.css";
 
 export default function CorePlay() {
-  const { t, label } = useI18n();
+  const { t, label, locale } = useI18n();
   const [params] = useSearchParams();
   const features = useCoreFeatures();
   const { state, authenticated, refresh } = useAuth();
@@ -47,6 +48,7 @@ export default function CorePlay() {
     topic,
     mastery: params.get("goal") === "bonus",
     quickFallback: params.get("goal") === "quick",
+    botsOnly: params.get("goal") === "bots",
     opponent: params.get("bot"),
   };
   const mode = playMode(
@@ -58,6 +60,7 @@ export default function CorePlay() {
   const next = new URLSearchParams();
   if (mode) next.set("modus", mode);
   if (request.quickFallback) next.set("goal", "quick");
+  if (request.botsOnly) next.set("goal", "bots");
   if (request.mastery) next.set("goal", "bonus");
   if (request.opponent) next.set("bot", request.opponent);
   if (topic) next.set("welt", topic);
@@ -167,6 +170,16 @@ export default function CorePlay() {
                 )}
                 {guestStart.error && mode === "training" && (
                   <p role="alert">{guestStart.error}</p>
+                )}
+                {state.status === "guest" && (
+                  <p className="mode-requirements">
+                    {online
+                      ? playAccess[locale].online
+                      : playAccess[locale].guest}
+                    {mode === "ranked" &&
+                      " " +
+                        t("Für Ranked brauchst du ein öffentliches Profil.")}
+                  </p>
                 )}
               </Card>
             ) : mode === "pyramid" ? (

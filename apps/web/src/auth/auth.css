@@ -73,7 +73,7 @@
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--control-border);
   border-radius: 0.4rem;
-  background: var(--card, #121723);
+  background: var(--card);
   color: inherit;
 }
 .auth-mail-notice {

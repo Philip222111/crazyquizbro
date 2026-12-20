@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { fork } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
 import { test } from "node:test";
+import { until } from "./realtime-fixture.mjs";
 import { authEnvironment, request } from "./auth-fixture.mjs";
 import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
 import {
@@ -13,9 +16,52 @@ import { seasonBoard } from "../apps/server/dist/game/core-rating.js";
 import { GameEngine } from "../apps/server/dist/game/engine.js";
 import {
   CORE_PATH,
+  cosmetics,
   GAME_PATH,
   ratingTier,
 } from "../packages/shared/dist/game.js";
+
+async function interruptRankedWorker({ db, schema }, due) {
+  assert.match(schema, /^test_[a-f0-9]{32}$/);
+  await db.$executeRaw`CREATE TABLE "RankedTestGuard" (id int)`;
+  await db.$executeRaw`CREATE OR REPLACE FUNCTION reject_ranked_settlement() RETURNS TRIGGER LANGUAGE plpgsql AS $$
+    BEGIN IF NEW.type = 'MATCH_SCORE_FINALIZED' THEN LOCK TABLE "RankedTestGuard" IN ACCESS EXCLUSIVE MODE; END IF; RETURN NEW; END $$`;
+  await db.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`LOCK TABLE "RankedTestGuard" IN ACCESS SHARE MODE`;
+      const child = fork(
+        new URL("./ranked-settlement-worker.mjs", import.meta.url),
+        [schema, due.toISOString()],
+        {
+          env: { ...process.env, NODE_ENV: "test" },
+          windowsHide: true,
+          stdio: ["ignore", "ignore", "ignore", "ipc"],
+        },
+      );
+      const stopped = once(child, "exit");
+      try {
+        // Wait for the worker to reach the transaction's final event. Only
+        // inspect locks on this fixture's table, never another database session.
+        await until(
+          async () => {
+            const [row] = await tx.$queryRaw`SELECT EXISTS (
+          SELECT 1 FROM pg_locks WHERE relation='"RankedTestGuard"'::regclass
+            AND mode='AccessExclusiveLock' AND NOT granted
+        ) AS waiting`;
+            return row.waiting;
+          },
+          10000,
+          30,
+        );
+        assert.ok(child.kill("SIGKILL"));
+      } finally {
+        if (!child.killed && child.exitCode === null) child.kill("SIGKILL");
+        await stopped;
+      }
+    },
+    { timeout: 15000 },
+  );
+}
 
 test(
   "Core V1 verifies private lobbies, rematches, rating, matchmaking, and account privacy",
@@ -104,7 +150,13 @@ test(
     const guest = await request(server, "guest", { body: {} });
     assert.equal(guest.status, 200);
     assert.equal(guest.data.guest, true);
+    const prices = Object.fromEntries(
+      cosmetics
+        .filter((item) => item.price)
+        .map((item) => [item.id, item.price]),
+    );
     assert.deepEqual(await good(guest, "/shop"), {
+      prices,
       balance: 0,
       owned: [],
       outfit: {},
@@ -179,7 +231,7 @@ test(
       assert.ok(time);
       await engine.advanceDue();
     }
-    async function finish(matchId, participants) {
+    async function finish(matchId, participants, interrupt = false) {
       const questions = await getPinned(db, matchId);
       assert.equal(questions.length, 10);
       assert.equal(
@@ -218,7 +270,53 @@ test(
         );
         await tick(matchId);
       }
-      await tick(matchId);
+      if (interrupt) {
+        // This trigger exists only in this test's generated schema. Stop the
+        // settlement after it has attempted its writes, then use fresh workers.
+        assert.match(env.database.schema, /^test_[a-f0-9]{32}$/);
+        const ratings = () =>
+          db.coreRating.findMany({ orderBy: { userId: "asc" } });
+        const original = await ratings();
+        const coins = () =>
+          db.coinEntry.count({ where: { reference: "game:" + matchId } });
+        await db.$executeRaw`CREATE FUNCTION reject_ranked_settlement() RETURNS TRIGGER LANGUAGE plpgsql AS $$
+          BEGIN IF NEW.type = 'MATCH_SCORE_FINALIZED' THEN RAISE EXCEPTION 'Isolated ranked rollback'; END IF; RETURN NEW; END $$`;
+        await db.$executeRaw`CREATE TRIGGER reject_ranked_settlement BEFORE INSERT ON "GameEvent"
+          FOR EACH ROW EXECUTE FUNCTION reject_ranked_settlement()`;
+        await assert.rejects(
+          tick(matchId),
+          (error) =>
+            error instanceof AggregateError &&
+            error.errors.some((cause) =>
+              cause.message.includes("Isolated ranked rollback"),
+            ),
+        );
+        assert.equal(
+          (await engine.get(participants[0], matchId)).phase,
+          "FINISHING",
+        );
+        assert.deepEqual(await ratings(), original);
+        assert.equal(await coins(), 0);
+        assert.equal(await db.matchResult.count({ where: { matchId } }), 0);
+        await interruptRankedWorker(env.database, time);
+        // Dropping the trigger waits for the killed connection to release
+        // its transactional lock before inspecting the persisted state.
+        await db.$executeRaw`DROP TRIGGER reject_ranked_settlement ON "GameEvent"`;
+        assert.deepEqual(await ratings(), original);
+        assert.equal(await coins(), 0);
+        assert.equal(await db.matchResult.count({ where: { matchId } }), 0);
+        const recover = () =>
+          new GameEngine(env.database, async () => time, undefined, undefined, [
+            "RANKED",
+          ]).advanceDue();
+        await Promise.all([recover(), recover()]);
+        await recover();
+        assert.equal(await coins(), participants.length);
+        assert.equal(
+          await db.matchResult.count({ where: { matchId } }),
+          participants.length,
+        );
+      } else await tick(matchId);
       assert.equal(
         (await engine.get(participants[0], matchId)).phase,
         "COMPLETED",
@@ -484,7 +582,7 @@ test(
       "en",
     );
     assert.equal(row.gameConfig.answerMs, 15_000);
-    await finish(duel.matchId, actors.slice(0, 2));
+    await finish(duel.matchId, actors.slice(0, 2), true);
     assert.equal(
       (await game(player, "/" + duel.matchId + "/result")).data.ratingDelta,
       16,
@@ -509,8 +607,25 @@ test(
       (await game(editor, "/" + duel.matchId + "/result")).data.coins,
       40,
     );
-    await Promise.all([buy("paint.ember"), buy("paint.ember")]);
+    for (const expectedPrice of [19, 21]) {
+      const stale = await core(player, "/shop", {
+        action: "buy",
+        item: "paint.ember",
+        expectedPrice,
+      });
+      assert.equal(stale.status, 409);
+      assert.equal((await good(player, "/shop")).balance, 220);
+    }
+    await Promise.all([
+      good(player, "/shop", {
+        action: "buy",
+        item: "paint.ember",
+        expectedPrice: 20,
+      }),
+      buy("paint.ember"),
+    ]);
     assert.deepEqual(await good(player, "/shop"), {
+      prices,
       balance: 200,
       owned: ["paint.ember"],
       outfit: { paint: "paint.ember" },
@@ -688,18 +803,56 @@ test(
       (await good(player, "/queue", { mode: "UNRANKED", capacity: 2 })).status,
       "waiting",
     );
+    const otherNode = await env.node({ CORE_MULTIPLAYER_ENABLED: "true" });
+    const [cancel, entry] = await Promise.all([
+      editorialRequest(otherNode, CORE_PATH + "/queue/cancel", {
+        cookie: player.cookie,
+        body: {},
+      }),
+      good(editor, "/queue", { mode: "UNRANKED", capacity: 2, language: "de" }),
+    ]);
+    assert.ok([200, 201].includes(cancel.status));
+    if (cancel.data.status === "idle") {
+      assert.equal(entry.status, "waiting");
+      assert.equal((await good(player, "/queue")).status, "idle");
+      assert.equal(
+        (await good(player, "/queue", { mode: "UNRANKED", capacity: 2 }))
+          .status,
+        "matched",
+      );
+    } else {
+      assert.equal(cancel.data.status, "matched");
+      assert.deepEqual(cancel.data, entry);
+    }
+    const current = await good(editor, "/queue");
+    assert.equal(current.status, "matched");
+    assert.deepEqual(await good(player, "/queue/cancel", {}), current);
     assert.equal(
-      (
-        await good(editor, "/queue", {
-          mode: "UNRANKED",
-          capacity: 2,
-          language: "de",
-        })
-      ).status,
-      "matched",
+      await db.match.count({
+        where: { mode: "UNRANKED", gameDueAt: { not: null } },
+      }),
+      1,
     );
+    assert.equal(
+      await db.matchParticipant.count({ where: { matchId: current.matchId } }),
+      2,
+    );
+    assert.ok(
+      exported.data.multiplayer.relationships.some(
+        (row) =>
+          row.accepted &&
+          [row.requesterId, row.recipientId].includes(editor.id),
+      ),
+    );
+    const historical = () =>
+      db.matchResult.findMany({
+        where: { matchId: duel.matchId },
+        orderBy: { participantId: "asc" },
+      });
+    const retained = await historical();
+    assert.equal(retained.length, 2);
     const removed = await editorialRequest(
-      server,
+      otherNode,
       "/api/v1/profiles/me/delete-account",
       {
         cookie: player.cookie,
@@ -713,5 +866,20 @@ test(
     );
     assert.equal(await db.coreQueue.count({ where: { userId: player.id } }), 0);
     assert.deepEqual((await good(editor, "/friends")).friends, []);
+    assert.deepEqual(await historical(), retained);
+    assert.equal(await db.coinEntry.count({ where: { userId: player.id } }), 0);
+    assert.equal(await db.equipment.count({ where: { userId: player.id } }), 0);
+    const archived = await db.matchParticipant.findFirstOrThrow({
+      where: { matchId: duel.matchId, playerId: player.id },
+      select: { player: { select: { displayName: true } } },
+    });
+    assert.equal(archived.player.displayName, "Ehemaliger Spieler");
+    assert.equal((await core(player, "/shop")).status, 401);
+    const remaining = await game(editor, "/" + duel.matchId + "/result");
+    assert.equal(remaining.status, 200);
+    assert.equal(remaining.data.ratingDelta, -16);
+    for (const value of [player.username, player.email]) {
+      assert.ok(!JSON.stringify(remaining.data).includes(value));
+    }
   },
 );

@@ -1,15 +1,16 @@
+import { CoreFeatureProvider } from "../app/CoreFeatures";
+import { StudyPanel } from "../training/StudyPanel";
 import { AnswerReview } from "./AnswerReview";
+import { playAccess } from "../i18n/playAccess";
 import { Environment } from "../environments/Environment";
 import { useI18n } from "../i18n/LanguageProvider";
 import { PlayerProvider } from "../profiles/PlayerProvider";
 import { LanguageProvider } from "../i18n/LanguageProvider";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Radio, Settings2 } from "lucide-react";
-import type { GameSnapshot } from "@mindclash/shared/game";
+import { useMatchCues } from "./useMatchCues";
 import { audio } from "../audio/AudioService";
-import { useGameAudio } from "../audio/useGameAudio";
-import type { AudioCue } from "../audio/cues";
 import { AuthProvider, useAuth } from "../auth/AuthProvider";
 import { Button, IconButton, Modal, Switch } from "../components/ui";
 import { worldStyle } from "../design-system/themes";
@@ -29,6 +30,7 @@ import {
 } from "./MatchPanels";
 import { ComboIndicator, ScoreCounter } from "./MatchScore";
 import { QuestionScreen } from "./QuestionScreen";
+import { PilotReaction } from "./PilotReaction";
 import { PyramidBoard } from "./PyramidBoard";
 import { terminal } from "./state";
 import { useMatch } from "./useMatch";
@@ -39,61 +41,6 @@ import { Rematch } from "./LobbyControls";
 import "../app/core.css";
 import "./match.css";
 
-function useMatchCues(
-  snapshot: GameSnapshot | undefined,
-  audible: boolean,
-  connected: boolean,
-) {
-  const shouldSignal = useGameAudio(audio, connected, audible);
-  const previous = useRef<GameSnapshot>(undefined);
-  useEffect(() => {
-    if (!snapshot) return;
-    const signal = shouldSignal();
-    if (snapshot.version === previous.current?.version) return;
-    const before = previous.current;
-    previous.current = snapshot;
-    if (!before || !signal) return;
-    let cue: AudioCue | undefined;
-    let pointsEarned = false;
-    if (snapshot.phase === "COMPLETED") cue = "matchEnd";
-    else if (snapshot.phase === "STARTING" && before.phase !== "STARTING")
-      cue = "matchFound";
-    else if (
-      snapshot.round?.phase === "PREPARING" &&
-      snapshot.round.id !== before.round?.id
-    )
-      cue = "roundEnd";
-    else if (
-      snapshot.round?.phase === "QUESTION_ACTIVE" &&
-      (before.round?.id !== snapshot.round.id ||
-        before.round.phase !== "QUESTION_ACTIVE")
-    )
-      cue = "roundStart";
-    else if (
-      snapshot.round?.resolution &&
-      (before.round?.id !== snapshot.round.id || !before.round.resolution)
-    ) {
-      const pyramid = snapshot.presentation.pyramid;
-      if (pyramid) cue = pyramid.roundCleared ? "correct" : "incorrect";
-      else {
-        const score = snapshot.scoring?.round;
-        pointsEarned = Boolean(score?.total && !score?.milestone);
-        cue = score?.milestone
-          ? "streak"
-          : snapshot.round.resolution.outcome === "CORRECT"
-            ? "correct"
-            : snapshot.round.resolution.outcome === "INCORRECT"
-              ? "incorrect"
-              : "timerExpired";
-      }
-    }
-    if (cue) void audio.play(cue);
-    if (pointsEarned) {
-      const timer = window.setTimeout(audio.cueForCurrentView("points"), 310);
-      return () => window.clearTimeout(timer);
-    }
-  }, [snapshot, audible]);
-}
 function useMotion(prefs: DisplaySettings) {
   const [reduce, setReduce] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -171,9 +118,10 @@ function Brand() {
   );
 }
 function MatchArena({ account, id }: { account: string; id: string }) {
-  const { label, t } = useI18n();
+  const { label, t, locale } = useI18n();
   const { state } = useAuth();
   const session = useMatch(account, id);
+  const reviewRef = useRef<HTMLDetailsElement>(null);
   const { frame, result, resultError, error, link } = session;
   const snapshot = frame?.snapshot;
   useEffect(() => {
@@ -197,7 +145,15 @@ function MatchArena({ account, id }: { account: string; id: string }) {
   const [hidden, setHidden] = useState(document.hidden);
   const navigate = useNavigate();
   const motion = useMotion(prefs);
-  useMatchCues(snapshot, audible, link === "live" || link === "http");
+  useMatchCues(
+    snapshot,
+    audible,
+    link === "live" || link === "http",
+    session.action?.intent.kind === "answer" &&
+      session.action.version !== undefined
+      ? session.action.intent.round
+      : undefined,
+  );
   const completed = terminal(snapshot?.phase);
   const category = snapshot?.round?.category;
   const training = snapshot?.presentation.trainingMode;
@@ -205,6 +161,9 @@ function MatchArena({ account, id }: { account: string; id: string }) {
   const gameMode = snapshot?.presentation.mode;
   const pyramid = snapshot?.presentation.pyramid;
   const teamSize = snapshot?.presentation.teamSize;
+  const outfit = snapshot?.presentation.participants.find(
+    (player) => player.id === snapshot.presentation.ownParticipantId,
+  )?.outfit;
   const modeLabel =
     gameMode === "PYRAMID"
       ? "Pyramide"
@@ -378,11 +337,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                         refresh={session.refresh}
                       >
                         {state.status === "guest" && result && (
-                          <p>
-                            {t(
-                              "Der Link zur letzten Gastrunde bleibt beim Neuladen in diesem Tab erhalten. Mit einem Konto sammelst du ab der Anmeldung deine eigene Statistik.",
-                            )}
-                          </p>
+                          <p>{playAccess[locale].lastRound}</p>
                         )}
                         <div className="ds-actions result-actions">
                           {gameMode === "TRAINING" && result && (
@@ -417,6 +372,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                       </MatchCompletion>
                       {snapshot.phase === "COMPLETED" && result?.review && (
                         <AnswerReview
+                          reviewRef={reviewRef}
                           account={account}
                           matchId={id}
                           practiceEnabled={result.practiceEnabled === true}
@@ -428,12 +384,42 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                           }
                         />
                       )}
+                      {snapshot.phase === "COMPLETED" &&
+                        result &&
+                        gameMode !== "REFERENCE" && (
+                          <CoreFeatureProvider>
+                            <StudyPanel
+                              openReview={
+                                result.review?.some(
+                                  (entry) => entry.explanation,
+                                )
+                                  ? () => {
+                                      const detail = reviewRef.current;
+                                      if (!detail) return;
+                                      detail.open = true;
+                                      detail.querySelector("summary")?.focus();
+                                      detail.scrollIntoView({ block: "start" });
+                                    }
+                                  : undefined
+                              }
+                              key={account + id}
+                              matchId={id}
+                              perfect={
+                                result.own.correct > 0 &&
+                                result.own.incorrect + result.own.timeout === 0
+                              }
+                            />
+                          </CoreFeatureProvider>
+                        )}
                     </>
                   ) : snapshot.phase === "WAITING_FOR_PLAYERS" ||
                     snapshot.phase === "READY" ? (
                     <Preparation snapshot={snapshot} session={session} />
                   ) : snapshot.round?.phase === "PREPARING" ? (
                     <section className="match-stage match-intro">
+                      {snapshot.round.number === 1 && (
+                        <PilotReaction mood="start" outfit={outfit} />
+                      )}
                       <h1>
                         {snapshot.round.number === 1
                           ? t("Match startet")
@@ -458,6 +444,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                   ) : snapshot.round ? (
                     <QuestionScreen
                       key={snapshot.round.id}
+                      outfit={outfit}
                       round={snapshot.round}
                       online={gameMode === "RANKED" || gameMode === "UNRANKED"}
                       score={pyramid ? null : snapshot.scoring}

@@ -49,7 +49,30 @@ test("manual free Render blueprint keeps game flags off and builds from main", (
   assert.match(render, /branch: main\s+autoDeployTrigger: off/);
   assert.match(render, /plan: free/);
   assert.match(render, /quality-release-build\.mjs api/);
+  const disabled = (text, key) => {
+    const lines = text.split(/\r?\n/);
+    const name = "      - key: " + key;
+    const index = lines.indexOf(name);
+    return (
+      index >= 0 &&
+      index === lines.lastIndexOf(name) &&
+      lines[index + 1] === '        value: "false"'
+    );
+  };
   for (const key of ["TRAINING_ENABLED", "CORE_MULTIPLAYER_ENABLED"]) {
-    assert.ok(render.includes(key + '\n        value: "false"'));
+    for (const newline of ["\n", "\r\n"]) {
+      const source = render.trimEnd().replace(/\r?\n/g, newline) + newline;
+      assert.ok(disabled(source, key));
+      assert.ok(!disabled(source, key + "_MISSING"));
+      assert.ok(
+        !disabled(
+          source.replace(
+            key + newline + '        value: "false"',
+            key + newline + '        value: "true"',
+          ),
+          key,
+        ),
+      );
+    }
   }
 });

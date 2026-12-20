@@ -41,7 +41,7 @@
   min-block-size: clamp(14rem, 24vw, 22rem);
   padding: clamp(1rem, 3.5vw, 2.55rem);
   align-items: center;
-  border-color: #514481;
+  border-color: var(--scene-border);
   box-shadow: var(--shadow);
 }
 
@@ -529,7 +529,8 @@
 .core-page .ds-world :is(h2,h3) { font: 700 1rem/1.25 var(--font-display); margin: 0; overflow-wrap: anywhere; }
 .core-world > button {
   top: 50%;
-  transform: translateY(-50%);
+  /* Keep centering independent of the pressed-state transform. */
+  translate: 0 -50%;
   border-radius: var(--action-radius);
   background: var(--action-surface);
 }

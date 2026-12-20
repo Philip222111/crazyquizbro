@@ -30,7 +30,7 @@
   color: var(--text);
   background: linear-gradient(90deg, #0b0e20fa, #12152bd9 46%, #12152b25),
     url("/art/orbital-arena.jpg") 78% 63% / cover;
-  border-color: #66689d;
+  border-color: var(--scene-border);
 }
 .training-hero h2 {
   font: 800 clamp(2.15rem, 5vw, 4.4rem) / 1 var(--font-display);

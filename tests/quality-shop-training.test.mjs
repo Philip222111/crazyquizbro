@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   trainingConfig,
+  trainingFormat,
   trainingSelection,
   alternativeSelection,
 } from "../apps/web/src/app/trainingSelection.ts";
@@ -9,6 +10,31 @@ import { playMode, modeNames } from "../apps/web/src/app/playMode.ts";
 
 const request = { topic: null, mastery: false, opponent: null };
 const defaults = trainingSelection(null, request);
+test("restored solo formats ignore old or invalid storage and respect explicit starts", () => {
+  for (const value of [
+    undefined,
+    null,
+    5,
+    {},
+    { format: "speed" },
+    { format: "toString" },
+  ])
+    assert.equal(trainingFormat(value, request), "bots");
+  for (const format of ["bots", "relaxed", "sprint"]) {
+    assert.equal(trainingFormat({ format }, request), format);
+    for (const override of [
+      { topic: "world" },
+      { mastery: true },
+      { botsOnly: true },
+      { quickFallback: true },
+      { opponent: "ROOKIE" },
+    ])
+      assert.equal(
+        trainingFormat({ format }, { ...request, ...override }),
+        "bots",
+      );
+  }
+});
 test("live mode IDs, legacy URLs and disabled fallback", () => {
   for (const id of Object.keys(modeNames))
     assert.equal(playMode(new URLSearchParams({ modus: id }), false), id);

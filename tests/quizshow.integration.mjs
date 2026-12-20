@@ -418,5 +418,144 @@ test(
       code: "GAME_LIMIT_REACHED",
     });
     assert.equal((await good(host, fullPath)).players.length, 10);
+
+    // F06. Use a complete timed-out solo game for a solo rematch, then a
+    // separate ten-seat run. Only the fixture reads the pinned answer key.
+    const captain = await actorFor(db, host.id);
+    async function advanceReveal(id) {
+      const { dueAt, phase } = await db.quizshowRoom.findUniqueOrThrow({
+        where: { id },
+      });
+      assert.equal(phase, "REVEAL");
+      assert.ok(dueAt);
+      await service.advanceDue(dueAt);
+      return service.snapshot(captain, id);
+    }
+    assert.equal((await advanceReveal(timed)).phase, "RESULTS");
+    await service.change(captain, timed, { kind: "rematch" });
+    for (const [id, members] of [
+      [timed, [captain]],
+      [full, [captain, ...additional.slice(0, 9)]],
+    ]) {
+      const play = (actor, action) => service.change(actor, id, action);
+      await play(captain, {
+        kind: "settings",
+        settings: {
+          ...defaultShowSettings,
+          capacity: members.length,
+          seconds: defaultShowSettings.seconds.map(() => 0),
+        },
+      });
+      let view = await play(captain, { kind: "start" });
+      const before = await db.quizshowResult.count({ where: { roomId: id } });
+      for (let round = 1; round <= 15; round++) {
+        assert.equal(view.round, round);
+        assert.equal(view.phase, "QUESTION");
+        assert.equal(view.reveal, null);
+        assert.ok(
+          view.question.options.every((option) => !("isCorrect" in option)),
+        );
+        const { state } = await db.quizshowRoom.findUniqueOrThrow({
+          where: { id },
+        });
+        const { options } = state.questions[round - 1].primary;
+        const answer = (actor, correct = true) =>
+          play(actor, {
+            kind: "answer",
+            round,
+            option: options.find((option) => option.isCorrect === correct).id,
+          });
+        await answer(captain);
+        if (id === full) {
+          if (round === 1) {
+            const other = await service.snapshot(members[1], id);
+            assert.equal(other.reveal, null);
+            assert.equal(other.submitted, null);
+            assert.equal(
+              other.players.filter((player) => player.submitted).length,
+              1,
+            );
+            await assert.rejects(answer(captain), {
+              code: "GAME_WINDOW_CLOSED",
+            });
+            await db.quizshowSeat.update({
+              where: { id: other.own },
+              data: { seenAt: new Date(Date.now() - 60000) },
+            });
+            const offline = await service.snapshot(captain, id);
+            assert.equal(
+              offline.players.find((player) => player.id === other.own)
+                .connected,
+              false,
+            );
+            const resumed = await service.snapshot(members[1], id, true);
+            assert.equal(
+              resumed.players.find((player) => player.id === other.own)
+                .connected,
+              true,
+            );
+            assert.equal(resumed.own, other.own);
+            assert.equal(resumed.version, other.version);
+          }
+          // One player misses level eleven after securing level ten.
+          for (const actor of members.slice(1)) {
+            if (actor === members[9] && round > 11) continue;
+            await answer(actor, actor !== members[9] || round !== 11);
+          }
+        }
+        view = await advanceReveal(id);
+        if (round === 5 || round === 10)
+          assert.ok(view.players.every((player) => player.secured === round));
+      }
+      assert.equal(view.phase, "RESULTS");
+      assert.equal(
+        view.players.filter((player) => player.status === "JACKPOT").length,
+        id === full ? 9 : 1,
+      );
+      if (id === full)
+        assert.equal(
+          view.players.find((player) => player.status === "OUT").secured,
+          10,
+        );
+      await service.advanceDue();
+      assert.equal(
+        await db.quizshowResult.count({ where: { roomId: id } }),
+        before + 1,
+      );
+      assert.equal(
+        await db.coinEntry.count({
+          where: { reference: "show:" + id + ":" + (before + 1) },
+        }),
+        members.length,
+      );
+      const saved = await db.quizshowResult.findFirstOrThrow({
+        where: { roomId: id, run: before + 1 },
+      });
+      const order = (rows) =>
+        rows.map(({ id, status, secured, correct, averageMs }) => ({
+          id,
+          status,
+          secured,
+          correct,
+          averageMs,
+        }));
+      assert.deepEqual(order(saved.standings), order(view.players));
+      for (const actor of members) {
+        const personal = await service.snapshot(actor, id);
+        assert.deepEqual(order(personal.players), order(saved.standings));
+        const own = saved.standings.find((row) => row.id === personal.own);
+        const credit = await db.coinEntry.findFirstOrThrow({
+          where: {
+            userId: actor.user.id,
+            reference: "show:" + id + ":" + (before + 1),
+          },
+        });
+        assert.equal(credit.amount, own.correct * 10 + 10);
+      }
+      const rematch = await play(captain, { kind: "rematch" });
+      assert.equal(rematch.phase, "LOBBY");
+      assert.equal(rematch.players.length, members.length);
+      assert.equal(rematch.code, view.code);
+    }
   },
 );

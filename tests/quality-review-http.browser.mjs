@@ -273,6 +273,7 @@ test("MC-085 | a 429 Retry-After applies to manual and visibility-triggered read
   const page = await browser.newPage();
   page.setDefaultTimeout(15000);
   const matchId = randomUUID();
+  const participantId = randomUUID();
   const times = [];
   await page.route("**/api/**", (route) => {
     const url = route.request().url();
@@ -295,7 +296,11 @@ test("MC-085 | a 429 Retry-After applies to manual and visibility-triggered read
         });
       return ok({
         matchId,
+        ruleVersion: "fixture-v1",
         serverTime: new Date().toISOString(),
+        startedAt: null,
+        endedAt: new Date().toISOString(),
+        endReason: "HOST_CANCELLED",
         phase: "CANCELLED",
         ownPhase: "ABANDONED",
         version: 1,
@@ -306,6 +311,10 @@ test("MC-085 | a 429 Retry-After applies to manual and visibility-triggered read
         presentation: {
           mode: "TRAINING",
           trainingMode: "SOLO_STANDARD",
+          ownParticipantId: participantId,
+          canStart: false,
+          canCancel: false,
+          comboMultiplierBps: 10000,
           history: [],
           answerMs: 5000,
           categories: [],

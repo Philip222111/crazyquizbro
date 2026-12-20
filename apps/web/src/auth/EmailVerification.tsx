@@ -10,9 +10,11 @@ import { useAuth } from "./AuthProvider";
 export function EmailVerification({
   initial,
   sent,
+  loginPath,
 }: {
   initial: string;
   sent: boolean;
+  loginPath: string;
 }) {
   const { t } = useI18n();
   const auth = useAuth();
@@ -86,7 +88,10 @@ export function EmailVerification({
             throw error;
           }
           auth.emailHint.current = address;
-          void navigate("/login", { replace: true, state: { verified: true } });
+          void navigate(loginPath, {
+            replace: true,
+            state: { verified: true },
+          });
         });
       }}
     >
@@ -175,7 +180,7 @@ export function EmailVerification({
       >
         {editing ? t("Zurück") : t("E-Mail korrigieren")}
       </button>
-      <Link to="/login">{t("Zur Anmeldung")}</Link>
+      <Link to={loginPath}>{t("Zur Anmeldung")}</Link>
     </form>
   );
 }

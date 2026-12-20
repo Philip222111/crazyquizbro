@@ -1,20 +1,22 @@
 import { equation, verifiedSteps } from "./calculation";
 import { PuzzleText } from "../components/PuzzleText";
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import { BookOpen, Check, ChevronDown, Clock3, X } from "lucide-react";
 import { PracticeTopic } from "./PracticeTopic";
 import { ReportQuestion } from "./ReportQuestion";
 import type { ReportTicket, ReviewEntry } from "@mindclash/shared/game";
 import { useI18n } from "../i18n/LanguageProvider";
-import { outcomeLabels } from "./MatchPanels";
+import { outcomeLabels } from "../i18n/questionLabels";
 
 export function AnswerReview({
+  reviewRef,
   account,
   matchId,
   practiceEnabled,
   entries,
   total,
 }: {
+  reviewRef?: Ref<HTMLDetailsElement>;
   account: string;
   matchId: string;
   practiceEnabled: boolean;
@@ -28,7 +30,7 @@ export function AnswerReview({
   const mistakes = entries.filter((e) => e.outcome !== "CORRECT");
   const visible = errorsOnly ? mistakes : entries;
   return (
-    <details className="answer-review">
+    <details className="answer-review" ref={reviewRef}>
       <summary>
         <BookOpen size={19} aria-hidden="true" />
         {t("Antworten ansehen")} · {entries.length}/{total}

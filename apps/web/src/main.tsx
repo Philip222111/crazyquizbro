@@ -148,7 +148,7 @@ const router = createBrowserRouter([
     HydrateFallback: PageLoading,
     children: [
       {
-        path: "/help",
+        path: "/help/:section?",
         handle: "Hilfe und Datenschutz",
         lazy: async () => ({ Component: (await import("./app/Help")).default }),
       },
