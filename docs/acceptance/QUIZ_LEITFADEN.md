@@ -1,3 +1,12 @@
 # QL · Einzelprüfung aller Fragen
 
 20.12.2026 · [Leitfaden und Anforderungen](../requirements/TASK_QUIZ_LEITFADEN.md) · [Vorgängerprüfung](QUIZSHOW_85.md). Produkt 64f4da4 und private Quellen 7018e27 mit GitHub abgeglichen. Vor der Überarbeitung 165 von 165 Tests im vollständigen Projektprofil und fünf von fünf Prüfungen am privaten Ausgangsbestand bb419f2b bestanden. Keine Live-Freigabe.
+
+## Überarbeitung am 20.12.2026
+
+Der zweite Anhang hat nach Trennung an den Zeilenumbrüchen denselben Text. SHA-256 des erneuten Uploads afd03601002317fee1efbd9fa2ca5320a50c89381be8269e430204fa2023dda5. Die Kriterien bleiben gleich. Der Ausgangslauf erfasste 144’000 Fassungen. Davon gehörten 1’998 zu einer Aufgabe über Bevölkerungsdaten. 3’605 enthielten eine auffällige Formulierung zu Buchstaben und 138 nannten wörtlich genau eine Lösung nach der ersten Suchregel. Das sind Prüfhilfen, keine Urteile über die Verständlichkeit oder den Wahrheitsgehalt.
+
+- Die betroffenen Geografieaufgaben wurden neu angelegt. Kurze Fragen liefern verwertbare Hinweise. Zeitachsen liefern Daten, die für die Reihenfolge und Zeitabstände gebraucht werden. Umfragen und Berichte kennzeichnen erfundene Zahlen als Beispiele. Der Lösungsweg unterscheidet Anteile, absolute Fallzahlen und Prozentpunkte. Für Tiervergleiche mit Nachschlagewerten werden die für das Ergebnis relevanten Messwerte mitgeliefert.
+- Privater Stand 77f0aeb überarbeitet die zehn Rätselkapitel. Der Prüfcode berechnet die Lösung getrennt vom Generator aus der englischen Aufgabenstellung und prüft die Bindung der Antworten. Der bestandene Teilbau zählt 3’333 Aufgaben.
+- Zwölf Tests zum Leitfaden und den bisherigen Prüfwerkzeugen bestanden lokal. Der Beispielbogen erreicht rechnerisch 86,5 Punkte. Es gelten die ungerundeten Schwellen. Ein bestätigter Faktenfehler, eine mehrdeutige Lösung, ein veralteter Stand oder null Punkte für Richtigkeit oder Eindeutigkeit sperren den Bogen. Eine fehlende Bewertung kann keine Freigabe ergeben.
+- Für spätere anonyme Vergleiche wurde als technische Mindestmenge je Stärkeklasse und Sprachrevision 100 Erstbegegnungen gewählt. Das ist ein Prüfparameter und kein statistischer Nachweis. Berücksichtigt werden getrennte Summen für richtige Antworten, drei falsche Alternativen, übersprungene Fragen und Zeitabläufe. Die Quote bezieht sich auf alle Erstbegegnungen. Es wurde kein persönliches Spielergebnis ausgelesen.
