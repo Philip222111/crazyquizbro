@@ -142,6 +142,7 @@ export function OnlinePlay({
   };
   const search = (
     <Button
+      data-sound="launch"
       variant={mode === "ranked" ? "primary" : "outline"}
       disabled={busy || languageBusy}
       onClick={() =>
@@ -293,6 +294,7 @@ export function OnlinePlay({
                     <div className="entry-buttons">{search}</div>
                   ) : (
                     <Button
+                      data-sound="menuOpen"
                       variant={invitation.joining ? "outline" : "primary"}
                       disabled={busy || languageBusy}
                       onClick={() => {

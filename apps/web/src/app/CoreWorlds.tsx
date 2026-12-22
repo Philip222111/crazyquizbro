@@ -128,7 +128,7 @@ function WorldCard({
   const { t, locale } = useI18n();
   return (
     <div className="core-world">
-      <Link to={path}>
+      <Link data-sound="planet" to={path}>
         <CategoryCard
           slug={rootSlug}
           title={node.name}
@@ -145,6 +145,7 @@ function WorldCard({
       <WorldProgress row={progress} />
       <Button
         variant="ghost"
+        data-sound={favorite ? "favoriteRemove" : "favoriteAdd"}
         aria-pressed={favorite}
         disabled={disabled}
         onClick={toggle}
@@ -307,6 +308,11 @@ export default function CoreWorlds() {
             <Button
               className="ds-button--lg"
               variant="outline"
+              data-sound={
+                prefs.favoriteIds.includes(current.id)
+                  ? "favoriteRemove"
+                  : "favoriteAdd"
+              }
               aria-pressed={prefs.favoriteIds.includes(current.id)}
               disabled={disableFavorites}
               onClick={() => prefs.toggleFavorite(current.id)}

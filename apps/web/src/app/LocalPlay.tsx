@@ -192,6 +192,7 @@ export function LocalPlay({
             <button
               type="button"
               key={id}
+              data-sound="select"
               aria-pressed={format === id}
               onClick={() => setFormat(id)}
             >
@@ -423,6 +424,7 @@ export function LocalPlay({
           (!!config && checked.available === undefined && !checked.error)
         }
         disabled={!canStart}
+        data-sound="launch"
         onClick={() => void launch()}
       >
         {!busy && canStart && <Play size={21} aria-hidden />}

@@ -2,6 +2,8 @@
 
 [QL4 · Parallele Weltredaktion und Startseite](TASK_PARALLEL_WORLDS.md)
 
+[MC-R12 · Töne für Schaltflächen](TASK_BUTTON_SOUNDS.md)
+
 [MC-R11 · Kategorienwahl vor jeder Frage](TASK_CATEGORY_REEL.md)
 
 [MC-R10 · Handy-Vorschau und Pyramide](TASK_PYRAMID_CAMERA.md)

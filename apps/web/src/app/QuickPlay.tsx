@@ -129,6 +129,7 @@ export function QuickPlay() {
         className="ds-button ds-button--primary ds-button--lg"
         aria-describedby="quick-rules"
         disabled={busy || action.pending || player === null}
+        data-sound="launch"
         onClick={() => void action.run(start)}
       >
         <Play aria-hidden size={21} />

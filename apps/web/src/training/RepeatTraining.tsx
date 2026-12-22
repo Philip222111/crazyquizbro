@@ -46,7 +46,7 @@ export function RepeatTraining({
   }
   return (
     <>
-      <Button disabled={busy} onClick={() => void repeat()}>
+      <Button disabled={busy} data-sound="launch" onClick={() => void repeat()}>
         {t("Noch einmal spielen")}
       </Button>
       {error && <p role="alert">{localizedMessage(error)}</p>}

@@ -131,6 +131,7 @@ export function PyramidEntry({
           <Button
             variant={invitation.joining ? "outline" : "primary"}
             disabled={busy || languageBusy}
+            data-sound="menuOpen"
             onClick={() => void enter()}
           >
             <Plus aria-hidden size={19} />

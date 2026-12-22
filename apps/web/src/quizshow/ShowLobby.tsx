@@ -117,7 +117,11 @@ export function ShowLobby({
                 <dd>{settings.roots.length || t("Alle")}</dd>
               </div>
             </dl>
-            <Button variant="outline" onClick={() => setDialog("rules")}>
+            <Button
+              variant="outline"
+              data-sound="menuOpen"
+              onClick={() => setDialog("rules")}
+            >
               <Settings2 aria-hidden size={18} />
               {t(frame.host ? "Regeln bearbeiten" : "Regeln anzeigen")}
             </Button>
@@ -132,6 +136,7 @@ export function ShowLobby({
         roster={<ShowPlayers frame={frame} act={act} busy={busy} />}
         back={
           <Link
+            data-sound="back"
             to="/play?modus=pyramid"
             className="ds-button ds-button--outline"
           >
@@ -141,7 +146,11 @@ export function ShowLobby({
         }
         action={
           frame.host ? (
-            <Button disabled={busy} onClick={() => void act({ kind: "start" })}>
+            <Button
+              disabled={busy}
+              data-sound="launch"
+              onClick={() => void act({ kind: "start" })}
+            >
               <Play size={21} fill="currentColor" aria-hidden />
               {t("Match starten")}
             </Button>

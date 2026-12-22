@@ -150,6 +150,7 @@ export default function CorePlay() {
                           <Button
                             className="ds-button--lg"
                             variant={returning ? "outline" : "primary"}
+                            data-sound="launch"
                             loading={guestStart.pending}
                             onClick={() =>
                               void guestStart.run(async () => {

@@ -51,6 +51,7 @@ export function Rematch({
   return (
     <>
       <Button
+        data-sound="launch"
         variant={ranked ? "outline" : "primary"}
         disabled={action.pending}
         onClick={() =>

@@ -106,6 +106,8 @@ test("Q3-017 game cues across both audio services, mute and returning to a tab",
     const results = [];
     for (const service of [audio, showAudio]) {
       service.configure({ ...audioDefaults, enabled: true });
+      // Opening a panel immediately before a game event must not swallow it.
+      const control = await service.play("menuOpen");
       const input = await service.play("answerSelected");
       const confirmation = await service.play("answerLocked");
       const late = service.cueForCurrentView("correct");
@@ -122,13 +124,14 @@ test("Q3-017 game cues across both audio services, mute and returning to a tab",
       const disconnected = await service.play("connectionLost");
       service.configure({ ...audioDefaults, enabled: true, muted: true });
       const muted = await service.play("incorrect");
-      results.push({ input, confirmation, disconnected, deferred, muted });
+      results.push({ control, input, confirmation, disconnected, deferred, muted });
       service.release();
     }
     return results;
   });
   for (const result of checks)
     assert.deepEqual(result, {
+      control: supported,
       input: supported,
       confirmation: supported,
       disconnected: supported,

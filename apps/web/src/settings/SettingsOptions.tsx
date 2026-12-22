@@ -166,25 +166,23 @@ export function AudioOptions({
       />
       {compact && <h3>{t("Lautstärke")}</h3>}
       <div className="settings-volumes">
-        {volumeKeys
-          .filter((channel) => !compact || channel !== "ui")
-          .map((channel) => (
-            <div className="settings-volume" key={channel}>
-              <Slider
-                label={label(channels[channel])}
-                min={0}
-                max={100}
-                value={settings[channel]}
-                aria-valuetext={new Intl.NumberFormat(locale, {
-                  style: "percent",
-                }).format(settings[channel] / 100)}
-                onChange={(event) =>
-                  change({ [channel]: event.target.valueAsNumber })
-                }
-              />
-              <output aria-hidden="true">{settings[channel]} %</output>
-            </div>
-          ))}
+        {volumeKeys.map((channel) => (
+          <div className="settings-volume" key={channel}>
+            <Slider
+              label={label(channels[channel])}
+              min={0}
+              max={100}
+              value={settings[channel]}
+              aria-valuetext={new Intl.NumberFormat(locale, {
+                style: "percent",
+              }).format(settings[channel] / 100)}
+              onChange={(event) =>
+                change({ [channel]: event.target.valueAsNumber })
+              }
+            />
+            <output aria-hidden="true">{settings[channel]} %</output>
+          </div>
+        ))}
       </div>
       <p>
         {t(

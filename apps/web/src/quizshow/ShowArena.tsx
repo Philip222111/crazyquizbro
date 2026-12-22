@@ -293,6 +293,7 @@ export function ShowRound({
           const selected = frame.submitted === option.id;
           return (
             <button
+              data-sound="off"
               type="button"
               key={option.id}
               className="show-answer"
@@ -399,6 +400,7 @@ export function ShowRound({
               <Button
                 className="ds-button--sm"
                 key={joker}
+                data-sound="joker"
                 variant="outline"
                 disabled={
                   me.used.includes(joker) || (joker === "time" && !frame.timer)
@@ -423,6 +425,7 @@ export function ShowRound({
         {bankable && (
           <Button
             variant="outline"
+            data-sound="confirm"
             disabled={busy || !connected}
             onClick={() => {
               if (window.confirm(t("Mit deiner aktuellen Stufe aussteigen?")))
@@ -503,7 +506,11 @@ export function ShowResults({
       )}
       <div className="ds-actions result-actions">
         {frame.host && (
-          <Button disabled={busy} onClick={() => void act({ kind: "rematch" })}>
+          <Button
+            data-sound="launch"
+            disabled={busy}
+            onClick={() => void act({ kind: "rematch" })}
+          >
             <RotateCcw size={20} aria-hidden /> {t("Revanche")}
           </Button>
         )}

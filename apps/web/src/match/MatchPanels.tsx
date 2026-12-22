@@ -372,6 +372,7 @@ export function PreparationAction({
             session.action?.version !== undefined ||
             session.link === "offline"
           }
+          data-sound={action === "start" ? "launch" : "confirm"}
           onClick={() => session.command(action)}
         >
           {action === "join"
