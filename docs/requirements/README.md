@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[MC-R10 · Handy-Vorschau und Pyramide](TASK_PYRAMID_CAMERA.md)
+
 [MC-R9 · Bedienung auf dem Handy](TASK_MOBILE_PLAYER.md)
 
 [MC-R8 · Redesign des Spielerbereichs](TASK_MINDCLASH_DESIGN.md)
