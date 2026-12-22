@@ -465,7 +465,12 @@ export function Dialog({
     >
       <div className="ds-dialog-heading">
         <h3 id={titleId}>{title}</h3>
-        <IconButton label={t("Schliessen")} variant="ghost" onClick={close}>
+        <IconButton
+          data-sound="menuClose"
+          label={t("Schliessen")}
+          variant="ghost"
+          onClick={close}
+        >
           <X size={18} />
         </IconButton>
       </div>
@@ -490,7 +495,7 @@ export function ConfirmationDialog({
     <Dialog {...props}>
       {children}
       <div className="ds-actions">
-        <Button variant="outline" onClick={props.close}>
+        <Button data-sound="menuClose" variant="outline" onClick={props.close}>
           {t("Abbrechen")}
         </Button>
         <Button

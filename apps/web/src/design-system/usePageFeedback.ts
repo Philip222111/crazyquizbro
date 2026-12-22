@@ -3,37 +3,10 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  type MouseEvent,
   type RefObject,
 } from "react";
 import { audio } from "../audio/AudioService";
-import { cues, type AudioCue } from "../audio/cues";
 import type { DisplaySettings } from "../settings/display";
-
-export function playControl(event: MouseEvent<HTMLElement>) {
-  if (!event.nativeEvent.isTrusted || !(event.target instanceof Element))
-    return;
-  const actionable = event.target.closest<HTMLElement>(
-    "a[href], button, summary",
-  );
-  if (!actionable || actionable.matches(":disabled,[aria-disabled='true']"))
-    return;
-  const sound = actionable.closest<HTMLElement>("[data-sound]")?.dataset.sound;
-  if (sound === "off") return;
-  const cue: AudioCue =
-    sound && Object.hasOwn(cues, sound) ? (sound as AudioCue) : "button";
-  if (
-    actionable instanceof HTMLElement &&
-    actionable.tagName === "SUMMARY" &&
-    !sound
-  ) {
-    void audio.play(
-      actionable.closest("details")?.open ? "menuClose" : "menuOpen",
-    );
-  } else {
-    void audio.play(cue);
-  }
-}
 
 export function useAudioPage(
   path: string,

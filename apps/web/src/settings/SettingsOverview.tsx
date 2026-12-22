@@ -108,6 +108,7 @@ export function SettingsOverview({
         </h2>
         <Button
           variant="ghost"
+          data-sound="back"
           className="settings-return"
           onClick={() => {
             nav.current

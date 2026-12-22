@@ -107,6 +107,7 @@ function SingleChoice(view: AnswerProps) {
             type="button"
             key={option.id}
             className="match-answer"
+            data-sound="off"
             data-state={state}
             aria-disabled={view.closed}
             aria-keyshortcuts={

@@ -78,7 +78,7 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
   return (
     <header className="play-title">
       {selected && online && (
-        <Link to="/play" aria-label={t("Modus wechseln")}>
+        <Link to="/play" data-sound="back" aria-label={t("Modus wechseln")}>
           <ArrowLeft size={20} aria-hidden="true" />
           <span>{t("Modus wechseln")}</span>
         </Link>
@@ -112,6 +112,7 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
             <IconButton
               variant="outline"
               className="ds-button--sm"
+              data-sound="menuClose"
               label={t("Schliessen")}
               onClick={closeGuide}
             >
@@ -140,7 +141,7 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
               "Im Duell zählt deine erste Antwort. Die Auflösung erscheint, sobald alle geantwortet haben oder die Zeit abläuft.",
             )}
           </p>
-          <Button onClick={closeGuide}>
+          <Button data-sound="menuClose" onClick={closeGuide}>
             {t("Modus wählen")}
             <ArrowRight size={18} aria-hidden />
           </Button>
@@ -180,6 +181,7 @@ export function ModeGallery({ selected }: { selected?: Mode }) {
         <Link
           key={id}
           data-choice={id}
+          data-sound="select"
           className="play-choice"
           to={"/play?modus=" + id}
           aria-current={selected === id ? "true" : undefined}

@@ -84,7 +84,11 @@ export function Room({
           <span>
             {t("{count} von {capacity} Spielern", { count, capacity })}
           </span>
-          <Button variant="outline" onClick={() => setOpen(true)}>
+          <Button
+            variant="outline"
+            data-sound="menuOpen"
+            onClick={() => setOpen(true)}
+          >
             <UsersRound size={19} aria-hidden />
             {t("Teilnehmer")}
           </Button>
@@ -151,6 +155,7 @@ export function Room({
               <button
                 type="button"
                 className="room-open-seat"
+                data-sound="menuOpen"
                 onClick={() => setInviting(true)}
               >
                 <span className="room-pilot">
@@ -183,6 +188,7 @@ export function Room({
             <Button
               variant={mode === "unranked" ? "primary" : "outline"}
               className="room-invite-button"
+              data-sound="menuOpen"
               onClick={() => setInviting(true)}
             >
               <UserPlus size={19} aria-hidden /> {t("Freunde einladen")}

@@ -314,6 +314,7 @@ function Friends({ account }: { account: string }) {
           variant={tab === 1 || tab === 2 ? "outline" : "primary"}
           className="friend-add"
           disabled={!social}
+          data-sound="menuOpen"
           onClick={openFriendDialog(setAdd)}
         >
           <UserPlus size={23} aria-hidden="true" />
@@ -414,6 +415,7 @@ function Friends({ account }: { account: string }) {
                       {query && (
                         <Button
                           variant="outline"
+                          data-sound="menuOpen"
                           onClick={openFriendDialog(setAdd)}
                         >
                           {t("Spieler suchen")}

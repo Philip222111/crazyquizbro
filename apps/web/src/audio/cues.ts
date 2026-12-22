@@ -3,7 +3,73 @@ type Tone = readonly [frequency: number, at: number, length: number];
 type Cue = { channel: Channel; tones: readonly Tone[] };
 
 export const cues = {
-  button: { channel: "ui", tones: [[520, 0, 0.045]] },
+  // A soft contact followed by a pitched tail. Higher movement opens or
+  // selects, lower movement steps back. Durations are in seconds.
+  button: {
+    channel: "ui",
+    tones: [
+      [440, 0, 0.046],
+      [1320, 0, 0.018],
+    ],
+  },
+  navigate: {
+    channel: "ui",
+    tones: [
+      [392, 0, 0.06],
+      [587, 0.018, 0.074],
+    ],
+  },
+  select: {
+    channel: "ui",
+    tones: [
+      [659, 0, 0.059],
+      [988, 0.019, 0.06],
+    ],
+  },
+  toggleOn: {
+    channel: "ui",
+    tones: [
+      [494, 0, 0.042],
+      [740, 0.027, 0.061],
+    ],
+  },
+  toggleOff: {
+    channel: "ui",
+    tones: [
+      [554, 0, 0.041],
+      [370, 0.026, 0.057],
+    ],
+  },
+  back: {
+    channel: "ui",
+    tones: [
+      [392, 0, 0.057],
+      [262, 0.034, 0.085],
+    ],
+  },
+  launch: {
+    channel: "ui",
+    tones: [
+      [294, 0, 0.099],
+      [440, 0.037, 0.105],
+      [740, 0.082, 0.133],
+    ],
+  },
+  coin: {
+    channel: "ui",
+    tones: [
+      [784, 0, 0.067],
+      [1175, 0.038, 0.128],
+    ],
+  },
+  joker: {
+    channel: "ui",
+    tones: [
+      [494, 0, 0.06],
+      [830, 0.031, 0.075],
+      [1109, 0.069, 0.098],
+    ],
+  },
   menuOpen: {
     channel: "ui",
     tones: [

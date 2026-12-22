@@ -33,7 +33,8 @@ export class AudioService {
   private scene: AudioScene = "menu";
   private loading?: AbortController;
   private resume?: Promise<void>;
-  private nextCue = 0;
+  // A UI click must never silence a game event that arrives in the same frame.
+  private nextCue = { ui: 0, effects: 0 };
   private generation = 0;
 
   constructor(private readonly assets: LoopAssets = {}) {}
@@ -130,25 +131,37 @@ export class AudioService {
     // Fast local acknowledgements still follow the selection tone.
     const start =
       cue === "answerLocked" && this.cueStarted.has("answerSelected")
-        ? Math.max(context.currentTime, this.nextCue)
+        ? Math.max(context.currentTime, this.nextCue.effects)
         : context.currentTime;
     if (
-      start < this.nextCue ||
+      start < this.nextCue[channel] ||
       start - (this.cueStarted.get(cue) ?? -1) < 0.1 ||
       this.notes.size + tones.length > 12
     )
       return false;
     this.cueStarted.set(cue, start);
-    this.nextCue = start + 0.055;
+    this.nextCue[channel] = start + 0.055;
     try {
       for (const [frequency, at, length] of tones) {
         const oscillator = context.createOscillator();
         const envelope = context.createGain();
         const onset = start + at;
-        oscillator.type = "sine";
-        oscillator.frequency.value = frequency;
+        const ui = channel === "ui";
+        oscillator.type = ui && frequency < 500 ? "triangle" : "sine";
+        // A small pitch drop gives the onset a tactile click. Keep the
+        // game notes steady so answers and time warnings remain distinct.
+        if (ui) {
+          oscillator.frequency.setValueAtTime(frequency * 1.14, onset);
+          oscillator.frequency.exponentialRampToValueAtTime(
+            frequency,
+            onset + 0.009,
+          );
+        } else oscillator.frequency.value = frequency;
         envelope.gain.setValueAtTime(0.001, onset);
-        envelope.gain.exponentialRampToValueAtTime(0.14, onset + 0.012);
+        envelope.gain.exponentialRampToValueAtTime(
+          ui ? 0.095 : 0.14,
+          onset + (ui ? 0.004 : 0.012),
+        );
         envelope.gain.exponentialRampToValueAtTime(0.001, onset + length);
         oscillator.connect(envelope).connect(bus);
         this.notes.add(oscillator);
@@ -199,7 +212,7 @@ export class AudioService {
     this.generation++;
     // Suspended contexts can retain their clock position. Cancelled notes
     // must not suppress the first legitimate cue after focus or unmute.
-    this.nextCue = 0;
+    this.nextCue = { ui: 0, effects: 0 };
     this.cueStarted.clear();
     for (const oscillator of this.notes) {
       try {
