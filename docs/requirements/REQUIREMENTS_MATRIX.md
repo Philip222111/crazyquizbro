@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[MC-R12-01 bis MC-R12-03 · Töne für Schaltflächen](TASK_BUTTON_SOUNDS.md) · In Arbeit
+
 [MC-R11-01 bis MC-R11-03 · Kategorienwahl vor jeder Frage](TASK_CATEGORY_REEL.md) · [Spielabläufe geprüft, Freigabestand in PR 37](../acceptance/CATEGORY_REEL.md)
 
 [MC-R10-01 bis MC-R10-03 · Handy-Vorschau und Pyramide](TASK_PYRAMID_CAMERA.md) · [Abnahme und Grenzen der Vorschau](../acceptance/PYRAMID_CAMERA.md) · [Mobiltest](../../tests/mobile-player.browser.mjs) · [Kameratest](../../tests/quality-show.browser.mjs)

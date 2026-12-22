@@ -38,7 +38,7 @@ import { PlatformNotice, usePlatform } from "./PlatformNotice";
 import { modeNames, playMode } from "./playMode";
 import { coreNavigation } from "./catalog";
 import { CoreFeatureProvider, useCoreFeatures } from "./CoreFeatures";
-import { audio } from "../audio/AudioService";
+import { controlSounds } from "../audio/controlSounds";
 import { AuthProvider, useAuth } from "../auth/AuthProvider";
 import { PlayStatus } from "./PlayStatus";
 import { RankingVisibility } from "./RankingVisibility";
@@ -50,7 +50,6 @@ import {
   type DisplaySettings,
 } from "../settings/display";
 import {
-  playControl,
   useAudioPage,
   usePageMotion,
   useVisualViewport,
@@ -263,7 +262,6 @@ function ApplicationShell() {
     const next = { ...prefs, ...patch };
     setPrefs(next);
     document.documentElement.dataset.colorScheme = next.theme;
-    void audio.play("success");
     try {
       localStorage.setItem(displayKey, JSON.stringify(next));
       setToast("Darstellung gespeichert.");
@@ -282,7 +280,7 @@ function ApplicationShell() {
       data-quality={prefs.quality}
       data-particles={prefs.particles}
       data-glow={prefs.glow}
-      onClick={playControl}
+      {...controlSounds()}
     >
       <Environment
         prefs={prefs}
@@ -395,6 +393,7 @@ function ApplicationShell() {
                   <button
                     type="button"
                     className="ds-button ds-button--outline"
+                    data-sound="back"
                     disabled={logout.pending}
                     onClick={() => void logout.run(auth.logout)}
                   >

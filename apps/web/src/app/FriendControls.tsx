@@ -106,7 +106,7 @@ export function PlayerSearch({
       </label>
       {close && (
         <div className="friend-confirm">
-          <Button variant="outline" onClick={close}>
+          <Button data-sound="menuClose" variant="outline" onClick={close}>
             {t("Abbrechen")}
           </Button>
           <Button type="submit" disabled={!valid}>
@@ -260,6 +260,7 @@ export function More({
         variant="ghost"
         className="friend-more"
         label={t("Weitere Aktionen für {name}", { name: player.displayName })}
+        data-sound="menuOpen"
         onClick={openFriendDialog(setOpen)}
       >
         <Ellipsis size={26} aria-hidden="true" />
@@ -319,6 +320,7 @@ export function Challenge({
         variant="outline"
         className="friend-challenge ds-button--sm"
         disabled={disabled}
+        data-sound="menuOpen"
         onClick={openFriendDialog(setOpen)}
       >
         <Swords size={17} aria-hidden />
@@ -376,7 +378,12 @@ function ChallengeForm({
       <p>{t("Privates Duell · 10 Fragen ohne Rangwertung")}</p>
       {language === "en" && <OpenTriviaCredit />}
       <div className="friend-confirm">
-        <Button variant="outline" onClick={close} disabled={action.pending}>
+        <Button
+          data-sound="menuClose"
+          variant="outline"
+          onClick={close}
+          disabled={action.pending}
+        >
           {t("Abbrechen")}
         </Button>
         <Button

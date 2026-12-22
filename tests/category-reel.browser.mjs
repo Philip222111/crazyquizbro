@@ -396,5 +396,73 @@ test("MC-R11 categories stop on the server topic in matches and the pyramid", as
       );
     },
   );
+  await t.test(
+    "MC-R12 game controls respect the local audio service and never double an answer",
+    async () => {
+      await page.evaluate(() =>
+        localStorage.setItem(
+          "mindclash.audio",
+          JSON.stringify({ enabled: true }),
+        ),
+      );
+      const trace = () =>
+        page.evaluate(async () => {
+          const { audio } = await import("/src/audio/AudioService.ts");
+          const { showAudio } = await import("/src/quizshow/show-audio.ts");
+          window.controlCues = [];
+          for (const [name, service] of Object.entries({ audio, showAudio })) {
+            const play = service.play.bind(service);
+            service.play = (cue) => {
+              window.controlCues.push(name + "." + cue);
+              return play(cue);
+            };
+          }
+        });
+      const take = () => page.evaluate(() => window.controlCues.splice(0));
+      await page.reload();
+      const sound = page.getByRole("button", { name: "Sound", exact: true });
+      await page.locator(".show-answer").first().waitFor();
+      await trace();
+      await sound.tap();
+      assert.equal(await sound.getAttribute("aria-pressed"), "false");
+      const joker = page.locator(".show-jokers button").first();
+      await joker.tap();
+      await sound.tap();
+      assert.deepEqual(await take(), []);
+      await joker.tap();
+      assert.deepEqual(await take(), ["showAudio.joker"]);
+      await page.locator(".show-answer").first().tap();
+      assert.deepEqual(await take(), ["showAudio.answerSelected"]);
+
+      const game = match(id, "TRAINING");
+      snapshot = {
+        ...game,
+        phase: "IN_PROGRESS",
+        ownPhase: "ACTIVE",
+        startedAt: iso(opening),
+        serverTime: iso(opening),
+        round: {
+          ...game.round,
+          phase: "QUESTION_ACTIVE",
+          question,
+          deadlineAt: iso(opening + 20000),
+        },
+      };
+      await page.goto("/match/" + id);
+      await page
+        .locator('.match-answer[aria-disabled="false"]')
+        .first()
+        .waitFor();
+      await trace();
+      await page.getByRole("button", { name: "Match settings" }).tap();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Close", exact: true })
+        .press("Enter");
+      assert.deepEqual(await take(), ["audio.menuOpen", "audio.menuClose"]);
+      await page.locator(".match-answer").first().tap();
+      assert.deepEqual(await take(), ["audio.answerSelected"]);
+    },
+  );
   assert.deepEqual(errors, []);
 });

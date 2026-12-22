@@ -225,7 +225,7 @@ function Wardrobe({ id }: { id: string }) {
   return (
     <article className="market">
       <div className="shop-top">
-        <Link to="/" aria-label={t("Zur Startseite")}>
+        <Link to="/" data-sound="back" aria-label={t("Zur Startseite")}>
           <ArrowLeft size={17} aria-hidden />
           <span>{t("Zur Startseite")}</span>
         </Link>
@@ -236,6 +236,7 @@ function Wardrobe({ id }: { id: string }) {
           <button
             key={view}
             disabled={pending}
+            data-sound="select"
             aria-pressed={tab === view}
             onClick={() => open(view)}
           >
@@ -389,6 +390,13 @@ function Wardrobe({ id }: { id: string }) {
                   <button
                     className="ds-button ds-button--primary shop-buy"
                     aria-describedby={owned(selected) ? undefined : priceId}
+                    data-sound={
+                      owned(selected)
+                        ? "loadout"
+                        : confirm
+                          ? "confirm"
+                          : "menuOpen"
+                    }
                     onClick={() => void apply()}
                   >
                     <ShoppingBag size={18} aria-hidden />
@@ -401,6 +409,7 @@ function Wardrobe({ id }: { id: string }) {
                   {confirm && (
                     <button
                       className="ds-button ds-button--outline withdraw"
+                      data-sound="menuClose"
                       onClick={() => ask(undefined)}
                     >
                       {t("Abbrechen")}
@@ -466,6 +475,7 @@ function Wardrobe({ id }: { id: string }) {
                     data-suit={slot === "suit" ? item.variant : suit}
                     key={item.id}
                     disabled={pending}
+                    data-sound="loadout"
                     aria-pressed={item.id === selected.id}
                     onClick={() => pick(item)}
                   >

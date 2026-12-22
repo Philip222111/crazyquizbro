@@ -172,6 +172,7 @@ function Puzzle({ account }: { account: string }) {
                 type="button"
                 className="ds-button ds-button--outline"
                 key={i}
+                data-sound="select"
                 aria-disabled={pending || !!result}
                 onClick={() => void choose(i)}
                 data-tone={

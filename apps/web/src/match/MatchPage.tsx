@@ -10,6 +10,7 @@ import { useEffect, useState, useRef } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Radio, Settings2 } from "lucide-react";
 import { useMatchCues } from "./useMatchCues";
+import { controlSounds } from "../audio/controlSounds";
 import { audio } from "../audio/AudioService";
 import { AuthProvider, useAuth } from "../auth/AuthProvider";
 import { Button, IconButton, Modal, Switch } from "../components/ui";
@@ -83,7 +84,7 @@ function MatchAccess({
   if (state.status === "guest" && state.trainingPlayer)
     return children(state.trainingPlayer.id);
   return (
-    <main className="match-shell">
+    <main className="match-shell" {...controlSounds()}>
       <section className="match-stage match-standalone">
         <Brand />
         <h1>
@@ -220,6 +221,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
   return (
     <div
       className="match-shell"
+      {...controlSounds()}
       style={worldStyle(category?.rootSlug ?? "weltraum")}
       data-quality={prefs.quality}
       data-motion-level={prefs.motion}
@@ -269,6 +271,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
           <ConnectionStatus link={link} />
           <IconButton
             label={t("Match-Einstellungen")}
+            data-sound="menuOpen"
             variant="outline"
             onClick={(event) => {
               event.currentTarget.focus({ preventScroll: true });
@@ -580,7 +583,11 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                 )}
           </p>
           <div className="ds-actions">
-            <Button variant="outline" onClick={() => setOverlay(undefined)}>
+            <Button
+              data-sound="menuClose"
+              variant="outline"
+              onClick={() => setOverlay(undefined)}
+            >
               {t("Weiterspielen")}
             </Button>
             <Button variant="danger" onClick={() => void navigate(exitPath)}>
@@ -611,7 +618,7 @@ export default function MatchPage() {
   const { matchId } = useParams();
   if (!matchId || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(matchId))
     return (
-      <main className="match-shell">
+      <main className="match-shell" {...controlSounds()}>
         <section className="match-stage match-standalone">
           <h1>{t("Match nicht verfügbar")}</h1>
           <Link to="/">{t("Zur Übersicht")}</Link>

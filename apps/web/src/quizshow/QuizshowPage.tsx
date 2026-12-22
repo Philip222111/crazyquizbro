@@ -7,6 +7,7 @@ import {
   type ShowAction,
   type ShowFrame,
 } from "@mindclash/shared/quizshow";
+import { controlSounds } from "../audio/controlSounds";
 import { CategoryReel } from "../match/CategoryReel";
 import { MatchAuth } from "../match/MatchPage";
 import { Environment } from "../environments/Environment";
@@ -138,6 +139,7 @@ function Studio({ account, id }: { account: string; id: string }) {
   return (
     <div
       className="show-studio"
+      {...(sound && frame && controlSounds(showAudio))}
       data-motion={display.motion}
       data-hidden={hidden}
       data-background={display.background}
@@ -166,6 +168,7 @@ function Studio({ account, id }: { account: string; id: string }) {
           <Button
             variant="ghost"
             aria-pressed={sound}
+            data-sound="off"
             aria-label={t("Ton")}
             onClick={() => {
               const next = !sound;
@@ -192,6 +195,7 @@ function Studio({ account, id }: { account: string; id: string }) {
               <Button
                 variant="outline"
                 className="ds-button--sm"
+                data-sound={frame.paused ? "toggleOn" : "toggleOff"}
                 aria-label={t(
                   frame.paused ? "Spiel fortsetzen" : "Spiel pausieren",
                 )}
