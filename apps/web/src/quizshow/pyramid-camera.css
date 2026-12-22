@@ -1,0 +1,303 @@
+.ascent-caption,
+.ascent-solution {
+  display: none;
+}
+
+/* Leave the ladder's place in the studio intact while the camera moves it. */
+.show-ladder:has(.ascent-scene[data-action]) {
+  z-index: 12;
+  overflow: visible;
+}
+.show-ladder:has(.ascent-scene[data-summit="true"]) {
+  --headroom: clamp(3.5rem, 20vw, 5.5rem);
+}
+.show-ladder:has(.ascent-scene[data-action]) header {
+  margin-bottom: calc(var(--board-height) + var(--headroom) + 18px);
+}
+.ascent-scene[data-action] {
+  --light: #75fce0;
+  --plate: url("/environments/pyramid.webp");
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: clip;
+  color: white;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+@media (max-width: 760px) {
+  .ascent-scene[data-action] {
+    --plate: url("/environments/pyramid-compact.webp");
+  }
+}
+[data-background="off"] .ascent-scene[data-action] {
+  --plate: none;
+}
+.ascent-scene[data-action="fall"] {
+  --light: #ff967e;
+}
+.ascent-scene[data-action]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at 50% 54%,
+      transparent 15%,
+      #08072470 58%,
+      #040516e8
+    ),
+    linear-gradient(#140d32b8, #100e2f59 62%, #100e2fa6),
+    var(--plate) center / cover #100f28;
+  animation: pyramid-curtain var(--shot-duration) both;
+}
+.ascent-scene[data-action] :is(.ascent-caption, .ascent-solution) {
+  position: absolute;
+  width: 94%;
+  display: grid;
+  justify-items: center;
+  gap: 0.6dvh;
+  text-align: center;
+  text-shadow: 0 2px 9px #08041f;
+  animation: pyramid-label var(--shot-duration) both;
+}
+.ascent-scene[data-action] .ascent-caption {
+  top: max(env(safe-area-inset-top), 4dvh);
+}
+.ascent-caption strong {
+  font: 800 min(5dvh, 8.4vw, 54px)/1.12 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.ascent-caption span,
+.ascent-solution > span {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: clamp(11px, 1.75dvh, 17px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.ascent-caption span {
+  color: var(--light);
+}
+.ascent-caption svg {
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0.15em;
+  stroke-width: 3;
+  border: 2px solid;
+  border-radius: 50%;
+}
+.ascent-scene[data-action] .ascent-solution {
+  top: 84%;
+  max-width: 44rem;
+}
+.ascent-solution > span {
+  color: #ffe39e;
+}
+.ascent-solution strong {
+  font: 700 clamp(14px, 3dvh, 32px)/1.16 var(--font-display);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ascent-scene[data-action] .ascent {
+  width: min(91vw, 76dvh, 48rem);
+  height: min(54dvh, 41rem);
+  max-width: none;
+  margin: 4dvh 0 0;
+  container-type: inline-size;
+}
+.ascent-scene[data-action] .ascent::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 94% -7% -6%;
+  background: radial-gradient(
+    ellipse,
+    #221942,
+    #1c1239 60%,
+    #544078 68%,
+    var(--light)
+  );
+  border-radius: 50%;
+  box-shadow:
+    0 3px var(--light),
+    0 10px 0 #100c22,
+    0 9px 30px #080320;
+}
+.ascent-scene[data-action] .ascent ol {
+  gap: 0;
+  filter: drop-shadow(0 9px 16px #0a082ec9);
+}
+.ascent-scene[data-action] .ascent li {
+  min-height: 0;
+  border-radius: 0.8cqw;
+  border-color: #aea2f95e;
+  border-top: 2px solid #beb0ff9c;
+  background: linear-gradient(
+    90deg,
+    #4f4c80,
+    #222545 15%,
+    #282948 85%,
+    #524780
+  );
+  font-size: min(3.6cqw, 2.1dvh, 21px);
+  gap: 2cqw;
+  box-shadow:
+    inset 0 -3px 2px #0f06275c,
+    0 2px 6px #08051b99;
+}
+.ascent-scene[data-action] li:is([data-reached="true"]) {
+  background: linear-gradient(
+    90deg,
+    #168880,
+    #153947 18%,
+    #123a46 82%,
+    #168880
+  );
+  border-top-color: #86eae4aa;
+}
+.ascent-scene[data-action] li:is([data-safe="true"], :first-child) {
+  background: linear-gradient(
+    90deg,
+    #c1793e,
+    #522e38 22%,
+    #522e38 78%,
+    #c1793e
+  );
+  border-top-color: #ffda86;
+}
+.ascent-scene[data-action] .ascent li[aria-current] {
+  z-index: 1;
+  color: #311b13;
+  border-color: #ffedb9;
+  background: linear-gradient(#ffe796, #ffb637);
+  box-shadow:
+    0 0 21px #ffae3a94,
+    inset 0 -2px #bf6e1d;
+  animation: pyramid-impact 440ms var(--contact) ease-out backwards;
+}
+.ascent-scene[data-action="fall"] .ascent li[aria-current] {
+  color: white;
+  background: linear-gradient(#af3445, #8c1e41);
+  border-color: var(--light);
+  box-shadow: 0 0 18px #ff4a577a;
+  animation: none;
+}
+.ascent-scene[data-action] .ascent-crown {
+  left: 72%;
+  width: 5cqw;
+  height: 5cqw;
+  top: -1cqw;
+  fill: #e69239;
+  filter: drop-shadow(0 0 7px #ffbf6399);
+}
+.ascent-scene[data-action] .ascent li > svg {
+  right: 5%;
+  width: 1em;
+  height: 1em;
+}
+.ascent-scene[data-action] .ascent-pilot {
+  transform-origin: 50% 75%;
+  width: min(24%, 14dvh);
+}
+.ascent-scene[data-action] .ascent-pilot .pilot {
+  filter: drop-shadow(0 4px 3px #08051f) drop-shadow(0 0 5px #ffdfa8ba);
+}
+.ascent-scene[data-action] .ascent-landing {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.ascent-scene[data-action] .ascent-landing::before,
+.ascent-scene[data-action] .ascent-landing::after {
+  content: "";
+  position: absolute;
+  width: 16%;
+  height: 3%;
+  border: 0.6cqw solid var(--light);
+  border-radius: 50%;
+  box-shadow:
+    0 0 8px var(--light),
+    inset 0 0 5px var(--light);
+  translate: -50% -50%;
+  animation: pyramid-ripple 440ms var(--contact) both ease-out;
+}
+.ascent-scene[data-action] .ascent-landing::after {
+  animation-delay: calc(var(--contact) + 80ms);
+}
+@keyframes pyramid-ripple {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+@keyframes pyramid-impact {
+  from {
+    filter: brightness(0.8);
+  }
+  16% {
+    filter: brightness(1.5);
+    transform: translateY(2px);
+  }
+  to {
+    filter: none;
+  }
+}
+@keyframes pyramid-curtain {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  16%,
+  86% {
+    opacity: 1;
+  }
+}
+@keyframes pyramid-label {
+  0%,
+  6%,
+  98%,
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  20%,
+  83% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Leave a clear jump arc above the last three ledges. */
+.ascent-scene[data-action][data-summit="true"] .ascent {
+  height: min(49dvh, 41rem);
+  margin-top: 9dvh;
+}
+.ascent-scene[data-action][data-summit="true"] .ascent-pilot {
+  width: min(22%, 10.5dvh);
+}
+.ascent-scene[data-action][data-summit="true"] .ascent-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3vw;
+}
+.ascent-scene[data-summit="true"] .ascent-caption strong {
+  font-size: min(4.5dvh, 6.4vw, 44px);
+}

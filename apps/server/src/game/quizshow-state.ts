@@ -4,6 +4,8 @@ import {
   safetyLevels,
   showJokers,
   showLevels,
+  showPreparationMs,
+  showPreparationSchema,
   showSettingsSchema,
   showStatuses,
   type ShowAction,
@@ -49,6 +51,8 @@ export const showStateSchema = z.object({
     }),
   ),
   recent: z.array(z.uuid()).max(recentLimit).default([]),
+  // Missing in active rooms created before the category countdown.
+  preparation: showPreparationSchema.optional(),
   opened: z.number(),
   paused: z.number().nullable(),
   revealAt: z.number().nullable(),
@@ -94,6 +98,7 @@ export function roundQuestion(state: ShowState, seat: string) {
   return state.turns[seat]?.swapped ? entry?.spare : entry?.primary;
 }
 export function personalDeadline(state: ShowState, seat: string) {
+  if (state.preparation) return null;
   const seconds = state.settings.seconds[state.round - 1] ?? 0;
   return seconds
     ? state.opened + seconds * 1000 + (state.turns[seat]?.extra ?? 0)
@@ -107,6 +112,7 @@ export function nextShowDue(state: ShowState, phase: ShowPhase, now: number) {
   if (state.paused !== null) return null;
   if (phase === "REVEAL") return state.revealAt;
   if (phase !== "QUESTION") return null;
+  if (state.preparation) return state.preparation.opensAt;
   const outstanding = active(state).filter((id) => !state.turns[id]?.option);
   if (!outstanding.length) return now;
   const deadlines = outstanding.map((id) => personalDeadline(state, id));
@@ -124,8 +130,11 @@ function remember(state: ShowState, questionId: string) {
 
 export function openShowRound(state: ShowState, now: number) {
   state.round++;
-  remember(state, state.questions[state.round - 1]!.primary.id);
-  state.opened = now;
+  state.preparation = {
+    categoryId: state.questions[state.round - 1]!.primary.categoryId,
+    opensAt: now + showPreparationMs,
+  };
+  state.opened = 0;
   state.revealAt = null;
   state.turns = Object.fromEntries(
     active(state).map((id) => [id, emptyTurn()]),
@@ -141,6 +150,14 @@ export function advanceShow(
   const due = nextShowDue(state, phase, now);
   if (due === null || due > now) return phase;
   if (phase === "QUESTION") {
+    if (state.preparation) {
+      delete state.preparation;
+      if (!active(state).length) return "RESULTS";
+      // Start the full answer window at publication, even on a late tick.
+      state.opened = now;
+      remember(state, state.questions[state.round - 1]!.primary.id);
+      return phase;
+    }
     for (const id of active(state)) {
       const player = state.players[id]!;
       const turn = state.turns[id]!;
@@ -188,6 +205,7 @@ export function playShowAction(
     state.round !== action.round
   )
     throw stateConflict();
+  if (state.preparation) throw new ApiException("GAME_WINDOW_CLOSED", 409);
   if (
     action.kind === "bank" &&
     (phase === "REVEAL" ||

@@ -1,5 +1,7 @@
 .show-studio {
   min-height: 100dvh;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
   color-scheme: dark;
   color: var(--text);
   background: var(--background);
@@ -477,8 +479,8 @@
     padding: 14px;
   }
   .show-stage h1 {
-    font-size: clamp(22px, 5vw, 28px);
-    min-height: 100px;
+    font-size: clamp(1.25rem, 5.6vw, 1.55rem);
+    min-height: 94px;
   }
   .show-round-head {
     font-size: 17px;
@@ -495,7 +497,13 @@
     font-size: 14px;
     padding-inline: 6px;
   }
+  .show-stage .ds-actions .ds-button {
+    flex: 1 1 12rem;
+    padding-inline: 8px;
+  }
   .show-results .result-actions {
+    order: 0;
+    margin-top: 4px;
     gap: 8px;
   }
   .show-results .result-actions .ds-button {
@@ -520,8 +528,77 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 460px) {
-  .show-answers {
+@media (max-width: 32rem) {
+  .show-header .match-brand {
+    width: 32px;
+  }
+  .show-header .match-mark {
+    gap: 6px;
+  }
+  .show-header .match-mark > a {
+    padding-left: 6px;
+  }
+  .show-header [role="status"] {
+    gap: 4px;
+  }
+  .show-header .ds-button {
+    width: 44px;
+    padding: 0;
+  }
+  .show-header .ds-button span {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .show-jokers .ds-button {
+    flex-direction: column;
+    gap: 3px;
+  }
+}
+@media (min-width: 520px) and (max-width: 1024px) and (max-height: 510px) {
+  .show-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .show-studio .show-stage h1 {
+    min-height: 60px;
+  }
+  .show-stage .show-round-head {
+    min-height: 48px;
+    font-size: 17px;
+  }
+  .show-jokers {
+    gap: 6px;
+    padding-top: 8px;
+    margin-bottom: 8px;
+  }
+  .show-jokers .ds-button {
+    flex-basis: 8rem;
+    min-height: 44px;
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+}
+@media (min-width: 660px) and (max-width: 1024px) and (max-height: 510px) {
+  .show-stage:has(.show-jokers) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 10.5rem;
+    column-gap: 16px;
+    align-items: center;
+  }
+  .show-stage > * {
+    grid-column: 1;
+  }
+  .show-stage .show-feedback {
+    margin-block: 5px;
+    min-height: 24px;
+  }
+  .show-stage .show-jokers {
+    grid-area: 1 / 2 / span 4;
+    padding-top: 0;
+    border-top: 0;
+    margin-bottom: 0;
+  }
+  .show-stage .ds-actions {
+    grid-column: 1/-1;
   }
 }

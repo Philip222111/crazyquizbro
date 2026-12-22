@@ -2,7 +2,12 @@ import { CoreFeatureProvider } from "../app/CoreFeatures";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Volume2, VolumeX, Pause, Play } from "lucide-react";
-import type { ShowAction, ShowFrame } from "@mindclash/shared/quizshow";
+import {
+  showLevels,
+  type ShowAction,
+  type ShowFrame,
+} from "@mindclash/shared/quizshow";
+import { CategoryReel } from "../match/CategoryReel";
 import { MatchAuth } from "../match/MatchPage";
 import { Environment } from "../environments/Environment";
 import { nextSample, watchShow, type ShowSample } from "./showSync";
@@ -143,11 +148,17 @@ function Studio({ account, id }: { account: string; id: string }) {
       </a>
       <header className="show-header">
         <div className="match-mark">
-          <img
-            className="match-brand"
-            src="/branding/mindclash-horizontal.svg"
-            alt="MINDCLASH"
-          />
+          <picture>
+            <source
+              media="(max-width: 32rem)"
+              srcSet="/branding/mindclash-symbol.svg"
+            />
+            <img
+              className="match-brand"
+              src="/branding/mindclash-horizontal.svg"
+              alt="MINDCLASH"
+            />
+          </picture>
           <Link to="/play?modus=pyramid">{t("Pyramide")}</Link>
         </div>
         <div className="ds-actions">
@@ -155,6 +166,7 @@ function Studio({ account, id }: { account: string; id: string }) {
           <Button
             variant="ghost"
             aria-pressed={sound}
+            aria-label={t("Ton")}
             onClick={() => {
               const next = !sound;
               setSound(next);
@@ -173,13 +185,16 @@ function Studio({ account, id }: { account: string; id: string }) {
             ) : (
               <VolumeX size={18} aria-hidden="true" />
             )}{" "}
-            {t("Ton")}
+            <span>{t("Ton")}</span>
           </Button>
           {frame?.host &&
             (frame.phase === "QUESTION" || frame.phase === "REVEAL") && (
               <Button
                 variant="outline"
                 className="ds-button--sm"
+                aria-label={t(
+                  frame.paused ? "Spiel fortsetzen" : "Spiel pausieren",
+                )}
                 disabled={busy || !online}
                 onClick={() =>
                   void act({ kind: frame.paused ? "resume" : "pause" })
@@ -190,7 +205,9 @@ function Studio({ account, id }: { account: string; id: string }) {
                 ) : (
                   <Pause size={16} aria-hidden />
                 )}
-                {t(frame.paused ? "Spiel fortsetzen" : "Spiel pausieren")}
+                <span>
+                  {t(frame.paused ? "Spiel fortsetzen" : "Spiel pausieren")}
+                </span>
               </Button>
             )}
         </div>
@@ -207,48 +224,61 @@ function Studio({ account, id }: { account: string; id: string }) {
         {frame ? (
           <>
             <ShowArenaAudio frame={frame} sound={sound} online={online} />
-            <div className="show-layout" data-phase={frame.phase}>
-              {frame.phase === "LOBBY" ? (
-                <ShowLobby
-                  account={account}
-                  key={frame.id + "lobby"}
-                  error={error}
-                  frame={frame}
-                  act={act}
-                  busy={busy || !online}
-                />
-              ) : (
-                <>
-                  <div>
-                    {finished ? (
-                      <CoreFeatureProvider>
-                        <ShowResults
-                          frame={frame}
+            {frame.preparation && sample ? (
+              <CategoryReel
+                key={frame.round}
+                round={frame.round}
+                total={showLevels.length}
+                clock={{ epoch: frame.serverTime, measuredAt: sample.at }}
+                deadline={new Date(frame.preparation.opensAt).toISOString()}
+                motion={display.motion === "full"}
+                paused={frame.paused}
+                category={frame.preparation}
+              />
+            ) : (
+              <div className="show-layout" data-phase={frame.phase}>
+                {frame.phase === "LOBBY" ? (
+                  <ShowLobby
+                    account={account}
+                    key={frame.id + "lobby"}
+                    error={error}
+                    frame={frame}
+                    act={act}
+                    busy={busy || !online}
+                  />
+                ) : (
+                  <>
+                    <div>
+                      {finished ? (
+                        <CoreFeatureProvider>
+                          <ShowResults
+                            frame={frame}
+                            act={act}
+                            busy={busy || !online}
+                          />
+                        </CoreFeatureProvider>
+                      ) : (
+                        <ShowRound
+                          sample={sample}
+                          sound={sound}
                           act={act}
-                          busy={busy || !online}
+                          busy={busy}
+                          connected={online}
                         />
-                      </CoreFeatureProvider>
-                    ) : (
-                      <ShowRound
-                        sample={sample}
-                        sound={sound}
+                      )}
+                    </div>
+                    <aside>
+                      <ShowLadder frame={frame} />
+                      <ShowPlayers
+                        frame={frame}
                         act={act}
-                        busy={busy}
-                        connected={online}
+                        busy={busy || !online}
                       />
-                    )}
-                  </div>
-                  <aside>
-                    <ShowLadder frame={frame} />
-                    <ShowPlayers
-                      frame={frame}
-                      act={act}
-                      busy={busy || !online}
-                    />
-                  </aside>
-                </>
-              )}
-            </div>
+                    </aside>
+                  </>
+                )}
+              </div>
+            )}
           </>
         ) : (
           <h1>{t(error ? "Match nicht verfügbar" : "Match wird geladen")}</h1>

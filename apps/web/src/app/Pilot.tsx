@@ -28,6 +28,21 @@ export function Pilot({
   const uid = useId();
   const item = (slot: Slot) => selectedVariant(outfit, slot);
   const extra = item("helmet") || item("pet") || item("back") || item("aura");
+  // Mirror the whole chain so each pair of joints shares its local pivots.
+  const limb = (part: "arm" | "leg", side: "left" | "right") => {
+    const joint = part === "arm" ? "elbow" : "knee";
+    return (
+      <g
+        className={"pilot-" + side}
+        transform={side === "left" ? "scale(-1 1)" : undefined}
+      >
+        <g className={"pilot-" + part}>
+          <use href={"#" + uid + part} />
+          <use className={"pilot-" + joint} href={"#" + uid + joint} />
+        </g>
+      </g>
+    );
+  };
   return (
     <svg
       viewBox={
@@ -76,12 +91,14 @@ export function Pilot({
           />
           <stop offset="1" stopColor="var(--suit)" />
         </linearGradient>
-        <g id={uid + "boot"}>
+        <g id={uid + "leg"}>
           <path fill="#323561" d="M3 221L44 216 56 281 14 291Z" />
           <path
             fill={"url(#" + uid + "shell)"}
             d="M3 226L46 220 53 250 12 261Z"
           />
+        </g>
+        <g id={uid + "knee"}>
           <path
             fill={"url(#" + uid + "trim)"}
             d="M10 270L55 262 60 301 17 310Z"
@@ -110,6 +127,8 @@ export function Pilot({
             fill={"url(#" + uid + "trim)"}
             d="M63 150L77 156 80 170 60 177 55 157Z"
           />
+        </g>
+        <g id={uid + "elbow"}>
           <path
             fill="#353968"
             d="M65 221Q54 240 69 251L88 249 96 236 92 215Z"
@@ -126,8 +145,8 @@ export function Pilot({
         </g>
       </defs>
       <Aura n={item("aura")} />
-      <use href={"#" + uid + "boot"} />
-      <use href={"#" + uid + "boot"} transform="scale(-1 1)" />
+      {limb("leg", "right")}
+      {limb("leg", "left")}
       <g className="pilot-body">
         <path fill="#202549" d="M-66 190V114L-51 100H54L69 111V188Z" />
         <Wings n={item("back")} />
@@ -137,7 +156,7 @@ export function Pilot({
             d="M-56 201L-125 131 -94 212 -49 232H49L94 212 125 131 56 201Z"
           />
         )}
-        <use href={"#" + uid + "arm"} />
+        {limb("arm", "right")}
         {greeting ? (
           <g className="pilot-wave">
             <path
@@ -170,7 +189,7 @@ export function Pilot({
             />
           </g>
         ) : (
-          <use href={"#" + uid + "arm"} transform="scale(-1 1)" />
+          limb("arm", "left")
         )}
         <path fill="#2c325c" d="M-42 190H43L47 227 0 241 -48 224Z" />
         <path

@@ -115,9 +115,6 @@ export default function Page() {
             display={context.prefs}
           />
           <Card ref={fadePanel} className="settings-panel">
-            <h2 id="settings-detail" tabIndex={-1}>
-              {label(section)}
-            </h2>
             {section === "Allgemein" ? (
               <div className="settings-options">
                 <div className="settings-language">

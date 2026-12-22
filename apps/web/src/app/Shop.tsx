@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { usePanelFade } from "../design-system/usePageFeedback";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -107,17 +107,6 @@ function Wardrobe({ id }: { id: string }) {
         ? (cosmeticById.get(outfit.suit ?? "") ?? classic("suit"))
         : first("suit");
   const { slot } = requestedItem;
-  const filters = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const list = filters.current;
-    const active = list?.querySelector<HTMLButtonElement>(
-      "[aria-pressed=true]",
-    );
-    if (list && active && list.scrollWidth > list.clientWidth) {
-      list.scrollLeft =
-        active.offsetLeft - (list.clientWidth - active.clientWidth) / 2;
-    }
-  }, [slot, tab]);
   const cost = (item: Cosmetic) => shop?.prices?.[item.id] ?? item.price;
   const owned = (item: Cosmetic) =>
     !item.price || shop?.owned.includes(item.id);
@@ -236,9 +225,9 @@ function Wardrobe({ id }: { id: string }) {
   return (
     <article className="market">
       <div className="shop-top">
-        <Link to="/">
-          <ArrowLeft size={17} />
-          {t("Zur Startseite")}
+        <Link to="/" aria-label={t("Zur Startseite")}>
+          <ArrowLeft size={17} aria-hidden />
+          <span>{t("Zur Startseite")}</span>
         </Link>
         <h1>{t("Itemshop")}</h1>
       </div>
@@ -425,12 +414,7 @@ function Wardrobe({ id }: { id: string }) {
             className="shop-catalog ds-card"
             aria-label={t(tab === "locker" ? "Inventar" : "Itemshop")}
           >
-            <div
-              className="filters"
-              role="group"
-              aria-label={t("Kategorie")}
-              ref={filters}
-            >
+            <div className="filters" role="group" aria-label={t("Kategorie")}>
               <strong>{t("Kategorie")}</strong>
               {slots.map((category) => {
                 const Icon = icons[category];

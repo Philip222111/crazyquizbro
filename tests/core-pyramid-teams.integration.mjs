@@ -72,16 +72,40 @@ test(
     for (let index = 0; index < 10; index++)
       await publishFixture(db, editor, admin, child.id);
     assert.equal((await createPyramid()).code, "GAME_POOL_INSUFFICIENT");
+    // Force a world change at the third pyramid question, regardless of seed.
+    const otherWorld = await subcategory(db, null, "second-world");
+    const otherTopic = await subcategory(db, otherWorld.id, "second-topic");
     const difficulties = ["EASY", "MEDIUM", "HARD", "EXPERT"];
-    for (const difficulty of difficulties.slice(1))
+    for (const difficulty of difficulties.slice(1)) {
+      const topic = difficulty === "MEDIUM" ? otherTopic : child;
       for (let index = 0; index < 2; index++)
-        await publishFixture(db, editor, admin, child.id, { difficulty });
+        await publishFixture(db, editor, admin, topic.id, { difficulty });
+    }
 
     async function tick(id) {
       const match = await db.match.findUniqueOrThrow({ where: { id } });
       assert.ok(match.gameDueAt);
       time = match.gameDueAt;
       await engine.advanceDue();
+    }
+    async function checkDraw(id, question) {
+      const [first, second] = await Promise.all(
+        actors.slice(0, 2).map((actor) => engine.get(actor, id)),
+      );
+      assert.equal(first.round.phase, "PREPARING");
+      assert.equal(first.round.id, question.roundId);
+      assert.equal(first.round.category.id, question.snapshot.categoryId);
+      assert.equal(
+        first.round.category.rootSlug,
+        question.difficulty === "MEDIUM" ? otherWorld.slug : category.slug,
+      );
+      assert.equal(first.round.question, null);
+      assert.equal(first.round.resolution, null);
+      assert.equal(first.round.deadlineAt, null);
+      assert.deepEqual(first.round, second.round);
+      await assert.rejects(vote(actors[0], id, question, true), {
+        code: "GAME_WINDOW_CLOSED",
+      });
     }
     async function openPyramid(count) {
       time = undefined;
@@ -135,6 +159,7 @@ test(
       8,
     );
     for (const [index, question] of questions.slice(0, 3).entries()) {
+      await checkDraw(partial, question);
       await tick(partial);
       const before = await engine.get(actors[0], partial);
       assert.equal(before.round.resolution, null);
@@ -249,6 +274,7 @@ test(
           capacity / 2,
         );
         for (const question of await getPinned(db, id)) {
+          if (capacity === 2) await checkDraw(id, question);
           await tick(id);
           for (const actor of group)
             await vote(actor, id, question, winners.has(actor.user.id));

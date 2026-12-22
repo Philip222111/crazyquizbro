@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import { showFrameSchema } from "../packages/shared/dist/quizshow.js";
 import { publishFixture } from "./game-engine-fixture.mjs";
 
 export async function publishQuizshowQuestions(db, editor, admin, categoryId) {
@@ -21,4 +23,16 @@ export async function publishQuizshowQuestions(db, editor, admin, categoryId) {
         },
       });
   }
+}
+
+// Advance the same persisted deadline as the scheduler. Inspect the public
+// projection before the transition, including on untimed rounds.
+export async function finishShowDraw(service, frame) {
+  showFrameSchema.parse(frame);
+  assert.equal(frame.phase, "QUESTION");
+  assert.ok(frame.preparation);
+  assert.equal(frame.question, null);
+  assert.equal(frame.timer, null);
+  assert.equal(frame.reveal, null);
+  await service.advanceDue(new Date(frame.preparation.opensAt));
 }

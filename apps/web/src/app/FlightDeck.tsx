@@ -14,6 +14,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { Button } from "../components/ui";
 import { QuickPlay } from "./QuickPlay";
 import { useI18n } from "../i18n/LanguageProvider";
+import { ModeStatus } from "./CatalogStatus";
 import { useCoreFeatures } from "./CoreFeatures";
 import { lazy, Suspense } from "react";
 import { Daily } from "./Daily";
@@ -38,7 +39,7 @@ const GuestResult = lazy(async () => ({
 export function FlightDeck({ name }: { name: string }) {
   const { t } = useI18n();
   const { state, refresh } = useAuth();
-  const { training, online, checking, failed, reload } = useCoreFeatures();
+  const { training, online, checking, failed } = useCoreFeatures();
   const account = useShopAccount();
   const { shop, error, reload: reloadShop } = useInventory(account);
   const newOutfit = useOutfitReturn(account, shop);
@@ -67,18 +68,15 @@ export function FlightDeck({ name }: { name: string }) {
       aria-labelledby="core-hero"
     >
       <section className="flight-info">
-        <div className="duel-label">
-          <Swords aria-hidden />
-          {t(training && !failed ? "Schnellduell" : "Spielen")}
-        </div>
-        <h1 id="core-hero">{t("Bereit zum Abheben?")}</h1>
-        {checking ? (
-          <p role="status">{t("Wird geladen …")}</p>
-        ) : failed ? (
-          <div role="alert">
-            <p>{t("Die Spielmodi konnten nicht geladen werden.")}</p>
-            <Button onClick={reload}>{t("Erneut laden")}</Button>
+        <div className="flight-heading">
+          <div className="duel-label">
+            <Swords aria-hidden />
+            {t(training && !failed ? "Schnellduell" : "Spielen")}
           </div>
+          <h1 id="core-hero">{t("Bereit zum Abheben?")}</h1>
+        </div>
+        {checking || failed ? (
+          <ModeStatus compact />
         ) : state.status === "error" ? (
           <div role="alert">
             <p>{t("Die Sitzung konnte nicht geprüft werden.")}</p>

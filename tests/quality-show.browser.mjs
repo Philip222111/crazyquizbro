@@ -253,3 +253,162 @@ test(
     assert.deepEqual(errors, []);
   },
 );
+
+test("MC-R10 camera follows the local pilot on a climb or fall and releases the next question", async (t) => {
+  const port = await freePort();
+  const vite = await createServer({
+    root: fileURLToPath(web),
+    define: { "import.meta.env.VITE_API_URL": '"same-origin"' },
+    server: { host: "127.0.0.1", port, strictPort: true },
+  });
+  await vite.listen();
+  t.after(() => vite.close());
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    reducedMotion: "no-preference",
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    window.EventSource = class extends EventTarget {
+      constructor() {
+        super();
+        window.sendFrame = (next) =>
+          this.onmessage({ data: JSON.stringify(next) });
+      }
+      close() {}
+    };
+  });
+  let current = frame;
+  await page.route("**/api/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const data = path.endsWith("/auth/me")
+      ? { id: frame.own, role: "PLAYER", username: "test", displayName: "Test" }
+      : path.endsWith("/quizshow/" + frame.id)
+        ? current
+        : null;
+    return data
+      ? route.fulfill({ json: { success: true, data } })
+      : route.fulfill({ status: 404, json: {} });
+  });
+  const send = async (next) => {
+    current = {
+      ...next,
+      version: current.version + 1,
+      serverTime: current.serverTime + 50,
+    };
+    await page.evaluate((value) => window.sendFrame(value), current);
+  };
+  function reveal(round, correct) {
+    const reached = correct ? round : round - 1;
+    return {
+      ...frame,
+      round,
+      phase: "REVEAL",
+      timer: null,
+      players: [
+        {
+          ...players[0],
+          status: correct ? (round === 15 ? "JACKPOT" : "ACTIVE") : "OUT",
+          reached,
+          correct: reached,
+          submitted: true,
+        },
+        players[1],
+      ],
+      submitted: frame.question.options[correct ? 0 : 1].id,
+      reveal: {
+        ownCorrect: correct,
+        correct: frame.question.options[0].id,
+        explanation: "Test explanation.",
+      },
+    };
+  }
+  const active = page.locator(".ascent-scene[data-action]");
+  const board = page.locator(".ascent");
+  await page.goto("http://127.0.0.1:" + port + "/quizshow/" + frame.id);
+  await page.locator(".show-clock").waitFor();
+  for (const [width, height, round, correct] of [
+    [390, 844, 1, false],
+    [320, 568, 15, true],
+    [844, 390, 15, false],
+    [1440, 900, 8, true],
+    [1440, 900, 8, false],
+    [390, 844, 5, true],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await send(reveal(round, correct));
+    await active.waitFor({ timeout: 4500 });
+    const metrics = await active.evaluate((el) => {
+      const animations = el.getAnimations({ subtree: true });
+      const duration = parseFloat(
+        el.style.getPropertyValue("--flight-duration"),
+      );
+      const delay = parseFloat(el.style.getPropertyValue("--flight-delay"));
+      const read = (part) => {
+        for (const anim of animations) {
+          anim.pause();
+          anim.currentTime = delay + part * duration;
+        }
+        return el.querySelector(".ascent-pilot").getBoundingClientRect();
+      };
+      const start = read(0);
+      const mid = read(0.51);
+      const end = read(1);
+      const box = el.querySelector(".ascent").getBoundingClientRect();
+      const title = el.querySelector(".ascent-caption").getBoundingClientRect();
+      return {
+        move: end.bottom - start.bottom,
+        apex: mid.top,
+        caption: title.bottom,
+        center: box.x + box.width / 2,
+        base: box.bottom,
+        joints: el.querySelector(".pilot").getAnimations({ subtree: true })
+          .length,
+        action: el.dataset.action,
+        fits: document.documentElement.scrollWidth <= innerWidth,
+      };
+    });
+    assert.equal(metrics.action, correct ? "climb" : "fall");
+    assert.ok(metrics.joints > 0);
+    assert.ok(
+      metrics.fits &&
+        Math.abs(metrics.center - width / 2) < 1 &&
+        metrics.base < height,
+    );
+    assert.ok(metrics.apex > metrics.caption, JSON.stringify(metrics));
+    if (correct) assert.ok(metrics.move < 0);
+    else if (round > 1) assert.ok(metrics.move > 100);
+    else assert.ok(Math.abs(metrics.move) < 5);
+    await send({ ...frame, round: (round % 15) + 1 });
+    await page.locator(".show-clock").waitFor();
+    assert.equal(await active.count(), 0);
+    assert.equal(
+      await board.evaluate((el) => el.getAnimations({ subtree: true }).length),
+      0,
+    );
+  }
+  await send(reveal(4, false));
+  await active.waitFor();
+  await active.tap();
+  await active.waitFor({ state: "detached" });
+  // A spectator of a later round must not replay an earlier loss.
+  await send({ ...reveal(4, false), round: 5 });
+  await page
+    .locator('li[aria-current="step"] b')
+    .getByText("5", { exact: true })
+    .waitFor();
+  assert.equal(await active.count(), 0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await send(reveal(6, true));
+  await page.locator('.show-ladder[data-action="climb"]').waitFor();
+  assert.equal(await active.count(), 0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await send(reveal(7, false));
+  await active.waitFor();
+  await active.waitFor({ state: "detached", timeout: 3900 });
+  assert.deepEqual(errors, []);
+});

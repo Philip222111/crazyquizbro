@@ -1,5 +1,11 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[MC-R11 · Kategorienwahl vor jeder Frage](TASK_CATEGORY_REEL.md)
+
+[MC-R10 · Handy-Vorschau und Pyramide](TASK_PYRAMID_CAMERA.md)
+
+[MC-R9 · Bedienung auf dem Handy](TASK_MOBILE_PLAYER.md)
+
 [MC-R8 · Redesign des Spielerbereichs](TASK_MINDCLASH_DESIGN.md)
 
 [QL2-T · Öffentlicher Entwurfstest](TASK_QL2_TRIAL.md)

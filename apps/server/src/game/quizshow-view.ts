@@ -84,8 +84,9 @@ export function frame(
 ): ShowFrame {
   const phase = roomPhase(room);
   const turn = state.turns[seat.id];
+  const preparation = phase === "QUESTION" ? state.preparation : undefined;
   const question =
-    phase === "QUESTION" || phase === "REVEAL"
+    (phase === "QUESTION" && !preparation) || phase === "REVEAL"
       ? roundQuestion(state, seat.id)
       : null;
   const language = state.languages?.[seat.id] ?? room.language;
@@ -99,7 +100,7 @@ export function frame(
       : null;
   return {
     schemaVersion: 1,
-    ...(phase==="RESULTS"?{resultRun:state.run}:{}),
+    ...(phase === "RESULTS" ? { resultRun: state.run } : {}),
     id: room.id,
     code: room.code,
     host: room.hostSeat === seat.id,
@@ -111,6 +112,7 @@ export function frame(
     paused: state.paused !== null,
     settings: state.settings,
     players,
+    ...(preparation ? { preparation } : {}),
     question: display
       ? questionHandlers.MULTIPLE_CHOICE.project(display)
       : null,

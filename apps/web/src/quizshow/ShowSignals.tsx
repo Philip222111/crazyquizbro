@@ -53,10 +53,10 @@ export function ShowArenaAudio({
   ]);
   useEffect(() => {
     const signal = shouldSignal();
-    const key = `${frame.phase}:${frame.round}:${frame.reveal?.ownCorrect}:${frame.submitted}`;
+    const key = `${frame.preparation ? "preparing" : frame.phase}:${frame.round}:${frame.reveal?.ownCorrect}:${frame.submitted}`;
     if (cue.current === key) return;
     cue.current = key;
-    if (!signal) return;
+    if (!signal || frame.preparation) return;
     if (frame.phase === "REVEAL" && frame.reveal?.ownCorrect != null)
       void showAudio.play(frame.reveal?.ownCorrect ? "correct" : "incorrect");
     else if (frame.phase === "RESULTS")

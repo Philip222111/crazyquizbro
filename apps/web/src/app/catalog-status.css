@@ -1,0 +1,78 @@
+.core-page .catalog-status.ds-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.875rem;
+  justify-self: center;
+  width: min(100%, 30rem);
+  margin-block-start: clamp(0.75rem, 2svh, 1.5rem);
+  padding-block: 1.5rem;
+  text-align: center;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}
+.catalog-symbol {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--warning);
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+}
+.catalog-status[role="status"] .catalog-symbol {
+  color: var(--accent);
+}
+.catalog-symbol .ds-spinner {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.ds-card.catalog-status p {
+  min-block-size: 2lh;
+  margin: 0;
+  align-content: center;
+  width: 100%;
+  color: var(--text);
+  text-wrap: balance;
+}
+.catalog-status .ds-button {
+  width: min(100%, 18rem);
+}
+.catalog-status > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.5rem;
+  color: var(--interactive);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+.catalog-status > a:hover {
+  text-decoration: underline;
+}
+.core-page .catalog-status.ds-card[data-compact="true"] {
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  text-align: start;
+  padding: 1rem;
+  align-items: center;
+  margin: 0;
+}
+.catalog-status[data-compact="true"] .catalog-symbol {
+  width: 2.875rem;
+}
+.catalog-status[data-compact="true"] .ds-button {
+  grid-column: 1/-1;
+  width: 100%;
+}
+
+@media (min-width: 47rem) {
+  .core-play .catalog-status.ds-card[data-compact="true"] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .core-play .catalog-status[data-compact="true"] .ds-button {
+    grid-column: auto;
+  }
+}

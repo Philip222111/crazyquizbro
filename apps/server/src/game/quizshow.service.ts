@@ -27,6 +27,7 @@ import {
   type Room,
 } from "./quizshow-view.js";
 import { stateConflict } from "./domain.js";
+import { matchCategory } from "./presentation.js";
 import { pinShowLanguages } from "./quizshow-languages.js";
 import { rememberShowFact } from "./question-history.js";
 import { canUsePinnedQuestion, quizshowQuestions } from "./questions.js";
@@ -351,7 +352,7 @@ export class QuizshowService {
     return this.prisma.db.$transaction(
       async (tx) => {
         const room = await loadRoom(tx, id, true);
-        const now = await databaseClock(tx);
+        let now = await databaseClock(tx);
         await account(tx, actor, now);
         const seat = own(room, actor);
         let phase = roomPhase(room);
@@ -414,6 +415,8 @@ export class QuizshowService {
                   .filter(({ removed }) => !removed)
                   .map(({ id }) => [id, emptyPlayer()]),
               );
+              // Pinning the deck can take longer than the countdown itself.
+              now = await databaseClock(tx);
               phase = openShowRound(state, +now);
             } else if (action.kind === "rematch") {
               if (phase !== "RESULTS" && phase !== "CANCELLED")
@@ -443,7 +446,8 @@ export class QuizshowService {
                 state.paused = +now;
               else if (action.kind === "resume" && state.paused !== null) {
                 const duration = +now - state.paused;
-                state.opened += duration;
+                if (state.preparation) state.preparation.opensAt += duration;
+                else state.opened += duration;
                 if (state.revealAt !== null) state.revealAt += duration;
                 state.paused = null;
               } else throw stateConflict();
@@ -503,6 +507,7 @@ export class QuizshowService {
       if (seat.removed && player?.status === "ACTIVE") player.status = "OUT";
     }
     const previousRound = state.round;
+    const preparing = !!state.preparation;
     phase = advanceShow(
       state,
       await this.checkRound(tx, state, phase, now),
@@ -512,8 +517,19 @@ export class QuizshowService {
       phase = await this.checkRound(tx, state, phase, now);
     if (
       phase === "QUESTION" &&
+      state.preparation &&
       (room.phase === "LOBBY" || previousRound !== state.round)
     ) {
+      // Resolve the category once per draw, never per connection or SSE tick.
+      const [category] = await matchCategory(tx, [
+        state.preparation.categoryId,
+      ]);
+      if (category) {
+        const { name, slug, rootSlug } = category;
+        Object.assign(state.preparation, { name, slug, rootSlug });
+      }
+    }
+    if (phase === "QUESTION" && preparing && !state.preparation) {
       const entry = state.questions[state.round - 1]!;
       await rememberShowFact(
         tx,

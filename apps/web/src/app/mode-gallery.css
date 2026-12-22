@@ -386,94 +386,121 @@
     font-size: clamp(1.5rem, 3.6vw, 2rem);
   }
 }
-@media (max-width: 47rem) {
+@media (max-width: 47rem), (max-width: 62rem) and (max-height: 31rem) {
   .core-page.core-play,
   .core-page.core-play[data-overview="true"] {
-    padding: 0.75rem;
+    padding: 0.625rem 0.75rem;
     gap: 0.625rem;
-  }
-  .core-play .core-play-layout[data-configured="true"] .mode-gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .core-play .play-title {
     flex-wrap: wrap;
-    gap: 0.25rem 0.625rem;
+    gap: 0.5rem;
+  }
+  .core-play .play-guide {
+    margin-inline-start: auto;
+  }
+  .core-play .core-play-layout {
+    container: play-layout / inline-size;
   }
   .core-play .play-title > a {
     order: 0;
-    flex-basis: calc(100% - 9rem);
+    justify-content: center;
+    min-width: 44px;
     margin: 0;
+    border: 1px solid var(--action-line);
+    background: var(--action-surface);
+    border-radius: var(--action-radius);
+  }
+  .core-play .play-title > a span {
+    display: none;
   }
   .core-play .play-title h1 {
-    order: 1;
+    flex: 1;
+    min-width: min(9rem, calc(100% - 44px - 0.5rem));
     font-size: clamp(1.2rem, 5.6vw, 1.65rem);
+    text-wrap: balance;
   }
   .play-title h1:first-child {
-    order: 0;
-    flex: 1;
     min-height: 2lh;
     align-content: center;
   }
-  .play-title a ~ .play-guide {
-    margin-inline-start: auto;
-    order: 0;
-  }
   .play-guide summary.ds-button {
     width: 8.25rem;
-    min-height: 3.125rem;
+    min-height: 44px;
     font-size: 0.875rem;
     padding: 0.25rem 0.35rem;
     gap: 0.25rem;
+  }
+  .core-play .core-play-layout[data-configured="true"] {
+    gap: 0.75rem;
+  }
+  .core-play .core-play-layout[data-configured="true"] .mode-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  .core-play .core-play-layout[data-configured="true"] .play-choice {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.3125rem;
+    min-height: 44px;
+    border-radius: 0.875rem;
+  }
+  .core-play .core-play-layout[data-configured="true"] .choice-copy h2 {
+    font-size: clamp(0.8125rem, 3.85vw, 1rem);
   }
   .core-play
     .core-play-layout[data-configured="false"]
     .mode-gallery:not([data-count="1"]) {
     gap: 0.625rem;
   }
-  .core-play .core-play-layout[data-configured="true"] .play-choice {
-    grid-template-columns: 2.6rem minmax(0, 1fr);
-    gap: 0.5rem;
-    padding: 0.325rem;
-  }
   .play-choice {
     border-radius: 1rem;
-    --inset: 0.5rem;
+    --inset: 0.625rem;
   }
-  .choice-copy {
-    padding: 2px var(--inset) 0.5rem;
-    min-height: 6.5rem;
+  [data-configured="false"] .choice-copy {
+    padding: 0 var(--inset) 0.625rem;
+    min-height: 6.625rem;
   }
   .choice-copy .mode-kicker {
     min-height: 2lh;
-    font-size: 0.65625rem;
+    align-content: end;
+    text-shadow: 0 1px 4px var(--background);
+    font-size: 0.6875rem;
     letter-spacing: 0.025em;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.1875rem;
   }
   .mode-gallery .choice-copy h2 {
     font-size: 1.2rem;
     margin-bottom: 0.2rem;
   }
   .mode-gallery .choice-copy p {
-    font-size: 0.82rem;
-    line-height: 1.3;
+    font-size: 0.84375rem;
+    line-height: 1.35;
   }
+  .mode-gallery .choice-copy small {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    margin-top: 0.375rem;
+    color: var(--choice-light);
+  }
+  /* Each illustration occupies one quadrant of the same square sheet.
+     Fade the lower edge into the availability label. */
   [data-configured="false"] .choice-art {
-    aspect-ratio: 1.36;
+    aspect-ratio: 1.35;
     background-size: 200% auto;
+    mask-image: linear-gradient(black 58%, transparent 98%);
+    margin-bottom: -1.45rem;
+    z-index: -1;
   }
-  /* Keep the tops of both lower sprites in view on the shorter mobile tile. */
   [data-configured="false"]
     :is([data-choice="ranked"], [data-choice="unranked"])
     .choice-art {
-    background-position-y: 86%;
-  }
-  [data-configured="true"] .choice-copy {
-    min-height: 0;
+    background-position-y: 82%;
   }
   .mode-gallery .choice-start.ds-button {
-    min-height: 48px;
-    margin: 0 0.4rem 0.625rem;
-    font-size: 0.8rem;
+    min-height: 44px;
+    margin: 0 0.5rem 0.5rem;
+    font-size: 0.84375rem;
     gap: 0.25rem;
     padding: 0.25rem;
   }
@@ -481,31 +508,232 @@
     width: 1rem;
   }
   .play-tip {
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     line-height: 1.4;
   }
-  .play-instructions .choice-art {
-    width: 3rem;
+  .play-instructions {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+    gap: 0.875rem;
+    width: calc(100% - 1.5rem);
+    padding: 0 1rem 1rem;
+    font-size: 0.9375rem;
   }
+  .play-instructions .guide-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+    padding: 0.75rem 1rem;
+    margin: 0 -1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .play-instructions .guide-heading h2 {
+    font-size: 1.375rem;
+  }
+  .play-instructions .guide-heading .ds-icon-button {
+    flex: none;
+    min-width: 44px;
+  }
+  .play-instructions .choice-art {
+    width: min(3rem, 15vw);
+  }
+  .play-instructions ul,
   .play-instructions li {
-    gap: 0.625rem;
+    gap: 0.75rem;
+  }
+  .play-instructions strong {
+    font-size: 1.125rem;
+  }
+}
+@media (width < 22.5rem) {
+  .play-title .play-guide summary.ds-button {
+    width: 44px;
+  }
+  .play-guide summary > span {
+    display: none;
   }
 }
 @media (max-width: 23.5rem) {
-  .play-title h1:first-child {
-    min-height: 3lh;
+  .play-choice {
+    --inset: 0.5rem;
   }
-  .core-play .core-play-layout[data-configured="true"] .choice-copy h2 {
-    font-size: 0.875rem;
+  .mode-gallery .choice-copy h2 {
+    font-size: clamp(1rem, 5vw, 1.125rem);
   }
   .core-play .core-play-layout[data-configured="true"] .play-choice {
-    min-height: 4.125rem;
+    min-height: 46px;
   }
-  .choice-copy {
-    min-height: 7.875rem;
+  [data-configured="false"] .choice-copy {
+    min-height: 7rem;
   }
 }
-
+@media (max-width: 28rem) and (max-height: 48rem) {
+  [data-configured="false"] .choice-art {
+    height: clamp(4.5rem, 11.75svh, 5.5rem);
+    mask-image: linear-gradient(black 50%, transparent 86%);
+  }
+  [data-configured="false"]
+    :is([data-choice="ranked"], [data-choice="unranked"])
+    .choice-art {
+    background-position-y: 74%;
+  }
+  [data-configured="false"] .choice-copy {
+    min-height: 6.25rem;
+    padding-bottom: 0.375rem;
+  }
+  .mode-gallery .choice-copy p {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+}
+/* On short screens, place the art by the access label and give names a full line. */
+@media (max-width: 28rem) and (max-height: 39.5rem) {
+  .core-page.core-play[data-overview="true"] {
+    padding-block: 0.3125rem;
+    gap: 0.375rem;
+  }
+  [data-configured="false"] .play-choice {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.1875rem 0.25rem;
+    padding: 0.375rem;
+  }
+  [data-configured="false"] .play-choice .choice-art {
+    grid-area: 1 / 1;
+    align-self: center;
+    height: 1.5rem;
+    margin: 0;
+    border-radius: 0.5rem;
+    mask-image: none;
+    background-position: var(--tile-x) var(--tile-y);
+  }
+  [data-configured="false"] .choice-copy {
+    display: contents;
+  }
+  [data-configured="false"] .choice-copy .mode-kicker {
+    grid-area: 1 / 2;
+    align-content: center;
+    text-transform: none;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    letter-spacing: 0;
+    margin: 0;
+  }
+  [data-configured="false"] .choice-copy h2 {
+    grid-area: 2 / 1 / 3 / -1;
+    align-content: center;
+    min-height: 2lh;
+    line-height: 1.1;
+    font-size: 1rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  [data-configured="false"] .choice-copy :is(p, small),
+  [data-configured="false"] .choice-start.ds-button {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  [data-configured="false"] .choice-copy p {
+    min-height: 2lh;
+  }
+}
+/* In a two-column tablet layout, reserve room for the second row of actions. */
+@media (min-width: 28.01rem) and (max-width: 62rem) and (min-height: 31.01rem) {
+  [data-configured="false"] .choice-art {
+    aspect-ratio: 1;
+    max-height: clamp(6rem, calc(50svh - 19rem), 13rem);
+    background-size: 200% auto;
+    mask-image: linear-gradient(black 65%, transparent 98%);
+    margin-bottom: -1.25rem;
+    z-index: -1;
+  }
+  [data-configured="false"]
+    :is([data-choice="ranked"], [data-choice="unranked"])
+    .choice-art {
+    background-position-y: 82%;
+  }
+  .mode-gallery .choice-start.ds-button {
+    min-height: 44px;
+    margin-bottom: 0.75rem;
+  }
+}
+@media (min-width: 36rem) and (max-width: 62rem) and (min-height: 31.01rem) and (max-height: 54rem) {
+  [data-configured="false"] [data-choice="training"] .choice-art {
+    background-position-y: 9%;
+  }
+  [data-configured="false"]
+    :is([data-choice="ranked"], [data-choice="unranked"])
+    .choice-art {
+    background-position-y: 72%;
+  }
+}
+/* With enlarged text, give each mode the available line width. */
+@container play-layout (max-width: 17rem) {
+  .core-play .core-play-layout[data-configured="true"] .mode-gallery,
+  .core-play
+    .core-play-layout[data-configured="false"]
+    .mode-gallery:not([data-count="1"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Landscape phones have room beside the settings for the mode switcher. */
+@media (min-width: 40rem) and (max-width: 62rem) and (max-height: 31rem) {
+  .core-play .core-play-layout[data-configured="true"] {
+    grid-template-columns: minmax(10.5rem, 22%) minmax(0, 1fr);
+  }
+  .core-play .core-play-layout[data-configured="true"] .mode-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .play-title h1:first-child {
+    min-height: 0;
+  }
+}
+@media (min-width: 45rem) and (max-width: 62rem) and (max-height: 31rem) {
+  .core-play
+    .core-play-layout[data-configured="false"]
+    .mode-gallery:not([data-count="1"]) {
+    --cols: 4;
+    max-width: none;
+    gap: 0.625rem;
+  }
+  /* Place the artwork beside the heading so the actions stay above the dock. */
+  [data-configured="false"] .play-choice {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    padding: 0.5rem;
+    column-gap: 0.5rem;
+  }
+  [data-configured="false"] .play-choice .choice-art {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: center;
+    aspect-ratio: 1;
+    mask-image: none;
+    background-position: var(--tile-x) var(--tile-y);
+    border-radius: 0.75rem;
+    margin: 0;
+  }
+  [data-configured="false"] .choice-copy {
+    display: contents;
+  }
+  .choice-copy .mode-kicker,
+  .mode-gallery .choice-copy h2 {
+    grid-column: 2;
+    overflow-wrap: anywhere;
+    margin-bottom: 0;
+  }
+  .mode-gallery .choice-copy h2 {
+    font-size: 1rem;
+  }
+  .mode-gallery .choice-copy :is(p, small),
+  .mode-gallery .choice-start.ds-button {
+    grid-column: 1/-1;
+    margin: 0.375rem 0 0;
+  }
+  .mode-gallery .choice-copy p {
+    min-height: 2lh;
+  }
+}
 @media (min-width: 62.01rem) and (max-width: 71rem) {
   [data-configured="false"] .choice-copy .mode-kicker,
   [data-configured="false"] .choice-copy p {

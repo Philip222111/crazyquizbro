@@ -243,13 +243,65 @@
 }
 @media (max-width: 38rem) {
   .core-page.ku-page.core-worlds {
-    padding-inline: 1rem;
+    container: worlds / inline-size;
+    padding: 1rem;
   }
-  .core-worlds .core-world-filter .ds-button {
-    min-height: calc(2lh + 1.2rem + 2px);
+  .core-worlds .core-world-heading h1 {
+    font-size: clamp(1.5rem, 7vw, 1.875rem);
+    min-height: 2.75rem;
+  }
+  .core-page.core-worlds .core-world-filter {
+    margin: 0.75rem 0 1rem;
+    gap: 0.5rem;
+  }
+  .core-worlds .core-world-filter :is(.core-search, .ds-button) {
+    min-height: 3rem;
+  }
+  .core-page.core-worlds .core-world-filter .ds-button {
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+  .core-page.core-worlds .dash-worlds {
+    gap: 0.625rem;
+  }
+  .core-worlds.core-page .dash-worlds .ds-world {
+    min-block-size: 4.75rem;
+    padding-block: 0.625rem;
+    border-radius: 1rem;
+  }
+  .core-worlds.core-page .dash-worlds .ds-world-icon {
+    width: 44px;
+    border-radius: 0.875rem;
+  }
+  .core-worlds.core-page .dash-worlds .ds-world h2 {
+    font-size: 1.0625rem;
+  }
+  .core-page.ku-page.core-worlds .core-world-hero:has(.core-world-actions) {
+    gap: 1rem;
+    padding: 1rem;
+  }
+  .core-worlds .core-world-actions {
+    gap: 0.5rem;
+  }
+  .core-worlds > h2 {
+    font-size: 1.375rem;
+    margin: 1.25rem 0 0.75rem;
   }
   .core-worlds .core-world-actions > * {
     width: 100%;
+  }
+}
+@container worlds (width < 15rem) {
+  .core-page.core-worlds .core-world-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .core-worlds.core-page .dash-worlds .ds-world {
+    padding-inline: 12px 56px;
+    gap: 8px;
+  }
+  .core-worlds.core-page .dash-worlds .ds-world-icon svg {
+    width: 28px;
+    height: 28px;
   }
 }
 @media (max-width: 25rem) {
@@ -259,9 +311,6 @@
   .core-worlds.core-page .dash-worlds .ds-world {
     padding-inline-start: 0.75rem;
     gap: 0.5rem;
-  }
-  .core-worlds.core-page .dash-worlds .ds-world-icon {
-    width: min(3rem, 16vw);
   }
 }
 .core-page.ku-page.world-missing {

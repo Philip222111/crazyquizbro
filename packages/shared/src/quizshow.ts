@@ -114,10 +114,18 @@ const question = z.strictObject({
     .array(z.strictObject({ id: z.uuid(), text: z.string().min(1) }))
     .length(4),
 });
+export const showPreparationMs = 3000;
+export const showPreparationSchema = z.strictObject({
+  categoryId: z.uuid(),
+  opensAt: z.int().nonnegative(),
+  name: z.string().min(1).optional(),
+  slug: z.string().min(1).optional(),
+  rootSlug: z.string().min(1).optional(),
+});
 export const showFrameSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
-    resultRun:z.int().nonnegative().optional(),
+    resultRun: z.int().nonnegative().optional(),
     id: z.uuid(),
     code: z.string().regex(/^[A-F0-9]{10}$/),
     host: z.boolean(),
@@ -129,6 +137,7 @@ export const showFrameSchema = z
     paused: z.boolean(),
     settings: showSettingsSchema,
     players: z.array(player).min(1).max(10),
+    preparation: showPreparationSchema.optional(),
     question: question.nullable(),
     timer: z
       .strictObject({ deadline: z.int(), total: z.int().positive() })
@@ -152,11 +161,22 @@ export const showFrameSchema = z
     if (
       !players.has(frame.own) ||
       players.size !== frame.players.length ||
-      inRound !== !!frame.question ||
+      inRound !== !!(frame.question || frame.preparation) ||
       (frame.phase === "REVEAL") !== !!frame.reveal ||
       (frame.timer && frame.phase !== "QUESTION")
     )
       return false;
+    if (frame.preparation)
+      return (
+        frame.phase === "QUESTION" &&
+        frame.round > 0 &&
+        !frame.question &&
+        !frame.timer &&
+        !frame.submitted &&
+        !frame.hidden.length &&
+        !frame.audience &&
+        frame.players.every((player) => !player.submitted)
+      );
     if (!frame.question) return true;
     const options = new Set(frame.question.options.map((option) => option.id));
     return (

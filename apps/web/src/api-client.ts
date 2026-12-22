@@ -108,7 +108,8 @@ async function request<T>(
           method,
           signal,
           cache: "no-store",
-          credentials: options.authenticated ? "include" : "omit",
+          // Protected previews require the host cookie even on public reads.
+          credentials: options.authenticated ? "include" : "same-origin",
           redirect: "error",
           headers: {
             ...(options.expectedAccount

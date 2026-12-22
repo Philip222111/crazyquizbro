@@ -1,5 +1,11 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[MC-R11-01 bis MC-R11-03 · Kategorienwahl vor jeder Frage](TASK_CATEGORY_REEL.md) · [Spielabläufe geprüft, Freigabestand in PR 37](../acceptance/CATEGORY_REEL.md)
+
+[MC-R10-01 bis MC-R10-03 · Handy-Vorschau und Pyramide](TASK_PYRAMID_CAMERA.md) · [Abnahme und Grenzen der Vorschau](../acceptance/PYRAMID_CAMERA.md) · [Mobiltest](../../tests/mobile-player.browser.mjs) · [Kameratest](../../tests/quality-show.browser.mjs)
+
+[MC-R9-01 bis MC-R9-03 · Bedienung auf dem Handy](TASK_MOBILE_PLAYER.md) · [Abnahme und Messungen](../acceptance/MOBILE_PLAYER.md) · [Touchtest](../../tests/mobile-player.browser.mjs)
+
 [MC-R8-01 bis MC-R8-04 · Redesign des Spielerbereichs](TASK_MINDCLASH_DESIGN.md) · [Prüfbericht](../acceptance/MINDCLASH_DESIGN.md)
 
 [AUD19 · A01–Z05 und C-R1](TASK_AUDIT_19.md) · [Abnahme je Arbeitspaket](../acceptance/AUDIT_19.md)

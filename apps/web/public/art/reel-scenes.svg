@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 1152" preserveAspectRatio="none" fill="white">
+  <defs>
+    <linearGradient id="air" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <path id="pine" d="M0 0l-7 17h4l-8 15h6l-9 17h28L5 32h6L3 17h4Z"/>
+    <pattern id="stars" width="57" height="48" patternUnits="userSpaceOnUse">
+      <circle cx="21" cy="8" r="1"/><circle cx="43" cy="24" r=".75"/><circle cx="5" cy="31" r=".55"/><circle cx="25" cy="37" r=".7"/>
+    </pattern>
+    <pattern id="light" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.7"/></pattern>
+    <g id="lamp" transform="rotate(-17 24 62)">
+      <path d="M22 128V46h4v82" opacity=".65"/>
+      <path d="M6 32h35v25H6Z" fill="url(#light)"/>
+      <path d="M6 58h35l33 82H-13Z" opacity=".5" fill="url(#air)"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="white">
+    <ellipse cx="120" cy="93" rx="114" ry="50" transform="rotate(-25 120 93)"/>
+    <ellipse cx="120" cy="90" rx="128" ry="57" transform="rotate(-25 120 90)" opacity=".5"/>
+    <path d="M0 132 69 78l38 4 75-56 58 14m0 55-62-37-28 30-43-23-48 34-59-8" opacity=".7"/>
+  </g>
+  <path d="M0 0h240v186H0Z" fill="url(#stars)"/>
+  <g transform="translate(0 192)">
+    <path d="m0 43 15-13 37-7 15 9 18-1-1 8-22 12-4 11-15 4-7 12 13 11 17-3 7 8 20 9-21 22-7 31-14-22-2-22-6-10 2-9-22-25L0 63ZM86 18l31-5-10 18-14 10ZM99 56l10-9 13 2-9-10 17-12 17 7 21-9 43 4 5 7 24-1-2 20-12-3-21 23-8 10 6 13-17-11-13-17-6 18-13-16-25-6 9 15 21 5-10 11-16 32-14-7-7-30-19 1-3-26 12-4Zm91 58 22-14 13 7 11 20-11 6-9-11-23 4Z"/>
+  </g>
+  <g transform="translate(0 384)">
+    <path d="M0 88Q120 148 240 88v32q-120 29-240 0Z" opacity=".45"/>
+    <use href="#lamp"/><use href="#lamp" transform="translate(240 0) scale(-1 1)"/>
+    <path d="M0 85q120 56 240 0M0 99q120 51 240 0M0 108q120 46 240 0" stroke="white" fill="none" stroke-width="2"/>
+  </g>
+  <g transform="translate(0 576)">
+    <path d="M0 77C80 69 98 160 170 104S220 65 240 69V114C205 87 194 183 100 137S23 102 0 120Z" fill="url(#air)"/>
+    <g fill="none" stroke="white">
+      <path d="M0 74c54 0 109 106 180 28s49-12 65-20M0 79c54 0 109 115 180 34s49-12 65-20"/>
+      <path d="M0 120c54 0 102-122 171-44s53 31 74 32" opacity=".6"/>
+    </g>
+  </g>
+  <g transform="translate(0 768)">
+    <path d="m0 107 44-54 39 42 21-29 38 26 51-46 47 34v66H0Z" opacity=".6"/>
+    <path d="m0 125 56-31 55 21 80-33 49 9v52H0Z"/>
+    <use href="#pine" x="9" y="60"/><use href="#pine" x="23" y="76"/><use href="#pine" x="202" y="66"/><use href="#pine" x="227" y="48"/>
+  </g>
+  <g transform="translate(0 960)">
+    <path d="M0 4h240v174H0Z" fill="url(#stars)"/>
+    <g transform="rotate(-24 120 95)">
+      <ellipse cx="120" cy="98" rx="151" ry="45" fill="url(#halo)" opacity=".6"/>
+      <ellipse cx="120" cy="93" rx="109" ry="12" fill="url(#halo)"/>
+      <ellipse cx="120" cy="98" rx="109" ry="23" fill="none" stroke="white" opacity=".23"/>
+    </g>
+  </g>
+</svg>

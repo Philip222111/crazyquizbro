@@ -284,14 +284,6 @@
 .core-world-heading :is(h1, p) {
   margin: 0;
 }
-.core-worlds > .ds-card > [role="alert"] + button {
-  inline-size: min(100%, 10rem);
-}
-@media (max-width: 30rem) {
-  .core-worlds > .ds-card > [role="alert"] {
-    min-block-size: 2lh;
-  }
-}
 .core-world-trail {
   display: flex;
   align-items: center;

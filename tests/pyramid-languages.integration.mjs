@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { showLevels } from "../packages/shared/dist/quizshow.js";
 import { QuizshowService } from "../apps/server/dist/game/quizshow.service.js";
+import { finishShowDraw } from "./quizshow-fixture.mjs";
 import { authEnvironment } from "./auth-fixture.mjs";
 import {
   actorFor,
@@ -70,7 +71,13 @@ test(
     }
     const { roomId } = await service.create(host, randomUUID(), "en", true);
     await service.join(guest, { id: roomId });
-    const en = await service.change(host, roomId, { kind: "start" });
+    const draw = await service.change(host, roomId, { kind: "start" });
+    const other = await service.snapshot(guest, roomId);
+    assert.deepEqual(draw.preparation, other.preparation);
+    assert.equal(other.question, null);
+    await finishShowDraw(service, draw);
+    const en = await service.snapshot(host, roomId);
+    assert.equal(en.question.categoryId, draw.preparation.categoryId);
     const de = await service.snapshot(guest, roomId);
     assert.match(en.question.text, /^Which/);
     assert.match(de.question.text, /^Welche/);

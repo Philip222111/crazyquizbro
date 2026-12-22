@@ -9,6 +9,7 @@ export function MatchClock({
   deadline,
   duration,
   onExpired,
+  paused = false,
   countdown = false,
   sound = false,
 }: {
@@ -16,6 +17,7 @@ export function MatchClock({
   deadline: string;
   duration: number;
   onExpired?: () => void;
+  paused?: boolean;
   countdown?: boolean;
   sound?: boolean;
 }) {
@@ -23,10 +25,11 @@ export function MatchClock({
   const [tick, setTick] = useState(() => performance.now());
   const expired = useRef(false);
   const previousSecond = useRef<number | undefined>(undefined);
-  const ms = remaining(clock, deadline, tick);
+  const ms = remaining(clock, deadline, paused ? clock.measuredAt : tick);
   const seconds = Math.ceil(ms / 1000);
   const tone = timerTone(ms, duration);
   useEffect(() => {
+    if (paused) return;
     const refresh = () => {
       if (!document.hidden) setTick(performance.now());
     };
@@ -36,8 +39,9 @@ export function MatchClock({
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, []);
+  }, [paused]);
   useEffect(() => {
+    if (paused) return;
     if (ms > 0) expired.current = false;
     if (ms === 0 && !expired.current) {
       expired.current = true;
@@ -49,10 +53,11 @@ export function MatchClock({
     if (sound && !countdown && seconds === 5 && previousSecond.current === 6)
       void audio.play("timeWarning");
     previousSecond.current = seconds;
-  }, [ms, seconds, countdown, sound, onExpired]);
+  }, [ms, seconds, countdown, sound, onExpired, paused]);
   if (countdown)
     return (
       <div className="match-countdown-figure">
+        <TimeDial fraction={ms / duration} />
         <span key={seconds} aria-hidden="true">
           {seconds || "GO"}
         </span>

@@ -1,3 +1,4 @@
+import { compactAnswers } from "./answerLayout";
 import { briefExplanation } from "./briefExplanation";
 import { PuzzleText } from "../components/PuzzleText";
 import { categoryName } from "../i18n/categories";
@@ -94,9 +95,7 @@ function SingleChoice(view: AnswerProps) {
   return (
     <div
       className="match-answers"
-      data-compact={view.question.options.every(
-        ({ text }) => text.length <= 12 && !/[□■]/u.test(text),
-      )}
+      data-compact={compactAnswers(view.question.options)}
       aria-label={t("Antwortmöglichkeiten")}
       role="group"
     >

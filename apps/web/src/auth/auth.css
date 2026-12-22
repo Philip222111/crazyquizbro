@@ -606,6 +606,21 @@
     justify-content: center;
   }
   .app-page[data-layout="auth"] > .auth-card {
-    padding: 1.25rem;
+    padding: clamp(1rem, 4vw, 1.25rem);
+    gap: 1rem;
+  }
+  .auth-card > .auth-fields {
+    gap: 1rem;
+  }
+  .auth-card .auth-fields p > a[href="/help"] {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    width: fit-content;
+  }
+  .app-body:has(> .trial-notice) .app-page[data-layout="auth"] {
+    min-height: calc(
+      100svh - var(--chrome-height) - var(--dock-clearance) - 2rem
+    );
   }
 }

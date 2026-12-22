@@ -78,14 +78,15 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
   return (
     <header className="play-title">
       {selected && online && (
-        <Link to="/play">
+        <Link to="/play" aria-label={t("Modus wechseln")}>
           <ArrowLeft size={20} aria-hidden="true" />
-          {t("Modus wechseln")}
+          <span>{t("Modus wechseln")}</span>
         </Link>
       )}
       <h1>{t(selected ? modeNames[selected] : "Wähle deinen Spielmodus")}</h1>
       <details
         ref={guide}
+        hidden={!available.length}
         className="play-guide"
         onKeyDown={(event) => {
           if (event.key === "Escape" && event.currentTarget.open) {
@@ -93,9 +94,12 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
           }
         }}
       >
-        <summary className="ds-button ds-button--outline">
+        <summary
+          className="ds-button ds-button--outline"
+          aria-label={t("So spielst du")}
+        >
           <CircleHelp aria-hidden="true" size={19} />
-          {t("So spielst du")}
+          <span>{t("So spielst du")}</span>
         </summary>
         <div
           className="play-instructions"

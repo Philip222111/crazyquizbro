@@ -20,6 +20,7 @@ import {
   readDisplay,
   type DisplaySettings,
 } from "../settings/display";
+import { CategoryReel } from "./CategoryReel";
 import { MatchClock } from "./MatchClock";
 import {
   ConnectionStatus,
@@ -156,6 +157,12 @@ function MatchArena({ account, id }: { account: string; id: string }) {
       : undefined,
   );
   const completed = terminal(snapshot?.phase);
+  const prep =
+    snapshot?.round?.phase === "PREPARING" &&
+    snapshot.presentation.mode !== "REFERENCE" &&
+    !completed
+      ? snapshot.round
+      : null;
   const category = snapshot?.round?.category;
   const training = snapshot?.presentation.trainingMode;
   const botTraining = training === "BOT_DUEL" || training === "BOT_ARENA";
@@ -244,12 +251,18 @@ function MatchArena({ account, id }: { account: string; id: string }) {
       </a>
       <header className="match-header">
         <div className="match-mark">
-          <Brand />
+          <picture>
+            <source
+              media="(max-width: 22.5rem)"
+              srcSet="/branding/mindclash-symbol.svg"
+            />
+            <Brand />
+          </picture>
           <span>
             {label(modeLabel)} {teamSize ? `${teamSize}v${teamSize}` : ""}
           </span>
         </div>
-        {snapshot?.round?.question && !completed && (
+        {(snapshot?.round?.question || prep) && snapshot && !completed && (
           <DuelScore snapshot={snapshot} />
         )}
         <div className="match-controls">
@@ -320,6 +333,24 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                 snapshot={snapshot}
                 session={session}
                 leave={leave}
+              />
+            ) : prep?.opensAt ? (
+              <CategoryReel
+                key={prep.id}
+                round={prep.number}
+                total={snapshot.totalRounds}
+                clock={frame.clock}
+                deadline={prep.opensAt}
+                motion={motion}
+                pool={snapshot.presentation.categories}
+                category={prep.category}
+                onExpired={session.refresh}
+                sound={audible}
+                pilot={
+                  prep.number === 1 && (
+                    <PilotReaction mood="start" outfit={outfit} />
+                  )
+                }
               />
             ) : (
               <div className="match-layout" data-completed={completed}>

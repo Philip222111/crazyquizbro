@@ -1,3 +1,5 @@
+import { ShowTopic } from "./ShowTopic";
+import { compactAnswers } from "../match/answerLayout";
 import { useLearning } from "../training/useLearning";
 import { PilotReaction } from "../match/PilotReaction";
 import { learningText } from "../i18n/learning";
@@ -236,12 +238,12 @@ export function ShowRound({
     (answering || frame.phase === "REVEAL");
   useEffect(() => {
     const heading = title.current;
-    if (!heading) return;
+    if (!heading || frame.phase !== "QUESTION") return;
     heading.focus({ preventScroll: true });
     const { top, bottom } = heading.getBoundingClientRect();
     if (top < 0 || bottom > window.innerHeight)
       heading.scrollIntoView({ block: "nearest" });
-  }, [question?.text, frame.round]);
+  }, [question?.text, frame.round, frame.phase]);
   return (
     <section
       className="show-panel show-stage"
@@ -254,6 +256,13 @@ export function ShowRound({
           {t("Stufe {level}", { level: frame.round })} {t("von")}{" "}
           {showLevels.length}
         </span>
+        {!sample.prepared && question && frame.phase === "QUESTION" && (
+          <ShowTopic
+            key={frame.round}
+            categoryId={question.categoryId}
+            paused={frame.paused}
+          />
+        )}
         {frame.phase === "QUESTION" && !frame.submitted && (
           <ShowClock frame={frame} seconds={seconds} />
         )}
@@ -274,7 +283,10 @@ export function ShowRound({
           <PuzzleText text={question?.text ?? t("Frage wird geladen")} />
         </span>
       </h1>
-      <div className="show-answers">
+      <div
+        className="show-answers"
+        data-compact={question && compactAnswers(question.options)}
+      >
         {question?.options.map((option, index) => {
           const hidden = frame.hidden.includes(option.id);
           const correct = frame.reveal?.correct === option.id;

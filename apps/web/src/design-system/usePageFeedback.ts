@@ -144,15 +144,23 @@ export function useVisualViewport(node: RefObject<HTMLDivElement | null>) {
     const viewport = window.visualViewport;
     const host = node.current;
     if (!viewport || !host) return;
+    // Some keyboards shrink both viewports (resizes-content), others only
+    // the visual viewport. Remember the unobstructed height per orientation.
+    let width = window.innerWidth;
+    let available = window.innerHeight;
     const refresh = () => {
       const editable = document.activeElement?.matches(
-        "input:is([type='text'],[type='search'],[type='password'],[type='email'],:not([type])),textarea,[contenteditable=true]",
+        "input:is([type='text'],[type='search'],[type='password'],[type='email'],[type='tel'],[type='number'],[type='url'],:not([type])):not([readonly]),textarea:not([readonly]),[contenteditable=true]",
       );
+      if (!editable || width !== window.innerWidth) {
+        width = window.innerWidth;
+        available = window.innerHeight;
+      }
       host.dataset.keyboard = String(
         Boolean(
           editable &&
           viewport.scale < 1.1 &&
-          window.innerHeight - viewport.height > 140,
+          Math.max(available, window.innerHeight) - viewport.height > 140,
         ),
       );
     };

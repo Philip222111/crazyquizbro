@@ -1,5 +1,7 @@
 /* Keep the track's aspect ratio and step order in sync with ShowLadder. */
 .show-panel.show-ladder {
+  --board-height: 418px;
+  --headroom: 18px;
   position: relative;
   isolation: isolate;
   /* The animated track is wider than its visible pilot. */
@@ -40,9 +42,9 @@
 .ascent {
   position: relative;
   isolation: isolate;
-  margin: 18px auto;
+  margin: var(--headroom) auto 18px;
   max-width: 25rem;
-  height: 418px;
+  height: var(--board-height);
 }
 .ascent-crown {
   position: absolute;
@@ -92,6 +94,9 @@
 .ascent li > svg {
   position: absolute;
   right: 12%;
+}
+.ascent li:nth-child(-n + 4) > svg {
+  right: 3%;
 }
 .ascent li[data-reached="true"] {
   color: #9ee7dd;
@@ -174,8 +179,8 @@
   .show-layout[data-phase="REVEAL"] .show-players {
     padding: 14px;
   }
-  .ascent {
-    height: 21rem;
+  .show-panel.show-ladder {
+    --board-height: 21rem;
   }
   .ascent li {
     font-size: 0.75rem;
@@ -183,6 +188,9 @@
   .ascent li > svg {
     right: 4%;
     width: 12px;
+  }
+  .ascent li:nth-child(-n + 4) {
+    gap: 5px;
   }
   .ascent li:first-child > svg {
     display: none;

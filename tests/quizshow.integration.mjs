@@ -7,10 +7,14 @@ import {
 } from "../packages/shared/dist/quizshow.js";
 import { CORE_PATH } from "../packages/shared/dist/game.js";
 import { QuizshowService } from "../apps/server/dist/game/quizshow.service.js";
+import { until } from "./realtime-fixture.mjs";
 import { authEnvironment } from "./auth-fixture.mjs";
 import { actorFor, subcategory } from "./game-engine-fixture.mjs";
 import { editorialFixture, editorialRequest } from "./question-fixture.mjs";
-import { publishQuizshowQuestions } from "./quizshow-fixture.mjs";
+import {
+  finishShowDraw,
+  publishQuizshowQuestions,
+} from "./quizshow-fixture.mjs";
 
 test(
   "Pyramid quizshow keeps private answers, settles individual runs, and retains a rematch room",
@@ -145,7 +149,12 @@ test(
       const { dueAt } = await dbState();
       assert.ok(dueAt);
       await service.advanceDue(dueAt);
-      return good(host, path);
+      const view = await good(host, path);
+      if (view.phase === "RESULTS") return view;
+      await finishShowDraw(service, view);
+      const shown = await good(host, path);
+      assert.equal(shown.question.categoryId, view.preparation.categoryId);
+      return shown;
     }
     async function vote(actor, correct = true) {
       const view = await good(actor, path);
@@ -160,7 +169,43 @@ test(
       return act(actor, { kind: "answer", round: state.round, option });
     }
 
-    const opened = await act(host, { kind: "start" });
+    const draw = await act(host, { kind: "start" });
+    assert.deepEqual(draw.preparation, {
+      categoryId: child.id,
+      name: child.name,
+      rootSlug: category.slug,
+      slug: child.slug,
+      opensAt: draw.serverTime + 3000,
+    });
+    assert.deepEqual((await good(guest, path)).preparation, draw.preparation);
+    assert.deepEqual((await dbState()).state.recent, []);
+    assert.equal(await db.quizshowExposure.count(), 0);
+    for (const action of [
+      { kind: "joker", joker: "time", round: 1 },
+      { kind: "answer", round: 1, option: randomUUID() },
+      { kind: "bank", round: 1 },
+    ])
+      assert.equal((await can(host, action)).code, "GAME_WINDOW_CLOSED");
+    const paused = await act(host, { kind: "pause" });
+    assert.equal((await dbState()).dueAt, null);
+    await service.advanceDue(new Date(draw.preparation.opensAt + 1));
+    assert.deepEqual((await good(guest, path)).preparation, draw.preparation);
+    const resumed = await act(host, { kind: "resume" });
+    assert.equal(
+      resumed.preparation.opensAt - resumed.serverTime,
+      paused.preparation.opensAt - paused.serverTime,
+    );
+    await service.advanceDue(new Date(resumed.preparation.opensAt - 1));
+    assert.equal((await good(guest, path)).question, null);
+    // Use the real scheduler here so subsequent answers and swaps share the
+    // same database clock as the original question's exposure.
+    const opened = await until(async () => {
+      const current = await good(host, path);
+      return current.question ? current : null;
+    });
+    assert.equal(opened.question.categoryId, draw.preparation.categoryId);
+    assert.ok(opened.timer.deadline >= resumed.preparation.opensAt + 20_000);
+    assert.equal(opened.preparation, undefined);
     assert.equal(opened.question.options.length, 4);
     assert.equal(opened.timer.total, 20_000);
     assert.equal(opened.reveal, null);
@@ -293,7 +338,8 @@ test(
       kind: "settings",
       settings: { ...settings, seconds: settings.seconds.map(() => 0) },
     });
-    assert.equal((await act(host, { kind: "start" })).timer, null);
+    await finishShowDraw(service, await act(host, { kind: "start" }));
+    assert.equal((await good(host, path)).timer, null);
     const replay = (await dbState()).state.questions;
     // Of ten easy questions six were displayed. Prioritise all four unseen
     // ones as primary questions before reusing any, even with jokers enabled.
@@ -383,7 +429,11 @@ test(
       where: { id: timed },
     });
     assert.equal(timedRoom.phase, "QUESTION");
-    await service.advanceDue(timedRoom.dueAt);
+    const published = +timedRoom.dueAt + 750;
+    await service.advanceDue(new Date(published));
+    const short = await good(host, timedPath);
+    assert.deepEqual(short.timer, { deadline: published + 1000, total: 1000 });
+    await service.advanceDue(new Date(short.timer.deadline));
     const expired = await good(host, timedPath);
     assert.equal(expired.phase, "REVEAL");
     assert.equal(expired.players[0].status, "OUT");
@@ -450,6 +500,10 @@ test(
       const before = await db.quizshowResult.count({ where: { roomId: id } });
       for (let round = 1; round <= 15; round++) {
         assert.equal(view.round, round);
+        const { categoryId } = view.preparation;
+        await finishShowDraw(service, view);
+        view = await service.snapshot(captain, id);
+        assert.equal(view.question.categoryId, categoryId);
         assert.equal(view.phase, "QUESTION");
         assert.equal(view.reveal, null);
         assert.ok(

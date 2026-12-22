@@ -102,18 +102,23 @@ export function SettingsOverview({
           );
         })}
       </nav>
-      <Button
-        variant="ghost"
-        className="settings-return"
-        onClick={() => {
-          nav.current
-            ?.querySelector<HTMLElement>('[aria-current="page"]')
-            ?.focus({ preventScroll: true });
-          nav.current?.scrollIntoView({ block: "start" });
-        }}
-      >
-        <ArrowUp size={18} aria-hidden /> {t("Zur Übersicht")}
-      </Button>
+      <div className="settings-heading">
+        <h2 id="settings-detail" tabIndex={-1}>
+          {label(section)}
+        </h2>
+        <Button
+          variant="ghost"
+          className="settings-return"
+          onClick={() => {
+            nav.current
+              ?.querySelector<HTMLElement>('[aria-current="page"]')
+              ?.focus({ preventScroll: true });
+            nav.current?.scrollIntoView({ block: "start" });
+          }}
+        >
+          <ArrowUp size={18} aria-hidden /> {t("Zur Übersicht")}
+        </Button>
+      </div>
     </>
   );
 }
