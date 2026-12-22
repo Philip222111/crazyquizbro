@@ -237,12 +237,12 @@ export function ShowRound({
     (answering || frame.phase === "REVEAL");
   useEffect(() => {
     const heading = title.current;
-    if (!heading) return;
+    if (!heading || frame.phase !== "QUESTION") return;
     heading.focus({ preventScroll: true });
     const { top, bottom } = heading.getBoundingClientRect();
     if (top < 0 || bottom > window.innerHeight)
       heading.scrollIntoView({ block: "nearest" });
-  }, [question?.text, frame.round]);
+  }, [question?.text, frame.round, frame.phase]);
   return (
     <section
       className="show-panel show-stage"
