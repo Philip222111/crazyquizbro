@@ -67,11 +67,13 @@ export function FlightDeck({ name }: { name: string }) {
       aria-labelledby="core-hero"
     >
       <section className="flight-info">
-        <div className="duel-label">
-          <Swords aria-hidden />
-          {t(training && !failed ? "Schnellduell" : "Spielen")}
+        <div className="flight-heading">
+          <div className="duel-label">
+            <Swords aria-hidden />
+            {t(training && !failed ? "Schnellduell" : "Spielen")}
+          </div>
+          <h1 id="core-hero">{t("Bereit zum Abheben?")}</h1>
         </div>
-        <h1 id="core-hero">{t("Bereit zum Abheben?")}</h1>
         {checking ? (
           <p role="status">{t("Wird geladen …")}</p>
         ) : failed ? (
