@@ -116,6 +116,7 @@ export function InviteFriends({
                     className="ds-button--sm"
                     variant="outline"
                     disabled={invited || action.pending}
+                    data-sound="confirm"
                     onClick={() => send(friend.id)}
                   >
                     {invited ? (

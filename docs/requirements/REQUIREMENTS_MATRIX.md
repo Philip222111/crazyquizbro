@@ -1,6 +1,6 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
-[MC-R12-01 bis MC-R12-03 · Töne für Schaltflächen](TASK_BUTTON_SOUNDS.md) · In Arbeit
+[MC-R12-01 bis MC-R12-03 · Töne für Schaltflächen](TASK_BUTTON_SOUNDS.md) · [Umgesetzt und geprüft](../acceptance/BUTTON_SOUNDS.md)
 
 [MC-R11-01 bis MC-R11-03 · Kategorienwahl vor jeder Frage](TASK_CATEGORY_REEL.md) · [Spielabläufe geprüft, Freigabestand in PR 37](../acceptance/CATEGORY_REEL.md)
 
