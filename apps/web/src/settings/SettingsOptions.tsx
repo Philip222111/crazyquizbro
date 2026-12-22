@@ -164,6 +164,7 @@ export function AudioOptions({
         checked={settings.muted}
         onChange={(event) => change({ muted: event.target.checked })}
       />
+      {compact && <h3>{t("Lautstärke")}</h3>}
       <div className="settings-volumes">
         {volumeKeys
           .filter((channel) => !compact || channel !== "ui")

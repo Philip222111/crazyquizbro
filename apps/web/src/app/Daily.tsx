@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Brain, Check, X } from "lucide-react";
+import { Brain, Check, Clock, X } from "lucide-react";
 import { GameTip } from "./GameTip";
 import type { DailyPuzzle, DailyReveal } from "@mindclash/shared/game";
 import { useI18n } from "../i18n/LanguageProvider";
@@ -18,12 +18,13 @@ function NextPuzzle({ day }: { day: number }) {
   }).format(next);
   return (
     <div className="daily-next">
-      <small>{t("Übung · Antwort nur in diesem Tab")}</small>
       <small>
+        <Clock size={16} aria-hidden />
         <time dateTime={next.toISOString()}>
           {t("Nächstes Rätsel · {time}", { time })}
         </time>
       </small>
+      <small>{t("Übung · Antwort nur in diesem Tab")}</small>
     </div>
   );
 }
@@ -162,13 +163,14 @@ function Puzzle({ account }: { account: string }) {
         <p role="status">{t("Wird geladen …")}</p>
       ) : (
         <>
-          <p data-long={question.kind === "doubling"}>
+          <p data-puzzle={question.kind}>
             {t(prompts[question.kind], { a: question.a, b: question.b })}
           </p>
           <div className="daily-grid">
             {question.options.map((option, i) => (
               <button
                 type="button"
+                className="ds-button ds-button--outline"
                 key={i}
                 aria-disabled={pending || !!result}
                 onClick={() => void choose(i)}

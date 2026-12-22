@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  ArrowRight,
-  SlidersHorizontal,
-  Shield,
-  Timer,
-  Bot,
-} from "lucide-react";
+import { ArrowRight, Play, Gamepad2, Shield, Timer, Bot } from "lucide-react";
 import {
   coreTrainingDifficulties,
   trainingConfigSchema,
@@ -132,11 +126,12 @@ export function QuickPlay() {
       </span>
       <button
         type="button"
-        className="ds-button ds-button--primary"
+        className="ds-button ds-button--primary ds-button--lg"
         aria-describedby="quick-rules"
         disabled={busy || action.pending || player === null}
         onClick={() => void action.run(start)}
       >
+        <Play aria-hidden size={21} />
         {action.pending ? t("Wird geladen …") : t("Duell starten")}{" "}
         <ArrowRight aria-hidden />
       </button>
@@ -149,8 +144,8 @@ export function QuickPlay() {
           {t("5 Fragen · Alle Stufen")}
         </Link>
       )}
-      <Link to="/play">
-        <SlidersHorizontal size={15} aria-hidden="true" />
+      <Link className="ds-button ds-button--outline" to="/play">
+        <Gamepad2 size={19} aria-hidden="true" />
         {t("Modus wechseln")}
       </Link>
       {(openTriviaOnly || import.meta.env.VITE_PUBLIC_TRIAL === "true") && (

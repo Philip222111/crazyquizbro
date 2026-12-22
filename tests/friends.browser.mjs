@@ -146,6 +146,18 @@ test(
       const field = page.getByRole("searchbox");
       await field.fill("@quiz");
       assert.equal(await rows.count(), 1);
+      const addFriend = page.getByRole("button", { name: "Add friend" });
+      const modal = page.getByRole("dialog");
+      const cancel = modal.getByRole("button", { name: "Cancel" });
+      await addFriend.click();
+      const lookup = modal.getByRole("searchbox");
+      assert.equal(await lookup.inputValue(), "@quiz");
+      await lookup.fill("@a");
+      assert.ok(await modal.getByRole("button", { name: "Search" }).isDisabled());
+      await cancel.click();
+      await modal.waitFor({ state: "hidden" });
+      assert.ok(await addFriend.evaluate((n) => n === document.activeElement));
+      assert.equal(await field.inputValue(), "@quiz");
       await field.fill("");
       await tabs.first().focus();
       await page.keyboard.press("ArrowRight");
@@ -170,6 +182,11 @@ test(
         [],
       );
       const invite = page.locator(".friend-challenge").first();
+      await invite.click();
+      await cancel.click();
+      await modal.waitFor({ state: "hidden" });
+      assert.equal(challenge, undefined);
+      assert.ok(await invite.evaluate((n) => n === document.activeElement));
       await invite.click();
       await page.getByRole("button", { name: "Send invitation" }).click();
       await page.getByRole("dialog").getByRole("alert").waitFor();

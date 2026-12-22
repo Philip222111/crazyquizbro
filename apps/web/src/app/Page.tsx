@@ -1,3 +1,5 @@
+import { Activity, CircleAlert, CircleHelp, Home, Swords } from "lucide-react";
+import "./support.css";
 import { useAuth } from "../auth/AuthProvider";
 import { usePanelFade } from "../design-system/usePageFeedback";
 import { SettingsOverview } from "../settings/SettingsOverview";
@@ -45,14 +47,64 @@ export default function Page() {
   const fadePanel = usePanelFade(section);
   const variants: Record<string, PageVariant> = {
     "/settings": "settings",
+    "/system": "system",
     "/login": "auth",
     "/register": "auth",
     "/forgot-password": "auth",
     "/reset-password": "auth",
   };
+  const supportActions = (
+    <div className="ds-actions">
+      {path === "/maintenance" || path === "/offline" || path === "/error" ? (
+        <>
+          <Link
+            className="ds-button ds-button--primary ds-button--lg"
+            to="/system"
+          >
+            <Activity size={20} aria-hidden />
+            {t("Systemstatus öffnen")}
+          </Link>
+          <Link className="ds-button ds-button--outline ds-button--lg" to="/">
+            <Home size={20} aria-hidden />
+            {t("Zur Startseite")}
+          </Link>
+        </>
+      ) : (
+        <>
+          <Link className="ds-button ds-button--primary ds-button--lg" to="/">
+            <Home size={20} aria-hidden />
+            {t("Zur Startseite")}
+          </Link>
+          <Link
+            className="ds-button ds-button--outline ds-button--lg"
+            to="/play"
+          >
+            <Swords size={20} aria-hidden />
+            {t("Spielmodi")}
+          </Link>
+        </>
+      )}
+    </div>
+  );
   return (
     <PageLayout
-      variant={username ? "detail" : variants[path]}
+      variant={username ? "detail" : (variants[path] ?? "notice")}
+      actions={
+        path === "/system" || path === "/settings" ? (
+          <Link
+            className="ds-button ds-button--outline ds-button--sm"
+            to="/help"
+          >
+            <CircleHelp size={18} aria-hidden />
+            {t("Hilfe")}
+          </Link>
+        ) : title === "Seite nicht gefunden" ? (
+          <h2 className="notice-code">
+            <CircleAlert size={22} aria-hidden />
+            404
+          </h2>
+        ) : null
+      }
       title={username ? label(title) + " · " + username : label(title)}
     >
       {path === "/settings" ? (
@@ -62,13 +114,19 @@ export default function Page() {
             sound={sound}
             display={context.prefs}
           />
-          <Card ref={fadePanel}>
+          <Card ref={fadePanel} className="settings-panel">
             <h2 id="settings-detail" tabIndex={-1}>
               {label(section)}
             </h2>
             {section === "Allgemein" ? (
               <div className="settings-options">
-                <LanguageSelect />
+                <div className="settings-language">
+                  <div>
+                    <strong>{t("Sprache")}</strong>
+                    <p>{t("Menüs und Hinweise im Spiel")}</p>
+                  </div>
+                  <LanguageSelect />
+                </div>
                 {state.status === "authenticated" && (
                   <ProfileSettingsPanel section="Allgemein" />
                 )}
@@ -111,20 +169,25 @@ export default function Page() {
           )}
         </>
       ) : path === "/offline" ? (
-        <OfflineState title={t("Keine Internetverbindung")}>
+        <OfflineState
+          action={supportActions}
+          title={t("Keine Internetverbindung")}
+        >
           {t("Die Navigation bleibt erreichbar.")}
         </OfflineState>
       ) : path === "/maintenance" ? (
-        <MaintenanceState title={t("Wartungsansicht")}>
+        <MaintenanceState action={supportActions} title={t("Wartungsansicht")}>
           {t("Informationen zu laufenden Wartungsarbeiten erscheinen hier.")}
         </MaintenanceState>
-      ) : (
-        <ErrorState
-          title={path === "/error" ? t("Ansicht fehlgeschlagen") : "404"}
-          action={<Link to="/">{t("Zur Startseite")}</Link>}
-        >
+      ) : path === "/error" ? (
+        <ErrorState title={t("Ansicht fehlgeschlagen")} action={supportActions}>
           {t("Diese Seite ist nicht verfügbar.")}
         </ErrorState>
+      ) : (
+        <div className="ds-state">
+          <p>{t("Diese Seite ist nicht verfügbar.")}</p>
+          {supportActions}
+        </div>
       )}
     </PageLayout>
   );

@@ -1,7 +1,7 @@
 import { CoreFeatureProvider } from "../app/CoreFeatures";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Volume2, VolumeX } from "lucide-react";
+import { Volume2, VolumeX, Pause, Play } from "lucide-react";
 import type { ShowAction, ShowFrame } from "@mindclash/shared/quizshow";
 import { MatchAuth } from "../match/MatchPage";
 import { Environment } from "../environments/Environment";
@@ -142,9 +142,14 @@ function Studio({ account, id }: { account: string; id: string }) {
         {t("Zum Match")}
       </a>
       <header className="show-header">
-        <Link to="/play?modus=pyramid" className="ds-button ds-button--outline">
-          {t("Pyramide")}
-        </Link>
+        <div className="match-mark">
+          <img
+            className="match-brand"
+            src="/branding/mindclash-horizontal.svg"
+            alt="MINDCLASH"
+          />
+          <Link to="/play?modus=pyramid">{t("Pyramide")}</Link>
+        </div>
         <div className="ds-actions">
           <ShowConnection online={online} />
           <Button
@@ -170,6 +175,24 @@ function Studio({ account, id }: { account: string; id: string }) {
             )}{" "}
             {t("Ton")}
           </Button>
+          {frame?.host &&
+            (frame.phase === "QUESTION" || frame.phase === "REVEAL") && (
+              <Button
+                variant="outline"
+                className="ds-button--sm"
+                disabled={busy || !online}
+                onClick={() =>
+                  void act({ kind: frame.paused ? "resume" : "pause" })
+                }
+              >
+                {frame.paused ? (
+                  <Play size={16} aria-hidden />
+                ) : (
+                  <Pause size={16} aria-hidden />
+                )}
+                {t(frame.paused ? "Spiel fortsetzen" : "Spiel pausieren")}
+              </Button>
+            )}
         </div>
       </header>
       <main className="show-content" id="show-main">

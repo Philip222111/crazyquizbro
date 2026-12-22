@@ -6,11 +6,13 @@ import { useI18n } from "../i18n/LanguageProvider";
 export function SignInActions({
   returnTo,
   guestFirst = false,
+  large = false,
   message,
   children,
 }: {
   returnTo: string;
   guestFirst?: boolean;
+  large?: boolean;
   message?: string;
   children?: ReactNode;
 }) {
@@ -21,11 +23,7 @@ export function SignInActions({
       <div className="ds-actions">
         {guestFirst && children}
         <Link
-          className={
-            guestFirst
-              ? "ds-button ds-button--outline"
-              : "ds-button ds-button--primary"
-          }
+          className={`ds-button ds-button--${guestFirst ? "outline" : "primary"}${large ? " ds-button--lg" : ""}`}
           to={"/login?weiter=" + encodeURIComponent(returnTo)}
         >
           <LogIn size={18} aria-hidden />

@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Ellipsis, Search, Swords, UserPlus } from "lucide-react";
+import { Ellipsis, Search, Send, Swords, UserPlus } from "lucide-react";
 import type {
   CoreFriend,
   CorePlayer,
@@ -13,6 +13,8 @@ import { useI18n } from "../i18n/LanguageProvider";
 import { ReportProfile } from "../profiles/ReportProfile";
 import { useRead } from "./useRead";
 import { coreApi } from "./core-api";
+import { usePlayer } from "../profiles/PlayerProvider";
+import { ProfileAvatar } from "../profiles/ProfileArt";
 import { Pilot } from "./Pilot";
 import { OpenTriviaCredit } from "./QuestionLanguage";
 
@@ -64,12 +66,14 @@ export function PlayerSearch({
   term,
   update,
   submit,
-  compact = false,
+  valid,
+  close,
 }: {
   term: string;
   update: (value: string) => void;
   submit: () => void;
-  compact?: boolean;
+  valid?: boolean;
+  close?: () => void;
 }) {
   const { t } = useI18n();
   return (
@@ -81,12 +85,18 @@ export function PlayerSearch({
         submit();
       }}
     >
-      <IconButton type="submit" variant="ghost" label={t("Suchen")}>
-        <Search size={23} aria-hidden="true" />
-      </IconButton>
+      {!close && (
+        <IconButton type="submit" variant="ghost" label={t("Suchen")}>
+          <Search size={21} aria-hidden="true" />
+        </IconButton>
+      )}
       <label>
-        <span className="sr-only">{t("Spieler suchen")}</span>
+        <span className={close ? undefined : "sr-only"}>
+          {close ? t("Benutzername") : t("Spieler suchen")}
+        </span>
+        {close && <Search size={18} aria-hidden />}
         <input
+          className={close ? "ds-input" : undefined}
           type="search"
           maxLength={80}
           value={term}
@@ -94,10 +104,16 @@ export function PlayerSearch({
           onChange={(event) => update(event.target.value)}
         />
       </label>
-      {compact && (
-        <Button type="submit" variant="outline">
-          {t("Suchen")}
-        </Button>
+      {close && (
+        <div className="friend-confirm">
+          <Button variant="outline" onClick={close}>
+            {t("Abbrechen")}
+          </Button>
+          <Button type="submit" disabled={!valid}>
+            <Search size={17} aria-hidden />
+            {t("Suchen")}
+          </Button>
+        </div>
       )}
     </form>
   );
@@ -107,12 +123,14 @@ export function AddFriend({
   account,
   social,
   initial,
+  close,
   refresh,
   done,
 }: {
   account: string;
   social: CoreSocial;
   initial: string;
+  close: () => void;
   refresh: () => void;
   done: () => void;
 }) {
@@ -131,7 +149,8 @@ export function AddFriend({
   return (
     <div className="friend-dialog">
       <PlayerSearch
-        compact
+        valid={valid}
+        close={close}
         term={term}
         update={setTerm}
         submit={() => {
@@ -141,6 +160,7 @@ export function AddFriend({
         }}
       />
       <p>
+        {!valid && t("Mindestens zwei Zeichen eingeben.") + " "}
         {t(
           "@Name sucht den genauen Benutzernamen. Ohne @ findest du auch öffentliche Profile mit diesem Namensanfang.",
         )}
@@ -150,7 +170,6 @@ export function AddFriend({
           {t("Bis zu 20 Treffer. Gib weitere Buchstaben ein.")}
         </p>
       )}
-      {!valid && <p>{t("Mindestens zwei Zeichen eingeben.")}</p>}
       {results &&
         (search.error ? (
           <p role="alert">{label(search.error)}</p>
@@ -291,28 +310,31 @@ export function Challenge({
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const action = useAuthAction();
+  function close() {
+    if (!action.pending) setOpen(false);
+  }
   return (
     <>
       <Button
         variant="outline"
-        className="friend-challenge"
+        className="friend-challenge ds-button--sm"
         disabled={disabled}
         onClick={openFriendDialog(setOpen)}
       >
+        <Swords size={17} aria-hidden />
         {t("Herausfordern")}
       </Button>
       <Dialog
         open={open}
         title={t("{name} herausfordern", { name: player.displayName })}
-        close={() => {
-          if (!action.pending) setOpen(false);
-        }}
+        close={close}
       >
         {open && (
           <ChallengeForm
             account={account}
             player={player}
             action={action}
+            close={close}
             disabled={disabled}
           />
         )}
@@ -324,45 +346,64 @@ function ChallengeForm({
   account,
   player,
   action,
+  close,
   disabled,
 }: {
   account: string;
   player: CorePlayer;
   action: ReturnType<typeof useAuthAction>;
+  close: () => void;
   disabled: boolean;
 }) {
   const { t, locale: language, busy: languageBusy } = useI18n();
   const navigate = useNavigate();
+  const { profile } = usePlayer();
   const request = useRef<{ language: string; id: string } | null>(null);
   return (
     <div className="friend-dialog">
-      <Identity player={player} />
+      <div className="friend-matchup">
+        {profile && (
+          <>
+            <div>
+              <ProfileAvatar avatar={profile.avatar} size={70} />
+              <strong>{profile.displayName}</strong>
+            </div>
+            <Swords size={28} aria-hidden />
+          </>
+        )}
+        <Identity player={player} />
+      </div>
       <p>{t("Privates Duell · 10 Fragen ohne Rangwertung")}</p>
       {language === "en" && <OpenTriviaCredit />}
-      <Button
-        className="friend-add"
-        loading={action.pending}
-        disabled={disabled || languageBusy}
-        onClick={() =>
-          void action.run(async () => {
-            if (request.current?.language !== language)
-              request.current = { language, id: crypto.randomUUID() };
-            const { matchId } = await coreApi.createLobby(
-              account,
-              2,
-              request.current.id,
-              new AbortController().signal,
-              "UNRANKED",
-              language,
-              player.id,
-            );
-            void navigate("/match/" + matchId);
-          })
-        }
-      >
-        <Swords size={18} aria-hidden="true" />
-        {t("Einladung senden")}
-      </Button>
+      <div className="friend-confirm">
+        <Button variant="outline" onClick={close} disabled={action.pending}>
+          {t("Abbrechen")}
+        </Button>
+        <Button
+          className="friend-add"
+          loading={action.pending}
+          disabled={disabled || languageBusy}
+          onClick={() =>
+            void action.run(async () => {
+              if (request.current?.language !== language)
+                request.current = { language, id: crypto.randomUUID() };
+              const { matchId } = await coreApi.createLobby(
+                account,
+                2,
+                request.current.id,
+                new AbortController().signal,
+                "UNRANKED",
+                language,
+                player.id,
+              );
+              void navigate("/match/" + matchId);
+            })
+          }
+        >
+          <Send size={18} aria-hidden="true" />
+          {t("Einladung senden")}
+        </Button>
+      </div>
       {action.error && <p role="alert">{action.error}</p>}
     </div>
   );

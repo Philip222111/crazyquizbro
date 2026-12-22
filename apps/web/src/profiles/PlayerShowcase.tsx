@@ -120,20 +120,26 @@ function Worlds({ value }: { value: Summary }) {
     );
   return (
     <section className="profile-worlds">
-      <h2>{t("Beste Wissenswelt")}</h2>
+      <div className="showcase-label">
+        <h2>{t("Wissen nach Welt")}</h2>
+        <Link to="/universe">
+          {t("Wissenswelten")}
+          <ChevronRight size={15} aria-hidden />
+        </Link>
+      </div>
       {best ? (
         <>
           <Link to={"/universe/" + best.slug} className="world-lead">
             <b>{categoryName(best.slug, locale, best.name)}</b>
             <span>
               {percent(best)}
-              <small>{t("Genauigkeit")}</small>
+              <small>{t("Beste Wissenswelt")}</small>
             </span>
           </Link>
           {best.total < categorySampleSize && (
             <p>{t("Vorläufig · weniger als 10 Antworten")}</p>
           )}
-          <h3>{t("Wissen nach Welt")}</h3>
+
           {value.categories.slice(0, 3).map((row) => (
             <div key={row.id} className="world-meter">
               <span>{categoryName(row.slug, locale, row.name)}</span>
@@ -210,6 +216,7 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
         <div className="tagline">
           <h2>
             <bdi>{profile.displayName}</bdi>
+            {title && <small>@{profile.username}</small>}
           </h2>
           <div>
             {title ? (
@@ -240,6 +247,7 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
             <>
               <RankEmblem rank={ratingTier(rank.value).name} size={100} />
               <strong>
+                <small>{t("Rang")}</small>
                 <RankName rank={rank} />
               </strong>
             </>
@@ -297,31 +305,9 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
           <div className="showcase-grid">
             <section>
               <Awards value={value} />
-              {title && (
-                <label className="study-title">
-                  {learningText[locale].title}{" "}
-                  <select
-                    value={title[1]}
-                    onChange={(event) => {
-                      const name = event.target.value;
-                      choose(name);
-                      try {
-                        localStorage.setItem(key, name);
-                      } catch {
-                        /* The choice lasts for this page. */
-                      }
-                    }}
-                  >
-                    {earned.map(([, name]) => (
-                      <option key={name} value={name}>
-                        {t(name)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
               <div className="showcase-buttons">
                 <button
+                  className="ds-button ds-button--outline ds-button--sm"
                   aria-expanded={details === "history"}
                   onClick={() =>
                     select(details === "history" ? undefined : "history")
@@ -331,6 +317,7 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
                   {t("Matchhistorie")}
                 </button>
                 <button
+                  className="ds-button ds-button--outline ds-button--sm"
                   aria-expanded={details === "stats"}
                   onClick={() =>
                     select(details === "stats" ? undefined : "stats")
@@ -395,13 +382,6 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
           )}
         </>
       )}
-      {training && <StudyPanel key={profile.id} position={rank?.position} />}
-      {profile.interestTopics.length > 0 && (
-        <section className="more-stats">
-          <h2>{t("Wissenspass")}</h2>
-          <KnowledgePassport topics={profile.interestTopics} />
-        </section>
-      )}
       <div className="identity-about">
         <span>
           <Star size={16} aria-hidden />@{profile.username} · {t("Dabei seit")}{" "}
@@ -414,7 +394,43 @@ export function PlayerShowcase({ profile }: { profile: OwnProfile }) {
           {t("Profil-Vollständigkeit")}{" "}
           <progress max={6} value={profile.complete} /> {profile.complete}/6
         </label>
+        <Link
+          className="ds-button ds-button--outline"
+          to="/settings?bereich=Datenschutz"
+        >
+          {t("Datenschutz")}
+        </Link>
       </div>
+      {title && (
+        <label className="study-title">
+          {learningText[locale].title}{" "}
+          <select
+            value={title[1]}
+            onChange={(event) => {
+              const name = event.target.value;
+              choose(name);
+              try {
+                localStorage.setItem(key, name);
+              } catch {
+                /* The choice lasts for this page. */
+              }
+            }}
+          >
+            {earned.map(([, name]) => (
+              <option key={name} value={name}>
+                {t(name)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {training && <StudyPanel key={profile.id} position={rank?.position} />}
+      {profile.interestTopics.length > 0 && (
+        <section className="more-stats">
+          <h2>{t("Wissenspass")}</h2>
+          <KnowledgePassport topics={profile.interestTopics} />
+        </section>
+      )}
     </section>
   );
 }

@@ -319,6 +319,17 @@ test(
       .click();
     await world.click();
     await playerPage.locator(".ku-hero h1").waitFor();
+    // Reproduce a choice made before the server reports the 16-question pool.
+    // Once that response arrives, selecting 20 is intentionally disabled.
+    const availabilityGate = Promise.withResolvers();
+    await playerPage.route(
+      "**/training/availability",
+      async (route) => {
+        await availabilityGate.promise;
+        await route.continue();
+      },
+      { times: 1 },
+    );
     await playerPage.getByRole("link", { name: "Thema spielen" }).click();
     const configuration = playerPage.locator(".core-configuration");
     await configuration.getByLabel("Fragenanzahl").waitFor();
@@ -338,6 +349,15 @@ test(
         configBox.x >= selectorBox.x + selectorBox.width,
     );
     await playerPage.getByLabel("Fragenanzahl").selectOption("20");
+    availabilityGate.resolve();
+    await playerPage
+      .getByText("16 Fragen für diese Auswahl verfügbar.")
+      .waitFor();
+    assert.ok(
+      await configuration
+        .getByRole("option", { name: "20", exact: true })
+        .isDisabled(),
+    );
     const format = playerPage.getByLabel("Trainingsvariante");
     await format.selectOption("sprint");
     assert.equal(await playerPage.getByLabel("Fragenanzahl").inputValue(), "5");
@@ -980,8 +1000,8 @@ test(
         locale,
       );
       await editorPage
-        .locator(".core-setup")
-        .getByRole("heading", { name, exact: true })
+        .locator(".play-title")
+        .getByRole("heading", { name, exact: true, level: 1 })
         .waitFor();
       await editorPage
         .getByRole("button", { name: create, exact: true })

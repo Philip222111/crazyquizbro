@@ -1,11 +1,11 @@
 import { SignInActions } from "./SignInActions";
 import { usePanelFade } from "../design-system/usePageFeedback";
-import { ModeSummary } from "./CoreOnlinePages";
+import { ArrowRight, Bot, Play, UserPlus } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
 import { playMode } from "./playMode";
 import { useEffect, useRef, useState } from "react";
 import { LocalPlay } from "./LocalPlay";
 import { ModeGallery, ModeHeading, ModeTip, modes } from "./ModeGallery";
-import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { useAuthAction } from "../auth/AuthFields";
 import { authApi } from "../auth/auth-api";
@@ -19,6 +19,14 @@ import "../dashboard/dashboard.css";
 import "../dashboard/modes.css";
 import "./core.css";
 import "./play-art.css";
+import "./play-design.css";
+
+const modeHeadings = {
+  training: "Du kannst sofort loslegen.",
+  unranked: "Fordere andere Spieler heraus.",
+  ranked: "Spiele um Rangpunkte.",
+  pyramid: "Schaffst du alle 15 Stufen?",
+} as const;
 
 export default function CorePlay() {
   const { t, label, locale } = useI18n();
@@ -75,6 +83,8 @@ export default function CorePlay() {
   useEffect(() => {
     if (mode && usable) panel.current?.focus();
   }, [mode, usable, trainingReady]);
+  const choice = modes.find(([id]) => id === mode);
+  const ModeIcon = choice?.[3] ?? Play;
   return (
     <article className="core-page core-play" data-overview={!usable}>
       <ModeHeading key={mode} selected={usable ? mode : undefined} />
@@ -112,6 +122,7 @@ export default function CorePlay() {
           <div
             className="core-configuration"
             data-game={mode}
+            data-choice={mode}
             tabIndex={-1}
             ref={panel}
           >
@@ -124,64 +135,92 @@ export default function CorePlay() {
                 request={request}
               />
             ) : state.status !== "authenticated" ? (
-              <Card className="core-panel core-setup mode-entry">
-                {(mode === "ranked" || mode === "unranked") && (
-                  <ModeSummary mode={mode} />
-                )}
-                <h2>
-                  {label(modes.find(([id]) => id === mode)?.[1] ?? "Spielen")}
-                </h2>
-                <p>
-                  {label(modes.find(([id]) => id === mode)?.[2] ?? "Spielen")}
-                </p>
-                {state.status === "error" ? (
-                  <>
-                    <p role="alert">
-                      {t("Die Sitzung konnte nicht geprüft werden.")}
-                    </p>
-                    <Button onClick={() => void refresh()}>
-                      {t("Erneut prüfen")}
-                    </Button>
-                  </>
-                ) : (
-                  <SignInActions
-                    guestFirst={mode === "training" && !returning}
-                    returnTo={"/play?" + next}
-                    message={
-                      online ? t("Melde dich an, um zu spielen.") : undefined
-                    }
-                  >
-                    {mode === "training" && (
-                      <Button
-                        variant={returning ? "outline" : "primary"}
-                        loading={guestStart.pending}
-                        onClick={() =>
-                          void guestStart.run(async () => {
-                            authenticated(await authApi.guest());
-                          })
-                        }
-                      >
-                        {guestStart.pending
-                          ? t("Wird geladen …")
-                          : t("Als Gast spielen")}
-                      </Button>
-                    )}
-                  </SignInActions>
-                )}
-                {guestStart.error && mode === "training" && (
-                  <p role="alert">{guestStart.error}</p>
-                )}
-                {state.status === "guest" && (
-                  <p className="mode-requirements">
-                    {online
-                      ? playAccess[locale].online
-                      : playAccess[locale].guest}
-                    {mode === "ranked" &&
-                      " " +
-                        t("Für Ranked brauchst du ein öffentliches Profil.")}
+              <>
+                <Card className="core-panel core-setup mode-entry">
+                  <p className="mode-kicker">
+                    <ModeIcon aria-hidden size={20} />
+                    {label(choice?.[2] ?? "Spielen")}
                   </p>
+                  <h2>{t(modeHeadings[mode])}</h2>
+                  {state.status === "error" ? (
+                    <>
+                      <p role="alert">
+                        {t("Die Sitzung konnte nicht geprüft werden.")}
+                      </p>
+                      <Button onClick={() => void refresh()}>
+                        {t("Erneut prüfen")}
+                      </Button>
+                    </>
+                  ) : (
+                    <div className="mode-auth">
+                      <SignInActions
+                        large
+                        guestFirst={mode === "training" && !returning}
+                        returnTo={"/play?" + next}
+                      >
+                        {mode === "training" && (
+                          <Button
+                            className="ds-button--lg"
+                            variant={returning ? "outline" : "primary"}
+                            loading={guestStart.pending}
+                            onClick={() =>
+                              void guestStart.run(async () => {
+                                authenticated(await authApi.guest());
+                              })
+                            }
+                          >
+                            {!guestStart.pending && (
+                              <Play size={21} aria-hidden />
+                            )}
+                            {guestStart.pending
+                              ? t("Wird geladen …")
+                              : t("Als Gast spielen")}
+                          </Button>
+                        )}
+                      </SignInActions>
+                      {online && (
+                        <Link
+                          className="ds-button ds-button--outline ds-button--lg"
+                          to="/register"
+                        >
+                          <UserPlus aria-hidden size={19} />
+                          {t("Konto erstellen")}
+                        </Link>
+                      )}
+                    </div>
+                  )}
+                  {guestStart.error && mode === "training" && (
+                    <p role="alert">{guestStart.error}</p>
+                  )}
+                  {state.status === "guest" && (
+                    <p className="mode-requirements">
+                      {online
+                        ? t("Melde dich an, um zu spielen.") +
+                          " " +
+                          playAccess[locale].online
+                        : playAccess[locale].guest}
+                      {(mode === "ranked" || mode === "unranked") &&
+                        " " + t("Melde dich für deine Spielstatistik an.")}
+                      {mode === "ranked" &&
+                        " " +
+                          t("Für Ranked brauchst du ein öffentliches Profil.")}
+                    </p>
+                  )}
+                </Card>
+                {online && features.training && state.status === "guest" && (
+                  <div className="mode-bar">
+                    <Bot size={21} aria-hidden />
+                    <span>{t("Du möchtest ohne Konto spielen?")}</span>
+                    <Link
+                      className="ds-button ds-button--outline"
+                      to="/play?modus=training"
+                    >
+                      {t("Zum Gasttraining")}
+                      <ArrowRight size={18} aria-hidden />
+                    </Link>
+                  </div>
                 )}
-              </Card>
+              </>
             ) : mode === "pyramid" ? (
               <PyramidEntry
                 key={state.user.id + (code ?? "")}

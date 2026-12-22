@@ -9,7 +9,17 @@ import {
   type CoreLeaderboard,
   type CoreRank,
 } from "@mindclash/shared/game";
-import { ChevronRight, ShieldHalf, Swords, Trophy } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronRight,
+  Crown,
+  Globe2,
+  ListOrdered,
+  Percent,
+  ShieldHalf,
+  Swords,
+  Trophy,
+} from "lucide-react";
 import { RankEmblem } from "../components/gaming";
 import { useAuth } from "../auth/AuthProvider";
 import { Button, Card } from "../components/ui";
@@ -19,6 +29,7 @@ import { matchApi } from "../match/api";
 import { playAccess } from "../i18n/playAccess";
 import { useCoreFeatures } from "./CoreFeatures";
 import { coreApi } from "./core-api";
+import { ProfileAvatar } from "../profiles/ProfileArt";
 import { usePlayer } from "../profiles/PlayerProvider";
 import { RankingVisibility } from "./RankingVisibility";
 import { useRead } from "./useRead";
@@ -73,10 +84,7 @@ export function GuestResult({ account }: { account: string }) {
     (signal) => matchApi.result(account, id, signal),
     id ? account + ":" + id : "",
   );
-  if (!id)
-    return (
-      <span>{t("Melde dich für deine Spielstatistik an.")}</span>
-    );
+  if (!id) return <span>{t("Melde dich für deine Spielstatistik an.")}</span>;
   if (result.error)
     return (
       <div role="alert">
@@ -112,22 +120,22 @@ export function ModeSummary({ mode }: { mode: "ranked" | "unranked" }) {
   const percent = new Intl.NumberFormat(locale, { style: "percent" });
   return (
     <div className="mode-summary" data-mode={mode}>
-      {mode === "ranked" ? (
-        rank ? (
+      {mode === "ranked" &&
+        (rank ? (
           <RankEmblem rank={ratingTier(rank.value).name} size={88} />
         ) : (
           <ShieldHalf size={62} aria-hidden="true" />
-        )
-      ) : (
-        <Swords size={54} aria-hidden="true" />
-      )}
+        ))}
       {account && (
         <strong>
           {mode === "unranked" ? (
-            t("Unranked")
+            t("Zufälliger Gegner")
           ) : rank ? (
             <>
-              <RankName rank={rank} /> · {numbers.format(rank.value)}
+              <RankName rank={rank} />
+              <span>
+                {numbers.format(rank.value)} {t("Rangpunkte")}
+              </span>
             </>
           ) : account && result.value ? (
             result.value.savedRating != null ? (
@@ -145,7 +153,9 @@ export function ModeSummary({ mode }: { mode: "ranked" | "unranked" }) {
       ) : result.error ? (
         <div role="alert">
           {label(result.error)}{" "}
-          <Button onClick={result.reload}>{t("Erneut laden")}</Button>
+          <Button variant="outline" onClick={result.reload}>
+            {t("Erneut laden")}
+          </Button>
         </div>
       ) : !result.value ? (
         <span role="status">{t("Wird geladen …")}</span>
@@ -459,6 +469,7 @@ export function CoreRanking() {
           aria-pressed={!season}
           onClick={() => setSeason(false)}
         >
+          <Globe2 size={18} aria-hidden />
           {t("Globale Rangliste")}
         </button>
         <button
@@ -466,9 +477,19 @@ export function CoreRanking() {
           aria-pressed={season}
           onClick={() => setSeason(true)}
         >
+          <CalendarDays size={18} aria-hidden />
           {t("Quartalssaison")}
         </button>
       </div>
+      {season && result.value?.start && result.value.end && (
+        <p className="season-dates" role="status">
+          {dates.formatRange(
+            new Date(result.value.start),
+            new Date(Date.parse(result.value.end) - 1),
+          )}{" "}
+          {t("UTC")}
+        </p>
+      )}
       {!season && profile?.emailVerified && (
         <CoreProgress key={String(profile.privacy.publicProfile)} rankOnly />
       )}
@@ -484,36 +505,6 @@ export function CoreRanking() {
       )}
       <Card ref={fadePanel} className="core-table">
         <h2>{season ? t("Quartalssaison") : t("Globale Rangliste")}</h2>
-        <p className="rank-explanation">
-          {t(
-            "Nur öffentliche Profile mit abgeschlossenen Ranked-Matches zählen. Spielpunkte und XP ändern deinen Rang nicht.",
-          )}
-        </p>
-        <p className="rank-explanation">
-          {t(
-            "Wir zeigen bis zu 100 Profile. Bei gleicher Punktzahl teilen sich Spieler den Platz. Die feste Reihenfolge der Konto-IDs entscheidet, wer an der Grenze angezeigt wird.",
-          )}
-        </p>
-        <p className="rank-explanation">
-          {t(
-            "Die Siegquote teilt die Siege durch alle abgeschlossenen Ranked-Matches. Unentschieden zählen mit.",
-          )}
-        </p>
-        {season && result.value?.start && result.value.end && (
-          <p className="season-dates" role="status">
-            <strong>
-              {dates.formatRange(
-                new Date(result.value.start),
-                new Date(Date.parse(result.value.end) - 1),
-              )}{" "}
-              {t("UTC")}
-            </strong>
-            {" · "}
-            {t(
-              "Start bei 1’000 plus alle Rangänderungen im Quartal. Deine Gesamtwertung bleibt bestehen.",
-            )}
-          </p>
-        )}
         {result.error ? (
           <p role="alert">
             {label(result.error)}{" "}
@@ -548,6 +539,7 @@ export function CoreRanking() {
               {result.value.rows.map((row) => (
                 <tr key={row.id} data-place={row.position}>
                   <td className="ranking-place">
+                    {row.position === 1 && <Crown size={22} aria-hidden />}
                     {format.format(row.position)}
                   </td>
                   <td>
@@ -555,8 +547,14 @@ export function CoreRanking() {
                       className="ranking-player"
                       to={"/profile/" + encodeURIComponent(row.username)}
                     >
+                      {profile?.id === row.id && (
+                        <ProfileAvatar avatar={profile.avatar} size={48} />
+                      )}
                       <span>
                         <bdi>{row.displayName}</bdi>
+                        {profile?.id === row.id && (
+                          <span className="ranking-self"> ({t("Du")})</span>
+                        )}
                         <small>@{row.username}</small>
                       </span>
                       <ChevronRight size={18} aria-label={t("Profil öffnen")} />
@@ -617,6 +615,48 @@ export function CoreRanking() {
             </tbody>
           </table>
         )}
+        <div className="rank-explanation">
+          <section>
+            <h3>
+              <Trophy size={18} aria-hidden />
+              {t("Ranked-Punkte")}
+            </h3>
+            <p>
+              {t(
+                "Nur öffentliche Profile mit abgeschlossenen Ranked-Matches zählen. Spielpunkte und XP ändern deinen Rang nicht.",
+              )}
+            </p>
+            {season && result.value?.start && result.value.end && (
+              <p>
+                {t(
+                  "Start bei 1’000 plus alle Rangänderungen im Quartal. Deine Gesamtwertung bleibt bestehen.",
+                )}
+              </p>
+            )}
+          </section>
+          <section>
+            <h3>
+              <ListOrdered size={18} aria-hidden />
+              {t("Platz")}
+            </h3>
+            <p>
+              {t(
+                "Wir zeigen bis zu 100 Profile. Bei gleicher Punktzahl teilen sich Spieler den Platz. Die feste Reihenfolge der Konto-IDs entscheidet, wer an der Grenze angezeigt wird.",
+              )}
+            </p>
+          </section>
+          <section>
+            <h3>
+              <Percent size={18} aria-hidden />
+              {t("Siegquote")}
+            </h3>
+            <p>
+              {t(
+                "Die Siegquote teilt die Siege durch alle abgeschlossenen Ranked-Matches. Unentschieden zählen mit.",
+              )}
+            </p>
+          </section>
+        </div>
       </Card>
     </article>
   );

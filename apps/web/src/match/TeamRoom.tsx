@@ -55,23 +55,20 @@ export function TeamRoom({
         state: label(phases[p.phase]),
         active: p.phase === "READY",
       }))}
-      rules={
-        <>
-          {lobby ? (
-            <h2 className="room-access">
-              <LockKeyhole aria-hidden size={20} />
-              {t("Private Lobby")}
-            </h2>
-          ) : (
-            <p className="room-access">
-              <Swords aria-hidden size={20} />
-              {format}
-            </p>
-          )}
-          {lobby && format && <strong>{format}</strong>}
-          <PreparationRules snapshot={snapshot} />
-        </>
+      access={
+        lobby ? (
+          <h2 className="room-access">
+            <LockKeyhole aria-hidden size={20} />
+            {t("Private Lobby")}
+          </h2>
+        ) : (
+          <p className="room-access">
+            <Swords aria-hidden size={20} />
+            {format}
+          </p>
+        )
       }
+      rules={<PreparationRules snapshot={snapshot} />}
       tools={
         lobby?.host && (
           <LobbyControls

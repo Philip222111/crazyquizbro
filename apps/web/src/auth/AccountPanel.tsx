@@ -1,3 +1,4 @@
+import { KeyRound, LogIn, UserRound, UserRoundPlus } from "lucide-react";
 import { useI18n } from "../i18n/LanguageProvider";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -37,21 +38,34 @@ export function AccountPanel() {
     );
   if (auth.state.status === "guest")
     return (
-      <div>
+      <div className="settings-guest">
+        <UserRound aria-hidden size={56} />
+        <h3>{t("Kontodaten verwalten")}</h3>
         <p>
           {t(
             "Für die Kontoeinstellungen ist eine gültige Anmeldung erforderlich.",
           )}
         </p>
-        <Link
-          className="ds-button ds-button--primary"
-          to={"/login?weiter=" + encodeURIComponent("/settings?bereich=Konto")}
-        >
-          {t("Anmelden")}
-        </Link>
+        <div className="ds-actions">
+          <Link
+            className="ds-button ds-button--primary"
+            to={
+              "/login?weiter=" + encodeURIComponent("/settings?bereich=Konto")
+            }
+          >
+            <LogIn size={18} aria-hidden />
+            {t("Anmelden")}
+          </Link>
+          <Link className="ds-button ds-button--outline" to="/register">
+            <UserRoundPlus size={18} aria-hidden />
+            {t("Konto erstellen")}
+          </Link>
+        </div>
       </div>
     );
-  return <AccountSecurity key={auth.state.user.id} account={auth.state.user.id} />;
+  return (
+    <AccountSecurity key={auth.state.user.id} account={auth.state.user.id} />
+  );
 }
 
 function AccountSecurity({ account }: { account: string }) {
@@ -96,12 +110,6 @@ function AccountSecurity({ account }: { account: string }) {
 
   return (
     <div className="auth-fields">
-      {profile && (
-        <p>
-          <strong>{t("E-Mail-Adresse")}</strong> {profile.email} ·{" "}
-          {profile.emailVerified ? t("Verifiziert") : t("Bestätigung offen")}
-        </p>
-      )}
       {profile && <IdentitySettings profile={profile} />}
       {state.status === "authenticated" &&
         allowed(state.user.role, "moderation.manage") && (
@@ -115,7 +123,7 @@ function AccountSecurity({ account }: { account: string }) {
         )}
       <h3>{t("Passwort ändern")}</h3>
       <form
-        className="auth-fields"
+        className="auth-fields account-password"
         onSubmit={(event) => {
           const get = formValues(event);
           void action.run(async () => {
@@ -147,6 +155,7 @@ function AccountSecurity({ account }: { account: string }) {
           className="ds-button ds-button--primary"
           disabled={action.pending}
         >
+          <KeyRound size={18} aria-hidden />
           {t("Passwort ändern")}
         </button>
       </form>
@@ -200,7 +209,7 @@ function AccountSecurity({ account }: { account: string }) {
         </button>
         <button
           type="button"
-          className="ds-button ds-button--outline"
+          className="ds-button ds-button--danger ds-button--sm"
           disabled={action.pending}
           onClick={() => endSession("all")}
         >

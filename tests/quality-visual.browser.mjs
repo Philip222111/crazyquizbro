@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import {test} from "node:test";
-import {fixture} from "./personal-browser-fixture.mjs";
-import {checkAction} from "./action-style.mjs";
+import { test } from "node:test";
+import { fixture } from "./personal-browser-fixture.mjs";
+import { checkAction } from "./action-style.mjs";
 const shots = process.env.VISUAL_CAPTURE;
 const capture = async (page, name) => {
   if (shots)
@@ -161,7 +161,7 @@ test(
       assert.equal(await chosen.count(), 1);
       assert.equal(
         await chosen.evaluate((n) => getComputedStyle(n).backgroundColor),
-        "rgb(90, 67, 196)",
+        "rgb(71, 56, 125)",
       );
       assert.equal(
         await chosen
@@ -300,3 +300,38 @@ test(
     });
   },
 );
+
+test("MC-R8 lobby actions follow the existing invitation state without automatic submission", async (t) => {
+  const { page, visit } = await fixture(t);
+  const submissions = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/join"))
+      submissions.push(request.postDataJSON());
+  });
+  for (const mode of ["unranked", "pyramid"]) {
+    await visit("/play?modus=" + mode, "#lobby-code", true);
+    const code = page.locator("#lobby-code");
+    const create = page.locator(
+      ".entry-grid section.entry-tile .ds-button--primary",
+    );
+    const join = page.locator(".join-lobby button[type=submit]");
+    await checkAction(create, "primary");
+    assert.ok(await join.isDisabled());
+    const initial = await join.boundingBox();
+    await code.fill("XYZ");
+    await code.press("Enter");
+    await page.locator("#invite-error").waitFor();
+    assert.equal(await code.getAttribute("aria-invalid"), "true");
+    assert.ok(await code.evaluate((el) => el === document.activeElement));
+    await code.fill("abcde-12345");
+    assert.equal(await code.inputValue(), "ABCDE12345");
+    assert.equal(await page.locator("#invite-error").count(), 0);
+    assert.equal(await create.count(), 0);
+    await checkAction(join, "primary");
+    assert.deepEqual(await join.boundingBox(), initial);
+    assert.deepEqual(submissions, []);
+    await code.clear();
+    assert.ok(await join.isDisabled());
+    await checkAction(create, "primary");
+  }
+});

@@ -13,8 +13,13 @@ export async function completeBrowser(
   const setup = await secretField.count();
   const key = user.username;
   const submit = async (code) => {
-    if (code.length === 32)
-      await page.locator(".factor-panel form button[type=button]").click();
+    if (code.length === 32) {
+      await page
+        .locator(".factor-methods")
+        .getByRole("button", { pressed: false })
+        .click();
+      assert.equal(await input.getAttribute("maxlength"), "32");
+    }
     await input.fill(code);
     await input.press("Enter");
   };

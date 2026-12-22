@@ -8,11 +8,15 @@ import {
 import { QueueClock } from "./QueueClock";
 import { useCoreFeatures } from "./CoreFeatures";
 import { Link } from "react-router-dom";
-import { Swords, Timer } from "lucide-react";
+import { Swords, Plus, LogIn, X, Bot } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { Locale } from "@mindclash/shared";
-import { teamCapacities, type QueueState } from "@mindclash/shared/game";
-import { Button, Card } from "../components/ui";
+import {
+  coreMatchRules,
+  teamCapacities,
+  type QueueState,
+} from "@mindclash/shared/game";
+import { Button, Card, Spinner } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { nativeNames } from "../i18n/messages";
 import { errorLabel, uncertain } from "../match/api";
@@ -136,57 +140,84 @@ export function OnlinePlay({
   const go = ({ matchId }: { matchId: string }) => {
     void navigate("/match/" + matchId);
   };
+  const search = (
+    <Button
+      variant={mode === "ranked" ? "primary" : "outline"}
+      disabled={busy || languageBusy}
+      onClick={() =>
+        void run(
+          (signal) =>
+            coreApi.enqueue(
+              account,
+              mode === "ranked" ? "RANKED" : "UNRANKED",
+              capacity,
+              signal,
+              language,
+            ),
+          (next) => acceptQueue(next, true),
+        )
+      }
+    >
+      <Swords aria-hidden size={19} />
+      {t("Match suchen")}
+    </Button>
+  );
   return (
     <Card className="core-panel core-setup lobby-entry" data-mode={mode}>
-      <div className="core-setup-head">
-        <h2>{mode === "ranked" ? t("Ranked") : t("Unranked")}</h2>
-        <p>
-          <Timer size={16} aria-hidden="true" />
-          {mode === "ranked"
-            ? t("10 Fragen, 15 Sekunden pro Frage und Rangwertung.")
-            : t("10 Fragen, 15 Sekunden pro Frage und Standard-Punkte.")}
-        </p>
-      </div>
       {queue?.status === "waiting" ? (
         <div className="queue-search">
           <LobbyArt mode={queue.mode === "RANKED" ? "ranked" : "unranked"} />
+          <h2>
+            <Spinner decorative />
+            {t("Mitspieler werden gesucht …")}
+          </h2>
           <p role="status">
             {queue.mode === "RANKED" ? t("Ranked") : t("Unranked")} ·{" "}
             {`${queue.capacity / 2}v${queue.capacity / 2}`} ·{" "}
-            <span lang={queue.language}>{nativeNames[queue.language]}</span> ·{" "}
-            {t("Mitspieler werden gesucht …")}
+            <span lang={queue.language}>{nativeNames[queue.language]}</span>
           </p>
-          <QueueClock key={queue.expiresAt} expiresAt={queue.expiresAt} />
-          <Button
-            variant="outline"
-            disabled={busy}
-            onClick={() =>
-              void run(
-                (signal) => coreApi.cancel(account, signal),
-                (next) => acceptQueue(next, true),
-              )
-            }
-          >
-            {t("Suche abbrechen")}
-          </Button>
-          {training && (
+          <div className="queue-progress">
+            <span>{t("Verbleibende Suchzeit")}</span>
+            <QueueClock
+              key={queue.expiresAt}
+              expiresAt={queue.expiresAt}
+              progress
+            />
+          </div>
+          <div className="ds-actions">
             <Button
-              variant="ghost"
+              variant="danger"
               disabled={busy}
               onClick={() =>
                 void run(
                   (signal) => coreApi.cancel(account, signal),
-                  (next) => {
-                    acceptQueue(next, true);
-                    if (next.status === "idle")
-                      void navigate("/play?modus=training&goal=bots");
-                  },
+                  (next) => acceptQueue(next, true),
                 )
               }
             >
-              {t("Suche beenden und gegen Bots trainieren")}
+              <X aria-hidden size={19} />
+              {t("Suche abbrechen")}
             </Button>
-          )}
+            {training && (
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() =>
+                  void run(
+                    (signal) => coreApi.cancel(account, signal),
+                    (next) => {
+                      acceptQueue(next, true);
+                      if (next.status === "idle")
+                        void navigate("/play?modus=training&goal=bots");
+                    },
+                  )
+                }
+              >
+                <Bot aria-hidden size={19} />
+                {t("Suche beenden und gegen Bots trainieren")}
+              </Button>
+            )}
+          </div>
         </div>
       ) : (
         <>
@@ -204,7 +235,19 @@ export function OnlinePlay({
             {mode === "unranked" && !code && <JoinShortcut />}
             <section className="entry-tile">
               <LobbyArt mode={mode} />
-              <h3>{mode === "ranked" ? t("Match suchen") : t("Teamduell")}</h3>
+              <div className="entry-intro">
+                <h2>
+                  {mode === "ranked"
+                    ? t("Ranglistenduell")
+                    : t("Privates Duell")}
+                </h2>
+                <p>
+                  {t("{count} Fragen · {seconds} Sekunden pro Frage", {
+                    count: coreMatchRules.questionCount,
+                    seconds: coreMatchRules.answerMs / 1000,
+                  })}
+                </p>
+              </div>
               {needsPublic ? (
                 player.profile ? (
                   <>
@@ -246,61 +289,42 @@ export function OnlinePlay({
                       </select>
                     </label>
                   </fieldset>
-                  <div className="entry-buttons">
+                  {mode === "ranked" ? (
+                    <div className="entry-buttons">{search}</div>
+                  ) : (
                     <Button
-                      variant={mode === "ranked" ? "primary" : "outline"}
+                      variant={invitation.joining ? "outline" : "primary"}
                       disabled={busy || languageBusy}
-                      onClick={() =>
+                      onClick={() => {
+                        if (
+                          lobbyRequest.current?.capacity !== capacity ||
+                          lobbyRequest.current.language !== language
+                        )
+                          lobbyRequest.current = {
+                            capacity,
+                            language,
+                            requestId: crypto.randomUUID(),
+                          };
+                        const request = lobbyRequest.current;
                         void run(
                           (signal) =>
-                            coreApi.enqueue(
+                            coreApi.createLobby(
                               account,
-                              mode === "ranked" ? "RANKED" : "UNRANKED",
                               capacity,
+                              request.requestId,
                               signal,
-                              language,
+                              "UNRANKED",
+                              request.language,
                             ),
-                          (next) => acceptQueue(next, true),
-                        )
-                      }
+                          go,
+                          true,
+                        );
+                      }}
                     >
-                      <Swords aria-hidden size={19} />
-                      {t("Match suchen")}
+                      <Plus size={19} aria-hidden />
+                      {t("Private Lobby erstellen")}
                     </Button>
-                    {mode !== "ranked" && (
-                      <Button
-                        variant={invitation.joining ? "outline" : "primary"}
-                        disabled={busy || languageBusy}
-                        onClick={() => {
-                          if (
-                            lobbyRequest.current?.capacity !== capacity ||
-                            lobbyRequest.current.language !== language
-                          )
-                            lobbyRequest.current = {
-                              capacity,
-                              language,
-                              requestId: crypto.randomUUID(),
-                            };
-                          const request = lobbyRequest.current;
-                          void run(
-                            (signal) =>
-                              coreApi.createLobby(
-                                account,
-                                capacity,
-                                request.requestId,
-                                signal,
-                                "UNRANKED",
-                                request.language,
-                              ),
-                            go,
-                            true,
-                          );
-                        }}
-                      >
-                        {t("Private Lobby erstellen")}
-                      </Button>
-                    )}
-                  </div>
+                  )}
                 </>
               )}
             </section>
@@ -315,10 +339,9 @@ export function OnlinePlay({
               />
             ) : (
               <section className="entry-tile ranked-profile">
+                <span className="mode-kicker">{t("Dein Rang")}</span>
                 <ModeSummary mode={mode} />
-                <p>
-                  {t("Du hast einen privaten Code? Spiele ohne Rangwertung.")}
-                </p>
+                <p>{t("Du hast einen Code? Spiele ohne Wertung.")}</p>
                 <Link
                   className="ds-button ds-button--outline"
                   to={
@@ -326,12 +349,18 @@ export function OnlinePlay({
                     (code ? "&code=" + encodeURIComponent(code) : "")
                   }
                 >
+                  <LogIn size={19} aria-hidden />
                   {t("Mit Code beitreten")}
                 </Link>
               </section>
             )}
           </div>
-          {mode === "unranked" && <ModeSummary mode={mode} />}
+          {mode === "unranked" && (
+            <div className="mode-bar">
+              <ModeSummary mode={mode} />
+              <div className="entry-buttons">{search}</div>
+            </div>
+          )}
         </>
       )}
       {pollError && (

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { ArrowLeft, Check, Clock, Mail, RefreshCw } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useI18n } from "../i18n/LanguageProvider";
 import { ApiClientError } from "../api-client";
@@ -36,7 +37,7 @@ export function EmailVerification({
   }, [until]);
   return (
     <form
-      className="auth-fields"
+      className="auth-fields auth-verify"
       aria-busy={action.pending}
       onSubmit={(event) => {
         const get = formValues(event);
@@ -97,19 +98,23 @@ export function EmailVerification({
     >
       <label>
         {t("E-Mail-Adresse")}
-        <input
-          type="email"
-          name="email"
-          autoComplete="email"
-          autoFocus={!initial}
-          maxLength={254}
-          required
-          value={email}
-          onChange={(event) => {
-            setEmail(event.target.value);
-            setNotice(false);
-          }}
-        />
+        <span className="auth-entry">
+          <Mail size={19} aria-hidden />
+          <input
+            placeholder={t("E-Mail-Adresse")}
+            type="email"
+            name="email"
+            autoComplete="email"
+            autoFocus={!initial}
+            maxLength={254}
+            required
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setNotice(false);
+            }}
+          />
+        </span>
       </label>
       {editing ? (
         <>
@@ -128,8 +133,18 @@ export function EmailVerification({
         </>
       ) : (
         <>
-          <CodeField focus={!!initial} label={t("E-Mail-Code")} />
-          <small>{t("Der sechsstellige Code gilt 10 Minuten.")}</small>
+          <div className="email-code">
+            <CodeField focus={!!initial} label={t("E-Mail-Code")} />
+            <span className="code-cells" aria-hidden>
+              {Array.from({ length: 6 }, (_, i) => (
+                <span key={i} />
+              ))}
+            </span>
+          </div>
+          <small className="auth-validity">
+            <Clock size={16} aria-hidden />
+            {t("Der sechsstellige Code gilt 10 Minuten.")}
+          </small>
         </>
       )}
       {notice && (
@@ -145,6 +160,7 @@ export function EmailVerification({
         className="ds-button ds-button--primary"
         disabled={action.pending}
       >
+        {!action.pending && <Check size={20} aria-hidden />}
         {action.pending
           ? t("Wird verarbeitet …")
           : editing
@@ -165,6 +181,7 @@ export function EmailVerification({
           }}
           disabled={action.pending || remaining > 0}
         >
+          <RefreshCw size={16} aria-hidden />
           {t("Code erneut senden")}
           {remaining > 0 ? " · " + remaining + " s" : ""}
         </button>
@@ -180,7 +197,12 @@ export function EmailVerification({
       >
         {editing ? t("Zurück") : t("E-Mail korrigieren")}
       </button>
-      <Link to={loginPath}>{t("Zur Anmeldung")}</Link>
+      <div className="auth-foot">
+        <Link to={loginPath}>
+          <ArrowLeft size={18} aria-hidden />
+          {t("Zur Anmeldung")}
+        </Link>
+      </div>
     </form>
   );
 }

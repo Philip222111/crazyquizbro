@@ -4,7 +4,16 @@ import { useState } from "react";
 import { queueInterval, QueueNotice } from "./PlayStatus";
 import { ReportProfile } from "../profiles/ReportProfile";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { Mail, Swords, UserPlus, UsersRound } from "lucide-react";
+import {
+  Check,
+  DoorOpen,
+  Gamepad2,
+  ShieldCheck,
+  Undo2,
+  UserPlus,
+  UsersRound,
+  X,
+} from "lucide-react";
 import type {
   CoreFriend,
   CorePlayer,
@@ -39,16 +48,20 @@ export default function CoreFriends() {
   if (state.status === "authenticated")
     return <Friends key={state.user.id} account={state.user.id} />;
   return (
-    <article className="core-page core-friends">
-      <header className="friend-heading">
-        <h1>{t("Freunde")}</h1>
-      </header>
-      <div className="friend-panel friend-empty">
-        <UsersRound size={40} aria-hidden="true" />
+    <article className="core-page core-friends friend-guest">
+      <div className="ds-card">
+        <span className="friend-symbol">
+          <UsersRound size={40} aria-hidden="true" />
+        </span>
+        <h1>{t("Mit Freunden spielen")}</h1>
         <SignInActions
           returnTo="/friends"
           message={t("Melde dich an, um Freunde zu finden.")}
-        />
+        >
+          <Link className="ds-button ds-button--outline" to="/register">
+            {t("Konto erstellen")}
+          </Link>
+        </SignInActions>
       </div>
     </article>
   );
@@ -97,13 +110,14 @@ function Friends({ account }: { account: string }) {
   const filter = (p: CorePlayer) =>
     matches(p.username) || matches(p.displayName);
   const noMatch = t("Keine Treffer für „{name}“.", { name: term.trim() });
+  const online =
+    social?.friends.filter(
+      (p) => p.details && p.details.status !== "offline",
+    ) ?? [];
   const groups = [
     {
       label: t("Online"),
-      players:
-        social?.friends.filter(
-          (p) => p.details && p.details.status !== "offline" && filter(p),
-        ) ?? [],
+      players: online.filter(filter),
     },
     {
       label: t("Offline"),
@@ -143,7 +157,8 @@ function Friends({ account }: { account: string }) {
                   : t("Offline")}
             </span>
             <span className="friend-level">
-              {t("Level {n}", { n: info.level })}
+              <span>{t("Level {n}", { n: info.level })}</span>
+              <span aria-hidden>{info.level}</span>
             </span>
           </>
         )}
@@ -176,22 +191,27 @@ function Friends({ account }: { account: string }) {
           <li key={player.id} className="friend-line">
             <Identity player={player} />
             <div className="friend-actions">
+              {kind === "outgoing" && <span>{t("Ausstehend")}</span>}
               {kind === "incoming" && (
                 <Button
                   disabled={action.pending}
-                  className="friend-add"
+                  className="friend-add ds-button--sm"
                   onClick={() => change(player, "accept")}
                 >
+                  <Check size={17} aria-hidden />
                   {t("Annehmen")}
                 </Button>
               )}
               <Button
                 disabled={action.pending}
                 variant="outline"
+                className="ds-button--sm"
                 onClick={() =>
                   change(player, kind === "blocked" ? "unblock" : "remove")
                 }
               >
+                {kind === "outgoing" && <Undo2 size={17} aria-hidden />}
+                {kind === "incoming" && <X size={17} aria-hidden />}
                 {kind === "blocked"
                   ? t("Blockierung aufheben")
                   : kind === "outgoing"
@@ -211,7 +231,8 @@ function Friends({ account }: { account: string }) {
         ))}
       </ul>
     ) : (
-      <p className="friend-note">
+      <p className="friend-note" data-empty={!query && kind === "blocked"}>
+        {!query && kind === "blocked" && <ShieldCheck aria-hidden size={44} />}
         {query
           ? noMatch
           : kind === "blocked"
@@ -229,7 +250,9 @@ function Friends({ account }: { account: string }) {
             key={"roomId" in invite ? "show-" + invite.roomId : invite.matchId}
             className="friend-line"
           >
-            <Mail aria-hidden="true" />
+            <span className="friend-avatar" aria-hidden>
+              {Array.from(invite.host)[0]?.toUpperCase()}
+            </span>
             <strong>
               {t("Einladung von {name}", { name: invite.host })}
               {"roomId" in invite && " · " + t("Pyramide")}
@@ -254,6 +277,7 @@ function Friends({ account }: { account: string }) {
                 })
               }
             >
+              <DoorOpen size={19} aria-hidden />
               {t("Lobby beitreten")}
             </Button>
           </li>
@@ -270,9 +294,24 @@ function Friends({ account }: { account: string }) {
       <header className="friend-heading">
         <div>
           <h1>{t("Freunde")}</h1>
-          <p>{t("Finde Freunde und fordere sie zum Duell heraus.")}</p>
+          <p className="sr-only">
+            {t("Finde Freunde und fordere sie zum Duell heraus.")}
+          </p>
+          {!tab && social && (
+            <span className="friend-online">
+              {online.length} {t("Online")}
+            </span>
+          )}
         </div>
+        <Link
+          className="ds-button ds-button--outline"
+          to={active ? "/match/" + active : "/play?modus=unranked"}
+        >
+          <Gamepad2 size={18} aria-hidden="true" />
+          {active ? t("Zur laufenden Partie") : t("Mit Freunden spielen")}
+        </Link>
         <Button
+          variant={tab === 1 || tab === 2 ? "outline" : "primary"}
           className="friend-add"
           disabled={!social}
           onClick={openFriendDialog(setAdd)}
@@ -288,132 +327,135 @@ function Friends({ account }: { account: string }) {
           reload={queue.reload}
         />
       )}
-      <PlayerSearch
-        term={term}
-        update={setTerm}
-        submit={() => {
-          setAdd(true);
-        }}
-      />
-      {social && (
-        <Dialog
-          open={add}
-          title={t("Freund hinzufügen")}
-          close={() => setAdd(false)}
-          variant="modal"
-        >
-          {add && (
-            <AddFriend
-              account={account}
-              initial={term}
-              social={social}
-              refresh={result.reload}
-              done={() => {
-                setAdd(false);
-                setTerm("");
-                setTab(1);
-                result.reload();
-              }}
-            />
-          )}
-        </Dialog>
-      )}
-      {action.error && <p role="alert">{action.error}</p>}
-      {(result.error || queue.error) && (
-        <p className="friend-panel" role="alert">
-          {label(result.error || queue.error || "")}{" "}
-          <Button
-            onClick={() => {
-              result.reload();
-              queue.reload();
-            }}
+      <div className="friend-panel ds-card">
+        <PlayerSearch
+          term={term}
+          update={setTerm}
+          submit={() => {
+            setAdd(true);
+          }}
+        />
+        {social && (
+          <Dialog
+            open={add}
+            title={t("Freund hinzufügen")}
+            close={() => setAdd(false)}
+            variant="modal"
           >
-            {t("Erneut laden")}
-          </Button>
-        </p>
-      )}
-      {!social && !result.error && (
-        <p className="friend-panel" role="status">
-          {t("Wird geladen …")}
-        </p>
-      )}
-      {social && (
-        <div ref={fadePanel} className="friend-panel">
-          <Tabs
-            label={t("Freunde")}
-            selectedIndex={tab}
-            onSelect={setTab}
-            tabs={[
-              {
-                label: t("Freunde"),
-                count: social.friends.length,
-                content: groups.some((group) => group.players.length) ? (
-                  groups.map(
-                    ({ label, players }) =>
-                      players.length > 0 && (
-                        <section key={label}>
-                          <h2>
-                            {label} <span>·</span> {players.length}
-                          </h2>
-                          <ul>{players.map(friendRow)}</ul>
-                        </section>
-                      ),
-                  )
-                ) : (
-                  <div className="friend-empty">
-                    <UsersRound size={42} aria-hidden="true" />
-                    <h2>{query ? noMatch : t("Noch keine Freunde")}</h2>
-                    {query && (
-                      <Button
-                        variant="outline"
-                        onClick={openFriendDialog(setAdd)}
-                      >
-                        {t("Spieler suchen")}
-                      </Button>
-                    )}
-                  </div>
-                ),
-              },
-              {
-                label: t("Anfragen"),
-                count: social.incoming.length + social.outgoing.length,
-                content: (
-                  <>
-                    <section>
-                      <h2>{t("Eingehende Anfragen")}</h2>
-                      {requests(social.incoming, "incoming")}
-                    </section>
-                    <section>
-                      <h2>{t("Gesendete Anfragen")}</h2>
-                      {requests(social.outgoing, "outgoing")}
-                    </section>
-                  </>
-                ),
-              },
-              {
-                label: t("Einladungen"),
-                count: social.invitations.length,
-                content: invitations(social),
-              },
-              {
-                label: t("Blockiert"),
-                count: social.blocked.length || undefined,
-                content: requests(social.blocked, "blocked"),
-              },
-            ]}
-          />
-          <footer>
-            <span>
-              <UserPlus size={19} aria-hidden="true" />
+            {add && (
+              <AddFriend
+                account={account}
+                initial={term}
+                close={() => setAdd(false)}
+                social={social}
+                refresh={result.reload}
+                done={() => {
+                  setAdd(false);
+                  setTerm("");
+                  setTab(1);
+                  result.reload();
+                }}
+              />
+            )}
+          </Dialog>
+        )}
+        {action.error && <p role="alert">{action.error}</p>}
+        {(result.error || queue.error) && (
+          <p className="friend-panel" role="alert">
+            {label(result.error || queue.error || "")}{" "}
+            <Button
+              onClick={() => {
+                result.reload();
+                queue.reload();
+              }}
+            >
+              {t("Erneut laden")}
+            </Button>
+          </p>
+        )}
+        {!social && !result.error && (
+          <p className="friend-panel" role="status">
+            {t("Wird geladen …")}
+          </p>
+        )}
+        {social && (
+          <div ref={fadePanel} className="friend-list">
+            <Tabs
+              label={t("Freunde")}
+              selectedIndex={tab}
+              onSelect={setTab}
+              tabs={[
+                {
+                  label: t("Freunde"),
+                  count: social.friends.length,
+                  content: groups.some((group) => group.players.length) ? (
+                    <>
+                      <div className="friend-labels" aria-hidden>
+                        <span>{t("Spieler")}</span>
+                        <span>{t("Level")}</span>
+                        <span>{t("Status")}</span>
+                      </div>
+                      {groups.map(
+                        ({ label, players }, index) =>
+                          players.length > 0 && (
+                            <section key={label} className="friend-group">
+                              <h2 className={index < 2 ? "sr-only" : undefined}>
+                                {label} <span>·</span> {players.length}
+                              </h2>
+                              <ul>{players.map(friendRow)}</ul>
+                            </section>
+                          ),
+                      )}
+                    </>
+                  ) : (
+                    <div className="friend-empty">
+                      <UsersRound size={42} aria-hidden="true" />
+                      <h2>{query ? noMatch : t("Noch keine Freunde")}</h2>
+                      {query && (
+                        <Button
+                          variant="outline"
+                          onClick={openFriendDialog(setAdd)}
+                        >
+                          {t("Spieler suchen")}
+                        </Button>
+                      )}
+                    </div>
+                  ),
+                },
+                {
+                  label: t("Anfragen"),
+                  count: social.incoming.length + social.outgoing.length,
+                  content: (
+                    <>
+                      <section>
+                        <h2>{t("Eingehende Anfragen")}</h2>
+                        {requests(social.incoming, "incoming")}
+                      </section>
+                      <section>
+                        <h2>{t("Gesendete Anfragen")}</h2>
+                        {requests(social.outgoing, "outgoing")}
+                      </section>
+                    </>
+                  ),
+                },
+                {
+                  label: t("Einladungen"),
+                  count: social.invitations.length,
+                  content: invitations(social),
+                },
+                {
+                  label: t("Blockiert"),
+                  count: social.blocked.length || undefined,
+                  content: requests(social.blocked, "blocked"),
+                },
+              ]}
+            />
+            <p className="sr-only">
               {t("Füge Freunde über ihren Benutzernamen hinzu.")}
-            </span>
-            <Link to={active ? "/match/" + active : "/play?modus=unranked"}>
-              <Swords size={18} aria-hidden="true" />
-              {active ? t("Zur laufenden Partie") : t("Mit Freunden spielen")}
-            </Link>
-          </footer>
-        </div>
-      )}
+            </p>
+          </div>
+        )}
+      </div>
     </article>
   );
 }

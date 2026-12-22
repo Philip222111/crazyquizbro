@@ -93,7 +93,7 @@ test(
     const start = await mark.boundingBox();
     await page.locator('.app-nav a[href="/play"]').click();
     await scene(page, "home");
-    const ranked = page.locator('a[href="/play?modus=ranked"]');
+    const ranked = page.locator('a.play-choice[href="/play?modus=ranked"]');
     await ranked.focus();
     await ranked.press("Enter");
     await page.waitForFunction(() => {
@@ -134,7 +134,9 @@ test(
         .some((a) => a.playState === "running"),
     );
     for (const mode of ["pyramid", "training", "unranked"]) {
-      await page.locator('a[href="/play?modus=' + mode + '"]').click();
+      await page
+        .locator('a.play-choice[href="/play?modus=' + mode + '"]')
+        .click();
       await scene(page, mode);
     }
     await page.locator('.app-nav a[href="/universe"]').click();
@@ -209,7 +211,7 @@ test(
     await page.locator('.app-nav a[href="/"]').click();
     await scene(page, "home");
     await page.locator('.app-nav a[href="/play"]').click();
-    await page.locator('a[href="/play?modus=ranked"]').click();
+    await page.locator('a.play-choice[href="/play?modus=ranked"]').click();
     await scene(page, "ranked");
     assert.match(
       await page
@@ -244,7 +246,7 @@ test(
     await page.route("**/environments/training-compact.webp", (route) =>
       route.abort(),
     );
-    await page.locator('a[href="/play?modus=training"]').click();
+    await page.locator('a.play-choice[href="/play?modus=training"]').click();
     await scene(page, "training");
     assert.match(
       await page
@@ -253,7 +255,7 @@ test(
       /training.webp/,
     );
     await page.route("**/environments/pyramid*.webp", (route) => route.abort());
-    await page.locator('a[href="/play?modus=pyramid"]').click();
+    await page.locator('a.play-choice[href="/play?modus=pyramid"]').click();
     await page.locator(".environment").waitFor({ state: "detached" });
     await page.locator('.app-nav a[href="/friends"]').click();
     await scene(page, "friends");

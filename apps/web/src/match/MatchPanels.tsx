@@ -12,6 +12,9 @@ import {
   Compass,
   Crosshair,
   Gauge,
+  CircleHelp,
+  Timer,
+  ChartNoAxesColumnIncreasing,
   ListChecks,
   Clock3,
   Flag,
@@ -62,6 +65,38 @@ export function ConnectionStatus({ link }: { link: MatchSession["link"] }) {
     <span className="match-connection" data-link={link} role="status">
       <Radio size={15} aria-hidden="true" /> {label(labels[link])}
     </span>
+  );
+}
+/** Header summary for small matches. The full roster still exposes all team,
+ * player, bot and scoring details below the playing surface. */
+export function DuelScore({ snapshot }: { snapshot: GameSnapshot }) {
+  const { t } = useI18n();
+  const points = usePoints();
+  const { participants, ownParticipantId, history } = snapshot.presentation;
+  if (!participants.length || participants.length > 2) return null;
+  return (
+    <div className="duel-score">
+      {participants.map((player, index) => (
+        <div key={player.id}>
+          <ProfileAvatar avatar={player.avatar} size={38} />
+          <strong>{player.name}</strong>
+          {player.id === ownParticipantId && <small>({t("Du")})</small>}
+          {participants.length === 1 ? (
+            <small>
+              <b>
+                {history.filter((item) => item.outcome === "CORRECT").length}
+              </b>{" "}
+              {t("Richtig")}
+            </small>
+          ) : (
+            <b>
+              {index === 1 && ": "}
+              {points(player.total)}
+            </b>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }
 export function RoundProgress({ snapshot }: { snapshot: GameSnapshot }) {
@@ -263,17 +298,26 @@ export function PreparationRules({ snapshot }: { snapshot: GameSnapshot }) {
       </p>
       <dl className="match-rules">
         <div>
-          <dt>{t("Fragen")}</dt>
+          <dt>
+            <CircleHelp size={18} aria-hidden />
+            {t("Fragen")}
+          </dt>
           <dd>{snapshot.totalRounds}</dd>
         </div>
         <div>
-          <dt>{t("Antwortzeit")}</dt>
+          <dt>
+            <Timer size={18} aria-hidden />
+            {t("Antwortzeit")}
+          </dt>
           <dd>
             {presentation.answerMs / 1000} {t("s")}
           </dd>
         </div>
         <div>
-          <dt>{t("Schwierigkeit")}</dt>
+          <dt>
+            <ChartNoAxesColumnIncreasing size={18} aria-hidden />
+            {t("Schwierigkeit")}
+          </dt>
           <dd>
             {presentation.difficulties
               .map((item) => label(difficultyLabels[item]))
@@ -372,6 +416,7 @@ export function Preparation({
 
 export function MatchCompletion({
   children,
+  progress,
   snapshot,
   result,
   resultError,
@@ -379,6 +424,7 @@ export function MatchCompletion({
 }: {
   snapshot: GameSnapshot;
   children: ReactNode;
+  progress?: ReactNode;
   result?: GameResult;
   resultError?: string;
   refresh: () => void;
@@ -416,7 +462,7 @@ export function MatchCompletion({
     (player) => player.id === snapshot.presentation.ownParticipantId,
   )?.outfit;
   return (
-    <section className="match-stage match-finish">
+    <section className="match-stage match-finish" data-complete="true">
       {place && place.outcome !== "SOLO" && !pyramid ? (
         <PilotReaction mood={place.outcome} outfit={outfit} />
       ) : (
@@ -431,6 +477,7 @@ export function MatchCompletion({
             : "Match abgeschlossen",
         )}
       </h1>
+      {progress}
       {!result && children}
       {resultError && (
         <div role="alert">

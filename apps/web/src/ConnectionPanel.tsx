@@ -1,3 +1,6 @@
+import { RefreshCw } from "lucide-react";
+import { Link } from "react-router-dom";
+import { worldTheme } from "./design-system/themes";
 import { categoryName } from "./i18n/categories";
 import { useI18n } from "./i18n/LanguageProvider";
 import { useEffect, useState } from "react";
@@ -83,13 +86,15 @@ export function ConnectionPanel() {
             )}
           </div>
           <button
+            className="ds-button ds-button--outline"
             disabled={view.status === "loading"}
             onClick={() => {
               setView({ status: "loading" });
               retry((n) => n + 1);
             }}
           >
-            {t("Erneut prüfen")} <span aria-hidden="true">↗</span>
+            <RefreshCw size={18} aria-hidden />
+            {t("Erneut prüfen")}
           </button>
         </div>
       </section>
@@ -98,11 +103,16 @@ export function ConnectionPanel() {
           aria-labelledby="category-list"
           className="panel category-panel"
         >
-          <h2 id="category-list">
-            {view.categories
-              ? t("{count} Hauptkategorien", { count: view.categories.total })
-              : t("Hauptkategorien")}
-          </h2>
+          <div className="panelhead">
+            <h2 id="category-list">
+              {view.categories
+                ? t("{count} Hauptkategorien", { count: view.categories.total })
+                : t("Hauptkategorien")}
+            </h2>
+            <Link className="ds-button ds-button--ghost" to="/universe">
+              {t("Wissenswelten")}
+            </Link>
+          </div>
           {view.categoryError && <p>{localized(view.categoryError)}</p>}
           {view.categories &&
             (view.categories.roots.length === 0 ? (
@@ -115,11 +125,15 @@ export function ConnectionPanel() {
                   </p>
                 )}
                 <ul>
-                  {view.categories.roots.map((category) => (
-                    <li key={category.id}>
-                      {categoryName(category.slug, locale, category.name)}
-                    </li>
-                  ))}
+                  {view.categories.roots.map((category) => {
+                    const Icon = worldTheme(category.slug).icon;
+                    return (
+                      <li key={category.id}>
+                        <Icon size={21} aria-hidden />
+                        {categoryName(category.slug, locale, category.name)}
+                      </li>
+                    );
+                  })}
                 </ul>
               </>
             ))}

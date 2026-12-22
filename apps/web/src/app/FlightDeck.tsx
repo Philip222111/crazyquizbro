@@ -4,6 +4,8 @@ import {
   Shirt,
   Play,
   UserRound,
+  ChevronRight,
+  LogIn,
   Coins,
   Swords,
 } from "lucide-react";
@@ -64,7 +66,7 @@ export function FlightDeck({ name }: { name: string }) {
       }
       aria-labelledby="core-hero"
     >
-      <section className="flight-info lounge-panel">
+      <section className="flight-info">
         <div className="duel-label">
           <Swords aria-hidden />
           {t(training && !failed ? "Schnellduell" : "Spielen")}
@@ -110,7 +112,7 @@ export function FlightDeck({ name }: { name: string }) {
           {suits[suit]}
         </strong>
         <Link
-          className="locker ds-button ds-button--outline"
+          className="locker ds-button ds-button--outline ds-button--sm"
           to="/shop?tab=locker"
           aria-label={
             t("Outfit anpassen") +
@@ -131,8 +133,9 @@ export function FlightDeck({ name }: { name: string }) {
         {state.status === "authenticated" ? (
           <>
             <Link className="pilot-name" to="/profile">
-              <UserRound size={17} aria-hidden />
+              <UserRound size={23} aria-hidden />
               <bdi>{name}</bdi>
+              <ChevronRight size={18} aria-hidden />
             </Link>
             <Suspense fallback={null}>
               <CoreProgress compact />
@@ -140,21 +143,28 @@ export function FlightDeck({ name }: { name: string }) {
           </>
         ) : state.status === "guest" ? (
           <>
+            <div className="flight-guest">
+              <UserRound aria-hidden />
+              <div>
+                <h3>{t("Du spielst als Gast")}</h3>
+                {account ? (
+                  <Suspense fallback={null}>
+                    <GuestResult key={account} account={account} />
+                  </Suspense>
+                ) : (
+                  <span>{t("Melde dich für deine Spielstatistik an.")}</span>
+                )}
+              </div>
+            </div>
             <div className="ds-actions">
-              <Link className="ds-button ds-button--primary" to="/login">
-                {t("Anmelden")}
-              </Link>
-              <Link className="ds-button ds-button--outline" to="/register">
+              <Link className="ds-button ds-button--ghost" to="/register">
                 {t("Konto erstellen")}
               </Link>
+              <Link className="ds-button ds-button--outline" to="/login">
+                <LogIn size={19} aria-hidden />
+                {t("Anmelden")}
+              </Link>
             </div>
-            {account ? (
-              <Suspense fallback={null}>
-                <GuestResult key={account} account={account} />
-              </Suspense>
-            ) : (
-              <span>{t("Melde dich für deine Spielstatistik an.")}</span>
-            )}
           </>
         ) : null}
         {error && (

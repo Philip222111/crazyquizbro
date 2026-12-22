@@ -1,23 +1,16 @@
-.settings-nav a > :is(svg, [data-value]),
+.settings-nav a > [data-value],
 .app-page .settings-return {
   display: none;
 }
-@media (width > 42rem) {
-  .app-page .settings-nav {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+@media (max-width: 22.5rem) {
+  .app-page[data-layout="settings"] > header {
+    gap: 8px;
   }
-  .settings-nav a {
-    justify-content: center;
-    padding-inline: 0.35rem;
-    text-align: center;
-    overflow-wrap: anywhere;
-    font-weight: var(--weight-bold);
+  .app-page[data-layout="settings"] > header .ds-button {
+    padding-inline: 10px;
   }
-}
-@media (42rem < width < 58rem) {
-  .settings-nav a {
-    min-block-size: calc(2lh + 18px);
+  .settings-nav [data-value] {
+    line-height: 1.125;
   }
 }
 @media (max-width: 42rem) {
@@ -40,7 +33,7 @@
     min-block-size: calc(2lh + 2 * var(--space-2) + 2px);
     overflow-wrap: anywhere;
   }
-  .settings-nav a > :is(svg, [data-value]) {
+  .settings-nav a > [data-value] {
     display: block;
   }
   .settings-nav svg {
@@ -68,4 +61,545 @@
   .settings-nav a[aria-current] {
     outline: 2px solid Highlight;
   }
+}
+
+.app-page[data-layout="settings"] > .ds-stack {
+  min-width: 0;
+  border: 1px solid var(--panel-edge);
+  border-radius: 24px;
+  background: var(--panel-fill);
+  gap: 0;
+  box-shadow:
+    inset 0 1px 0 #fff1,
+    0 12px 36px #0303153d;
+}
+.settings-panel.ds-card {
+  background: none;
+  padding: 26px var(--gutter) 28px;
+  border: none;
+  box-shadow: none;
+}
+.settings-panel :is(h2, h3, p) {
+  margin: 0;
+}
+.settings-panel h3 {
+  font: 700 21px/1.25 var(--font-display);
+}
+.settings-panel .settings-options {
+  margin-top: 0;
+  gap: 0 22px;
+}
+.settings-panel .settings-select {
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 15px;
+  font-weight: 700;
+}
+.settings-panel .settings-select select {
+  min-height: 50px;
+  font-size: 16px;
+  font-weight: 400;
+  background: #0c0e23;
+  border: 1px solid #596283;
+  border-radius: 12px;
+}
+.settings-panel .settings-language,
+.settings-panel .settings-privacy {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.settings-language {
+  min-height: 84px;
+}
+.settings-panel .settings-language .locale-select {
+  min-height: 50px;
+  width: min(242px, 100%);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: #0c0e23;
+  border: 1px solid #596283;
+  border-radius: 12px;
+}
+.settings-language .language-picker {
+  flex: 1;
+  min-width: 0;
+}
+.settings-panel .settings-options p {
+  font-size: 14px;
+  margin-block: 14px 7px;
+}
+.settings-panel .settings-options > :not(.settings-select) {
+  grid-column: 1/-1;
+}
+.settings-panel :is(.profile-form .profile-checkbox, .ds-switch) {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 52px;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid #ffffff14;
+  cursor: pointer;
+}
+.settings-panel .ds-switch {
+  min-height: 59px;
+}
+.settings-panel .settings-options .profile-checkbox {
+  min-height: 86px;
+}
+.settings-panel .ds-switch input {
+  position: absolute;
+  right: 0;
+  height: 44px;
+  width: 48px;
+  z-index: 1;
+  cursor: pointer;
+}
+.settings-panel :is(.ds-switch span, .profile-checkbox input) {
+  appearance: none;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  width: 48px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  border-radius: 18px;
+  background: #414867;
+  border: 1px solid #6f789f;
+}
+.settings-panel :is(.ds-switch span, .profile-checkbox input)::before {
+  content: "";
+  display: block;
+  margin: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #ecedff;
+  box-shadow: 0 2px 4px #0005;
+}
+.settings-panel
+  :is(.ds-switch input:checked + span, .profile-checkbox input:checked) {
+  background: #7754e4;
+  border-color: #a990ff;
+}
+.settings-panel
+  :is(
+    .ds-switch input:checked + span,
+    .profile-checkbox input:checked
+  )::before {
+  transform: translateX(21px);
+}
+.settings-panel .profile-checkbox:has(input:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+.settings-panel .profile-checkbox input:disabled {
+  opacity: 0.6;
+}
+@media (forced-colors: active) {
+  .settings-panel .profile-checkbox input {
+    appearance: auto;
+  }
+  .settings-panel .profile-checkbox input::before {
+    content: none;
+  }
+}
+.settings-panel > .profile-form {
+  gap: 0;
+}
+.settings-panel .profile-form:has(> .settings-save) {
+  gap: 0;
+}
+.settings-panel .profile-form .profile-fieldset {
+  margin-top: 16px;
+}
+.settings-panel .profile-fieldset legend {
+  font: 700 21px/1.25 var(--font-display);
+  margin-bottom: 14px;
+}
+.settings-panel .profile-fieldset legend small {
+  font: 400 14px var(--font-body);
+}
+.settings-panel .settings-profile-link {
+  color: #c2b2ff;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  justify-self: start;
+}
+.settings-panel section.profile-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid #ffffff24;
+  padding-top: 18px;
+}
+.settings-panel .settings-save {
+  margin: 28px calc(-1 * var(--gutter)) -28px;
+  padding: 20px var(--gutter) 22px;
+  border-top: 1px solid #ffffff24;
+  border-radius: 0 0 24px 24px;
+  background: #090e244a;
+  justify-content: flex-end;
+  gap: 16px;
+}
+.settings-panel .settings-save .ds-button--primary {
+  order: 1;
+}
+.settings-panel > .profile-form:has(> section) > form {
+  display: contents;
+}
+.settings-panel > .profile-form:has(> section) > form .settings-save {
+  order: 1;
+}
+.settings-guest {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+  align-items: center;
+  padding: 26px 0 31px;
+}
+.settings-guest h3 {
+  font-size: 28px;
+}
+.settings-guest p {
+  max-width: 449px;
+  line-height: 1.52;
+  color: var(--muted);
+}
+.settings-guest > svg {
+  color: #e5dfff;
+  padding: 12px;
+  border-radius: 18px;
+  background: linear-gradient(140deg, #8764ec85, #44319364);
+  border: 1px solid #c6b8ff6b;
+}
+.settings-guest .ds-actions {
+  margin-top: 14px;
+  justify-content: center;
+}
+.settings-panel .settings-volume {
+  gap: 23px;
+  align-items: center;
+  min-height: 53px;
+}
+.settings-panel .settings-volumes {
+  margin: 0;
+  gap: 0;
+}
+.settings-panel .settings-volume input {
+  min-height: 44px;
+  accent-color: #b9a1ff;
+}
+.settings-panel .settings-volume output {
+  min-width: 54px;
+}
+.settings-panel .settings-options[data-sound] .ds-actions {
+  margin-top: 15px;
+}
+.settings-panel .settings-options[data-sound] .ds-switch {
+  border: 0;
+}
+.settings-panel > .auth-fields {
+  gap: 14px;
+}
+.settings-panel .account-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.settings-panel .account-identity > div {
+  min-width: 0;
+  margin-inline-end: auto;
+}
+.settings-panel .account-identity p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.settings-panel .account-verified {
+  color: #65e8bf;
+}
+.settings-panel .account-verified svg {
+  vertical-align: middle;
+  margin-inline-end: 4px;
+}
+.settings-panel > .auth-fields > h3 {
+  border-top: 1px solid #ffffff24;
+  padding-top: 16px;
+}
+.settings-panel .auth-fields input:not([type="checkbox"]),
+.settings-panel .auth-fields select {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #596283;
+  border-radius: 12px;
+  padding: 8px 12px;
+  min-height: 50px;
+  background: #0c0e23;
+}
+.settings-panel .auth-links {
+  justify-content: end;
+}
+.settings-panel .auth-session-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.settings-panel .auth-session-list li {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.settings-panel .auth-session-list p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.settings-panel .account-password {
+  font-size: 15px;
+}
+.settings-panel .account-password p,
+.settings-panel .account-password output {
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (min-width: 900px) {
+  .settings-panel .settings-options:has(> .settings-select) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .settings-panel .settings-options:has(> .settings-select) p {
+    grid-row: 2;
+  }
+  .settings-panel .settings-options[data-sound] {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 44px;
+  }
+  .settings-panel .settings-options[data-sound] > .ds-switch {
+    grid-column: auto;
+  }
+  .settings-panel .account-password {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 17px;
+    row-gap: 8px;
+    align-items: center;
+  }
+  .settings-panel .account-password > label {
+    grid-column: 1;
+    grid-row: 1/3;
+  }
+  .settings-panel .account-password .auth-fields {
+    display: contents;
+  }
+  .settings-panel .account-password .auth-password-label,
+  .settings-panel .account-password label[for] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .settings-panel .account-password .auth-password {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .settings-panel .account-password label[for$="-confirm"] {
+    grid-column: 3;
+  }
+  .settings-panel .account-password input[name="confirmPassword"] {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .settings-panel .account-password .auth-fields p {
+    grid-column: 1/3;
+    grid-row: 3;
+  }
+  .settings-panel .account-password > p {
+    grid-column: 1/3;
+  }
+  .settings-panel .account-password > button {
+    justify-self: end;
+  }
+  .settings-panel .auth-session-list li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4px 16px;
+  }
+  .settings-panel .auth-session-list li button {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+}
+@media (width > 42rem) {
+  .app-page[data-layout="settings"] .settings-nav {
+    display: grid;
+    grid-template-columns: 1.18fr 1.18fr 1fr 1fr 1.29fr;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+    border-radius: 24px 24px 0 0;
+    background: #0b102773;
+    border-bottom: 1px solid #ffffff24;
+    padding: 0 17px;
+  }
+  .app-page[data-layout="settings"] .settings-nav a {
+    justify-content: center;
+    text-align: center;
+    overflow-wrap: anywhere;
+    min-height: 70px;
+    min-block-size: 70px;
+    padding: 8px clamp(3px, calc(2vw - 11px), 8px);
+    gap: clamp(5px, calc(2vw - 8px), 11px);
+    font-weight: 700;
+    color: var(--muted);
+    border: none;
+    border-radius: 0;
+    min-width: 0;
+  }
+  .app-page[data-layout="settings"] .settings-nav a[aria-current="page"] {
+    position: relative;
+    color: #d3c6ff;
+    box-shadow: none;
+  }
+  .app-page[data-layout="settings"]
+    .settings-nav:not([data-indicator="on"])
+    a[aria-current="page"],
+  .settings-nav .ds-indicator {
+    background: linear-gradient(to top, #9373ff20, transparent);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .app-page[data-layout="settings"]
+    .settings-nav
+    a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 15%;
+    right: 15%;
+    height: 4px;
+    background: #b9a1ff;
+    border-radius: 4px 4px 1px 1px;
+  }
+  .settings-panel #settings-detail:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .settings-panel .settings-volume .ds-field {
+    display: grid;
+    grid-template-columns: minmax(180px, 188px) minmax(0, 1fr);
+    gap: 23px;
+    align-items: center;
+  }
+}
+@media (width <= 42rem) {
+  .app-page .settings-return {
+    margin: 12px 0 0 var(--gutter);
+  }
+  .settings-panel #settings-detail {
+    margin-bottom: 20px;
+  }
+  .settings-panel .settings-options {
+    row-gap: 12px;
+  }
+  .settings-panel .settings-language {
+    min-height: 0;
+  }
+  .settings-panel .settings-return,
+  .settings-panel .settings-save button {
+    width: 100%;
+  }
+  .settings-panel .settings-save {
+    gap: 10px;
+  }
+  .settings-panel .ds-actions > * {
+    min-width: 0;
+  }
+}
+.app-page .settings-nav a > svg {
+  display: block;
+  flex: none;
+}
+.settings-panel .settings-language .locale-control {
+  width: min(100%, 242px);
+}
+.settings-panel .settings-language p {
+  margin: 4px 0 0;
+}
+.settings-panel .settings-options[data-sound] h3 {
+  margin: 20px 0 6px;
+  border-top: 1px solid #ffffff24;
+  padding-top: 20px;
+}
+.settings-panel .auth-password {
+  position: relative;
+  display: block;
+}
+.settings-panel .auth-password input[name="password"] {
+  padding-inline-end: 50px;
+}
+.settings-panel .auth-password > .ds-button {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  min-height: 44px;
+  width: 44px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+.settings-panel .auth-password .auth-eye {
+  display: block;
+}
+.settings-panel .auth-password > .ds-button span {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.settings-panel .account-identity .ds-dialog {
+  width: min(586px, calc(100vw - 2rem));
+  padding: clamp(16px, 3vw, 32px);
+}
+.settings-panel .account-identity .ds-dialog-heading h3 {
+  font-size: 28px;
+}
+.settings-panel .account-identity .ds-dialog .ds-actions {
+  justify-content: end;
+}
+.settings-panel .factor-panel .ds-actions[role="group"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  padding: 5px;
+  gap: 4px;
+  border-radius: 14px;
+  background: #090d20;
+  border: 1px solid #ffffff24;
+}
+.settings-panel .factor-panel .ds-actions[role="group"] .ds-button {
+  min-height: 44px;
+  background: none;
+  box-shadow: none;
+  border: 1px solid transparent;
+  padding-inline: 6px;
+  font-size: 15px;
+}
+.settings-panel .factor-panel .ds-actions[role="group"] [aria-pressed="true"] {
+  background: #433977;
+  border-color: #9e87ef88;
 }

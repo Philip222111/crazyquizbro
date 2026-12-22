@@ -54,10 +54,12 @@ export function TopicPicker({
   }
   return (
     <fieldset className="profile-fieldset">
-      <legend>{title}</legend>
-      <p>
-        {selected.length} {t("von")} {limit} {t("ausgewählt")}
-      </p>
+      <legend>
+        {title}{" "}
+        <small>
+          {selected.length} {t("von")} {limit} {t("ausgewählt")}
+        </small>
+      </legend>
       {error && (
         <p role="alert">
           {t("Kategorien konnten nicht geladen werden.")}{" "}
@@ -107,7 +109,7 @@ export function TopicPicker({
         })}
       </ol>
       <label>
-        {t("Kategorie auswählen")}
+        <span className="profile-sr">{t("Kategorie auswählen")}</span>
         <select
           value={candidate}
           onChange={(event) => setCandidate(event.target.value)}

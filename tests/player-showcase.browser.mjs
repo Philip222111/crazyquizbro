@@ -168,6 +168,39 @@ test(
     await page
       .getByRole("button", { name: "Profil bearbeiten", exact: true })
       .click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page
+      .locator(".profile-editor .profile-order")
+      .waitFor({ state: "attached" });
+    await page
+      .getByLabel("Kategorie auswählen")
+      .locator("option")
+      .nth(1)
+      .waitFor({ state: "attached" });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      window.scrollTo(0, 0);
+    });
+    for (const target of [
+      page.locator(".profile-editor-preview"),
+      page.getByLabel("Anzeigename", { exact: true }),
+      page.getByLabel("Kurzbeschreibung"),
+      page.locator(".cosmetic-grid"),
+      page.getByRole("button", { name: "Profil speichern" }),
+    ]) {
+      const box = await target.boundingBox();
+      assert.ok(
+        box &&
+          box.y >= 0 &&
+          box.y + box.height <= 900 &&
+          box.x >= 0 &&
+          box.x + box.width <= 1440,
+        "Editor control outside 1440 × 900 viewport: " +
+          target.toString() +
+          JSON.stringify(box),
+      );
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await page
       .getByLabel("Anzeigename", { exact: true })
       .fill("Helvetia Testspiel");

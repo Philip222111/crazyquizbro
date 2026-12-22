@@ -9,6 +9,7 @@ import {
   type ProfileAccent,
   type OwnProfile,
 } from "@mindclash/shared";
+import { Check, CircleCheck, Image, RotateCcw, UserRound } from "lucide-react";
 import { Card, Dialog } from "../components/ui";
 import { useAuthAction } from "../auth/AuthFields";
 import { ProfileAvatar, ProfileBanner, PlayerIdentityCard } from "./ProfileArt";
@@ -51,18 +52,7 @@ export function ProfileEditor({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
   return (
-    <Card className="profile-editor">
-      <h2>{t("Profil bearbeiten")}</h2>
-      <div className="profile-editor-preview" aria-label={t("Profilvorschau")}>
-        <ProfileBanner banner={draft.banner ?? profileDefaults.banner} />
-        <PlayerIdentityCard
-          player={{
-            ...profile,
-            ...draft,
-            avatar: draft.avatar ?? profileDefaults.avatar,
-          }}
-        />
-      </div>
+    <div className="profile-editor">
       <form
         className="profile-form"
         onSubmit={(event) => {
@@ -81,111 +71,156 @@ export function ProfileEditor({
           });
         }}
       >
-        <label>
-          {t("Anzeigename")}
-          <input
-            required
-            minLength={2}
-            maxLength={playerLimits.displayName}
-            value={draft.displayName}
-            onChange={(event) =>
-              setDraft({ ...draft, displayName: event.target.value })
-            }
-          />
-        </label>
-        <label>
-          {t("Kurzbeschreibung")}
-          <textarea
-            maxLength={playerLimits.bio}
-            rows={4}
-            value={draft.bio}
-            aria-describedby="profile-bio-length"
-            onChange={(event) =>
-              setDraft({ ...draft, bio: event.target.value })
-            }
-          />
-        </label>
-        <small id="profile-bio-length">
-          {draft.bio.length} / {playerLimits.bio} {t("Zeichen")}
-        </small>
-        <fieldset className="profile-fieldset">
-          <legend>{t("Profilgestaltung")}</legend>
-          <div className="ds-actions">
-            <button
-              type="button"
-              className="ds-button ds-button--outline"
-              aria-pressed={picker === "avatar"}
-              onClick={() => setPicker("avatar")}
-            >
-              {t("Avatare")}
-            </button>
-            <button
-              type="button"
-              className="ds-button ds-button--outline"
-              aria-pressed={picker === "banner"}
-              onClick={() => setPicker("banner")}
-            >
-              {t("Banner")}
-            </button>
+        <Card className="profile-fields">
+          <div
+            className="profile-editor-preview"
+            aria-label={t("Profilvorschau")}
+          >
+            <ProfileBanner banner={draft.banner ?? profileDefaults.banner} />
+            <PlayerIdentityCard
+              player={{
+                ...profile,
+                ...draft,
+                avatar: draft.avatar ?? profileDefaults.avatar,
+              }}
+            />
           </div>
-          {picker && (
-            <>
-              <div
-                className={
-                  picker === "banner"
-                    ? "cosmetic-grid cosmetic-banners"
-                    : "cosmetic-grid"
-                }
-              >
-                {profileCatalog.map(([id, avatar, banner]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={draft[picker] === id}
-                    onClick={() => setDraft({ ...draft, [picker]: id })}
-                  >
-                    {picker === "avatar" ? (
-                      <ProfileAvatar avatar={id} size={68} />
-                    ) : (
-                      <ProfileBanner banner={id} />
-                    )}
-                    <span>{t(picker === "avatar" ? avatar : banner)}</span>
-                  </button>
-                ))}
-              </div>
+          <label>
+            {t("Anzeigename")}
+            <input
+              required
+              minLength={2}
+              maxLength={playerLimits.displayName}
+              value={draft.displayName}
+              onChange={(event) =>
+                setDraft({ ...draft, displayName: event.target.value })
+              }
+            />
+          </label>
+          <label>
+            <span className="profile-length">
+              {t("Kurzbeschreibung")}{" "}
+              <small id="profile-bio-length">
+                {draft.bio.length} / {playerLimits.bio} {t("Zeichen")}
+              </small>
+            </span>
+            <textarea
+              maxLength={playerLimits.bio}
+              placeholder={t("Erzähl etwas über dich …")}
+              rows={2}
+              value={draft.bio}
+              aria-describedby="profile-bio-length"
+              onChange={(event) =>
+                setDraft({ ...draft, bio: event.target.value })
+              }
+            />
+          </label>
+
+          <label>
+            {t("Profil-Akzentfarbe")}
+            <select
+              value={draft.accent}
+              onChange={(e) =>
+                setDraft({ ...draft, accent: e.target.value as ProfileAccent })
+              }
+            >
+              {Object.entries(profileAccents).map(([id, [name]]) => (
+                <option key={id} value={id}>
+                  {t(name)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <TopicPicker
+            title={t("Persönliche Wissensinteressen")}
+            limit={playerLimits.interests}
+            selected={interests}
+            change={setInterests}
+          />
+        </Card>
+        <Card className="profile-cosmetics">
+          <fieldset className="profile-fieldset">
+            <legend className="profile-sr">{t("Profilgestaltung")}</legend>
+            <div className="ds-actions">
+              <h2>{t("Profilgestaltung")}</h2>
               <button
                 type="button"
-                className="ds-button ds-button--outline"
-                onClick={() => setDraft({ ...draft, [picker]: null })}
+                className="ds-button ds-button--outline ds-button--sm"
+                aria-pressed={picker === "avatar"}
+                onClick={() => setPicker("avatar")}
               >
-                {picker === "avatar"
-                  ? t("Standardavatar verwenden")
-                  : t("Standardbanner verwenden")}
+                <UserRound size={16} aria-hidden />
+                {t("Avatare")}
               </button>
-            </>
-          )}
-        </fieldset>
-        <label>
-          {t("Profil-Akzentfarbe")}
-          <select
-            value={draft.accent}
-            onChange={(e) =>
-              setDraft({ ...draft, accent: e.target.value as ProfileAccent })
-            }
-          >
-            {Object.entries(profileAccents).map(([id, [name]]) => (
-              <option key={id} value={id}>
-                {t(name)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <TopicPicker
-          title={t("Persönliche Wissensinteressen")}
-          limit={playerLimits.interests}
-          selected={interests}
-          change={setInterests}
-        />
+              <button
+                type="button"
+                className="ds-button ds-button--outline ds-button--sm"
+                aria-pressed={picker === "banner"}
+                onClick={() => setPicker("banner")}
+              >
+                <Image size={16} aria-hidden />
+                {t("Banner")}
+              </button>
+            </div>
+            {picker && (
+              <>
+                <div
+                  className={
+                    picker === "banner"
+                      ? "cosmetic-grid cosmetic-banners"
+                      : "cosmetic-grid"
+                  }
+                >
+                  {profileCatalog.map(([id, avatar, banner]) => (
+                    <button
+                      key={id}
+                      title={t(picker === "avatar" ? avatar : banner)}
+                      type="button"
+                      aria-pressed={draft[picker] === id}
+                      onClick={() => setDraft({ ...draft, [picker]: id })}
+                    >
+                      {picker === "avatar" ? (
+                        <ProfileAvatar avatar={id} size={68} />
+                      ) : (
+                        <ProfileBanner banner={id} />
+                      )}
+                      {draft[picker] === id && (
+                        <Check className="profile-tick" size={23} aria-hidden />
+                      )}
+                      <span
+                        className={
+                          picker === "avatar" ? "profile-sr" : undefined
+                        }
+                      >
+                        {t(picker === "avatar" ? avatar : banner)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <div className="profile-picked">
+                  {profileCatalog.map(([id, avatar, banner]) =>
+                    draft[picker] === id ? (
+                      <span key={id}>
+                        <CircleCheck size={18} aria-hidden />
+                        {t(picker === "avatar" ? avatar : banner)}
+                      </span>
+                    ) : null,
+                  )}
+                  <button
+                    type="button"
+                    className="ds-button ds-button--ghost ds-button--sm"
+                    onClick={() => setDraft({ ...draft, [picker]: null })}
+                  >
+                    <RotateCcw size={16} aria-hidden />
+                    {picker === "avatar"
+                      ? t("Standardavatar verwenden")
+                      : t("Standardbanner verwenden")}
+                  </button>
+                </div>
+              </>
+            )}
+          </fieldset>
+        </Card>
         {revision !== profile.revision && (
           <p role="status">
             {t(
@@ -203,6 +238,7 @@ export function ProfileEditor({
             className="ds-button ds-button--primary"
             disabled={!dirty || player.busy || revision !== profile.revision}
           >
+            <Check size={18} aria-hidden />
             {t("Profil speichern")}
           </button>
           {revision !== profile.revision && (
@@ -255,7 +291,7 @@ export function ProfileEditor({
             {t("Weiter bearbeiten")}
           </button>
           <button
-            className="ds-button ds-button--primary"
+            className="ds-button ds-button--danger"
             onClick={() => {
               if (blocker.state === "blocked") blocker.proceed();
             }}
@@ -264,6 +300,6 @@ export function ProfileEditor({
           </button>
         </div>
       </Dialog>
-    </Card>
+    </div>
   );
 }

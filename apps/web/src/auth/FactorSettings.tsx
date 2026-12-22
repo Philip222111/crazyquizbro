@@ -152,16 +152,28 @@ export function FactorSettings({
               role="group"
             >
               {!status.verified && (
-                <Button variant="outline" onClick={() => select("verify")}>
+                <Button
+                  variant="outline"
+                  aria-pressed={action === "verify"}
+                  onClick={() => select("verify")}
+                >
                   {t("Anmeldung bestätigen")}
                 </Button>
               )}
               {status.verified && (
-                <Button variant="outline" onClick={() => select("renew")}>
+                <Button
+                  variant="outline"
+                  aria-pressed={action === "renew"}
+                  onClick={() => select("renew")}
+                >
                   {t("Wiederherstellungscodes erneuern")}
                 </Button>
               )}
-              <Button variant="outline" onClick={() => select("setup")}>
+              <Button
+                variant="outline"
+                aria-pressed={action === "setup"}
+                onClick={() => select("setup")}
+              >
                 {t("Authenticator ersetzen")}
               </Button>
             </div>
