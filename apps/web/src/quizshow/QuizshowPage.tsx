@@ -143,11 +143,17 @@ function Studio({ account, id }: { account: string; id: string }) {
       </a>
       <header className="show-header">
         <div className="match-mark">
-          <img
-            className="match-brand"
-            src="/branding/mindclash-horizontal.svg"
-            alt="MINDCLASH"
-          />
+          <picture>
+            <source
+              media="(max-width: 32rem)"
+              srcSet="/branding/mindclash-symbol.svg"
+            />
+            <img
+              className="match-brand"
+              src="/branding/mindclash-horizontal.svg"
+              alt="MINDCLASH"
+            />
+          </picture>
           <Link to="/play?modus=pyramid">{t("Pyramide")}</Link>
         </div>
         <div className="ds-actions">
@@ -155,6 +161,7 @@ function Studio({ account, id }: { account: string; id: string }) {
           <Button
             variant="ghost"
             aria-pressed={sound}
+            aria-label={t("Ton")}
             onClick={() => {
               const next = !sound;
               setSound(next);
@@ -173,13 +180,16 @@ function Studio({ account, id }: { account: string; id: string }) {
             ) : (
               <VolumeX size={18} aria-hidden="true" />
             )}{" "}
-            {t("Ton")}
+            <span>{t("Ton")}</span>
           </Button>
           {frame?.host &&
             (frame.phase === "QUESTION" || frame.phase === "REVEAL") && (
               <Button
                 variant="outline"
                 className="ds-button--sm"
+                aria-label={t(
+                  frame.paused ? "Spiel fortsetzen" : "Spiel pausieren",
+                )}
                 disabled={busy || !online}
                 onClick={() =>
                   void act({ kind: frame.paused ? "resume" : "pause" })
@@ -190,7 +200,9 @@ function Studio({ account, id }: { account: string; id: string }) {
                 ) : (
                   <Pause size={16} aria-hidden />
                 )}
-                {t(frame.paused ? "Spiel fortsetzen" : "Spiel pausieren")}
+                <span>
+                  {t(frame.paused ? "Spiel fortsetzen" : "Spiel pausieren")}
+                </span>
               </Button>
             )}
         </div>

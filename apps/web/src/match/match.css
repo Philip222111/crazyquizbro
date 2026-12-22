@@ -745,7 +745,6 @@
   .match-question-heading {
     margin: 0.85rem 0 0.85rem;
   }
-  .match-answers,
   .match-resolution {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -977,16 +976,7 @@
   }
 
   .match-question .match-question-heading h1 {
-    font-size: clamp(1.22rem, 5vw, 1.55rem);
-  }
-}
-@media (min-width: 360px) and (max-width: 600px) {
-  .match-answers[data-compact="true"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .match-answers[data-compact="true"] .match-answer {
-    gap: 0.3rem;
-    min-height: 56px;
+    font-size: clamp(1.25rem, 5.6vw, 1.55rem);
   }
 }
 .answer-review {
@@ -1279,6 +1269,15 @@
   }
 }
 @media (max-width: 760px) {
+  .match-stage.match-finish[data-complete] {
+    gap: 10px;
+  }
+  .match-finish .match-rules > div {
+    min-width: 0;
+    flex: 1;
+    padding: 4px;
+    overflow-wrap: anywhere;
+  }
   .match-layout:has(.match-question) .match-primary {
     min-height: unset;
   }

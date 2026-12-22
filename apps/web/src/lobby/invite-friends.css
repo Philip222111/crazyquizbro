@@ -108,13 +108,52 @@
   min-width: min(100%, 138px);
 }
 @media (max-width: 33rem) {
+  .invite-friends ul {
+    container-type: inline-size;
+  }
   .invite-friends li {
-    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 36%);
+    gap: 0 8px;
+    padding-block: 10px;
+  }
+  .invite-friends li > :first-child {
+    grid-row: 1 / 3;
+  }
+  .invite-friends li > div {
+    font-size: 0.85rem;
+    align-self: end;
+  }
+  .invite-friends li:not(:has([data-status])) > div {
+    grid-row: 1 / 3;
+    align-self: center;
   }
   .invite-friends li [data-status] {
     grid-column: 2;
+    align-self: start;
   }
   .invite-friends li .ds-button {
-    grid-column: 1 / -1;
+    grid-column: 3;
+    grid-row: 1 / 3;
+    padding-inline: 6px;
+    gap: 4px;
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 22.5rem) {
+  .invite-friends strong {
+    font-size: 0.95rem;
+  }
+  .invite-friends li .ds-button svg {
+    display: none;
+  }
+}
+@container (max-width: 15rem) {
+  .invite-friends li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  .invite-friends li .ds-button {
+    grid-column: 1/-1;
+    grid-row: 3;
   }
 }

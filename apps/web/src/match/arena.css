@@ -346,17 +346,23 @@
     display: none;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 510px) and (max-width: 1024px) {
   .match-shell .match-header,
   .show-studio .show-header {
     min-height: 56px;
     gap: 6px;
-    padding: 6px 9px;
+    padding: 6px 10px;
+    padding-top: calc(6px + env(safe-area-inset-top));
   }
   .match-header .match-brand,
   .show-header .match-brand {
     width: 104px;
     height: auto;
+  }
+  .match-controls .match-connection {
+    padding-inline: 2px;
+    gap: 5px;
+    font-size: 13px;
   }
   .match-header .match-mark,
   .show-header .match-mark {
@@ -366,10 +372,13 @@
     padding-left: 10px;
     font-size: 14px;
   }
+  .show-stage h1 > span {
+    color: var(--text);
+  }
   .match-question,
   .show-stage {
     --answer-key-size: 30px;
-    --answer-font: 16px;
+    --answer-font: 1rem;
     --answer-height: 54px;
     --answer-gap: 8px;
   }
@@ -405,12 +414,87 @@
   .match-question .answer-reveal,
   .show-stage .show-feedback {
     font-size: 14px;
-    min-height: 60px;
+    min-height: 52px;
   }
   .duel-score {
     flex-wrap: wrap;
   }
   .duel-score > div {
     flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .match-question .match-answers,
+  .show-stage .show-answers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Reserve room for the key, text and result icon before pairing answers.
+     Larger text settings naturally switch back to one column. */
+  :is(.match-answers, .show-answers)[data-compact="true"] {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, max(45%, 8rem)), 1fr)
+    );
+  }
+  .match-stage.match-finish .result-actions {
+    margin-top: 4px;
+    gap: 8px;
+  }
+  :is(.match-finish, .show-results) .result-actions .ds-button {
+    min-height: 52px;
+  }
+}
+@media (max-width: 360px) {
+  :is(.match-answers, .show-answers)[data-compact="true"] button {
+    --answer-key-size: 26px;
+    padding-inline: 5px;
+    gap: 4px;
+  }
+}
+@media (min-width: 520px) and (max-width: 1024px) and (max-height: 510px) {
+  .match-shell .match-header,
+  .show-studio .show-header {
+    padding-block-end: 4px;
+  }
+  .duel-score {
+    width: auto;
+    order: 0;
+  }
+  .duel-question-head {
+    grid-template-columns: 1fr minmax(0, 2fr) 1fr;
+    min-height: 48px;
+  }
+  .duel-question-head .match-question-meta {
+    grid-area: auto;
+  }
+  .duel-question-head .match-clock-line,
+  .show-stage .show-clock {
+    width: 48px;
+  }
+  .show-studio .show-content:has(.show-stage),
+  .match-shell .match-content:has(.match-question) {
+    width: calc(100% - 20px);
+    padding-top: 8px;
+  }
+  .show-studio .show-stage,
+  .match-shell .match-question {
+    padding: 10px 14px;
+    min-height: 0;
+  }
+  .match-shell .match-question .match-question-heading {
+    min-height: 60px;
+  }
+  .show-studio .show-stage h1,
+  .match-shell .match-question .match-question-heading h1 {
+    width: 100%;
+    max-width: 42ch;
+    font-size: 1.25rem;
+    padding-block: 8px;
+  }
+  .match-stage .match-answer-hint,
+  .show-stage .show-feedback {
+    margin-top: 8px;
+    min-height: 32px;
   }
 }

@@ -1,3 +1,4 @@
+import { compactAnswers } from "../match/answerLayout";
 import { useLearning } from "../training/useLearning";
 import { PilotReaction } from "../match/PilotReaction";
 import { learningText } from "../i18n/learning";
@@ -274,7 +275,10 @@ export function ShowRound({
           <PuzzleText text={question?.text ?? t("Frage wird geladen")} />
         </span>
       </h1>
-      <div className="show-answers">
+      <div
+        className="show-answers"
+        data-compact={question && compactAnswers(question.options)}
+      >
         {question?.options.map((option, index) => {
           const hidden = frame.hidden.includes(option.id);
           const correct = frame.reveal?.correct === option.id;
