@@ -546,13 +546,15 @@
     font-size: 1.125rem;
   }
 }
-@media (max-width: 23.5rem) {
+@media (width < 22.5rem) {
   .play-title .play-guide summary.ds-button {
     width: 44px;
   }
   .play-guide summary > span {
     display: none;
   }
+}
+@media (max-width: 23.5rem) {
   .play-choice {
     --inset: 0.5rem;
   }
