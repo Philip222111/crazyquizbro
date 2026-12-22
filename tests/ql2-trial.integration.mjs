@@ -4,6 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { createMatch } from "../apps/server/dist/game/creation.js";
+import { finishShowDraw } from "./quizshow-fixture.mjs";
 import { QuizshowService } from "../apps/server/dist/game/quizshow.service.js";
 import {
   coreQuestionLanguages,
@@ -189,7 +190,9 @@ async function games(fixture, actors) {
     settings: { ...defaultShowSettings, public: true, roots: [world.id] },
   });
   for (const player of actors.slice(1)) await quiz.join(player, { id: roomId });
-  const frame = await quiz.change(host, roomId, { kind: "start" });
+  const draw = await quiz.change(host, roomId, { kind: "start" });
+  await finishShowDraw(quiz, draw);
+  const frame = await quiz.snapshot(host, roomId);
   const { state } = await db.quizshowRoom.findUniqueOrThrow({
     where: { id: roomId },
   });

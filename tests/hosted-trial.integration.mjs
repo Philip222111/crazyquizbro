@@ -1,6 +1,7 @@
 import test from "node:test";
 import { randomUUID } from "node:crypto";
 import { actorFor } from "./game-engine-fixture.mjs";
+import { finishShowDraw } from "./quizshow-fixture.mjs";
 import { QuizshowService } from "../apps/server/dist/game/quizshow.service.js";
 import assert from "node:assert/strict";
 import { scratchDatabase } from "./database-fixture.mjs";
@@ -134,13 +135,20 @@ test(
         const [host, ...others] = players;
         const { roomId } = await quiz.create(host, randomUUID(), "de", true);
         for (const actor of others) await quiz.join(actor, { id: roomId });
-        const frame = await quiz.change(host, roomId, { kind: "start" });
-        const room = await db.quizshowRoom.findUniqueOrThrow({ where: { id: roomId } });
+        const draw = await quiz.change(host, roomId, { kind: "start" });
+        await finishShowDraw(quiz, draw);
+        const frame = await quiz.snapshot(host, roomId);
+        const room = await db.quizshowRoom.findUniqueOrThrow({
+          where: { id: roomId },
+        });
         assert.equal(Object.keys(room.state.translations).length, 30);
         for (const [index, actor] of players.entries()) {
           const own = await quiz.snapshot(actor, roomId);
           assert.equal(room.state.languages[own.own], codes[index]);
-          assert.deepEqual(own.question.options.map(o => o.id), frame.question.options.map(o => o.id));
+          assert.deepEqual(
+            own.question.options.map((o) => o.id),
+            frame.question.options.map((o) => o.id),
+          );
           assert.equal(own.reveal, null);
           assert.ok(!JSON.stringify(own).includes("isCorrect"));
         }

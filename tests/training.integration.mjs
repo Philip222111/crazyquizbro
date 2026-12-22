@@ -87,9 +87,23 @@ test(
         await engine.change(actor, matchId, "start", id());
       }
       for (const pinned of await getPinned(db, matchId)) {
+        const intro = (await engine.get(actor, matchId)).round;
+        assert.equal(intro.phase, "PREPARING");
+        assert.equal(intro.id, pinned.roundId);
+        assert.equal(intro.category.id, pinned.snapshot.categoryId);
+        assert.equal(intro.category.rootSlug, users.category.slug);
+        assert.equal(intro.question, null);
+        assert.equal(intro.deadlineAt, null);
+        assert.equal(intro.resolution, null);
         await next(matchId);
         const live = await engine.get(actor, matchId);
         assert.equal(live.round.phase, "QUESTION_ACTIVE");
+        assert.deepEqual(live.round.category, intro.category);
+        assert.equal(live.round.question.categoryId, intro.category.id);
+        assert.equal(
+          Date.parse(live.round.deadlineAt) - Date.parse(intro.opensAt),
+          pinned.timeLimitMs,
+        );
         assert.equal(live.round.resolution, null);
         assert.equal(live.scoring.round, null);
         const privateRows = await db.botTurn.findMany({

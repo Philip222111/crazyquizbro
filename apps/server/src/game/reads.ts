@@ -89,12 +89,21 @@ export async function snapshot(
     myOptionId: null,
     resolution: null,
   } as NonNullable<GameSnapshot["round"]>);
-  if (!["IN_PROGRESS", "FINISHING", "COMPLETED"].includes(match.gamePhase))
-    return result;
+  // The first countdown belongs to STARTING, later ones to IN_PROGRESS.
+  // Every seat sees the pinned topic, but only open rounds release a prompt.
+  const preparing =
+    config.mode !== "REFERENCE" &&
+    round.gamePhase === "PREPARING" &&
+    (match.gamePhase === "STARTING" || match.gamePhase === "IN_PROGRESS");
   const released =
     round.gamePhase === "RESOLVED" || round.gamePhase === "COMPLETED";
-  if (!released && round.gamePhase !== "QUESTION_ACTIVE") return result;
+  const visible =
+    ["IN_PROGRESS", "FINISHING", "COMPLETED"].includes(match.gamePhase) &&
+    (released || round.gamePhase === "QUESTION_ACTIVE");
+  if (!preparing && !visible) return result;
   if (!(await canUsePinnedQuestion(tx, question, now))) return result;
+  view.category = (await matchCategory(tx, [round.categoryId]))[0] ?? null;
+  if (preparing) return result;
 
   const rules = questionHandlers.MULTIPLE_CHOICE;
   const pinned = rules.parse.parse(question.snapshot);
@@ -120,7 +129,6 @@ export async function snapshot(
     for (const member of presentation.participants)
       if (member.bot) member.bot.answered = answered.has(member.id);
   }
-  view.category = (await matchCategory(tx, [round.categoryId]))[0] ?? null;
   const answer = await tx.playerAnswer.findUnique({
     where: {
       matchId_participantId_matchQuestionId_attempt: {

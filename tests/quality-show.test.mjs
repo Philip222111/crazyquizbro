@@ -50,6 +50,32 @@ const frame = {
   reveal: null,
   failure: null,
 };
+test("MC-R11 the category reel cannot carry questions, timers or private answers", () => {
+  const draw = {
+    ...frame,
+    preparation: { categoryId: question.categoryId, opensAt: 4000 },
+    question: null,
+    timer: null,
+  };
+  assert.deepEqual(showFrameSchema.parse(draw), draw);
+  for (const changes of [
+    { round: 0 },
+    { phase: "LOBBY" },
+    { phase: "REVEAL" },
+    { question },
+    { timer: frame.timer },
+    { submitted: question.options[0].id },
+    { hidden: [question.options[0].id] },
+    { audience: [25, 25, 25, 25] },
+    { players: [{ ...player, submitted: true }] },
+    { preparation: { ...draw.preparation, options: question.options } },
+  ])
+    assert.equal(
+      showFrameSchema.safeParse({ ...draw, ...changes }).success,
+      false,
+    );
+});
+
 test("MC-090 rejects old contracts, missing seats, malformed options and premature solutions", () => {
   assert.deepEqual(showFrameSchema.parse(frame), frame);
   for (const malformed of [

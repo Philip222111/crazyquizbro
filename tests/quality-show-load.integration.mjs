@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import { QuizshowService } from "../apps/server/dist/game/quizshow.service.js";
 import {
+  advanceShow,
   emptyPlayer,
   openShowRound,
 } from "../apps/server/dist/game/quizshow-state.js";
@@ -81,6 +82,7 @@ test(
       seats.map((seat) => [seat.id, emptyPlayer()]),
     );
     const phase = openShowRound(state, Date.now());
+    advanceShow(state, phase, state.preparation.opensAt);
     Object.assign(state.turns[seats[0].id], {
       option: spare.options[0].id,
       swapped: true,
