@@ -1,6 +1,6 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
-[MC-R10-01 bis MC-R10-03 · Handy-Vorschau und Pyramide](TASK_PYRAMID_CAMERA.md) · Prüfung läuft
+[MC-R10-01 bis MC-R10-03 · Handy-Vorschau und Pyramide](TASK_PYRAMID_CAMERA.md) · [Abnahme und Grenzen der Vorschau](../acceptance/PYRAMID_CAMERA.md) · [Mobiltest](../../tests/mobile-player.browser.mjs) · [Kameratest](../../tests/quality-show.browser.mjs)
 
 [MC-R9-01 bis MC-R9-03 · Bedienung auf dem Handy](TASK_MOBILE_PLAYER.md) · [Abnahme und Messungen](../acceptance/MOBILE_PLAYER.md) · [Touchtest](../../tests/mobile-player.browser.mjs)
 
