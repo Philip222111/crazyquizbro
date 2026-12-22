@@ -1,3 +1,4 @@
+import { ShowTopic } from "./ShowTopic";
 import { compactAnswers } from "../match/answerLayout";
 import { useLearning } from "../training/useLearning";
 import { PilotReaction } from "../match/PilotReaction";
@@ -255,6 +256,13 @@ export function ShowRound({
           {t("Stufe {level}", { level: frame.round })} {t("von")}{" "}
           {showLevels.length}
         </span>
+        {!sample.prepared && question && frame.phase === "QUESTION" && (
+          <ShowTopic
+            key={frame.round}
+            categoryId={question.categoryId}
+            paused={frame.paused}
+          />
+        )}
         {frame.phase === "QUESTION" && !frame.submitted && (
           <ShowClock frame={frame} seconds={seconds} />
         )}

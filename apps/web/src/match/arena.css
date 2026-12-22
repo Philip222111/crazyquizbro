@@ -498,3 +498,9 @@
     min-height: 32px;
   }
 }
+
+@media (max-width: 22.5rem) {
+  .match-header picture .match-brand {
+    width: 30px;
+  }
+}

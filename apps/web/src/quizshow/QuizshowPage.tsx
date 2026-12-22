@@ -2,7 +2,12 @@ import { CoreFeatureProvider } from "../app/CoreFeatures";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Volume2, VolumeX, Pause, Play } from "lucide-react";
-import type { ShowAction, ShowFrame } from "@mindclash/shared/quizshow";
+import {
+  showLevels,
+  type ShowAction,
+  type ShowFrame,
+} from "@mindclash/shared/quizshow";
+import { CategoryReel } from "../match/CategoryReel";
 import { MatchAuth } from "../match/MatchPage";
 import { Environment } from "../environments/Environment";
 import { nextSample, watchShow, type ShowSample } from "./showSync";
@@ -219,48 +224,61 @@ function Studio({ account, id }: { account: string; id: string }) {
         {frame ? (
           <>
             <ShowArenaAudio frame={frame} sound={sound} online={online} />
-            <div className="show-layout" data-phase={frame.phase}>
-              {frame.phase === "LOBBY" ? (
-                <ShowLobby
-                  account={account}
-                  key={frame.id + "lobby"}
-                  error={error}
-                  frame={frame}
-                  act={act}
-                  busy={busy || !online}
-                />
-              ) : (
-                <>
-                  <div>
-                    {finished ? (
-                      <CoreFeatureProvider>
-                        <ShowResults
-                          frame={frame}
+            {frame.preparation && sample ? (
+              <CategoryReel
+                key={frame.round}
+                round={frame.round}
+                total={showLevels.length}
+                clock={{ epoch: frame.serverTime, measuredAt: sample.at }}
+                deadline={new Date(frame.preparation.opensAt).toISOString()}
+                motion={display.motion === "full"}
+                paused={frame.paused}
+                category={frame.preparation}
+              />
+            ) : (
+              <div className="show-layout" data-phase={frame.phase}>
+                {frame.phase === "LOBBY" ? (
+                  <ShowLobby
+                    account={account}
+                    key={frame.id + "lobby"}
+                    error={error}
+                    frame={frame}
+                    act={act}
+                    busy={busy || !online}
+                  />
+                ) : (
+                  <>
+                    <div>
+                      {finished ? (
+                        <CoreFeatureProvider>
+                          <ShowResults
+                            frame={frame}
+                            act={act}
+                            busy={busy || !online}
+                          />
+                        </CoreFeatureProvider>
+                      ) : (
+                        <ShowRound
+                          sample={sample}
+                          sound={sound}
                           act={act}
-                          busy={busy || !online}
+                          busy={busy}
+                          connected={online}
                         />
-                      </CoreFeatureProvider>
-                    ) : (
-                      <ShowRound
-                        sample={sample}
-                        sound={sound}
+                      )}
+                    </div>
+                    <aside>
+                      <ShowLadder frame={frame} />
+                      <ShowPlayers
+                        frame={frame}
                         act={act}
-                        busy={busy}
-                        connected={online}
+                        busy={busy || !online}
                       />
-                    )}
-                  </div>
-                  <aside>
-                    <ShowLadder frame={frame} />
-                    <ShowPlayers
-                      frame={frame}
-                      act={act}
-                      busy={busy || !online}
-                    />
-                  </aside>
-                </>
-              )}
-            </div>
+                    </aside>
+                  </>
+                )}
+              </div>
+            )}
           </>
         ) : (
           <h1>{t(error ? "Match nicht verfügbar" : "Match wird geladen")}</h1>

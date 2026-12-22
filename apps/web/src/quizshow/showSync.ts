@@ -1,12 +1,15 @@
 import type { ShowFrame } from "@mindclash/shared/quizshow";
 
-export type ShowSample = { frame: ShowFrame; at: number };
+export type ShowSample = { frame: ShowFrame; at: number; prepared?: boolean };
 
 export function nextSample(
   previous: ShowSample | undefined,
   frame: ShowFrame,
   now: number,
 ): ShowSample {
+  const prepared =
+    !!frame.preparation ||
+    (previous?.frame.round === frame.round && !!previous.prepared);
   if (previous) {
     const prev = previous.frame;
     if (
@@ -19,16 +22,18 @@ export function nextSample(
     if (
       !frame.paused &&
       !prev.paused &&
-      frame.timer &&
-      frame.timer.deadline === prev.timer?.deadline &&
+      ((frame.timer && frame.timer.deadline === prev.timer?.deadline) ||
+        (frame.preparation &&
+          frame.preparation.opensAt === prev.preparation?.opensAt)) &&
       frame.round === prev.round
     )
       return {
         frame,
+        prepared,
         at: Math.min(now, previous.at + frame.serverTime - prev.serverTime),
       };
   }
-  return { frame, at: now };
+  return { frame, at: now, prepared };
 }
 
 export function remainingMs({ frame, at }: ShowSample, now: number) {
@@ -60,6 +65,11 @@ export function fallbackDelay(
   )
     return 5000;
   if (frame.phase === "LOBBY") return 1500;
+  if (frame.preparation) {
+    const left =
+      frame.preparation.opensAt - frame.serverTime - (now - sample.at);
+    return left > 0 ? Math.min(1000, Math.max(200, left + 60)) : 500;
+  }
   if (frame.phase === "REVEAL" || frame.submitted) return 750;
   const remaining = remainingMs(sample, now);
   if (frame.timer && remaining <= 1000)
