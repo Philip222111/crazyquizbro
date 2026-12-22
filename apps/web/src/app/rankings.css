@@ -406,10 +406,9 @@
   }
   .ranking-table tbody tr {
     display: grid;
-    grid-template-columns: minmax(2rem, auto) minmax(0, 1fr) minmax(
-        var(--touch-target),
-        1fr
-      ) minmax(0, 1.4fr);
+    grid-template-columns:
+      minmax(2rem, auto) minmax(0, 1fr) minmax(var(--touch-target), 1fr)
+      minmax(0, 1.4fr);
     grid-template-areas:
       "place player player points"
       "tier  tier   games  rate";
@@ -460,7 +459,7 @@
   .ranking-table td.ranking-matches {
     grid-area: games;
     min-height: var(--touch-target);
-    text-align: center;
+    text-align: start;
   }
   /* Keep the disclosure under the finger and expand below the row. */
   .ranking-table tr:has(details[open]) :is(td:nth-child(3), .ranking-rate) {
@@ -496,7 +495,7 @@
     white-space: normal;
   }
   .ranking-table td.ranking-matches::before {
-    margin-inline: auto;
+    margin-inline-start: 0;
   }
   .ranking-table .ranking-matches summary {
     min-width: var(--touch-target);

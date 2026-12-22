@@ -243,6 +243,7 @@
 }
 @media (max-width: 38rem) {
   .core-page.ku-page.core-worlds {
+    container: worlds / inline-size;
     padding: 1rem;
   }
   .core-worlds .core-world-heading h1 {
@@ -269,7 +270,7 @@
     border-radius: 1rem;
   }
   .core-worlds.core-page .dash-worlds .ds-world-icon {
-    width: 2.75rem;
+    width: 44px;
     border-radius: 0.875rem;
   }
   .core-worlds.core-page .dash-worlds .ds-world h2 {
@@ -288,6 +289,19 @@
   }
   .core-worlds .core-world-actions > * {
     width: 100%;
+  }
+}
+@container worlds (width < 15rem) {
+  .core-page.core-worlds .core-world-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .core-worlds.core-page .dash-worlds .ds-world {
+    padding-inline: 12px 56px;
+    gap: 8px;
+  }
+  .core-worlds.core-page .dash-worlds .ds-world-icon svg {
+    width: 28px;
+    height: 28px;
   }
 }
 @media (max-width: 25rem) {

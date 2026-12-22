@@ -310,7 +310,6 @@
     margin-top: 1rem;
   }
   .mode-auth .ds-button {
-    min-height: 52px;
     padding: 0.5rem;
   }
   [data-choice="training"] .mode-auth,
@@ -415,7 +414,6 @@
   .core-play .training-setup > button.ds-button--primary {
     grid-column: 1;
     min-width: 0;
-    min-height: 52px;
     margin-top: 0.625rem;
   }
 }
@@ -430,9 +428,6 @@
   }
   .mode-auth {
     margin-top: 0.625rem;
-  }
-  .mode-auth .ds-button {
-    min-height: 48px;
   }
   [data-choice="training"] .mode-requirements {
     min-height: 4lh;
@@ -455,9 +450,6 @@
   [data-choice="training"] .mode-auth:has(a:first-child) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-top: 0.5rem;
-  }
-  .mode-auth .ds-button {
-    min-height: 44px;
   }
 }
 @container play-layout (max-width: 17rem) {

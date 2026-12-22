@@ -518,7 +518,10 @@
   .profile-cosmetics .ds-actions {
     display: grid;
     width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, max(40%, 8rem)), 1fr)
+    );
     gap: 0.5rem;
     align-items: stretch;
   }
