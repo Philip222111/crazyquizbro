@@ -151,5 +151,17 @@ test(
     await page.setViewportSize({ width: 1440, height: 900 });
     assert.equal(await page.locator(".room-rules-link").isVisible(), false);
     assert.ok(await page.locator(".room-rules").isVisible());
+    const bounds = (selector) => page.locator(selector).boundingBox();
+    const stage = await bounds(".room-stage");
+    const rules = await bounds(".room-rules");
+    const actions = await bounds(".room-actions");
+    assert.ok(rules.x + rules.width <= stage.x);
+    assert.ok(stage.y + stage.height <= actions.y);
+    assert.ok(actions.y + actions.height <= 900);
+    const counter = await bounds(".room-counter > span");
+    const seats = await bounds(".room-seats");
+    const roster = await bounds(".room-counter button:first-of-type");
+    assert.ok(counter.y + counter.height <= seats.y);
+    assert.ok(seats.y + seats.height <= roster.y);
   },
 );

@@ -1,3 +1,5 @@
+import { Activity, Gamepad2, ShieldCheck } from "lucide-react";
+import "./support.css";
 import { operatorText } from "../i18n/operator";
 import { Link, useParams } from "react-router-dom";
 import { Card } from "../components/ui";
@@ -38,7 +40,7 @@ export default function Help() {
   if (active) {
     const [title, , slug] = active;
     return (
-      <PageLayout title={title}>
+      <PageLayout variant="help" title={title}>
         <Card>
           <h2>{notice.scope}</h2>
           {notice[slug].map((line) => (
@@ -78,34 +80,45 @@ export default function Help() {
     );
   }
   return (
-    <PageLayout title={t("Hilfe und Datenschutz")}>
+    <PageLayout
+      variant="help"
+      title={t("Hilfe und Datenschutz")}
+      actions={
+        <Link className="ds-button ds-button--outline" to="/system">
+          <Activity size={18} aria-hidden />
+          {t("Systemstatus")}
+        </Link>
+      }
+    >
       <Card>
-        <h2>{notice.scope}</h2>
-        <div className="ds-actions">
-          {pages.map(([title, url, slug]) =>
-            url ? (
-              <a
-                key={slug}
-                className="ds-button ds-button--outline"
-                href={url}
-                rel="noreferrer"
-              >
-                {title}
-              </a>
-            ) : (
-              <Link
-                key={slug}
-                className="ds-button ds-button--outline"
-                to={"/help/" + slug}
-              >
-                {title}
-              </Link>
-            ),
+        <h2>
+          <Gamepad2 size={26} aria-hidden />
+          {t("Spielen")}
+        </h2>
+        <p>
+          {t(
+            "Der Link zur letzten Gastrunde bleibt beim Neuladen in diesem Tab erhalten. Mit einem Konto sammelst du ab der Anmeldung deine eigene Statistik.",
           )}
+        </p>
+        <p>
+          {t(
+            "Im Rückblick kannst du Fragen melden. Auf der Freundeseite kannst du Kontakte melden oder blockieren.",
+          )}
+        </p>
+        <div className="ds-actions">
+          <Link className="ds-button ds-button--primary" to="/play">
+            {t("Spielmodi")}
+          </Link>
+          <Link className="ds-button ds-button--outline" to="/forgot-password">
+            {t("Passwort vergessen")}
+          </Link>
         </div>
       </Card>
       <Card>
-        <h2>{t("Datenschutz")}</h2>
+        <h2>
+          <ShieldCheck size={26} aria-hidden />
+          {t("Datenschutz")}
+        </h2>
         <p>
           {t(
             "Wir verwenden deine E-Mail-Adresse zur Kontoverifizierung und Wiederherstellung.",
@@ -129,24 +142,28 @@ export default function Help() {
         </Link>
       </Card>
       <Card>
-        <h2>{t("Spielen")}</h2>
-        <p>
-          {t(
-            "Der Link zur letzten Gastrunde bleibt beim Neuladen in diesem Tab erhalten. Mit einem Konto sammelst du ab der Anmeldung deine eigene Statistik.",
-          )}
-        </p>
-        <p>
-          {t(
-            "Im Rückblick kannst du Fragen melden. Auf der Freundeseite kannst du Kontakte melden oder blockieren.",
-          )}
-        </p>
+        <h2>{notice.scope}</h2>
         <div className="ds-actions">
-          <Link className="ds-button ds-button--outline" to="/play">
-            {t("Spielmodi")}
-          </Link>
-          <Link className="ds-button ds-button--outline" to="/forgot-password">
-            {t("Passwort vergessen")}
-          </Link>
+          {pages.map(([title, url, slug]) =>
+            url ? (
+              <a
+                key={slug}
+                className="ds-button ds-button--outline"
+                href={url}
+                rel="noreferrer"
+              >
+                {title}
+              </a>
+            ) : (
+              <Link
+                key={slug}
+                className="ds-button ds-button--outline"
+                to={"/help/" + slug}
+              >
+                {title}
+              </Link>
+            ),
+          )}
         </div>
       </Card>
       <small>{date}</small>

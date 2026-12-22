@@ -1,0 +1,354 @@
+/* Mode-specific configuration. The navigation and invitation belong to
+   separate layers and never depend on the dimensions of this panel. */
+.core-play .core-configuration .core-setup {
+  border-color: var(--panel-edge);
+  border-radius: 24px;
+  background: var(--panel-fill);
+}
+.core-play .core-configuration h2 {
+  font: 700 1.75rem/1.2 var(--font-display);
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.core-play .core-configuration .core-setup.mode-entry {
+  color-scheme: dark;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  min-height: 396px;
+  padding: 40px;
+  background: var(--panel-fill);
+}
+.core-play .mode-entry::before {
+  inset: 0 0 auto auto;
+  width: min(38.5%, 353px);
+  height: 100%;
+  max-height: 400px;
+  opacity: 1;
+  background: url("/art/play-modes.webp") var(--tile-x) var(--tile-y) / 800px
+    800px no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 29%);
+}
+.core-play .mode-entry > * {
+  max-width: 58%;
+}
+.core-play .mode-entry h2 {
+  font-size: clamp(1.6rem, 2.65vw, 2.375rem);
+  margin-top: 13px;
+}
+.core-play .mode-entry .mode-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--choice-light);
+  margin: 0;
+}
+.mode-entry .mode-requirements {
+  font: 500 1.0625rem/1.45 var(--font-body);
+  color: #ced2eb;
+  width: 460px;
+  margin: 15px 0 0;
+}
+.mode-auth {
+  order: 1;
+  margin-top: 29px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.mode-auth .sign-in-actions,
+.mode-auth .ds-actions {
+  display: contents;
+}
+[data-choice="training"] .mode-auth {
+  display: grid;
+  width: min(100%, 409px);
+  grid-template-columns: minmax(0, 223fr) minmax(0, 174fr);
+}
+[data-choice="training"] .mode-auth:has(a:first-child) {
+  grid-template-columns: minmax(0, 174fr) minmax(0, 223fr);
+}
+[data-choice="training"] .mode-auth .ds-button {
+  padding: 0.3125rem 0.625rem;
+}
+[data-choice="training"] .mode-requirements {
+  min-height: 3lh;
+}
+.mode-entry + .mode-bar {
+  margin-top: 18px;
+}
+.mode-bar,
+.entry-directory {
+  min-height: 82px;
+  padding: 14px 24px;
+  background: light-dark(#fafaffee, #11142dee);
+  border-radius: 18px;
+  border: 1px solid var(--panel-edge);
+  box-shadow: var(--panel-shadow);
+}
+.mode-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.mode-bar > :is(.ds-button, .entry-buttons) {
+  margin-inline-start: auto;
+}
+.mode-bar > .entry-buttons {
+  display: grid;
+}
+.core-play .core-configuration :is(.core-form select, .join-lobby input) {
+  background: var(--field-fill);
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  padding: 0 16px;
+  min-height: 50px;
+  font: 500 1rem/1.45 var(--font-body);
+  color: var(--text);
+}
+.core-play .core-configuration select:disabled {
+  color: var(--disabled-text);
+  cursor: default;
+}
+.core-play .core-configuration .entry-tile :is(select, input) {
+  min-height: 52px;
+}
+.core-play .entry-tile.join-lobby input:not(:placeholder-shown) {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+.core-play .core-configuration .training-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 20px;
+  padding: 32px;
+}
+.training-setup > * {
+  grid-column: 1/-1;
+}
+.training-setup .core-setup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.training-availability {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  order: 3;
+  margin: 0;
+  min-height: 50px;
+  font-size: 1rem;
+  color: var(--muted);
+}
+.training-setup .core-setup-head .training-availability {
+  min-height: 0;
+  font-size: 1rem;
+}
+.training-setup .core-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 22px 24px;
+  padding: 22px 0 28px;
+  margin: 0 0 23px;
+  border-bottom: 1px solid var(--border);
+}
+.training-count {
+  order: 2;
+}
+.training-topic {
+  grid-row: 3;
+  grid-column: 1;
+}
+.training-bots {
+  order: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 14px;
+}
+.training-setup .core-form label {
+  gap: 9px;
+  font: 700 0.9375rem/1.45 var(--font-body);
+  color: var(--text);
+}
+.training-formats.ds-segments {
+  grid-column: 1/-1;
+  width: 100%;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--background);
+  border: 1px solid var(--border);
+}
+.training-formats.ds-segments button {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 11px;
+  gap: 10px;
+  padding: 0.375rem;
+}
+.training-formats .training-select {
+  position: relative;
+  width: 44px;
+  place-items: center;
+  cursor: pointer;
+  color: var(--text);
+}
+.training-formats .training-select select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.training-select:focus-within {
+  outline: 3px solid var(--focus-ring);
+  border-radius: 11px;
+}
+.training-timer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  grid-column: 1/-1;
+  color: var(--muted);
+  margin: 0 0 4px;
+}
+.training-goal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  grid-column: 1;
+  font-size: 0.9375rem;
+  max-width: 27rem;
+  margin: 0;
+}
+.training-goal svg {
+  flex: none;
+  color: var(--warning);
+}
+.core-play .training-setup > button.ds-button--primary {
+  grid-column: 2;
+  width: auto;
+  min-width: 239px;
+  min-height: 58px;
+}
+.training-setup > button.ds-button--outline,
+.training-setup > .core-question-credit {
+  justify-self: start;
+  margin-block-end: 1rem;
+}
+@media (max-width: 80rem) {
+  [data-choice="training"] .mode-requirements {
+    min-height: 4lh;
+  }
+
+  .core-play .core-configuration .core-setup.mode-entry {
+    padding: 1.625rem;
+  }
+  .mode-auth .ds-button {
+    padding-inline: 0.875rem;
+    font-size: 1rem;
+  }
+  .core-play .core-configuration .training-setup {
+    padding: 1.25rem;
+  }
+  .training-setup .core-form {
+    gap: 18px;
+  }
+}
+@media (max-width: 75rem) {
+  .core-play .mode-entry::before {
+    width: 34%;
+    background-size: 690px 690px;
+  }
+  .core-play .mode-entry > * {
+    max-width: 66%;
+  }
+}
+@media (max-width: 47rem) {
+  .core-play .core-configuration .core-setup.mode-entry {
+    padding: 1.25rem;
+    min-height: 0;
+  }
+  .core-play .mode-entry > * {
+    max-width: 100%;
+  }
+  .core-play .mode-entry::before {
+    display: none;
+  }
+  .mode-entry .mode-requirements {
+    font-size: 1rem;
+  }
+  .mode-auth {
+    width: 100%;
+    margin-top: 1rem;
+  }
+  .mode-auth .ds-button {
+    flex: 1 1 12rem;
+  }
+  [data-choice="training"] .mode-auth,
+  [data-choice="training"] .mode-auth:has(a:first-child) {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-choice="training"] .mode-requirements {
+    min-height: 5lh;
+  }
+  .mode-bar,
+  .entry-directory {
+    padding: 1rem;
+  }
+  .mode-bar > :is(.ds-button, .entry-buttons) {
+    width: 100%;
+  }
+  .training-setup .core-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .training-formats.ds-segments {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .training-formats.ds-segments button,
+  .training-select svg {
+    display: none;
+  }
+  .training-formats .training-select {
+    position: static;
+    width: 100%;
+  }
+  .training-formats .training-select select {
+    position: static;
+    opacity: 1;
+  }
+  .training-select:focus-within {
+    outline: 0;
+  }
+  .core-play .core-configuration .training-setup {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+  .core-play .training-setup > button.ds-button--primary {
+    grid-column: 1;
+    min-width: 0;
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 23.5rem) {
+  [data-choice="training"] .mode-entry h2,
+  [data-choice="training"] .mode-entry .mode-kicker {
+    min-height: 2lh;
+  }
+
+  [data-choice="training"] .mode-requirements {
+    min-height: 6lh;
+  }
+}

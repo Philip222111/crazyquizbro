@@ -19,7 +19,19 @@ import {
   useNavigation,
 } from "react-router-dom";
 import { LanguageSelect } from "../i18n/LanguageSelect";
-import { ChevronDown, ShoppingBag, UserRound } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  ShoppingBag,
+  UserRound,
+  Settings,
+  ShieldCheck,
+  CircleHelp,
+  Pencil,
+  LogOut,
+  LogIn,
+  UserPlus,
+} from "lucide-react";
 import { Toast } from "../components/ui";
 import { getHealth } from "../system-data";
 import { PlatformNotice, usePlatform } from "./PlatformNotice";
@@ -85,7 +97,7 @@ function MainNavigation() {
           end={url === "/"}
           aria-label={label(title)}
         >
-          <Icon size={17} aria-hidden="true" />
+          <Icon size={19} aria-hidden="true" />
           <span>{label(title)}</span>
         </NavLink>
       ))}
@@ -284,12 +296,19 @@ function ApplicationShell() {
       <header className="app-top">
         <div className="app-top-inner">
           <Link className="app-mark" to="/" aria-label={t("MINDCLASH Start")}>
-            <img
-              src="/branding/mindclash-horizontal.svg"
-              alt=""
-              width={148}
-              height={33}
-            />
+            <picture>
+              <source
+                media="(min-width: 1131px)"
+                srcSet="/branding/mindclash-symbol.svg"
+              />
+              <img
+                src="/branding/mindclash-horizontal.svg"
+                alt=""
+                width={148}
+                height={33}
+              />
+            </picture>
+            <span>MINDCLASH</span>
           </Link>
           <MainNavigation />
           <div className="top-actions">
@@ -342,20 +361,30 @@ function ApplicationShell() {
               <div>
                 {(
                   [
-                    ["/profile", "Profil"],
-                    ["/settings", "Einstellungen"],
-                    ["/help", "Hilfe und Datenschutz"],
+                    ["/profile", "Profil", UserRound],
                     ...(auth.state.status === "authenticated"
                       ? ([
-                          ["/settings?bereich=Konto", "Kontoeinstellungen"],
-                          ["/profile?bearbeiten=1", "Profil bearbeiten"],
+                          [
+                            "/profile?bearbeiten=1",
+                            "Profil bearbeiten",
+                            Pencil,
+                          ],
+                          ["/settings", "Einstellungen", Settings],
+                          [
+                            "/settings?bereich=Konto",
+                            "Kontoeinstellungen",
+                            ShieldCheck,
+                          ],
+                          ["/help", "Hilfe und Datenschutz", CircleHelp],
                         ] as const)
                       : ([
-                          ["/login", "Anmelden"],
-                          ["/register", "Registrieren"],
+                          ["/settings", "Einstellungen", Settings],
+                          ["/help", "Hilfe und Datenschutz", CircleHelp],
+                          ["/login", "Anmelden", LogIn],
+                          ["/register", "Registrieren", UserPlus],
                         ] as const)),
                   ] as const
-                ).map(([url, name]) => (
+                ).map(([url, name, Icon]) => (
                   <Link
                     key={url}
                     to={url}
@@ -363,7 +392,9 @@ function ApplicationShell() {
                       if (accountMenu.current) accountMenu.current.open = false;
                     }}
                   >
+                    <Icon size={20} aria-hidden="true" />
                     {label(name)}
+                    <ChevronRight size={17} aria-hidden="true" />
                   </Link>
                 ))}
                 {auth.state.status === "authenticated" && (
@@ -373,6 +404,7 @@ function ApplicationShell() {
                     disabled={logout.pending}
                     onClick={() => void logout.run(auth.logout)}
                   >
+                    <LogOut size={19} aria-hidden="true" />
                     {t("Abmelden")}
                   </button>
                 )}

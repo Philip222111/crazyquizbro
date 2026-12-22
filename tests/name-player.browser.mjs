@@ -204,10 +204,10 @@ test(
     const identity = page.locator("dialog[open] form.auth-fields");
     await identity.locator("[name=value]").fill("Admin");
     await identity.locator("[name=password]").fill("test-password");
-    await identity.locator("button").click();
+    await identity.locator("button[type=submit]").click();
     await identity.getByText(denied, { exact: true }).waitFor();
     await identity.locator("[name=value]").fill("Novastar");
-    await identity.locator("button").click();
+    await identity.locator("button[type=submit]").click();
     await notice.waitFor({ state: "detached" });
     await page
       .locator(".account-name")

@@ -1,3 +1,4 @@
+import { BadgeCheck, Pencil, ShieldCheck } from "lucide-react";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -35,19 +36,37 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
     }
   }
   return (
-    <section>
-      <h3>{t("Benutzername und E-Mail ändern")}</h3>
-      <p>
-        {t("Aktueller Benutzername:")} {profile.username}
-      </p>
-      {profile.pendingEmail && (
+    <section className="account-identity">
+      <div>
+        <h3>{t("Benutzername und E-Mail ändern")}</h3>
         <p>
-          {t("Bestätigung ausstehend:")} {profile.pendingEmail}
+          {t("Aktueller Benutzername:")} {profile.username}
         </p>
-      )}
+        <p>
+          <strong>{t("E-Mail-Adresse")}</strong> {profile.email} ·{" "}
+          {profile.emailVerified ? (
+            <span className="account-verified">
+              <BadgeCheck size={16} aria-hidden />
+              {t("Verifiziert")}
+            </span>
+          ) : (
+            t("Bestätigung offen")
+          )}
+        </p>
+        {profile.pendingEmail && (
+          <p>
+            {t("Bestätigung ausstehend:")} {profile.pendingEmail}
+          </p>
+        )}
+      </div>
       {auth.state.status === "authenticated" && (
         <>
-          <Button variant="outline" onClick={() => setFactorOpen(true)}>
+          <Button
+            variant="outline"
+            className="ds-button--sm"
+            onClick={() => setFactorOpen(true)}
+          >
+            <ShieldCheck size={16} aria-hidden />
             {t("Zwei-Faktor-Sicherheit verwalten")}
           </Button>
           <Dialog
@@ -67,12 +86,13 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
       )}
       <button
         type="button"
-        className="ds-button ds-button--outline"
+        className="ds-button ds-button--outline ds-button--sm"
         onClick={() => {
           setManual(true);
           setMessage("");
         }}
       >
+        <Pencil size={16} aria-hidden />
         {t("Kontodaten ändern")}
       </button>
       {message && <p role="status">{localized(message)}</p>}
@@ -161,14 +181,25 @@ export function IdentitySettings({ profile }: { profile: OwnProfile }) {
                 autoComplete="current-password"
               />
             </label>
-            <button
-              className="ds-button ds-button--primary"
-              disabled={action.pending}
-            >
-              {action.pending
-                ? t("Wird verarbeitet …")
-                : t("Kontoänderung bestätigen")}
-            </button>
+            <div className="ds-actions">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={action.pending}
+                onClick={closeEditor}
+              >
+                {t("Abbrechen")}
+              </Button>
+              <button
+                type="submit"
+                className="ds-button ds-button--primary"
+                disabled={action.pending}
+              >
+                {action.pending
+                  ? t("Wird verarbeitet …")
+                  : t("Kontoänderung bestätigen")}
+              </button>
+            </div>
             {action.error && (
               <p role="alert">{localizedMessage(action.error)}</p>
             )}

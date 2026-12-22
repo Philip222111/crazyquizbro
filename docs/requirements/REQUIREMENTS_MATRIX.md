@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[MC-R8-01 bis MC-R8-04 · Redesign des Spielerbereichs](TASK_MINDCLASH_DESIGN.md) · [Prüfbericht](../acceptance/MINDCLASH_DESIGN.md)
+
 [AUD19 · A01–Z05 und C-R1](TASK_AUDIT_19.md) · [Abnahme je Arbeitspaket](../acceptance/AUDIT_19.md)
 
 [LAY-01 bis LAY-03 · Stabile Bedienung](TASK_STABLE_LAYOUT.md) · [Abnahme und Messungen](../acceptance/STABLE_LAYOUT.md) · [Browsertest](../../tests/stable-layout.browser.mjs)

@@ -1,5 +1,7 @@
 # MINDCLASH gestalten
 
+[MC-R8](docs/requirements/TASK_MINDCLASH_DESIGN.md) aktualisiert den Spielerbereich. Die Hauptaktion ist goldgelb mit dunkler Schrift, Alternativen sind dunkel umrandet, die Auswahl ist violett und kritische Aktionen sind rot. Für Fliesstext und Bedienelemente gilt Inter. Überschriften verwenden Space Grotesk. Diese Vorgaben haben Vorrang vor den früheren Revisionen.
+
 [ASC-01 bis ASC-03](docs/requirements/TASK_ASCENT.md) ergänzen HUB-01 am 15. Dezember 2026. Die eigene Figur steht auf einer beleuchteten Plattform zwischen Duell und Tagesrätsel. In der Quizshow steigt sie auf der linken Pyramidenseite hoch oder fällt zurück. Die Stufen, gesicherten Werte und Ergebnisse bleiben ohne Bewegung verständlich. Das private Profil trennt Identität, Rang und persönliche Leistungen von der öffentlichen Vorschau.
 
 [HUB-01 bis HUB-06](docs/requirements/TASK_LOBBY_FEEDBACK.md) präzisieren R5 bis R7 ab 15. Dezember 2026. Die Startlobby zeigt die eigene Figur, Fortschritt und Startaktionen. Die Kataloge bleiben über die Navigation erreichbar. Vor einem Duell steht das Modussymbol oder Rangwappen über den persönlichen Kennzahlen. In der Auflösung stehen Ergebnis, Lösung und eine kurze Begründung zusammen. Rätselzeichen haben gleich grosse Zellen und beschriftete Vektorgrafiken.

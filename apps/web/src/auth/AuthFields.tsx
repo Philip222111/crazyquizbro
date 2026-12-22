@@ -1,6 +1,8 @@
 import { useI18n } from "../i18n/LanguageProvider";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { validNewPassword, passwordLimits } from "@mindclash/shared";
+import { Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useAuth } from "./AuthProvider";
 import { ApiClientError } from "../api-client";
 
@@ -40,9 +42,11 @@ export function formValues(event: FormEvent<HTMLFormElement>) {
 }
 
 export function PasswordFields({
+  login = false,
   current = false,
   confirmation = false,
 }: {
+  login?: boolean;
   current?: boolean;
   confirmation?: boolean;
 }) {
@@ -53,14 +57,26 @@ export function PasswordFields({
   const autoComplete = current ? "current-password" : "new-password";
   return (
     <div className="auth-fields">
-      <label htmlFor={id}>
-        {current ? t("Passwort") : t("Neues Passwort")}
-      </label>
+      <div className="auth-password-label">
+        <label htmlFor={id}>
+          {current ? t("Passwort") : t("Neues Passwort")}
+        </label>
+        {confirmation && (
+          <span className="auth-strength" aria-hidden>
+            {[1, passwordLimits.min, 14, 22].map((threshold) => (
+              <span key={threshold} data-active={length >= threshold} />
+            ))}
+          </span>
+        )}
+        {login && <Link to="/forgot-password">{t("Passwort vergessen")}</Link>}
+      </div>
       <div className="auth-password">
+        <LockKeyhole className="auth-lock" size={19} aria-hidden />
         <input
           id={id}
           name="password"
           type={shown ? "text" : "password"}
+          placeholder={login ? t("Dein Passwort") : undefined}
           autoComplete={autoComplete}
           required
           minLength={confirmation ? passwordLimits.min : undefined}
@@ -77,7 +93,12 @@ export function PasswordFields({
           className="ds-button ds-button--outline"
           onClick={() => setShown(!shown)}
         >
-          {shown ? t("Verbergen") : t("Anzeigen")}
+          {shown ? (
+            <EyeOff className="auth-eye" size={19} aria-hidden />
+          ) : (
+            <Eye className="auth-eye" size={19} aria-hidden />
+          )}
+          <span>{shown ? t("Verbergen") : t("Anzeigen")}</span>
         </button>
       </div>
       {confirmation && (
@@ -97,15 +118,19 @@ export function PasswordFields({
                 : t("lange Passphrase")}
           </output>
           <label htmlFor={id + "-confirm"}>{t("Passwort bestätigen")}</label>
-          <input
-            id={id + "-confirm"}
-            name="confirmPassword"
-            type={shown ? "text" : "password"}
-            autoComplete="new-password"
-            required
-            minLength={passwordLimits.min}
-            maxLength={passwordLimits.max}
-          />
+          <span className="auth-entry">
+            <LockKeyhole className="auth-lock" size={19} aria-hidden />
+            <input
+              id={id + "-confirm"}
+              placeholder={t("Passwort bestätigen")}
+              name="confirmPassword"
+              type={shown ? "text" : "password"}
+              autoComplete="new-password"
+              required
+              minLength={passwordLimits.min}
+              maxLength={passwordLimits.max}
+            />
+          </span>
         </>
       )}
     </div>

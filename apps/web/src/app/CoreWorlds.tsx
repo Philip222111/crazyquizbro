@@ -5,7 +5,17 @@ import { GuestKnowledgeImport } from "../profiles/GuestKnowledgeImport";
 import "../profiles/profiles.css";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, ChevronRight, Play, Search, Star } from "lucide-react";
+import {
+  ArrowLeft,
+  Globe,
+  Gamepad2,
+  Orbit,
+  Languages,
+  ChevronRight,
+  Play,
+  Search,
+  Star,
+} from "lucide-react";
 import { type CategoryNode } from "@mindclash/shared";
 import { CategoryCard } from "../components/gaming";
 import { worldTheme } from "../design-system/themes";
@@ -25,6 +35,8 @@ import "../dashboard/dashboard.css";
 import "../universe/universe.css";
 import "./core.css";
 import "./play-art.css";
+import "./worlds.css";
+import { nativeNames } from "../i18n/messages";
 
 export function flattenWorlds(nodes: CategoryNode[]): CategoryNode[] {
   return nodes.flatMap((node) => [node, ...flattenWorlds(node.children)]);
@@ -61,6 +73,35 @@ export function useCoreWorlds() {
     failed: !!current && !current.nodes,
     reload: () => retry((value) => value + 1),
   };
+}
+
+function WorldOrbits() {
+  return (
+    <svg className="world-orbits" aria-hidden viewBox="0 0 562 310">
+      <g transform="rotate(-22 285 148)" fill="none">
+        <path
+          d="M190,124 C14,130 20,174 285,178 C548,174 554,130 378,124"
+          stroke="#ffcfb2"
+          strokeWidth="6"
+          opacity=".9"
+        />
+        <path
+          d="M190,121 C-37,121 1,184 285,184 C572,185 606,121 379,121"
+          stroke="#ffe0d8"
+          strokeWidth="2"
+        />
+      </g>
+      <g fill="#eadfff">
+        <path d="M96 90l4 13 12 3-12 3-4 13-4-13-12-3 12-3z" />
+        <path d="M431 198l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" />
+        <circle cx="108" cy="167" r="3" />
+        <circle cx="195" cy="42" r="2" />
+        <circle cx="446" cy="55" r="3" />
+        <circle cx="406" cy="224" r="2" />
+        <circle cx="172" cy="242" r="2.5" />
+      </g>
+    </svg>
+  );
 }
 
 function WorldCard({
@@ -101,14 +142,14 @@ function WorldCard({
       </Link>
       <WorldProgress row={progress} />
       <Button
-        variant="outline"
+        variant="ghost"
         aria-pressed={favorite}
         disabled={disabled}
         onClick={toggle}
         aria-label={t("Favorit: {name}", { name: node.name })}
       >
         <Star
-          size={16}
+          size={21}
           fill={favorite ? "currentColor" : "none"}
           aria-hidden="true"
         />
@@ -176,28 +217,62 @@ export default function CoreWorlds() {
       ))}
     </div>
   );
+  if (detail && worlds.nodes && !current)
+    return (
+      <article className="core-page ku-page core-worlds world-missing">
+        <div className="core-world-label">
+          <Orbit aria-hidden /> {t("Wissenswelten")}
+        </div>
+        <h1>{t("Thema nicht gefunden")}</h1>
+        <p role="status">
+          {t("Diese Wissenswelt ist im aktiven Katalog nicht verfügbar.")}
+        </p>
+        <div className="ds-actions">
+          <Link className="ds-button ds-button--primary" to="/universe">
+            <Globe aria-hidden />
+            {t("Alle Wissenswelten")}
+          </Link>
+          <Link className="ds-button ds-button--outline" to="/play">
+            <Gamepad2 aria-hidden />
+            {t("Spielmodi")}
+          </Link>
+        </div>
+        {prefs.error && <p role="alert">{label(prefs.error)}</p>}
+      </article>
+    );
+
   return (
-    <article className="core-page dashboard ku-page core-worlds">
+    <article
+      className="core-page dashboard ku-page core-worlds"
+      data-detail={detail}
+    >
+      {detail && (
+        <div className="core-world-trail">
+          <Link to="/universe">
+            <ArrowLeft size={21} aria-hidden />
+            {t("Wissenswelten")}
+          </Link>
+          {parent && (
+            <>
+              <ChevronRight size={14} aria-hidden="true" />
+              <Link to={parent.path}>{parent.node.name}</Link>
+            </>
+          )}
+        </div>
+      )}
       <header className="ku-hero core-world-hero">
+        {current && <WorldOrbits />}
         <div className="core-world-heading">
-          {detail && (
-            <div className="core-world-trail">
-              <Link to="/universe">{t("Wissenswelten")}</Link>
-              {parent && (
-                <>
-                  <ChevronRight size={14} aria-hidden="true" />
-                  <Link to={parent.path}>{parent.node.name}</Link>
-                </>
-              )}
+          {world && (
+            <div className="core-world-label">
+              <world.icon aria-hidden size={22} color={world.accent} />
+              {parent?.node.name ?? t("Wissenswelt")}
             </div>
           )}
-          <h1>
-            {world && (
-              <world.icon aria-hidden size="0.88em" color={world.accent} />
-            )}{" "}
-            {current?.name ?? t("Wissenswelten")}
-          </h1>
-          {current && <p>{current.description}</p>}
+          <h1>{current?.name ?? t("Wissenswelten")}</h1>
+          {current && current.description !== current.name && (
+            <p>{current.description}</p>
+          )}
           {current && (
             <WorldProgress row={progress?.find((w) => w.id === current.id)} />
           )}
@@ -214,20 +289,21 @@ export default function CoreWorlds() {
               playableTopic &&
               topicPlayable(playableTopic, locale) !== false && (
                 <Link
-                  className="ds-button ds-button--primary"
+                  className="ds-button ds-button--primary ds-button--lg"
                   to={
                     "/play?modus=training&welt=" +
                     encodeURIComponent(playableTopic.id)
                   }
                 >
+                  <Play size={21} aria-hidden />
                   {playableTopic !== current && playableTopic.name + " · "}
                   {topicPlayable(playableTopic, locale)
                     ? t("Thema spielen")
                     : t("Fragenbestand prüfen")}
-                  <ArrowRight size={18} aria-hidden />
                 </Link>
               )}
             <Button
+              className="ds-button--lg"
               variant="outline"
               aria-pressed={prefs.favoriteIds.includes(current.id)}
               disabled={disableFavorites}
@@ -259,11 +335,11 @@ export default function CoreWorlds() {
       ) : !worlds.nodes ? (
         <p role="status">{t("Wissenswelten werden geladen …")}</p>
       ) : detail ? (
-        current ? (
-          !!current.children.length &&
-          cards(entries.filter(({ node }) => node.parentId === current.id))
-        ) : (
-          <p role="status">{t("Diese Seite ist nicht verfügbar.")}</p>
+        !!current?.children.length && (
+          <>
+            <h2>{t("Wähle ein Thema")}</h2>
+            {cards(entries.filter(({ node }) => node.parentId === current.id))}
+          </>
         )
       ) : (
         <>
@@ -274,7 +350,7 @@ export default function CoreWorlds() {
                 <Search size={17} aria-hidden="true" />
                 <input
                   type="search"
-                  placeholder={t("Thema suchen")}
+                  placeholder={t("Wissenswelten und Themen suchen")}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />
@@ -298,7 +374,13 @@ export default function CoreWorlds() {
             </Button>
           </div>
           {visible.length ? (
-            cards(visible)
+            <>
+              {cards(visible)}
+              <p className="worlds-count">
+                <Languages size={18} aria-hidden />
+                {visible.length} {t("Wissenswelten")} · {nativeNames[locale]}
+              </p>
+            </>
           ) : (
             <p role="status">{t("Keine passenden Themen gefunden.")}</p>
           )}

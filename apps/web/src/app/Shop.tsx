@@ -1,15 +1,25 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { usePanelFade } from "../design-system/usePageFeedback";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
+  ArrowRight,
+  House,
   Check,
   Coins,
   ShoppingBag,
   Shirt,
   Trophy,
+  Badge,
+  Backpack,
+  Bot,
   Eye,
-  Clock3,
+  Glasses,
+  HardHat,
+  Paintbrush,
+  Play,
+  Shield,
+  Sparkles,
 } from "lucide-react";
 import {
   selectedVariant,
@@ -25,6 +35,7 @@ import { shopEstimate } from "../i18n/shopEstimate";
 import { equipmentStatus } from "./inventoryUpdate";
 import { previewItem, rememberPreview } from "./shopPreview";
 import { useCoreFeatures } from "./CoreFeatures";
+import { CoinPackArt } from "./CoinPackArt";
 import { Pilot } from "./Pilot";
 import { suits, useInventory, useShopAccount } from "./useInventory";
 import "./flight.css";
@@ -42,6 +53,18 @@ const categories = {
   pet: "Begleiter",
   aura: "Aura",
 } as const;
+const icons = {
+  suit: Shirt,
+  paint: Paintbrush,
+  shell: Shield,
+  helmet: HardHat,
+  back: Backpack,
+  visor: Glasses,
+  eyes: Eye,
+  badge: Badge,
+  pet: Bot,
+  aura: Sparkles,
+};
 const first = (slot: Slot) =>
   cosmetics.find((item) => item.slot === slot && item.variant === 1)!;
 const classic = (slot: Slot) => cosmeticById.get(slot + ".classic")!;
@@ -59,6 +82,7 @@ export default function Shop() {
 function Wardrobe({ id }: { id: string }) {
   const { state } = useAuth();
   const { t, locale } = useI18n();
+  const priceId = useId();
   const { shop, pending, change, error, reload } = useInventory(id, true);
   const [params, setParams] = useSearchParams();
   const requested = params.get("tab");
@@ -146,6 +170,7 @@ function Wardrobe({ id }: { id: string }) {
       ? shopEstimate(locale, shortfall)
       : undefined;
   const busy = pending || state.status === "initializing" || (!!id && !shop);
+  const balance = shop?.balance ?? (busy ? undefined : 0);
   const coin = (value: number) => (
     <span className="credits">
       <Coins size={17} aria-hidden="true" />
@@ -169,46 +194,83 @@ function Wardrobe({ id }: { id: string }) {
     }
     setSaved(updated && equipmentStatus(updated, selected.id));
   }
+  const rules = (
+    <footer className="shop-rules">
+      <div>
+        <h3>
+          <Coins size={21} aria-hidden />
+          {t("Coins erspielen")}
+        </h3>
+        <p>
+          {t(
+            "Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.",
+          )}
+        </p>
+        <p>
+          {t(
+            "Nach Spielende bekommst du 10 Coins pro richtiger und 4 pro falscher Antwort. In der Pyramiden-Quizshow gibt es 10 pro geschaffter Stufe.",
+          )}
+        </p>
+        {features.training && (
+          <Link
+            className={
+              tab === "coins"
+                ? "ds-button ds-button--primary"
+                : "ds-button ds-button--outline ds-button--sm"
+            }
+            to="/play?modus=training&goal=bonus"
+            onClick={() => rememberPreview(id, selected.id)}
+          >
+            <Play size={17} aria-hidden />
+            {t("Training · 10 Fragen")}
+          </Link>
+        )}
+        {state.status === "guest" && (
+          <p>
+            {t("Als Gast behältst du Coins und Käufe nur für diese Sitzung.")}
+          </p>
+        )}
+      </div>
+    </footer>
+  );
   return (
     <article className="market">
       <div className="shop-top">
         <Link to="/">
           <ArrowLeft size={17} />
-          {t("Zur Lobby")}
+          {t("Zur Startseite")}
         </Link>
-        <button
-          className="ds-button ds-button--reward wallet"
-          disabled={pending}
-          onClick={() => open("coins")}
-          aria-label={
-            t("Coin-Guthaben") +
-            " " +
-            (shop ? format.format(shop.balance) : id ? "–" : 0) +
-            " · " +
-            t("Vorschau")
-          }
-        >
-          {!shop && id ? "–" : coin(shop?.balance ?? 0)}
-          <Eye size={16} aria-hidden />
-          {t("Vorschau")}
-        </button>
-      </div>
-      <div className="market-title">
         <h1>{t("Itemshop")}</h1>
-        <div className="market-tabs ds-segments">
-          {tabs.map(([view, text, Icon]) => (
-            <button
-              key={view}
-              disabled={pending}
-              aria-pressed={tab === view}
-              onClick={() => open(view)}
-            >
-              <Icon size={17} aria-hidden="true" />
-              {t(text)}
-            </button>
-          ))}
-        </div>
       </div>
+      <div className="market-tabs ds-segments">
+        {tabs.map(([view, text, Icon]) => (
+          <button
+            key={view}
+            disabled={pending}
+            aria-pressed={tab === view}
+            onClick={() => open(view)}
+          >
+            <Icon size={17} aria-hidden="true" />
+            {t(text)}
+          </button>
+        ))}
+      </div>
+      <button
+        className="ds-button ds-button--reward wallet"
+        disabled={pending}
+        onClick={() => open("coins")}
+        aria-label={
+          t("Coin-Guthaben") +
+          " " +
+          (balance === undefined ? "–" : format.format(balance)) +
+          " · " +
+          t("Vorschau")
+        }
+      >
+        {balance === undefined ? "–" : coin(balance)}
+        {t("Coins")}
+        <span className="sr-only">{t("Vorschau")}</span>
+      </button>
       {error && (
         <div role="alert" className="shop-error">
           <span>
@@ -227,45 +289,31 @@ function Wardrobe({ id }: { id: string }) {
         </div>
       )}
       {tab === "coins" ? (
-        <section ref={fadePanel} className="coin-store">
-          <h2>{t("Coin-Pakete")}</h2>
-          <p>{t("Nur Vorschau. Zahlungen sind noch nicht verfügbar.")}</p>
-          <div>
-            {[500, 1200, 2800, 6500].map((amount, n) => (
-              <div key={amount} className="pack">
-                <div aria-hidden="true">
-                  {Array.from({ length: n + 1 }, (_, i) => (
-                    <Coins
-                      key={i}
-                      size={62}
-                      style={{
-                        transform:
-                          "translate(" +
-                          (i - n / 2) * 19 +
-                          "px," +
-                          Math.abs(i - n / 2) * 12 +
-                          "px) rotate(" +
-                          (i - n / 2) * 22 +
-                          "deg)",
-                      }}
-                    />
-                  ))}
+        <section className="coin-panel ds-card">
+          <div ref={fadePanel} className="coin-store">
+            <h2>{t("Coin-Pakete")}</h2>
+            <p>
+              <Eye size={18} aria-hidden />
+              {t("Nur Vorschau. Zahlungen sind noch nicht verfügbar.")}
+            </p>
+            <div>
+              {[500, 1200, 2800, 6500].map((amount, n) => (
+                <div key={amount} className="pack">
+                  <CoinPackArt index={n} />
+                  <strong>
+                    {format.format(amount)} {t("Coins")}
+                  </strong>
+                  <span className="sr-only">{t("In Arbeit")}</span>
                 </div>
-                <strong>
-                  {format.format(amount)} {t("Coins")}
-                </strong>
-                <span>
-                  <Clock3 size={16} />
-                  {t("In Arbeit")}
-                </span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
+          {rules}
         </section>
       ) : (
         <div ref={fadePanel} className="shop-layout">
           <section
-            className="dressing"
+            className="dressing ds-card"
             data-suit={suit}
             aria-label={t("Anprobe")}
           >
@@ -273,7 +321,7 @@ function Wardrobe({ id }: { id: string }) {
               <div className="display-orbit" />
               <div className="display-pad" />
               <Pilot suit={suit} outfit={preview} />
-              <div className="suit-switch">
+              <div className="sr-only">
                 <strong>{suits[suit]}</strong>
               </div>
             </div>
@@ -283,7 +331,14 @@ function Wardrobe({ id }: { id: string }) {
                   {t(categories[slot])} ·{" "}
                   {equipped(selected) ? t("Ausgerüstet") : t("Anprobe")}
                 </span>
-                <h2>{name(selected)}</h2>
+                <div className="item-name">
+                  <h2>{name(selected)}</h2>
+                  {!owned(selected) && (
+                    <strong id={priceId}>
+                      {coin(price)} {t("Coins")}
+                    </strong>
+                  )}
+                </div>
               </div>
               {saved && (
                 <span className="purchase-saved" role="status">
@@ -299,10 +354,16 @@ function Wardrobe({ id }: { id: string }) {
               {error ? null : busy ? (
                 <span>{t("Wird geladen …")}</span>
               ) : equipped(selected) ? (
-                <strong className="wearing">
-                  <Check size={18} />
-                  {t("Ausgerüstet")}
-                </strong>
+                <>
+                  <strong className="wearing">
+                    <Check size={18} />
+                    {t("Ausgerüstet")}
+                  </strong>
+                  <Link className="ds-button ds-button--outline" to="/">
+                    <House size={18} aria-hidden />
+                    {t("Zur Startseite")}
+                  </Link>
+                </>
               ) : !owned(selected) && shortfall > 0 ? (
                 <>
                   <div className="missing">
@@ -338,14 +399,15 @@ function Wardrobe({ id }: { id: string }) {
                   )}
                   <button
                     className="ds-button ds-button--primary shop-buy"
+                    aria-describedby={owned(selected) ? undefined : priceId}
                     onClick={() => void apply()}
                   >
+                    <ShoppingBag size={18} aria-hidden />
                     {owned(selected)
                       ? t("Anlegen")
                       : confirm
                         ? t("Kauf bestätigen")
-                        : t("Kaufen und anlegen")}{" "}
-                    {!owned(selected) && coin(price)}
+                        : t("Kaufen und anlegen")}
                   </button>
                   {confirm && (
                     <button
@@ -360,7 +422,7 @@ function Wardrobe({ id }: { id: string }) {
             </div>
           </section>
           <section
-            className="shop-catalog"
+            className="shop-catalog ds-card"
             aria-label={t(tab === "locker" ? "Inventar" : "Itemshop")}
           >
             <div
@@ -369,111 +431,110 @@ function Wardrobe({ id }: { id: string }) {
               aria-label={t("Kategorie")}
               ref={filters}
             >
-              {slots.map((category) => (
-                <button
-                  key={category}
-                  disabled={pending}
-                  aria-pressed={category === slot}
-                  onClick={() => choose(category)}
-                >
-                  {t(categories[category])}
-                </button>
-              ))}
+              <strong>{t("Kategorie")}</strong>
+              {slots.map((category) => {
+                const Icon = icons[category];
+                return (
+                  <button
+                    key={category}
+                    disabled={pending}
+                    aria-pressed={category === slot}
+                    onClick={() => choose(category)}
+                  >
+                    <Icon size={19} aria-hidden />
+                    {t(categories[category])}
+                  </button>
+                );
+              })}
             </div>
-            {tab === "shop" && shop && (
-              <label className="budget-filter">
-                <input
-                  type="checkbox"
-                  checked={budget}
-                  disabled={pending}
-                  onChange={(event) => {
-                    setBudget(event.currentTarget.checked);
-                    pick(selected);
-                  }}
-                />
-                {t("Nur bezahlbare, neue Items")}
-                <span aria-live="polite">{items.length}</span>
-              </label>
-            )}
-            {filtered && !items.length && (
-              <p role="status">
-                {t(
-                  "Kein neues Item in dieser Kategorie passt zu deinem Guthaben.",
-                )}
-              </p>
-            )}
-            <div className="item-grid">
-              {items.map((item) => (
-                <button
-                  type="button"
-                  className="item-tile"
-                  data-item={item.id}
-                  data-suit={slot === "suit" ? item.variant : suit}
-                  key={item.id}
-                  disabled={pending}
-                  aria-pressed={item.id === selected.id}
-                  onClick={() => pick(item)}
-                >
-                  <span className="tile-art" data-tone={item.variant % 5}>
-                    <Pilot
-                      focus={item.price ? slot : undefined}
-                      suit={slot === "suit" ? item.variant : suit}
-                      outfit={{ ...outfit, [slot]: item.id }}
+            <div className="shop-products">
+              <div className="product-heading">
+                <h2>{t(categories[slot])}</h2>
+                {tab === "shop" && shop && (
+                  <label className="budget-filter">
+                    <input
+                      type="checkbox"
+                      checked={budget}
+                      disabled={pending}
+                      onChange={(event) => {
+                        setBudget(event.currentTarget.checked);
+                        pick(selected);
+                      }}
                     />
-                  </span>
-                  <span className="tile-meta">
-                    <strong>{name(item)}</strong>
-                    {equipped(item) ? (
-                      <span>
-                        <Check size={15} />
-                        {t("Ausgerüstet")}
-                      </span>
-                    ) : owned(item) ? (
-                      <span>{t("Gekauft")}</span>
-                    ) : (
-                      coin(cost(item))
-                    )}
-                  </span>
-                </button>
-              ))}
+                    {t("Nur bezahlbare, neue Items")}
+                    <span aria-live="polite">{items.length}</span>
+                  </label>
+                )}
+              </div>
+              {filtered && !items.length && (
+                <p role="status">
+                  {t(
+                    "Kein neues Item in dieser Kategorie passt zu deinem Guthaben.",
+                  )}
+                </p>
+              )}
+              <div className="item-grid">
+                {items.map((item) => (
+                  <button
+                    type="button"
+                    className="item-tile"
+                    data-item={item.id}
+                    data-suit={slot === "suit" ? item.variant : suit}
+                    key={item.id}
+                    disabled={pending}
+                    aria-pressed={item.id === selected.id}
+                    onClick={() => pick(item)}
+                  >
+                    <span className="tile-art" data-tone={item.variant % 5}>
+                      <Pilot
+                        focus={item.price ? slot : undefined}
+                        suit={slot === "suit" ? item.variant : suit}
+                        outfit={{ ...outfit, [slot]: item.id }}
+                      />
+                      {item.id === selected.id && (
+                        <Check
+                          className="tile-selected"
+                          size={27}
+                          aria-hidden
+                        />
+                      )}
+                    </span>
+                    <span className="tile-meta">
+                      <strong>{name(item)}</strong>
+                      {equipped(item) ? (
+                        <span>
+                          <Check size={15} />
+                          {t("Ausgerüstet")}
+                        </span>
+                      ) : owned(item) ? (
+                        <span>{t("Gekauft")}</span>
+                      ) : (
+                        coin(cost(item))
+                      )}
+                    </span>
+                  </button>
+                ))}
+                {tab === "locker" && items.length === 1 && (
+                  <div className="locker-empty">
+                    <Shirt size={30} aria-hidden />
+                    <p>{t("Noch keine Extras in dieser Kategorie.")}</p>
+                    <button
+                      type="button"
+                      className="ds-button ds-button--outline ds-button--sm"
+                      disabled={pending}
+                      onClick={() => open("shop")}
+                    >
+                      {t("Itemshop")}
+                      <ArrowRight size={16} aria-hidden />
+                    </button>
+                  </div>
+                )}
+              </div>
+              {rules}
             </div>
-            {tab === "locker" && items.length === 1 && (
-              <p>{t("Noch keine Extras in dieser Kategorie.")}</p>
-            )}
           </section>
         </div>
       )}
-      <footer className="shop-rules">
-        <Coins size={23} />
-        <div>
-          <strong>{t("Coins erspielen")}</strong>
-          <p>
-            {t(
-              "Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.",
-            )}
-          </p>
-          <p>
-            {t(
-              "Nach Spielende bekommst du 10 Coins pro richtiger und 4 pro falscher Antwort. In der Pyramiden-Quizshow gibt es 10 pro geschaffter Stufe.",
-            )}
-          </p>
-          {features.training && (
-            <Link
-              className="ds-button ds-button--outline"
-              to="/play?modus=training&goal=bonus"
-              onClick={() => rememberPreview(id, selected.id)}
-            >
-              <Trophy size={17} aria-hidden />
-              {t("Training · 10 Fragen")}
-            </Link>
-          )}
-          {state.status === "guest" && (
-            <p>
-              {t("Als Gast behältst du Coins und Käufe nur für diese Sitzung.")}
-            </p>
-          )}
-        </div>
-      </footer>
     </article>
   );
 }

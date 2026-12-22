@@ -3,7 +3,7 @@ html {
   overflow-y: scroll;
 }
 .app-frame {
-  --chrome-height: 4.55rem;
+  --chrome-height: 5rem;
   min-height: 100dvh;
   background: radial-gradient(
     ellipse 65rem 42rem at 77% 3%,
@@ -20,7 +20,8 @@ html {
   z-index: var(--layer-popover);
   padding: 0;
   border-block-end: 1px solid var(--border);
-  background: color-mix(in srgb, var(--background) 94%, var(--surface));
+  background: light-dark(#fafafff5, rgb(8 10 28 / 90%));
+  border-color: light-dark(#b4bdd9, #d3dfff38);
 }
 .app-top-inner {
   display: grid;
@@ -42,6 +43,12 @@ html {
   max-inline-size: 100%;
   min-block-size: var(--touch-target);
   border-radius: var(--radius-sm);
+}
+.app-mark picture {
+  min-inline-size: 0;
+}
+.app-mark span {
+  display: none;
 }
 .app-mark img {
   display: block;
@@ -247,15 +254,15 @@ html {
 .guest > div {
   position: absolute;
   inset-inline-end: 0;
-  inset-block-start: calc(100% + 0.4rem);
-  background: var(--raised);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius);
+  inset-block-start: calc(50% + var(--chrome-height) / 2 + 2px);
+  background: var(--panel-fill);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
   display: grid;
-  gap: 0.15rem;
-  padding: 0.35rem;
-  min-inline-size: min(13rem, calc(100vw - 2rem));
+  gap: 0;
+  padding: 14px;
+  min-inline-size: min(19.375rem, calc(100vw - 2rem));
   max-block-size: calc(100dvh - var(--chrome-height) - 1rem);
   overflow: auto;
   overscroll-behavior: contain;
@@ -266,9 +273,25 @@ html {
 .guest a {
   display: flex;
   align-items: center;
-  min-block-size: var(--touch-target);
-  padding-inline: 0.55rem;
+  gap: 14px;
+  min-block-size: max(52px, var(--touch-target));
+  padding-inline: 1rem;
+  font-weight: 700;
   border-radius: var(--radius-sm);
+}
+.guest a svg:first-child {
+  color: var(--accent);
+}
+.guest a svg:last-child {
+  margin-inline-start: auto;
+  color: var(--muted);
+}
+.guest a:has(+ button) {
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  min-block-size: 60px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
 }
 .guest a:hover {
   background: var(--surface);
@@ -295,6 +318,11 @@ html {
   .trial-notice {
     min-block-size: calc(2lh + 0.6rem);
   }
+}
+.app-body > main {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 0;
 }
 .app-body {
   min-width: 0;
@@ -405,6 +433,11 @@ html {
 }
 .skip:focus {
   transform: none;
+}
+.app-frame .ds-button:focus-visible,
+.match-shell .ds-button:focus-visible {
+  outline: 3px solid light-dark(#594299, #c5b2ff);
+  outline-offset: 4px;
 }
 .app-frame :focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -681,7 +714,7 @@ html {
 @media (max-width: 800px) and (min-height: 511px),
   (max-width: 510px) and (orientation: portrait) {
   .app-nav > a {
-    min-block-size: max(3.25rem, calc(17px + 0.91rem + 2lh));
+    min-block-size: max(3.25rem, calc(19px + 0.91rem + 2lh));
   }
 }
 @media (min-width: 801px) and (max-width: 960px) and (min-height: 511px) {
@@ -689,17 +722,159 @@ html {
     flex-direction: column;
     gap: 0.2rem;
     font-size: 0.75rem;
-    min-block-size: calc(17px + 0.9rem + 2lh);
+    min-block-size: calc(19px + 0.9rem + 2lh);
   }
 }
+/* Keep the shop next to the navigation without changing its keyboard order
+   or moving it into the mobile dock. Reserve equal tracks across languages. */
 @media (min-width: 1131px) {
   .app-top-inner {
-    max-inline-size: 98rem;
+    max-inline-size: 90rem;
+    min-block-size: calc(var(--chrome-height) - 1px);
+    padding: 0 clamp(20px, calc(8vw - 71px), 44px);
+    grid-template-columns: 151px minmax(0, 1fr) minmax(0, 646px) minmax(
+        110px,
+        127px
+      ) minmax(0, 1fr) 68px 128px;
+    gap: 6px;
+    align-items: stretch;
+  }
+  .app-mark {
+    align-self: center;
+    inline-size: auto;
+    white-space: nowrap;
+    color: var(--text);
+    gap: 5px;
+    font: 700 18px/1 var(--font-display);
+    letter-spacing: 0.035em;
+  }
+  .app-mark picture {
+    margin-left: -4px;
+  }
+  .app-mark img {
+    width: 44px;
+    height: 36px;
+  }
+  .app-mark span {
+    display: inline;
+  }
+  .app-top .app-nav {
+    grid-column: 3;
+    gap: 6px;
+    inline-size: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
   }
   .app-top .app-nav:has(> a:nth-of-type(5):last-of-type) {
-    grid-template-columns:
-      minmax(0, 0.86fr) minmax(0, 1.48fr) minmax(0, 1.06fr)
-      minmax(0, 1.48fr) minmax(0, 0.86fr);
+    grid-template-columns: 91fr 168fr 105fr 141fr 118fr;
+  }
+  .top-actions {
+    display: contents;
+  }
+  .top-actions .shop-tab,
+  .app-top .app-nav > a {
+    position: relative;
+    align-self: stretch;
+    gap: 9px;
+    border: 0;
+    border-radius: 0;
+    padding: 0.25rem;
+    background: none;
+    color: light-dark(#353956, #c8cce3);
+    font: 700 0.9375rem/1.15 var(--font-body);
+    letter-spacing: -0.015em;
+    text-align: center;
+    overflow-wrap: anywhere;
+    box-shadow: none;
+  }
+  .top-actions .shop-tab {
+    grid-column: 4;
+    inline-size: 100%;
+  }
+  .top-actions .shop-tab svg {
+    flex: none;
+  }
+  .top-actions .shop-tab:hover,
+  .app-top .app-nav > a:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .app-top .app-nav > a[aria-current="page"],
+  .top-actions .shop-tab[aria-current] {
+    background: linear-gradient(0deg, rgb(151 120 255 / 19%), transparent 90%);
+    color: light-dark(#362878, white);
+    box-shadow: none;
+  }
+  .app-nav > a[aria-current] svg,
+  .shop-tab[aria-current] svg {
+    color: light-dark(#594299, #c9b4ff);
+  }
+  .app-top .app-nav > .ds-indicator::after,
+  .app-top .app-nav:not([data-indicator="on"]) > a[aria-current]::after,
+  .shop-tab[aria-current]::after {
+    content: "";
+    display: block;
+    position: absolute;
+    inset: auto 10px 0;
+    height: 4px;
+    width: auto;
+    border-radius: 4px 4px 0 0;
+    background: light-dark(#594299, #b199ff);
+    box-shadow: 0 -3px 12px #9e85ff77;
+  }
+  .top-language {
+    grid-column: 6;
+    align-self: center;
+    justify-self: end;
+    margin-right: 12px;
+  }
+  .language-trigger {
+    padding: 0;
+    gap: 8px;
+    width: 68px;
+    border: 0;
+    background: none;
+    color: light-dark(#353956, #d0d5eb);
+    font-size: 14px;
+  }
+  .language-trigger strong {
+    letter-spacing: normal;
+  }
+  .top-actions .guest {
+    align-self: center;
+    grid-column: 7;
+    inline-size: 100%;
+  }
+  .top-actions .guest summary {
+    min-height: 46px;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 700;
+    background: light-dark(white, #1d213b);
+    border-color: light-dark(#b4bdd9, #ffffff35);
+    border-radius: 13px;
+  }
+  .top-actions .guest:is([open], :hover) summary {
+    border-color: var(--accent);
+  }
+  .guest summary > svg:first-child {
+    width: 20px;
+    height: 20px;
+  }
+  .account-chevron {
+    color: inherit;
+  }
+}
+@media (min-width: 1131px) and (max-width: 1279px) {
+  .app-top-inner {
+    grid-template-columns: 151px 0 minmax(0, 1fr) 106px 0 68px 118px;
+  }
+  .app-top .app-nav > a,
+  .top-actions .shop-tab {
+    gap: 5px;
+    font-size: 0.875rem;
   }
 }
 @media (forced-colors: active) {
@@ -707,7 +882,8 @@ html {
     background: Canvas;
     border-color: CanvasText;
   }
-  .app-mark img {
+  .app-mark img,
+  .app-mark span {
     display: none;
   }
   .app-mark::after {
@@ -716,4 +892,14 @@ html {
     font: 800 clamp(0.75rem, 4vw, 1.2rem)/1 var(--font-display);
     overflow-wrap: anywhere;
   }
+}
+
+/* The menu is non-modal. Outside clicks still reach the existing dismiss handler. */
+.app-frame:has(.guest[open]) .app-body::after {
+  content: "";
+  position: fixed;
+  inset: var(--chrome-height) 0 0;
+  pointer-events: none;
+  background: #06091b80;
+  z-index: calc(var(--layer-popover) - 1);
 }

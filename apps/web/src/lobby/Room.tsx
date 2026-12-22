@@ -36,6 +36,7 @@ export function Room({
   seats,
   own,
   capacity,
+  access,
   rules,
   tools,
   invite,
@@ -51,6 +52,7 @@ export function Room({
   seats: Seat[];
   own: string;
   capacity: number;
+  access?: ReactNode;
   rules: ReactNode;
   tools: ReactNode;
   invite?: InvitationTarget;
@@ -77,6 +79,7 @@ export function Room({
         {rules}
       </aside>
       <section className="room-stage" aria-label={t("Teilnehmer")}>
+        {access}
         <div className="room-counter">
           <span>
             {t("{count} von {capacity} Spielern", { count, capacity })}
@@ -97,6 +100,7 @@ export function Room({
               {t("Regeln anzeigen")}
             </Button>
           )}
+          {children}
         </div>
         <ul
           className="room-seats"
@@ -120,20 +124,24 @@ export function Room({
                   )}
                   <Pilot suit={suit} outfit={p.outfit} />
                 </div>
-                <strong>
-                  <ProfileAvatar avatar={p.avatar} size={32} />
-                  <span>{p.name}</span>
-                </strong>
-                <div className="room-tags">
-                  {p.id === own && <span>{t("Du")}</span>}
-                  {p.team && <span>{t("Team {team}", { team: p.team })}</span>}
-                  {p.host && (
-                    <span className="room-host">{t("Gastgeber")}</span>
-                  )}
-                  <span data-active={p.active}>
-                    {p.active && <Check size={16} aria-hidden />}
-                    {p.state}
-                  </span>
+                <div className="room-identity">
+                  <strong>
+                    <ProfileAvatar avatar={p.avatar} size={32} />
+                    <span>{p.name}</span>
+                  </strong>
+                  <div className="room-tags">
+                    {p.id === own && <span>{t("Du")}</span>}
+                    {p.team && (
+                      <span>{t("Team {team}", { team: p.team })}</span>
+                    )}
+                    {p.host && (
+                      <span className="room-host">{t("Gastgeber")}</span>
+                    )}
+                    <span data-active={p.active}>
+                      {p.active && <Check size={16} aria-hidden />}
+                      {p.state}
+                    </span>
+                  </div>
                 </div>
               </li>
             );
@@ -168,13 +176,12 @@ export function Room({
             </li>
           )}
         </ul>
-        {children}
       </section>
       {showTools && (
         <aside className="room-side room-share">
           {canInvite && (
             <Button
-              variant="outline"
+              variant={mode === "unranked" ? "primary" : "outline"}
               className="room-invite-button"
               onClick={() => setInviting(true)}
             >
@@ -209,7 +216,12 @@ export function Room({
           title={t("Freunde einladen")}
         >
           {inviting && (
-            <InviteFriends key={invite.id + count} target={invite} />
+            <InviteFriends
+              key={invite.id + count}
+              target={invite}
+              occupied={count}
+              capacity={capacity}
+            />
           )}
         </Modal>
       )}
@@ -265,7 +277,11 @@ export function ShareCode({
           <Copy size={20} />
         </IconButton>
       </div>
-      <Button variant="outline" onClick={() => void share("link")}>
+      <Button
+        variant="ghost"
+        className="ds-button--sm"
+        onClick={() => void share("link")}
+      >
         <Link2 size={19} aria-hidden />
         {t("Link kopieren")}
       </Button>

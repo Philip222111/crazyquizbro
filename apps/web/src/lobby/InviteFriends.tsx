@@ -13,8 +13,12 @@ export type InvitationTarget = { account: string; id: string; kind: LobbyKind };
 
 export function InviteFriends({
   target: { account, id, kind },
+  occupied,
+  capacity,
 }: {
   target: InvitationTarget;
+  occupied: number;
+  capacity: number;
 }) {
   const { t, label, locale } = useI18n();
   const action = useAuthAction();
@@ -59,6 +63,12 @@ export function InviteFriends({
         <p>{t("Aktuell kannst du keine weiteren Freunde einladen.")}</p>
       ) : (
         <>
+          <p>
+            {t("{count} von {capacity} Spielern", {
+              count: occupied,
+              capacity,
+            })}
+          </p>
           <label className="invite-search">
             <Search size={18} aria-hidden />
             <input
@@ -90,19 +100,20 @@ export function InviteFriends({
                       <bdi>{friend.displayName}</bdi>
                     </strong>
                     <span>@{friend.username}</span>
-                    {status && (
-                      <small data-status={status}>
-                        {t(
-                          status === "online"
-                            ? "Online"
-                            : status === "busy"
-                              ? "Im Spiel"
-                              : "Offline",
-                        )}
-                      </small>
-                    )}
                   </div>
+                  {status && (
+                    <small data-status={status}>
+                      {t(
+                        status === "online"
+                          ? "Online"
+                          : status === "busy"
+                            ? "Im Spiel"
+                            : "Offline",
+                      )}
+                    </small>
+                  )}
                   <Button
+                    className="ds-button--sm"
                     variant="outline"
                     disabled={invited || action.pending}
                     onClick={() => send(friend.id)}

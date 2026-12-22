@@ -25,6 +25,7 @@ import {
   ConnectionStatus,
   MatchCompletion,
   Participants,
+  DuelScore,
   Preparation,
   RoundProgress,
 } from "./MatchPanels";
@@ -248,11 +249,14 @@ function MatchArena({ account, id }: { account: string; id: string }) {
             {label(modeLabel)} {teamSize ? `${teamSize}v${teamSize}` : ""}
           </span>
         </div>
+        {snapshot?.round?.question && !completed && (
+          <DuelScore snapshot={snapshot} />
+        )}
         <div className="match-controls">
           <ConnectionStatus link={link} />
           <IconButton
             label={t("Match-Einstellungen")}
-            variant="ghost"
+            variant="outline"
             onClick={(event) => {
               event.currentTarget.focus({ preventScroll: true });
               setOverlay("settings");
@@ -318,7 +322,7 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                 leave={leave}
               />
             ) : (
-              <div className="match-layout">
+              <div className="match-layout" data-completed={completed}>
                 <div className="match-primary">
                   {pyramid ? (
                     <PyramidBoard
@@ -326,12 +330,19 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                       round={snapshot.round?.number}
                     />
                   ) : (
-                    <RoundProgress snapshot={snapshot} />
+                    !completed &&
+                    (!snapshot.round ||
+                      snapshot.round.phase === "PREPARING") && (
+                      <RoundProgress snapshot={snapshot} />
+                    )
                   )}
                   {completed ? (
                     <>
                       <MatchCompletion
                         snapshot={snapshot}
+                        progress={
+                          !pyramid && <RoundProgress snapshot={snapshot} />
+                        }
                         result={result}
                         resultError={resultError}
                         refresh={session.refresh}
@@ -360,7 +371,11 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                             </>
                           )}
                           <Link
-                            className="match-return ds-button ds-button--outline"
+                            className={
+                              snapshot.phase === "COMPLETED"
+                                ? "match-return ds-button ds-button--outline"
+                                : "match-return ds-button ds-button--primary"
+                            }
                             to={exitPath}
                           >
                             <ArrowLeft size={18} aria-hidden />
@@ -411,6 +426,9 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                             />
                           </CoreFeatureProvider>
                         )}
+                      {!pyramid && snapshot.phase !== "COMPLETED" && (
+                        <RoundProgress snapshot={snapshot} />
+                      )}
                     </>
                   ) : snapshot.phase === "WAITING_FOR_PLAYERS" ||
                     snapshot.phase === "READY" ? (
@@ -444,6 +462,9 @@ function MatchArena({ account, id }: { account: string; id: string }) {
                   ) : snapshot.round ? (
                     <QuestionScreen
                       key={snapshot.round.id}
+                      progress={
+                        !pyramid && <RoundProgress snapshot={snapshot} />
+                      }
                       outfit={outfit}
                       round={snapshot.round}
                       online={gameMode === "RANKED" || gameMode === "UNRANKED"}

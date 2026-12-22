@@ -13,7 +13,16 @@ import { usePlayer } from "./PlayerProvider";
 import "./profiles.css";
 import { ReportProfile } from "./ReportProfile";
 import { PlayerShowcase } from "./PlayerShowcase";
-import { Pencil } from "lucide-react";
+import {
+  ArrowLeft,
+  Eye,
+  LogIn,
+  Pencil,
+  ShieldCheck,
+  UserRound,
+  UserRoundX,
+  Users,
+} from "lucide-react";
 
 function ProfileHero({ player }: { player: PublicPlayer }) {
   const { t, locale } = useI18n();
@@ -121,7 +130,9 @@ function PublicView({
     );
   if (!result.profile)
     return (
-      <Card>
+      <Card className="profile-missing">
+        <UserRoundX className="profile-glyph" aria-hidden />
+        <h2>{t("Profil nicht verfügbar")}</h2>
         <p>
           {username
             ? t("Dieses Spielerprofil ist öffentlich nicht verfügbar.")
@@ -129,15 +140,44 @@ function PublicView({
                 "Dein Profil ist privat. Besuchende sehen zurzeit keine Profildaten.",
               )}
         </p>
+        <Link
+          className="ds-button ds-button--primary"
+          to={username ? "/friends" : "/settings?bereich=Datenschutz"}
+        >
+          {username ? t("Freunde") : t("Datenschutz")}
+        </Link>
       </Card>
     );
   return (
-    <>
+    <Card className="profile-public-card">
       <ProfileHero player={result.profile} />
       {username && (
-        <ReportProfile key={result.profile.id} id={result.profile.id} />
+        <ReportProfile
+          key={result.profile.id}
+          id={result.profile.id}
+          avatar={result.profile.avatar}
+        />
       )}
-    </>
+      {owner && (
+        <Link
+          className="ds-button ds-button--outline ds-button--sm"
+          to="/settings?bereich=Datenschutz"
+        >
+          <ShieldCheck size={18} aria-hidden />
+          {t("Datenschutz")}
+        </Link>
+      )}
+      {owner ? (
+        <p>{t("So sehen andere Spieler dein Profil.")}</p>
+      ) : (
+        !result.profile.bio &&
+        !result.profile.joinedAt &&
+        !result.profile.interests?.length &&
+        !result.profile.signature?.length && (
+          <p>{t("Keine weiteren öffentlichen Angaben.")}</p>
+        )
+      )}
+    </Card>
   );
 }
 
@@ -146,7 +186,16 @@ export default function ProfilePage() {
   const { username } = useParams();
   if (username)
     return (
-      <PageLayout title={t("Öffentliches Profil")} variant="detail">
+      <PageLayout
+        title={t("Öffentliches Profil")}
+        variant="profile-public"
+        actions={
+          <Link to="/friends" className="ds-button ds-button--outline">
+            <Users size={18} aria-hidden />
+            {t("Freunde")}
+          </Link>
+        }
+      >
         <PublicView key={username} username={username} />
       </PageLayout>
     );
@@ -163,26 +212,76 @@ function OwnProfileView() {
   const profile = player.profile;
   return (
     <PageLayout
-      title={t("Profil")}
-      variant={profile && !editing && !preview ? "standard" : "detail"}
+      title={
+        profile && preview
+          ? t("Öffentliche Vorschau")
+          : profile && editing
+            ? t("Profil bearbeiten")
+            : state.status === "guest"
+              ? t("Dein Spielerprofil")
+              : t("Mein Profil")
+      }
+      variant={
+        state.status === "guest"
+          ? "profile-guest"
+          : preview
+            ? "profile-public"
+            : "profile"
+      }
       actions={
-        profile && !editing && !preview ? (
+        profile &&
+        (preview ? (
           <button
             className="ds-button ds-button--outline"
-            onClick={() => setParams({ bearbeiten: "1" })}
+            onClick={() => setParams({})}
           >
-            <Pencil size={17} aria-hidden />
-            {t("Profil bearbeiten")}
+            <ArrowLeft size={18} aria-hidden />
+            {t("Zurück zum eigenen Profil")}
           </button>
-        ) : undefined
+        ) : editing ? (
+          <Link
+            className="ds-button ds-button--outline"
+            to="/settings?bereich=Datenschutz"
+          >
+            <ShieldCheck size={18} aria-hidden />
+            {t("Datenschutz")}
+          </Link>
+        ) : (
+          <div className="ds-actions">
+            <button
+              className="ds-button ds-button--outline"
+              onClick={() => setParams({ vorschau: "1" })}
+            >
+              <Eye size={18} aria-hidden />
+              {t("Öffentliche Vorschau")}
+            </button>
+            <button
+              className="ds-button ds-button--primary"
+              onClick={() => setParams({ bearbeiten: "1" })}
+            >
+              <Pencil size={17} aria-hidden />
+              {t("Profil bearbeiten")}
+            </button>
+          </div>
+        ))
       }
     >
       {state.status === "guest" ? (
         <Card>
+          <UserRound className="profile-glyph" aria-hidden />
           <p>{t("Melde dich an, um dein Spielerprofil zu öffnen.")}</p>
-          <Link className="ds-button ds-button--primary" to={"/login?weiter=" + encodeURIComponent("/profile")}>
-            {t("Anmelden")}
-          </Link>
+          <div className="ds-actions">
+            <Link
+              className="ds-button ds-button--primary"
+              to={"/login?weiter=" + encodeURIComponent("/profile")}
+            >
+              <LogIn size={18} aria-hidden />
+              {t("Anmelden")}
+            </Link>
+            <Link className="ds-button ds-button--outline" to="/register">
+              {t("Konto erstellen")}
+            </Link>
+          </div>
         </Card>
       ) : !profile ? (
         <Card>
@@ -200,48 +299,21 @@ function OwnProfileView() {
           )}
         </Card>
       ) : preview ? (
+        <PublicView key={profile.id + profile.revision} owner={profile.id} />
+      ) : editing ? (
         <>
-          <div className="ds-actions">
-            <button
-              className="ds-button ds-button--outline"
-              onClick={() => setParams({})}
-            >
-              {t("Zurück zum eigenen Profil")}
-            </button>
-          </div>
-          <PublicView key={profile.id + profile.revision} owner={profile.id} />
+          <ProfileEditor
+            key={profile.id}
+            profile={profile}
+            close={() => setParams({})}
+          />
+          <details className="saved-profile">
+            <summary>{t("Profil")}</summary>
+            <ProfileHero player={{ ...profile, bio: profile.edit.bio }} />
+          </details>
         </>
       ) : (
-        <>
-          {editing ? (
-            <ProfileHero player={{ ...profile, bio: profile.edit.bio }} />
-          ) : (
-            <PlayerShowcase key={profile.id} profile={profile} />
-          )}
-          <div className="ds-actions">
-            {!editing && (
-              <button
-                className="ds-button ds-button--outline"
-                onClick={() => setParams({ vorschau: "1" })}
-              >
-                {t("Öffentliche Vorschau")}
-              </button>
-            )}
-            <Link
-              className="ds-button ds-button--outline"
-              to="/settings?bereich=Datenschutz"
-            >
-              {t("Datenschutz")}
-            </Link>
-          </div>
-          {editing && (
-            <ProfileEditor
-              key={profile.id}
-              profile={profile}
-              close={() => setParams({})}
-            />
-          )}
-        </>
+        <PlayerShowcase key={profile.id} profile={profile} />
       )}
     </PageLayout>
   );

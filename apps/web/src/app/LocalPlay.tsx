@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Timer } from "lucide-react";
+import {
+  Play,
+  Bot,
+  Zap,
+  Coffee,
+  Timer,
+  Coins,
+  ChevronDown,
+  Library,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { masteryGoal } from "@mindclash/shared/game";
 import { soloPresets } from "@mindclash/shared/training";
@@ -123,6 +132,16 @@ export function LocalPlay({
       ? trainingConfig({ ...selection, count: 5 }, "relaxed", language, topic)
       : undefined,
   );
+  const availability = !invalid && !checked.error && (
+    <p role="status" className="training-availability">
+      {format !== "bots" && <Library size={19} aria-hidden />}
+      {checked.available !== undefined
+        ? t("{count} Fragen für diese Auswahl verfügbar.", {
+            count: checked.available,
+          })
+        : t("Fragenbestand wird geprüft …")}
+    </p>
+  );
   const canStart = !!config && (checked.available ?? 0) >= count;
   async function launch() {
     if (!config || !canStart || running.current) return;
@@ -152,30 +171,60 @@ export function LocalPlay({
     }
   }
   return (
-    <Card className="core-panel core-setup">
+    <Card className="core-panel core-setup training-setup">
       <div className="core-setup-head">
-        <h2>{t("Training")}</h2>
-        <p>
-          <Timer size={16} aria-hidden="true" /> {t(formats[format])}
-        </p>
+        <h2 id="training-heading">{t("Training einrichten")}</h2>
+        {format === "bots" && availability}
       </div>
       <fieldset className="core-form" disabled={busy}>
-        <label>
-          {t("Trainingsvariante")}
-          <select
-            value={format}
-            onChange={(event) => {
-              const value = event.target.value;
-              if (value === "bots" || value === "sprint" || value === "relaxed")
-                setFormat(value);
-            }}
-          >
-            <option value="bots">{t("Training mit Bots")}</option>
-            <option value="sprint">{t("Solo · Blitz")}</option>
-            <option value="relaxed">{t("Solo · Entspannt")}</option>
-          </select>
-        </label>
-        <label>
+        <div
+          className="training-formats ds-segments"
+          role="group"
+          aria-labelledby="training-heading"
+        >
+          {(
+            [
+              ["bots", "Mit Bots", Bot],
+              ["sprint", "Solo · Blitz", Zap],
+              ["relaxed", "Solo · Entspannt", Coffee],
+            ] as const
+          ).map(([id, label, Icon]) => (
+            <button
+              type="button"
+              key={id}
+              aria-pressed={format === id}
+              onClick={() => setFormat(id)}
+            >
+              <Icon aria-hidden size={19} />
+              {t(label)}
+            </button>
+          ))}
+          <label className="training-select">
+            <ChevronDown size={18} aria-hidden />
+            <select
+              aria-label={t("Trainingsvariante")}
+              value={format}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (
+                  value === "bots" ||
+                  value === "sprint" ||
+                  value === "relaxed"
+                )
+                  setFormat(value);
+              }}
+            >
+              <option value="bots">{t("Training mit Bots")}</option>
+              <option value="sprint">{t("Solo · Blitz")}</option>
+              <option value="relaxed">{t("Solo · Entspannt")}</option>
+            </select>
+          </label>
+        </div>
+        <p className="training-timer">
+          <Timer size={19} aria-hidden />
+          {t(formats[format])}
+        </p>
+        <label className="training-count">
           {t("Fragenanzahl")}
           <select
             value={count}
@@ -217,7 +266,7 @@ export function LocalPlay({
             ))}
           </select>
         </label>
-        <label>
+        <label className="training-topic">
           {t("Thema")}
           <select
             value={topic?.id ?? ""}
@@ -248,7 +297,7 @@ export function LocalPlay({
           </select>
         </label>
         {format === "bots" && (
-          <>
+          <div className="training-bots">
             <label>
               {t("Anzahl Computergegner")}
               <select
@@ -283,8 +332,9 @@ export function LocalPlay({
                 ))}
               </select>
             </label>
-          </>
+          </div>
         )}
+        {format !== "bots" && availability}
       </fieldset>
       {language === "en" && <OpenTriviaCredit />}
       {worlds.failed && (
@@ -304,15 +354,7 @@ export function LocalPlay({
             {t("Erneut laden")}
           </Button>
         </p>
-      ) : (
-        <p role="status">
-          {checked.available !== undefined
-            ? t("{count} Fragen für diese Auswahl verfügbar.", {
-                count: checked.available,
-              })
-            : t("Fragenbestand wird geprüft …")}
-        </p>
-      )}
+      ) : null}
       {shortOnSprint && (relaxed.available ?? 0) >= 5 && (
         <Button
           data-relaxed-fallback=""
@@ -365,15 +407,17 @@ export function LocalPlay({
           )}
         </p>
       )}
-      <p>
+      {notice && <p role="alert">{label(notice)}</p>}
+      <p className="training-goal">
+        <Coins aria-hidden size={22} />
         {count >= masteryGoal
           ? t(
               "Spielziel · 8 richtige Antworten in einer Partie bringen einmalig 10 zusätzliche Coins.",
             )
           : t("Für den Bonus brauchst du 10 oder 20 Fragen.")}
       </p>
-      {notice && <p role="alert">{label(notice)}</p>}
       <Button
+        className="ds-button--lg"
         loading={
           busy ||
           (!!config && checked.available === undefined && !checked.error)
@@ -381,8 +425,8 @@ export function LocalPlay({
         disabled={!canStart}
         onClick={() => void launch()}
       >
+        {!busy && canStart && <Play size={21} aria-hidden />}
         {busy ? t("Wird geladen …") : t("Spiel starten")}
-        {!busy && canStart && <ArrowRight size={18} aria-hidden />}
       </Button>
     </Card>
   );

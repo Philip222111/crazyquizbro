@@ -68,16 +68,18 @@ export function ShowLobby({
           active: p.connected,
         }))}
         connected
+        access={
+          <p className="room-access">
+            {settings.public ? (
+              <Globe2 aria-hidden />
+            ) : (
+              <LockKeyhole aria-hidden />
+            )}
+            {t(settings.public ? "Öffentliche Lobby" : "Private Lobby")}
+          </p>
+        }
         rules={
           <>
-            <p className="room-access">
-              {settings.public ? (
-                <Globe2 aria-hidden />
-              ) : (
-                <LockKeyhole aria-hidden />
-              )}
-              {t(settings.public ? "Öffentliche Lobby" : "Private Lobby")}
-            </p>
             <dl className="room-facts">
               <div>
                 <dt>

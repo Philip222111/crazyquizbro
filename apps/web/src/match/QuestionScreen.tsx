@@ -3,7 +3,15 @@ import { PuzzleText } from "../components/PuzzleText";
 import { categoryName } from "../i18n/categories";
 import { useI18n } from "../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
-import { Check, CircleHelp, Clock3, LockKeyhole, Send, X } from "lucide-react";
+import {
+  Check,
+  MousePointerClick,
+  CircleHelp,
+  Clock3,
+  LockKeyhole,
+  Send,
+  X,
+} from "lucide-react";
 import type {
   GameQuestion,
   GameSnapshot,
@@ -121,6 +129,12 @@ function SingleChoice(view: AnswerProps) {
               <span className="match-answer-mark">
                 <marker.icon size={18} aria-hidden="true" />
                 <span className="match-sr">{label(marker.label)}</span>
+                {(state === "correct" || state === "incorrect") &&
+                  option.text.length <= 12 && (
+                    <small aria-hidden>
+                      {t(state === "correct" ? "Richtig" : "Falsch")}
+                    </small>
+                  )}
               </span>
             )}
           </button>
@@ -133,6 +147,7 @@ const renderers = { MULTIPLE_CHOICE: SingleChoice };
 
 export function QuestionScreen({
   round,
+  progress,
   outfit,
   score,
   clock,
@@ -143,6 +158,7 @@ export function QuestionScreen({
   sound,
   online,
 }: {
+  progress: React.ReactNode;
   round: RoundView;
   outfit?: Outfit;
   score: GameSnapshot["scoring"];
@@ -193,6 +209,7 @@ export function QuestionScreen({
   if (!question)
     return (
       <section className="match-stage">
+        {progress}
         <h1>{t("Frage wird geladen")}</h1>
         <p role="status">{t("Warte auf die Daten der Game Engine.")}</p>
       </section>
@@ -201,6 +218,7 @@ export function QuestionScreen({
   if (!Renderer)
     return (
       <section className="match-stage">
+        {progress}
         <h1>{t("Fragetyp nicht unterstützt")}</h1>
         <p>
           {t("Diese Frage kann in dieser Oberfläche nicht beantwortet werden.")}
@@ -250,25 +268,8 @@ export function QuestionScreen({
       className="match-stage match-question"
       data-resolution={resolution?.outcome}
     >
-      {active && !locked && round.deadlineAt && (
-        <MatchClock
-          key={round.deadlineAt}
-          clock={clock}
-          deadline={round.deadlineAt}
-          duration={duration}
-          sound={sound}
-          onExpired={() => {
-            setExpiryTick(performance.now());
-            session.refresh();
-          }}
-        />
-      )}
-      {active && locked && (
-        <div className="round-seal" aria-hidden="true">
-          <PilotReaction mood="locked" outfit={outfit} />
-        </div>
-      )}
-      <div className="match-question-heading">
+      <div className="duel-question-head">
+        {progress || <span />}
         <div className="match-question-meta">
           {round.category && (
             <span className="match-world-chip">
@@ -281,17 +282,59 @@ export function QuestionScreen({
             </span>
           )}
           <span>{label(difficultyLabels[question.difficulty])}</span>
-          <span>{label(phaseLabel)}</span>
+          <span className="match-sr">{label(phaseLabel)}</span>
         </div>
+        {active && !locked && round.deadlineAt && (
+          <MatchClock
+            key={round.deadlineAt}
+            clock={clock}
+            deadline={round.deadlineAt}
+            duration={duration}
+            sound={sound}
+            onExpired={() => {
+              setExpiryTick(performance.now());
+              session.refresh();
+            }}
+          />
+        )}
+        {active && locked && (
+          <div className="round-seal" aria-hidden="true">
+            <PilotReaction mood="locked" outfit={outfit} />
+          </div>
+        )}
+        {!active && resolution && (
+          <strong className="duel-phase">
+            <ResolutionIcon size={22} aria-hidden />{" "}
+            {label(
+              resolution.outcome === "CORRECT"
+                ? phaseLabel
+                : outcomeLabels[resolution.outcome],
+            )}
+          </strong>
+        )}
+      </div>
+      <div className="match-question-heading">
         <h1 ref={title} tabIndex={-1}>
           <PuzzleText text={question.text} />
         </h1>
-        {active && !locked && !closed && !pending && !action?.message && (
-          <p className="match-answer-hint">
-            {t("Wähle eine Antwort. Deine Auswahl wird direkt abgegeben.")}
-          </p>
-        )}
       </div>
+      <Renderer
+        question={question}
+        selected={selected}
+        correct={resolution?.correctOptionId ?? null}
+        closed={blocked}
+        busy={pending}
+        submitted={locked}
+        timedOut={resolution?.outcome === "TIMEOUT"}
+        choose={session.choose}
+        shortcuts={shortcuts}
+      />
+      {active && !locked && !closed && !pending && !action?.message && (
+        <p className="match-answer-hint">
+          <MousePointerClick size={20} aria-hidden />
+          {t("Wähle eine Antwort. Deine Auswahl wird direkt abgegeben.")}
+        </p>
+      )}
       {active && (
         <div className="match-submission">
           <p role="status">
@@ -362,17 +405,6 @@ export function QuestionScreen({
           </div>
         </section>
       )}
-      <Renderer
-        question={question}
-        selected={selected}
-        correct={resolution?.correctOptionId ?? null}
-        closed={blocked}
-        busy={pending}
-        submitted={locked}
-        timedOut={resolution?.outcome === "TIMEOUT"}
-        choose={session.choose}
-        shortcuts={shortcuts}
-      />
       {!active && resolution && score?.round?.roundId === round.id && (
         <ScoreBreakdown round={score.round} />
       )}

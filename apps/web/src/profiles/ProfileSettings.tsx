@@ -1,3 +1,13 @@
+import {
+  Check,
+  Download,
+  Eye,
+  LogIn,
+  RotateCcw,
+  ShieldCheck,
+  Trash2,
+  UserRoundPlus,
+} from "lucide-react";
 import { useI18n } from "../i18n/LanguageProvider";
 import { LanguageSelect } from "../i18n/LanguageSelect";
 import { useState } from "react";
@@ -24,8 +34,14 @@ const labels: Record<keyof ProfilePrivacy, string> = {
   joinedAt: "Beitrittsdatum öffentlich anzeigen",
 };
 
-export function ProfileSettingsPanel({ section, compact = false }: { section: string; compact?: boolean }) {
-  const { t,label } = useI18n();
+export function ProfileSettingsPanel({
+  section,
+  compact = false,
+}: {
+  section: string;
+  compact?: boolean;
+}) {
+  const { t, label } = useI18n();
   const { state } = useAuth();
   const player = usePlayer();
   if (section === "Sprache") return <LanguageSelect />;
@@ -37,17 +53,31 @@ export function ProfileSettingsPanel({ section, compact = false }: { section: st
     );
   if (state.status === "guest")
     return (
-      <p>
-        {t("Für kontobezogene Einstellungen kannst du dich")}{" "}
-        <Link to="/login">{t("anmelden")}</Link>.
-      </p>
+      <div className="settings-guest">
+        <ShieldCheck aria-hidden size={56} />
+        <h3>{t("Deine Privatsphäre")}</h3>
+        <p>
+          {t("Für kontobezogene Einstellungen kannst du dich")} {t("anmelden")}.
+        </p>
+        <div className="ds-actions">
+          <Link className="ds-button ds-button--primary" to="/login">
+            <LogIn aria-hidden size={18} />
+            {t("Anmelden")}
+          </Link>
+          <Link className="ds-button ds-button--outline" to="/register">
+            <UserRoundPlus aria-hidden size={18} />
+            {t("Konto erstellen")}
+          </Link>
+        </div>
+      </div>
     );
   if (!player.profile)
     return (
       <div>
         <p role={player.error || state.status === "error" ? "alert" : "status"}>
-          {player.error ? label(player.error) :
-            state.status === "error"
+          {player.error
+            ? label(player.error)
+            : state.status === "error"
               ? t("Die Sitzung konnte nicht geprüft werden.")
               : t("Kontodaten werden geladen …")}
         </p>
@@ -60,7 +90,13 @@ export function ProfileSettingsPanel({ section, compact = false }: { section: st
     );
   return (
     <SettingsForm
-      key={player.profile.id + ":" + section + ":" + player.profile.settings.language}
+      key={
+        player.profile.id +
+        ":" +
+        section +
+        ":" +
+        player.profile.settings.language
+      }
       profile={player.profile}
       section={section}
       compact={compact}
@@ -112,29 +148,40 @@ function SettingsForm({
       >
         {privateSection ? (
           <>
+            <div className="settings-privacy">
+              <h3>{t("Was sehen andere?")}</h3>
+              <Link
+                className="ds-button ds-button--outline ds-button--sm"
+                to="/profile?vorschau=1"
+              >
+                <Eye size={16} aria-hidden />
+                {t("Öffentliche Ansicht prüfen")}
+              </Link>
+            </div>
             {(Object.keys(labels) as (keyof ProfilePrivacy)[])
-              .filter((key) => !compact || ["publicProfile", "bio", "joinedAt"].includes(key))
+              .filter(
+                (key) =>
+                  !compact ||
+                  ["publicProfile", "bio", "joinedAt"].includes(key),
+              )
               .map((key) => (
-              <label className="profile-checkbox" key={key}>
-                <input
-                  type="checkbox"
-                  checked={privacy[key]}
-                  disabled={
-                    key !== "publicProfile" &&
-                    (!privacy.publicProfile ||
-                      (key === "signature" && !privacy.interests))
-                  }
-                  onChange={(event) => {
-                    setPrivacy({ ...privacy, [key]: event.target.checked });
-                    setSaved(false);
-                  }}
-                />
-                {label(labels[key])}
-              </label>
-            ))}
-            <Link to="/profile?vorschau=1">
-              {t("Öffentliche Ansicht prüfen")}
-            </Link>
+                <label className="profile-checkbox" key={key}>
+                  <input
+                    type="checkbox"
+                    checked={privacy[key]}
+                    disabled={
+                      key !== "publicProfile" &&
+                      (!privacy.publicProfile ||
+                        (key === "signature" && !privacy.interests))
+                    }
+                    onChange={(event) => {
+                      setPrivacy({ ...privacy, [key]: event.target.checked });
+                      setSaved(false);
+                    }}
+                  />
+                  {label(labels[key])}
+                </label>
+              ))}
           </>
         ) : gameplay ? (
           <TopicPicker
@@ -163,6 +210,9 @@ function SettingsForm({
               />
               {t("Wissensinteressen auf meinem Dashboard anzeigen")}
             </label>
+            <Link className="settings-profile-link" to="/profile?bearbeiten=1">
+              {t("Profil bearbeiten")}
+            </Link>
           </>
         )}
         {action.error && <p role="alert">{localizedMessage(action.error)}</p>}
@@ -174,21 +224,23 @@ function SettingsForm({
             {t("Inzwischen wurde ein neuer Kontostand geladen.")}
           </p>
         )}
-        <div className="ds-actions">
+        <div className="ds-actions settings-save">
           <button
             className="ds-button ds-button--primary"
             disabled={player.busy || revision !== profile.revision}
           >
+            <Check size={18} aria-hidden />
             {t("Einstellungen speichern")}
           </button>
           <button
             type="button"
-            className="ds-button ds-button--outline"
+            className="ds-button ds-button--ghost"
             onClick={() => {
               reset(profile);
               setSaved(false);
             }}
           >
+            <RotateCcw size={18} aria-hidden />
             {t("Aktuellen Stand übernehmen")}
           </button>
         </div>
@@ -232,13 +284,15 @@ function AccountData({ owner }: { owner: string }) {
           disabled={exportAction.pending}
           onClick={download}
         >
+          <Download size={18} aria-hidden />
           {t("Kontodaten als JSON exportieren")}
         </button>
         <button
           type="button"
-          className="ds-button ds-button--outline"
+          className="ds-button ds-button--danger"
           onClick={() => setConfirm(true)}
         >
+          <Trash2 size={18} aria-hidden />
           {t("Konto löschen")}
         </button>
       </div>
@@ -299,7 +353,7 @@ function AccountData({ owner }: { owner: string }) {
               <p role="alert">{localizedMessage(deleteAction.error)}</p>
             )}
             <button
-              className="ds-button ds-button--primary"
+              className="ds-button ds-button--danger"
               disabled={deleteAction.pending}
             >
               {t("Konto endgültig löschen")}

@@ -15,7 +15,12 @@ import {
   Hourglass,
   RefreshCw,
   Scissors,
-  Trophy,
+  UserMinus,
+  Lightbulb,
+  MousePointerClick,
+  RotateCcw,
+  LayoutGrid,
+  Coins,
   UsersRound,
   X,
 } from "lucide-react";
@@ -107,6 +112,9 @@ export function ShowPlayers({
               frame.phase !== "CANCELLED" && (
                 <Button
                   variant="ghost"
+                  className="ds-button--sm"
+                  aria-label={t("Entfernen")}
+                  title={t("Entfernen")}
                   disabled={busy}
                   onClick={() => {
                     if (
@@ -119,7 +127,7 @@ export function ShowPlayers({
                       void act({ kind: "kick", seat: player.id });
                   }}
                 >
-                  {t("Entfernen")}
+                  <UserMinus size={18} aria-hidden />
                 </Button>
               )}
           </li>
@@ -143,7 +151,7 @@ function ShowClock({ frame, seconds }: { frame: ShowFrame; seconds: number }) {
         role="timer"
         aria-label={t("{count} Sekunden verbleibend", { count: seconds })}
       >
-        {seconds} {t("s")}
+        {seconds} <small>{t("s")}</small>
       </span>
       <TimeDial fraction={(seconds * 1000) / frame.timer.total} />
     </div>
@@ -243,22 +251,29 @@ export function ShowRound({
     >
       <header className="show-round-head">
         <span>
-          {t("Stufe {level}", { level: frame.round })} / {showLevels.length}
+          {t("Stufe {level}", { level: frame.round })} {t("von")}{" "}
+          {showLevels.length}
         </span>
         {frame.phase === "QUESTION" && !frame.submitted && (
           <ShowClock frame={frame} seconds={seconds} />
         )}
+        {frame.reveal && frame.reveal.ownCorrect !== null && (
+          <strong className="duel-phase">
+            {frame.reveal.ownCorrect ? (
+              <Check size={22} aria-hidden />
+            ) : (
+              <X size={22} aria-hidden />
+            )}
+            {t(frame.reveal.ownCorrect ? "Richtig" : "Falsch")}
+          </strong>
+        )}
       </header>
       {frame.paused && <p role="status">{t("Spiel pausiert")}</p>}
       <h1 ref={title} tabIndex={-1}>
-        <PuzzleText text={question?.text ?? t("Frage wird geladen")} />
+        <span>
+          <PuzzleText text={question?.text ?? t("Frage wird geladen")} />
+        </span>
       </h1>
-      {me?.status !== "ACTIVE" && <p>{t("Du schaust zu.")}</p>}
-      {frame.submitted && !frame.reveal && (
-        <p role="status">
-          {t("Antwort gespeichert. Warte auf die Auflösung.")}
-        </p>
-      )}
       <div className="show-answers">
         {question?.options.map((option, index) => {
           const hidden = frame.hidden.includes(option.id);
@@ -293,15 +308,36 @@ export function ShowRound({
               <span>
                 <PuzzleText text={hidden ? "—" : option.text} />
               </span>
-              {correct ? (
-                <Check size={20} aria-label={t("Richtig")} />
-              ) : frame.reveal && selected ? (
-                <X size={20} aria-label={t("Falsch")} />
-              ) : null}
+              {(correct || (frame.reveal && selected)) && (
+                <span className="show-check">
+                  {correct ? (
+                    <Check size={20} aria-label={t("Richtig")} />
+                  ) : (
+                    <X size={20} aria-label={t("Falsch")} />
+                  )}
+                  {option.text.length <= 12 && (
+                    <small aria-hidden>
+                      {t(correct ? "Richtig" : "Falsch")}
+                    </small>
+                  )}
+                </span>
+              )}
             </button>
           );
         })}
       </div>
+      {answering && (
+        <p className="show-feedback">
+          <MousePointerClick size={20} aria-hidden />
+          {t("Wähle eine Antwort. Deine Auswahl wird direkt abgegeben.")}
+        </p>
+      )}
+      {me?.status !== "ACTIVE" && <p>{t("Du schaust zu.")}</p>}
+      {frame.submitted && !frame.reveal && (
+        <p role="status" className="show-feedback">
+          {t("Antwort gespeichert. Warte auf die Auflösung.")}
+        </p>
+      )}
       {frame.audience && (
         <section className="show-audience">
           <h2>{t("Simuliertes Publikum")}</h2>
@@ -323,17 +359,20 @@ export function ShowRound({
       {frame.reveal && question && solution && (
         <p
           role="status"
-          className="show-explanation"
+          className="show-explanation show-feedback"
           lang={frame.reveal.language}
         >
-          <PuzzleText
-            text={briefExplanation(
-              frame.reveal.explanation,
-              solution.text,
-              frame.reveal.language ?? "en",
-              question.text,
-            )}
-          />
+          <Lightbulb size={22} aria-hidden />
+          <span>
+            <PuzzleText
+              text={briefExplanation(
+                frame.reveal.explanation,
+                solution.text,
+                frame.reveal.language ?? "en",
+                question.text,
+              )}
+            />
+          </span>
         </p>
       )}
       {frame.settings.jokers && me?.status === "ACTIVE" && (
@@ -346,6 +385,7 @@ export function ShowRound({
             const Icon = jokerIcons[joker];
             return (
               <Button
+                className="ds-button--sm"
                 key={joker}
                 variant="outline"
                 disabled={
@@ -362,6 +402,12 @@ export function ShowRound({
         </fieldset>
       )}
       <div className="ds-actions">
+        {me && (
+          <strong className="show-coins">
+            <Coins size={18} aria-hidden />
+            {gameCoins(me.correct, 0)} {t("Coins")}
+          </strong>
+        )}
         {bankable && (
           <Button
             variant="outline"
@@ -373,17 +419,6 @@ export function ShowRound({
           >
             <Flag size={16} aria-hidden="true" />{" "}
             {t("Stufe sichern und aussteigen")}
-          </Button>
-        )}
-        {frame.host && (
-          <Button
-            variant="ghost"
-            disabled={busy || !connected}
-            onClick={() =>
-              void act({ kind: frame.paused ? "resume" : "pause" })
-            }
-          >
-            {t(frame.paused ? "Spiel fortsetzen" : "Spiel pausieren")}
           </Button>
         )}
       </div>
@@ -416,7 +451,11 @@ export function ShowResults({
     title.current?.focus();
   }, []);
   return (
-    <section className="show-panel show-results" data-jackpot={jackpot}>
+    <section
+      className="show-panel show-results"
+      data-complete={frame.phase === "RESULTS" || undefined}
+      data-jackpot={jackpot}
+    >
       {jackpot && (
         <div className="show-fireworks" aria-hidden="true">
           <i />
@@ -425,7 +464,7 @@ export function ShowResults({
           <b />
         </div>
       )}
-      <Trophy size={42} aria-hidden="true" />
+      {frame.phase === "CANCELLED" && <Flag size={52} aria-hidden />}
       <h1 ref={title} tabIndex={-1}>
         {t(
           frame.phase === "CANCELLED"
@@ -453,11 +492,11 @@ export function ShowResults({
       <div className="ds-actions result-actions">
         {frame.host && (
           <Button disabled={busy} onClick={() => void act({ kind: "rematch" })}>
-            {t("Revanche")}
+            <RotateCcw size={20} aria-hidden /> {t("Revanche")}
           </Button>
         )}
         <Link className="ds-button ds-button--outline" to="/play">
-          {t("Spielmodi")}
+          <LayoutGrid size={20} aria-hidden /> {t("Spielmodi")}
         </Link>
       </div>
       {frame.phase === "RESULTS" && <MatchReward coins={coins} />}

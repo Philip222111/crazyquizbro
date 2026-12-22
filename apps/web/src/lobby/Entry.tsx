@@ -117,20 +117,22 @@ export function JoinCard({
       }}
     >
       <LobbyArt mode="join" />
-      <h3>
-        <button
-          type="button"
-          className="focus-code"
-          onClick={() => {
-            field.current?.focus();
-            field.current?.select();
-          }}
-          disabled={busy}
-        >
-          <LogIn aria-hidden="true" />
-          {t("Mit Code beitreten")}
-        </button>
-      </h3>
+      <div className="entry-intro">
+        <h2>
+          <button
+            type="button"
+            className="focus-code"
+            onClick={() => {
+              field.current?.focus();
+              field.current?.select();
+            }}
+            disabled={busy}
+          >
+            {t("Mit Code beitreten")}
+          </button>
+        </h2>
+        <p>{t("Hast du eine Einladung erhalten?")}</p>
+      </div>
       <label>
         {t("Lobby-Code oder Einladungslink")}
         <input
@@ -168,6 +170,7 @@ export function JoinCard({
         type="submit"
         disabled={busy || !joining}
       >
+        <LogIn size={19} aria-hidden />
         {t("Lobby beitreten")}
       </Button>
     </form>

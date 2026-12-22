@@ -49,8 +49,11 @@ body > [role="status"]:first-child {
 }
 /* Keep the trophy to the right when portrait framing crops the edges.
    Never pan beyond the left edge of a wide image. */
-.env-plate:is([data-scene="ranked"], [data-scene="leaderboard"]) .env-framing {
-  translate: min(0px, calc(78cqw - 50%)) -50%;
+@media (aspect-ratio < 1) {
+  .env-plate:is([data-scene="ranked"], [data-scene="leaderboard"])
+    .env-framing {
+    translate: min(0px, calc(78cqw - 50%)) -50%;
+  }
 }
 .env-image {
   background: var(--plate) center / 100% 100% no-repeat;
@@ -58,20 +61,24 @@ body > [role="status"]:first-child {
 .env-image[data-pan="true"] {
   animation: env-pan var(--pan) ease-in-out alternate infinite;
 }
+
 .env-plate::after {
   content: "";
   background:
     linear-gradient(
-      to bottom,
-      light-dark(#f5f5fc5c, #08091e3d),
-      transparent 36%,
-      light-dark(#f4f4fc3b, #06091c21) 80%,
-      light-dark(#f4f4fc61, #08091e4d)
+      180deg,
+      rgba(6, 6, 28, 0.44),
+      rgba(7, 7, 33, 0.15) 42%,
+      rgba(6, 5, 26, 0.3)
     ),
-    light-dark(rgb(246 247 255 / 0.76), rgb(7 9 30 / var(--shade)));
+    light-dark(rgb(246 247 255 / 76%), rgb(6 7 31 / var(--veil, 0)));
 }
-.environment[data-quiet="true"] .env-plate::after {
-  background: rgb(6 8 26 / 0.79);
+.environment[data-quiet="true"] {
+  --veil: 0.46;
+}
+:is(.match-shell, .show-studio):has(.game-room)
+  .environment[data-quiet="true"] {
+  --veil: 0.24;
 }
 .env-image i {
   display: block;
@@ -274,124 +281,11 @@ body > [role="status"]:first-child {
 
 /* Keep the same component geometry and let the illustration show through the
    scene-facing surfaces. Only apply after the first successful decode. */
-.app-frame:has(> .environment) .app-top {
-  background: color-mix(in srgb, var(--background) 72%, transparent);
-}
 .app-frame:has(> .environment) .flight :is(.sky, .lobby-rocket) {
   display: none;
 }
-.app-frame:has(> .environment) .flight .bay-frame {
-  opacity: 0.34;
-}
-.app-frame:has(> .environment) .flight .bay-floor {
-  opacity: 0.55;
-}
-.app-frame:has(> .environment)
-  :is(
-    .core-modes .mode-card,
-    .ds-world,
-    .core-configuration .core-setup,
-    .ds-card,
-    .dressing,
-    .item-tile
-  ) {
-  background-color: color-mix(in srgb, var(--surface) 82%, transparent);
-}
-.app-frame:has(> .environment) .core-page .core-configuration .core-setup {
-  background: linear-gradient(
-    105deg,
-    color-mix(in srgb, var(--surface) 89%, transparent),
-    color-mix(in srgb, var(--surface) 72%, transparent)
-  );
-}
-.app-frame:has(> .environment) .core-page .core-configuration .mode-entry,
-.app-frame:has(> .environment) .core-page .core-configuration .lobby-entry,
-.app-frame:has(> .environment) .core-standings > .ds-card {
-  background: linear-gradient(120deg, var(--card), var(--surface) 60%);
-}
-.app-frame:has(> .environment)
-  :is(.rank-heading, .core-play[data-overview="false"] .play-title) {
-  position: relative;
-  isolation: isolate;
-}
-.app-frame:has(> .environment)
-  :is(.rank-heading, .core-play[data-overview="false"] .play-title)::before {
-  content: "";
-  position: absolute;
-  inset: -0.5rem -0.65rem;
-  z-index: -1;
-  background: linear-gradient(
-    105deg,
-    var(--background),
-    color-mix(in srgb, var(--background) 86%, transparent) min(22rem, 82%),
-    transparent
-  );
-  border-radius: var(--radius);
-  pointer-events: none;
-}
-.app-frame:has(> .environment) .mode-entry::before {
-  opacity: 0.2;
-}
-.app-frame:has(> .environment)
-  :is(.core-page, .market, .app-page)
-  > :is(h1, .shop-top, .dash-section-head, .core-filter) {
-  text-shadow:
-    0 1px 5px light-dark(#fff, #07091c),
-    0 1px 14px light-dark(#fff, #06071a);
-}
-.app-frame:has(> .environment)
-  .core-page
-  .core-modes
-  .mode-card:is(:hover, :focus-visible, [aria-current]) {
-  background: color-mix(in srgb, var(--mode-accent) 11%, var(--surface));
-}
-.app-frame:has(> .environment)
-  .app-page[data-layout="auth"]
-  > .ds-stack:has(> .auth-card)::after {
-  background: transparent;
-  border-color: transparent;
-}
-.app-frame:has(> .environment) .mode-entry > p {
-  color: var(--text);
-}
-.app-frame:has(> .environment) .core-home .dash-section-head a,
-.app-frame:has(> .environment) .shop-top > a {
-  color: var(--text);
-}
-.app-frame:has(> .environment) .core-world-heading {
-  position: relative;
-  isolation: isolate;
-}
-.app-frame:has(> .environment) .core-world-heading::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  inset: -2.5rem 0 -2.5rem -10rem;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    black 9rem,
-    black 75%,
-    transparent
-  );
-  background: radial-gradient(
-    ellipse 100% 60% at 32% 50%,
-    color-mix(in srgb, var(--background) 82%, transparent) 32%,
-    transparent 84%
-  );
-}
-.app-frame:has(> .environment) .core-world-heading :is(p, a, label) {
-  color: var(--text);
-}
-@media (min-width: 64rem) {
-  .app-frame:has(> .environment) .core-friends > .ds-card:has(> a) {
-    background: linear-gradient(
-      100deg,
-      color-mix(in srgb, var(--surface) 92%, transparent) 16rem,
-      color-mix(in srgb, var(--surface) 23%, transparent) 46%
-    );
-  }
+.app-frame:has(> .environment) .flight :is(.bay-frame, .bay-floor) {
+  opacity: 0.08;
 }
 @media (prefers-reduced-motion: reduce) {
   .environment *,

@@ -2,6 +2,8 @@ import { useI18n } from "../i18n/LanguageProvider";
 import { useState } from "react";
 import { api, ApiClientError, object } from "../api-client";
 import { useAuth } from "../auth/AuthProvider";
+import { ProfileAvatar } from "./ProfileArt";
+import { Flag } from "lucide-react";
 import { Button, Dialog } from "../components/ui";
 import { useRead } from "../app/useRead";
 import "./profiles.css";
@@ -37,8 +39,10 @@ function options(value: unknown) {
 export function ReportProfile({
   id,
   social = false,
+  avatar,
 }: {
   id: string;
+  avatar?: string;
   social?: boolean;
 }) {
   const { state } = useAuth();
@@ -53,6 +57,7 @@ export function ReportProfile({
       key={state.user.id + id}
       owner={state.user.id}
       id={id}
+      avatar={avatar}
       social={social}
     />
   );
@@ -62,7 +67,9 @@ function Report({
   owner,
   id,
   social,
+  avatar,
 }: {
+  avatar?: string;
   owner: string;
   id: string;
   social: boolean;
@@ -99,7 +106,8 @@ function Report({
   return (
     <>
       <Button
-        variant="outline"
+        variant={social ? "outline" : "ghost"}
+        className="ds-button--sm"
         onClick={() => {
           setMessage("");
           setSelection("");
@@ -107,6 +115,7 @@ function Report({
           setOpen(true);
         }}
       >
+        <Flag size={17} aria-hidden />
         {title}
       </Button>
       {!open && message && <p role="status">{label(message)}</p>}
@@ -272,9 +281,12 @@ function Report({
                 <small>{t("Du hast diesen Namen bereits gemeldet.")}</small>
               )}
               {name && selected === "NAME" ? (
-                <p className="profile-bio">
-                  <bdi>{name.displayName}</bdi> <bdi>@{name.username}</bdi>
-                </p>
+                <div className="profile-reported">
+                  {avatar && <ProfileAvatar avatar={avatar} size={56} />}
+                  <div>
+                    <bdi>{name.displayName}</bdi> <bdi>@{name.username}</bdi>
+                  </div>
+                </div>
               ) : (
                 <label>
                   {t("Beschreibung")}
@@ -292,9 +304,20 @@ function Report({
                 </label>
               )}
               {message && <p role="alert">{label(message)}</p>}
-              <Button type="submit" loading={busy}>
-                {t("Meldung senden")}
-              </Button>
+              <div className="ds-actions">
+                <Button
+                  variant="outline"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setOpen(false)}
+                >
+                  {t("Abbrechen")}
+                </Button>
+                <Button type="submit" variant="danger" loading={busy}>
+                  <Flag size={17} aria-hidden />
+                  {t("Meldung senden")}
+                </Button>
+              </div>
             </form>
           ))}
       </Dialog>

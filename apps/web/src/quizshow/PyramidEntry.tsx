@@ -5,7 +5,7 @@ import type { PublicShow } from "@mindclash/shared/quizshow";
 import { Button, Card } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { errorLabel, uncertain } from "../match/api";
-import { RefreshCw, Users } from "lucide-react";
+import { Plus, RefreshCw, Users } from "lucide-react";
 import {
   JoinCard,
   JoinShortcut,
@@ -103,17 +103,11 @@ export function PyramidEntry({
 
   return (
     <Card className="core-panel core-setup lobby-entry">
-      <div className="core-setup-head">
-        <h2>{t("Pyramide")}</h2>
-        <p>{t("15 Stufen · 1 bis 10 Spieler")}</p>
-      </div>
-      <p>
-        {t(
-          "Beantworte jede Frage für dich. Sichere deine Stufe oder spiele weiter um den Jackpot.",
-        )}
-      </p>
       {directory?.resume && (
-        <Link className="resume-room ds-button ds-button--outline" to={"/quizshow/" + directory.resume}>
+        <Link
+          className="resume-room ds-button ds-button--outline"
+          to={"/quizshow/" + directory.resume}
+        >
           {t("Zurück zur Lobby")} →
         </Link>
       )}
@@ -121,7 +115,10 @@ export function PyramidEntry({
         {!initialCode && <JoinShortcut />}
         <section className="entry-tile">
           <LobbyArt mode="pyramid" />
-          <h3>{t("Lobby erstellen")}</h3>
+          <div className="entry-intro">
+            <h2>{t("Eigene Lobby")}</h2>
+            <p>{t("15 Stufen · 1 bis 10 Spieler")}</p>
+          </div>
           <fieldset className="core-form" disabled={busy}>
             {language === "en" && <OpenTriviaCredit />}
             <p className="visibility-hint">
@@ -136,6 +133,7 @@ export function PyramidEntry({
             disabled={busy || languageBusy}
             onClick={() => void enter()}
           >
+            <Plus aria-hidden size={19} />
             {t("Lobby erstellen")}
           </Button>
         </section>
@@ -188,6 +186,11 @@ export function PyramidEntry({
             <p>{t("Keine offenen Lobbys.")}</p>
           ))}
       </section>
+      <p className="show-entry-help">
+        {t(
+          "Beantworte jede Frage für dich. Sichere deine Stufe oder spiele weiter um den Jackpot.",
+        )}
+      </p>
       {error && <p role="alert">{label(error)}</p>}
     </Card>
   );

@@ -1,6 +1,20 @@
+.ds-dialog[data-size]:has(.invite-friends) {
+  --dialog-width: 614px;
+  --dialog-gutter: clamp(14px, 3vw, 32px);
+  background: var(--panel-fill);
+  border: 1px solid var(--panel-edge);
+  border-radius: 24px;
+}
+.ds-dialog[data-size]:has(.invite-friends) .ds-dialog-heading {
+  border: none;
+  padding-top: clamp(12px, 2vw, 27px);
+  padding-bottom: 0;
+}
+.ds-dialog[data-size] .invite-friends {
+  padding-block: 6px 22px;
+}
 .room-invite-button {
   width: 100%;
-  border-color: var(--primary-light);
 }
 .invite-friends {
   grid-template-columns: minmax(0, 1fr);
@@ -14,7 +28,9 @@
   align-items: center;
   padding-inline: 0.85rem;
   border: 1px solid var(--control-border);
-  border-radius: var(--radius);
+  border-radius: 12px;
+  background: #0e1023;
+  min-height: 50px;
   color: var(--primary-light);
 }
 .invite-search:focus-within {
@@ -34,11 +50,12 @@
 }
 .invite-friends ul {
   margin: 0;
-  padding: 0.25rem;
+  padding: 0;
 }
 .invite-friends li {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  min-height: 81px;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) minmax(138px, auto);
   align-items: center;
   gap: 0.65rem;
   padding-block: 0.85rem;
@@ -50,7 +67,7 @@
   font-size: var(--text-sm);
 }
 .invite-friends strong {
-  font-size: 1rem;
+  font-size: 17px;
   color: var(--text);
 }
 .invite-initial {
@@ -66,18 +83,38 @@
   margin: 0;
   color: var(--muted);
 }
-.invite-friends [role="status"],
-.invite-friends [data-status="online"] {
+.invite-friends [role="status"] {
   color: var(--success);
 }
 .invite-friends [role="alert"] {
   color: var(--danger);
 }
-@media (max-width: 30rem) {
+
+.invite-friends li:last-child {
+  border-bottom: none;
+}
+.invite-friends li [data-status] {
+  color: var(--muted);
+  font-size: 14px;
+}
+.invite-friends li [data-status="online"] {
+  color: var(--success);
+}
+.invite-friends li [data-status="busy"] {
+  color: #c0afff;
+}
+.invite-friends li .ds-button {
+  grid-column: 4;
+  min-width: min(100%, 138px);
+}
+@media (max-width: 33rem) {
   .invite-friends li {
     grid-template-columns: 44px minmax(0, 1fr);
   }
-  .invite-friends .ds-button {
+  .invite-friends li [data-status] {
+    grid-column: 2;
+  }
+  .invite-friends li .ds-button {
     grid-column: 1 / -1;
   }
 }

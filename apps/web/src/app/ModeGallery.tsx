@@ -1,3 +1,5 @@
+import { useAuth } from "../auth/AuthProvider";
+import { Button, IconButton } from "../components/ui";
 import { ModeBest } from "../training/Progress";
 import { useLearning } from "../training/useLearning";
 import {
@@ -5,7 +7,11 @@ import {
   ArrowRight,
   Bot,
   Lightbulb,
-  Play,
+  CircleHelp,
+  Check,
+  ChevronRight,
+  X,
+  LockKeyhole,
   Pyramid,
   Swords,
   Trophy,
@@ -18,23 +24,18 @@ import { modeNames, type Mode } from "./playMode";
 import "./mode-gallery.css";
 
 export const modes = [
-  ["pyramid", modeNames.pyramid, "1–10 Spieler · 15 Stufen", Pyramid, "Konto"],
-  ["training", modeNames.training, "Solo oder 1–3 Bots", Bot, "Gast"],
-  [
-    "unranked",
-    modeNames.unranked,
-    "Freies Duell · 1v1 bis 4v4",
-    Swords,
-    "Konto",
-  ],
-  [
-    "ranked",
-    modeNames.ranked,
-    "Mit Rangpunkten · 1v1 bis 4v4",
-    Trophy,
-    "Öffentliches Profil",
-  ],
+  ["training", modeNames.training, "Solo oder gegen 1–3 Bots", Bot],
+  ["unranked", modeNames.unranked, "1v1 bis 4v4 · Ohne Wertung", Swords],
+  ["ranked", modeNames.ranked, "1v1 bis 4v4 · Mit Wertung", Trophy],
+  ["pyramid", modeNames.pyramid, "1–10 Spieler · 15 Stufen", Pyramid],
 ] as const;
+
+const guideText = {
+  pyramid: "Beantworte 15 Fragen und sichere deinen Gewinn rechtzeitig.",
+  training: "Spiele allein oder gegen Bots. Du kannst als Gast starten.",
+  unranked: "Spiele im Team oder erstelle eine private Lobby.",
+  ranked: "Sammle mit einem öffentlichen Profil Rangpunkte.",
+} as const;
 
 function useAvailableModes() {
   const features = useCoreFeatures();
@@ -45,6 +46,14 @@ function useAvailableModes() {
 
 export function ModeHeading({ selected }: { selected?: Mode }) {
   const guide = useRef<HTMLDetailsElement>(null);
+  const { t } = useI18n();
+  const { state } = useAuth();
+  function closeGuide() {
+    if (guide.current) {
+      guide.current.open = false;
+      guide.current.querySelector("summary")?.focus();
+    }
+  }
   useEffect(() => {
     function dismiss(event: Event) {
       const panel = guide.current;
@@ -62,14 +71,15 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
       document.removeEventListener("focusin", dismiss);
     };
   }, []);
-  const { t } = useI18n();
-  const available = useAvailableModes();
+  const available = useAvailableModes().sort(
+    ([a], [b]) => Number(b === "pyramid") - Number(a === "pyramid"),
+  );
   const { online, training } = useCoreFeatures();
   return (
     <header className="play-title">
       {selected && online && (
         <Link to="/play">
-          <ArrowLeft size={18} aria-hidden="true" />
+          <ArrowLeft size={20} aria-hidden="true" />
           {t("Modus wechseln")}
         </Link>
       )}
@@ -79,13 +89,12 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
         className="play-guide"
         onKeyDown={(event) => {
           if (event.key === "Escape" && event.currentTarget.open) {
-            event.currentTarget.open = false;
-            event.currentTarget.querySelector("summary")?.focus();
+            closeGuide();
           }
         }}
       >
         <summary className="ds-button ds-button--outline">
-          <Play aria-hidden="true" size={15} fill="currentColor" />
+          <CircleHelp aria-hidden="true" size={19} />
           {t("So spielst du")}
         </summary>
         <div
@@ -94,7 +103,18 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
           role="region"
           aria-label={t("So spielst du")}
         >
-          {training && online && (
+          <div className="guide-heading">
+            <h2>{t("So spielst du")}</h2>
+            <IconButton
+              variant="outline"
+              className="ds-button--sm"
+              label={t("Schliessen")}
+              onClick={closeGuide}
+            >
+              <X aria-hidden size={19} />
+            </IconButton>
+          </div>
+          {state.status === "guest" && training && online && (
             <p>
               {t(
                 "Wähle Training für eine Runde als Gast oder melde dich für ein Duell an.",
@@ -102,11 +122,11 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
             </p>
           )}
           <ul>
-            {available.map(([id, title, description, Icon]) => (
+            {available.map(([id, title]) => (
               <li key={id} data-choice={id}>
-                <Icon aria-hidden="true" size={22} />
+                <span className="choice-art" aria-hidden="true" />
                 <span>
-                  <strong>{t(title)}</strong> · {t(description)}
+                  <strong>{t(title)}</strong> {t(guideText[id])}
                 </span>
               </li>
             ))}
@@ -116,6 +136,10 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
               "Im Duell zählt deine erste Antwort. Die Auflösung erscheint, sobald alle geantwortet haben oder die Zeit abläuft.",
             )}
           </p>
+          <Button onClick={closeGuide}>
+            {t("Modus wählen")}
+            <ArrowRight size={18} aria-hidden />
+          </Button>
         </div>
       </details>
     </header>
@@ -124,11 +148,31 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
 
 export function ModeGallery({ selected }: { selected?: Mode }) {
   const stats = useLearning(!selected);
+  const { state } = useAuth();
+  const guest = state.status !== "authenticated";
   const { t } = useI18n();
+  const tag = {
+    training: guest ? t("Ohne Konto spielbar") : t("In deinem Tempo"),
+    unranked: guest ? t("Mit Konto") : t("Freies Duell"),
+    ranked: guest ? t("Öffentliches Profil nötig") : t("Ranglistenduell"),
+    pyramid: guest ? t("Mit Konto") : t("Quizshow"),
+  };
+  const rail = {
+    training: t("Solo oder 1–3 Bots"),
+    unranked: t("Ohne Wertung"),
+    ranked: t("Mit Wertung"),
+    pyramid: t("1–10 Spieler"),
+  };
+  const cta = {
+    training: guest ? t("Zum Gasttraining") : t("Training einrichten"),
+    unranked: t("Zum Duell"),
+    ranked: t("Zum Ranglistenduell"),
+    pyramid: t("Zur Pyramide"),
+  };
   const available = useAvailableModes();
   return (
     <div className="core-modes mode-gallery" data-count={available.length}>
-      {available.map(([id, title, description, , requirement]) => (
+      {available.map(([id, title, description]) => (
         <Link
           key={id}
           data-choice={id}
@@ -139,15 +183,30 @@ export function ModeGallery({ selected }: { selected?: Mode }) {
           <span className="choice-art" aria-hidden="true" />
           <div className="choice-copy">
             <h2>{t(title)}</h2>
-            <p>{t(description)}</p>
+            {!selected && <div className="mode-kicker">{tag[id]}</div>}
+            <p>{selected ? rail[id] : t(description)}</p>
             {!selected && <ModeBest id={id} value={stats.value} />}
-            {!selected && id !== "ranked" && (
-              <p className="choice-effect">{t("Ohne Rangpunkte")}</p>
-            )}
           </div>
-          {!selected && (
-            <span className="choice-start">
-              {t(requirement)} <ArrowRight size={18} aria-hidden />
+          {selected ? (
+            selected === id ? (
+              <Check size={19} aria-hidden />
+            ) : (
+              <ChevronRight size={19} aria-hidden />
+            )
+          ) : (
+            <span
+              className={
+                "choice-start ds-button ds-button--" +
+                (guest && id === "training" ? "primary" : "outline")
+              }
+            >
+              {guest && id !== "training" && (
+                <LockKeyhole size={19} aria-hidden />
+              )}
+              {guest && id !== "training" ? t("Anmelden") : cta[id]}
+              {(!guest || id === "training") && (
+                <ArrowRight size={18} aria-hidden />
+              )}
             </span>
           )}
         </Link>
@@ -158,12 +217,17 @@ export function ModeGallery({ selected }: { selected?: Mode }) {
 
 export function ModeTip() {
   const { t } = useI18n();
+  const { state } = useAuth();
+  const { training } = useCoreFeatures();
   return (
     <p className="play-tip">
       <Lightbulb size={22} aria-hidden="true" />
       <span>
-        <b>{t("Tipp")} · </b>
-        {t("Im Duell zählt neben Tempo auch Genauigkeit.")}
+        {state.status === "guest" && training
+          ? t(
+              "Als Gast kannst du direkt trainieren. Für Online-Duelle brauchst du ein Konto.",
+            )
+          : t("Im Duell zählt neben Tempo auch Genauigkeit.")}
       </span>
     </p>
   );

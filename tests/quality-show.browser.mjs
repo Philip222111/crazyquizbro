@@ -152,6 +152,30 @@ test(
     await page.locator(".show-clock").waitFor();
     await page.evaluate((next) => window.sendFrame(next), frame);
     assert.equal(await page.locator(".show-players li").count(), 10);
+    const arena = (selector) => page.locator(selector).boundingBox();
+    const narrowStage = await arena(".show-stage");
+    const narrowLadder = await arena(".show-ladder");
+    assert.ok(narrowLadder.y >= narrowStage.y + narrowStage.height);
+    assert.ok(narrowStage.x + narrowStage.width <= 320);
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      320,
+    );
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const stage = await arena(".show-stage");
+    const ladder = await arena(".show-ladder");
+    assert.ok(stage.x + stage.width <= ladder.x);
+    assert.ok(ladder.y < stage.y + stage.height);
+    assert.ok(ladder.y + ladder.height <= 900);
+    const answers = await page
+      .locator(".show-answer")
+      .evaluateAll((buttons) =>
+        buttons.map((button) => button.getBoundingClientRect().toJSON()),
+      );
+    assert.equal(answers[0].y, answers[1].y);
+    assert.ok(answers[0].bottom < answers[2].top);
+    assert.ok(answers[0].right < answers[1].left);
+    await page.setViewportSize({ width: 320, height: 740 });
     const roster = () => page.evaluate(() => window.rosterRenders);
     const count = await roster();
     assert.ok(count > 0);

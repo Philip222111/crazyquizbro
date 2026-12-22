@@ -3,7 +3,18 @@ import type { ReactNode } from "react";
 import { ResponsiveStack } from "../components/layout";
 
 export type PageVariant =
-  "standard" | "dashboard" | "full" | "detail" | "settings" | "auth";
+  | "standard"
+  | "dashboard"
+  | "full"
+  | "detail"
+  | "settings"
+  | "auth"
+  | "profile"
+  | "profile-public"
+  | "profile-guest"
+  | "help"
+  | "system"
+  | "notice";
 
 export function PageLayout({
   title,

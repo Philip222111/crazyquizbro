@@ -100,16 +100,13 @@
   gap: 0.55rem;
   align-items: center;
   max-width: 100%;
-  background: var(--action-surface);
-  border: 1px solid var(--control-border);
-  border-radius: 2rem;
-  padding: 0.35rem 0.85rem;
+  min-height: var(--touch-target);
   color: var(--text);
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 1.25rem;
 }
 .pilot-name svg {
-  color: var(--bright);
+  color: #c2b3ff;
   flex: none;
 }
 .flight .flight-login {
@@ -144,9 +141,9 @@
   font: 700 var(--text-card) / 1.25 var(--font-display);
 }
 .locker span {
-  font: 750 1rem var(--font-display);
+  font: inherit;
   text-align: center;
-  min-width: 5rem;
+  min-width: 0;
 }
 .flight :focus-visible {
   outline: 3px solid var(--focus-ring);
@@ -230,30 +227,75 @@
 .app-body:has(.core-home) {
   overflow: clip;
 }
+
 .core-page.core-home {
-  max-inline-size: 102rem;
-  padding-inline: clamp(1.2rem, 4vw, 4.5rem);
+  max-inline-size: 90rem;
+  padding-inline: min(5.28vw, 4.75rem);
+  position: relative;
+  isolation: isolate;
+}
+.app-frame:has(> .environment) .core-home::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc((100% - 100vw) / 2);
+  background:
+    linear-gradient(
+      90deg,
+      #080b22c4,
+      rgba(8, 10, 34, 0.51) 24%,
+      transparent 49%
+    ),
+    linear-gradient(0deg, #09092277, transparent 35%);
 }
 .core-home .flight {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.54fr) minmax(0, 1fr);
   min-height: calc(
-    100svh - var(--chrome-height) - 4.5rem - var(--dock-clearance, 0px)
+    100svh - var(--chrome-height, 5rem) - var(--dock-clearance, 0px)
   );
-  background: transparent;
+  padding-block: clamp(1rem, 7.12svh, 4rem) clamp(1rem, 4.2svh, 2.375rem);
+  align-items: start;
+  row-gap: 1rem;
 }
-.app-body:has(> .trial-notice) .core-home .flight,
-body:has(> [role="status"]:first-child) .core-home .flight {
+.app-body:has(> .trial-notice) .core-home .flight {
   min-height: calc(
-    100svh - var(--chrome-height) - 6.5rem - var(--dock-clearance, 0px)
+    100svh - var(--chrome-height) - var(--dock-clearance, 0px) - 2rem
   );
 }
+
 .flight-center {
-  height: clamp(27rem, 71svh, 44rem);
+  height: clamp(27rem, 65svh, 36.5rem);
+  background: radial-gradient(closest-side, #bc91ee73, transparent);
   position: relative;
   isolation: isolate;
   min-width: 0;
 }
+.flight-center:not([data-new-outfit="true"]):not(:hover, :focus-within)
+  .suit-name {
+  opacity: 0;
+  pointer-events: none;
+}
+.flight-center .locker {
+  min-height: var(--touch-target);
+}
+@media (min-width: 1001px) {
+  .flight-center:not([data-new-outfit="true"]) .launch-site {
+    /* Center the visible artwork, accounting for the SVG's clear edges. */
+    inset: -5px 4px calc(1.4rem + 5px) -4px;
+  }
+  .flight-center:not([data-new-outfit="true"]) .pilot {
+    width: 88%;
+    height: 85%;
+    bottom: 10%;
+  }
+  .flight-center .dais {
+    width: 84%;
+  }
+}
 .flight-center .pilot {
   overflow: visible;
+  filter: drop-shadow(0 7px 4px #07051ab3);
 }
 .flight-center .dais {
   filter: drop-shadow(0 1px 8px #ff8259b3) drop-shadow(0 12px 20px #3224bdad);
@@ -284,127 +326,119 @@ body:has(> [role="status"]:first-child) .core-home .flight {
 }
 .flight .locker {
   bottom: 0;
-  inline-size: 13rem;
+  inline-size: min(100%, 11.6rem);
   white-space: normal;
   max-inline-size: 100%;
-  padding-inline: min(1.35rem, 5%);
+  padding-inline: min(1rem, 4%);
 }
+
 .lounge-panel,
 .flight-account {
-  background:
-    linear-gradient(135deg, #242650e6, #0e1031e8 63%, #212153dc) padding-box,
-    linear-gradient(130deg, #c3cbff, #544c96 42%, #a67dc7 74%, #747bba)
-      border-box;
-  border: 1px solid transparent;
-  border-radius: clamp(1.2rem, 1.9vw, 2rem);
+  background: linear-gradient(
+    128deg,
+    rgba(32, 35, 68, 0.97),
+    rgba(16, 18, 41, 0.97) 75%
+  );
+  border: 1px solid #b4bdf548;
+  border-radius: 1.5rem;
   box-shadow:
-    inset 0 1px 18px #a683ff17,
-    0 12px 34px #080c2c42;
+    inset 0 1px 0 #fff1,
+    0 12px 36px #0303153d;
   min-width: 0;
-  padding: clamp(1rem, 2.3vw, 2.5rem);
   overflow-wrap: anywhere;
 }
 .flight-info,
 .flight-side {
   position: relative;
   display: grid;
-  gap: clamp(0.9rem, 1.65vw, 1.7rem);
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 .flight-info {
   container-type: inline-size;
-  padding-block: clamp(1.2rem, 2.45vw, 2.7rem);
+  margin-block-start: clamp(0rem, calc(25svh - 10.5rem), 3.5625rem);
+  padding-inline-start: 2px;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 8px #080619;
+}
+.flight-side {
+  gap: 1.1875rem;
 }
 .lounge-panel h2,
 .duel-label {
   display: flex;
   align-items: center;
-  gap: 0.7em;
+  gap: 0.75rem;
   margin: 0;
-  font: 800 clamp(1.05rem, 1.55vw, 1.55rem)/1.22 var(--font-display);
-}
-.daily-card h2,
-.duel-label {
-  padding-bottom: 1rem;
-  position: relative;
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--primary-light) 22%, transparent);
-}
-.daily-card h2:after,
-.duel-label:after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  height: 2px;
-  width: 31%;
-  background: linear-gradient(90deg, #ffb686, #ff7461, transparent);
+  font: 700 1.5625rem/1.2 var(--font-display);
+  letter-spacing: -0.035em;
 }
 .lounge-panel h2 svg,
 .duel-label svg {
-  color: var(--launch);
+  color: #c2adff;
   flex: none;
-  width: 1.42em;
-  height: 1.42em;
 }
 .duel-label {
-  color: var(--primary-light);
+  font: 700 1rem/1.3 var(--font-body);
   text-transform: uppercase;
-  font-style: italic;
-  letter-spacing: 0.08em;
+  color: #d6c6ff;
+  letter-spacing: 0.13em;
+  min-height: 1.625rem;
 }
 .flight h1 {
-  font: italic 700 clamp(1.8rem, 13.5cqi, 4rem)/1.07 var(--font-display);
-  min-block-size: 2lh;
+  --launch-font: clamp(1.75rem, 18.5cqi, 4.25rem);
+  font: 700 var(--launch-font)/1.02 var(--font-display);
+  min-block-size: calc(2.04 * var(--launch-font));
   align-content: center;
-  letter-spacing: -0.045em;
-  margin: 0;
+  letter-spacing: -0.05em;
+  margin: 1.5625rem 0 1.6875rem;
   text-wrap: balance;
-  color: var(--text);
+  text-shadow: 0 5px 28px #08061988;
+  color: #e5e0ff;
+}
+.flight h1::first-line {
+  color: white;
+}
+.flight h1:is(:lang(es), :lang(pt)) {
+  font-size: calc(0.72 * var(--launch-font));
 }
 .quick-play {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   min-width: 0;
 }
-#quick-rules,
-#quick-rules span,
-.quick-play > a {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
+.quick-play > .ds-button {
+  width: min(100%, 21.25rem);
 }
 #quick-rules {
   display: grid;
+  gap: 0.6875rem;
+  margin-block-end: 1rem;
   grid-template-columns: minmax(0, 1fr);
-  font-size: clamp(var(--text-sm), 4.6cqi, var(--text-body));
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: clamp(0.92rem, 4.9cqi, 1.0625rem);
+  color: #edf0ff;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
-#quick-rules span:first-child {
-  grid-column: 1/-1;
+#quick-rules span {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
-@container (width < 17rem) {
+@container (width < 18rem) {
   #quick-rules span:first-child {
     min-block-size: 2lh;
   }
 }
-#quick-rules span {
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
 #quick-rules svg {
   flex: none;
-  color: var(--primary-light);
-  width: 1.2em;
-  height: 1.2em;
-}
-.quick-play > a {
-  justify-content: center;
-  min-height: var(--touch-target);
-  color: var(--primary-light);
-  text-underline-offset: 5px;
+  color: #c2b3ff;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 .quick-credit {
   min-block-size: 1.5rem;
@@ -419,62 +453,82 @@ body:has(> [role="status"]:first-child) .core-home .flight {
   text-align: center;
   margin-block-start: 0;
 }
-.flight .quick-play .ds-button--primary {
-  min-height: clamp(3.5rem, 4.2vw, 4rem);
-  font-size: clamp(1rem, 1.45vw, 1.4rem);
-}
 .daily-card {
+  position: relative;
   container-type: inline-size;
-  padding-block: 1.15rem;
+  padding: 1.6875rem min(1.75rem, 7.7%) 0.5rem;
+}
+.daily-card::before {
+  content: "";
+  height: 3px;
+  position: absolute;
+  top: -1px;
+  left: 2rem;
+  width: min(40%, 5.25rem);
+  border-radius: 4px;
+  background: #b39aff;
+}
+.daily-card h2 {
+  padding-block-end: 1.25rem;
+  border-block-end: 1px solid #ffffff24;
+}
+.daily-card h2 svg {
+  width: 1.6875rem;
+  height: 1.6875rem;
 }
 .daily-card p {
-  font: 750 clamp(1rem, 6.35cqi, 1.5rem)/1.24 var(--font-display);
-  margin: 0.6em 0;
-  min-block-size: 4lh;
+  font: 700 clamp(1rem, 6.86cqi, 1.3125rem)/1.32 var(--font-display);
+  letter-spacing: -0.025em;
+  margin: 1.25rem 0 1.375rem;
+  min-block-size: 3lh;
   align-content: center;
-  text-wrap: pretty;
 }
-.daily-card p[data-long="true"] {
+.daily-card p[data-puzzle="doubling"] {
   min-block-size: 5lh;
 }
-@container (width < 17rem) {
-  .daily-card p[data-long="true"] {
-    min-block-size: 6lh;
+.daily-card p[data-puzzle="triangle"] {
+  min-block-size: 4lh;
+}
+@container (width < 18rem) {
+  .daily-card .daily-feedback {
+    min-height: 7rem;
   }
-  .daily-card:has(p[data-long="true"]) .daily-feedback {
-    --answer-lines: 4;
+  .daily-card h2 {
+    font-size: clamp(1.125rem, 8.5cqi, 1.5rem);
+  }
+  .daily-card p {
+    min-block-size: 4lh;
+  }
+  .daily-card p[data-puzzle="doubling"] {
+    min-block-size: 6lh;
   }
 }
 .daily-next {
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
+  display: grid;
+  gap: 0.25rem;
 }
 .daily-next small {
-  display: block;
-  font-size: 0.8rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.875rem;
+}
+.daily-next svg {
+  flex: none;
 }
 .daily-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
+  gap: 0.6875rem;
 }
-.daily-card button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-height: 3rem;
-  color: var(--text);
-  border: 1px solid var(--action-line);
-  background: var(--action-surface);
-  font: 750 1.17rem var(--font-display);
-  border-radius: 0.85rem;
-  cursor: pointer;
+.daily-grid .ds-button {
+  min-height: 3.3125rem;
+  font-size: 1.25rem;
+  padding-inline: 0.375rem;
 }
-.daily-card button:hover:not([aria-disabled="true"]) {
-  background: var(--raised);
-  border-color: var(--primary-light);
-}
+
 .daily-grid button[data-tone="miss"] {
   background: color-mix(in srgb, var(--danger) 18%, var(--surface));
   border-color: var(--danger);
@@ -486,27 +540,26 @@ body:has(> [role="status"]:first-child) .core-home .flight {
 .daily-grid button[aria-disabled="true"] {
   cursor: default;
 }
+
 .daily-feedback {
-  margin-top: 0.6rem;
-  min-block-size: calc(var(--answer-lines, 3) * 1lh + var(--time-lines, 2) * 1.08rem + 0.5rem);
+  /* Reserve two lines each for the result and next puzzle so answers stay anchored. */
+  display: grid;
   align-content: center;
-  font-size: 0.9rem;
+  min-height: 5.25rem;
+  font-size: 0.875rem;
   line-height: 1.35;
-  color: var(--text);
+  color: var(--muted);
 }
-@container (width < 18rem) {
-  .daily-feedback {
-    --time-lines: 4;
-  }
-}
+
 .daily-reason {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.125rem;
 }
 .daily-reason b {
-  display: block;
+  margin-inline-end: 0.375rem;
 }
 .tip-card {
-  padding-block: 0.75rem 1.2rem;
+  padding: 0.875rem min(1.3125rem, 6%) 0.875rem min(1.625rem, 7.2%);
+  background: linear-gradient(120deg, #12142de3, #211f43e8);
   display: flex;
   flex-direction: column;
   container-type: inline-size;
@@ -518,9 +571,11 @@ body:has(> [role="status"]:first-child) .core-home .flight {
 }
 .tip-card h2 {
   margin-inline-end: auto;
-  font-size: 1rem;
+  font: 700 0.8125rem/1.3 var(--font-body);
   text-transform: uppercase;
-  color: var(--launch-hover);
+  letter-spacing: 0.13em;
+  color: #dbcbff;
+  gap: 0.5625rem;
 }
 @container (width < 13rem) {
   .tip-head {
@@ -534,8 +589,9 @@ body:has(> [role="status"]:first-child) .core-home .flight {
 }
 .tip-card p {
   margin: 0.4rem 0 0;
-  font-size: clamp(0.94rem, 4.75cqi, 1.15rem);
-  line-height: 1.4;
+  font-size: 1rem;
+  line-height: 1.48;
+  color: #e9ebff;
   min-block-size: 4lh;
   text-wrap: pretty;
 }
@@ -545,8 +601,8 @@ body:has(> [role="status"]:first-child) .core-home .flight {
   }
 }
 .tip-card button {
-  background: var(--action-surface);
-  border: 1px solid var(--control-border);
+  background: transparent;
+  border: 1px solid transparent;
   color: inherit;
   border-radius: var(--action-radius);
   cursor: pointer;
@@ -614,13 +670,13 @@ body:has(> [role="status"]:first-child) .core-home .flight {
 .flight .flight-account {
   margin: 0;
   grid-column: 1/-1;
-  min-height: 3rem;
+  min-height: 5.25rem;
+  align-self: end;
   justify-content: space-between;
-  padding: 0.2rem 1.1rem;
-  border-radius: 1.5rem;
+  padding: 0.6rem 1.5rem 0.6rem 1.8125rem;
+  border-radius: 1.375rem;
   gap: 0.8rem;
-  background: color-mix(in srgb, var(--background) 90%, transparent);
-  border-color: var(--control-border);
+  background: #0a0e24e6;
 }
 .flight-account .core-progress,
 .flight-account > div {
@@ -646,8 +702,8 @@ body:has(> [role="status"]:first-child) .core-home .flight {
 }
 .flight-account > .ds-actions {
   display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
-  gap: 0.5rem;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 0.75rem;
   inline-size: min(100%, 22rem);
 }
 .flight-account > .ds-actions a {
@@ -659,15 +715,52 @@ body:has(> [role="status"]:first-child) .core-home .flight {
     flex-direction: column;
     text-align: center;
   }
-  .flight-account > .ds-actions + span {
+  .flight-account > .flight-guest span {
+    display: block;
     min-block-size: 2lh;
     align-content: center;
   }
 }
+@media (max-width: 26rem) {
+  .flight-account > .ds-actions a svg {
+    display: none;
+  }
+}
 @media (max-width: 23rem) {
+  .flight-account .flight-guest h3 {
+    min-block-size: 2lh;
+    align-content: center;
+  }
   .flight-account > .ds-actions a {
     min-block-size: 3.875rem;
+    font-size: 0.9375rem;
   }
+}
+.flight-account .flight-guest {
+  flex-wrap: nowrap;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.flight-guest h3 {
+  margin: 0;
+  color: var(--text);
+  font: 700 1.1875rem/1.25 var(--font-display);
+}
+.flight-guest > svg {
+  flex: none;
+  color: #b6a1ff;
+}
+.flight-account .core-progress {
+  gap: clamp(0.75rem, 2.6vw, 2.375rem);
+}
+.flight-account .core-progress > div {
+  flex-direction: row-reverse;
+}
+.flight-account .core-progress dd {
+  font-size: 1.125rem;
+}
+.flight-account .core-progress dt {
+  font-size: 1rem;
 }
 .stardust {
   position: absolute;
@@ -746,6 +839,9 @@ body:has(> [role="status"]:first-child) .core-home .flight {
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem 1rem;
   }
+  .flight-info {
+    margin-block-start: 0;
+  }
   .flight-center {
     height: 26rem;
   }
@@ -803,6 +899,9 @@ body:has(> [role="status"]:first-child) .core-home .flight {
   }
   .quick-play {
     gap: 0.55rem;
+  }
+  .flight-account .flight-guest > svg {
+    display: none;
   }
   .flight .flight-account {
     padding: 0.55rem 1rem;
@@ -939,5 +1038,28 @@ body:has(> [role="status"]:first-child) .core-home .flight {
 @media (max-width: 620px) and (max-height: 759px) {
   .flight-center[data-new-outfit="true"] {
     height: 18rem;
+  }
+}
+
+@media (max-width: 620px) {
+  .flight h1,
+  .flight h1:is(:lang(es), :lang(pt)) {
+    font-size: min(10cqi, 2rem);
+    min-block-size: 2lh;
+  }
+  .flight-info {
+    width: 100%;
+  }
+}
+@container (width < 13rem) {
+  .quick-play .ds-button {
+    padding-inline: 0.25rem;
+    gap: 0.25rem;
+  }
+  .quick-play .ds-button svg {
+    display: none;
+  }
+  #quick-rules span {
+    gap: 0.25rem;
   }
 }

@@ -1,5 +1,7 @@
 # MINDCLASH · Verbindliche Anforderungsdokumentation
 
+[MC-R8 · Redesign des Spielerbereichs](TASK_MINDCLASH_DESIGN.md)
+
 [QL2-T · Öffentlicher Entwurfstest](TASK_QL2_TRIAL.md)
 
 [QL2 · Überarbeitung nach der Einzelprüfung](TASK_QUIZ_REDAKTION.md)

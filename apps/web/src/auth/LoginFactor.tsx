@@ -1,3 +1,4 @@
+import { ArrowLeft, Check, Info, KeyRound, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { AuthUser } from "@mindclash/shared";
 import { useI18n } from "../i18n/LanguageProvider";
@@ -26,7 +27,7 @@ export function LoginFactor({
   const setup = step.step === "setup";
   return (
     <section className="factor-panel auth-fields">
-      <h2>
+      <h2 className={setup ? undefined : "sr-only"}>
         {setup ? t("Authenticator einrichten") : t("Zweiten Faktor bestätigen")}
       </h2>
       {expired ? (
@@ -60,51 +61,75 @@ export function LoginFactor({
           }}
         >
           {setup && <SetupKey username={step.username} secret={step.secret} />}
-          {recovery && (
+          {!setup && (
+            <div className="ds-segments factor-methods">
+              <button
+                type="button"
+                aria-label={t("Authenticator-Code verwenden")}
+                aria-pressed={!recovery}
+                disabled={action.pending}
+                onClick={() => setRecovery(false)}
+              >
+                {t("Authenticator")}
+              </button>
+              <button
+                type="button"
+                aria-label={t("Wiederherstellungscode verwenden")}
+                aria-pressed={recovery}
+                disabled={action.pending}
+                onClick={() => setRecovery(true)}
+              >
+                {t("Wiederherstellung")}
+              </button>
+            </div>
+          )}
+          {!setup && !recovery && (
             <p>
-              {t(
-                "Verwende einen deiner zehn Einmalcodes. Andere Sitzungen werden beendet.",
-              )}
+              {t("Gib den aktuellen Code aus deiner Authenticator-App ein.")}
             </p>
           )}
-          <CodeField
-            key={String(recovery)}
-            recovery={recovery}
-            label={
-              setup
-                ? t("Erster Authenticator-Code")
-                : recovery
-                  ? t("Einmaliger Wiederherstellungscode")
-                  : t("Authenticator-Code")
-            }
-          />
+          {recovery && <p>{t("Verwende einen deiner zehn Einmalcodes.")}</p>}
+          <div className="auth-factor-code">
+            {recovery ? (
+              <KeyRound size={19} aria-hidden />
+            ) : (
+              <Smartphone size={19} aria-hidden />
+            )}
+            <CodeField
+              key={String(recovery)}
+              recovery={recovery}
+              label={
+                setup
+                  ? t("Erster Authenticator-Code")
+                  : recovery
+                    ? t("Einmaliger Wiederherstellungscode")
+                    : t("Authenticator-Code")
+              }
+            />
+          </div>
+          {recovery && (
+            <p className="auth-recovery-note">
+              <Info size={18} aria-hidden />
+              {t("Andere Sitzungen werden beendet.")}
+            </p>
+          )}
           {action.error && <p role="alert">{action.error}</p>}
           <button
             className="ds-button ds-button--primary"
             disabled={action.pending}
           >
+            {!action.pending && <Check size={19} aria-hidden />}
             {action.pending ? t("Wird verarbeitet …") : t("Bestätigen")}
           </button>
-          {!setup && (
-            <button
-              className="ds-button ds-button--outline"
-              type="button"
-              disabled={action.pending}
-              onClick={() => setRecovery(!recovery)}
-            >
-              {recovery
-                ? t("Authenticator-Code verwenden")
-                : t("Wiederherstellungscode verwenden")}
-            </button>
-          )}
         </form>
       )}
       <button
         type="button"
-        className="ds-button ds-button--outline"
+        className="ds-button ds-button--ghost auth-foot"
         disabled={action.pending}
         onClick={back}
       >
+        <ArrowLeft size={18} aria-hidden />
         {t("Zur Anmeldung")}
       </button>
     </section>
