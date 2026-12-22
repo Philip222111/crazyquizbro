@@ -1,5 +1,7 @@
 # Zentrale MINDCLASH-Anforderungs- und Abnahmematrix
 
+[MC-R9-01 bis MC-R9-03 · Bedienung auf dem Handy](TASK_MOBILE_PLAYER.md) · Prüfung läuft
+
 [MC-R8-01 bis MC-R8-04 · Redesign des Spielerbereichs](TASK_MINDCLASH_DESIGN.md) · [Prüfbericht](../acceptance/MINDCLASH_DESIGN.md)
 
 [AUD19 · A01–Z05 und C-R1](TASK_AUDIT_19.md) · [Abnahme je Arbeitspaket](../acceptance/AUDIT_19.md)
