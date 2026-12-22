@@ -86,6 +86,7 @@ export function ModeHeading({ selected }: { selected?: Mode }) {
       <h1>{t(selected ? modeNames[selected] : "Wähle deinen Spielmodus")}</h1>
       <details
         ref={guide}
+        hidden={!available.length}
         className="play-guide"
         onKeyDown={(event) => {
           if (event.key === "Escape" && event.currentTarget.open) {

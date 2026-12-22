@@ -37,10 +37,11 @@ async function visibleTarget(locator) {
   );
 }
 
-test("MC-R9 mobile guest can reach both launch actions, change modes and type with a resized viewport", async (t) => {
+async function mobilePage(t, plugins = []) {
   const port = await freePort();
   const server = await createServer({
     root: fileURLToPath(web),
+    plugins,
     define: {
       "import.meta.env.VITE_PUBLIC_TRIAL": '"true"',
       "import.meta.env.VITE_API_URL": '"same-origin"',
@@ -51,7 +52,7 @@ test("MC-R9 mobile guest can reach both launch actions, change modes and type wi
   t.after(() => server.close());
   const browser = await launchBrowser();
   t.after(() => browser.close());
-  const page = await germanPage(browser, {
+  return germanPage(browser, {
     baseURL: "http://127.0.0.1:" + port,
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -59,6 +60,10 @@ test("MC-R9 mobile guest can reach both launch actions, change modes and type wi
     deviceScaleFactor: 2,
     reducedMotion: "reduce",
   });
+}
+
+test("MC-R9 mobile guest can reach both launch actions, change modes and type with a resized viewport", async (t) => {
+  const page = await mobilePage(t);
   // Isolated guest. Never start a match or contact a real account.
   await page.route("**/api/**", (route) => {
     if (route.request().url().endsWith("/play/features"))
@@ -122,4 +127,72 @@ test("MC-R9 mobile guest can reach both launch actions, change modes and type wi
   assert.equal(await identity.inputValue(), "mobile-fixture");
   await dock.locator('a[href="/"]').tap();
   await visibleTarget(launch);
+});
+
+test("MC-R10-01 protected mobile preview loads modes and worlds with its same-origin cookie", async (t) => {
+  // Check the actual Cookie header at the HTTP boundary, including on retry.
+  const responses = new Map([
+    ["/api/v1/play/features", { online: true, training: true }],
+    [
+      "/api/v1/categories/tree",
+      [
+        {
+          id: "92377b66-c72a-46dd-b5e8-f6c27589c604",
+          slug: "geografie",
+          name: "Geografie",
+          description: "Testwelt",
+          iconRef: "",
+          themeColor: "",
+          sortOrder: 0,
+          parentId: null,
+          children: [],
+        },
+      ],
+    ],
+  ]);
+  const page = await mobilePage(t, [
+    {
+      name: "test-protected-preview",
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (!req.url.startsWith("/api/")) return next();
+          const data = responses.get(req.url);
+          if (!data) return res.writeHead(401).end("{}");
+          if (!req.headers.cookie?.split("; ").includes("preview=fixture"))
+            return res.writeHead(302, { Location: "/preview-login" }).end();
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ success: true, data }));
+        });
+      },
+    },
+  ]);
+  const previewCookie = {
+    name: "preview",
+    value: "fixture",
+    httpOnly: true,
+  };
+  await page.goto("/play");
+  const retry = page.getByRole("button", { name: "Erneut laden" });
+  async function restorePreviewAndRetry(message) {
+    await page.getByText(message).waitFor();
+    await visibleTarget(retry);
+    await page.context().addCookies([{ ...previewCookie, url: page.url() }]);
+    await retry.tap();
+  }
+  await restorePreviewAndRetry("Die Spielmodi konnten nicht geladen werden.");
+  const modes = page.locator(".play-choice");
+  await modes.first().waitFor();
+  assert.equal(await modes.count(), 4);
+  await page.locator('.app-nav a[href="/universe"]').tap();
+  const world = page.locator('.core-world a[href="/universe/geografie"]');
+  await world.tap();
+  await page.waitForURL("**/universe/geografie");
+  await page.getByRole("heading", { name: "Geografie" }).waitFor();
+  // A fresh document forces a fresh tree request, bypassing the in-memory cache.
+  await page.context().clearCookies();
+  await page.goto("/universe");
+  await restorePreviewAndRetry(
+    "Die Wissenswelten konnten nicht geladen werden.",
+  );
+  await world.waitFor();
 });

@@ -12,6 +12,7 @@ import { authApi } from "../auth/auth-api";
 import { Button, Card } from "../components/ui";
 import { useI18n } from "../i18n/LanguageProvider";
 import { playAccess } from "../i18n/playAccess";
+import { ModeStatus } from "./CatalogStatus";
 import { useCoreFeatures } from "./CoreFeatures";
 import { OnlinePlay } from "./OnlinePlay";
 import { PyramidEntry } from "../quizshow/PyramidEntry";
@@ -93,22 +94,9 @@ export default function CorePlay() {
         className="core-play-layout"
         data-configured={Boolean(usable)}
       >
+        <ModeStatus />
         {(features.online || features.training) && (
           <ModeGallery selected={usable ? mode : undefined} />
-        )}
-        {features.checking && <p role="status">{t("Wird geladen …")}</p>}
-        {features.failed && (
-          <p role="alert">
-            {t("Die Spielmodi konnten nicht geladen werden.")}{" "}
-            {usable && t("Letzter bestätigter Stand.")}{" "}
-            <Button
-              variant="outline"
-              disabled={features.checking}
-              onClick={features.reload}
-            >
-              {t("Erneut laden")}
-            </Button>
-          </p>
         )}
         {!features.checking &&
           !features.failed &&

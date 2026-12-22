@@ -296,18 +296,12 @@ function ApplicationShell() {
       <header className="app-top">
         <div className="app-top-inner">
           <Link className="app-mark" to="/" aria-label={t("MINDCLASH Start")}>
-            <picture>
-              <source
-                media="(min-width: 1131px)"
-                srcSet="/branding/mindclash-symbol.svg"
-              />
-              <img
-                src="/branding/mindclash-horizontal.svg"
-                alt=""
-                width={148}
-                height={33}
-              />
-            </picture>
+            <img
+              src="/branding/mindclash-symbol.svg"
+              alt=""
+              width={44}
+              height={36}
+            />
             <span>MINDCLASH</span>
           </Link>
           <MainNavigation />

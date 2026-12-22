@@ -566,7 +566,7 @@
     min-height: 7rem;
   }
 }
-@media (max-width: 28rem) and (max-height: 45rem) {
+@media (max-width: 28rem) and (max-height: 48rem) {
   [data-configured="false"] .choice-art {
     height: clamp(4.5rem, 11.75svh, 5.5rem);
     mask-image: linear-gradient(black 50%, transparent 86%);
@@ -577,12 +577,93 @@
     background-position-y: 74%;
   }
   [data-configured="false"] .choice-copy {
-    min-height: 6rem;
+    min-height: 6.25rem;
     padding-bottom: 0.375rem;
   }
   .mode-gallery .choice-copy p {
     font-size: 0.8125rem;
     line-height: 1.3;
+  }
+}
+/* On short screens, place the art by the access label and give names a full line. */
+@media (max-width: 28rem) and (max-height: 39.5rem) {
+  .core-page.core-play[data-overview="true"] {
+    padding-block: 0.3125rem;
+    gap: 0.375rem;
+  }
+  [data-configured="false"] .play-choice {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.1875rem 0.25rem;
+    padding: 0.375rem;
+  }
+  [data-configured="false"] .play-choice .choice-art {
+    grid-area: 1 / 1;
+    align-self: center;
+    height: 1.5rem;
+    margin: 0;
+    border-radius: 0.5rem;
+    mask-image: none;
+    background-position: var(--tile-x) var(--tile-y);
+  }
+  [data-configured="false"] .choice-copy {
+    display: contents;
+  }
+  [data-configured="false"] .choice-copy .mode-kicker {
+    grid-area: 1 / 2;
+    align-content: center;
+    text-transform: none;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    letter-spacing: 0;
+    margin: 0;
+  }
+  [data-configured="false"] .choice-copy h2 {
+    grid-area: 2 / 1 / 3 / -1;
+    align-content: center;
+    min-height: 2lh;
+    line-height: 1.1;
+    font-size: 1rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  [data-configured="false"] .choice-copy :is(p, small),
+  [data-configured="false"] .choice-start.ds-button {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  [data-configured="false"] .choice-copy p {
+    min-height: 2lh;
+  }
+}
+/* In a two-column tablet layout, reserve room for the second row of actions. */
+@media (min-width: 28.01rem) and (max-width: 62rem) and (min-height: 31.01rem) {
+  [data-configured="false"] .choice-art {
+    aspect-ratio: 1;
+    max-height: clamp(6rem, calc(50svh - 19rem), 13rem);
+    background-size: 200% auto;
+    mask-image: linear-gradient(black 65%, transparent 98%);
+    margin-bottom: -1.25rem;
+    z-index: -1;
+  }
+  [data-configured="false"]
+    :is([data-choice="ranked"], [data-choice="unranked"])
+    .choice-art {
+    background-position-y: 82%;
+  }
+  .mode-gallery .choice-start.ds-button {
+    min-height: 44px;
+    margin-bottom: 0.75rem;
+  }
+}
+@media (min-width: 36rem) and (max-width: 62rem) and (min-height: 31.01rem) and (max-height: 54rem) {
+  [data-configured="false"] [data-choice="training"] .choice-art {
+    background-position-y: 9%;
+  }
+  [data-configured="false"]
+    :is([data-choice="ranked"], [data-choice="unranked"])
+    .choice-art {
+    background-position-y: 72%;
   }
 }
 /* With enlarged text, give each mode the available line width. */

@@ -37,23 +37,40 @@ html {
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  /* Give the percentage-sized SVG a definite parent width in Firefox. */
+  gap: 5px;
   inline-size: 9.25rem;
   min-inline-size: 0;
   max-inline-size: 100%;
   min-block-size: var(--touch-target);
   border-radius: var(--radius-sm);
-}
-.app-mark picture {
-  min-inline-size: 0;
-}
-.app-mark span {
-  display: none;
+  color: var(--text);
+  font: 700 18px/1 var(--font-display);
+  letter-spacing: 0.035em;
+  white-space: nowrap;
 }
 .app-mark img {
   display: block;
-  inline-size: min(100%, 9.25rem);
-  block-size: auto;
+  flex: none;
+  margin-inline-start: -4px;
+}
+/* The app theme can differ from the device theme. Use the header's text
+   colour at every size instead of the system colour inside an external SVG. */
+@media (max-width: 1130px) {
+  .app-mark {
+    container: brand / inline-size;
+  }
+  .app-mark img {
+    height: 30px;
+    margin-inline: -6px;
+  }
+  .app-mark span {
+    font-size: min(17px, 11cqi);
+  }
+}
+@container brand (width < 100px) {
+  .app-mark span {
+    display: none;
+  }
 }
 .app-nav {
   position: relative;
@@ -753,7 +770,8 @@ html {
   .app-frame {
     --dock-clearance: calc(4.75rem + env(safe-area-inset-bottom));
   }
-  .app-top .app-nav {
+  .app-top .app-nav,
+  .app-top .app-nav:has(> a:nth-of-type(3):last-of-type) {
     inset: auto 0 0;
     max-inline-size: none;
     padding: 0.25rem max(0.25rem, env(safe-area-inset-right))
@@ -814,21 +832,6 @@ html {
   .app-mark {
     align-self: center;
     inline-size: auto;
-    white-space: nowrap;
-    color: var(--text);
-    gap: 5px;
-    font: 700 18px/1 var(--font-display);
-    letter-spacing: 0.035em;
-  }
-  .app-mark picture {
-    margin-left: -4px;
-  }
-  .app-mark img {
-    width: 44px;
-    height: 36px;
-  }
-  .app-mark span {
-    display: inline;
   }
   .app-top .app-nav {
     grid-column: 3;

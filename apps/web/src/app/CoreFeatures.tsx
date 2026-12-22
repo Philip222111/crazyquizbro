@@ -9,7 +9,13 @@ import {
 } from "react";
 import { coreApi } from "./core-api";
 
-const off = { training: false, online: false, checking: true, failed: false };
+const off = {
+  training: false,
+  online: false,
+  checking: true,
+  failed: false,
+  retrying: false,
+};
 const CoreFeatures = createContext({ ...off, reload: () => {} });
 export const useCoreFeatures = () => useContext(CoreFeatures);
 
@@ -20,12 +26,15 @@ export function CoreFeatureProvider({ children }: { children: ReactNode }) {
     if (request.current || document.hidden) return;
     const controller = new AbortController();
     request.current = controller;
+    setState((previous) =>
+      previous.failed ? { ...previous, retrying: true } : previous,
+    );
     void coreApi
       .features(controller.signal)
       .then(
         ({ training, online }) => {
           if (!controller.signal.aborted)
-            setState({ training, online, checking: false, failed: false });
+            setState({ ...off, training, online, checking: false });
         },
         () => {
           // Preserve in-progress configuration across a transient discovery failure.
@@ -34,6 +43,7 @@ export function CoreFeatureProvider({ children }: { children: ReactNode }) {
               ...previous,
               checking: false,
               failed: true,
+              retrying: false,
             }));
         },
       )

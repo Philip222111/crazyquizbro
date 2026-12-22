@@ -19,7 +19,7 @@ import {
 import { type CategoryNode } from "@mindclash/shared";
 import { CategoryCard } from "../components/gaming";
 import { worldTheme } from "../design-system/themes";
-import { Button, Card } from "../components/ui";
+import { Button } from "../components/ui";
 import { useAuth } from "../auth/AuthProvider";
 import { useI18n } from "../i18n/LanguageProvider";
 import { getCategoryRoots, localizeTree } from "../system-data";
@@ -29,6 +29,7 @@ import {
   initialFilter,
 } from "../universe/catalog";
 import { useUniversePreferences } from "../universe/preferences";
+import { CatalogStatus } from "./CatalogStatus";
 import { useCoreFeatures } from "./CoreFeatures";
 import { topicPlayable, topicSummary } from "./topicAvailability";
 import "../dashboard/dashboard.css";
@@ -71,6 +72,7 @@ export function useCoreWorlds() {
   return {
     nodes,
     failed: !!current && !current.nodes,
+    retrying: !current && !!result && !result.nodes,
     reload: () => retry((value) => value + 1),
   };
 }
@@ -325,15 +327,16 @@ export default function CoreWorlds() {
       </header>
       {account && !detail && <GuestKnowledgeImport />}
       {prefs.error && <p role="alert">{label(prefs.error)}</p>}
-      {worlds.failed ? (
-        <Card>
+      {worlds.failed || worlds.retrying ? (
+        <CatalogStatus reload={worlds.reload} retrying={worlds.retrying}>
           <p role="alert">
             {t("Die Wissenswelten konnten nicht geladen werden.")}
           </p>
-          <Button onClick={worlds.reload}>{t("Erneut laden")}</Button>
-        </Card>
+        </CatalogStatus>
       ) : !worlds.nodes ? (
-        <p role="status">{t("Wissenswelten werden geladen …")}</p>
+        <CatalogStatus role="status">
+          <p>{t("Wissenswelten werden geladen …")}</p>
+        </CatalogStatus>
       ) : detail ? (
         !!current?.children.length && (
           <>
