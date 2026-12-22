@@ -258,11 +258,6 @@
   align-items: start;
   row-gap: 1rem;
 }
-.app-body:has(> .trial-notice) .core-home .flight {
-  min-height: calc(
-    100svh - var(--chrome-height) - var(--dock-clearance, 0px) - 2rem
-  );
-}
 
 .flight-center {
   height: clamp(27rem, 65svh, 36.5rem);

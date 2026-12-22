@@ -414,7 +414,7 @@ function ApplicationShell() {
         </div>
       </header>
       <div className="app-body">
-        {import.meta.env.VITE_PUBLIC_TRIAL === "true" && (
+        {pathname !== "/" && import.meta.env.VITE_PUBLIC_TRIAL === "true" && (
           <div className="trial-notice" role="status">
             {t("Öffentlicher Test · Fragen noch in Prüfung")}
           </div>

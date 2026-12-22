@@ -78,6 +78,7 @@ test("MC-R9 mobile guest can reach both launch actions, change modes and type wi
   const change = page.locator('.quick-play a[href="/play"]');
   const dock = page.locator(".app-nav");
   await launch.waitFor();
+  assert.equal(await page.locator(".trial-notice").count(), 0);
   await page.evaluate(() => document.fonts.ready);
 
   for (const [width, height] of [
@@ -106,6 +107,7 @@ test("MC-R9 mobile guest can reach both launch actions, change modes and type wi
   await change.tap();
   await page.locator(".play-choice").first().waitFor();
   assert.equal(await page.locator(".play-choice").count(), 4);
+  assert.ok(await page.locator(".trial-notice").isVisible());
   for (const mode of await page.locator(".play-choice").all())
     await visibleTarget(mode);
   await page.locator('.play-choice[href*="training"]').tap();
@@ -127,6 +129,7 @@ test("MC-R9 mobile guest can reach both launch actions, change modes and type wi
   assert.equal(await identity.inputValue(), "mobile-fixture");
   await dock.locator('a[href="/"]').tap();
   await visibleTarget(launch);
+  assert.equal(await page.locator(".trial-notice").count(), 0);
 });
 
 test("MC-R10-01 protected mobile preview loads modes and worlds with its same-origin cookie", async (t) => {

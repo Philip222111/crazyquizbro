@@ -76,6 +76,7 @@ test(
         await page.goto(base);
         const start = page.locator(".quick-play button");
         await start.click({ trial: true });
+        assert.equal(await page.locator(".trial-notice").count(), 0);
         await page.setViewportSize({ width: 1366, height: 768 });
         await start.click({ trial: true });
       },

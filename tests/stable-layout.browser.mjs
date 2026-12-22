@@ -16,7 +16,6 @@ const shell = [
   ".shop-tab",
   ".language-trigger",
   ".guest summary",
-  ".trial-notice",
 ];
 const screens = {
   "/": [
@@ -147,6 +146,7 @@ test(
         for (const selector of controls)
           await page.locator(selector).first().waitFor();
         const selectors = [...shell, ...controls];
+        if (path !== "/") selectors.push(".trial-notice");
         const search =
           path === "/universe"
             ? await page.locator(".core-search input").elementHandle()
@@ -165,6 +165,9 @@ test(
               (lang) => document.documentElement.lang === lang,
               locale,
             );
+            if (path === "/") {
+              assert.equal(await page.locator(".trial-notice").count(), 0);
+            }
             const after = await checkpoint(
               page,
               path === "/shop"
